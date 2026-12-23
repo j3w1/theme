@@ -4,7 +4,10 @@ The theme specification (`theme.json`) and `@j3w1/ui` (`packages/ui/package.json
 share one version number (for example, `5.0.0` for tag `v5.0.0`). Every public
 change carries a changeset under `.changeset/`. Because Changesets versions
 `packages/ui/package.json` only, the release PR must also synchronize
-`theme.json`'s `version` and run `pnpm run generate`; live publication refuses
+`theme.json`'s `version` and run `node scripts/generate.mjs --release`, which
+also writes every export into `exports/digests.json` (other commits list only
+`exports/tokens.resolved.json`, so branches do not conflict on it); the
+`release` job refuses a tag without that full ledger. Live publication refuses
 to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 `v*` tag do not all match, or if the tagged commit is not reachable from
 `origin/main`.

@@ -37,6 +37,7 @@ import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
+import { J3HoverCard } from "../../src/index";
 import { J3ShortcutsDialog } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -54,6 +55,7 @@ import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3PriceChart, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
+import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
@@ -232,6 +234,7 @@ createApp(() => [
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
   box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
   box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
+  box("J3HoverCard", h(J3HoverCard, { label: "Token accent" }, { default: () => h("span", "--accent"), card: () => h("p", "Primary accent token.") })),
   box("J3ShortcutsDialog", h(J3ShortcutsDialog, {
     open: shortcutsOpen.value,
     items: Array.from({ length: 60 }, (_, index) => ({ label: `Go to order ${index + 1}`, keys: ["G", String(index % 10)] })),
@@ -449,6 +452,29 @@ createApp(() => [
     right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
     state: "partial",
     note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
+  box("J3BalanceHero", h(J3BalanceHero, {
+    label: "Treasury balance",
+    amount: 126480.5,
+    currency: "USD",
+    approxAmount: 916793.9,
+    approxCurrency: "CNY",
+    asOf: "14:02",
+  })),
+  box("J3AmountField", h(J3AmountField, {
+    label: "Transfer amount",
+    modelValue: 12500,
+    "onUpdate:modelValue": () => undefined,
+    currency: "USD",
+    currencies: ["USD", "CNY"],
+    max: 50000,
+    quickAmounts: [2500],
+  })),
+  box("J3QuickActions", h(J3QuickActions, {
+    items: [
+      { id: "add", label: "Add", icon: "add", tone: "in" },
+      { id: "send", label: "Send", icon: "send", tone: "out", disabled: true },
+    ],
   })),
   // One slice and one period so the focus walk sees one stop per repeated button part without a duplicate part name.
   box("J3AllocationSplit", h(J3AllocationSplit, {

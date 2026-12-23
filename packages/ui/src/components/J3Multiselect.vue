@@ -56,7 +56,7 @@ function clear() {
 </script>
 
 <template>
-  <div v-bind="attrs.root.value" class="j3-select j3-multiselect" @keydown="triggerKey" @focusout="leave"
+  <div v-bind="{ ...attrs.root.value, ...(label && !wiring.inField ? { 'data-j3-labelled': '' } : {}) }" class="j3-select j3-multiselect" @keydown="triggerKey" @focusout="leave"
     data-j3-cmp="J3Multiselect" :data-j3-selectable="String(selectable)">
     <span v-if="label && !wiring.inField" class="j3-select-label">{{ label }}</span>
     <J3Popover

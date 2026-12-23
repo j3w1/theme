@@ -96,6 +96,9 @@
   { "id": "j3pricechart", "group": "Finance > Markets", "route": "/components/j3pricechart/" },
   { "id": "j3ledger", "group": "Finance > Ledger", "route": "/components/j3ledger/" },
   { "id": "j3reconcile", "group": "Finance > Ledger", "route": "/components/j3reconcile/" },
+  { "id": "j3balancehero", "group": "Finance > Amounts", "route": "/components/j3balancehero/" },
+  { "id": "j3amountfield", "group": "Finance > Amounts", "route": "/components/j3amountfield/" },
+  { "id": "j3quickactions", "group": "Finance > Amounts", "route": "/components/j3quickactions/" },
   { "id": "j3allocationsplit", "group": "Finance > Ledger", "route": "/components/j3allocationsplit/" },
   { "id": "j3cashflow", "group": "Finance > Ledger", "route": "/components/j3cashflow/" },
   { "id": "j3budget", "group": "Finance > Planning", "route": "/components/j3budget/" },
@@ -133,6 +136,7 @@
   { "id": "j3prose", "group": "Text and content > Text", "route": "/components/j3prose/" },
   { "id": "j3pagination", "group": "Navigation > In the page", "route": "/components/j3pagination/" },
   { "id": "j3toolbar", "group": "Navigation > In the page", "route": "/components/j3toolbar/" },
+  { "id": "j3hovercard", "group": "Overlays > Floating", "route": "/components/j3hovercard/" },
   { "id": "j3shortcutsdialog", "group": "Overlays > Dialogs", "route": "/components/j3shortcutsdialog/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
   { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }

@@ -75,29 +75,38 @@ export function useChoiceFocus<T extends J3ChoiceItem>(
     group.value?.querySelectorAll<HTMLElement>(":scope > button")[items.value.indexOf(item)]?.focus();
   }
 
+  // Focus sits on the document fallback, or on a button inside the group that just became disabled; any other live
+  // focus was assigned on purpose. A body the page focused itself (tabindex -1) matches :focus; the fallback does not.
+  function lost(root: HTMLElement) {
+    const { activeElement, body, defaultView } = root.ownerDocument;
+    const disabledHere =
+      activeElement instanceof HTMLButtonElement && activeElement.disabled && root.contains(activeElement);
+    if (activeElement && activeElement !== body && !disabledHere) return false;
+    // A page can remove its body between the patch and this check; then there is nothing to recover.
+    if (!body || body.matches(":focus")) return false;
+    // Focusing inside a frame would pull focus out of the page around it, unless the frame has it.
+    return defaultView === defaultView?.top || root.ownerDocument.hasFocus();
+  }
+
   // Vue can blur a keyed button when moving it as well as when replacing it.
   // Read the keys before patching so in-place value changes are tracked too.
-  watch(() => enabled.value.map(optionValue), keys => {
-    const key = focused.value;
-    if (key === undefined) return;
-    if (!keys.includes(key)) focused.value = undefined;
+  let displaced: J3ChoiceValue | undefined;
+  const keys = () => enabled.value.map(optionValue);
+  watch(keys, now => {
+    displaced = focused.value;
+    if (displaced !== undefined && !now.includes(displaced)) focused.value = undefined;
+  });
+  // Look right after the patch, before the page's own callbacks: a blur they make is theirs to keep. Recover after them.
+  watch(keys, () => {
+    const key = displaced;
+    displaced = undefined;
+    if (key === undefined || !group.value || !lost(group.value)) return;
     void nextTick(() => {
-      const root = group.value;
-      if (!root) return;
-      const { activeElement, body } = root.ownerDocument;
-      // Recover when the patch left focus on the document fallback or on a button
-      // inside the group that just became disabled; any other live focus was assigned
-      // after the patch. A body the page focused on purpose (tabindex -1) matches :focus;
-      // the fallback does not.
-      const disabledHere =
-        activeElement instanceof HTMLButtonElement && activeElement.disabled && root.contains(activeElement);
-      if (activeElement && activeElement !== body && !disabledHere) return;
-      // A page can remove its body between the patch and this callback; then there is nothing to recover.
-      if (!body || body.matches(":focus")) return;
+      if (!group.value || !lost(group.value)) return;
       const target = enabled.value.find(item => optionValue(item) === key) ?? stop.value;
       if (target !== undefined) focusItem(target);
     });
-  });
+  }, { flush: "post" });
 
   function onKeydown(event: KeyboardEvent, item: T) {
     const options = enabled.value;

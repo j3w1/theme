@@ -96,6 +96,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3HoverCard | The close button (on the phone sheet, when open) | J3Button's ring |
+| J3HoverCard | The card's scroll area viewport, when open and its content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3ShortcutsDialog | The close button (when open) | J3Button's ring |
 | J3ShortcutsDialog | The body scroll area viewport, when the rows scroll (tabindex 0) | J3ScrollArea's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -197,6 +199,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3BalanceHero | The session privacy toggle button (in the live state) | J3Button's ring |
+| J3AmountField | The Max shortcut button (when max is set) | J3Button's ring |
+| J3AmountField | The amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3AmountField | The currency selector trigger (when multiple currencies are configured) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AmountField | Each quick-amount preset button (when quickAmounts is set) | J3Button's ring |
+| J3QuickActions | Each enabled circular action button | J3Button's ring |
 | J3AllocationSplit | Each category row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3AllocationSplit | The View as table toggle button | J3Button's ring |
 | J3CashFlow | Each period column button | 1 px solid v5 focus red, 2 px outside its edge |

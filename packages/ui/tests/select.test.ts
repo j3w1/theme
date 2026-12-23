@@ -256,3 +256,34 @@ it("uses scalable text throughout the trigger, options and filter", () => {
   expect(text.length).toBeGreaterThan(0);
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
 });
+
+it("reads each density hook with the shipped value as its fallback and keeps the label in the trigger's name (#448)", () => {
+  const css = readUiStyles();
+  const rule = (selector: string) =>
+    css.match(new RegExp(`\\n  ${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`))?.[1] ?? "";
+  const trigger = rule(".j3-select .j3-select-trigger");
+  expect(trigger).toContain("min-width: var(--j3-select-trigger-min-width, 112px);");
+  expect(trigger).toContain("max-width: var(--j3-select-trigger-max-width, 100%);");
+  expect(rule(".j3-select .j3-select-trigger--ghost")).toContain("min-width: var(--j3-select-trigger-min-width, 0);");
+  expect(rule(".j3-select .j3-select-content")).toContain("gap: var(--j3-select-content-gap, var(--v5-size-space-8));");
+  expect(rule(".j3-select .j3-select-value")).toContain("max-width: var(--j3-select-value-max-width, none);");
+  expect(rule(".j3-select > .j3-select-label").trim().split(/\s*;\s*/).filter(Boolean)).toEqual([
+    "position: var(--j3-select-label-position, static)",
+    "clip-path: var(--j3-select-label-clip-path, none)",
+    "width: var(--j3-select-label-width, auto)",
+    "height: var(--j3-select-label-height, auto)",
+    "overflow: var(--j3-select-label-overflow, visible)",
+  ]);
+  expect(mount(J3Select, { props: { ...props, modelValue: "Lin" } }).get("button").attributes("aria-label")).toBe("Supplier Lin");
+});
+
+it("marks the root while it draws its own label, and only then (#448, A179)", () => {
+  const marker = (own: Record<string, unknown>) =>
+    mount(J3Select, { props: { ...props, ...own } }).get(".j3-select").attributes("data-j3-labelled");
+  expect(marker({ label: "Supplier" })).toBe("");
+  expect(marker({ label: undefined, "aria-label": "Supplier" })).toBeUndefined();
+  const inField = mount(J3Field, {
+    props: { label: "Supplier" }, slots: { default: () => h(J3Select, { ...props, label: "Own" }) },
+  });
+  expect(inField.get(".j3-select").attributes("data-j3-labelled")).toBeUndefined();
+});

@@ -16,8 +16,10 @@
   /* The popup measures the border on open. Even the reduced-motion duration
      can leave the closed focus state’s transparent border in that first frame. */
   .j3-multiselect .j3-multiselect-trigger { transition-property: none; }
+  /* The filled trigger is the frame behind the chips, so a parent's density hook never narrows it (J3AppBar's dense steps). */
   .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger {
     min-width: 0;
+    max-width: 100%;
     min-height: var(--v5-size-control-height);
     height: auto;
     padding: 0;
