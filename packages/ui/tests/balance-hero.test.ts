@@ -1,4 +1,4 @@
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -925,7 +925,57 @@ describe("Amount field input family (#617)", () => {
     control.focus();
     expect(document.activeElement === control).toBe(true);
     await field.setProps(change);
+    await flushPromises();
     expect(document.activeElement === field.get("input").element).toBe(true);
+    field.unmount();
+  });
+
+  it.each([".j3-amount-field-chip", ".j3-amount-field-cur .j3-select-trigger"])(
+    "moves focus from %s to the amount when narrowing the currencies also changes the currency", async selector => {
+      const field = mount(J3AmountField, {
+        attachTo: document.body,
+        props: {
+          modelValue: 45, quickAmounts: [10], currencies: ["USD", "CNY"], currency: "CNY",
+          "onUpdate:currency": (currency: string) => field.setProps({ currency }),
+        },
+      });
+      const control = field.get<HTMLElement>(selector).element;
+      control.focus();
+      expect(document.activeElement === control).toBe(true);
+      await field.setProps({ currencies: ["USD"] });
+      await flushPromises();
+      expect(field.props("currency")).toBe("USD");
+      expect(control.isConnected).toBe(false);
+      expect(document.activeElement === field.get("input").element).toBe(true);
+      field.unmount();
+    },
+  );
+
+  it("leaves focus in the open currency list when its focused option is removed", async () => {
+    const field = mount(J3AmountField, {
+      attachTo: document.body, props: { modelValue: 45, currencies: ["USD", "CNY", "EUR"] },
+    });
+    await field.get(".j3-amount-field-cur .j3-select-trigger").trigger("click");
+    const option = field.findAll<HTMLElement>('[role="option"]').find(row => row.text().includes("EUR"))!.element;
+    option.focus();
+    expect(document.activeElement === option).toBe(true);
+    await field.setProps({ currencies: ["USD", "CNY"] });
+    await flushPromises();
+    expect(option.isConnected).toBe(false);
+    expect(document.activeElement?.getAttribute("role")).toBe("option");
+    field.unmount();
+  });
+
+  it("keeps the paste alert when the parent echoes the amount late", async () => {
+    // With a listener that does not answer, the bound amount stays 0 until the parent sets it.
+    const field = mount(J3AmountField, { props: { modelValue: 0, "onUpdate:modelValue": () => undefined } });
+    const input = field.get("input");
+    await input.trigger("focus");
+    await input.setValue("45");
+    await input.trigger("paste", { clipboardData: { getData: () => "abc" } });
+    await field.setProps({ modelValue: 45 });
+    expect(input.element.value).toBe("45");
+    expect(field.find('[role="alert"]').exists()).toBe(true);
     field.unmount();
   });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUpdate, onUpdated, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUpdate, onUpdated, ref, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   amountFieldDefaults,
@@ -68,12 +68,17 @@ const quickList = computed(() => {
 // A control that goes away while it has focus hands focus to the amount instead of dropping it on the page.
 let focusedBefore: Element | null = null;
 onBeforeUpdate(() => {
+  // One flush can render twice; the second time focus is already on the page, so keep the control from the first.
   const active = document.activeElement;
-  focusedBefore = active && root.value?.contains(active) ? active : null;
+  if (active && root.value?.contains(active)) focusedBefore = active;
 });
-onUpdated(() => {
-  if (focusedBefore && !focusedBefore.isConnected) input.value?.focus();
+onUpdated(async () => {
+  const control = focusedBefore;
   focusedBefore = null;
+  if (!control || control.isConnected) return;
+  // An open currency list moves focus to a remaining option in its own nextTick, which runs first.
+  await nextTick();
+  if (document.activeElement === document.body) input.value?.focus();
 });
 
 const hasMax = computed(() => typeof props.max === "number" && Number.isFinite(props.max) && props.max >= 0);
@@ -121,8 +126,12 @@ const rawText = ref("");
 watch(
   safeModelValue,
   next => {
+    if (focused.value && parseCleanAmount(rawText.value) === next) {
+      // A lone point counts as 0, so a reset to 0 looks like an echo but still ends the refused paste.
+      if (rawText.value === ".") pasteInvalid.value = false;
+      return;
+    }
     pasteInvalid.value = false;
-    if (focused.value && parseCleanAmount(rawText.value) === next) return;
     rawText.value = next ? formatGrouped(next) : "";
   },
   { immediate: true },

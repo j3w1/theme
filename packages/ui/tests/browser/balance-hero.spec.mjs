@@ -165,12 +165,16 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   expect(await page.evaluate(() => window.getEditableAmount())).toBe(1234.56);
   await page.evaluate(() => document.querySelector("#af-drag-source").remove());
 
-  // Undoing real typing never leaves an amount bound that the field does not show (#617).
+  // Undoing back to a lone point sets 0 (#617). Moving the caret keeps the point and the digit separate undo steps.
   await input.fill("");
-  await input.pressSequentially(".5");
-  await page.keyboard.press("ControlOrMeta+z");
-  const undone = await input.inputValue();
-  expect(await page.evaluate(() => window.getEditableAmount())).toBe(Number(undone === "." ? 0 : undone.replaceAll(",", "")));
+  await input.press(".");
+  await input.press("ArrowLeft");
+  await input.press("ArrowRight");
+  await input.press("5");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(0.5);
+  await input.press("ControlOrMeta+z");
+  await expect(input).toHaveValue(".");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(0);
 
   // Clicking a quick chip sets the value and activates aria-pressed styling.
   const chip10k = editRoot.locator("button.j3-amount-field-chip").nth(1);
