@@ -368,6 +368,59 @@ test("#598: room after the last digit, where a container turns it on, moves noth
     expect(on.filter(fits).map(item => item.room)).toEqual(Array(24).fill([1, 1]));
     expect(off.filter(fits).map(item => item.room)).toEqual(Array(24).fill([0, 0]));
     expect(on.map(({ room, ...rest }) => rest)).toEqual(off.map(({ room, ...rest }) => rest));
+    expect(offStops.length, "tab stops reached").toBeGreaterThan(12);
+    expect(onStops).toEqual(offStops);
+  }
+});
+
+test("#598: J3FxConverter's room at both edges of its amounts moves nothing and gains no scroll or tab stop", verification({
+  component: "j3fxconverter", category: "appearance",
+  states: ["ready"], variants: ["wrapped", "rtl", "narrow", "text-200"],
+  note: "Chromium boxes, scroll ranges and Tab order of the converter, compared with the room switched off.",
+}), async ({ page }) => {
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-fxc-result-val, .j3-fxc-fee { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-converter-room.ts").then(() => undefined));
+    await expect(page.locator("#money-converter-room .j3-money")).toHaveCount(32);
+  };
+  const read = () => page.locator("#money-converter-room .room").evaluateAll(rooms => rooms.map(room => {
+    const at = room.getBoundingClientRect(), round = n => Math.round(n * 10) / 10;
+    // [start, end] of each amount: the converted result, which a unit code follows, then the fee.
+    const edges = [...room.querySelectorAll(".j3-money-val")].map(el => {
+      const val = el.getBoundingClientRect(), num = el.querySelector(".j3-money-num").getBoundingClientRect();
+      const sides = [round(num.left - val.left), round(val.right - num.right)];
+      return room.dir === "ltr" ? sides : sides.reverse();
+    });
+    return { name: room.dataset.name, edges,
+      scroll: [room, ...room.querySelectorAll("*")].filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
+        ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
+      boxes: [room, ...room.querySelectorAll(".j3-fx-converter, .j3-fx-converter button, .j3-fxc-fee, .j3-money, .j3-money-num, .j3-money-code")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - at.x, y - at.y, width, height].map(round);
+      }) };
+  }));
+  const stops = async () => {
+    const seen = [];
+    for (let i = 0; i < 300; i += 1) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => document.activeElement?.closest("#money-converter-room")
+        && `${[...document.querySelectorAll("#money-converter-room *")].indexOf(document.activeElement)} ${document.activeElement.className}`);
+      if (!name || seen.includes(name)) break;
+      seen.push(name);
+    }
+    return seen;
+  };
+  for (const text of ["100%", "200%"]) {
+    await load(text, false);
+    const on = await read(), onStops = await stops();
+    await load(text, true);
+    const off = await read(), offStops = await stops();
+    const wide = item => item.name === "10000 ltr 480px" || item.name === "10000 rtl 480px";
+    expect(on.filter(wide).map(item => item.edges)).toEqual([[[1, 0], [1, 1]], [[1, 0], [1, 1]]]);
+    expect(off.filter(wide).map(item => item.edges)).toEqual([[[0, 0], [0, 0]], [[0, 0], [0, 0]]]);
+    expect(on.map(({ edges, ...rest }) => rest)).toEqual(off.map(({ edges, ...rest }) => rest));
+    expect(offStops.length, "tab stops reached").toBeGreaterThan(16);
     expect(onStops).toEqual(offStops);
   }
 });
