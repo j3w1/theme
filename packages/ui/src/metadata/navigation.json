@@ -122,6 +122,7 @@
   { "id": "j3prose", "group": "Text and content > Text", "route": "/components/j3prose/" },
   { "id": "j3pagination", "group": "Navigation > In the page", "route": "/components/j3pagination/" },
   { "id": "j3toolbar", "group": "Navigation > In the page", "route": "/components/j3toolbar/" },
+  { "id": "j3shortcutsdialog", "group": "Overlays > Dialogs", "route": "/components/j3shortcutsdialog/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
   { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
 ]
