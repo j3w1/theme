@@ -410,6 +410,8 @@ function requireSheetPaint(snapshot, rect, side) {
 export async function openV138Trigger(trigger, open, profile) {
   if (profile.touch) await trigger.tap();
   else if (open.pointer === "touch") {
+    // Vue drops an event that is not later than the handler it reaches, and the page's clock stands still.
+    await trigger.page().clock.setFixedTime(visualClock + 1);
     await trigger.evaluate(element => {
       const { x, y, width, height } = element.getBoundingClientRect();
       element.dispatchEvent(new element.ownerDocument.defaultView.PointerEvent("pointerdown", {
