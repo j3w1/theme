@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { mount, enableAutoUnmount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, Suspense } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import { J3CopyButton, J3Provider } from "../src/index";
 import paths from "../src/icons/paths.json";
@@ -149,6 +149,40 @@ it("keeps one region through a copy, the last button's leaving and a new button'
   expect(live()).toBe(node);
   // Nothing is being read any more, so the region goes with its last button.
   wrapper.unmount();
+  expect(live()).toBeNull();
+});
+
+it("keeps the region of a mounted button when a button that never mounted is left behind (#403)", async () => {
+  clipboard();
+  const pending = ref(true);
+  // A page that is left before its Suspense resolves: its button is set up and unmounted, never mounted.
+  const Never = defineComponent({ async setup() { await new Promise(() => undefined); return () => null; } });
+  const wrapper = mount(() => pending.value
+    ? h(Suspense, null, { default: () => h("div", [h(J3CopyButton, { text: "left" }), h(Never)]), fallback: () => "Loading" })
+    : h(J3CopyButton, { text: "here" }), { attachTo: document.body });
+  expect(wrapper.text()).toBe("Loading");
+  pending.value = false;
+  await nextTick();
+  for (let copy = 0; copy < 2; copy++) {
+    await wrapper.get("button").trigger("click");
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(live()?.textContent).toBe("Copied");
+  }
+});
+
+it("starts the reading time with the text, not with the copy (#403)", async () => {
+  clipboard();
+  // A page in the background: the frame waits.
+  let frame: FrameRequestCallback | undefined;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frame = callback; return 1; });
+  const wrapper = mount(J3CopyButton, { attachTo: document.body, props: { text: "once" } });
+  await wrapper.get("button").trigger("click");
+  wrapper.unmount();
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(live()?.textContent).toBe("");
+  frame!(0);
+  expect(live()?.textContent).toBe("Copied");
+  await vi.advanceTimersByTimeAsync(1000);
   expect(live()).toBeNull();
 });
 

@@ -5,11 +5,13 @@ import { topModal } from "./interaction";
 // so a message outlives the button that caused it (#403). It exists from the first mount, so its text changes in place,
 // and goes once the last user has left and the last message has had time to be read.
 interface Region {
-  users: number;
+  /** The mounted controls, by uid: a control can unmount without ever having mounted (a left Suspense branch). */
+  users: Set<number>;
   node?: HTMLElement;
   frame: number;
-  /** Runs from an announcement until its message has had time to be read. */
-  reading?: ReturnType<typeof setTimeout>;
+  /** True from an announcement until its message has been there long enough to be read. */
+  reading: boolean;
+  timer?: ReturnType<typeof setTimeout>;
   stopTracking?: () => void;
 }
 const READ_MS = 1000;
@@ -25,7 +27,7 @@ function drawRegion(doc: Document) {
 }
 
 function clearUnused(region: Region) {
-  if (region.users || region.reading !== undefined) return;
+  if (region.users.size || region.reading) return;
   region.stopTracking?.();
   region.stopTracking = undefined;
   region.node?.remove();
@@ -73,31 +75,31 @@ function trackTarget(region: Region, source: HTMLElement) {
 }
 
 export function useCopyStatus() {
-  const { appContext } = getCurrentInstance()!;
-  const region = regions.get(appContext) ?? { users: 0, frame: 0 };
+  const { appContext, uid } = getCurrentInstance()!;
+  const region = regions.get(appContext) ?? { users: new Set<number>(), frame: 0, reading: false };
   regions.set(appContext, region);
   onMounted(() => {
-    region.users++;
+    region.users.add(uid);
     region.node ??= drawRegion(document);
   });
   onBeforeUnmount(() => {
-    region.users--;
-    clearUnused(region);
+    if (region.users.delete(uid)) clearUnused(region);
   });
 
   function announce(source: HTMLElement, message: string) {
     trackTarget(region, source);
     cancelAnimationFrame(region.frame);
-    clearTimeout(region.reading);
+    clearTimeout(region.timer);
+    region.reading = true;
     // Clearing and refilling in separate frames makes consecutive identical results audible.
     if (region.node) region.node.textContent = "";
-    const finish = () => { region.reading = undefined; clearUnused(region); };
-    region.reading = setTimeout(finish, READ_MS);
     region.frame = requestAnimationFrame(() => {
       if (region.node) region.node.textContent = message;
-      // A page in the background can hold the frame back; the time to read starts with the text.
-      clearTimeout(region.reading);
-      region.reading = setTimeout(finish, READ_MS);
+      // The time to read starts with the text: a page in the background holds the frame back.
+      region.timer = setTimeout(() => {
+        region.reading = false;
+        clearUnused(region);
+      }, READ_MS);
     });
   }
   return { announce };
