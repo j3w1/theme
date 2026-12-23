@@ -163,7 +163,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
-  J3ImageViewer: 30 * 1024, // expected 27279 B: 24173 B measured before the shortcuts sheet, plus the 3106 B it added to J3TextViewer (+10 % = 30006.9 B, next KiB); composes J3Card, J3Button, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
+  J3ImageViewer: 30 * 1024, // measured 27718 B hosted CI 159018037433 (+10 % = 30489.8 B, next KiB); composes J3Card, J3Button, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
   J3Lightbox: 23 * 1024, // measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); composes J3Dialog -> J3ScrollArea, J3Button and J3Icon
   J3TextViewer: 28 * 1024, // measured 25396 B from a local single-import build (gzip 9; +10 % = 27935.6 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState and J3ErrorState
   // C6 components (C5/C6 coordinator).

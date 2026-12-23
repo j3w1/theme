@@ -32,7 +32,8 @@ if (input) {
   }
 
   const Host = defineComponent(() => {
-    provide("j3-specimen", true);
+    // Only the lightbox: the image viewer's closed shortcuts sheet would show as an empty inline frame.
+    if (input.component === "J3Lightbox") provide("j3-specimen", true);
     return () => (input.component === "J3Lightbox" ? h(J3Lightbox, props) : h(J3ImageViewer, props));
   });
 
