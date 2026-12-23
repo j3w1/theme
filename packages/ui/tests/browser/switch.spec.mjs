@@ -298,3 +298,33 @@ test("J3Switch loading is aria-busy on the one switch button and keeps its name;
   await expect(busy).not.toHaveAttribute("aria-busy", /./);
   expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: false });
 });
+
+test("J3Switch's one-line row stays 24 px at 200% text and never touches the next row (A247)", verification({
+  component: "j3switch", category: "reflow",
+  states: ["off"], variants: ["long-label", "200% text"],
+  note: "Chromium layout of two rows directly under each other at 100% and 200% root text. A switch label does not wrap, so the row never grows.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const scale of ["100%", "200%"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+    const rows = await root.locator("#rows > button").evaluateAll(controls => controls.map(control => {
+      const label = control.querySelector(".j3-switch-label");
+      const box = control.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
+      const style = getComputedStyle(label);
+      const lineHeight = parseFloat(style.lineHeight);
+      const halfLeading = (lineHeight - parseFloat(style.fontSize)) / 2;
+      return {
+        height: box.height, lineHeight, lines: Math.round(text.height / lineHeight),
+        offCentre: Math.abs((text.top + text.bottom - box.top - box.bottom) / 2),
+        textTop: text.top + halfLeading, textBottom: text.bottom - halfLeading,
+      };
+    }));
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row, scale).toMatchObject({ lines: 1, height: 24 });
+      expect(row.offCentre, scale).toBeLessThanOrEqual(0.5);
+    }
+    expect(rows[0].textBottom, scale).toBeLessThanOrEqual(rows[1].textTop + 0.5);
+  }
+});

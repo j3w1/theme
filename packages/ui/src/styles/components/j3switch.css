@@ -14,7 +14,6 @@
     box-sizing: border-box;
     width: fit-content;
     min-width: 0;
-    height: var(--v5-size-control-height);
     min-height: var(--v5-size-control-height);
     margin: 0;
     padding: 0 var(--v5-size-space-2);
@@ -32,6 +31,8 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
+  /* A247: the row's 24 px is a minimum, and a one-line label keeps it at every text scale (as in j3checkbox.css). */
+  .j3-switch .j3-switch-label { margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px)); }
   .j3-switch .j3-switch-track {
     display: flex;
     flex: none;

@@ -333,3 +333,37 @@ test("J3Checkbox with no label is named by an aria-label or aria-labelledby attr
   await expect(at(root, "aria-label")).toHaveClass(/\brow-box\b/);
   await expect(at(root, "aria-label")).toHaveAttribute("style", "margin: 2px;");
 });
+
+test("J3Checkbox's row grows with a wrapped label and never touches the next row (A247)", verification({
+  component: "j3checkbox", category: "reflow",
+  states: ["rest"], variants: ["wrapped-label", "200% text"],
+  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px; each extra line adds one line height.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  for (const scale of ["100%", "200%"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+    const rows = await root.locator("#rows button").evaluateAll(controls => controls.map(control => {
+      const label = control.querySelector(".j3-checkbox-label");
+      const box = control.getBoundingClientRect();
+      const text = label.getBoundingClientRect();
+      const style = getComputedStyle(label);
+      const lineHeight = parseFloat(style.lineHeight);
+      const halfLeading = (lineHeight - parseFloat(style.fontSize)) / 2;
+      return {
+        height: box.height, lineHeight, lines: Math.round(text.height / lineHeight),
+        offCentre: Math.abs((text.top + text.bottom - box.top - box.bottom) / 2),
+        textTop: text.top + halfLeading, textBottom: text.bottom - halfLeading,
+      };
+    }));
+    expect(rows).toHaveLength(3);
+    expect(rows[0], scale).toMatchObject({ lines: 1, height: 24 });
+    expect(rows[2], scale).toMatchObject({ lines: 1, height: 24 });
+    expect(rows[1].lines, scale).toBeGreaterThan(1);
+    for (const row of rows) {
+      const expected = Math.max(24, row.lines * row.lineHeight - Math.max(0, row.lineHeight - 24));
+      expect(Math.abs(row.height - expected), scale).toBeLessThanOrEqual(0.5);
+      expect(row.offCentre, scale).toBeLessThanOrEqual(0.5);
+    }
+    for (let i = 0; i < rows.length - 1; i++) expect(rows[i].textBottom, scale).toBeLessThanOrEqual(rows[i + 1].textTop + 0.5);
+  }
+});
