@@ -3,6 +3,8 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 // A pane that opens too short for its stored place (#582, Analyst A235). The retries end after 1.5 s.
 const RETRIED = 1700;
+// The panes have a fixed size, so the narrow project would repeat the same cases.
+test.skip(({ viewport }) => viewport.width < 600, "same layout as desktop");
 const PANES = { j3scrollarea: id => `#${id} > .j3-scroll-area-viewport`, j3panel: id => `#${id} .j3-panel-body`, j3sidebarnav: id => `#${id}` };
 
 for (const [component, selector] of Object.entries(PANES)) {
