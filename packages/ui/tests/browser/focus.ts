@@ -54,6 +54,7 @@ import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
+import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -435,6 +436,34 @@ createApp(() => [
     right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
     state: "partial",
     note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
+  // One slice and one period so the focus walk sees one stop per repeated button part without a duplicate part name.
+  box("J3AllocationSplit", h(J3AllocationSplit, {
+    title: "December settlement split",
+    currency: "USD",
+    items: [{ id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" }],
+  })),
+  box("J3CashFlow", h(J3CashFlow, {
+    title: "Monthly cash flow",
+    currency: "USD",
+    periods: [{ label: "Dec", in: 53400, out: 32700 }],
+  })),
+  box("J3Budget", h(J3Budget, {
+    label: "Monthly freight budget",
+    spent: 13200,
+    limit: 26000,
+    currency: "USD",
+    pacePct: 55,
+  })),
+  box("J3PnLCalendar", h(J3PnLCalendar, {
+    month: "Dec 2026",
+    currency: "USD",
+    startOffset: 2,
+    days: [
+      { day: 1, amount: 1420 },
+      { day: 2, amount: -380 },
+      { day: 3, amount: 920 },
+    ],
   })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),

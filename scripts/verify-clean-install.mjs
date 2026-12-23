@@ -147,6 +147,10 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
   J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
   J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
+  J3AllocationSplit: 26 * 1024, // measured 23304 B (+10 % = 25635 B, next KiB; composes J3Table, J3Button, J3Money, J3Skeleton and J3ErrorState)
+  J3CashFlow: 26 * 1024, // measured 23621 B (+10 % = 25984 B, next KiB; composes J3Table, J3ScrollArea, J3Button, J3Money, J3Skeleton and J3ErrorState)
+  J3Budget: 9 * 1024, // measured 7793 B (+10 % = 8573 B, next KiB; composes J3Money, J3Status and J3Skeleton)
+  J3PnLCalendar: 27 * 1024, // measured 24263 B (+10 % = 26690 B, next KiB; composes J3Table, J3Button, J3Money, J3Skeleton and useDrag)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
@@ -754,6 +758,10 @@ export default defineConfig({
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
       <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
+      <J3AllocationSplit title="December settlement split" currency="USD" :items="[{ id: 'goods', label: 'Inventory goods', amount: 64200, color: 'money-in' }]" @select="(item) => item.label" @retry="() => undefined" />
+      <J3CashFlow title="6-month cash flow" currency="USD" :periods="[{ label: 'Dec', in: 53400, out: 32700 }]" @select="(period) => period.label" @retry="() => undefined" />
+      <J3Budget label="Monthly freight budget" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
+      <J3PnLCalendar month="Dec 2026" currency="USD" :days="[{ day: 1, amount: 1420 }, { day: 2, amount: -380 }]" @select="(day) => day.day" />
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
       <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />

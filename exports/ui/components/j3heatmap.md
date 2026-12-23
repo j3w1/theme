@@ -95,7 +95,9 @@ Import from `@j3w1/ui`.
 - `--color-v5-track`
 - `--font-weight-bold`
 - `--font-weight-regular`
+- `--v5-size-control-height`
 - `--v5-size-hair`
+- `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`

@@ -103,6 +103,10 @@
 @import "./components/j3assetrow.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
+@import "./components/j3allocationsplit.css";
+@import "./components/j3cashflow.css";
+@import "./components/j3budget.css";
+@import "./components/j3pnlcalendar.css";
 @import "./components/j3heatmap.css";
 @import "./components/j3funnel.css";
 @import "./components/j3gantt.css";

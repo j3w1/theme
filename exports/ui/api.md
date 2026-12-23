@@ -2162,6 +2162,75 @@ Import from `@j3w1/ui`.
 | `resolve` | — |
 | `retry` | — |
 
+## J3AllocationSplit
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Allocation"` |
+| `currency` | `string` | No | `"USD"` |
+| `items` | `readonly J3AllocationSplitItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3AllocationSplitItem` |
+| `retry` | — |
+
+## J3CashFlow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Cash flow"` |
+| `currency` | `string` | No | `"USD"` |
+| `periods` | `readonly J3CashFlowPeriod[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `period: J3CashFlowPeriod` |
+| `retry` | — |
+
+## J3Budget
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Monthly logistics budget"` |
+| `spent` | `number` | No | `0` |
+| `limit` | `number` | No | `1000` |
+| `currency` | `string` | No | `"USD"` |
+| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` |
+| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` |
+| `pacePct` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3PnLCalendar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `month` | `string` | No | `"Dec 2026"` |
+| `currency` | `string` | No | `"USD"` |
+| `days` | `readonly J3PnLDay[]` | No | — |
+| `startOffset` | `number` | No | `2` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `day: J3PnLDay` |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.

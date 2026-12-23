@@ -169,6 +169,9 @@
   :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-ledger, .j3-reconcile)[data-j3-selectable="all"]) { user-select: all; }
+  :where(:is(.j3-allocation-split, .j3-cash-flow, .j3-budget, .j3-pnl-calendar)[data-j3-selectable="true"]) { user-select: text; }
+  :where(:is(.j3-allocation-split, .j3-cash-flow, .j3-budget, .j3-pnl-calendar)[data-j3-selectable="false"]) { user-select: none; }
+  :where(:is(.j3-allocation-split, .j3-cash-flow, .j3-budget, .j3-pnl-calendar)[data-j3-selectable="all"]) { user-select: all; }
   :where(:is(.j3-heatmap, .j3-funnel-plot, .j3-gantt, .j3-milestone-track, .j3-uptime-bar-plot)[data-j3-selectable="true"]) { user-select: text; }
   :where(:is(.j3-heatmap, .j3-funnel-plot, .j3-gantt, .j3-milestone-track, .j3-uptime-bar-plot)[data-j3-selectable="false"]) { user-select: none; }
   :where(:is(.j3-heatmap, .j3-funnel-plot, .j3-gantt, .j3-milestone-track, .j3-uptime-bar-plot)[data-j3-selectable="all"]) { user-select: all; }
