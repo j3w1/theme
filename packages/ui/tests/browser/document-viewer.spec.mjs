@@ -287,3 +287,51 @@ test("J3DocumentViewer fits 1440 px and 412 px, touch, forced colours and server
     expect(errors).toEqual([]);
   });
 });
+
+test("J3DocumentViewer opens its shortcuts sheet in the page and in full screen", verification({
+  component, category: "keyboard",
+  states: ["shortcuts", "fullscreen"], variants: ["single"],
+  note: "Chromium: the ? button and key open the sheet, ? and Escape close it and focus returns; in full screen the sheet draws above the viewer, keeps Tab, and Escape closes only the sheet first. At both sizes and at 200 % text the sheet stays inside the page.",
+}), async ({ page }) => {
+  const viewer = await fixture(page);
+  const sheet = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const help = viewer.locator(".j3-doc-viewer-help");
+  await help.focus();
+  await page.keyboard.press("Enter");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator(".j3-shortcuts-dialog-row")).toHaveCount(7);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(help).toBeFocused();
+  await expect(viewer.locator(".j3-doc-viewer-count")).toHaveText("Page 1 of 3");
+
+  await viewer.focus();
+  await page.keyboard.press("f");
+  await expect(viewer).toHaveCSS("position", "fixed");
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(viewer).toHaveCSS("position", "fixed");
+  await expect(viewer).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCSS("position", "relative");
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  const box = await sheet.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await page.keyboard.press("?");
+  await expect(sheet).toBeHidden();
+});

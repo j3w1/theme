@@ -1131,7 +1131,7 @@
       "name": "J3DocumentViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare, and a page and zoom kept with the browser history entry.",
-      "usage": "Renders offline vector pages with a selectable text layer and local PDF download.",
+      "usage": "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.",
       "onPhones": "Pinch or double-tap to zoom. Pan after zooming and release to settle the page.",
       "doAndDont": {
         "do": [],

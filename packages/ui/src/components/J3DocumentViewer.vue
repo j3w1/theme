@@ -3,6 +3,7 @@ import { computed, inject, onMounted, provide, ref, useTemplateRef, watch } from
 import { J3_CONFIG_KEY, resolveConfig, selectionKey, useJ3Config, useSelectable, type J3Selectable } from "../config";
 import { matches } from "../metadata/display";
 import {
+  DOCUMENT_VIEWER_SHORTCUTS,
   documentViewerDefaults,
   type J3DocumentViewerEvents,
   type J3DocumentViewerProps,
@@ -22,6 +23,7 @@ import J3ErrorState from "./J3ErrorState.vue";
 import J3Icon from "./J3Icon.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3SearchField from "./J3SearchField.vue";
+import J3ShortcutsDialog from "./J3ShortcutsDialog.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 
 defineOptions({ name: "J3DocumentViewer" });
@@ -183,8 +185,15 @@ function follow(event: Event): void {
 
 const full = ref(false);
 useViewerFullscreen(full, root, () => { full.value = false; });
-// A loading, error or empty viewer has no Exit button, so it never covers the page.
-watch(ready, (now) => { if (!now) full.value = false; });
+const help = ref(false);
+// Without comparePages the C key does nothing, so the sheet leaves its row out.
+const shortcuts = computed(() => DOCUMENT_VIEWER_SHORTCUTS.filter((item) => earlier.value.length || item.keys[0] !== "C"));
+// A loading, error or empty viewer has no Exit button and no sheet, so leaving the document closes both.
+watch(ready, (now) => {
+  if (now) return;
+  full.value = false;
+  help.value = false;
+});
 
 // The link carries the page's own address, which only the browser knows and which can change without the viewer.
 const link = ref("");
@@ -211,7 +220,10 @@ function onKeydown(event: KeyboardEvent): void {
   const target = event.target as HTMLElement;
   if (!ready.value || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
   if (target.closest("input, textarea, select, [contenteditable]")) return;
+  // The sheet sits inside the viewer, so its keys arrive here too: only ? acts, and closes it.
+  if (help.value && event.key !== "?") return;
   const actions: Record<string, () => void> = {
+    "?": () => { if (!event.repeat) help.value = !help.value; },
     "+": () => motion.scale(zoom.value + ZOOM_STEP),
     "=": () => motion.scale(zoom.value + ZOOM_STEP),
     "-": () => motion.scale(zoom.value - ZOOM_STEP),
@@ -284,6 +296,7 @@ const stage: Record<string, unknown> = { "data-j3-viewer-stage": "" };
           <J3CopyButton v-if="docId" class="j3-doc-viewer-copy-link" :text="link" label="Copy link" show-label />
           <J3Button class="j3-doc-viewer-download" variant="tertiary" icon="download" aria-label="Download PDF" @click="download" />
           <J3Button class="j3-doc-viewer-print" variant="tertiary" icon="print" aria-label="Print document" @click="print" />
+          <J3Button class="j3-doc-viewer-help" variant="tertiary" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-keyshortcuts="?" @click="help = true">?</J3Button>
           <J3Button class="j3-doc-viewer-screen" variant="tertiary" :aria-pressed="full" @click="full = !full">{{ full ? "Exit" : "Full screen" }}</J3Button>
         </div>
       </header>
@@ -362,8 +375,9 @@ const stage: Record<string, unknown> = { "data-j3-viewer-stage": "" };
 
       <footer class="j3-doc-viewer-foot">
         <small>Select text to copy a passage.</small>
-        <small>Ctrl+wheel zooms around pointer</small>
+        <small>Press ? for shortcuts · Ctrl+wheel zooms around pointer</small>
       </footer>
+      <J3ShortcutsDialog v-model:open="help" :items="shortcuts" :selectable="scopedSelection" />
     </template>
   </J3Card>
 </template>

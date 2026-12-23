@@ -1,5 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
+import type { J3Shortcut } from "./shortcuts-dialog.ts";
 
 /** A titled group of text lines on a page. */
 export interface J3DocumentViewerBlock {
@@ -71,6 +72,17 @@ export const documentViewerDefaults = {
   error: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3DocumentViewerProps>;
+
+/** v1.38's rows of the "?" sheet. */
+export const DOCUMENT_VIEWER_SHORTCUTS: readonly J3Shortcut[] = [
+  { label: "Previous / next page", keys: ["←", "→"] },
+  { label: "Zoom in, zoom out, reset to 100%", keys: ["+", "−", "0"] },
+  { label: "Rotate 90° clockwise", keys: ["R"] },
+  { label: "Toggle side-by-side version compare", keys: ["C"] },
+  { label: "Toggle full screen (focus-trapped)", keys: ["F"] },
+  { label: "Show or hide keyboard shortcuts", keys: ["?"] },
+  { label: "Close full screen or shortcuts", keys: ["Esc"] },
+];
 
 export const documentViewerMetadata = {
   props: {

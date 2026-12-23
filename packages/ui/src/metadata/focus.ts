@@ -509,6 +509,7 @@ export const focusRings = {
     { part: "The Copy link button (when docId is set)", selector: ".j3-doc-viewer-copy-link > button", ring: "J3Button" },
     { part: "The Download PDF button", selector: "button.j3-doc-viewer-download", ring: "J3Button" },
     { part: "The Print document button", selector: "button.j3-doc-viewer-print", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-doc-viewer-help", ring: "J3Button" },
     { part: "The Full screen button, which reads Exit in full screen", selector: "button.j3-doc-viewer-screen", ring: "J3Button" },
     { part: "The search field (when Find is on)", selector: ".j3-doc-viewer-search .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
     { part: "The previous match button (when Find has matches)", selector: "button.j3-doc-viewer-match-prev:not(:disabled)", ring: "J3Button" },

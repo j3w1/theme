@@ -170,6 +170,69 @@ describe("J3DocumentViewer keys and controls", () => {
     expect(wrapper.classes()).not.toContain("j3-doc-viewer--full");
   });
 
+  const shortcuts = (wrapper: VueWrapper) => wrapper.get<HTMLDialogElement>("dialog.j3-shortcuts-dialog");
+  const rows = (wrapper: VueWrapper) => shortcuts(wrapper).findAll(".j3-shortcuts-dialog-row").map((row) => [
+    row.get(".j3-shortcuts-dialog-label").text(), ...row.findAll("kbd").map((item) => item.text()),
+  ]);
+  const openSheet = async (wrapper: VueWrapper) => {
+    await press(wrapper, "?", { shiftKey: true });
+    await vi.waitFor(() => expect(shortcuts(wrapper).element.open).toBe(true));
+  };
+
+  it("opens the shortcuts sheet from its button and with ?, and closes it with ? and Close", async () => {
+    const wrapper = viewer({ comparePages: EARLIER });
+    const help = button(wrapper, "help");
+    expect(help.attributes()).toMatchObject({ "aria-label": "Keyboard shortcuts", "aria-haspopup": "dialog", "aria-keyshortcuts": "?" });
+    expect(shortcuts(wrapper).find(".j3-dialog-content").exists()).toBe(false);
+    (help.element as HTMLElement).focus();
+    await help.trigger("click");
+    await vi.waitFor(() => expect(shortcuts(wrapper).element.contains(document.activeElement)).toBe(true));
+    expect(rows(wrapper)).toEqual([
+      ["Previous / next page", "←", "→"], ["Zoom in, zoom out, reset to 100%", "+", "−", "0"], ["Rotate 90° clockwise", "R"],
+      ["Toggle side-by-side version compare", "C"], ["Toggle full screen (focus-trapped)", "F"],
+      ["Show or hide keyboard shortcuts", "?"], ["Close full screen or shortcuts", "Esc"],
+    ]);
+    await shortcuts(wrapper).trigger("keydown", { key: "?" });
+    await vi.waitFor(() => expect(shortcuts(wrapper).element.open).toBe(false));
+    expect(document.activeElement).toBe(help.element);
+    await openSheet(wrapper);
+    await shortcuts(wrapper).trigger("keydown", { key: "?", repeat: true });
+    expect(shortcuts(wrapper).element.open).toBe(true);
+    await shortcuts(wrapper).get(".j3-dialog-close").trigger("click");
+    await vi.waitFor(() => expect(shortcuts(wrapper).element.open).toBe(false));
+  });
+
+  it("ignores ? with a modifier or in the search field, and lists C only with an earlier version", async () => {
+    const wrapper = viewer();
+    await press(wrapper, "?", { ctrlKey: true });
+    await button(wrapper, "find").trigger("click");
+    await wrapper.get("input").trigger("keydown", { key: "?" });
+    expect(shortcuts(wrapper).element.open).toBe(false);
+    await openSheet(wrapper);
+    expect(rows(wrapper).map((row) => row[1])).toEqual(["←", "+", "R", "F", "?", "Esc"]);
+  });
+
+  it("keeps the document still behind the sheet", async () => {
+    const wrapper = viewer({ comparePages: EARLIER });
+    await openSheet(wrapper);
+    for (const key of ["+", "-", "1", "r", "f", "c", "ArrowRight", "PageDown"]) await shortcuts(wrapper).trigger("keydown", { key });
+    expect([count(wrapper), zoom(wrapper)]).toEqual(["Page 1 of 3", "100%"]);
+    expect(sheet(wrapper).attributes("style")).toContain("rotate(0deg)");
+    expect(wrapper.classes()).not.toContain("j3-doc-viewer--full");
+    expect(button(wrapper, "compare").attributes("aria-pressed")).toBe("false");
+  });
+
+  it("does not bring the sheet back when the document goes away and returns", async () => {
+    const wrapper = viewer();
+    await openSheet(wrapper);
+    await wrapper.setProps({ loading: true });
+    expect(wrapper.find("dialog").exists()).toBe(false);
+    await wrapper.setProps({ loading: false });
+    expect(shortcuts(wrapper).element.open).toBe(false);
+    expect(shortcuts(wrapper).find(".j3-dialog-content").exists()).toBe(false);
+    expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
+  });
+
   it("finds text by page, steps through the matches and marks them", async () => {
     const wrapper = viewer({ initialPage: 3 });
     await button(wrapper, "find").trigger("click");

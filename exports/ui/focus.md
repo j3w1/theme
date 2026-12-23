@@ -230,6 +230,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DocumentViewer | The Copy link button (when docId is set) | J3Button's ring |
 | J3DocumentViewer | The Download PDF button | J3Button's ring |
 | J3DocumentViewer | The Print document button | J3Button's ring |
+| J3DocumentViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
 | J3DocumentViewer | The Full screen button, which reads Exit in full screen | J3Button's ring |
 | J3DocumentViewer | The search field (when Find is on) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DocumentViewer | The previous match button (when Find has matches) | J3Button's ring |
