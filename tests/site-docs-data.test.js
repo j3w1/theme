@@ -190,8 +190,11 @@ test("component page models load live example source, API rows, and all seven ca
   assert.ok(rows.some(([name]) => name === "@click"));
   assert.ok(rows.some(([name]) => name === "#default"));
   assert.ok(rows.some(([name]) => name === "focus()"));
-  // Contracts carry no descriptions yet, and the site never writes its own.
-  for (const row of rows) assert.equal(row[2], "", row[0]);
+  // Every description comes from the contract; the site never writes its own.
+  const { props, events, slots, methods } = buttonContract.component;
+  const described = [props, events, slots, methods].flatMap((members) => Object.values(members).map((spec) => spec.description));
+  assert.ok(described.every(Boolean));
+  assert.deepEqual(rows.map((row) => row[2]), described);
   assert.equal(
     buildApiTableRows({ props: { label: { type: "string", description: "Names the button." } } })[0][2],
     "Names the button.",
