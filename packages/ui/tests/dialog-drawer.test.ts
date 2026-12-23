@@ -578,8 +578,8 @@ describe("J3Dialog and J3Drawer (C2-16)", () => {
 
   it("fails the A87.1 (#450) temporary parity entries as stale once J3Button exposes a dialog tone hook", () => {
     const sampleEntries = [{ id: "a87-1-sample", removalTrigger: 450 }];
-    // Current shipped J3Button has no dialog header/footer tone hook, so the builder returns the entries.
-    expect(buildA87DialogButtonEntries(sampleEntries)).toEqual(sampleEntries);
+    // The shipped J3Button now has the tone hooks and the #450 entries are deleted, so the builder refuses any new one.
+    expect(() => buildA87DialogButtonEntries(sampleEntries)).toThrow(/Stale A87\.1 entry \(#450\)/);
 
     const baselineMeta = `export const buttonMetadata = {
       props: {
