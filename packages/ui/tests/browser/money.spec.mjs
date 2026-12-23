@@ -125,6 +125,9 @@ test("J3Money sizes, unit code chip, masked width preservation, hero meta, and 6
   }));
   expect(tight.filter(line => !line.endsWith(" 0,0"))).toEqual([]);
   expect(tight).toHaveLength(16);
+  // #580: room before the first character is off unless a container turns it on.
+  expect(await root.locator("#m-list-code").evaluate(el =>
+    el.querySelector(".j3-money-num").getBoundingClientRect().left - el.querySelector(".j3-money-val").getBoundingClientRect().left)).toBe(0);
   // The root clips nothing, so the focus ring of an amount that scrolls keeps all four sides.
   await expect(root.locator("#m-list-code")).toHaveCSS("overflow", "visible");
 
@@ -270,6 +273,56 @@ test("the shared first-paint privacy guard hides opt-in text and ARIA without mo
   });
   await expect(region.getByRole("button", { name: "April cash flow, amounts hidden", exact: true })).toBeVisible();
   expect(await region.ariaSnapshot()).not.toContain("640");
+});
+
+test("#580: containers that give an amount room before its first character move nothing and gain no scroll or tab stop", verification({
+  component: "j3money", category: "appearance",
+  states: ["inflow", "outflow"], variants: ["document-card", "asset-row", "rtl", "narrow", "text-200"],
+  note: "Chromium boxes, scroll ranges and Tab order of J3DocumentCard and J3AssetRow in unpadded scrollers, compared with the room switched off.",
+}), async ({ page }) => {
+  // A fresh page per version: switching the styles in place can leave stale scrollbars behind.
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-doc-card-amount.j3-doc-card-amount, .j3-asset-row > .j3-asset-val.j3-asset-val { --j3-money-start-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-room.ts").then(() => undefined));
+    await expect(page.locator("#money-room .j3-money")).toHaveCount(72);
+    await expect(page.locator("#money-room .j3-doc-card--list")).toHaveCount(12);
+  };
+  const read = () => page.locator("#money-room .room").evaluateAll(rooms => rooms.map(room => {
+    const at = room.getBoundingClientRect(), all = [room, ...room.querySelectorAll("*")];
+    const num = room.querySelector(".j3-money-num").getBoundingClientRect(), val = room.querySelector(".j3-money-val").getBoundingClientRect();
+    const start = room.dir === "ltr" ? num.left - val.left : val.right - num.right;
+    return { name: room.dataset.name, room: Math.round(start * 10) / 10,
+      // An amount's own box: only whether it scrolls, since one that is 0 px wide already scrolls through all its digits.
+      scroll: all.filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
+        ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
+      boxes: [room, ...room.querySelectorAll(".j3-money, .j3-money-num, .j3-money-code, .j3-change-pill")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - at.x, y - at.y, width, height].map(n => Math.round(n * 10) / 10);
+      }) };
+  }));
+  const stops = async () => {
+    await page.evaluate(() => { document.activeElement?.blur(); getSelection()?.removeAllRanges(); });
+    const seen = [];
+    for (let i = 0; i < 300; i += 1) {
+      await page.keyboard.press("Tab");
+      const name = await page.evaluate(() => document.activeElement?.closest("#money-room") && `${document.activeElement.closest(".room")?.dataset.name} ${document.activeElement.className}`);
+      if (!name || seen.includes(name)) break;
+      seen.push(name);
+    }
+    return seen;
+  };
+  for (const text of ["100%", "200%"]) {
+    await load(text, false);
+    const on = await read(), onStops = await stops();
+    await load(text, true);
+    const off = await read(), offStops = await stops();
+    expect(on.map(item => item.room)).toEqual(Array(72).fill(1));
+    expect(off.map(item => item.room)).toEqual(Array(72).fill(0));
+    expect(on.map(({ room, ...rest }) => rest)).toEqual(off.map(({ room, ...rest }) => rest));
+    expect(onStops.length).toBeGreaterThan(12);
+    expect(onStops).toEqual(offStops);
+  }
 });
 
 test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({

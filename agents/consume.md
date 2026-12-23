@@ -241,7 +241,8 @@ deviations again.
 
 - `revision` is always the full commit, even when `ref` is a tag.
 - `exports` keys are the repository-relative paths listed in
-  `exports/digests.json`, for exactly the files you read.
+  `exports/digests.json`, for exactly the files you read. A release tag lists
+  every export; other commits list only `exports/tokens.resolved.json`.
 - `deviations` may be empty, but must be present.
 
 ## The short prompt

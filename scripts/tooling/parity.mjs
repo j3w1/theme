@@ -162,28 +162,51 @@ function watchRequests(ctx, blocked) {
   };
 }
 
+/** The middle of an element's first line of text, in the page, or null when it draws none (A213). */
+function firstLineMiddle(element) {
+  const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = element.ownerDocument.createRange();
+  const rects = [];
+  while (walker.nextNode()) {
+    range.selectNodeContents(walker.currentNode);
+    rects.push(...[...range.getClientRects()].filter(({ width, height }) => width > 0 && height > 0));
+  }
+  if (!rects.length) return null;
+  const [{ top, bottom }] = rects;
+  const line = rects.filter(rect => { const middle = (rect.top + rect.bottom) / 2; return middle > top && middle < bottom; });
+  return { x: (Math.min(...line.map(rect => rect.left)) + Math.max(...line.map(rect => rect.right))) / 2, y: (top + bottom) / 2 };
+}
+
 /**
  * Real input: a pointer move for hover, Shift+Tab then Tab for keyboard focus, a held button for pressed, on the root
- * or on the listed part the state names as its target.
+ * or on the listed part the state names as its target. The mouse goes to the middle of the part's box, or with
+ * hoverPoint "first-line" to the middle of its first line; that point is returned, for values.json.
  */
-async function drive(page, selector, how, partSelector = ":scope") {
+export async function drive(page, selector, how, partSelector = ":scope", hoverPoint) {
   const part = await page.locator(selector).evaluateHandle((root, partSelector) => {
     const found = partSelector === ":scope" ? [root] : [...root.querySelectorAll(partSelector)];
     if (found.length !== 1) throw new Error(`Drive target ${partSelector} matched ${found.length}, expected 1`);
     return found[0];
   }, partSelector);
-  const center = async () => {
-    const box = await part.boundingBox();
-    return [box.x + box.width / 2, box.y + box.height / 2];
-  };
-  if (how === "hover") await page.mouse.move(...await center());
-  if (how === "pressed") { await page.mouse.move(...await center()); await page.mouse.down(); }
+  let point = null;
+  if (how === "hover" || how === "pressed") {
+    if (hoverPoint === "first-line") {
+      point = await part.evaluate(firstLineMiddle);
+      if (!point) throw new Error(`hoverPoint "first-line": ${partSelector} draws no line box`);
+      await page.mouse.move(point.x, point.y);
+    } else {
+      const box = await part.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    }
+    if (how === "pressed") await page.mouse.down();
+  }
   if (how === "focus") {
     await part.evaluate(element => element.focus());
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
   }
   await settle(page);
+  return point;
 }
 
 /**
@@ -549,7 +572,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }, { selector: v138Selector, parts: partsOf(component, state), copy: component.kit.copy ?? {} });
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
-    await drive(page, v138Selector, how, partsOf(component, state)[target]);
+    const hoverPoint = await drive(page, v138Selector, how, partsOf(component, state)[target], state.hoverPoint);
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
@@ -615,7 +638,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, ...(hoverPoint ? { hoverPoint } : {}), prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -744,7 +767,7 @@ async function captureKit(browser, {
     await settle(page);
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
-    await drive(page, state.kit, how, partsOf(component, state)[target]);
+    const hoverPoint = await drive(page, state.kit, how, partsOf(component, state)[target], state.hoverPoint);
     const result = await measure(page, state.kit, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
@@ -781,7 +804,7 @@ async function captureKit(browser, {
     const png = sheet ? await shotSheet(page, state.kit, clip, result.viewport, profile.dpr) : await shot(page, clip);
     if (sheet) sheet.layout = await page.$eval(state.kit, sheetLayout);
     requestsClean("Kit");
-    return { ...result, prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, ...(hoverPoint ? { hoverPoint } : {}), prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }

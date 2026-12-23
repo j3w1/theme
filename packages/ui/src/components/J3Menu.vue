@@ -307,19 +307,34 @@ onMounted(() => {
           panel.focus({ preventScroll: true });
         }
       };
-      const onDocFocusin = () => {
+      // After an item blurred to nothing, the next focus decides (#513): in the menu (panel or trigger) it stays open, anywhere
+      // else it closes. The menu's own root judges by its composedPath, which shows slotted and custom-element triggers.
+      // That root never hears focus landing outside its shadow host, so each tree around it reports only that.
+      const menuEl = root.value ?? panel;
+      const edges = new Map<EventTarget, Element>();
+      for (let edge: Element | undefined = menuEl; edge;) {
+        const tree = edge.getRootNode();
+        edges.set(tree, edge);
+        edge = (tree as Partial<ShadowRoot>).host;
+      }
+      const onRootFocusin = (event: Event) => {
+        const edge = edges.get(event.currentTarget!);
+        if (!lostFocusInPanel || !edge) return;
+        const inside = event.composedPath().includes(edge);
+        if (inside && edge !== menuEl) return;
         lostFocusInPanel = false;
+        if (!inside) setOpen(false);
       };
       panel.addEventListener("keydown", onPanelKeydown);
       panel.addEventListener("focusout", onPanelFocusout);
       doc.addEventListener("keydown", onDocEscape, true);
-      doc.addEventListener("focusin", onDocFocusin, true);
+      for (const target of edges.keys()) target.addEventListener("focusin", onRootFocusin, true);
       cleanup(() => {
         lostFocusInPanel = false;
         panel.removeEventListener("keydown", onPanelKeydown);
         panel.removeEventListener("focusout", onPanelFocusout);
         doc.removeEventListener("keydown", onDocEscape, true);
-        doc.removeEventListener("focusin", onDocFocusin, true);
+        for (const target of edges.keys()) target.removeEventListener("focusin", onRootFocusin, true);
       });
     }
     // The popover initially chooses the filter (desktop) or panel (touch).
@@ -422,7 +437,8 @@ function onPanelFocusout(event: FocusEvent) {
     return;
   }
   // Clicks on disabled items, dividers, padding, or the scrollbar produce relatedTarget === null and keep the menu open;
-  // remember that focus was lost inside the open menu so Escape still restores focus to the trigger without stealing focus on blur.
+  // remember that focus was lost inside the open menu so Escape still restores focus to the trigger without stealing focus on blur,
+  // and so the next focus to land outside closes it.
   if (!next) {
     lostFocusInPanel = true;
   }
