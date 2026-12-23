@@ -228,7 +228,8 @@ const SPACING = /^(?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?$/
 function flatten(selector: string): string {
   const mask = (part: string) => part.replace(/[\s>+~,()]/g, "!");
   let flat = selector.replace(/"[^"]*"|'[^']*'/g, mask), before;
-  do { before = flat; flat = flat.replace(/\([^()]*\)/g, mask); } while (flat !== before);
+  // What :not() and :has() name is not the element being styled.
+  do { before = flat; flat = flat.replace(/(:not|:has)?\([^()]*\)/g, (part, other) => other ? "" : mask(part)); } while (flat !== before);
   return flat.replace(/\[[^\]]*\]/g, mask);
 }
 function fileInputStyleProblems(own: string, rest: string): string[] {
@@ -313,8 +314,9 @@ it("the J3FileInput style guard rejects each known bypass (#362)", () => {
     ["a track height in a selector list", own.replace(/\n\}\s*$/, "\n  .j3-file-input .j3-file-input-bar, .j3-file-input .j3-file-input-line { height: 3px; }\n}\n"), "", /height: 3px.*not the progress token/],
     ["a second track height", own.replace(track, `${track}\n    height: 3px;`), "", /height: 3px.*not the progress token/],
   ];
-  // Times, shares and the bar's own children are not findings.
-  expect(fileInputStyleProblems(own.replace(track, `--delay: 200ms; --fill: 100%; ${track} & > i { height: 3px; }`), "")).toEqual([]);
+  // Times, shares, the bar's own children and a row that holds a bar are not findings.
+  expect(fileInputStyleProblems(own.replace(track, `--delay: 200ms; --fill: 100%; ${track} & > i { height: 3px; }`)
+    .replace(/\n\}\s*$/, "\n  .j3-file-input-row:has(> .j3-file-input-bar) { height: 3px; }\n}\n"), "")).toEqual([]);
   for (const [name, css, rest, reason] of bypasses) {
     expect(css + rest, name).not.toBe(own);
     const problems = fileInputStyleProblems(css, rest);

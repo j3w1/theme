@@ -380,7 +380,6 @@ for (const external of [false, true]) {
     expect(await names()).toEqual(["good.txt"]);
 
     // The page answers the reset with its own files, on a real click and from a script.
-    // The second and third resets find the default file already shown.
     const click = () => root.getByRole("button", { name: "Reset" }).click();
     await root.evaluate(el => el.setAttribute("data-restore", ""));
     for (const reset of [click, click, () => form.evaluate(el => el.reset())]) {
@@ -405,6 +404,44 @@ for (const external of [false, true]) {
     expect(await resetThenDrop("declined.txt")).toBe("declined.txt");
     await expect(root.getByRole("listitem")).toHaveCount(0);
     expect(await names()).toEqual([]);
+  });
+}
+
+for (const external of [false, true]) {
+  test(`a finished reset clears the shown files, and the page can bring them back after it (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset"],
+    variants: [external ? "form attribute" : "nested"],
+    note: "Chromium: the page answers a real Reset click and form.reset() by rendering again with an inline array, with the same files in a new array, with other files, or with the same files after the empty list was reported. Also a cancelled reset.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    const shows = async (files, message) => {
+      await settle(page);
+      await expect(root.getByRole("listitem"), message).toHaveCount(files.length);
+      expect(await input.evaluate(el => [...el.files].map(file => file.name)), message).toEqual(files);
+      expect(await form.evaluate(el => new FormData(el).getAll("docs").map(file => file.name).filter(Boolean)), message).toEqual(files);
+    };
+    const resets = { click: () => root.getByRole("button", { name: "Reset" }).click(), script: () => form.evaluate(el => el.reset()) };
+    const outcomes = { render: [], same: [], other: ["default.txt"], after: ["old.txt"], later: ["old.txt"] };
+    for (const [answer, files] of Object.entries(outcomes)) for (const [name, reset] of Object.entries(resets)) {
+      // Start each case from one file.
+      await root.evaluate(el => { delete el.dataset.answer; el.removeAttribute("data-restore"); });
+      await resets.click();
+      await shows([], `${answer}, ${name}: start`);
+      await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "old.txt") });
+      await shows(["old.txt"], `${answer}, ${name}: drop`);
+      await root.evaluate((el, answer) => {
+        if (answer === "other") el.setAttribute("data-restore", "");
+        else el.dataset.answer = answer;
+      }, answer);
+      // A cancelled reset changes nothing, whatever the page does with it.
+      if (answer !== "other") {
+        await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault(), { once: true }));
+        await reset();
+        await shows(["old.txt"], `${answer}, ${name}: cancelled`);
+      }
+      await reset();
+      await shows(files, `${answer}, ${name}`);
+    }
   });
 }
 

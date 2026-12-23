@@ -117,14 +117,16 @@ function syncFiles(selection: File[]) {
 
 // A native reset clears the FileList at once, while the model follows in a task (a later listener may still cancel it).
 // Until then a completed reset wins over the selection it cleared: the one shown, and what the parent makes of the one
-// just sent to it. Any other files the parent sets, such as its defaults, are its answer to the reset, so they stay, also
-// when a new array holds the same files. A parent that maps the files it was just sent looks the same as one that answers.
-interface PendingReset { event: Event; model: File[]; shown: File[]; sent: File[]; answered: boolean }
+// just sent to it, in whatever array they come back (Analyst A239): a parent with an inline array gives a new one when it
+// only renders again. Other files the parent sets are its answer to the reset, so they stay. To bring the same files back,
+// it sets them after update:modelValue has reported the empty list.
+// A parent that maps the files it was just sent looks the same as one that answers.
+interface PendingReset { event: Event; shown: File[]; sent: File[]; answered: boolean }
 let resets: PendingReset[] = [];
 let sent: File[] = [];
 const completed = ({ event }: PendingReset) => event.eventPhase === Event.NONE && !event.defaultPrevented;
 const clearedBy = (reset: PendingReset, now: File[]) => now.length > 0 && (
-  (now === reset.model && now.length === reset.shown.length && now.every((file, i) => file === reset.shown[i]))
+  (now.length === reset.shown.length && now.every((file, i) => file === reset.shown[i]))
   || now.every(file => reset.sent.includes(file)));
 function selected() {
   const now = files.value;
@@ -151,7 +153,7 @@ watchPostEffect(onCleanup => {
     const form = input.value?.form;
     // A scripted "reset" event resets nothing.
     if (!form || event.target !== form || !event.isTrusted) return;
-    const mine: PendingReset = { event, model: files.value, shown: [...files.value], sent, answered: false };
+    const mine: PendingReset = { event, shown: [...files.value], sent, answered: false };
     resets.push(mine);
     // Let later listeners cancel the reset and the browser clear the native selection first.
     setTimeout(() => {
