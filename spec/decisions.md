@@ -85,6 +85,7 @@ ordered by topic.
 | D-080 | color.v5.explorer-selected-border | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
+| D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
 
 ### Typography and density
 
@@ -1674,3 +1675,9 @@ These are optics of the user's own colour, not theme surfaces, so they need true
 The list names each capture (component, state, profile), its SVG child elements, its reference run and its per-side caps. A capture joins the list only by an Analyst ruling naming it, with its evidence from at least three runs. Raising a cap needs a new ruling. Anything else fails as before. D-076 and A26.2 are unchanged.
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 250).
+
+## D-085 color.v5.busy-ring
+
+**Decision.** `color.v5.busy-ring` = `#2a1414`: the three quiet sides of J3Switch's spinning busy ring, and nothing else. The turning top side stays `color.v5.heading`, and forced colours keep their system colours. It is not `color.v5.track` (`#241414`: panel frames and the checkbox track). This reverses A25.4 R-a, which drew the ring in track to avoid a new role. Source: `design/docs-site-v1.38.html:1041`. Census v24 row 119.
+
+**Status.** accepted · 2026-12-22 · owner (j3w1, decision 236 v1.38 final look, Analyst A205).
