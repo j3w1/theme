@@ -125,4 +125,4 @@ Import from `@j3w1/ui`.
 - [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
-- J3SettingsPanel
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

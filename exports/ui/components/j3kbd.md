@@ -61,7 +61,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `variant` | `"quiet" \| "lit"` | No | `"quiet"` | The default and quiet keys have black faces. Set lit to opt into the backlit treatment. |
-| `pressed` | `boolean` | No | `false` | Current toggle state. |
+| `pressed` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

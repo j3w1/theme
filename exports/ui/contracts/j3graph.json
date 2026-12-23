@@ -183,7 +183,8 @@
         "parameters": [
           "readonly property (not callable)"
         ],
-        "returns": "number"
+        "returns": "number",
+        "description": "Current zoom ratio. 1 means 100%."
       },
       "zoomIn": {
         "parameters": [],

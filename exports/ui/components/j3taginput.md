@@ -80,7 +80,7 @@ Import from `@j3w1/ui`.
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

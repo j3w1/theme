@@ -35,7 +35,7 @@
       "href": {
         "type": "string",
         "required": false,
-        "description": "Make the row a link. Nested controls remain separate."
+        "description": "Destination opened on activation."
       },
       "loading": {
         "type": "boolean",

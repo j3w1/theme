@@ -181,27 +181,20 @@
     },
     "J3BarcodeLabel": {
       "@error": "Emitted with the exporter’s message when the label cannot be drawn.",
-      "@media print": "@media print draws the canvas at exactly widthMm × heightMm and hides the caption; one label per element.",
       "@render": "Emitted after each draw with { width, height, geometry, model }.",
-      "PNG output": "toBlob() resolves a PNG of the canvas at print resolution, with its dpi written in the PNG (pHYs chunk: 300 dpi = 11,811 px/m), so print dialogs size the label correctly. It resolves null when no label is drawn (an error state, the src form) or the canvas yields no image, and rejects with a J3BarcodeError (code invalid-dpi) for a dpi outside 1–1,200.",
-      "SVG output": "toSVG() returns one SVG string per label: width and height in mm, viewBox in print pixels, the same drawing calls as the canvas (bars as rects, text as text, the logo as its cropped image). The logo is embedded as a data URL (a Blob or ImageBitmap is converted), so the SVG is always self-contained.",
       "category": "Chinese category on the carton mark.",
       "code": "Nonempty CODE128 text. Case, punctuation and spaces are preserved.",
       "destination": "Top-right line of the barcode label.",
       "displayWidth": "On-screen width in CSS px; print size is unaffected.",
       "dpi": "Print resolution of the canvas and SVG pixel grid.",
-      "errors": "Invalid input shows the exporter’s own message and emits @error with it; nothing is drawn.",
       "heightMm": "Physical height; defaults to the kind’s preset.",
       "kind": "barcode (product label, 40 × 20 mm) or mark (carton mark, 148.5 × 105 mm). Sets the default size and layout.",
       "label": "Accessible name of the label image.",
       "language": "Caption language on the carton mark: zh, es or en.",
       "logo": "Logo as a data: URL (data:image/…), a Blob or File of an image type, or an ImageBitmap. Never a URL: the label never fetches, so any other value shows an error. Cropped to its artwork bounds for the carton label layout; toSVG() embeds it, so the SVG is self-contained.",
       "name": "Spanish product name on the barcode label; printed in capitals and wrapped to two lines.",
-      "owns": "Drawing only. The component never fetches (the logo is local data only; src, the earlier print-image API, is an ordinary img that the browser loads), stores, validates beyond the exporter rules, counts prints or exports files; the parent owns data, code history, print count and export.",
       "pattern": "Optional application rule. Pass a full-match pattern string or a regular expression.",
-      "print size": "barcode: 40 × 20 mm (widthMm, heightMm override) · mark: 148.5 × 105 mm, A6 landscape (widthMm, heightMm override)",
       "render()": "Redraw now, e.g. after a font loads.",
-      "resolution": "dpi, default 300: the canvas is widthMm × dpi / 25.4 px wide (472 × 236 px and 1,754 × 1,240 px by default).",
       "src": "Earlier 5.0 API: show a supplied print image instead of drawing.",
       "symbology": "CODE128 only (carton label layout encoder).",
       "textScale": "Multiplies every text size, as the exporter’s setting does.",
@@ -225,7 +218,6 @@
     "J3Button": {
       "#default": "Name the action with a verb.",
       "#icon": "Place a named icon before the label. The #icon slot takes priority.",
-      "#mark": "Place a registered J3PlatformMark before the label. Keep the normal button colours.",
       "disabled": "Remove the action from the tab order. Explain the prerequisite nearby.",
       "icon": "Place a named icon before the label. The #icon slot takes priority.",
       "loading": "Keep the label width, set aria-busy and suppress clicks.",
@@ -236,6 +228,9 @@
       "kind": "Choose note, tip, warning or danger.",
       "text": "Message body.",
       "title": "Optional heading."
+    },
+    "J3Card": {
+      "href": "Destination opened on activation."
     },
     "J3CashFlow": {
       "periods": "Time intervals and their amounts."
@@ -291,8 +286,6 @@
       "swatchesOnly": "Show only the named radio tiles for a fixed palette."
     },
     "J3CommandPalette": {
-      "item.keys": "String key names only. Use item.shortcut for new commands.",
-      "item.shortcut": "One key name per entry, up to four keys. Each key gets a separate keycap.",
       "items": "Commands with a label or title, details, group, icon, tags and optional shortcut."
     },
     "J3Composer": {
@@ -517,7 +510,7 @@
       "links": "Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone.",
       "nodes": "Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink.",
       "pulse()": "Call pulse(linkId) once per event; pulse(linkId, { kind: 'fail' | 'question' }) or pulse(linkId, { color }) colours that signal. Reduced motion suppresses the signal.",
-      "zoom": "Current zoom ratio. 1 means 100%.",
+      "zoom()": "Current zoom ratio. 1 means 100%.",
       "zoomIn()": "Zoom in around the centre.",
       "zoomOut()": "Zoom out around the centre."
     },
@@ -547,6 +540,7 @@
       "v-model": "Zero-based index of the displayed image."
     },
     "J3InlineEdit": {
+      "name": null,
       "origin": "Starting value before editing."
     },
     "J3JsonViewer": {
@@ -554,6 +548,7 @@
       "expandDepth": "Number of levels opened initially."
     },
     "J3Kbd": {
+      "pressed": null,
       "variant": "The default and quiet keys have black faces. Set lit to opt into the backlit treatment."
     },
     "J3Ledger": {
@@ -660,6 +655,7 @@
       "pages": "Available pages or total page count."
     },
     "J3PlatformMark": {
+      "brand": null,
       "name": "Alternate registry key when platform is omitted.",
       "platform": "Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } })."
     },
@@ -724,7 +720,6 @@
       "horizontal": "Scroll along the horizontal axis.",
       "measure()": "Recalculate the scroll range after layout changes.",
       "restore": "On by default. the position is kept in the history entry, so Back, Forward and reload return it. No web storage. Set :restore=\"false\" to opt out.",
-      "restore()": "Method: puts the area back at its remembered position; returns false when there is none.",
       "scrollKey": "Names the area in scroll memory when its label is not unique on the page.",
       "toTop()": "Return to the start of the scroll area."
     },
@@ -747,9 +742,7 @@
     "J3SidebarNav": {
       "@select": "Returns the original item after updating the model. Modified link clicks stay native.",
       "groups": "Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items.",
-      "items": "Flat list of links or buttons. A disabled entry cannot navigate.",
-      "memoryKey": "Stable name shared by alternate mounts. Use separate keys for independent lists.",
-      "remember": "Keep group expansion and scroll in this history entry. Set false for temporary navigation."
+      "items": "Flat list of links or buttons. A disabled entry cannot navigate."
     },
     "J3SkipLink": {
       "href": "Destination opened on activation."
@@ -792,6 +785,7 @@
       "stack": "Show column labels beside the values of each record on phones."
     },
     "J3TagInput": {
+      "name": null,
       "suggestions": "Optional list of strings. Type to filter or press Down to browse suggestions. Enter picks the current item."
     },
     "J3Terminal": {
@@ -809,13 +803,14 @@
       "error": "Attach an explanation with aria-describedby and set aria-invalid.",
       "label": "Identifies the input even when it has a value.",
       "loading": "Show a small arc while checking the input.",
+      "name": null,
       "readonly": "Allow focus and copying, with no edits.",
-      "search": "Enable search mode.",
       "selectable": "Controls the label. Input values stay selectable.",
       "v-model": "Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces."
     },
     "J3Textarea": {
-      "@submit": "Fires when the user requests submit."
+      "@submit": "Fires when the user requests submit.",
+      "name": null
     },
     "J3Thumbnail": {
       "fit": "Use contain to keep a complete document visible, or cover for photos."

@@ -156,8 +156,10 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
-For `j3graph` and `j3documentgallery` only, the parity browser uses `--disable-skia-runtime-opts` for both pages,
-because their D-082 references were confirmed in runs that used it. Every other component runs without it: the switch also changes
+For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
+`j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
+first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
+such runs (A170). Every other component runs without it: the switch also changes
 text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
@@ -206,7 +208,7 @@ driven state. Both run in the `visual.mjs` environment, with the real `fonts/fon
 `fonts/manifest.json` on both sides. Each part's fonts load and are checked with the part's own text, and a part
 whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
 blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
-computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+computed values of the listed parts (`parts` for every state, and a state's own `parts` for what only it draws) and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
 plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1, 1.15, 1.3 or 2 (the reader's text
 size; ruling A16 adds 1.15 and 1.3 to the Job C scales). The summary's first line names the widths, DPRs, touch,
 scales and states run, and says whether that is the full Job C matrix (every Job C scale, with or without 1.15 and

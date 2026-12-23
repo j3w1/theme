@@ -121,6 +121,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hairline`
 - `--color-v5-header-separator`
 - `--color-v5-heading`
+- `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
@@ -154,9 +155,9 @@ Import from `@j3w1/ui`.
 
 - [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
 - [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
-- J3Heatmap
-- J3Funnel
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
 - [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
-- J3Gantt
-- J3MilestoneTrack
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

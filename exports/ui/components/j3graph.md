@@ -119,9 +119,9 @@ Import from `@j3w1/ui`.
 | `zoomIn` | — | `void` | Zoom in around the centre. |
 | `zoomOut` | — | `void` | Zoom out around the centre. |
 
-| Exposed property | Access | Type |
-| --- | --- | --- |
-| `zoom` | `readonly property (not callable)` | `number` |
+| Exposed property | Access | Type | Description |
+| --- | --- | --- | --- |
+| `zoom` | `readonly property (not callable)` | `number` | Current zoom ratio. 1 means 100%. |
 
 ## Tokens
 
@@ -157,8 +157,8 @@ Import from `@j3w1/ui`.
 - [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
 - [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
 - [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
-- J3Heatmap
-- J3Funnel
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
-- J3Gantt
-- J3MilestoneTrack
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

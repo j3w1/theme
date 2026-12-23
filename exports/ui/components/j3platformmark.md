@@ -73,7 +73,7 @@ Import from `@j3w1/ui`.
 | `platform` | `string` | No | — | Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } }). |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
-| `brand` | `boolean` | No | `true` | Brand identifier for the visible mark. |
+| `brand` | `boolean` | No | `true` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens

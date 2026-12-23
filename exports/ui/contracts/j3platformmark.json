@@ -30,7 +30,6 @@
       "brand": {
         "type": "boolean",
         "required": false,
-        "description": "Brand identifier for the visible mark.",
         "default": true
       },
       "selectable": {

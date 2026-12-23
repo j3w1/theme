@@ -87,6 +87,16 @@ test("ci.yml keeps all required port and ops jobs listed and wired into release-
   assert.ok(!gateNeeds.includes("dependabot-refresh"), "dependabot-refresh must never gate release-gate");
 });
 
+test("only linux-windows-port puts its scratch directories in memory; the Windows port jobs stay on the runner's disk", () => {
+  const withTmpdir = Object.entries(workflow.jobs).filter(([, job]) => job.env?.TMPDIR || job.steps?.some((s) => s.env?.TMPDIR));
+  assert.deepEqual(withTmpdir.map(([name]) => name), ["linux-windows-port"]);
+  assert.deepEqual(workflow.jobs["linux-windows-port"].env, { TMPDIR: "/dev/shm" });
+  for (const name of ["windows-port", "windows-lockscreen"]) {
+    const step = workflow.jobs[name].steps.find((s) => s.run?.includes("tests/windows-port.test.js"));
+    assert.deepEqual(step.env, { TEMP: "${{ runner.temp }}", TMP: "${{ runner.temp }}" });
+  }
+});
+
 test("release runs only on v* tag pushes after proof and gate pass, with no draft releases and no write perms on PRs", () => {
   const release = workflow.jobs.release;
   assert.ok(release, "release job present");

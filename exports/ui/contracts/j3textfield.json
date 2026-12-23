@@ -76,8 +76,7 @@
       },
       "name": {
         "type": "string",
-        "required": false,
-        "description": "Name of the displayed item."
+        "required": false
       },
       "inputmode": {
         "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",

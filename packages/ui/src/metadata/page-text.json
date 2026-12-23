@@ -1575,7 +1575,8 @@
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
-          "Avoid sizing a column from the current page alone."
+          "Avoid sizing a column from the current page alone.",
+          "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
         ]
       },
       "anatomy": {
@@ -6443,11 +6444,11 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
+      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [
-          "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts."
+          "Press W to toggle wrapping, + or − to resize text and F for full screen."
         ],
         "dont": [
           "Avoid hiding essential information behind a hover action."

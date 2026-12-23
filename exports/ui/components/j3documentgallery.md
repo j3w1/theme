@@ -145,4 +145,4 @@ Import from `@j3w1/ui`.
 - J3ImageViewer
 - J3Lightbox
 - J3SheetViewer
-- J3TextViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

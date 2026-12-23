@@ -273,12 +273,12 @@ body {
   color: var(--color-v5-heading);
 }
 
-.docs-section h3 {
+.docs-anatomy > h3 {
   margin: 0;
 }
 
 .docs-section > h3 {
-  margin-bottom: calc(-1 * var(--v5-size-space-4));
+  margin: 0 0 calc(-1 * var(--v5-size-space-4));
 }
 
 .docs-anatomy {

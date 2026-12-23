@@ -83,7 +83,7 @@ Import from `@j3w1/ui`.
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

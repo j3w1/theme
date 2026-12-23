@@ -8,6 +8,7 @@ import {
   loadPageText,
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
+import { describeApis } from "../scripts/lib/ui-metadata.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
@@ -131,4 +132,40 @@ test("site/lib/routes.mjs contains no duplicated doc or port descriptions (singl
   assert.doesNotMatch(routesSource, /PORT_META\s*=/);
   assert.doesNotMatch(routesSource, /Placeholder section for/);
   assert.doesNotMatch(routesSource, /component documentation and API reference/);
+});
+
+test("every component needs either anatomy parts or an anatomy note, never both or neither", async () => {
+  const valid = await loadPageText();
+  for (const anatomy of [{ parts: [], note: null }, { parts: ["One part."], note: "And a note." }]) {
+    const mutated = structuredClone(valid);
+    mutated.components.j3button.anatomy = anatomy;
+    assert.throws(() => validatePageText(mutated), /anatomy/i);
+  }
+});
+
+test("API notes prefer the component's own wording, and null keeps unfitting shared wording out", () => {
+  const record = {
+    name: "J3Sample",
+    props: { label: { type: "string" }, name: { type: "string" }, open: { type: "boolean" }, size: { type: "string" } },
+    slots: { default: {} },
+    events: { "update:open": {} },
+    methods: { focus: {} },
+  };
+  const common = { label: "Shared label.", name: "Name of the displayed item.", "#default": "Shared slot." };
+  const describe = (own, extra = {}) =>
+    describeApis({ common, components: { J3Sample: own, ...extra } }, [record], ["J3Planned"])[0];
+  const api = describe({ label: "Own label.", name: null, "v-model:open": "Bound state.", "focus()": "Focus it." });
+  assert.equal(api.props.label.description, "Own label.");
+  assert.equal("description" in api.props.name, false);
+  assert.equal("description" in api.props.size, false);
+  assert.equal(api.props.open.description, "Bound state.");
+  assert.equal(api.slots.default.description, "Shared slot.");
+  assert.equal(api.methods.focus.description, "Focus it.");
+  assert.doesNotThrow(() => describe({}, { J3Planned: { later: "Not shipped yet." } }));
+
+  assert.throws(() => describe({ lable: "Typo." }), /J3Sample has notes for no API entry: lable/);
+  assert.throws(() => describe({ focus: "A method needs its brackets." }), /no API entry: focus/);
+  assert.throws(() => describe({}, { J3Smaple: { label: "Typo." } }), /unknown component: J3Smaple/);
+  assert.throws(() => describe({ label: "" }));
+  assert.throws(() => describeApis({ common, components: {}, extra: {} }, [record]));
 });

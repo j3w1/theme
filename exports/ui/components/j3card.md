@@ -73,7 +73,7 @@ Import from `@j3w1/ui`.
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
-| `href` | `string` | No | — | Make the row a link. Nested controls remain separate. |
+| `href` | `string` | No | — | Destination opened on activation. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

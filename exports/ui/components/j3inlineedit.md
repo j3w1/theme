@@ -80,7 +80,7 @@ Import from `@j3w1/ui`.
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `editing` | `boolean` | No | — | — |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

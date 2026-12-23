@@ -109,7 +109,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `variant` | `"quiet" \| "lit"` | No | `"quiet"` | The default and quiet keys have black faces. Set lit to opt into the backlit treatment. |
-| `pressed` | `boolean` | No | `false` | Current toggle state. |
+| `pressed` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -242,7 +242,7 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Attach an explanation with aria-describedby and set aria-invalid. |
 | `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 
@@ -277,7 +277,7 @@ Import from `@j3w1/ui`.
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -653,7 +653,7 @@ Import from `@j3w1/ui`.
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -682,7 +682,7 @@ Import from `@j3w1/ui`.
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `editing` | `boolean` | No | — | — |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -1743,6 +1743,98 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
+## J3Heatmap
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3HeatmapItem[]` | No | — | Labelled measurements in column order. |
+| `columns` | `number` | No | `24` | Number of intervals across the grid. |
+| `rowNames` | `readonly string[]` | No | — | Labels for successive rows. |
+| `offset` | `number` | No | — | Blank cells before the first day. |
+| `calendar` | `boolean` | No | `false` | Lay out dated results by weekday. |
+| `masked` | `boolean` | No | `false` | Hide currency values. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3HeatmapItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3Funnel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3FunnelItem[]` | No | — | Stages in process order, each with a label and a count. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3FunnelItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3Gantt
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3GanttItem[]` | No | — | Tasks with a label, start, end and optional progress from zero to one. |
+| `max` | `number` | No | — | End of the shared time scale. |
+| `today` | `number` | No | — | Current position in schedule units. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3GanttItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3MilestoneTrack
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3MilestoneTrackItem[]` | No | — | Stops with a planned date, an actual date or estimate, and a delay in days. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3MilestoneTrackItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3UptimeBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3UptimeBarItem[]` | No | — | Checks in chronological order with state, response time and label. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3UptimeBarItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
 ## J3Table
 
 Import from `@j3w1/ui`.
@@ -1785,7 +1877,7 @@ Import from `@j3w1/ui`.
 | `columns` | `readonly J3TableColumn[]` | No | — | Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column. |
 | `columnSet` | `readonly J3TableRow[]` | No | — | Pass the full set of rows to share widths across alternate views. |
 | `rows` | `readonly J3TableRow[]` | No | — | Rows of content to show. |
-| `rowKey` | `string` | No | `"id"` | Property that uniquely identifies each row. |
+| `rowKey` | `string` | No | — | Property that uniquely identifies each row. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `empty` | `string` | No | — | Message shown when there are no records. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
@@ -1799,6 +1891,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `pageSize` | `number` | No | — | Rows to load at a time. |
 | `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
+| `virtual` | `boolean` | No | — | — |
+| `height` | `number` | No | — | Height of the visible area in pixels. |
+| `rowHeight` | `number` | No | — | — |
+| `overscan` | `number` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1816,6 +1912,11 @@ Import from `@j3w1/ui`.
 | `update:filters` | `filters: Record<string, J3ChoiceValue>` | Write the new value to filters. |
 | `bulk` | `selected: J3TableRowKey[]` | Emits the selected row identifiers. |
 | `retry` | — | Emits the request to retry the operation. |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
 
 ## J3FilterBar
 
@@ -1887,9 +1988,9 @@ Import from `@j3w1/ui`.
 | `zoomIn` | — | `void` | Zoom in around the centre. |
 | `zoomOut` | — | `void` | Zoom out around the centre. |
 
-| Exposed property | Access | Type |
-| --- | --- | --- |
-| `zoom` | `readonly property (not callable)` | `number` |
+| Exposed property | Access | Type | Description |
+| --- | --- | --- | --- |
+| `zoom` | `readonly property (not callable)` | `number` | Current zoom ratio. 1 means 100%. |
 
 ## J3NodeChip
 
@@ -2061,6 +2162,75 @@ Import from `@j3w1/ui`.
 | `resolve` | — | Fires when the user requests resolve. |
 | `retry` | — | Emits the request to retry the operation. |
 
+## J3AllocationSplit
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Allocation"` | Heading for the content. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `items` | `readonly J3AllocationSplitItem[]` | No | — | Ordered entries to display. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3AllocationSplitItem` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3CashFlow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Cash flow"` | Heading for the content. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `periods` | `readonly J3CashFlowPeriod[]` | No | — | Time intervals and their amounts. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `period: J3CashFlowPeriod` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3Budget
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | `"Monthly logistics budget"` | Visible or accessible name of the control. |
+| `spent` | `number` | No | `0` | Amount already used. |
+| `limit` | `number` | No | `1000` | Maximum allowed amount. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` | Choose a visual treatment. |
+| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` | Reporting interval. |
+| `pacePct` | `number` | No | — | Expected usage by this point in the period. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+## J3PnLCalendar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `month` | `string` | No | `"Dec 2026"` | Month shown in the calendar. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `days` | `readonly J3PnLDay[]` | No | — | Days included in the view. |
+| `startOffset` | `number` | No | `2` | Number of empty cells before the first day. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `day: J3PnLDay` | Emits the chosen entry. |
+
 ## J3PlatformMark
 
 Import from `@j3w1/ui`.
@@ -2070,7 +2240,7 @@ Import from `@j3w1/ui`.
 | `platform` | `string` | No | — | Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } }). |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
-| `brand` | `boolean` | No | `true` | Brand identifier for the visible mark. |
+| `brand` | `boolean` | No | `true` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## J3BarcodeLabel
@@ -2206,6 +2376,24 @@ Import from `@j3w1/ui`.
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
 | `close-tab` | `tab: J3FileBrowserTab` | — |
+
+## J3TextViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Text file"` | Heading for the content. |
+| `text` | `string` | No | — | Text to display. |
+| `lineNumbers` | `boolean` | No | `true` | Show line numbers beside the content. |
+| `wrap` | `boolean` | No | `true` | Allow content to continue on another line. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3Code
 
@@ -2380,6 +2568,33 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `item: J3DiagnosticItem` | Emits the chosen entry. |
+
+## J3SettingsPanel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `items` | `readonly J3SettingsItem[]` | No | — | Ordered entries to display. |
+| `sections` | `readonly J3SettingsSection[]` | No | — | Groups of settings and their controls. |
+| `activeSection` | `string` | No | — | Parent value for activeSection. |
+| `footerLink` | `J3SettingsFooterLink` | No | — | Destination placed below the navigation. |
+| `unsaved` | `number` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` | Provide custom control content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:activeSection` | `id: string` | Write the new value to activeSection. |
+| `change` | `change: J3SettingsChange` | Fires when the user requests change. |
+| `action` | `row: J3SettingsAction` | Fires when the user requests action. |
+| `save` | — | Fires when the user requests save. |
+| `reset` | — | — |
 
 ## J3ExampleFrame
 
@@ -2610,7 +2825,7 @@ Import from `@j3w1/ui`.
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
-| `href` | `string` | No | — | Make the row a link. Nested controls remain separate. |
+| `href` | `string` | No | — | Destination opened on activation. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

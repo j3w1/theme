@@ -88,7 +88,7 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Attach an explanation with aria-describedby and set aria-invalid. |
 | `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
 | `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | Name of the displayed item. |
+| `name` | `string` | No | — | — |
 | `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 

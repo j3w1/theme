@@ -119,8 +119,8 @@ Import from `@j3w1/ui`.
 - [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
 - [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
 - [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
-- J3Heatmap
-- J3Funnel
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
-- J3Gantt
-- J3MilestoneTrack
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

@@ -70,8 +70,7 @@
       },
       "name": {
         "type": "string",
-        "required": false,
-        "description": "Name of the displayed item."
+        "required": false
       },
       "autocomplete": {
         "type": "string",

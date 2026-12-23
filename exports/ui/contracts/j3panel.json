@@ -74,11 +74,16 @@
     "methods": {},
     "tokens": [
       "--color-v5-canvas",
+      "--color-v5-control",
       "--color-v5-focus",
       "--color-v5-line",
+      "--color-v5-text",
       "--v5-size-gap",
       "--v5-size-hair",
-      "--v5-size-panel-padding"
+      "--v5-size-panel-padding",
+      "--v5-size-space-12",
+      "--v5-type-font-panel",
+      "--v5-type-mono"
     ],
     "purpose": "Keep a scannable group of records and its actions together.",
     "usage": "For long content, bound the body height. Actions belong in the header or footer so they remain reachable.",
