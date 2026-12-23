@@ -360,6 +360,8 @@ export interface J3TableRowWindow {
 export interface J3DataTableBridge {
   rows: readonly J3TableRow[];
   rowKeys: readonly J3TableRowKey[];
+  /** Follows a row without an ID when it moves; never handed to a different row. */
+  renderKeys: readonly PropertyKey[];
   windowFor(rows: readonly J3TableRow[]): J3TableRowWindow | undefined;
 }
 
