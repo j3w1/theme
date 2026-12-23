@@ -217,4 +217,59 @@ describe("data table focus through updates", () => {
       expect(document.activeElement === table.get(".j3-switch").element).toBe(true);
     } finally { table.unmount(); }
   });
+
+  it("restores a contenteditable host without tabindex and leaves navigation to the editor", async () => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: ["id"], rows: makeRows(201), query: "ORD-000" },
+      slots: { cell: () => h("div", { contenteditable: "true" }, "Draft") },
+    });
+    try {
+      const editor = wrapper.get<HTMLElement>("tbody [contenteditable]");
+      editor.element.focus();
+      expect(document.activeElement === editor.element).toBe(true);
+      await wrapper.setProps({ query: "" });
+      await nextTick();
+      const current = wrapper.get<HTMLElement>("tbody [contenteditable]");
+      expect(document.activeElement === current.element).toBe(true);
+      const key = new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true });
+      current.element.dispatchEvent(key);
+      await nextTick();
+      expect(key.defaultPrevented).toBe(false);
+      expect(document.activeElement === current.element).toBe(true);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([false, true])("preserves the inline filter selection across a shell change (initially windowed %s)", async (long) => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: {
+        columns: [{ key: "id", filter: "text" }], rows: makeRows(201), rowKey: "id", filterable: true,
+        filters: { id: long ? "ORD" : "OxRD" },
+      },
+    });
+    try {
+      const input = wrapper.get<HTMLInputElement>("thead input").element;
+      input.focus();
+      if (long) {
+        input.setSelectionRange(0, 2, "backward");
+        await wrapper.setProps({ filters: { id: "OxRD" } });
+      } else {
+        input.value = "ORD";
+        input.setSelectionRange(1, 1);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      await nextTick();
+      await nextTick();
+      const current = wrapper.get<HTMLInputElement>("thead input").element;
+      expect(current === input).toBe(true);
+      expect(document.activeElement === current).toBe(true);
+      expect([current.selectionStart, current.selectionEnd]).toEqual(long ? [0, 2] : [1, 1]);
+      if (long) expect(current.selectionDirection).toBe("backward");
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });

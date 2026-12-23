@@ -422,4 +422,13 @@ describe("data table rows without an ID, and rows listed more than once", () => 
       expect(table.get<HTMLInputElement>("tbody input").element.value).toBe("Unsubmitted");
     } finally { table.unmount(); }
   });
+
+  it("does not count rows of a window when a search leaves an empty table", async () => {
+    const html = await renderToString(h(J3DataTable, {
+      rows: makeRows(10_000), rowKey: "id", columns: ["id"], query: "no such order", virtual: true,
+    }));
+    expect(html).toContain("No matching rows");
+    expect(html).not.toContain("aria-rowcount");
+    expect(html).not.toContain("aria-rowindex");
+  });
 });
