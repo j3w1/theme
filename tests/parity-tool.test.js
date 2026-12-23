@@ -9,7 +9,7 @@ import { PNG } from "pngjs";
 import * as parityLib from "../scripts/tooling/parity-lib.mjs";
 const {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
-  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, partsOf, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
   wholePixelStep,
 } = parityLib;
 
@@ -579,6 +579,24 @@ test("the kit holder reads reduced motion with near-zero transitions, and a stat
     const broken = field();
     broken.states.help.target = target;
     assert.throws(() => validateComponent(broken, "j3field"), /state help target must name a listed part/, JSON.stringify(target));
+  }
+});
+
+test("a state may list parts only it draws, for its own target and allow entries", async () => {
+  const spec = await loadComponent("j3thumbnail");
+  const [first, second] = Object.keys(spec.states);
+  const withParts = (parts, extra = {}) => ({
+    ...spec, allow: [], ...extra, states: { ...spec.states, [first]: { ...spec.states[first], parts, ...extra.state } },
+  });
+  const own = withParts({ badge: ".badge" }, { state: { target: "badge" } });
+  validateComponent(own, "j3thumbnail");
+  assert.deepEqual(partsOf(own, own.states[first]), { ...spec.parts, badge: ".badge" });
+  assert.deepEqual(partsOf(own, own.states[second]), spec.parts);
+  const entry = { id: "x", ruling: "A1", cause: "c", removalTrigger: "permanent", part: "badge", property: "color", v138: "a", kit: "b" };
+  validateComponent({ ...withParts({ badge: ".badge" }), allow: [{ ...entry, state: first }] }, "j3thumbnail");
+  assert.throws(() => validateComponent({ ...withParts({ badge: ".badge" }), allow: [{ ...entry, state: second }] }, "j3thumbnail"), /unknown part badge/);
+  for (const parts of [{ root: ".other" }, { badge: "" }, { badge: 1 }, null, ["a"]]) {
+    assert.throws(() => validateComponent(withParts(parts), "j3thumbnail"), Refusal, JSON.stringify(parts));
   }
 });
 

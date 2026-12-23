@@ -19,6 +19,13 @@ const exampleWrap = "#example .usage-spec[data-example=J3HoverCard] > .j3-hoverc
 const kit = "#parity-hovercard";
 const closed = ":scope:not(:has(> .j3-hovercard)):not(:focus-within) > .j3-hovercard-trigger";
 
+// Parts of every state but tap-anchored, whose root is the anchored card: it holds no trigger link and no sheet head,
+// and its own box is the root's.
+const parts = {
+  link: ":scope:not(:has(> .j3-hovercard:is(.sheet, [data-sheet]))) > .j3-hovercard-trigger > a, :scope .j3-hovercard-sheet-head button",
+  card: `:scope > .j3-hovercard, ${closed}, :scope.j3-hovercard > .j3-hovercard-sheet-head`,
+};
+
 export default {
   id: "j3hovercard",
   route: "/components/j3hovercard/",
@@ -30,25 +37,24 @@ export default {
     // A15: v1.38's wrapper is an item of the docs example grid, which stretches it; the kit takes the same page layout.
     width: "container",
   },
-  // One set of parts serves every state, and each must match exactly once: a part of the card reads the trigger while
-  // the card is closed and unfocused, and the tap state's root is the card itself.
+  // These parts serve every state, and each must match exactly once: a part of the card reads the trigger while the
+  // card is closed and unfocused, and the root of the tap states is the card itself.
   parts: {
     root: ":scope",
     trigger: ":scope > .j3-hovercard-trigger, :scope.j3-hovercard > :is(.hover-scroll, .j3-hovercard-scroll)",
-    link: ":scope:not(:has(> .j3-hovercard:is(.sheet, [data-sheet]))) > .j3-hovercard-trigger > a, :scope .j3-hovercard-sheet-head button",
-    card: `:scope > .j3-hovercard, ${closed}, :scope.j3-hovercard > .j3-hovercard-sheet-head`,
     title: `:scope .j3-stack > :first-child, ${closed}`,
     text: `:scope .j3-stack > :last-child, ${closed}`,
   },
   states: {
-    rest: { inventory: "Rest (closed trigger)", drive: "rest", v138: exampleWrap, kit },
+    rest: { inventory: "Rest (closed trigger)", drive: "rest", parts, v138: exampleWrap, kit },
     focus: {
-      inventory: "Focused trigger (opens hover card)", drive: "focus", target: "link", v138: exampleWrap, kit,
+      inventory: "Focused trigger (opens hover card)", drive: "focus", target: "link", parts, v138: exampleWrap, kit,
       pointer: { only: "fine", ruling: "A210 (A191)" },
     },
     tap: {
       inventory: "Tapped trigger (phone bottom sheet, stays open)",
       drive: "rest",
+      parts,
       v138: `${exampleWrap} > .j3-hovercard.sheet:popover-open`,
       v138Open: { trigger: `${exampleWrap} > .j3-hovercard-trigger > a`, whenHidden: true },
       kit: `${kit} > .j3-hovercard[data-sheet]:popover-open`,
