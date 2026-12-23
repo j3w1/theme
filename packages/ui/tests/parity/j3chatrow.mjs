@@ -18,6 +18,8 @@ export default {
     root: ":scope",
     // Its centred initials carry the docs-prose line height (A222).
     avatar: ":is(.j3-chat-avatar, .j3-chat-row-avatar)",
+    // The time, or the archived row's count, which the docs page's ".j3-prose small" rule makes smaller.
+    trailing: ":is(.j3-chat-time, .j3-chat-row-time, .j3-chat-archived-count, .j3-chat-row-archived-count)",
   },
   states: {
     unread: {

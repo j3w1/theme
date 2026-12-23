@@ -99,7 +99,7 @@ let submitting = false;
 let uncommitted = false;
 // While sending, the built-in actions turn inert instead of disabled: v1.38 keeps them at full strength.
 const lockedActions = computed(() => isLocked.value || props.loading);
-const sendingAttrs = computed(() => (props.loading ? { inert: true } : {}));
+const sendingAttrs = computed<Record<string, unknown>>(() => (props.loading ? { inert: true } : {}));
 watch(model, next => {
   uncommitted = false;
   if (next !== submitted.value) submitted.value = undefined;

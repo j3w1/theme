@@ -136,7 +136,7 @@
     flex: none;
     color: var(--color-v5-rose);
     font-size: calc(0.923077rem * 0.8125);
-    line-height: calc(1.384615rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
   }
 
   .j3-chat-row .j3-chat-row-time {
