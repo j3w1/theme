@@ -476,6 +476,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ShortcutsDialog",
+      "id": "j3shortcutsdialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3SidebarNav",
       "id": "j3sidebarnav",
       "import": "@j3w1/ui"
@@ -723,6 +728,7 @@
       "#241414",
       "#25d366",
       "#26a5e4",
+      "#2a1414",
       "#2a1a1a",
       "#2a2210",
       "#2b0e0d",
@@ -815,6 +821,7 @@
       "--aliwangwang",
       "--backdrop",
       "--bright",
+      "--busy-ring",
       "--callout-warning",
       "--canvas",
       "--cap",
@@ -1218,6 +1225,7 @@
       "--color-v5-aliwangwang",
       "--color-v5-backdrop",
       "--color-v5-bright",
+      "--color-v5-busy-ring",
       "--color-v5-callout-warning",
       "--color-v5-canvas",
       "--color-v5-cap",
@@ -2680,6 +2688,10 @@
     "j3-select-trigger--ghost",
     "j3-select-value",
     "j3-selectable",
+    "j3-shortcuts-dialog",
+    "j3-shortcuts-dialog-keys",
+    "j3-shortcuts-dialog-label",
+    "j3-shortcuts-dialog-row",
     "j3-sidebar-nav",
     "j3-sidebar-nav--groups",
     "j3-sidebar-nav-arrow",

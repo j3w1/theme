@@ -120,7 +120,7 @@ test("J3RemoteFrame works from the keyboard and turns the slotted screen off whi
   category: "keyboard",
   states: ["connected", "paused"],
   variants: ["phone"],
-  note: "Chromium: Tab order Send keys, Rotate, Full screen, Pause, slotted control; Enter and Space press; after Pause, Tab reaches Resume and the inert slotted control takes no focus. No screen-reader claim.",
+  note: "Chromium: Tab order Send keys, Rotate, Full screen, Pause, slotted control; Enter and Space press; after Pause, focus is on Resume and the inert slotted control takes no focus. No screen-reader claim.",
 }), async ({ page }) => {
   const root = await open(page);
   const live = root.locator("#rf-live");
@@ -144,7 +144,6 @@ test("J3RemoteFrame works from the keyboard and turns the slotted screen off whi
   await expect(root.locator("#rf-remote")).not.toBeFocused();
   await root.locator("#rf-remote").evaluate((el) => el.focus());
   await expect(root.locator("#rf-remote")).not.toBeFocused();
-  await page.keyboard.press("Tab");
   const resume = live.getByRole("button", { name: "Resume" });
   await expect(resume).toBeFocused();
   await expect(resume).toHaveCSS("outline-color", V5.active);
