@@ -160,7 +160,8 @@ For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, 
 `j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
 first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
 such runs (A170). Every other component runs without it: the switch also changes
-text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
+text pixels at DPR 1.25 and 1.5, which would break their pins. `j3textviewer` only uses `--disable-partial-raster`,
+also for both pages, because partial repaint drew its search icon in two forms (A256). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
