@@ -4,7 +4,9 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 
 // Static imports and re-exports start a line in the built modules; import() can sit anywhere.
-const IMPORT = /^(?:import|export)\s(?:[^;"'()=]*?\sfrom\s+)?["']([^"'\n]+)["']|\bimport\(\s*["']([^"'\n]+)["']\s*\)/gm;
+const IMPORT = /^(?:import|export)\s(?:[^;"'()=]*?\sfrom\s+)?["']([^"'\n]+)["']|\bimport\s*\(\s*["']([^"'\n]+)["']\s*\)/gm;
+const DYNAMIC = /\bimport\s*\(/g;
+const DYNAMIC_LITERAL = /\bimport\s*\(\s*["'][^"'\n]+["']\s*\)/g;
 const ASSET = /new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g;
 
 const specifiers = (code, pattern) => [...code.matchAll(pattern)].map((match) => match[1] ?? match[2]);
@@ -18,7 +20,12 @@ function reach(files, entry) {
     if (seen.has(file)) continue;
     if (!files.has(file)) throw new Error(`Packed module dist/${file} is missing`);
     seen.add(file);
-    for (const specifier of specifiers(files.get(file), IMPORT)) {
+    const code = files.get(file);
+    // An import() this pattern cannot read (a comment, template, variable or second argument) must not pass unseen.
+    if ((code.match(DYNAMIC)?.length ?? 0) !== (code.match(DYNAMIC_LITERAL)?.length ?? 0)) {
+      throw new Error(`dist/${file} has an import() without a plain string specifier`);
+    }
+    for (const specifier of specifiers(code, IMPORT)) {
       if (specifier.startsWith(".")) queue.push(resolveFrom(file, specifier));
       else bare.add(specifier);
     }
@@ -38,7 +45,9 @@ export function verifyPackageModules(files, components) {
   if (foreign.length) throw new Error(`Core @j3w1/ui must import only vue, found ${foreign.join(", ")}`);
   const docsOnly = specifiers(files.get("docs.js"), IMPORT)
     .filter((specifier) => specifier.startsWith("./components/"))
-    .map((specifier) => resolveFrom("docs.js", specifier));
+    .map((specifier) => resolveFrom("docs.js", specifier))
+    // The build emits J3X2.vue.js (the public wrapper) beside J3X.vue.js (the component code).
+    .flatMap((file) => [file, file.replace(/2\.vue\.js$/, ".vue.js")]);
   for (const file of ["code.js", "docs.js", ...docsOnly]) {
     if (core.modules.has(file)) throw new Error(`Core @j3w1/ui must not reach dist/${file}`);
   }

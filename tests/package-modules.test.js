@@ -45,3 +45,15 @@ test("a worker that is inlined or no longer loaded from the packed file fails (#
   assert.throws(() => verify({ "metadata/editor.js": 'export const w = () => new Worker("data:video/mp2t;base64,AA");' }), /inlines a worker as a data URL/);
   assert.throws(() => verify({ "metadata/editor.js": "export const w = 1;" }), /must load the packed dist\/regex-worker\.js/);
 });
+
+test("core cannot hide an import from the check (#556)", () => {
+  for (const call of ['import(/* @vite-ignore */ "shiki")', "import(`shiki`)", "import(name)", 'import("shiki", {})']) {
+    assert.throws(() => verify({ "components/J3A.vue.js": `export const w = () => ${call};` }), /import\(\) without a plain string specifier/, call);
+  }
+  assert.throws(() => verify({
+    "docs.js": 'import d from "./components/J3Doc2.vue.js";\nexport { d as J3Doc };',
+    "components/J3Doc2.vue.js": 'import d from "./J3Doc.vue.js";\nexport { d as default };',
+    "components/J3Doc.vue.js": "export default {};",
+    "metadata/editor.js": 'import d from "../components/J3Doc.vue.js";\nnew Worker(new URL("../regex-worker.js", import.meta.url));',
+  }), /must not reach dist\/components\/J3Doc\.vue\.js/);
+});
