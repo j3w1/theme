@@ -118,11 +118,18 @@ function commit(event: Event): void {
   onChange(event);
 }
 
-function leave(): void {
-  // A lock that arrives mid-edit keeps the typed text; the next unlocked blur commits it.
-  if (uncommitted && lockedActions.value) return;
+function commitDraft(): void {
   if (uncommitted) model.value = normalize(value.value);
   uncommitted = false;
+}
+
+// A lock commits typed text at once: held back, it could surface in, and be sent to, the next chat.
+watch(lockedActions, locked => {
+  if (locked) commitDraft();
+});
+
+function leave(): void {
+  commitDraft();
   resetDraft();
 }
 

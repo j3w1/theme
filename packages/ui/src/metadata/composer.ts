@@ -13,7 +13,7 @@ export const COMPOSER_MAX_HEIGHT_PX = 170;
 export interface J3ComposerProps {
   /** Current message draft (v-model). The caller clears it only after accepting the send event. */
   modelValue?: string;
-  /** Vue v-model modifiers (trim, lazy) shared with J3Textarea. */
+  /** Vue v-model modifiers (trim, lazy) shared with J3Textarea. With lazy, give each conversation its own `:key`, so a draft never moves to another chat. */
   modelModifiers?: J3TextModelModifiers;
   /** Accessible name for the scroll region and message textarea (default "Message"). */
   label?: string;
