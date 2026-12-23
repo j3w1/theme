@@ -31,6 +31,7 @@ import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
+import { J3WorkspaceSwitcher } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
@@ -203,6 +204,7 @@ createApp(() => [
       { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
     ),
   ]),
+  box("J3WorkspaceSwitcher", h(J3WorkspaceSwitcher, { items: [{ id: "work", label: "Workboard" }, { id: "trade", label: "Trade" }], modelValue: "work" })),
   box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
   box("J3Tree", h(J3Tree, {
     label: "Evidence",

@@ -1031,6 +1031,27 @@ Import from `@j3w1/ui`.
 | `agents` | — |
 | `route` | — |
 
+## J3WorkspaceSwitcher
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3WorkspaceSwitcherItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3SelectItem` |
+
 ## J3Disclosure
 
 Import from `@j3w1/ui`.

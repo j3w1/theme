@@ -382,6 +382,8 @@ export function sheetLayout(root) {
     if (el === root) add("frame", box);
     else if (box.height > 0 && box.height <= 2 && box.width > 20) add("divider", box);
     else if (bordered) add(box.height > 24 ? "field" : "key", box);
+    // A list's selected row is a filled box without a border: its edge is one more line (A217).
+    else if (el.getAttribute("aria-selected") === "true" && style.backgroundColor !== "rgba(0, 0, 0, 0)") add("row", box);
     for (const node of el.childNodes) {
       if (node.nodeType === 1) visit(node);
       else if (node.nodeType === 3 && node.textContent.trim()) {
