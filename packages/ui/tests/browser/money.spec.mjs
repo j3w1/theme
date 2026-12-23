@@ -386,7 +386,7 @@ test("#598: J3FxConverter's and J3CashFlow's room at both edges of their amounts
   };
   const read = () => page.locator("#money-container-room .room").evaluateAll(rooms => rooms.map(room => {
     const at = room.getBoundingClientRect(), round = n => Math.round(n * 10) / 10;
-    // [start, end] of each amount. A unit code follows the converted result and the net total, so those have no room at the end.
+    // [start, end] of each amount. A unit code follows the converted result and the net total, so those have 1 px at the end either way (#549).
     const edges = [...room.querySelectorAll(".j3-money-val")].map(el => {
       const val = el.getBoundingClientRect(), num = el.querySelector(".j3-money-num").getBoundingClientRect();
       const sides = [round(num.left - val.left), round(val.right - num.right)];
@@ -417,10 +417,10 @@ test("#598: J3FxConverter's and J3CashFlow's room at both edges of their amounts
     await load(text, true);
     const off = await read(), offStops = await stops();
     const wide = item => item.name.startsWith("converter ") && item.name.endsWith("480px"), flow = item => item.name.startsWith("cash-flow ") && item.name.endsWith("480px");
-    expect(on.filter(wide).map(item => item.edges)).toEqual([[[1, 0], [1, 1]], [[1, 0], [1, 1]]]);
-    expect(off.filter(wide).map(item => item.edges)).toEqual([[[0, 0], [0, 0]], [[0, 0], [0, 0]]]);
-    expect(on.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[1, 1], [1, 1], [1, 0]]));
-    expect(off.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[0, 0], [0, 0], [0, 0]]));
+    expect(on.filter(wide).map(item => item.edges)).toEqual(Array(2).fill([[1, 1], [1, 1]]));
+    expect(off.filter(wide).map(item => item.edges)).toEqual(Array(2).fill([[0, 1], [0, 0]]));
+    expect(on.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[1, 1], [1, 1], [1, 1]]));
+    expect(off.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[0, 0], [0, 0], [0, 1]]));
     expect(on.map(({ edges, ...rest }) => rest)).toEqual(off.map(({ edges, ...rest }) => rest));
     expect(offStops.length, "tab stops reached").toBeGreaterThan(16);
     expect(onStops).toEqual(offStops);
