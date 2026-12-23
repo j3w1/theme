@@ -65,6 +65,8 @@ const rows = ref(1);
 const phone = ref(false);
 let observer: ResizeObserver | undefined;
 let direction: MutationObserver | undefined;
+// The direction the thumb was last measured in.
+let measured: string | undefined;
 let frame: number | undefined;
 let readyFrame: number | undefined;
 
@@ -82,6 +84,7 @@ function place(): void {
 function measure(): void {
   const element = track.value;
   if (!element) return;
+  measured = getComputedStyle(element).direction;
   const cells = [...element.querySelectorAll<HTMLElement>(":scope > button")];
   // The hidden bold copy stays at max-content even when its visible label has wrapped.
   const widths = cells.map(cell => {
@@ -119,34 +122,36 @@ async function followPointer() {
   const active = track.value?.ownerDocument.activeElement;
   const index = active && track.value!.contains(active)
     ? [...track.value!.querySelectorAll(":scope > button")].indexOf(active) : -1;
+  const chosen = index < 0 ? undefined : items.value[index];
   phone.value = pointer!.matches;
   rows.value = 1;
   await nextTick();
   const root = track.value;
-  if (index < 0 || !root) return;
+  if (chosen === undefined || !root) return;
   const { activeElement, body } = root.ownerDocument;
-  if (!activeElement || activeElement === body) root.querySelectorAll<HTMLElement>(":scope > button")[index]?.focus();
+  if (!activeElement || activeElement === body) {
+    // The page may have reordered the options for the new layout too.
+    const now = items.value.findIndex(item => optionValue(item) === optionValue(chosen));
+    root.querySelectorAll<HTMLElement>(":scope > button")[now]?.focus();
+  }
 }
 
 onMounted(() => {
   pointer = window.matchMedia?.("(pointer: coarse)");
   phone.value = Boolean(pointer?.matches);
-  pointer?.addEventListener("change", followPointer);
+  pointer?.addEventListener?.("change", followPointer);
   observer = new ResizeObserver(scheduleMeasure);
-  let lastDirection: string | undefined;
   direction = new MutationObserver(records => {
     if (!track.value) return;
     // A dir attribute that turns automatic, or stops, changes what has to be watched.
     if (records.some(record => record.attributeName === "dir")) watchDirection();
-    const current = getComputedStyle(track.value).direction;
-    if (current !== lastDirection) scheduleMeasure();
-    lastDirection = current;
+    if (getComputedStyle(track.value).direction !== measured) scheduleMeasure();
   });
   observeTrack();
   void document.fonts?.ready.then(scheduleMeasure);
 });
 onBeforeUnmount(() => {
-  pointer?.removeEventListener("change", followPointer);
+  pointer?.removeEventListener?.("change", followPointer);
   observer?.disconnect();
   direction?.disconnect();
   if (frame !== undefined) cancelAnimationFrame(frame);

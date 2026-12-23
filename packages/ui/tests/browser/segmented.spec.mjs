@@ -345,6 +345,24 @@ test("J3Segmented's thumb follows an automatic direction at constant width (#277
   }
 });
 
+test("J3Segmented's thumb follows a direction that turns together with new options, then back alone (#277)", verification({
+  component: "j3segmented", category: "reflow", states: ["chosen"], variants: ["rtl", "ltr", "options-change"],
+  note: "Chromium offset boxes: one patch sets dir=rtl and replaces the options with equal ones, a later patch only sets dir=ltr.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(async () => { window.turn = (await import("/tests/browser/segmented.ts")).mountTurned(); });
+  const group = page.locator("#turned [role=radiogroup]");
+  await aligned(group);
+  const start = await offsetBox(group, 2);
+  await page.evaluate(() => window.turn({ dir: "rtl", items: ["One", "Two", "Three"] }));
+  await expect(group).toHaveCSS("direction", "rtl");
+  expect((await offsetBox(group, 2)).x).not.toBe(start.x);
+  await aligned(group);
+  await page.evaluate(() => window.turn({ dir: "ltr" }));
+  await expect(group).toHaveCSS("direction", "ltr");
+  await aligned(group);
+});
+
 test("J3Segmented's thumb follows a segment that changes size at constant width (#277)", verification({
   component: "j3segmented", category: "reflow", states: ["chosen"], variants: ["four-options"],
   note: "Chromium offset boxes: one segment's padding grows inside a track of fixed width, which moves the chosen segment.",

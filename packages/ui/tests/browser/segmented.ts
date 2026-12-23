@@ -39,6 +39,16 @@ createApp(() => h(J3Provider, null, () => [
   ]),
 ])).use(UI).mount(target);
 
+// #277: a wrapper that turns the direction in the same patch that replaces the options, then alone.
+export function mountTurned() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "turned";
+  const state = reactive({ dir: "ltr", items: ["One", "Two", "Three"] });
+  createApp(() => h("div", { dir: state.dir, style: "width: 450px" },
+    h(J3Segmented, { label: "Turned", items: state.items, modelValue: "Three", style: "width: 440px" }))).use(UI).mount(host);
+  return (next: Partial<typeof state>) => { Object.assign(state, next); };
+}
+
 // #277: a group whose options change while One has focus. after runs right after the patch, as a page's nextTick does.
 export function mountPatched() {
   const host = document.body.appendChild(document.createElement("section"));
