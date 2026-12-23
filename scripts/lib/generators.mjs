@@ -13,7 +13,8 @@ import { z } from "zod";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
-import { repoRoot, digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
+import { repoRoot, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
+import { digestsGenerator } from "./digest-ledger.mjs";
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
@@ -416,17 +417,6 @@ export const parityPermanentDifferencesGenerator = {
     await write("exports/parity/permanent-differences.md", md, { check, changed, files });
     const permanentCount = collected.entries.filter((e) => e.removalTrigger === "permanent").length;
     return { files, changed, note: `${permanentCount} permanent` };
-  },
-};
-
-export const digestsGenerator = {
-  name: "digests",
-  async run({ manifest, check }) {
-    const changed = [];
-    const files = [];
-    const entries = await digestMap(await listFiles("exports", { filter: (f) => f !== "exports/digests.json" }));
-    await write("exports/digests.json", stableJson({ schemaVersion: 1, theme: manifest.name, version: manifest.version, algorithm: "sha256 over the file bytes with LF line endings, base64", files: entries }), { check, changed, files });
-    return { files, changed, note: `${Object.keys(entries).length} files` };
   },
 };
 
