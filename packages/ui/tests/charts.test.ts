@@ -20,7 +20,6 @@ import {
   normalizePlotData,
   plotAxes,
   sanitizeSvgDimension,
-  truncateAxisLabel,
   truncateTextToEmWidth,
 } from "../src/primitives/charts";
 
@@ -3590,11 +3589,128 @@ describe("J3Chart (C3-05)", () => {
     }
   });
 
+  describe.each(["core bar", "core donut", "plot"] as const)("#478 ID-less click attribution on %s", (kind) => {
+    const POINT = { clientX: kind === "core donut" ? 80 : 100, clientY: kind === "core donut" ? 20 : 80 };
+
+    async function mountSurface() {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const wrapper = mount(J3Chart, {
+        attachTo: host,
+        props:
+          kind === "plot"
+            ? { items: [{ label: "A", value: 14 }, { label: "B", value: 27 }], type: "waterfall", label: "Legacy clicks" }
+            : { items: [14, 27], type: kind === "core bar" ? "bar" : "donut", label: "Legacy clicks" },
+      });
+      await wrapper.vm.$nextTick();
+      const surface = wrapper.find(kind === "plot" ? '.j3-plot-body[role="slider"]' : "svg.j3-point").element as HTMLElement;
+      const size = kind === "core donut" ? 160 : 480;
+      vi.spyOn(surface, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: size, height: 160, right: size, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+      });
+      const pointer = (type: string, pointerId: number) =>
+        surface.dispatchEvent(new PointerEvent(type, { button: 0, pointerId, ...POINT, bubbles: true }));
+      return {
+        surface,
+        pointer,
+        legacyClick: () => surface.dispatchEvent(new MouseEvent("click", { ...POINT, bubbles: true })),
+        escape: () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+        selects: () => wrapper.emitted("select")?.length ?? 0,
+        cleanup: () => {
+          wrapper.unmount();
+          host.remove();
+        },
+      };
+    }
+
+    it.each(["rejected", "cancelled"] as const)("a24.1: two press/release/click cycles of pointer 1 never spend the suppression of a %s pointer 2 that stays held", async (fate) => {
+      const t = await mountSurface();
+      try {
+        if (fate === "cancelled") {
+          t.pointer("pointerdown", 2);
+          t.escape();
+        }
+        for (const cycle of [1, 2]) {
+          t.pointer("pointerdown", 1);
+          // The single-pointer gate refuses a second pointer while pointer 1 is down.
+          if (fate === "rejected" && cycle === 1) t.pointer("pointerdown", 2);
+          t.pointer("pointerup", 1);
+          expect(t.selects(), `pointer 1 release ${cycle}`).toBe(cycle);
+          t.legacyClick();
+          expect(t.selects(), `pointer 1 click ${cycle}`).toBe(cycle);
+        }
+        t.pointer("pointerup", 2);
+        t.legacyClick();
+        expect(t.selects(), `${fate} pointer 2 click`).toBe(2);
+
+        // Nothing is left over: a plain ID-less click with no pointer behind it activates.
+        t.legacyClick();
+        expect(t.selects(), "click with no pointer behind it").toBe(3);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it("a24.1: a click that no release explains cannot spend the suppression of a cancelled pointer that stays held", async () => {
+      const t = await mountSurface();
+      try {
+        t.pointer("pointerdown", 2);
+        t.escape();
+        t.legacyClick();
+        expect(t.selects(), "click right after the cancel").toBe(0);
+        t.legacyClick();
+        expect(t.selects(), "one cancel swallows one such click at most").toBe(1);
+        t.pointer("pointerup", 2);
+        t.legacyClick();
+        expect(t.selects(), "cancelled pointer 2 click").toBe(1);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it("a24.1: clicks of two pointers released before either click stay suppressed", async () => {
+      const t = await mountSurface();
+      try {
+        t.pointer("pointerdown", 1);
+        t.pointer("pointerdown", 2);
+        t.pointer("pointerup", 1);
+        t.pointer("pointerup", 2);
+        expect(t.selects()).toBe(1);
+        t.legacyClick();
+        t.legacyClick();
+        expect(t.selects()).toBe(1);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it("a24.5: cancelled pointers that never click leave a bounded number of suppressed ids", async () => {
+      const t = await mountSurface();
+      try {
+        for (let pid = 100; pid < 300; pid++) {
+          t.pointer("pointerdown", pid);
+          t.pointer("pointercancel", pid);
+        }
+        // The most recent cancelled pointer is still suppressed by id.
+        t.surface.dispatchEvent(new PointerEvent("click", { pointerId: 299, ...POINT, bubbles: true }));
+        expect(t.selects()).toBe(0);
+        let swallowed = 0;
+        while (t.selects() === 0 && swallowed < 300) {
+          t.legacyClick();
+          swallowed += 1;
+        }
+        expect(swallowed).toBeLessThanOrEqual(32);
+      } finally {
+        t.cleanup();
+      }
+    });
+  });
+
   it("a20.4: bounds 80-character category labels and finite Number.MAX_VALUE readings inside SVG while preserving full text in readouts and table (SSR + DOM)", async () => {
     const longCat = "Quarterly regional fulfillment throughput summary for warehouse cluster north-east";
     expect(longCat.length).toBeGreaterThanOrEqual(80);
-    expect(truncateAxisLabel(longCat, 12)).toMatch(/…$/);
-    expect(truncateAxisLabel(longCat, 12).length).toBeLessThanOrEqual(12);
+    expect(truncateTextToEmWidth(longCat, 12)).toMatch(/…$/);
+    expect(estimateTextEmWidth(truncateTextToEmWidth(longCat, 12))).toBeLessThanOrEqual(12);
     expect(formatScaledTick(Number.MAX_VALUE, 1, undefined, 10)).toBe("1.8e+308");
 
     // 1. SSR markup for compact histogram with 80-char category and Number.MAX_VALUE emits bounded SVG text only
@@ -3782,14 +3898,28 @@ describe("J3Chart (C3-05)", () => {
     core.unmount();
   });
 
-  it("a22.3: budgets wide CJK/Hangul/full-width/emoji glyphs at 1.12em for truncation and bounds while keeping ASCII parity and full table/readout text", async () => {
-    // Pure helper checks: ASCII at 0.66em, ellipsis at 1.0em, CJK/Hangul/full-width/emoji at 1.12em
+  it("a22.3: budgets wide CJK/Hangul/full-width glyphs at 1.12em and emoji at 1.38em for truncation and bounds while keeping ASCII parity and full table/readout text", async () => {
+    // Pure helper checks: ASCII at 0.66em, ellipsis at 1.0em, CJK/Hangul/full-width at 1.12em, emoji at 1.38em
     expect(estimateTextEmWidth("Mon")).toBeCloseTo(3 * 0.66, 6);
     expect(estimateTextEmWidth("…")).toBeCloseTo(1.0, 6);
     expect(estimateTextEmWidth("华东仓")).toBeCloseTo(3 * 1.12, 6);
     expect(estimateTextEmWidth("가나다")).toBeCloseTo(3 * 1.12, 6);
     expect(estimateTextEmWidth("ＡＢ")).toBeCloseTo(2 * 1.12, 6);
-    expect(estimateTextEmWidth("🚀📊")).toBeCloseTo(2 * 1.12, 6);
+    expect(estimateTextEmWidth("🚀📊")).toBeCloseTo(2 * 1.38, 6);
+
+    // #478 a24.2: BMP emoji-presentation symbols and East Asian Wide ranges below U+1F000
+    for (const wide of ["\u{1B000}", "\u2329", "\u2630", "\u{20000}", "\uA960", "\u{17000}", "\u{18B00}", "\u{1AFF0}", "\u{1B2FB}"]) {
+      expect(estimateTextEmWidth(wide), `U+${wide.codePointAt(0)!.toString(16)}`).toBeCloseTo(1.12, 6);
+    }
+    for (const emoji of ["\u26BD", "\u231A", "\u2B50", "\u2B55", "\u2705", "\u{1F004}"]) {
+      expect(estimateTextEmWidth(emoji), `U+${emoji.codePointAt(0)!.toString(16)}`).toBeCloseTo(1.38, 6);
+    }
+    // Text-presentation symbols and supplementary scripts that are not East Asian Wide stay narrow
+    for (const narrow of ["\u2713", "\u2605", "\u2192", "\u20AC", "\u2600", "\u00A9", "\u2328", "\u25B2", "\u{10000}", "\u{1D400}"]) {
+      expect(estimateTextEmWidth(narrow), `U+${narrow.codePointAt(0)!.toString(16)}`).toBeCloseTo(0.66, 6);
+    }
+    expect(estimateTextEmWidth(truncateTextToEmWidth("\u26BD".repeat(30), 15))).toBeLessThanOrEqual(15 + 1e-9);
+    expect(Array.from(truncateTextToEmWidth("\u26BD".repeat(30), 15))).toHaveLength(11);
 
     const longCjk = "华东区域季度仓储履约吞吐量汇总分析指标明细报表记录数据统计结果";
     expect(Array.from(longCjk).length).toBeGreaterThanOrEqual(30);

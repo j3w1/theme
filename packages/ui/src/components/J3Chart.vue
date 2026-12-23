@@ -592,48 +592,54 @@ function measureBoxSize(el: Element | null, axis: "width" | "height"): number | 
 interface ClickSuppressor {
   begin: (pointerId: number) => void;
   suppress: (pointerId: number) => void;
+  release: (pointerId: number) => void;
   consume: (e: MouseEvent) => boolean;
   clear: () => void;
 }
 
-/** Per-pointer click suppression (setup-local, zero module-scope allocations) so one pointer's click never clears another pointer's suppression. */
+/** Cancelled pointers often never click, so only the most recent suppressed ids are kept. */
+const MAX_SUPPRESSED_POINTERS = 32;
+
+/** Per-pointer click suppression (setup-local) so one pointer's click never spends another pointer's suppression. */
 function createClickSuppressor(): ClickSuppressor {
-  let suppressedIds: Set<number> | undefined;
-  let pendingFallback = 0;
+  // Suppressed pointer id -> whether it may still swallow one ID-less click that no release explains.
+  let suppressed: Map<number, boolean> | undefined;
+  // Last pointer released on the surface whose click has not arrived: an ID-less click belongs to it.
+  let released: number | undefined;
 
   return {
     begin(pointerId: number): void {
-      if (suppressedIds?.delete(pointerId)) {
-        pendingFallback = Math.max(0, pendingFallback - 1);
-      }
+      suppressed?.delete(pointerId);
+      if (released === pointerId) released = undefined;
     },
     suppress(pointerId: number): void {
-      if (!suppressedIds?.has(pointerId)) {
-        (suppressedIds ??= new Set()).add(pointerId);
-        pendingFallback += 1;
-      }
+      if (suppressed?.has(pointerId)) return;
+      (suppressed ??= new Map()).set(pointerId, true);
+      if (suppressed.size > MAX_SUPPRESSED_POINTERS) suppressed.delete(suppressed.keys().next().value!);
+    },
+    release(pointerId: number): void {
+      released = pointerId;
     },
     consume(e: MouseEvent): boolean {
       const rawPid = (e as Partial<PointerEvent>).pointerId;
-      if (typeof rawPid === "number" && Number.isFinite(rawPid)) {
-        if (rawPid < 0) return false;
-        if (suppressedIds?.delete(rawPid)) {
-          pendingFallback = Math.max(0, pendingFallback - 1);
-          if (pendingFallback === 0) suppressedIds.clear();
-          return true;
-        }
-        return false;
+      const hasId = typeof rawPid === "number" && Number.isFinite(rawPid);
+      if (hasId && rawPid < 0) return false;
+      const pid = hasId ? rawPid : released;
+      if (pid !== undefined) {
+        if (released === pid) released = undefined;
+        return suppressed?.delete(pid) ?? false;
       }
-      if (pendingFallback > 0) {
-        pendingFallback -= 1;
-        if (pendingFallback === 0) suppressedIds?.clear();
+      for (const [id, available] of suppressed ?? []) {
+        if (!available) continue;
+        // Keep the id: its pointer may still be held, and its own click must stay suppressed.
+        suppressed!.set(id, false);
         return true;
       }
       return false;
     },
     clear(): void {
-      suppressedIds?.clear();
-      pendingFallback = 0;
+      suppressed?.clear();
+      released = undefined;
     },
   };
 }
@@ -1766,6 +1772,7 @@ export default /* @__PURE__ */ defineComponent({
             coreDragging.value = true;
             cursor.value = initialHit;
           },
+          onPointerup: (e: PointerEvent) => coreClick.release(e.pointerId),
           onPointermove: (e: PointerEvent) => {
             if (!coreDragging.value && !e.buttons) cursor.value = hit(e);
           },
@@ -2078,6 +2085,7 @@ export default /* @__PURE__ */ defineComponent({
                 plotClick.suppress(pid);
               }
             },
+            onPointerup: (e: PointerEvent) => plotClick.release(e.pointerId),
             onPointermove: (e: PointerEvent) => {
               if (!plotTracking && !e.buttons) hitPlot(e);
             },
