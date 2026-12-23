@@ -1,0 +1,66 @@
+/* J3MilestoneTrack (C3 row 23): shipment stops with status, planned date, arrival or ETA, and delay on approved v5 roles (A15, D-061). */
+@layer j3.components {
+  .j3-milestone-track .j3-milestone-track-list {
+    display: grid;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-milestone-track .j3-milestone-track-row {
+    display: grid;
+    grid-template-columns: 10ch minmax(0, 1fr) auto;
+    gap: var(--v5-size-space-8);
+    align-items: center;
+    min-height: 38px;
+    min-width: 0;
+  }
+
+  .j3-milestone-track .j3-milestone-track-row.j3-plot-hot {
+    background-color: var(--color-v5-hover);
+  }
+
+  .j3-milestone-track .j3-milestone-track-stop,
+  .j3-milestone-track .j3-milestone-track-dates {
+    display: grid;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+  }
+
+  .j3-milestone-track .j3-milestone-track-dates {
+    text-align: end;
+  }
+
+  .j3-milestone-track .j3-milestone-track-row strong {
+    color: var(--color-v5-heading);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-milestone-track .j3-milestone-track-row small {
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-milestone-track .j3-milestone-track-row .j3-milestone-track-delay {
+    color: var(--color-v5-money-out);
+  }
+
+  @container (max-width: 280px) {
+    .j3-milestone-track .j3-milestone-track-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .j3-milestone-track .j3-milestone-track-row > .j3-status {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-milestone-track .j3-milestone-track-row.j3-plot-hot {
+      outline: 1px solid Highlight;
+    }
+  }
+}
