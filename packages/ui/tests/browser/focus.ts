@@ -37,6 +37,7 @@ import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
+import { J3ShortcutsDialog } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -103,6 +104,10 @@ const LightboxSpecimen = defineComponent(() => {
   provide("j3-specimen", true);
   return () => h(J3Lightbox, { open: true, title: "Parcel preview", alt: "Parcel outline", src: image, index: 1, total: 3 });
 });
+const shortcutsOpen = ref(false);
+(window as unknown as { __setFocusShortcutsOpen?: (value: boolean) => void }).__setFocusShortcutsOpen = (value) => {
+  shortcutsOpen.value = value;
+};
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
 const target = document.body.appendChild(document.createElement("section"));
@@ -230,6 +235,11 @@ createApp(() => [
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
   box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
   box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
+  box("J3ShortcutsDialog", h(J3ShortcutsDialog, {
+    open: shortcutsOpen.value,
+    items: Array.from({ length: 60 }, (_, index) => ({ label: `Go to order ${index + 1}`, keys: ["G", String(index % 10)] })),
+    "onUpdate:open": (value: boolean) => { shortcutsOpen.value = value; },
+  })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
