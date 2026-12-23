@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref, type PropType, type VNodeChild } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Checkbox, J3ColorField, J3DatePicker, J3Field, J3Fieldset, J3InlineEdit, J3Provider, J3RadioGroup, J3Textarea, J3TextField, type J3FieldControl } from "../src/index";
+import UI, { J3Checkbox, J3ColorField, J3DatePicker, J3Field, J3Fieldset, J3InlineEdit, J3Provider, J3RadioGroup, J3Textarea, J3TextField, J3TimePicker, type J3FieldControl } from "../src/index";
 import { useField } from "../src/primitives/field";
 
 afterEach(() => {
@@ -298,7 +298,7 @@ it("keeps a radio group's focused radio when the field passes to it, and sends t
   wrapper.unmount();
 });
 
-it.each([["J3DatePicker", J3DatePicker], ["J3ColorField", J3ColorField]])("wires %s's own control to the field, or none while another control owns it (#224)", async (_, Composite) => {
+it.each([["J3DatePicker", J3DatePicker], ["J3ColorField", J3ColorField], ["J3TimePicker", J3TimePicker]])("wires %s's own control to the field, or none while another control owns it (#224)", async (_, Composite) => {
   const beside = ref(true);
   const wrapper = mount(() => h(J3Field, { label: "Value", hint: "One value." }, () => [
     beside.value ? line("line") : null, h("div", { class: "composite" }, h(Composite as typeof J3ColorField, { label: "Own" })),

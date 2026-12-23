@@ -51,11 +51,14 @@ export function mountSwaps() {
   const line = () => h(J3TextField, { key: "line", modelValue: "" });
   const area = () => h(J3Textarea, { key: "area", modelValue: "" });
   const swap = (id: string, children: () => unknown) => h(J3Field, { id, label: `Summary ${id}`, hint: "One line." }, () => children() as never);
-  createApp(() => h(J3Provider, null, () => [
+  const app = createApp(() => h(J3Provider, null, () => [
     swap("new-first", () => [multi.value ? area() : null, multi.value ? null : line()]),
     swap("new-last", () => [multi.value ? null : line(), multi.value ? area() : null]),
     swap("kept", () => h(KeepAlive, null, { default: () => (multi.value ? area() : line()) })),
-    swap("pair", () => [multi.value ? null : line(), h(J3Textarea, { key: "beside", label: "Details", modelValue: "" })]),
-  ])).use(UI).mount(host);
+    swap("pair", () => [multi.value ? null : h(J3TextField, { key: "line", label: "Line", modelValue: "" }), h(J3Textarea, { key: "beside", label: "Details", modelValue: "" })]),
+  ]));
+  // Two apps on one page would otherwise count the same ids.
+  app.config.idPrefix = "swaps";
+  app.use(UI).mount(host);
   return (next: boolean) => { multi.value = next; };
 }

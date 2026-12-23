@@ -213,18 +213,23 @@ test("One control owns a field through every swap: its name, its description and
   await fixture(page);
   await page.evaluate(async () => { window.swap = (await import("/tests/browser/field.ts")).mountSwaps(); });
   const swaps = page.locator("#swaps");
-  for (const multi of [false, true, false, true]) {
+  // The label's click, the name and the description all reach the owner.
+  const owns = async (id, control) => {
+    const field = swaps.locator(`#${id}`);
+    const owner = field.locator(control);
+    await expect(owner, id).toHaveAccessibleName(`Summary ${id}`);
+    await expect(owner, id).toHaveAccessibleDescription("One line.");
+    await field.locator(".j3-field-label").click();
+    await expect(owner, id).toBeFocused();
+  };
+  for (const [step, multi] of [false, true, false, true].entries()) {
     await page.evaluate(next => window.swap(next), multi);
-    for (const id of ["new-first", "new-last", "kept", "pair"]) {
-      const field = swaps.locator(`#${id}`);
-      const owner = field.locator(multi ? "textarea" : "input");
-      await expect(owner, id).toHaveAccessibleName(`Summary ${id}`);
-      await expect(owner, id).toHaveAccessibleDescription("One line.");
-      await field.locator(".j3-field-label").click();
-      await expect(owner, id).toBeFocused();
-    }
-    const beside = swaps.locator("#pair textarea");
-    await expect(beside).toHaveAccessibleName(multi ? "Summary pair" : "Details");
-    await expect(beside).toHaveAccessibleDescription(multi ? "One line." : "");
+    for (const id of ["new-first", "new-last", "kept"]) await owns(id, multi ? "textarea" : "input");
+    // The textarea never leaves, so it keeps the field it took over when the first control left.
+    await owns("pair", step === 0 ? "input" : "textarea");
+    if (multi) continue;
+    const beside = swaps.locator("#pair").locator(step === 0 ? "textarea" : "input");
+    await expect(beside).toHaveAccessibleName(step === 0 ? "Details" : "Line");
+    await expect(beside).toHaveAccessibleDescription("");
   }
 });
