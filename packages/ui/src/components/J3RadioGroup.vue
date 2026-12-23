@@ -21,7 +21,7 @@ const fieldsetDisabled = useFieldsetDisabled();
 const allAttrs = useAttrs();
 const own = useId();
 onMounted(() => {
-  if (!field && !props.legend && !props.label && !allAttrs["aria-label"] && !allAttrs["aria-labelledby"]) {
+  if (!field?.value && !props.legend && !props.label && !allAttrs["aria-label"] && !allAttrs["aria-labelledby"]) {
     warn("J3RadioGroup: give it a legend or label, an aria-label or aria-labelledby, or put it in a J3Field, so it has an accessible name.");
   }
 });

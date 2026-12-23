@@ -2,7 +2,7 @@
 import { computed, useId } from "vue";
 import { useSelectable } from "../config";
 import { fieldDefaults, fieldIds, type J3FieldControl, type J3FieldProps, type J3FieldSlots } from "../metadata/field";
-import { provideField, useFieldsetDisabled } from "../primitives/field";
+import { provideField, provideFieldset } from "../primitives/field";
 
 export type { J3FieldControl, J3FieldProps } from "../metadata/field";
 
@@ -12,7 +12,8 @@ const selectable = useSelectable("content", () => props.selectable);
 // useId is the same on the server and the client, so the label's for and the control's id hydrate unchanged.
 const id = useId();
 const ids = fieldIds(id);
-const fieldsetDisabled = useFieldsetDisabled();
+// Every control inside a disabled field is disabled, also one that does not own the field.
+const disabled = provideFieldset(() => props.disabled);
 // An error replaces the help: one line under the control, and that line describes it.
 const message = computed(() => props.error || props.hint || "");
 const control = computed<J3FieldControl>(() => ({
@@ -21,7 +22,7 @@ const control = computed<J3FieldControl>(() => ({
   describedBy: message.value ? ids.message : undefined,
   invalid: Boolean(props.error),
   required: props.required,
-  disabled: props.disabled || fieldsetDisabled.value,
+  disabled: disabled.value,
 }));
 provideField(control);
 const counted = computed(() => props.max != null);

@@ -1,5 +1,5 @@
-import { createApp, h } from "vue";
-import UI, { J3Field, J3Fieldset, J3Provider, type J3FieldControl, type J3FieldProps } from "../../src/index";
+import { createApp, h, KeepAlive, ref } from "vue";
+import UI, { J3Field, J3Fieldset, J3Provider, J3Textarea, J3TextField, type J3FieldControl, type J3FieldProps } from "../../src/index";
 
 // The J3Field and J3Fieldset states from the C1 inventory (rows 26 and 27), with the v1.38 state markup: a 24 px control
 // in each field, a 24 px row in each fieldset. The control is a bare input sized like a C1 field; it carries no colour,
@@ -42,3 +42,20 @@ createApp(() => h(J3Provider, null, () => [
     h("button", { id: "after", type: "button" }, "After"),
   ]),
 ])).use(UI).mount(target);
+
+// #224: fields whose control is swapped. window-side code flips one ref; every field follows it.
+export function mountSwaps() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "swaps";
+  const multi = ref(false);
+  const line = () => h(J3TextField, { key: "line", modelValue: "" });
+  const area = () => h(J3Textarea, { key: "area", modelValue: "" });
+  const swap = (id: string, children: () => unknown) => h(J3Field, { id, label: `Summary ${id}`, hint: "One line." }, () => children() as never);
+  createApp(() => h(J3Provider, null, () => [
+    swap("new-first", () => [multi.value ? area() : null, multi.value ? null : line()]),
+    swap("new-last", () => [multi.value ? null : line(), multi.value ? area() : null]),
+    swap("kept", () => h(KeepAlive, null, { default: () => (multi.value ? area() : line()) })),
+    swap("pair", () => [multi.value ? null : line(), h(J3Textarea, { key: "beside", label: "Details", modelValue: "" })]),
+  ])).use(UI).mount(host);
+  return (next: boolean) => { multi.value = next; };
+}
