@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 114,
+    "shippedComponents": 136,
     "pages": 41,
     "total": 194
   },
@@ -89,9 +89,9 @@
         "j3cashflow"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3allocationsplit/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3allocationsplit.md"
     },
     {
       "id": "j3amountfield",
@@ -140,9 +140,9 @@
         "j3dosanddonts"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3apitable/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3apitable.md"
     },
     {
       "id": "j3appbar",
@@ -407,9 +407,9 @@
         "j3pnlcalendar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3budget/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3budget.md"
     },
     {
       "id": "j3button",
@@ -494,9 +494,9 @@
         "j3apitable"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3callout.md"
     },
     {
       "id": "j3card",
@@ -550,9 +550,9 @@
         "j3allocationsplit"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3cashflow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3cashflow.md"
     },
     {
       "id": "j3chart",
@@ -948,7 +948,7 @@
           "Use J3DataTable whenever rows can be sorted, filtered or selected."
         ],
         "dont": [
-          "Don’t render 10,000 DOM rows without enabling virtual mode."
+          "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
         ]
       },
       "states": [
@@ -1165,9 +1165,9 @@
         "j3versionswitch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docslayout/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docslayout.md"
     },
     {
       "id": "j3docsoutline",
@@ -1189,9 +1189,9 @@
         "j3versionswitch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3docsoutline/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3docsoutline.md"
     },
     {
       "id": "j3docssearch",
@@ -1318,9 +1318,9 @@
         "j3apitable"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3dosanddonts/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3dosanddonts.md"
     },
     {
       "id": "j3drawer",
@@ -1622,9 +1622,9 @@
         "j3nodechip"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3funnel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3funnel.md"
     },
     {
       "id": "j3fxconverter",
@@ -1701,9 +1701,9 @@
         "j3milestonetrack"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3gantt.md"
     },
     {
       "id": "j3gauge",
@@ -1750,9 +1750,9 @@
         "j3nodechip"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3graph/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3graph.md"
     },
     {
       "id": "j3grid",
@@ -1797,9 +1797,9 @@
         "j3stackbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3heatmap/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3heatmap.md"
     },
     {
       "id": "j3hovercard",
@@ -2349,9 +2349,9 @@
         "j3gantt"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3milestonetrack/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3milestonetrack.md"
     },
     {
       "id": "j3money",
@@ -2433,9 +2433,9 @@
         "j3graph"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3nodechip/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3nodechip.md"
     },
     {
       "id": "j3numberfield",
@@ -2560,9 +2560,9 @@
         "j3docssearch"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pager.md"
     },
     {
       "id": "j3pagination",
@@ -2589,9 +2589,9 @@
         "j3toolbar"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pagination/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pagination.md"
     },
     {
       "id": "j3panel",
@@ -2659,9 +2659,9 @@
         "j3budget"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
     },
     {
       "id": "j3popover",
@@ -2697,7 +2697,7 @@
       "group": "Finance > Markets",
       "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
-      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
+      "onPhones": "Tap the curve or candle to inspect a date. The table preserves quote precision.",
       "doAndDont": {
         "do": [],
         "dont": []
@@ -2715,9 +2715,9 @@
         "j3assetrow"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3pricechart/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3pricechart.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3progress",
@@ -2774,9 +2774,9 @@
         "j3match"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3prose/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3prose.md"
     },
     {
       "id": "j3provider",
@@ -3177,9 +3177,9 @@
         "components"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3settingspanel/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3settingspanel.md"
     },
     {
       "id": "j3sheetviewer",
@@ -3232,17 +3232,17 @@
         "j3drawer"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog.md"
     },
     {
       "id": "j3sidebarnav",
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content.",
-      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a memoryKey across layouts to keep groups and scroll position on close. Escape collapses the nearest group or closes the drawer.",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).",
+      "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position on close; groups start from their defaults when the drawer opens again. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
           "Keep group labels short and expand the group containing the active route."
@@ -3262,9 +3262,9 @@
         "j3skiplink"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
     },
     {
       "id": "j3skeleton",
@@ -3787,7 +3787,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
+      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],
@@ -3805,9 +3805,9 @@
         "j3lightbox"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textviewer.md"
     },
     {
       "id": "j3thumbnail",
@@ -4003,9 +4003,9 @@
         "j3pagination"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3toolbar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3toolbar.md"
     },
     {
       "id": "j3tooltip",
@@ -4086,9 +4086,9 @@
         "j3latency"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
     },
     {
       "id": "j3versionswitch",
@@ -4189,9 +4189,9 @@
         "j3assetrow"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3watchlist/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3watchlist.md"
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3wizard",

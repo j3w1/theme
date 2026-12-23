@@ -154,16 +154,14 @@ const expectNoMouseRing = async (page, part, label) => {
   expect(mouse.style, `${label}: no ring after a mouse press`).toBe("none");
 };
 
-test("Focus table outlines appear only on keyboard focus, while field frames turn red on Tab and pointer focus and reset on blur", verification({
-  component: "c0", category: "keyboard",
-  states: ["focus-visible", "focus", "blur"], variants: ["default", "open"],
-  note: "Chromium covers one instance of each focus table entry. Tab reaches exactly the listed stops. Opening the popover by keyboard focuses its panel, then Tab reaches its listed open parts. Outline entries match the 1 px solid #e53935 ring at their listed offset or the named component's ring. A mouse press leaves those entries without a ring. Programmatic targets draw no outline. For frame entries, Tab focuses the native control and turns the frame solid red (#e53935, 1 px). The red clears on blur. A mouse click focuses the control and restores the same frame. Neither the frame nor the control draws an outline on focus. Firefox and WebKit are outside this test.",
-}), async ({ page }) => {
-  const root = await fixture(page);
-  const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
-  expect(names.sort()).toEqual(Object.keys(focusRings).sort());
+// The focus table is checked by several short tests, because one long walk ran into its limit on hosted CI (#554).
+// Each starts from a fresh page. Together they cover every entry of focusRings.
+const NOTE = "Chromium covers one instance of each focus table entry; Firefox and WebKit are outside this test.";
+const focusTest = (title, { states, variants, note }, body) =>
+  test(title, verification({ component: "c0", category: "keyboard", states, variants, note: `${note} ${NOTE}` }), body);
 
-  // Which parts are rendered while closed is decided before any press, since pressing the trigger opens the panel.
+/** Which parts are rendered while closed, decided before any press, since pressing the trigger opens the panel. */
+const splitParts = async root => {
   const closed = [];
   const open = [];
   for (const [name, parts] of Object.entries(focusRings)) {
@@ -175,6 +173,31 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
       (await partOf(root, name, selector).isVisible() ? closed : open).push({ name, selector, ring, tabStop });
     }
   }
+  return { closed, open };
+};
+
+const stepsFor = async page => Math.max(60, (await expectedStops(page)).length + 16);
+
+/** The rings that table entries name by component, each reached by Tab. */
+const referenceRings = async (page, root, maxSteps) => {
+  const references = {};
+  for (const [name, selector] of Object.entries(REFERENCES)) {
+    const part = root.locator(selector).first();
+    await tabTo(page, part, maxSteps);
+    references[name] = await ringOf(part);
+  }
+  return references;
+};
+
+focusTest("Focus table: Tab reaches exactly the listed stops and draws each listed ring or frame", {
+  states: ["focus-visible", "blur"], variants: ["default"],
+  note: "Tab reaches exactly the listed stops. Outline entries match the 1 px solid #e53935 ring at their listed offset or the named component's ring. Frame entries turn the frame solid red (#e53935, 1 px) on Tab and clear on blur, with no outline on the frame or the control.",
+}, async ({ page }) => {
+  const root = await fixture(page);
+  const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));
+  expect(names.sort()).toEqual(Object.keys(focusRings).sort());
+
+  const { closed, open } = await splitParts(root);
 
   // Closed: walk the Tab order once forward, checking the exact stop list, reference rings, and every closed part's ring.
   const expected = await expectedStops(page);
@@ -187,38 +210,95 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   expect(references.J3ScrollArea).toEqual({ visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: "-3px" });
 
   for (const { name, selector, ring, tabStop } of closed) {
-    if (ring === null) continue;
-    if (tabStop === false) {
-      const part = partOf(root, name, selector);
-      await expect(part).toHaveAttribute("tabindex", "-1");
-      await expectNoMouseRing(page, part, name);
-      continue;
-    }
-    const part = partOf(root, name, selector);
+    if (ring === null || tabStop === false) continue;
     if (isFrame(ring)) {
-      // Tab focus already settled the frame red during walkWithRings; verify blur cleared it, then verify mouse focus
-      // restores the red frame and blurring clears it again.
+      // walkWithRings already saw the frame settle red on Tab.
       expect(framesByStop.get(`${name} ${selector}`), `${name}: ${selector} reached by Tab`).toBe(true);
-      await page.evaluate(() => document.activeElement?.blur());
-      await expect.poll(() => frameOf(part, ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears on blur` }).not.toBe(FOCUS_RED);
-      await part.click();
-      await expect(part).toBeFocused();
-      await expectRing(part, ring, references, `${name}: ${selector} after a mouse press`);
     } else {
       expect(ringsByStop.get(`${name} ${selector}`), `${name}: ${selector}`).toEqual(expectedRing(ring, references));
-      await expectNoMouseRing(page, part, name);
     }
-    await page.keyboard.press("Escape");
+  }
+  // Tab has moved on from every field, so each frame it turned red must be clear again.
+  await page.evaluate(() => document.activeElement?.blur());
+  for (const { name, selector, ring } of closed) {
+    if (!isFrame(ring)) continue;
+    await expect.poll(() => frameOf(partOf(root, name, selector), ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears after Tab moves on` }).not.toBe(FOCUS_RED);
   }
   expect(closed.filter(({ ring }) => ring === null), "every programmatic target is checked while open").toEqual([]);
-  await expect(partOf(root, "J3Popover", ".j3-popover-panel")).toBeHidden();
+  expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
+    "J3Popover .j3-popover-panel",
+    "J3Popover .j3-popover-panel .j3-scroll-area-viewport",
+    "J3ColorField .j3-color-field-sv",
+    "J3CommandPalette button.j3-command-palette-close",
+    "J3CommandPalette input.j3-command-palette-input",
+    "J3CommandPalette button.j3-command-palette-clear",
+    "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
+    "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
+    'J3Menu [role="menuitem"]',
+    "J3Dialog button.j3-dialog-close",
+    "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3Drawer button.j3-dialog-close",
+    "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ShortcutsDialog button.j3-dialog-close",
+    "J3ShortcutsDialog .j3-dialog-body > .j3-scroll-area-viewport",
+  ]);
+});
 
+// Every closed part belongs to exactly one group, by its component's place in the table.
+const MOUSE_GROUPS = 4;
+for (let group = 0; group < MOUSE_GROUPS; group += 1) {
+  focusTest(`Focus table: a mouse press leaves no ring and restores field frames (components ${group + 1} of ${MOUSE_GROUPS})`, {
+    states: ["focus", "blur"], variants: ["default"],
+    note: "A mouse press leaves outline entries without a ring. For frame entries, the red clears on blur, and a mouse click focuses the control and restores the same frame.",
+  }, async ({ page }) => {
+    const root = await fixture(page);
+    const { closed } = await splitParts(root);
+    const names = Object.keys(focusRings);
+    const parts = closed.filter(({ name }) => names.indexOf(name) % MOUSE_GROUPS === group);
+    expect(parts.length).toBeGreaterThan(0);
+    for (const { name, selector, ring, tabStop } of parts) {
+      if (ring === null) continue;
+      const part = partOf(root, name, selector);
+      if (tabStop === false) {
+        await expect(part).toHaveAttribute("tabindex", "-1");
+        await expectNoMouseRing(page, part, name);
+        continue;
+      }
+      if (isFrame(ring)) {
+        // Focus turns the frame red; blur clears it; mouse focus restores it.
+        // The last press may have left the pointer on this field, and a hovered search field is red too.
+        await page.mouse.move(0, 0);
+        await part.focus();
+        await expectRing(part, ring, {}, `${name}: ${selector} on focus`);
+        await page.evaluate(() => document.activeElement?.blur());
+        await expect.poll(() => frameOf(part, ring.frame).then(({ border }) => border), { message: `${name}: ${selector} frame clears on blur` }).not.toBe(FOCUS_RED);
+        await part.click();
+        await expect(part).toBeFocused();
+        await expectRing(part, ring, {}, `${name}: ${selector} after a mouse press`);
+      } else {
+        await expectNoMouseRing(page, part, name);
+      }
+      await page.keyboard.press("Escape");
+    }
+    await expect(partOf(root, "J3Popover", ".j3-popover-panel")).toBeHidden();
+  });
+}
+
+/** Opens a fresh page for one component's open parts. */
+const openParts = async (page, name) => {
+  const root = await fixture(page);
+  const { open } = await splitParts(root);
+  const maxSteps = await stepsFor(page);
+  const references = await referenceRings(page, root, maxSteps);
+  return { root, maxSteps, references, parts: open.filter(part => part.name === name) };
+};
+
+focusTest("Focus table: J3Popover open parts", {
+  states: ["focus-visible", "focus"], variants: ["open"],
+  note: "Opening the popover by keyboard focuses its panel, then Tab reaches its listed open parts. A mouse press leaves them without a ring. Programmatic targets draw no outline.",
+}, async ({ page }) => {
+  const { root, maxSteps, references, parts: openPopover } = await openParts(page, "J3Popover");
   // Open: keyboard opening focuses the popover panel; Tab inside it stops at exactly the listed open parts, in order.
-  const openPopover = open.filter(({ name }) => name === "J3Popover");
-  const openPalette = open.filter(({ name }) => name === "J3CommandPalette");
-  const openMenu = open.filter(({ name }) => name === "J3Menu");
-  const openDialog = open.filter(({ name }) => name === "J3Dialog");
-  const openDrawer = open.filter(({ name }) => name === "J3Drawer");
   const trigger = partOf(root, "J3Popover", ".j3-popover-trigger > .j3-button");
   await tabTo(page, trigger, maxSteps);
   await page.keyboard.press("Enter");
@@ -255,6 +335,13 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   }
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
+});
+
+focusTest("Focus table: J3CommandPalette open parts", {
+  states: ["focus-visible", "focus"], variants: ["open"],
+  note: "The input takes initial focus and marks its search box. Tab cycles through every listed part. A mouse press on group chrome leaves no ring.",
+}, async ({ page }) => {
+  const { root, references, parts: openPalette } = await openParts(page, "J3CommandPalette");
   // Open J3CommandPalette: input receives initial focus (active border on its search box, no input outline),
   // typing reveals Clear while keeping overflowing results scrollable, and Tab cycles through every listed part.
   await page.evaluate(() => window.__setFocusPaletteOpen(true));
@@ -296,6 +383,13 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   await page.keyboard.press("Escape");
   await expect(paletteClose).toBeHidden();
 
+});
+
+focusTest("Focus table: J3ColorField open parts", {
+  states: ["focus-visible"], variants: ["open"],
+  note: "Enter on the open-picker button focuses the SV plane with its inset ring.",
+}, async ({ page }) => {
+  const { root, maxSteps, references } = await openParts(page, "J3ColorField");
   // Open J3ColorField picker: Enter on the open-picker button focuses the SV plane with its -1 px focus ring,
   // and clicking it with the mouse shows no ring.
   const cfTrigger = partOf(root, "J3ColorField", "button.j3-color-field-open");
@@ -311,6 +405,13 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   await expectRing(cfSv, { offset: -1 }, references, "J3ColorField: .j3-color-field-sv on Tab");
   await page.keyboard.press("Escape");
   await expect(cfSv).toBeHidden();
+});
+
+focusTest("Focus table: J3Menu open parts", {
+  states: ["focus-visible", "focus"], variants: ["open"],
+  note: "Keyboard opening focuses the first item with its inset ring; a mouse open leaves no ring.",
+}, async ({ page }) => {
+  const { root, maxSteps, references, parts: openMenu } = await openParts(page, "J3Menu");
   // C2 open check (J3Menu): keyboard opening focuses the first menuitem with the -1 px inset ring; a mouse open leaves no ring.
   const menuTrigger = partOf(root, "J3Menu", ".j3-popover-trigger > .j3-button");
   await tabTo(page, menuTrigger, maxSteps);
@@ -328,11 +429,15 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
   expect(menuMouse.style, "J3Menu: no ring after a mouse press").toBe("none");
   await page.keyboard.press("Escape");
   await expect(menuItem).toBeHidden();
-  // Open J3Dialog and J3Drawer: verify Close (J3Button ring) and scrolling body viewport (J3ScrollArea ring).
-  for (const [cmpName, setter, entries] of [
-    ["J3Dialog", "__setFocusDialogOpen", openDialog],
-    ["J3Drawer", "__setFocusDrawerOpen", openDrawer],
-  ]) {
+});
+
+// Close (J3Button ring) and the scrolling body viewport (J3ScrollArea ring).
+for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawer", "__setFocusDrawerOpen"], ["J3ShortcutsDialog", "__setFocusShortcutsOpen"]]) {
+  focusTest(`Focus table: ${cmpName} open parts`, {
+    states: ["focus-visible"], variants: ["open"],
+    note: "Close takes initial focus; Tab cycles through the body viewport and Close with their listed rings.",
+  }, async ({ page }) => {
+    const { root, references, parts: entries } = await openParts(page, cmpName);
     await page.evaluate((fn) => window[fn](true), setter);
     const closeBtn = partOf(root, cmpName, "button.j3-dialog-close");
     const viewport = partOf(root, cmpName, ".j3-dialog-body > .j3-scroll-area-viewport");
@@ -351,24 +456,8 @@ test("Focus table outlines appear only on keyboard focus, while field frames tur
     }
     await page.keyboard.press("Escape");
     await expect(closeBtn).toBeHidden();
-  }
-
-  expect(open.map(({ name, selector }) => `${name} ${selector}`)).toEqual([
-    "J3Popover .j3-popover-panel",
-    "J3Popover .j3-popover-panel .j3-scroll-area-viewport",
-    "J3ColorField .j3-color-field-sv",
-    "J3CommandPalette button.j3-command-palette-close",
-    "J3CommandPalette input.j3-command-palette-input",
-    "J3CommandPalette button.j3-command-palette-clear",
-    "J3CommandPalette .j3-command-palette-body > .j3-scroll-area-viewport",
-    "J3CommandPalette .j3-command-palette-scroll > .j3-scroll-area-viewport",
-    'J3Menu [role="menuitem"]',
-    "J3Dialog button.j3-dialog-close",
-    "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
-    "J3Drawer button.j3-dialog-close",
-    "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
-  ]);
-});
+  });
+}
 
 test("Coarse-pointer focus table parts draw their listed ring on keyboard focus only", verification({
   component: "c0", category: "keyboard",

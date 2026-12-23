@@ -84,6 +84,8 @@ ordered by topic.
 | D-079 | color.v5.explorer-selected | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
 | D-080 | color.v5.explorer-selected-border | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; ref-10 explicit reference, Analyst A93) |
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
+| D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
+| D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
 
 ### Typography and density
 
@@ -1659,3 +1661,23 @@ A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Anal
 These are optics of the user's own colour, not theme surfaces, so they need true white whatever the theme does. It is never a surface, text, border or icon colour anywhere else. The black side of the same optics (the value gradient end, the thumb's 1 px outline, the check on a light swatch) stays `color.v5.canvas` (`#000000`); no second role. `color.v5.print-surface` (D-064) keeps its printed-artefact limit. Source: `design/docs-site-v1.38.html:1405`, `:1406`, `:7319`. Census v21 row 114.
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A104).
+
+## D-082 Parity tolerance: bounded SVG anti-aliasing
+
+**Decision.** A capture on the D-082 list passes as "svg-aa-bounded" when every condition holds:
+1. The capture's existing parity entry holds unchanged: values and rects equal, same named causes. Its SHAs are not pinned (A54.2). Its v1.38-vs-kit changed count differs from the recorded count by at most the sum of the two sides' count caps.
+2. Each side (v1.38 and kit) is compared with its own committed reference image from one designated hosted run: kit references in the test folder; v1.38 references under `references/d082/<component>_<state>_<profile>.png` (reference only, all rights reserved, D-004; provenance in the numeric list). Every pixel that differs from its reference lies inside the allowed region: the union, over both pages, of the named child SVG elements' geometry boxes (expanded by half the stroke width), measured in the same run after placement, in device pixels, rounded outward. A missing reference fails closed.
+3. Per side, the count of differing pixels is at most that side's count cap, and every channel delta is at most its delta cap. Both caps are the maximum observed for that capture and side over at least three hosted runs (any runner class). Only numbers, run ids and the references above are committed.
+4. Reporting: status "svg-aa-bounded", per-side count and max delta, and the runner class.
+
+5. Badge-edge extension (j3w1 decision 252, "Extend the limits"): for j3graph default w412-dpr1-s2 and default w412-touch-dpr1-s2 only, the allowed region also includes the J3Status badge and node-chip boxes named in the entry, with at most 2 changed pixels at 1 shade step (channel delta 1) inside them. For default w412-touch-dpr1-s2 only, the two measured chip pixels beside the Working icon, (207,143) and (206,144), may differ by 2 shade steps (channel delta 2) (j3w1, "Raise it for this one", 2026-12-22, card oq-bfa7f217a5dec98430641fe2). Nothing wider. These badge caps are separate from the capture's SVG-child caps: each region is checked only against its own cap.
+
+The list names each capture (component, state, profile), its SVG child elements, its reference run and its per-side caps. A capture joins the list only by an Analyst ruling naming it, with its evidence from at least three runs. Raising a cap needs a new ruling. Anything else fails as before. D-076 and A26.2 are unchanged.
+
+**Status.** accepted · 2026-12-21 · owner (j3w1, decision 250).
+
+## D-085 color.v5.busy-ring
+
+**Decision.** `color.v5.busy-ring` = `#2a1414`: the three quiet sides of J3Switch's spinning busy ring, and nothing else. The turning top side stays `color.v5.heading`, and forced colours keep their system colours. It is not `color.v5.track` (`#241414`: panel frames and the checkbox track). This reverses A25.4 R-a, which drew the ring in track to avoid a new role. Source: `design/docs-site-v1.38.html:1041`. Census v24 row 119.
+
+**Status.** accepted · 2026-12-22 · owner (j3w1, decision 236 v1.38 final look, Analyst A205).

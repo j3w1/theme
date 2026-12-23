@@ -19,9 +19,8 @@ const V138 = {
   clear: "rgba(0, 0, 0, 0)",
   ease: "cubic-bezier(0.2, 0, 0, 1)", // v5 motion ease
 };
-// v1.38 draws the rest of the busy ring in #2a1414 (rgb(42, 20, 20), html:1041), which has no v5 role; the kit uses v5
-// track, rgb(36, 20, 20), the nearest dark track role, reported for a ruling (issue #219).
-const BUSY_RING = "rgb(36, 20, 20)";
+// v5 busy-ring (D-085): the three quiet sides of the busy ring (html:1041).
+const BUSY_RING = "rgb(42, 20, 20)";
 
 const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
@@ -95,7 +94,7 @@ test("J3Switch On and Off: the v1.38 row, pill and thumb, no On or Off word", ve
 test("J3Switch Disabled (38%) and Busy: the faded row unchanged under the pointer, and the turning ring that stands still under reduced motion", verification({
   component: "j3switch", category: "appearance",
   states: ["disabled", "disabled-hover", "busy"], variants: ["default", "reduced-motion"],
-  note: "Chromium computed style against the measured v1.38 values (inventory row 16, Disabled (38%) and Busy; A18 B2: no hover change when disabled). The busy ring's sides are the kit's v5 track, not v1.38's #2a1414, which has no v5 role (reported). Under a provider with motion reduce the ring does not turn, as v1.38 under prefers-reduced-motion. No manual screen reader claim.",
+  note: "Chromium computed style against the measured v1.38 values (inventory row 16, Disabled (38%) and Busy; A18 B2: no hover change when disabled). The busy ring's quiet sides are v5 busy-ring (D-085). Under a provider with motion reduce the ring does not turn, as v1.38 under prefers-reduced-motion. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   await page.mouse.move(0, 0);
@@ -110,7 +109,7 @@ test("J3Switch Disabled (38%) and Busy: the faded row unchanged under the pointe
   expect(busy.track).toMatchObject({ background: V138.primary });
   expect(busy.thumb).toMatchObject({ width: 10, height: 10, background: V138.clear, translate: "14px", animation: "j3-switch-turn", duration: "0.65s", timing: "linear", iterations: "infinite" });
   expect(busy.thumb.borders).toEqual([V138.heading, BUSY_RING, BUSY_RING, BUSY_RING]);
-  expect(BUSY_RING).toBe(await colour(root, "--color-v5-track"));
+  expect(BUSY_RING).toBe(await colour(root, "--color-v5-busy-ring"));
   expect(V138.heading).toBe(await colour(root, "--color-v5-heading"));
   const reduced = await measure(at(root, "reduced"), PARTS);
   expect(reduced.thumb).toMatchObject({ animation: "none", background: V138.clear, translate: "14px" });
@@ -228,6 +227,28 @@ test("J3Switch busy under the system reduced-motion setting: the ring stands sti
   const root = await fixture(page);
   for (const thumb of [at(root, "busy").locator(".j3-switch-thumb"), page.locator("#bare-switches [data-id='bare-busy'] .j3-switch-thumb")]) {
     expect(await stillness(thumb)).toEqual({ animations: 0, name: "none", transforms: ["none"] });
+  }
+});
+
+test("J3Switch toggled under the system reduced-motion setting: the thumb and track change at once, with the default provider and with none", verification({
+  component: "j3switch", category: "motion",
+  states: ["off", "on"], variants: ["reduced-motion", "no-provider"],
+  note: "Chromium with Playwright's emulated prefers-reduced-motion (review a10.1): the longest computed transition of the row, track and thumb is at most 0.01 ms under reduce, and a click puts the thumb at its end on the next frame, inside the default J3Provider and with no provider; the same standalone switch tweens for 140 ms without the setting. No manual screen reader claim.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const root = await fixture(page);
+  const longest = toggle => toggle.evaluate(el => Math.max(...[el, ...el.querySelectorAll(".j3-switch-track, .j3-switch-thumb")]
+    .flatMap(part => getComputedStyle(part).transitionDuration.split(",").map(value => Number.parseFloat(value) * 1000))));
+  const bare = page.locator("#bare-switches [data-id='bare-off']");
+  expect(await longest(bare)).toBe(140);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const toggle of [at(root, "off"), bare]) {
+    expect(await longest(toggle)).toBeLessThanOrEqual(0.01);
+    expect(await toggle.evaluate(async el => {
+      el.click();
+      for (let frame = 0; frame < 2; frame += 1) await new Promise(resolve => requestAnimationFrame(resolve));
+      return { checked: el.getAttribute("aria-checked"), translate: getComputedStyle(el.querySelector(".j3-switch-thumb")).translate };
+    })).toEqual({ checked: "true", translate: "14px" });
   }
 });
 

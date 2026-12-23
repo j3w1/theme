@@ -4,8 +4,7 @@
    sits 8 px after it at 11.5 px. Busy keeps the state, turns the thumb into a ring with a heading-coloured top that
    turns (it stands still under reduced motion) and ignores presses. Disabled fades it to 38 % and keeps that look under the pointer.
    Keyboard focus draws the 1 px focus ring 2 px outside, never after a mouse press. Values are v1.38's final computed
-   cascade (the v1.38 ui source, J3Switch), measured in Chromium. v1.38 rings the busy thumb in a dark red that has no v5 role; the
-   kit uses v5 track, the nearest dark track role, reported for a ruling. */
+   cascade (the v1.38 ui source, J3Switch), measured in Chromium. The busy ring's quiet sides are v5 busy-ring (D-085). */
 @layer j3.components {
   .j3-switch {
     display: inline-flex;
@@ -62,7 +61,7 @@
   .j3-switch[aria-checked="true"] .j3-switch-track { background: var(--color-v5-primary); }
   .j3-switch[aria-checked="true"] .j3-switch-thumb { background: var(--color-v5-bright); translate: 14px 0; }
   .j3-switch[aria-busy="true"] .j3-switch-thumb {
-    border: var(--v5-size-hair) solid var(--color-v5-track);
+    border: var(--v5-size-hair) solid var(--color-v5-busy-ring);
     border-top-color: var(--color-v5-heading);
     background: transparent;
     animation: j3-switch-turn var(--v5-motion-busy-turn) linear infinite;
@@ -72,8 +71,11 @@
     cursor: not-allowed;
   }
   @keyframes j3-switch-turn { to { transform: rotate(1turn); } }
-  /* The same selector as the busy rule it cancels, so it wins on specificity as well as order. */
+  /* The same selectors as the rules they cancel, so they win on specificity as well as order. */
   @media (prefers-reduced-motion: reduce) {
+    .j3-switch,
+    .j3-switch .j3-switch-track,
+    .j3-switch .j3-switch-thumb { transition: none; }
     .j3-switch[aria-busy="true"] .j3-switch-thumb { animation: none; }
   }
   /* Forced colours would turn the thumb and the on track into the canvas, so on and off would look the same. The track

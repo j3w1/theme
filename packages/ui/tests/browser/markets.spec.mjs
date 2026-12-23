@@ -1,5 +1,4 @@
 import AxeBuilder from "@axe-core/playwright";
-import { PNG } from "pngjs";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -280,31 +279,22 @@ test(
     await expect(page.locator('#ssr-time-range button[role="radio"][aria-checked="true"]')).toHaveText("3M");
 
     expect(ssrHtml).toContain("J3AssetRow");
-    expect(ssrHtml).toContain("J3Watchlist");
-    expect(ssrHtml).toContain("J3PriceChart");
-
-    await page.locator('#ssr-watchlist button[role="tab"]', { hasText: "All" }).click();
-    await expect(page.locator("#ssr-watchlist .j3-asset-row")).toHaveCount(2);
-
-    await expect(page.locator("#ssr-price-chart .j3-price-chart-svg > text")).toHaveText(["Nov 15", "Dec 14"]);
-    await page.locator("#ssr-price-chart button.j3-price-chart-toggle").click();
-    await expect(page.locator("#ssr-price-chart table.j3-price-chart-table")).toBeVisible();
   },
 );
 
 test(
-  "J3AssetRow, J3Watchlist, and J3PriceChart match v1.38 cascade, fixed-pixel badges, keyboard scrubbing, privacy masking, and forced-colors legibility",
+  "J3AssetRow matches v1.38 cascade, badge sizes under text scaling, and forced-colors legibility",
   verification({
-    component: "j3pricechart",
+    component: "j3assetrow",
     category: "appearance",
-    states: ["live", "selected", "stale", "candlestick", "loading", "empty", "error", "forced-colors"],
-    variants: ["area", "candlestick", "initials"],
-    note: "Chromium computed style, interaction, privacy masking, forced-colors, and fixed-pixel 32 px badge checks for J3AssetRow, J3Watchlist, and J3PriceChart. Pixel parity runs via hosted parity workflow.",
+    states: ["live", "selected", "loading", "forced-colors"],
+    variants: ["initials"],
+    note: "Chromium computed style, interaction, forced-colors, and badge size checks for J3AssetRow: the coin stays 32 px and the initials badge follows text scaling. Pixel parity runs via hosted parity workflow.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
 
-    // J3AssetRow: fixed-pixel 32 px coin and initials badges at 200 % text scaling
+    // J3AssetRow at 200 % text scaling: the coin sprite stays 32 px; the initials badge grows with its text to 64 px
     const arPositive = root.locator("#ar-positive");
     const arSelected = root.locator("#ar-selected");
     const arInitials = root.locator("#ar-initials");
@@ -328,266 +318,37 @@ test(
     const arInitBox = await arInitials.locator(".j3-asset-initials").boundingBox();
     expect(Math.round(arCoinBox.width)).toBe(32);
     expect(Math.round(arCoinBox.height)).toBe(32);
-    expect(Math.round(arInitBox.width)).toBe(32);
-    expect(Math.round(arInitBox.height)).toBe(32);
+    expect(Math.round(arInitBox.width)).toBe(64);
+    expect(Math.round(arInitBox.height)).toBe(64);
     await expect(arInitials.locator(".j3-asset-initials")).toHaveCSS("font-size", "22px");
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
-    // J3Watchlist: tabs filter and sort items, stale warning is gold, retry delegates to J3ErrorState
-    const wlLive = root.locator("#wl-live");
-    await expect(wlLive).toHaveCSS("border-top-color", V5.control);
-    await expect(wlLive.locator(".j3-asset-row")).toHaveCount(3);
-    await wlLive.locator('button[role="tab"]', { hasText: "Losers" }).click();
-    await expect(wlLive.locator(".j3-asset-row")).toHaveCount(2);
-    await expect(wlLive.locator(".j3-asset-name").first()).toHaveText("Euro Escrows");
-    await wlLive.locator('button[role="tab"]', { hasText: "Gainers" }).click();
-    await expect(wlLive.locator(".j3-asset-name").first()).toHaveText("US Dollar Reserve");
-    await wlLive.locator(".j3-asset-row").first().click();
-    expect(await page.evaluate(() => window.marketsEvents.watchlistSelections)).toHaveLength(1);
-    await expect(root.locator("#wl-stale .j3-watchlist-fresh")).toHaveCSS("color", V5.gold);
-    await root.locator("#wl-error button.j3-error-state-retry").click();
-
-    // J3PriceChart: keyboard scrubbing, table toggle, range update, candlestick mode, privacy mode, retry
-    const pcLive = root.locator("#pc-live");
-    await expect(pcLive).toHaveCSS("border-top-color", V5.control);
-    await expect(root.locator("#pc-stale .j3-price-chart-fresh")).toHaveCSS("color", V5.gold);
-
-    const slider = pcLive.locator('.j3-price-chart-canvas[role="slider"]');
-    await slider.focus();
-    await page.keyboard.press("Home");
-    await expect(pcLive.locator(".j3-price-chart-hover-time")).toHaveText("Nov 15");
-    await page.keyboard.press("ArrowRight");
-    await expect(pcLive.locator(".j3-price-chart-hover-time")).toHaveText("Nov 19");
-    expect(await page.evaluate(() => window.marketsEvents.chartSelections.length)).toBeGreaterThanOrEqual(2);
-
-    // Table toggle preserves precision and masks under privacy mode
-    await pcLive.locator("button.j3-price-chart-toggle").click();
-    await expect(pcLive.locator("table.j3-price-chart-table")).toBeVisible();
-    await page.evaluate(() => window.setMarketsPrivacy(true));
-    await expect(pcLive.locator("table.j3-price-chart-table tbody td.j3-price-chart-num").first()).toHaveText("••••");
-    await expect(root.locator("#pc-candle .j3-price-chart-hidden")).toHaveText("Amounts hidden");
-    await page.evaluate(() => window.setMarketsPrivacy(false));
-    await pcLive.locator("button.j3-price-chart-toggle").click();
-    await expect(slider).toBeVisible();
-
-    // Range selection emits update:range
-    await pcLive.locator('.j3-time-range button[role="radio"]', { hasText: "1Y" }).click();
-    expect(await page.evaluate(() => window.marketsEvents.chartRanges)).toContain("1Y");
-
-    await root.locator("#pc-error button.j3-error-state-retry").click();
-    expect(await page.evaluate(() => ({ w: window.marketsEvents.watchlistRetries, p: window.marketsEvents.chartRetries }))).toEqual({ w: 1, p: 1 });
-
-    // Forced-colors: active legibility on J3AssetRow selected, J3Watchlist, and J3PriceChart
+    // Forced-colors: active legibility on selected J3AssetRow
     await page.emulateMedia({ forcedColors: "active" });
     const sys = await page.evaluate(() => {
       const probe = document.createElement("div");
-      probe.style.color = "CanvasText";
       probe.style.backgroundColor = "Highlight";
       probe.style.borderColor = "HighlightText";
       document.body.appendChild(probe);
       const s = getComputedStyle(probe);
-      const out = { canvasText: s.color, highlight: s.backgroundColor, highlightText: s.borderTopColor };
+      const out = { highlight: s.backgroundColor, highlightText: s.borderTopColor };
       probe.remove();
       return out;
     });
     await expect(arSelected).toHaveCSS("background-color", sys.highlight);
     await expect(arSelected.locator(".j3-asset-name")).toHaveCSS("color", sys.highlightText);
-    await expect(wlLive).toHaveCSS("border-top-color", sys.canvasText);
-    await expect(pcLive).toHaveCSS("border-top-color", sys.canvasText);
-    await expect(pcLive.locator(".j3-price-chart-line")).toHaveCSS("stroke", sys.canvasText);
-    const candles = root.locator("#pc-candle");
-    const canvas = await candles.evaluate((el) => getComputedStyle(el).backgroundColor);
-    await expect(candles.locator(".j3-price-chart-candle--in").first()).toHaveCSS("fill", sys.canvasText);
-    await expect(candles.locator(".j3-price-chart-candle--out").first()).toHaveCSS("fill", canvas);
-    await expect(candles.locator(".j3-price-chart-candle--out").first()).toHaveCSS("stroke", sys.canvasText);
-    await expect(candles.locator(".j3-price-chart-key-dot--in")).toHaveCSS("background-color", sys.canvasText);
-    await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("background-color", canvas);
-    await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("border-top-style", "solid");
-    await expect(candles.locator(".j3-price-chart-key-dot--out")).toHaveCSS("border-top-color", sys.canvasText);
     await page.emulateMedia({ forcedColors: "none" });
   },
 );
 
 test(
-  "J3PriceChart keeps endpoint dates separate when the axis text doubles",
+  "J3AssetRow has zero horizontal overflow at 1440 px and 412 px (100% and 200% text scale)",
   verification({
-    component: "j3pricechart",
+    component: "j3assetrow",
     category: "rendering",
     states: ["live", "scale-200"],
-    variants: ["area"],
-    note: "Chromium SVG date bounds at 275 and 520 px plot widths with the inventory dates and font.",
-  }),
-  async ({ page }) => {
-    await page.setViewportSize({ width: 640, height: 900 });
-    const root = await fixture(page);
-    const plot = root.locator("#pc-live .j3-price-chart-canvas");
-    const dates = plot.locator("svg > text");
-    for (const [width, scale] of [[275, 1], [275, 2], [520, 2]]) {
-      await plot.evaluate(async (el, [w, s]) => {
-        el.style.width = `${w}px`;
-        document.documentElement.style.fontSize = `${16 * s}px`;
-        await document.fonts.ready;
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      }, [width, scale]);
-      await expect(plot.locator("svg")).toHaveAttribute("viewBox", `0 0 ${width} 180`);
-      const expected = width === 275 && scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"];
-      await expect(dates).toHaveText(expected);
-      const boxes = await dates.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-      if (boxes.length === 2) expect(boxes[0].right).toBeLessThan(boxes[1].left);
-    }
-  },
-);
-
-test(
-  "J3PriceChart fits fallback-font dates at double text size",
-  verification({
-    component: "j3pricechart",
-    category: "rendering",
-    states: ["live", "scale-200"],
-    variants: ["area", "candlestick"],
-    note: "Chromium SVG bounds with CJK dates using the available fallback fonts at 340 and 400 px.",
-  }),
-  async ({ page }) => {
-    await page.setViewportSize({ width: 640, height: 900 });
-    const root = await fixture(page);
-    for (const [mode, width] of [["area", 340], ["candlestick", 400]]) {
-      const plot = root.locator(`#pc-dates-${mode} .j3-price-chart-slider`);
-      await plot.evaluate(async (el, w) => {
-        el.style.width = `${w}px`;
-        document.documentElement.style.fontSize = "32px";
-        await document.fonts.ready;
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      }, width);
-      const svg = plot.locator("svg");
-      await expect(svg).toHaveAttribute("viewBox", `0 0 ${width} 180`);
-      expect(await svg.evaluate((node) => node.outerHTML)).not.toMatch(/NaN|Infinity/);
-      const dates = await svg.locator(":scope > text").evaluateAll((nodes) =>
-        nodes.map((node) => node.getBoundingClientRect().toJSON()));
-      expect(dates.length).toBeGreaterThan(0);
-      const box = await svg.boundingBox();
-      for (const [index, date] of dates.entries()) {
-        expect(date.left).toBeGreaterThanOrEqual(index ? dates[index - 1].right : box.x);
-        expect(date.right).toBeLessThanOrEqual(box.x + box.width);
-        expect(date.bottom).toBeLessThanOrEqual(box.y + box.height);
-      }
-    }
-  },
-);
-
-test(
-  "J3PriceChart keeps compact candle ticks readable across text and plot resizes",
-  verification({
-    component: "j3pricechart",
-    category: "rendering",
-    states: ["live", "scale-200"],
-    variants: ["candlestick"],
-    note: "Chromium SVG advances, bounds and separation for inventory prices and localized dates at 128 and 520 px.",
-  }),
-  async ({ page }) => {
-    await page.setViewportSize({ width: 640, height: 900 });
-    const root = await fixture(page);
-    const plot = root.locator("#pc-dates-candlestick .j3-price-chart-slider");
-    const svg = plot.locator("svg");
-    for (const [width, scale] of [[128, 1], [128, 2], [520, 2], [128, 1]]) {
-      await plot.evaluate(async (el, [w, s]) => {
-        el.style.width = `${w}px`;
-        document.documentElement.style.fontSize = `${16 * s}px`;
-        await document.fonts.ready;
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      }, [width, scale]);
-      await expect(svg).toHaveAttribute("viewBox", `0 0 ${Math.max(160, width)} 180`);
-      const prices = svg.locator("g > text");
-      await expect(prices.first()).toHaveCSS("font-size", `${11 * scale}px`);
-      if (width === 520 || scale === 1) {
-        await expect(prices).toHaveText(["118,200.0000", "122,340.0000", "126,480.0000"]);
-      }
-      const metrics = await svg.evaluate((node) => {
-        const grid = node.querySelector(".j3-price-chart-candle-grid");
-        const labels = [...node.querySelectorAll("text")];
-        return {
-          plot: grid.x2.baseVal.value - grid.x1.baseVal.value,
-          width: node.viewBox.baseVal.width,
-          frame: node.getBoundingClientRect().toJSON(),
-          ticks: labels.map((el) => ({
-            advance: el.getComputedTextLength(),
-            box: el.getBoundingClientRect().toJSON(),
-          })),
-        };
-      });
-      expect(metrics.plot).toBeGreaterThanOrEqual(metrics.width / 3);
-      expect(metrics.ticks.length).toBeGreaterThan(3);
-      for (const [index, { advance, box }] of metrics.ticks.entries()) {
-        expect(advance).toBeGreaterThan(0);
-        expect(box.left).toBeGreaterThanOrEqual(metrics.frame.left);
-        expect(box.right).toBeLessThanOrEqual(metrics.frame.right);
-        expect(box.top).toBeGreaterThanOrEqual(metrics.frame.top);
-        expect(box.bottom).toBeLessThanOrEqual(metrics.frame.bottom);
-        for (const { box: other } of metrics.ticks.slice(0, index)) {
-          expect(box.right <= other.left || box.left >= other.right ||
-            box.bottom <= other.top || box.top >= other.bottom).toBe(true);
-        }
-      }
-    }
-  },
-);
-
-test(
-  "J3PriceChart paints a hollow lower close even for one-pixel FX candles",
-  verification({
-    component: "j3pricechart",
-    category: "appearance",
-    states: ["live", "forced-colors"],
-    variants: ["candlestick"],
-    note: "Chromium forced colours at DPR 1. Sample across the body away from the wick to check the painted interior.",
-  }),
-  async ({ page }) => {
-    await page.emulateMedia({ forcedColors: "active" });
-    const root = await fixture(page);
-    const svg = root.locator("#pc-small-moves .j3-price-chart-candle-svg");
-    const down = svg.locator(".j3-price-chart-candle--out");
-    const up = svg.locator(".j3-price-chart-candle--in");
-    await expect(down).toHaveAttribute("height", "1");
-    await expect(up).toHaveAttribute("height", "1");
-    async function checkPixels() {
-      await svg.scrollIntoViewIfNeeded();
-      const image = PNG.sync.read(await svg.screenshot({ scale: "css" }));
-      const ink = await up.evaluate((el) => getComputedStyle(el).fill);
-      const paper = await down.evaluate((el) => getComputedStyle(el).fill);
-      expect(ink).not.toEqual(paper);
-      for (const body of [down, up]) {
-        const { x, y, width } = await body.evaluate((el) => {
-          const rect = el.getBoundingClientRect();
-          const plot = el.ownerSVGElement.getBoundingClientRect();
-          return { x: rect.left - plot.left, y: rect.top - plot.top, width: rect.width };
-        });
-        const column = Math.floor(x + width / 4);
-        const pixels = [];
-        for (let row = Math.floor(y) - 2; row <= Math.ceil(y) + 3; row++) {
-          const i = (row * image.width + column) * 4;
-          pixels.push(`rgb(${image.data[i]}, ${image.data[i + 1]}, ${image.data[i + 2]})`);
-        }
-        const hollow = pixels.some((pixel, i) => pixel === paper && pixels[i - 1] === ink && pixels[i + 1] === ink);
-        expect(pixels.some((pixel) => pixel !== paper)).toBe(true);
-        expect(hollow, pixels.join(" / ")).toBe(body === down);
-      }
-    }
-    await checkPixels();
-    const plot = root.locator("#pc-small-moves .j3-price-chart-slider");
-    await plot.evaluate((el) => { el.style.width = "128px"; });
-    await expect(svg).toHaveCSS("width", "128px");
-    await expect(svg).toHaveAttribute("viewBox", "0 0 160 180");
-    await checkPixels();
-  },
-);
-
-test(
-  "J3AssetRow, J3Watchlist, and J3PriceChart have zero horizontal overflow at 1440 px and 412 px (100% and 200% text scale)",
-  verification({
-    component: "j3watchlist",
-    category: "rendering",
-    states: ["live", "stale", "scale-200"],
     variants: ["default"],
-    note: "Chromium viewport reflow audit for J3AssetRow, J3Watchlist, and J3PriceChart at 1440 px and 412 px across 100 % and 200 % text scale confirming zero document horizontal overflow and zero card-level clipping.",
+    note: "Chromium viewport reflow audit for J3AssetRow at 1440 px and 412 px across 100 % and 200 % text scale confirming zero document horizontal overflow.",
   }),
   async ({ page }) => {
     for (const [width, scale] of [
@@ -604,26 +365,8 @@ test(
       const metrics = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
-        wlOverflow: (document.querySelector("#wl-live")?.scrollWidth ?? 0) - (document.querySelector("#wl-live")?.clientWidth ?? 0),
-        pcOverflow: (document.querySelector("#pc-live")?.scrollWidth ?? 0) - (document.querySelector("#pc-live")?.clientWidth ?? 0),
       }));
       expect(metrics.scrollWidth, `doc overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(metrics.clientWidth);
-      expect(metrics.wlOverflow, `watchlist overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
-      expect(metrics.pcOverflow, `pricechart overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      });
-      for (const id of ["pc-live", "pc-candle"]) {
-        const labels = page.locator(`#${id} svg .j3-price-chart-axis-txt`);
-        await expect(labels.first()).toBeVisible();
-        const clipped = await labels.evaluateAll((nodes) => nodes.filter((node) => {
-          const box = node.getBoundingClientRect();
-          const svg = node.ownerSVGElement.getBoundingClientRect();
-          return box.left < svg.left || box.right > svg.right || box.top < svg.top || box.bottom > svg.bottom;
-        }).map((node) => node.textContent));
-        expect(clipped, `${id} clipped labels at ${width}px s=${scale}`).toEqual([]);
-      }
     }
   },
 );

@@ -1090,6 +1090,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` |
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
 | `icon` | `string` | No | — |
+| `searchable` | `boolean` | No | `false` |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1742,6 +1743,98 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
+## J3Heatmap
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3HeatmapItem[]` | No | — |
+| `columns` | `number` | No | `24` |
+| `rowNames` | `readonly string[]` | No | — |
+| `offset` | `number` | No | — |
+| `calendar` | `boolean` | No | `false` |
+| `masked` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3HeatmapItem, index: number` |
+| `retry` | — |
+
+## J3Funnel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3FunnelItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3FunnelItem, index: number` |
+| `retry` | — |
+
+## J3Gantt
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3GanttItem[]` | No | — |
+| `max` | `number` | No | — |
+| `today` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3GanttItem, index: number` |
+| `retry` | — |
+
+## J3MilestoneTrack
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3MilestoneTrackItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3MilestoneTrackItem, index: number` |
+| `retry` | — |
+
+## J3UptimeBar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3UptimeBarItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3UptimeBarItem, index: number` |
+| `retry` | — |
+
 ## J3Table
 
 Import from `@j3w1/ui`.
@@ -1784,7 +1877,7 @@ Import from `@j3w1/ui`.
 | `columns` | `readonly J3TableColumn[]` | No | — |
 | `columnSet` | `readonly J3TableRow[]` | No | — |
 | `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | `"id"` |
+| `rowKey` | `string` | No | — |
 | `label` | `string` | No | — |
 | `empty` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |
@@ -1798,6 +1891,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — |
 | `pageSize` | `number` | No | — |
 | `bulkLabel` | `string` | No | — |
+| `virtual` | `boolean` | No | — |
+| `height` | `number` | No | — |
+| `rowHeight` | `number` | No | — |
+| `overscan` | `number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1815,6 +1912,11 @@ Import from `@j3w1/ui`.
 | `update:filters` | `filters: Record<string, J3ChoiceValue>` |
 | `bulk` | `selected: J3TableRowKey[]` |
 | `retry` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
 
 ## J3FilterBar
 
@@ -1839,6 +1941,89 @@ Import from `@j3w1/ui`.
 | `update:modelValue` | `value: string` |
 | `update:active` | `value: J3ChoiceValue \| undefined` |
 | `clear` | — |
+
+## J3Graph
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `nodes` | `readonly J3GraphNode[]` | No | — |
+| `links` | `readonly J3GraphLink[]` | No | — |
+| `groups` | `readonly J3GraphGroup[]` | No | — |
+| `legend` | `readonly J3GraphLegendItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `height` | `number` | No | `400` |
+| `label` | `string` | No | — |
+| `density` | `"default" \| "compact"` | No | `"default"` |
+| `layout` | `"auto" \| "fixed" \| J3GraphLayoutFn` | No | `"auto"` |
+| `highlight` | `readonly (string \| number)[]` | No | — |
+| `controls` | `boolean \| "external"` | No | `true` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `glyph` | `props: J3GraphSlotProps` |
+| `label` | `props: J3GraphSlotProps` |
+| `title` | `props: J3GraphSlotProps` |
+| `state` | `props: J3GraphSlotProps` |
+| `time` | `props: J3GraphSlotProps` |
+| `meta` | `props: J3GraphSlotProps` |
+| `counts` | `props: J3GraphSlotProps` |
+| `legend` | `props: J3GraphLegendSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: J3GraphNodeId` |
+| `select` | `node: J3GraphNode` |
+| `hover` | `nodeId: J3GraphNodeId \| null` |
+| `route-failed` | `linkIds: readonly (string \| number)[]` |
+| `layout-error` | `error: unknown` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `fit` | — | `void` |
+| `focus` | `index: number` | `void` |
+| `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` |
+| `zoomIn` | — | `void` |
+| `zoomOut` | — | `void` |
+
+| Exposed property | Access | Type |
+| --- | --- | --- |
+| `zoom` | `readonly property (not callable)` | `number` |
+
+## J3NodeChip
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `title` | `string` | No | — |
+| `role` | `string` | No | — |
+| `state` | `string` | No | — |
+| `time` | `string` | No | — |
+| `model` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `counts` | `string \| number` | No | — |
+| `selected` | `boolean` | No | `false` |
+| `density` | `"default" \| "compact"` | No | `"default"` |
+| `color` | `J3GraphColorRole \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `glyph` | `props: J3NodeChipSlotProps` |
+| `label` | `props: J3NodeChipSlotProps` |
+| `title` | `props: J3NodeChipSlotProps` |
+| `state` | `props: J3NodeChipSlotProps` |
+| `time` | `props: J3NodeChipSlotProps` |
+| `meta` | `props: J3NodeChipSlotProps` |
+| `counts` | `props: J3NodeChipSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
 
 ## J3FxRate
 
@@ -1917,28 +2102,6 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `select` | `payload: J3AssetRowSelectPayload` |
 
-## J3Watchlist
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3WatchlistItem[]` | No | — |
-| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — |
-| `tab` | `string` | No | `"Watchlist"` |
-| `asOf` | `string` | No | `"14:02"` |
-| `source` | `string` | No | `"Delayed 10 min"` |
-| `stale` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:tab` | `value: J3WatchlistTab` |
-| `select` | `payload: J3AssetRowSelectPayload` |
-| `retry` | — |
-
 ## J3TimeRange
 
 Import from `@j3w1/ui`.
@@ -1955,33 +2118,6 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `update:modelValue` | `value: string \| number` |
 | `custom` | — |
-
-## J3PriceChart
-
-Import from `@j3w1/ui`.
-
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | `"Portfolio value"` |
-| `mode` | `"area" \| "candlestick"` | No | `"area"` |
-| `currency` | `string` | No | `"USD"` |
-| `points` | `readonly J3PriceChartPoint[]` | No | — |
-| `baseline` | `number` | No | — |
-| `range` | `string \| number` | No | `"1M"` |
-| `ranges` | `readonly J3SegmentedItem[]` | No | — |
-| `asOf` | `string` | No | `"14:02"` |
-| `source` | `string` | No | — |
-| `stale` | `boolean` | No | `false` |
-| `height` | `number` | No | `180` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:range` | `value: string \| number` |
-| `select` | `point: J3PriceChartSelectPayload` |
-| `retry` | — |
 
 ## J3Ledger
 
@@ -2025,6 +2161,75 @@ Import from `@j3w1/ui`.
 | `unlink` | — |
 | `resolve` | — |
 | `retry` | — |
+
+## J3AllocationSplit
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Allocation"` |
+| `currency` | `string` | No | `"USD"` |
+| `items` | `readonly J3AllocationSplitItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3AllocationSplitItem` |
+| `retry` | — |
+
+## J3CashFlow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Cash flow"` |
+| `currency` | `string` | No | `"USD"` |
+| `periods` | `readonly J3CashFlowPeriod[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `period: J3CashFlowPeriod` |
+| `retry` | — |
+
+## J3Budget
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Monthly logistics budget"` |
+| `spent` | `number` | No | `0` |
+| `limit` | `number` | No | `1000` |
+| `currency` | `string` | No | `"USD"` |
+| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` |
+| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` |
+| `pacePct` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3PnLCalendar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `month` | `string` | No | `"Dec 2026"` |
+| `currency` | `string` | No | `"USD"` |
+| `days` | `readonly J3PnLDay[]` | No | — |
+| `startOffset` | `number` | No | `2` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `day: J3PnLDay` |
 
 ## J3PlatformMark
 
@@ -2171,6 +2376,24 @@ Import from `@j3w1/ui`.
 | `navigate` | `target: J3FileBrowserPathSegment` |
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
+
+## J3TextViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Text file"` |
+| `text` | `string` | No | — |
+| `lineNumbers` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `true` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
 
 ## J3Code
 
@@ -2346,6 +2569,33 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `select` | `item: J3DiagnosticItem` |
 
+## J3SettingsPanel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `items` | `readonly J3SettingsItem[]` | No | — |
+| `sections` | `readonly J3SettingsSection[]` | No | — |
+| `activeSection` | `string` | No | — |
+| `footerLink` | `J3SettingsFooterLink` | No | — |
+| `unsaved` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:activeSection` | `id: string` |
+| `change` | `change: J3SettingsChange` |
+| `action` | `row: J3SettingsAction` |
+| `save` | — |
+| `reset` | — |
+
 ## J3ExampleFrame
 
 Import from `@j3w1/ui/docs`.
@@ -2431,6 +2681,87 @@ Import from `@j3w1/ui/docs`.
 | `toggle` | `markdown: boolean` |
 | `copy` | `text: string` |
 
+## J3DocsLayout
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `wide` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `navigation` | — |
+| `default` | — |
+| `outline` | — |
+
+## J3DocsOutline
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3DocsOutlineItem[]` | No | — |
+| `active` | `string` | No | — |
+| `marker` | `J3DocsOutlineMarker` | No | — |
+| `prefix` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `extra` | — |
+
+| Event | Payload |
+| --- | --- |
+| `navigate` | `id: string` |
+
+## J3Pager
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `previous` | `J3PagerLink` | No | — |
+| `next` | `J3PagerLink` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3ApiTable
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `name` | `string` | No | — |
+| `rows` | `readonly J3ApiTableRow[]` | No | — |
+| `contract` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3DosAndDonts
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `good` | `string` | No | — |
+| `bad` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## J3Callout
+
+Import from `@j3w1/ui/docs`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` |
+| `title` | `string` | No | — |
+| `text` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
 ## J3SkipLink
 
 Import from `@j3w1/ui`.
@@ -2504,6 +2835,98 @@ Import from `@j3w1/ui`.
 | `actions` | — |
 | `default` | — |
 | `footer` | — |
+
+## J3SidebarNav
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `J3SidebarNavItem[]` | No | — |
+| `groups` | `J3SidebarNavGroup[]` | No | — |
+| `label` | `string` | No | `"Pages"` |
+| `modelValue` | `string \| number` | No | — |
+| `scrollKey` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3SidebarNavItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3SidebarNavItem` |
+
+## J3Prose
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `markdown` | `string` | No | — |
+| `copyable` | `boolean` | No | `true` |
+| `compact` | `boolean` | No | `false` |
+| `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+## J3Pagination
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `number` | No | `1` |
+| `pages` | `number` | No | `1` |
+| `more` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `page: number` |
+| `more` | — |
+
+## J3Toolbar
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3ToolbarItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `item` | `scope: { item: J3ToolbarItem; active: boolean }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3ToolbarItem` |
+
+## J3ShortcutsDialog
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `items` | `readonly J3Shortcut[]` | No | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
 
 ## J3MessageList
 

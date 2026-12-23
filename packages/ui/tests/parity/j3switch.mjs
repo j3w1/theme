@@ -2,11 +2,7 @@
 // Inventory row 16 draws On, Off, Disabled (38%) and Busy in the page's States card. Ruling A15: rules scoped to
 // docs-page containers never define the component; each specimen is compared at rest, and hover, press and focus are
 // driven by real input on the Off specimen. The parts are the root button, the track, the thumb and the label.
-// What the v5 tool cannot express yet (issue #219, Dec 19): the per-state props below (on, busy) come with P5 #214.
-// Until then On, Disabled and Busy render off and idle on the kit side and differ; Off, Hover, Pressed and Focus are
-// expressible now. Once P5 lands, Busy still differs by design: v1.38 rings the busy thumb in #2a1414 (html:1041),
-// which has no v5 role; the kit draws it in v5 track #241414 and the difference is reported for a ruling, not
-// allow-listed. No difference is allow-listed.
+// P5 (#214) supplies the per-state props (on, busy).
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .toggle`;
 const kit = "#parity-switch";
 

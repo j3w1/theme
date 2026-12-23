@@ -33,16 +33,21 @@ export interface J3VirtualListMethods {
   scrollToIndex(index: number, align?: J3VirtualListAlign): void;
 }
 
+// Share literal defaults without leaving property reads on a frozen object in unrelated imports.
+const itemHeight = 26;
+const overscan = 4;
+const label = "Rows";
+
 /** Geometry from the frozen v1.38 J3VirtualList and its playground; none of these is a colour. */
-export const VIRTUAL = Object.freeze({
+export const VIRTUAL = /* @__PURE__ */ Object.freeze({
   /** Default row height, in pixels. */
-  itemHeight: 26,
+  itemHeight,
   /** Rows drawn beyond each edge of the visible window. */
-  overscan: 4,
+  overscan,
   /** Default height and the viewport the window assumes before it can measure (on the server); v1.38's default height. */
   viewport: 240,
   /** Default accessible name of the scroll region, as in v1.38. */
-  label: "Rows",
+  label,
   /** Lists with at least this many rows use zebra rows; shorter lists separate rows with a hairline (table.lines). */
   zebraFrom: 6,
   /** Text shown in an empty list when the empty slot is not given. */
@@ -50,10 +55,10 @@ export const VIRTUAL = Object.freeze({
 });
 
 export const virtualListDefaults = {
-  itemHeight: VIRTUAL.itemHeight,
-  overscan: VIRTUAL.overscan,
+  itemHeight,
+  overscan,
   height: undefined,
-  label: VIRTUAL.label,
+  label,
   itemKey: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3VirtualListProps>;

@@ -4,17 +4,12 @@ import UI, {
   J3AssetRow,
   J3FxConverter,
   J3FxRate,
-  J3PriceChart,
   J3Provider,
   J3TimeRange,
-  J3Watchlist,
-  type J3WatchlistTab,
 } from "../../src/index";
 
 function buildApp() {
   const period = ref<string | number>("1M");
-  const wlTab = ref<J3WatchlistTab>("Watchlist");
-  const pcRange = ref<string | number>("1M");
   return createSSRApp({
     setup() {
       return () =>
@@ -50,29 +45,6 @@ function buildApp() {
             currency: "USD",
             changePct: 1.84,
             sparkline: [81200, 82100, 84240.5],
-          }),
-          h(J3Watchlist, {
-            id: "ssr-watchlist",
-            tab: wlTab.value,
-            summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
-            items: [
-              { code: "USD", name: "US Dollar Reserve", amount: 84240.5, currency: "USD", changePct: 1.84, watched: true },
-              { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
-            ],
-            "onUpdate:tab": (v: J3WatchlistTab) => { wlTab.value = v; },
-          }),
-          h(J3PriceChart, {
-            id: "ssr-price-chart",
-            title: "Treasury net value",
-            currency: "USD",
-            points: [
-              { label: "Nov 15", value: 118200 },
-              { label: "Nov 19", value: 119450 },
-              { label: "Dec 14", value: 126480 },
-            ],
-            baseline: 119000,
-            range: pcRange.value,
-            "onUpdate:range": (v: string | number) => { pcRange.value = v; },
           }),
         ]);
     },

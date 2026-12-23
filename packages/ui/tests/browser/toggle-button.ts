@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, defineComponent, h, ref } from "vue";
 import UI, { J3Button, J3ButtonGroup, J3Provider, J3ToggleButton } from "../../src/index";
 
 document.getElementById("app")!.hidden = true;
@@ -46,6 +46,19 @@ createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:1
     h(J3ToggleButton, { label: "Quiet toggle" }),
   ])),
 ])).use(UI).mount(target);
+
+// #306: a slotted component that changes its own text, beside the action it must not push.
+export function mountLiveLabel() {
+  const host = document.body.appendChild(document.createElement("section"));
+  const text = ref("Pin");
+  const on = ref(false);
+  const Live = defineComponent(() => () => h("span", text.value));
+  createApp(() => h(J3ButtonGroup, { label: "Live", style: "--mono: sans-serif" }, () => [
+    h(J3ToggleButton, { modelValue: on.value, "onUpdate:modelValue": (v: boolean) => { on.value = v; } }, () => h(Live)),
+    h(J3Button, null, () => "After"),
+  ])).use(UI).mount(host);
+  return (next: string) => { text.value = next; };
+}
 
 // Also exercise the default group and toggle without a provider or layout wrapper.
 const bare = document.body.appendChild(document.createElement("section"));
