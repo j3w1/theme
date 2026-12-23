@@ -55,5 +55,5 @@ for (const generator of GENERATORS) {
   }
 }
 if (only && !check) console.error(`only ${only} ran; run npm run generate to bring the digests back in line`);
-if (check && failures) console.error("generated files are out of date — run npm run generate");
+if (check && failures) console.error(`generated files are out of date — run ${context.release ? "node scripts/generate.mjs --release" : "npm run generate"}`);
 process.exit(failures ? 1 : 0);
