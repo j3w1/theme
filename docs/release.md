@@ -50,8 +50,9 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 ## Pre-tag release gates (A61)
 
-Before tagging `v5.0.0`, the release operator verifies all three A61 gates, and
-the tag-only `release` workflow repeats the allowances check before publication:
+Before tagging `v5.0.0`, the release operator verifies all three A61 gates and
+the full digest ledger, and the tag-only `release` workflow repeats the
+allowances and ledger checks before publication:
 
 - **Enforced in CI (`release` job before `npm publish`):**
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity

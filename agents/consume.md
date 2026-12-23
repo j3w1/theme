@@ -244,7 +244,7 @@ deviations again.
   `exports/digests.json`, for exactly the files you read. A release tag lists
   every export; other commits list only `exports/tokens.resolved.json`, so
   prefer a tag. At any other commit, compute the missing digests yourself with
-  the `algorithm` that file declares.
+  the `algorithm` that file declares, written as `sha256-<base64>`.
 - `deviations` may be empty, but must be present.
 
 ## The short prompt
