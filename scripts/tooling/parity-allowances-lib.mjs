@@ -223,7 +223,24 @@ function deriveScope(spec, entry, kind) {
   const scales = intersectList(entry.scope?.scales, entry.scale, TEXT_SCALES, numAsc);
   const defaultTouch = widths.includes(TOUCH_WIDTH) ? [false, true] : [false];
   const touch = intersectList(entry.scope?.touch, entry.touch, defaultTouch, (a, b) => Number(a) - Number(b));
-  return { component: spec.id, states, widths, dprs, scales, touch };
+  // A191: a state with a pointer limit is captured on that pointer type only, so each state gets its own profiles.
+  const perState = states.map(state => {
+    const only = spec.states[state]?.pointer?.only;
+    return {
+      states: [state], dprs, scales,
+      widths: only === "touch" ? widths.filter(w => w === TOUCH_WIDTH) : widths,
+      touch: only ? touch.filter(t => t === (only === "touch")) : touch,
+    };
+  }).filter(scope => countScopeSlots(scope) > 0);
+  if (!states.some(state => spec.states[state]?.pointer) || !perState.length) return { component: spec.id, states, widths, dprs, scales, touch };
+  return {
+    component: spec.id,
+    states: perState.flatMap(scope => scope.states),
+    widths: widths.filter(w => perState.some(scope => scope.widths.includes(w))),
+    dprs, scales,
+    touch: touch.filter(t => perState.some(scope => scope.touch.includes(t))),
+    slots: perState.reduce((sum, scope) => sum + countScopeSlots(scope), 0),
+  };
 }
 
 function pickRepresentativePin(pins, state) {
@@ -246,7 +263,7 @@ function pickRepresentativePin(pins, state) {
 
 export function normalizeEntry(spec, entry, fileRel) {
   const kind = entryKind(entry);
-  const scope = deriveScope(spec, entry, kind);
+  const { slots, ...scope } = deriveScope(spec, entry, kind);
   const rulings = extractRulings(entry.ruling);
   const pins = kind === "pixels"
     ? Object.keys(entry.pixels).sort().map(profile => {
@@ -300,7 +317,7 @@ export function normalizeEntry(spec, entry, fileRel) {
   ).length;
   const count = kind === "pixels"
     ? pins.length
-    : entry.count ?? countScopeSlots(scope);
+    : entry.count ?? slots ?? countScopeSlots(scope);
   const representative = kind === "pixels"
     ? pickRepresentativePin(pins, scope.states[0] ?? "*")
     : null;
