@@ -29,7 +29,7 @@
     padding-block: 0;
   }
   /* On keyboard focus an oversized member wraps its full label inside the inset ring, so it grows past 22 px. A label
-     that fits keeps its 22 px box at every text scale (A109): the padding is half of what the label's single row leaves
+     that fits keeps its 22 px box at text scales 0.8 to 1.3 (A109): the padding is half of what the label's single row leaves
      in 22 px. That row is the taller of the group label line (1.230769rem * 0.8125; 1lh would be J3Button's own line) and
      J3Button's 16 px labelled icon, so the padding is 3 px at text scales 0.8 and 1, then 1.8 and 0.6 px at 1.15 and 1.3.
      It does not stretch beside taller icon-only members. */
