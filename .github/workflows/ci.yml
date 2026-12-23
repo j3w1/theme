@@ -227,7 +227,7 @@ jobs:
       - name: Install Noto Sans CJK SC
         shell: bash
         run: |
-          cp scripts/ci/noto-cjk-by-name.conf /etc/fonts/conf.d/
+          cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
