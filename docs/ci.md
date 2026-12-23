@@ -156,8 +156,10 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
-For `j3graph` and `j3documentgallery` only, the parity browser uses `--disable-skia-runtime-opts` for both pages,
-because their D-082 references were confirmed in runs that used it. Every other component runs without it: the switch also changes
+For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
+`j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
+first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
+such runs (A170). Every other component runs without it: the switch also changes
 text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
