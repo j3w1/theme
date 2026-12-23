@@ -414,7 +414,7 @@ export type {
   J3TableSortDirection,
 } from "./components/J3Table.vue";
 export { J3DataTable };
-export type { J3DataTableEvents, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
+export type { J3DataTableEvents, J3DataTableMethods, J3DataTableProps, J3DataTableSlots } from "./components/J3DataTable.vue";
 export { J3FilterBar };
 export type { J3FilterBarEvents, J3FilterBarProps, J3FilterBarSlots } from "./components/J3FilterBar.vue";
 export { J3Graph };

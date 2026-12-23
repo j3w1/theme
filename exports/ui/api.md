@@ -1877,7 +1877,7 @@ Import from `@j3w1/ui`.
 | `columns` | `readonly J3TableColumn[]` | No | — |
 | `columnSet` | `readonly J3TableRow[]` | No | — |
 | `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | `"id"` |
+| `rowKey` | `string` | No | — |
 | `label` | `string` | No | — |
 | `empty` | `string` | No | — |
 | `loading` | `boolean` | No | `false` |
@@ -1891,6 +1891,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — |
 | `pageSize` | `number` | No | — |
 | `bulkLabel` | `string` | No | — |
+| `virtual` | `boolean` | No | — |
+| `height` | `number` | No | — |
+| `rowHeight` | `number` | No | — |
+| `overscan` | `number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
 | Slot | Props |
@@ -1908,6 +1912,11 @@ Import from `@j3w1/ui`.
 | `update:filters` | `filters: Record<string, J3ChoiceValue>` |
 | `bulk` | `selected: J3TableRowKey[]` |
 | `retry` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `measure` | — | `void` |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
 
 ## J3FilterBar
 
