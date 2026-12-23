@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3amountfield",
+    "name": "J3AmountField",
+    "import": "@j3w1/ui",
+    "group": "Finance > Amounts",
+    "props": {
+      "modelValue": {
+        "type": "number",
+        "required": false,
+        "default": 0
+      },
+      "currency": {
+        "type": "string",
+        "required": false,
+        "default": "USD"
+      },
+      "currencies": {
+        "type": "readonly string[]",
+        "required": false
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "default": "Amount"
+      },
+      "hint": {
+        "type": "string",
+        "required": false
+      },
+      "error": {
+        "type": "string",
+        "required": false
+      },
+      "max": {
+        "type": "number",
+        "required": false
+      },
+      "quickAmounts": {
+        "type": "readonly number[]",
+        "required": false
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "readonly": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "required": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: number"
+        ]
+      },
+      "update:currency": {
+        "payload": [
+          "currency: string"
+        ]
+      }
+    },
+    "methods": {
+      "focus": {
+        "parameters": [],
+        "returns": "void"
+      }
+    },
+    "tokens": [
+      "--color-v5-accent",
+      "--color-v5-canvas",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-heading",
+      "--color-v5-select",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-caption",
+      "--v5-type-mono"
+    ],
+    "purpose": "Enter an amount, choose a currency or pick a preset.",
+    "usage": "Pasting formatted text such as \"$12,500.00\" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.",
+    "onPhones": "Enter a decimal amount using the numeric keyboard or tap a preset.",
+    "doAndDont": {
+      "do": [],
+      "dont": []
+    },
+    "states": [
+      "Editable · quick chips",
+      "Invalid",
+      "Disabled (38%)",
+      "Loading"
+    ],
+    "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero"
+    ],
+    "change": null,
+    "keyboard": "Tab moves in source order through the optional Max shortcut button (J3Button's 1 px ring with a 2 px offset), the amount input (no outline; the 1 px box border turns v5 focus red on keyboard or pointer focus and resets on blur), the currency J3Select trigger when multiple currencies are configured (1 px ring with a 2 px offset), and each quick-amount preset button (J3Button's 1 px ring with a 2 px offset). Disabled controls are skipped; readonly keeps the input focusable and copyable while disabling the Max button, currency selector and preset chips.",
+    "accessibility": "Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. If the selected currency is unavailable, the field displays the first allowed code and emits update:currency. Max rounds down to whole cents. Presets round to the nearest cent. The limit alert does not block native form submission, so validate the amount on submit. Paste accepts digits with optional US comma grouping, a leading minus, the matching currency symbol and at most two decimal places. The field accepts the selected currency’s kit mark or its narrow Intl symbol. Negative amounts clamp to zero. Amounts must fit a safe integer in cents and round-trip through the numeric model without changing a cent. A153: v1.38 mis-parses non-US paste silently; the kit rejects it. Invalid paste preserves the draft, amount and currency and shows “Use digits like 1,234.56” until the next valid edit. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3amountfield/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3amountfield.md"
+  }
+}

@@ -1,15 +1,11 @@
 // J3ShortcutsDialog against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C2 row 24 (Overlays > Dialogs): Grouped rows and Filtered match in #states. v1.38 draws each state as an
 // open inline dialog in a 300 px box, so both sides crop that open dialog, as j3dialog.mjs does.
-import { buildA87DialogButtonEntries } from "../helpers/a87-dialog-button-guard.mjs";
 
 const A50_RULING = "Analyst A15 + A25 + A50.1 + A53 + A73(1) + D-061, as j3dialog.mjs: v1.38's section.inline-dialog and .dialog-content inherit line-height 1.6 from the docs prose, the kit inherits J3Provider's body line-height";
 const A50_CAUSE = "The dialog root and its content wrapper hold no direct text, so this inherited line-height changes no pixel.";
-const A87_1_RULING = "A87.1 (as A86.2), as j3dialog.mjs: v1.38 restyles the header close button in a dialog; the kit uses the shipped J3Button unchanged until #450 adds documented tone hooks";
-const A87_1_CAUSE = "The header close is the shipped tertiary J3Button (1 px transparent border, text colour) instead of v1.38's dialog override (no border, bright colour).";
 const A87_2_RULING = "A87.2, as j3dialog.mjs: v1.38 defect, dialog content overflows its frame at high text scale (WCAG 1.4.4); the kit keeps it inside the frame and wraps the title";
 const A87_2_CAUSE = "At text scale 2 v1.38's one-line title makes the header and body wider than the 300 px frame; the kit wraps the title onto a second line (+32 px) and keeps the Close button and keys inside.";
-const SIDES = ["top", "right", "bottom", "left"];
 const LINE_HEIGHTS = [[0.8, "16.64px", "14.4px"], [1, "20.8px", "18px"], [1.15, "23.92px", "20.7px"], [1.3, "27.04px", "23.4px"], [2, "41.6px", "36px"]];
 
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample > section.inline-dialog`;
@@ -63,13 +59,6 @@ export default {
       id: `a50-${part}-line-height-s${String(scale).replace(".", "-")}`, ruling: A50_RULING, cause: A50_CAUSE, removalTrigger: "permanent",
       state: "*", scale, part, property: "line-height", v138, kit: kitValue,
     }))),
-    ...buildA87DialogButtonEntries([
-      ...SIDES.flatMap(side => [["width", "0px", "1px"], ["style", "none", "solid"], ["color", "rgb(255, 162, 167)", "rgba(0, 0, 0, 0)"]].map(([name, v138, kitValue]) => ({
-        id: `a87-1-close-border-${side}-${name}`, ruling: A87_1_RULING, cause: A87_1_CAUSE, removalTrigger: 450,
-        state: "*", part: "close", property: `border-${side}-${name}`, v138, kit: kitValue,
-      }))),
-      { id: "a87-1-close-color", ruling: A87_1_RULING, cause: A87_1_CAUSE, removalTrigger: 450, state: "*", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
-    ]),
     // part, property, then v1.38 and kit px on the desktop widths and at 412 px (one entry where both are the same).
     ...[
       ["root", "height", 110, 142, 102, 134],

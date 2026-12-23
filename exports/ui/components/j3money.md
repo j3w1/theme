@@ -113,5 +113,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
-- J3BalanceHero
-- J3AmountField
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
