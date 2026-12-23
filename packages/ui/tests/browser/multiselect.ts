@@ -32,7 +32,7 @@ export function render(golden = false) {
 export function renderWidth(kind: "multiselect" | "select", options: string[]) {
   document.getElementById("app")?.setAttribute("hidden", "");
   const host = document.body.appendChild(document.createElement("section"));
+  const props = { id: "width", label: "Topics", options, searchable: true };
   createApp(() => h(J3Provider, { style: "position:absolute;inset:0;padding:16px" }, () =>
-    h("div", { style: "width:120px" }, [h(kind === "select" ? J3Select : J3Multiselect,
-      { id: "width", label: "Topics", options, searchable: true })]))).mount(host);
+    h("div", { style: "width:120px" }, [kind === "select" ? h(J3Select, props) : h(J3Multiselect, props)]))).mount(host);
 }
