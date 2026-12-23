@@ -13,6 +13,8 @@ const transfer = (page, name) => page.evaluateHandle(name => {
   data.items.add(new File(["sample"], name));
   return data;
 }, name);
+// Past the task's own renders and the deferred reset handler.
+const settle = page => page.evaluate(() => new Promise(resolve => setTimeout(() => setTimeout(resolve))));
 
 // Chromium, v1.38 #j3fileinput at 1440 × 960. A15: the live components moved into a plain block
 // outside .state-render. Real hover and dragover, then getComputedStyle after transitions settle.
@@ -274,6 +276,91 @@ for (const external of [false, true]) {
     expect(await input.evaluate(el => [el.files.length, el.validity.valueMissing])).toEqual([0, true]);
     await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "new.txt") });
     expect(await submittedFiles(form)).toEqual(["new.txt"]);
+  });
+}
+
+for (const external of [false, true]) {
+  test(`a reset in the submit handler wins over the pending sync (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset", "required"],
+    variants: [external ? "form attribute" : "nested"],
+    note: "Chromium: a drop's update listener submits, and the submit handler resets the form in the same task. A cancelled reset keeps the file.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    await root.evaluate(el => el.setAttribute("data-reset", ""));
+    // Read in the drop's own task: the clear that follows is an update too.
+    expect(await area.evaluate((el, data) => {
+      el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+      return document.getElementById("owner").dataset.update;
+    }, await transfer(page, "sent.txt"))).toBe("sent.txt");
+    await settle(page);
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await input.evaluate(el => [el.files.length, el.validity.valueMissing])).toEqual([0, true]);
+
+    await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault()));
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "kept.txt") });
+    await settle(page);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+    expect(await input.evaluate(el => [...el.files].map(file => file.name))).toEqual(["kept.txt"]);
+  });
+
+  test(`a drop in the same task after a reset starts from an empty selection (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset", "rejected"],
+    variants: [external ? "form attribute" : "nested"],
+    note: "Chromium: form.reset(), then a drop, a rejected drop or a parent replacement in the same task. A cancelled reset appends as before.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    const names = () => input.evaluate(el => [...el.files].map(file => file.name));
+    const resetThenDrop = async name => {
+      const submitted = await area.evaluate((el, data) => {
+        const form = document.getElementById("owner");
+        form.reset();
+        el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+        return form.dataset.submitted;
+      }, await transfer(page, name));
+      await settle(page);
+      return submitted;
+    };
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "old.txt") });
+    expect(await resetThenDrop("new.txt")).toBe("new.txt");
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+    expect(await names()).toEqual(["new.txt"]);
+
+    // A cancelled reset leaves the selection to append to, also when an earlier reset in the task completed.
+    await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault(), { once: true }));
+    expect(await resetThenDrop("more.txt")).toBe("new.txt,more.txt");
+    expect(await names()).toEqual(["new.txt", "more.txt"]);
+    await area.evaluate((el, data) => {
+      const form = document.getElementById("owner");
+      form.reset();
+      form.addEventListener("reset", event => event.preventDefault(), { once: true });
+      form.reset();
+      el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+    }, await transfer(page, "last.txt"));
+    await settle(page);
+    expect(await names()).toEqual(["last.txt"]);
+
+    // A rejected drop after the reset keeps its alert, and the old file stays cleared.
+    await root.getByRole("button", { name: "Limit" }).click();
+    await resetThenDrop("late.md");
+    await expect(root.getByRole("alert")).toContainText("late.md");
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await names()).toEqual([]);
+
+    // Files the parent sets after the reset are new, so they stay.
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "again.txt") });
+    await root.evaluate(el => {
+      document.getElementById("owner").reset();
+      [...el.querySelectorAll("button")].find(button => button.textContent === "Replace").click();
+    });
+    await settle(page);
+    expect(await names()).toEqual(["parent.txt"]);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+
+    // A parent that declines the drop after the reset does not get the cleared file back.
+    await root.evaluate(el => el.setAttribute("data-ignore", ""));
+    expect(await resetThenDrop("declined.txt")).toBe("declined.txt");
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await names()).toEqual([]);
   });
 }
 

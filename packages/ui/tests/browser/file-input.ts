@@ -28,16 +28,18 @@ export function mountForm(external = false) {
   host.id = "upload";
   const selection = ref<File[]>([]);
   const readonly = ref(false);
+  const accept = ref<string>();
   const names = (form: HTMLFormElement) => (new FormData(form).getAll("docs") as File[]).map(f => f.name).join(",");
   const picker = () => h(J3FileInput, {
     id: "documents", label: "Documents", name: "docs", form: external ? "owner" : undefined,
-    required: true, multiple: true, readonly: readonly.value, modelValue: selection.value,
+    required: true, multiple: true, readonly: readonly.value, accept: accept.value, modelValue: selection.value,
     "onUpdate:modelValue": (next: File[]) => {
       const form = host.querySelector("form")!;
       form.dataset.update = names(form);
       delete form.dataset.submitted;
       form.requestSubmit();
-      if (!host.hasAttribute("data-ignore")) selection.value = next;
+      // An ignoring parent declines new files but still accepts a clear.
+      if (!next.length || !host.hasAttribute("data-ignore")) selection.value = next;
     },
   });
   createApp(() => h(J3Provider, null, () => [
@@ -45,9 +47,12 @@ export function mountForm(external = false) {
       event.preventDefault();
       const form = event.target as HTMLFormElement;
       form.dataset.submitted = names(form);
+      // An app that clears its form as soon as it has read it (#315).
+      if (host.hasAttribute("data-reset")) form.reset();
     } }, [external ? null : picker(), h("button", { type: "reset" }, "Reset")]),
     external ? picker() : null,
     h("button", { onClick: () => { readonly.value = true; } }, "Lock"),
+    h("button", { onClick: () => { accept.value = ".txt"; } }, "Limit"),
     h("button", { onClick: () => { selection.value = [new File([], "parent.txt")]; } }, "Replace"),
   ])).use(UI).mount(host);
 }

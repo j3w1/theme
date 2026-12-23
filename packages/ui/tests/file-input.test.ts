@@ -217,26 +217,76 @@ it("uses no px text sizes or line heights in file input rules (A16, D-061)", () 
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
 });
 
-// a2.8: J3FileInput's styles live in their own block and take every spacing length and the progress track height from
-// size tokens. Equal literals would render the same today, so this reads the source rather than the computed style.
+// a2.8: J3FileInput's styles live in their own layer block and take every spacing length and the progress track height
+// from size tokens. Equal literals would render the same today, so this reads the source rather than the computed style.
+// A60: the block is the @layer in the component's own stylesheet; the rest of the cascade carries no J3FileInput selector.
+const FILE_INPUT = /j3-file-input|data-j3-cmp\s*[~|^$*]?=\s*["']?J3FileInput/g;
+const LENGTH = /(?<![\w.-])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?:[a-z]+|%)/gi;
+const SPACING = /^(?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?$/;
+function fileInputStyleProblems(own: string, rest: string): string[] {
+  const blank = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, " "));
+  const problems: string[] = [];
+  const outside = (css: string, where: string) => {
+    for (const match of css.matchAll(FILE_INPUT))
+      problems.push(`${where}, line ${css.slice(0, match.index).split("\n").length}: J3FileInput selector outside its layer block`);
+  };
+  outside(blank(rest), "the other styles");
+  const source = blank(own);
+  const open = source.indexOf("{", source.indexOf("@layer j3.components"));
+  let depth = 0, close = -1;
+  for (let at = open; at >= 0 && at < source.length; at++) {
+    if (source[at] === "{") depth++;
+    else if (source[at] === "}" && --depth === 0) { close = at; break; }
+  }
+  if (!source.includes("@layer j3.components") || close < 0) return [...problems, "no J3FileInput layer block"];
+  // Blank the layer block, so what is left keeps its line numbers.
+  outside(source.slice(0, open) + source.slice(open, close).replace(/[^\n]/g, " ") + source.slice(close), "j3fileinput.css");
+  let tracks = 0;
+  for (const [, prelude, body] of source.slice(open + 1, close).matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+    const selector = prelude.trim();
+    for (const declaration of body.split(";")) {
+      const colon = declaration.indexOf(":");
+      const name = declaration.slice(0, colon).trim().toLowerCase(), value = declaration.slice(colon + 1).trim();
+      if (colon < 0) continue;
+      if (SPACING.test(name)) {
+        const literals = (value.match(LENGTH) ?? []).filter(length => parseFloat(length) !== 0);
+        if (literals.length) problems.push(`${selector} { ${name}: ${value} }: literal ${literals.join(", ")}`);
+      }
+      if (/\.j3-file-input-bar$/.test(selector) && /^(?:(?:min|max)-)?(?:height|block-size)$/.test(name)) {
+        tracks++;
+        if (name !== "height" || value !== "var(--v5-size-progress-height)") problems.push(`${selector} { ${name}: ${value} }: not the progress token`);
+      }
+    }
+  }
+  if (!tracks) problems.push("no progress track height");
+  return problems;
+}
+
 it("keeps every J3FileInput rule in its block and its spacing on size tokens", () => {
-  // A60: the block is the component's own stylesheet; the rest of the cascade carries no J3FileInput selector.
-  const css = readUiStyles();
+  const css = readUiStyles(), own = fileInputStyles();
+  expect(css).toContain(own);
+  expect(fileInputStyleProblems(own, css.replace(own, () => ""))).toEqual([]);
+});
+
+it("the J3FileInput style guard rejects each known bypass (#362)", () => {
   const own = fileInputStyles();
-  const start = css.indexOf(own);
-  const end = start + own.length;
-  expect(start).toBeGreaterThan(-1);
-  expect(end).toBeGreaterThan(start);
-  const outside = [...css.matchAll(/j3-file-input/g)].map(m => m.index!).filter(at => at < start || at > end);
-  expect(outside.map(at => css.slice(0, at).split("\n").length), "J3FileInput selectors outside its block").toEqual([]);
-
-  const block = css.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
-  const literal = (value: string) => value.replace(/var\([^()]*\)/g, "").match(/-?\d*\.?\d+px/g) ?? [];
-  const spacing = [...block.matchAll(/(?:^|[;{\s])((?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?)\s*:\s*([^;{}]+)/g)]
-    .map(([, property, value]) => ({ property, value: value.trim(), literals: literal(value) }))
-    .filter(({ literals }) => literals.length);
-  expect(spacing, "spacing lengths that bypass the size tokens").toEqual([]);
-
-  const bar = block.match(/\.j3-file-input-bar\s*\{([^}]*)\}/)?.[1] ?? "";
-  expect(bar).toMatch(/(?:^|;|\s)height:\s*var\(--v5-size-progress-height\)/);
+  const indent = "calc(2 * var(--v5-size-space-8) + var(--v5-size-space-16) + var(--v5-size-space-12))";
+  const track = "height: var(--v5-size-progress-height);";
+  const row = ".j3-file-input-row { gap: var(--v5-size-space-4); }";
+  const marker = '[data-j3-cmp="J3FileInput"] { gap: var(--v5-size-space-4); }';
+  // Each bypass, with the reason the guard must give for it.
+  const bypasses: [name: string, own: string, rest: string, reason: RegExp][] = [
+    ["a rule after the layer", `${own}\n${row}`, "", /^j3fileinput\.css.*outside its layer block/],
+    ["the component marker after the layer", `${own}\n${marker}`, "", /^j3fileinput\.css.*outside its layer block/],
+    ["the component marker in another stylesheet", own, marker, /^the other styles.*outside its layer block/],
+    ["a rem indent", own.replace(indent, "2.75rem"), "", /literal 2\.75rem/],
+    ["a var() fallback", own.replace(indent, "var(--row-indent, 44px)"), "", /literal 44px/],
+    ["a second track height", own.replace(track, `${track}\n    height: 3px;`), "", /height: 3px.*not the progress token/],
+  ];
+  for (const [name, css, rest, reason] of bypasses) {
+    expect(css + rest, name).not.toBe(own);
+    const problems = fileInputStyleProblems(css, rest);
+    expect(problems, name).toHaveLength(1);
+    expect(problems[0], name).toMatch(reason);
+  }
 });

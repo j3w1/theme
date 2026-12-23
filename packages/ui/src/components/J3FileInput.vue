@@ -76,7 +76,9 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
   if (!incoming?.length || locked.value) return;
   // FileList follows the file items in drag order, omitting strings. A directory can have a File facade.
   const entries = items && Array.from(items).filter(item => item.kind === "file");
-  const accepted = props.multiple ? [...files.value] : [];
+  const cleared = resetDone();
+  const current = selected();
+  const accepted = props.multiple ? [...current] : [];
   const before = accepted.length;
   problems.value = [];
   for (const [index, file] of Array.from(incoming).entries()) {
@@ -91,8 +93,14 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
     } else if (props.multiple || !accepted.length) accepted.push(file);
   }
   if (accepted.length > before) {
+    // A file added after the reset is no longer one it cleared. If the parent declines it, the old files still go.
+    if (cleared) resetting!.stale = resetting!.stale.filter(file => !accepted.includes(file));
     update(accepted);
-  } else syncFiles(files.value);
+  } else if (cleared && !current.length) {
+    // Clear now: the deferred clear would take this drop's rejections with it.
+    resetting = undefined;
+    update([]);
+  } else syncFiles(current);
 }
 
 // Native validation, form submission and the announced selection must also follow drops, removals and parent updates.
@@ -108,12 +116,29 @@ function syncFiles(selection: File[]) {
   }
   el.files = data.files;
 }
-watchPostEffect(() => syncFiles(files.value));
+
+// A native reset clears the FileList at once, while the model follows in a task (a later listener may still cancel it).
+// Until then a completed reset wins over the files it cleared: the ones shown, and the ones just sent to the parent.
+// Files the parent sets after the reset are new, so they stay.
+let resetting: { event: Event; earlier: boolean; stale: File[] } | undefined;
+let sent: File[] | undefined;
+const resetDone = () => Boolean(resetting && (resetting.earlier
+  || (resetting.event.eventPhase === Event.NONE && !resetting.event.defaultPrevented)));
+function selected() {
+  const now = files.value;
+  return resetDone() && now.every(file => resetting!.stale.includes(file)) ? [] : now;
+}
+
+watchPostEffect(() => syncFiles(selected()));
 function update(selection: File[]) {
   // A listener can submit immediately, then replace or decline the model update.
   syncFiles(selection);
+  sent = selection;
   model.value = selection;
-  void nextTick(() => syncFiles(files.value));
+  void nextTick(() => {
+    if (sent === selection) sent = undefined;
+    syncFiles(selected());
+  });
 }
 
 // Resolve the owner at reset time, including a separate form named by the form attribute.
@@ -121,10 +146,15 @@ watchPostEffect(onCleanup => {
   const root = input.value?.getRootNode();
   if (!root) return;
   function reset(event: Event) {
-    if (event.target !== input.value?.form) return;
+    const form = input.value?.form;
+    if (!form || event.target !== form) return;
+    const mine = resetting = { event, earlier: resetDone(), stale: [...resetting?.stale ?? [], ...files.value, ...sent ?? []] };
     // Let later listeners cancel the reset and the browser clear the native selection first.
     setTimeout(() => {
-      if (event.defaultPrevented || event.target !== input.value?.form || input.value.files?.length) return;
+      if (resetting !== mine) return;
+      const clear = resetDone() && !selected().length && input.value?.form === form;
+      resetting = undefined;
+      if (!clear) return;
       problems.value = [];
       if (files.value.length) update([]);
     });
