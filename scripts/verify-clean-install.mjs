@@ -1774,6 +1774,7 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   ].join("\n"));
   mkdirSync(path.join(dir, "budget"), { recursive: true });
   const sizes = {};
+  const overBudget = [];
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     const subpath = SUBPATH_EXPORTS[name];
     const specifier = subpath ? `@j3w1/ui/${subpath}` : "@j3w1/ui";
@@ -1811,9 +1812,15 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
       );
     }
     sizes[name] = gzipSync(code, { level: 9 }).length;
-    assertComponentBudget(name, sizes[name], budget);
+    // Measure every component before failing, so one run names all that are over.
+    try {
+      assertComponentBudget(name, sizes[name], budget);
+    } catch (error) {
+      overBudget.push(error.message);
+    }
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+  assert.equal(overBudget.length, 0, overBudget.join("\n"));
   if (typeof stylesGzip === "number" && Number.isFinite(stylesGzip)) {
     console.log(formatSingleImportTotalReport(stylesGzip, sizes));
   }
