@@ -30,6 +30,9 @@ for (const drive of ["rest", "hover"]) {
   add(`prose-${drive}`, `${inventory[drive]}, in a paragraph`, drive, "#examples .case-example > p > .j3-link", "#plk-prose");
 }
 
+const A213 = "Analyst A213 + A218 (A26.2)";
+const A213_CAUSE = "The link underline strip dithers differently: equal computed values and rects, max channel delta 1, every changed pixel in the one underline row, both shas the same in two hosted runs (50987158158/50987200950, 50987173346/50987215121)";
+
 export default {
   id: "j3link",
   route: "/components/j3link/",
@@ -50,5 +53,49 @@ export default {
     removalTrigger: 593,
     scope: { states: ["prose-hover"], widths: [412], scales: [2] },
     count: 8,
+  }, {
+    id: "a213-default-rest-underline-dither-pixels",
+    ruling: A213,
+    cause: A213_CAUSE,
+    removalTrigger: "permanent",
+    state: "default-rest",
+    pixels: {
+      "w1440-dpr1-s2": { v138Size: "232x44", kitSize: "232x44", v138Sha256: "7bb9dbe6f0321a68aad4ee2fe4c34c5f87b15947037e5d8e67603d7363381106", kitSha256: "bbc31bd2650d7e0c34737aaf1d52c40447b91079f5dbc90bb9460b1d2187e3dc", changed: 218, maxChannelDelta: 1 },
+      "w1280-dpr1-s2": { v138Size: "232x44", kitSize: "232x44", v138Sha256: "7bb9dbe6f0321a68aad4ee2fe4c34c5f87b15947037e5d8e67603d7363381106", kitSha256: "bbc31bd2650d7e0c34737aaf1d52c40447b91079f5dbc90bb9460b1d2187e3dc", changed: 218, maxChannelDelta: 1 },
+      "w1024-dpr1-s2": { v138Size: "232x44", kitSize: "232x44", v138Sha256: "7bb9dbe6f0321a68aad4ee2fe4c34c5f87b15947037e5d8e67603d7363381106", kitSha256: "bbc31bd2650d7e0c34737aaf1d52c40447b91079f5dbc90bb9460b1d2187e3dc", changed: 218, maxChannelDelta: 1 },
+    },
+  }, {
+    id: "a213-external-rest-underline-dither-pixels",
+    ruling: A213,
+    cause: A213_CAUSE,
+    removalTrigger: "permanent",
+    state: "external-rest",
+    pixels: {
+      "w1440-dpr1-s2": { v138Size: "220x44", kitSize: "220x44", v138Sha256: "8e6817eb0cefefbaf8d22e038a1d83d58a0c51c663641e3dea5178b6cb47534a", kitSha256: "76ccb74aed46e6210587d5a0efeba8c884dd50469f46e5670593db384a450244", changed: 176, maxChannelDelta: 1 },
+      "w1280-dpr1-s2": { v138Size: "220x44", kitSize: "220x44", v138Sha256: "8e6817eb0cefefbaf8d22e038a1d83d58a0c51c663641e3dea5178b6cb47534a", kitSha256: "76ccb74aed46e6210587d5a0efeba8c884dd50469f46e5670593db384a450244", changed: 176, maxChannelDelta: 1 },
+      "w1024-dpr1-s2": { v138Size: "220x44", kitSize: "220x44", v138Sha256: "8e6817eb0cefefbaf8d22e038a1d83d58a0c51c663641e3dea5178b6cb47534a", kitSha256: "76ccb74aed46e6210587d5a0efeba8c884dd50469f46e5670593db384a450244", changed: 176, maxChannelDelta: 1 },
+    },
+  }, {
+    id: "a213-absolute-rest-underline-dither-pixels",
+    ruling: A213,
+    cause: A213_CAUSE,
+    removalTrigger: "permanent",
+    state: "absolute-rest",
+    pixels: {
+      "w1024-dpr1-s2": { v138Size: "248x44", kitSize: "248x44", v138Sha256: "0c5aac54d88a77e927d27db7a06f1e9e334bebf6b066fa2e74fd70a3355c243e", kitSha256: "64a11e0cce41f92b963168b4332599f1d386611dc9581f2a3620a89091486e91", changed: 204, maxChannelDelta: 1 },
+    },
+  }, {
+    id: "a213-prose-rest-underline-dither-pixels",
+    ruling: A213,
+    cause: A213_CAUSE,
+    removalTrigger: "permanent",
+    state: "prose-rest",
+    pixels: {
+      "w1440-dpr1-s2": { v138Size: "302x45", kitSize: "302x45", v138Sha256: "9aca74c116c704e321bb921252fcd74941f48ed6436567c71f78f4e24201282d", kitSha256: "a8fc4a6e6590cac7c3d595a2038cf7b59e1edcd3f036126766fb773fb8699dd0", changed: 288, maxChannelDelta: 1 },
+      "w1280-dpr1-s2": { v138Size: "302x45", kitSize: "302x45", v138Sha256: "9aca74c116c704e321bb921252fcd74941f48ed6436567c71f78f4e24201282d", kitSha256: "a8fc4a6e6590cac7c3d595a2038cf7b59e1edcd3f036126766fb773fb8699dd0", changed: 288, maxChannelDelta: 1 },
+      "w1024-dpr1-s2": { v138Size: "302x45", kitSize: "302x45", v138Sha256: "a8fc4a6e6590cac7c3d595a2038cf7b59e1edcd3f036126766fb773fb8699dd0", kitSha256: "9aca74c116c704e321bb921252fcd74941f48ed6436567c71f78f4e24201282d", changed: 288, maxChannelDelta: 1 },
+      "w1024-dpr1.25-s2": { v138Size: "378x56", kitSize: "378x56", v138Sha256: "33df42bdf710539fa41a641fd7c5173fe2d7fa233c4e30b91c2239527a2ed12c", kitSha256: "8dd68b22f2ce12c5a3ef0455dc18ae915c0e53ef59d53f20a7512fd4f4f44d15", changed: 360, maxChannelDelta: 1 },
+      "w412-dpr1.25-s1": { v138Size: "194x28", kitSize: "194x28", v138Sha256: "be70ddd040bee7eec9b01fd51fbe98c378d9d2744b955fad41e3d073c18c0a68", kitSha256: "852d546635efa343e17ce58e750f1d932c6456390b89e7f7c3429de3bd721617", changed: 134, maxChannelDelta: 1 },
+    },
   }],
 };
