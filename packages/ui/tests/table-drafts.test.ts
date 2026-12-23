@@ -106,4 +106,44 @@ describe("static data table draft ownership", () => {
       host.remove();
     }
   });
+
+  it.each([
+    ["joins", ["Net"], ["Net", "Gross"], "Net"],
+    ["joins before it", ["Net"], ["Gross", "Net"], "Net"],
+    ["leaves", ["Net", "Gross"], ["Net"], "Net"],
+    ["stays while this one is renamed", ["Net", "Gross"], ["Total", "Gross"], "Total"],
+  ])("keeps a draft and focus when another column on the same field %s", async (_, before, after, label) => {
+    const columns = (labels: string[]) => labels.map((name) => ({ key: "price", label: name }));
+    const table = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { rows: [{ id: "a", price: 5 }], columns: columns(before) },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const editor = table.get<HTMLInputElement>('td[data-column="Net"] input');
+      editor.element.focus();
+      await editor.setValue("Unsubmitted");
+      await table.setProps({ columns: columns(after) });
+      expect(table.get(`td[data-column="${label}"] input`).element === editor.element).toBe(true);
+      expect(editor.element.value).toBe("Unsubmitted");
+      expect(document.activeElement === editor.element).toBe(true);
+    } finally { table.unmount(); }
+  });
+
+  it.each(["", "Orig"])("keeps a cell edited after the table became editable in an update (first search %j)", async (query) => {
+    const table = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { rows: [{ id: 1, name: "Original" }, { id: 2, name: "Origin" }], columns: ["name"], query },
+    });
+    try {
+      await table.setProps({ contenteditable: "true" } as Record<string, unknown>);
+      await nextTick();
+      const cell = table.get("tbody td").element;
+      const draft = cell.appendChild(document.createElement("b"));
+      draft.textContent = " draft";
+      await table.setProps({ query: query ? "" : "Orig" });
+      expect(cell.textContent).toBe("Original draft");
+      expect(draft.isConnected).toBe(true);
+    } finally { table.unmount(); }
+  });
 });

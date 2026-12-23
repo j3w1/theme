@@ -14,7 +14,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
-  tableColumnRenderKeys,
+  tableColumnTracker,
   tableDefaults,
   tableRowId,
   tableRowIndexOffset,
@@ -125,7 +125,8 @@ watch(
 );
 
 const sourceColumns = computed<readonly J3TableColumn[]>(() => props.columns ?? []);
-const columnRenderKeys = computed(() => tableColumnRenderKeys(sourceColumns.value));
+const trackColumns = tableColumnTracker();
+const columnRenderKeys = computed(() => trackColumns(sourceColumns.value));
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
@@ -462,6 +463,10 @@ const ownTable = () => rootEl.value?.querySelector<HTMLTableElement>(":scope > .
 
 // Custom cells, or anything that is or might be editable here. Once seen, the table keeps all its rows for good.
 const mayHoldEdits = ref(false);
+// Plain cells then get the guarded renderer (CellText), unless it was typing that gave the table away: changing the
+// renderer at that point would itself redraw the edited cell.
+const guardCells = ref(false);
+let typing = false;
 function checkEditing(): void {
   if (mayHoldEdits.value) return;
   const body = ownTable()?.tBodies[0] ?? rootEl.value;
@@ -473,24 +478,21 @@ function checkEditing(): void {
       body.querySelector("tr[contenteditable], tr:not(.j3-table-empty-row) > td :is([contenteditable], input, textarea, select), td[contenteditable]")
     )),
   );
+  guardCells.value = mayHoldEdits.value && !typing;
 }
 checkEditing();
 onBeforeUpdate(checkEditing);
-// Plain cells get the guarded renderer (CellText) only when the table turns out to be editable before anyone could type:
-// changing the renderer later would itself redraw an edited cell.
-const guardCells = ref(mayHoldEdits.value);
-function onEditableChange(): void {
-  if (mayHoldEdits.value) return;
-  checkEditing();
-  guardCells.value = mayHoldEdits.value;
-}
 
 // Typing is the last chance to notice a table that was moved into an editable place.
 function onDocumentInput(event: Event): void {
   const body = ownTable()?.tBodies[0];
   const target = event.target as Node;
   if (body?.contains(target)) mayHoldEdits.value ||= !(target as Element).closest?.(".j3-table-empty-row");
-  else if (body && target.contains(body)) checkEditing();
+  else if (body && target.contains(body)) {
+    typing = true;
+    checkEditing();
+    typing = false;
+  }
 }
 
 const canWindow = computed(() =>
@@ -659,7 +661,7 @@ function restoreFocus(): void {
     last.el.focus({ preventScroll: true });
     if (last.caret) (last.el as HTMLInputElement).setSelectionRange(...last.caret);
   } else if (last.inBody) {
-    rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus();
+    rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus({ preventScroll: true });
   }
 }
 onUpdated(restoreFocus);
@@ -716,8 +718,8 @@ onMounted(() => {
     refreshPhone();
     coarseQuery.addEventListener("change", refreshPhone);
   }
-  onEditableChange();
-  editingObserver = new MutationObserver(onEditableChange);
+  checkEditing();
+  editingObserver = new MutationObserver(checkEditing);
   editingObserver.observe(document, { subtree: true, attributes: true, attributeFilter: ["contenteditable"] });
   document.addEventListener("input", onDocumentInput, true);
   observeWindow();

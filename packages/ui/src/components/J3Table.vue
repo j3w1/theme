@@ -10,7 +10,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
-  tableColumnRenderKeys,
+  tableColumnTracker,
   tableColumnWidth,
   tableDefaults,
   tableFillIndex,
@@ -63,8 +63,9 @@ const slots = defineSlots<J3TableSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const dataTableBridge = inject(TABLE_DATATABLE_CONTEXT_KEY, undefined);
 
+const trackColumns = tableColumnTracker();
 const colEntries = computed<NormalizedColumn[]>(() => {
-  const renderKeys = tableColumnRenderKeys(props.columns ?? []);
+  const renderKeys = trackColumns(props.columns ?? []);
   return (props.columns ?? []).map((raw, i) => {
     const obj = tableColumnObject(raw);
     return {
