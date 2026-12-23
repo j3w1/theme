@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A112 region-mask attribution tool for J3Dialog, J3Drawer and J3Prose fractional-DPR
+ * A112 region-mask attribution tool for J3Dialog, J3Drawer, J3Prose and live phone sheet (A168) fractional-DPR
  * composite parity allowances (following the A90 precedent).
  *
  * Derives disjoint crop-space device-pixel region masks purely from each
@@ -265,6 +265,48 @@ function proseMasks(values) {
   ];
 }
 
+/**
+ * A168: per-element masks for a live phone sheet, whose crop is exactly its border box. Both sides must record the
+ * same element rectangles, and only the ruled scrim value may differ. A line mask covers only the line's own edge,
+ * one device pixel either side; text and icon masks cover their drawn box. Nothing covers the sheet's open surface.
+ */
+function sheetMasks(values) {
+  const { v138, kit } = values.pixels.sheetLayout;
+  const dpr = values.profile.dpr;
+  if (!isDeepStrictEqual(v138, kit) || !v138.length || !isDeepStrictEqual(values.v138.rect, values.kit.rect) ||
+      values.differences.some(d => d.part !== "::backdrop")) {
+    throw new Error("A168 requires equal sheet layouts, edges and values apart from the scrim");
+  }
+  // The screenshot starts at the sheet's rounded device pixel, but Chromium may paint an element at a fractional x
+  // (scale 0.8) from its measured or its rounded CSS edge, so each edge spans both, plus one antialiased pixel.
+  const { x: left, y: top } = values.v138.rect;
+  // A fractional top is cropped from the row its rounded CSS edge is drawn on (A210, sheetTopRow in parity-lib.mjs).
+  const firstRow = Number.isInteger(top) ? Math.round(top * dpr) : Math.ceil(Math.round(top) * dpr);
+  const span = (start, size, offset, origin = Math.round(offset * dpr)) => {
+    const at = css => [css, Math.round(css)].map(v => v * dpr - origin);
+    const [near, far] = [at(offset + start), at(offset + start + size)];
+    return {
+      from: Math.floor(Math.min(...near)) - 1, fromEnd: Math.ceil(Math.max(...near) + dpr) + 1,
+      toStart: Math.floor(Math.min(...far) - dpr) - 1, to: Math.ceil(Math.max(...far)) + 1,
+    };
+  };
+  const box = m => ({ x: span(m.x, m.width, left), y: span(m.y, m.height, top, firstRow) });
+  const inside = (b, x, y) => x >= b.x.from && x < b.x.to && y >= b.y.from && y < b.y.to;
+  const near = (s, v, extra = 0) => v < s.fromEnd + extra || v >= s.toStart - extra;
+  const onRing = (b, x, y) => inside(b, x, y) && (near(b.x, x) || near(b.y, y));
+  // A key cap's rounded corner turns inside the ring by at most its 3 px radius.
+  const radius = Math.ceil(3 * dpr);
+  const onKey = (b, x, y) => onRing(b, x, y) || (inside(b, x, y) && near(b.x, x, radius) && near(b.y, y, radius));
+  const kinds = [
+    ["text", "text glyphs", inside], ["icon", "icon strokes", inside], ["key", "key cap borders", onKey],
+    ["divider", "divider line", inside], ["field", "filter field border", onRing], ["frame", "sheet border", onRing],
+  ].map(([kind, label, test]) => ({ kind, label, test, boxes: v138.filter(m => m.kind === kind).map(box) }));
+  const kindAt = (x, y) => kinds.find(k => k.boxes.some(b => k.test(b, x, y)))?.kind;
+  return kinds.map(({ kind, label }) => ({
+    id: `a168-${kind}`, label: `A168 ${label}`, ruling: "A168", test: (x, y) => kindAt(x, y) === kind,
+  }));
+}
+
 function profileString(profile) {
   if (!profile) return "unknown";
   return `w${profile.width}${profile.touch ? "-touch" : ""}-dpr${profile.dpr}-s${profile.scale}`;
@@ -320,7 +362,7 @@ export function attributeCapture({ values, diffPng, masks: customMasks } = {}) {
   if (!masks) {
     try {
       masks = values?.component === "j3prose" && values.state === "markdown"
-        ? proseMasks(values) : buildDialogDrawerMasks(values);
+        ? proseMasks(values) : values?.pixels?.sheetLayout ? sheetMasks(values) : buildDialogDrawerMasks(values);
     } catch (error) {
       errors.push(error.message);
       masks = [];

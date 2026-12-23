@@ -1,9 +1,9 @@
 import { createApp, defineComponent, h, nextTick, provide } from "vue";
-import UI, { J3Button, J3ConfirmDialog, J3Dialog, J3Drawer, J3Provider, J3Text } from "../../src/index";
+import UI, { J3Button, J3ConfirmDialog, J3Dialog, J3Drawer, J3Provider, J3ShortcutsDialog, J3Text } from "../../src/index";
 import { assertParityProps } from "./parity-guard";
 
-// The kit side of the C2-15 and C2-16 v1.38 parity descriptions (tests/parity/j3dialog.mjs, j3confirmdialog.mjs and
-// j3drawer.mjs); no spec imports it. Mounts one J3Dialog, J3ConfirmDialog or J3Drawer inline specimen (provide("j3-specimen", true), matching v1.38's Stage.vue) per state
+// The kit side of the C2-15, C2-16 and C2-17 v1.38 parity descriptions (tests/parity/j3dialog.mjs, j3confirmdialog.mjs,
+// j3drawer.mjs and j3shortcutsdialog.mjs); no spec imports it. Mounts one of those components as an inline specimen (provide("j3-specimen", true), matching v1.38's Stage.vue) per state
 // using validated props + declared fixture inputs, inside the same scroller and docs-stage container geometry (A15/A73.3).
 export const parityInputs = ["body", "bodyKind", "cancelLabel", "confirmLabel", "confirmBusy", "stage"];
 
@@ -27,9 +27,9 @@ type ParityInput = {
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
 if (input) {
-  const component = { J3Dialog, J3ConfirmDialog, J3Drawer }[input.component];
+  const component = { J3Dialog, J3ConfirmDialog, J3Drawer, J3ShortcutsDialog }[input.component];
   if (!component) {
-    throw new Error(`parity-dialog-drawer.ts renders J3Dialog, J3ConfirmDialog or J3Drawer, not ${input.component}`);
+    throw new Error(`parity-dialog-drawer.ts renders J3Dialog, J3ConfirmDialog, J3Drawer or J3ShortcutsDialog, not ${input.component}`);
   }
   const props = assertParityProps(input.component, input.props);
   const { body = "", bodyKind, cancelLabel, confirmLabel, confirmBusy = false, stage } = input.inputs ?? {};
@@ -73,8 +73,8 @@ if (input) {
             confirmLabel ? h(J3Button, { variant: "primary", loading: Boolean(confirmBusy) }, () => confirmLabel) : null,
           ]
         : undefined;
-      // J3ConfirmDialog draws its own body and footer from its props.
-      const slots = component === J3ConfirmDialog ? {}
+      // J3ConfirmDialog and J3ShortcutsDialog draw their own body and footer from their props.
+      const slots = component === J3ConfirmDialog || component === J3ShortcutsDialog ? {}
         : footerSlot ? { default: defaultSlot, footer: footerSlot } : { default: defaultSlot };
       return () => h(component as typeof J3Dialog, props, slots);
     },

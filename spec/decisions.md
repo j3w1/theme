@@ -86,6 +86,7 @@ ordered by topic.
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
+| D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
 
 ### Typography and density
 
@@ -1686,3 +1687,9 @@ The list names each capture (component, state, profile), its SVG child elements,
 The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill, 5.57:1 on the hover fill). Under the pointer the border is `color.v5.bright`. The border is 7.70:1 on the canvas. Census v22, rows 115–117.
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A183).
+
+## D-085 color.v5.busy-ring
+
+**Decision.** `color.v5.busy-ring` = `#2a1414`: the three quiet sides of J3Switch's spinning busy ring, and nothing else. The turning top side stays `color.v5.heading`, and forced colours keep their system colours. It is not `color.v5.track` (`#241414`: panel frames and the checkbox track). This reverses A25.4 R-a, which drew the ring in track to avoid a new role. Source: `design/docs-site-v1.38.html:1041`. Census v24 row 119.
+
+**Status.** accepted · 2026-12-22 · owner (j3w1, decision 236 v1.38 final look, Analyst A205).

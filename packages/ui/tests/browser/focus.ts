@@ -37,6 +37,7 @@ import { J3Card, J3Panel } from "../../src/index";
 import { J3ConfirmDialog, J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
+import { J3ShortcutsDialog } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -59,7 +60,18 @@ import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
-import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "../../src/docs";
+import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
+  J3DocsSearch,
+  J3DosAndDonts,
+  J3ExampleFrame,
+  J3PageActions,
+  J3Pager,
+  J3VersionSwitch,
+} from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
 
@@ -89,6 +101,10 @@ const drawerOpen = ref(false);
 const confirmDialogOpen = ref(false);
 (window as unknown as { __setFocusConfirmDialogOpen?: (value: boolean) => void }).__setFocusConfirmDialogOpen = (value) => {
   confirmDialogOpen.value = value;
+};
+const shortcutsOpen = ref(false);
+(window as unknown as { __setFocusShortcutsOpen?: (value: boolean) => void }).__setFocusShortcutsOpen = (value) => {
+  shortcutsOpen.value = value;
 };
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
@@ -223,6 +239,11 @@ createApp(() => [
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
   box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
   box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
+  box("J3ShortcutsDialog", h(J3ShortcutsDialog, {
+    open: shortcutsOpen.value,
+    items: Array.from({ length: 60 }, (_, index) => ({ label: `Go to order ${index + 1}`, keys: ["G", String(index % 10)] })),
+    "onUpdate:open": (value: boolean) => { shortcutsOpen.value = value; },
+  })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -503,6 +524,27 @@ createApp(() => [
     editHref: "#focus-page-edit",
     playground: "playground-j3status",
   })),
+  box("J3DocsLayout", h(J3DocsLayout)),
+  box("J3DocsOutline", h(J3DocsOutline, {
+    items: [
+      { id: "usage", text: "Usage" },
+      { id: "api", text: "API" },
+    ],
+    active: "usage",
+    prefix: "focus-outline-",
+  })),
+  box("J3Pager", h(J3Pager, {
+    previous: { id: "focus-prev", label: "Getting started" },
+    next: { id: "focus-next", label: "Reference" },
+  })),
+  box("J3ApiTable", h("div", { style: "width: 240px" }, [
+    h(J3ApiTable, {
+      name: "Shipment",
+      rows: [["veryLongPropertyIdentifierNameForHorizontalScrollOverflowCheck", "string | undefined", "Public shipment reference."]],
+    }),
+  ])),
+  box("J3DosAndDonts", h(J3DosAndDonts, { good: "Use precise dates.", bad: "Avoid vague ETAs." })),
+  box("J3Callout", h(J3Callout, { kind: "tip", title: "Track", text: "Pin the container." })),
   // C4 components (C4 coordinator).
   box("J3MessageBubble", h(J3MessageBubble, {
     sender: "Ana",

@@ -105,6 +105,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ConfirmDialog: 20 * 1024, // measured 17690 B from a local single-import build (gzip 9; +10 % = 19459 B, next KiB; built on J3Dialog, 17297 B in the same build; hosted figure pending)
   J3Pagination: 10 * 1024, // measured 9138 B in hosted clean-install-proof (job 156890714701, +10 % = 10051.8 B, next KiB)
   J3Toolbar: 11 * 1024, // measured 9555 B in hosted clean-install-proof (job 156890714701, +10 % = 10510.5 B, next KiB)
+  J3ShortcutsDialog: 21 * 1024, // measured 17649 B locally, where J3Drawer measures 17634 B (18810 B hosted), so it takes the same budget; J3Dialog plus J3Kbd rows
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -165,8 +166,14 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DocsSearch: 20 * 1024, // measured 18256 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 20082 B, next KiB; includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea)
-  J3VersionSwitch: 23 * 1024, // measured 21140 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 23254 B, next KiB; includes J3Menu -> J3Popover, J3Button, J3Icon, J3Kbd and J3ScrollArea)
-  J3PageActions: 25 * 1024, // measured 23071 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 25379 B, next KiB; includes J3CopyButton, J3Button, J3Icon and J3Menu overflow)
+  J3VersionSwitch: 26 * 1024, // measured 23878 B from @j3w1/ui/docs (+10 % = 26265.8 B, next KiB; includes J3Menu with J3SearchField and J3Match, #517)
+  J3PageActions: 28 * 1024, // measured 25819 B from @j3w1/ui/docs (+10 % = 28400.9 B, next KiB; includes J3Menu with J3SearchField and J3Match and J3CopyButton, #517)
+  J3DocsLayout: 28 * 1024, // provisional: 25952 B in hosted job 156863198762 (+10%, next KiB). D2 re-measures with real pages.
+  J3DocsOutline: 10 * 1024, // provisional: 8452 B in hosted job 156863198762 (+10%, next KiB). D2 re-measures with real pages.
+  J3Pager: 3 * 1024, // provisional: 2080 B in hosted job 156863198762 (+10%, next KiB). D2 re-measures with real pages.
+  J3ApiTable: 29 * 1024, // provisional: 26167 B in hosted job 156863198762 (+10%, next KiB). D2 re-measures with real pages.
+  J3DosAndDonts: 28 * 1024, // provisional: 25938 B in hosted job 156863198762 (+10%, next KiB). D2 re-measures with real pages.
+  J3Callout: 28 * 1024, // provisional: 26014 B in hosted job 156863198762 (+10%, next KiB). D2 re-measures with real pages.
 };
 
 // Components exported from an optional subpath instead of the main @j3w1/ui entry (e.g. docs kit).
@@ -175,6 +182,12 @@ export const SUBPATH_EXPORTS = {
   J3DocsSearch: "docs",
   J3VersionSwitch: "docs",
   J3PageActions: "docs",
+  J3DocsLayout: "docs",
+  J3DocsOutline: "docs",
+  J3Pager: "docs",
+  J3ApiTable: "docs",
+  J3DosAndDonts: "docs",
+  J3Callout: "docs",
 };
 
 const COMPACT_DENSITY = {
@@ -665,6 +678,7 @@ export default defineConfig({
       <J3ConfirmDialog :open="false" title="Delete draft?" message="Removes the draft permanently." confirm="Delete draft" cancel="Keep editing" danger :loading="false" width="sm" :persistent="false" @update:open="(open: boolean) => open" @confirm="() => undefined" @cancel="() => undefined" />
       <J3Pagination :model-value="1" :pages="5" @update:model-value="(page: number) => page" @more="() => undefined" />
       <J3Toolbar label="Layout" model-value="List" :items="['List', { label: 'Save', value: 'save', loading: true }]" @update:model-value="(value: string | number) => value" @select="(item) => item" />
+      <J3ShortcutsDialog :open="false" title="Shortcuts" width="sm" :persistent="false" :items="[{ label: 'Save', keys: ['Ctrl', 'S'] }]" @update:open="(open: boolean) => open" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -744,7 +758,18 @@ export default defineConfig({
     `<script setup lang="ts">
 import { ref } from "vue";
 import { J3Button, J3Provider, J3Status } from "@j3w1/ui";
-import { J3DocsSearch, J3ExampleFrame, J3PageActions, J3VersionSwitch } from "@j3w1/ui/docs";
+import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
+  J3DocsSearch,
+  J3DosAndDonts,
+  J3ExampleFrame,
+  J3PageActions,
+  J3Pager,
+  J3VersionSwitch,
+} from "@j3w1/ui/docs";
 import GlobalUsage from "./GlobalUsage.vue";
 
 const count = ref(0);
@@ -765,6 +790,14 @@ function onSave(): void {
     <J3DocsSearch :items="[{ label: 'Tokens', group: 'Foundations' }]" title="Search docs" />
     <J3VersionSwitch label="5.0.0" :options="[{ id: 'current', label: '5.0 · current', checked: true }]" />
     <J3PageActions text="# Welcome" edit-href="https://github.com/j3w1/theme/edit/v5/README.md" playground="playground-j3status" />
+    <J3DocsLayout>
+      <template #navigation>Portlight</template>
+      <J3Callout kind="tip" title="Track" text="Pin the container." />
+      <J3DosAndDonts good="Use precise dates." bad="Avoid vague ETAs." />
+      <J3ApiTable name="Shipment" :rows="[['reference', 'string', 'Public reference.']]" />
+      <J3Pager :previous="{ id: 'start', label: 'Start' }" :next="{ id: 'api', label: 'API' }" />
+      <template #outline><J3DocsOutline :items="[{ id: 'start', text: 'Start' }]" active="start" /></template>
+    </J3DocsLayout>
     <div data-density="comfortable" data-test="comfortable-zone">
       <GlobalUsage />
     </div>
@@ -837,6 +870,7 @@ import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 import type { J3ConfirmDialogEvents, J3ConfirmDialogMethods, J3ConfirmDialogProps } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
+import type { J3Shortcut, J3ShortcutsDialogEvents, J3ShortcutsDialogProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -880,10 +914,26 @@ import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
 import {
+  J3ApiTable,
+  J3Callout,
+  J3DocsLayout,
+  J3DocsOutline,
   J3DocsSearch,
+  J3DosAndDonts,
   J3ExampleFrame,
   J3PageActions,
+  J3Pager,
   J3VersionSwitch,
+  type J3ApiTableProps,
+  type J3ApiTableRow,
+  type J3CalloutKind,
+  type J3CalloutProps,
+  type J3DocsLayoutProps,
+  type J3DocsOutlineItem,
+  type J3DocsOutlineProps,
+  type J3DosAndDontsProps,
+  type J3PagerLink,
+  type J3PagerProps,
   type J3DocsSearchEvents,
   type J3DocsSearchProps,
   type J3DocsSearchSlots,
@@ -1184,6 +1234,11 @@ export const toolbarProps: J3ToolbarProps = { label: "Layout", items: ["List", t
 export const badToolbarDisabled: J3ToolbarProps = { disabled: "yes" };
 export type PaginationEventsCheck = J3PaginationEvents;
 export type ToolbarEventsCheck = J3ToolbarEvents;
+export const shortcut: J3Shortcut = { label: "Save", keys: ["Ctrl", "S"] };
+export const shortcutsDialogProps: J3ShortcutsDialogProps = { open: false, title: "Shortcuts", items: [shortcut], width: "sm", persistent: false, selectable: true };
+// @ts-expect-error J3ShortcutsDialog lists one entry per key, not one string.
+export const badShortcutKeys: J3ShortcutsDialogProps = { items: [{ label: "Save", keys: "Ctrl+S" }] };
+export type ShortcutsDialogEventsCheck = J3ShortcutsDialogEvents;
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";
@@ -1428,6 +1483,24 @@ export const pageActionsProps: J3PageActionsProps = { text: "# Welcome", markdow
 export type PageActionsCheck = [J3PageActionsEvents, J3PageActionsSlots];
 // @ts-expect-error J3PageActions markdown is a boolean.
 export const invalidPageActionsMarkdown: J3PageActionsProps = { markdown: "yes" };
+export const docsLayoutComponent = J3DocsLayout;
+export const docsLayoutProps: J3DocsLayoutProps = { wide: true, selectable: "all" };
+export const docsOutlineComponent = J3DocsOutline;
+export const docsOutlineItem: J3DocsOutlineItem = { id: "usage", text: "Usage" };
+export const docsOutlineProps: J3DocsOutlineProps = { items: [docsOutlineItem], active: "usage", marker: { top: 0, height: 24 }, prefix: "doc-", selectable: false };
+export const pagerComponent = J3Pager;
+export const pagerLink: J3PagerLink = { id: "start", label: "Getting started" };
+export const pagerProps: J3PagerProps = { previous: pagerLink, next: { id: "api", label: "API" }, selectable: true };
+export const apiTableComponent = J3ApiTable;
+export const apiTableRow: J3ApiTableRow = ["reference", "string", "Public shipment reference."];
+export const apiTableProps: J3ApiTableProps = { name: "Shipment", rows: [apiTableRow], contract: false, selectable: true };
+export const dosAndDontsComponent = J3DosAndDonts;
+export const dosAndDontsProps: J3DosAndDontsProps = { good: "Give a precise ETA.", bad: "Avoid vague estimates.", selectable: true };
+export const calloutComponent = J3Callout;
+export const calloutKind: J3CalloutKind = "tip";
+export const calloutProps: J3CalloutProps = { kind: calloutKind, title: "Track", text: "Pin the container.", selectable: "all" };
+// @ts-expect-error J3Callout kind is a closed list.
+export const invalidCalloutKind: J3CalloutProps = { kind: "info" };
 // C4 components: props checks (C4 coordinator).
 export const messagePosition: J3MessagePosition = "first";
 export const messageBubbleState: J3MessageBubbleState = "read";

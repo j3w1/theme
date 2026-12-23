@@ -2905,6 +2905,27 @@
           }
         }
       },
+      "busy-ring": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.0784,
+            0.0784
+          ],
+          "alpha": 1,
+          "hex": "#2a1414"
+        },
+        "$description": "Theme 5.0 colour role busy-ring (#2a1414): the three quiet sides of J3Switch's spinning busy ring only; the turning top stays heading (D-085).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-085"
+            }
+          }
+        }
+      },
       "sky": {
         "$value": "{color.primitive.ramp.sky-200}",
         "$description": "Theme 5.0 colour role sky aliasing ramp step sky-200 (D-048).",

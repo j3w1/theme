@@ -2507,6 +2507,11 @@
       "surface": "extended-content",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
+    "color.v5.busy-ring": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.busy-ring: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
     "color.v5.sky": {
       "state": "out-of-scope",
       "surface": "extended-content",
