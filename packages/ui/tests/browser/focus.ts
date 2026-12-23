@@ -49,18 +49,21 @@ import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
+import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
+import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3DocumentViewer } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3TextViewer } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
-import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3Terminal } from "../../src/index";
+import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3SettingsPanel, J3Terminal } from "../../src/index";
 import {
   J3ApiTable,
   J3Callout,
@@ -286,6 +289,54 @@ createApp(() => [
   box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
   box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
   box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
+  box("J3Heatmap", h(J3Heatmap, {
+    label: "Deploys by hour",
+    columns: 4,
+    rowNames: ["Mon", "Tue"],
+    items: [
+      { label: "Mon 00:00", value: 3 },
+      { label: "Tue 00:00", value: 8 },
+      { label: "Mon 06:00", value: 12 },
+      { label: "Tue 06:00", value: 6 },
+      { label: "Mon 12:00", value: 18 },
+      { label: "Tue 12:00", value: 11 },
+      { label: "Mon 18:00", value: 9 },
+      { label: "Tue 18:00", value: 5 },
+    ],
+  })),
+  box("J3Funnel", h(J3Funnel, {
+    label: "Order pipeline",
+    items: [
+      { label: "Quoted", value: 240 },
+      { label: "Confirmed", value: 186 },
+      { label: "Delivered", value: 84 },
+    ],
+  })),
+  box("J3Gantt", h(J3Gantt, {
+    label: "April schedule",
+    today: 13,
+    max: 30,
+    items: [
+      { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
+      { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
+      { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
+    ],
+  })),
+  box("J3MilestoneTrack", h(J3MilestoneTrack, {
+    label: "Container route",
+    items: [
+      { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", state: "ok" },
+      { label: "Port · Callao", planned: "Apr 28", eta: "Apr 30", delay: 2, state: "warning" },
+    ],
+  })),
+  box("J3UptimeBar", h(J3UptimeBar, {
+    label: "Dispatch API",
+    items: [
+      { label: "Check #1", state: "up", value: 120 },
+      { label: "Check #2", state: "degraded", value: 410 },
+      { label: "Check #3", state: "down", value: 0 },
+    ],
+  })),
   // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
   box("J3Table", h(J3Table, {
     label: "Components",
@@ -388,6 +439,34 @@ createApp(() => [
     state: "partial",
     note: "$25.00 intermediary lifting fee deducted before credit.",
   })),
+  // One slice and one period so the focus walk sees one stop per repeated button part without a duplicate part name.
+  box("J3AllocationSplit", h(J3AllocationSplit, {
+    title: "December settlement split",
+    currency: "USD",
+    items: [{ id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" }],
+  })),
+  box("J3CashFlow", h(J3CashFlow, {
+    title: "Monthly cash flow",
+    currency: "USD",
+    periods: [{ label: "Dec", in: 53400, out: 32700 }],
+  })),
+  box("J3Budget", h(J3Budget, {
+    label: "Monthly freight budget",
+    spent: 13200,
+    limit: 26000,
+    currency: "USD",
+    pacePct: 55,
+  })),
+  box("J3PnLCalendar", h(J3PnLCalendar, {
+    month: "Dec 2026",
+    currency: "USD",
+    startOffset: 2,
+    days: [
+      { day: 1, amount: 1420 },
+      { day: 2, amount: -380 },
+      { day: 3, amount: 920 },
+    ],
+  })),
   // C5 components (C5 coordinator).
   box("J3PlatformMark", h(J3PlatformMark, { platform: "aliwangwang" })),
   box("J3BarcodeLabel", h(J3BarcodeLabel, { kind: "barcode", code: "NP00012345A", name: "Taza de cerámica roja 350 ml", category: "陶瓷杯", language: "zh" })),
@@ -443,6 +522,10 @@ createApp(() => [
     })),
     comparePages: [{ page: 1, header: "Sheet 1, first draft" }],
   }), h(J3DocumentViewer, { error: "The file stream stopped." })]),
+  box("J3TextViewer", h(J3TextViewer, {
+    title: "payment-instruction.txt",
+    text: Array.from({ length: 24 }, (_, index) => `Line ${index + 1}`).join("\n"),
+  })),
   // C6 components (C5/C6 coordinator).
   box("J3Code", [
     h(J3Code, {
@@ -507,6 +590,16 @@ createApp(() => [
   box("J3Diagnostics", h(J3Diagnostics, {
     items: [{ file: "App.vue", line: 12, state: "error", message: "Missing label" }],
   })),
+  // A phone shows either the sections or the open section's rows (settings-panel.spec.mjs covers that switch).
+  // Here both stay visible at every width, so each listed part can be reached.
+  box("J3SettingsPanel", [h("style", '[data-c0="J3SettingsPanel"] .j3-settings-panel-nav { display: flex; } [data-c0="J3SettingsPanel"] .j3-settings-panel-pane { display: flex; }'), h(J3SettingsPanel, {
+    unsaved: 1,
+    footerLink: { label: "API keys", href: "#api-keys" },
+    sections: [{ id: "privacy", label: "Privacy", rows: [
+      { id: "mask", title: "Mask amounts on open", control: "switch", value: true },
+      { id: "export", title: "Export audit trail", control: "button", actionLabel: "Export" },
+    ] }],
+  })]),
   box("J3ExampleFrame", h(J3ExampleFrame, {
     code: '<J3Status state="ok" label="Delivered" />',
     playground: "playground-j3status",

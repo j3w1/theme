@@ -1,0 +1,129 @@
+/* J3Gantt (C3 row 22): shared-scale schedule bars with progress fill and today marker on approved v5 roles (A15, D-061). */
+@layer j3.components {
+  .j3-gantt .j3-gantt-grid {
+    display: grid;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-gantt .j3-gantt-task {
+    display: grid;
+    grid-template-columns: minmax(10ch, 1fr) minmax(0, 2fr) 11ch;
+    gap: var(--v5-size-space-8);
+    align-items: center;
+    min-height: 28px;
+    min-width: 0;
+  }
+
+  .j3-gantt .j3-gantt-task.j3-plot-hot {
+    background-color: var(--color-v5-hover);
+  }
+
+  .j3-gantt .j3-gantt-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-gantt .j3-gantt-range {
+    text-align: end;
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-subtle);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-gantt .j3-gantt-line {
+    position: relative;
+    height: 14px;
+    background-color: var(--color-v5-track);
+    min-width: 0;
+  }
+
+  .j3-gantt .j3-gantt-window,
+  .j3-gantt .j3-gantt-progress {
+    position: absolute;
+    inset-block: 0;
+    background-color: var(--color-v5-rose);
+    border-radius: 3px;
+  }
+
+  .j3-gantt .j3-gantt-progress {
+    inset-inline-start: 0;
+    background-color: var(--color-v5-money-in);
+  }
+
+  .j3-gantt .j3-gantt-today {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 2px;
+    background-color: var(--color-v5-heading);
+    box-shadow: 0 0 0 1px var(--color-v5-canvas);
+  }
+
+  @container (max-width: 350px) {
+    .j3-gantt .j3-gantt-task {
+      grid-template-columns: minmax(0, 10ch) minmax(0, 1fr) minmax(0, 10ch);
+      gap: var(--v5-size-space-4);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .j3-gantt .j3-gantt-scroll > .j3-scroll-area-viewport {
+      overscroll-behavior-inline: contain;
+    }
+
+    .j3-gantt .j3-gantt-scroll > .j3-scroll-area-gutter.j3-scroll-area-gutter--across {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .j3-gantt .j3-plot-body:has(.j3-gantt-scroll) {
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .j3-gantt .j3-gantt-grid {
+      min-width: 500px;
+    }
+
+    .j3-gantt .j3-gantt-task {
+      min-width: 500px;
+      grid-template-columns: 120px 1fr 100px;
+    }
+
+    .j3-gantt .j3-gantt-label {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: var(--color-v5-canvas);
+      padding-inline-end: var(--v5-size-space-8);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .j3-gantt .j3-gantt-line {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+
+    .j3-gantt .j3-gantt-planned-key,
+    .j3-gantt .j3-gantt-window {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background-color: Canvas !important;
+    }
+
+    .j3-gantt .j3-gantt-complete-key,
+    .j3-gantt .j3-gantt-progress {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+    }
+
+    .j3-gantt .j3-gantt-today {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+      box-shadow: 0 0 0 1px Canvas;
+    }
+  }
+}
