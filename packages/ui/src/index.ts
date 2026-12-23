@@ -135,6 +135,9 @@ import J3TimeRange from "./components/J3TimeRange.vue";
 import J3AssetRow from "./components/J3AssetRow.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
+import J3BalanceHero from "./components/J3BalanceHero.vue";
+import J3AmountField from "./components/J3AmountField.vue";
+import J3QuickActions from "./components/J3QuickActions.vue";
 import J3AllocationSplit from "./components/J3AllocationSplit.vue";
 import J3CashFlow from "./components/J3CashFlow.vue";
 import J3Budget from "./components/J3Budget.vue";
@@ -492,6 +495,12 @@ export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
 export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
+export { J3BalanceHero };
+export type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "./components/J3BalanceHero.vue";
+export { J3AmountField };
+export type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "./components/J3AmountField.vue";
+export { J3QuickActions };
+export type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "./components/J3QuickActions.vue";
 export { J3AllocationSplit };
 export type {
   J3AllocationSplitColorRole,
@@ -774,6 +783,9 @@ export const components: {
   readonly J3AssetRow: typeof J3AssetRow;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
+  readonly J3BalanceHero: typeof J3BalanceHero;
+  readonly J3AmountField: typeof J3AmountField;
+  readonly J3QuickActions: typeof J3QuickActions;
   readonly J3AllocationSplit: typeof J3AllocationSplit;
   readonly J3CashFlow: typeof J3CashFlow;
   readonly J3Budget: typeof J3Budget;
@@ -908,6 +920,9 @@ export const components: {
   J3AssetRow,
   J3Ledger,
   J3Reconcile,
+  J3BalanceHero,
+  J3AmountField,
+  J3QuickActions,
   J3AllocationSplit,
   J3CashFlow,
   J3Budget,
@@ -1067,6 +1082,9 @@ declare module "vue" {
     J3AssetRow: typeof J3AssetRow;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
+    J3BalanceHero: typeof J3BalanceHero;
+    J3AmountField: typeof J3AmountField;
+    J3QuickActions: typeof J3QuickActions;
     J3AllocationSplit: typeof J3AllocationSplit;
     J3CashFlow: typeof J3CashFlow;
     J3Budget: typeof J3Budget;

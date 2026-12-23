@@ -4447,6 +4447,7 @@
         "--density-row-height",
         "--font-weight-bold",
         "--v5-size-gap",
+        "--v5-size-space-4",
         "--v5-size-space-8",
         "--v5-type-font-caption",
         "--v5-type-font-h1",
@@ -10094,6 +10095,333 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3reconcile/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3reconcile.md"
+    },
+    {
+      "name": "J3BalanceHero",
+      "props": {
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Total balance"
+        },
+        "amount": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "approxAmount": {
+          "required": false,
+          "type": "number"
+        },
+        "approxCurrency": {
+          "required": false,
+          "type": "string"
+        },
+        "change": {
+          "required": false,
+          "type": "J3MoneyChange"
+        },
+        "sparkline": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "asOf": {
+          "required": false,
+          "type": "string"
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "empty": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {
+        "actions": {
+          "props": []
+        }
+      },
+      "events": {
+        "retry": {
+          "payload": []
+        },
+        "privacy": {
+          "payload": [
+            "masked: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "In the live state, unless the provided privacy ref is readonly, Tab reaches the privacy eye toggle button (a tertiary icon-only J3Button drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only) and then any interactive controls placed in the actions footer slot. Pressing Enter or Space on the eye toggles the provided privacy ref when present or session privacy otherwise and emits privacy with the new boolean state. In the error state, Tab reaches J3ErrorState's Retry button; loading and empty states add no tab stop.",
+      "accessibility": "Renders a framed section on v5 canvas with a 1 px v5 control border, 12 px padding, 8 px gaps, container-type inline-size, and a level-2 J3PageHeader underlined by a one-device-pixel v5 title line (D-058). The header pairs the optional tabular freshness stamp (v5 subtle, or v5 gold with a warning glyph when stale) with a tertiary icon-only eye toggle button backed by usePrivacyMode() (exposing aria-pressed and switching its accessible name between \"Hide amounts\" and \"Show amounts\" with the same privacy scope as J3Money. A provided privacy ref takes precedence over sessionStorage and a readonly ref disables the toggle). The primary figure delegates to J3Money at size hero (32 / 36 px on D-061 rem scales, kind balance, code true, optional change pill and mini sparkline), followed by an optional approximate conversion line (decorative ≈ plus row-size neutral J3Money when approxAmount is finite and approxCurrency is set) and an optional footer bordered by 1 px v5 line for the actions slot. loading sets aria-busy true with a two-line J3Skeleton, empty renders the centred finance empty block with a 1 px v5 data-rule hairline (D-073) and neutral 0 figure, and error delegates to J3ErrorState (\"Balance unavailable\") forwarding retry. At 480 px and narrower, the header actions wrap below the heading with space-between alignment and zero horizontal overflow. Selection follows the provider and defaults to on for content.",
+      "purpose": "Lead a treasury screen with the primary balance, an approximate conversion, today’s change and a session privacy eye.",
+      "usage": "Toggling the eye masks every J3Money amount on screen to width-preserving dots for the session. Keep the \"as of\" time beside the label.",
+      "onPhones": "The amount adapts to the card width. Tap the eye to mask the session.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Live · with change & sparkline",
+        "Stale",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3amountfield"
+      ],
+      "change": null,
+      "id": "j3balancehero",
+      "group": "Finance > Amounts",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-gold",
+        "--color-v5-line",
+        "--color-v5-money-label",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-panel-padding",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3balancehero/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3balancehero.md"
+    },
+    {
+      "name": "J3AmountField",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "number",
+          "default": 0
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "currencies": {
+          "required": false,
+          "type": "readonly string[]"
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Amount"
+        },
+        "hint": {
+          "required": false,
+          "type": "string"
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "max": {
+          "required": false,
+          "type": "number"
+        },
+        "quickAmounts": {
+          "required": false,
+          "type": "readonly number[]"
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "required": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: number"
+          ]
+        },
+        "update:currency": {
+          "payload": [
+            "currency: string"
+          ]
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void"
+        }
+      },
+      "keyboard": "Tab moves in source order through the optional Max shortcut button (J3Button's 1 px ring with a 2 px offset), the amount input (no outline; the 1 px box border turns v5 focus red on keyboard or pointer focus and resets on blur), the currency J3Select trigger when multiple currencies are configured (1 px ring with a 2 px offset), and each quick-amount preset button (J3Button's 1 px ring with a 2 px offset). Disabled controls are skipped; readonly keeps the input focusable and copyable while disabling the Max button, currency selector and preset chips.",
+      "accessibility": "Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. If the selected currency is unavailable, the field displays the first allowed code and emits update:currency. Max rounds down to whole cents. Presets round to the nearest cent. The limit alert does not block native form submission, so validate the amount on submit. Paste accepts digits with optional US comma grouping, a leading minus, the matching currency symbol and at most two decimal places. The field accepts the selected currency’s kit mark or its narrow Intl symbol. Negative amounts clamp to zero. Amounts must fit a safe integer in cents and round-trip through the numeric model without changing a cent. A153: v1.38 mis-parses non-US paste silently; the kit rejects it. Invalid paste preserves the draft, amount and currency and shows “Use digits like 1,234.56” until the next valid edit. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+      "purpose": "Enter an amount, choose a currency or pick a preset.",
+      "usage": "Pasting formatted text such as \"$12,500.00\" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.",
+      "onPhones": "Enter a decimal amount using the numeric keyboard or tap a preset.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Editable · quick chips",
+        "Invalid",
+        "Disabled (38%)",
+        "Loading"
+      ],
+      "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero"
+      ],
+      "change": null,
+      "id": "j3amountfield",
+      "group": "Finance > Amounts",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-canvas",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-heading",
+        "--color-v5-select",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3amountfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3amountfield.md"
+    },
+    {
+      "name": "J3QuickActions",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3QuickActionItem[]"
+        },
+        "stickyMobile": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "default": "Quick actions"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "item: J3QuickActionItem"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through each enabled circular action button in source order; Enter activates on press and Space on release, emitting select with the action item. Disabled buttons (via group disabled or per-item disabled) are skipped. Each enabled button draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
+      "accessibility": "Renders a role group container named by label (default \"Quick actions\") centred within 440 px with space-evenly wrapping layout and 8 px gaps. Each item renders a tertiary J3Button (52 px minimum width, 4 px padding and gap, display grid with display contents on the inner label wrapper) pairing a decorative 32 px circular 1:1 finance icon (finIcon in v5 money-in, money-out, text or status-warn tone with 1 px 60 % ring and 10 % canvas tint) above a short one-word verb label. Defaults to four finance actions (Add, Send, Convert, Request) and supports custom items with independent disabled states and primary inflow emphasis. Setting stickyMobile pins the row to the bottom on narrow viewports (480 px and below, on v5 canvas with a 1 px v5 line top border and safe-area bottom padding) and coarse-pointer screens. Selection follows the provider and defaults to off for chrome.",
+      "purpose": "Place three or four circular finance actions with short labels under them, pinned to the bottom on phones.",
+      "usage": "Use circular 1:1 icons with one-word verbs. Set stickyMobile when the actions belong to a mobile treasury screen.",
+      "onPhones": "Sticky actions stay above the keyboard and the device safe area.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Default row",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero"
+      ],
+      "change": null,
+      "id": "j3quickactions",
+      "group": "Finance > Amounts",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-line",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3quickactions/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3quickactions.md"
     },
     {
       "name": "J3AllocationSplit",

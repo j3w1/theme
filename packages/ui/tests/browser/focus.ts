@@ -55,6 +55,7 @@ import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
+import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
@@ -439,6 +440,29 @@ createApp(() => [
     right: { kind: "Receipt R14", ref: "RCPT-4421", title: "Tallowbox bank receipt", party: "East Bay Bank", date: "Dec 13", amount: 4295.5, currency: "USD" },
     state: "partial",
     note: "$25.00 intermediary lifting fee deducted before credit.",
+  })),
+  box("J3BalanceHero", h(J3BalanceHero, {
+    label: "Treasury balance",
+    amount: 126480.5,
+    currency: "USD",
+    approxAmount: 916793.9,
+    approxCurrency: "CNY",
+    asOf: "14:02",
+  })),
+  box("J3AmountField", h(J3AmountField, {
+    label: "Transfer amount",
+    modelValue: 12500,
+    "onUpdate:modelValue": () => undefined,
+    currency: "USD",
+    currencies: ["USD", "CNY"],
+    max: 50000,
+    quickAmounts: [2500],
+  })),
+  box("J3QuickActions", h(J3QuickActions, {
+    items: [
+      { id: "add", label: "Add", icon: "add", tone: "in" },
+      { id: "send", label: "Send", icon: "send", tone: "out", disabled: true },
+    ],
   })),
   // One slice and one period so the focus walk sees one stop per repeated button part without a duplicate part name.
   box("J3AllocationSplit", h(J3AllocationSplit, {
