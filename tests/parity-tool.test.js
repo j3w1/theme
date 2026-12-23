@@ -10,7 +10,7 @@ import * as parityLib from "../scripts/tooling/parity-lib.mjs";
 const {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
   profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, partsOf, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
-  wholePixelStep,
+  wholePixelStep, placementAfterFocus,
 } = parityLib;
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -614,6 +614,22 @@ test("whole-pixel placement moves a point to a whole device pixel by a step layo
       }
     }
   }
+});
+
+test("a focused specimen that left the whole device pixel is placed again, or the capture fails (#557, A175)", () => {
+  const whole = { from: { x: 40, y: 457.5 }, step: 2, to: { x: 40, y: 458 }, whole: true, shifted: { host: "div", dx: 0, dy: 0.5 } };
+  const still = { from: whole.to, step: 2, to: whole.to, whole: true, shifted: null };
+  assert.equal(placementAfterFocus(whole, still), whole);
+
+  const moved = { from: { x: 40, y: 457 }, step: 2, to: { x: 40, y: 458 }, whole: true, shifted: { host: "div", dx: 0, dy: 1 } };
+  assert.deepEqual(placementAfterFocus(whole, moved), { ...whole, afterFocus: { from: moved.from, shifted: moved.shifted } });
+
+  const lost = { from: { x: 40, y: 457 }, step: 2, to: { x: 40, y: 457 }, whole: false, reason: "no relatively positioned ancestor" };
+  assert.throws(() => placementAfterFocus(whole, lost), /left the whole device pixel after focus .*40, 457 \(no relatively positioned ancestor\)/);
+  // A specimen that could not be placed before focus keeps that recorded reason; nothing new is hidden or failed.
+  const never = { ...lost, reason: "host top/left is not numeric" };
+  assert.equal(placementAfterFocus(never, lost), never);
+  assert.equal("reason" in placementAfterFocus(never, moved), false);
 });
 
 test("--scale also takes A16's 1.15 and 1.3, which add to the Job C matrix and may be pinned (#214)", async () => {

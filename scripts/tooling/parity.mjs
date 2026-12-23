@@ -18,7 +18,7 @@ import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
-  summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, wholePixelShift,
+  summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, placementAfterFocus, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -507,7 +507,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
     }, v138Selector);
     await centre();
-    const placement = await wholePixel(page, v138Selector, profile.dpr);
+    let placement = await wholePixel(page, v138Selector, profile.dpr);
     // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
     // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
@@ -533,9 +533,13 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
     const hoverPoint = await drive(page, v138Selector, how, partsOf(component, state)[target], state.hoverPoint);
-    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
-    // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
-    if (how === "focus") { await centre(); await settle(page); }
+    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. That can leave it
+    // off the whole device pixel, so measure and place it again (A175).
+    if (how === "focus") {
+      await centre();
+      placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr));
+      await settle(page);
+    }
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
