@@ -251,6 +251,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Funnel",
+      "id": "j3funnel",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3FxConverter",
       "id": "j3fxconverter",
       "import": "@j3w1/ui"
@@ -258,6 +263,11 @@
     {
       "name": "J3FxRate",
       "id": "j3fxrate",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Gantt",
+      "id": "j3gantt",
       "import": "@j3w1/ui"
     },
     {
@@ -273,6 +283,11 @@
     {
       "name": "J3Grid",
       "id": "j3grid",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3Heatmap",
+      "id": "j3heatmap",
       "import": "@j3w1/ui"
     },
     {
@@ -343,6 +358,11 @@
     {
       "name": "J3MessageList",
       "id": "j3messagelist",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3MilestoneTrack",
+      "id": "j3milestonetrack",
       "import": "@j3w1/ui"
     },
     {
@@ -473,6 +493,11 @@
     {
       "name": "J3SettingsPanel",
       "id": "j3settingspanel",
+      "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3ShortcutsDialog",
+      "id": "j3shortcutsdialog",
       "import": "@j3w1/ui"
     },
     {
@@ -616,6 +641,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3UptimeBar",
+      "id": "j3uptimebar",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3VersionSwitch",
       "id": "j3versionswitch",
       "import": "@j3w1/ui/docs"
@@ -723,6 +753,7 @@
       "#241414",
       "#25d366",
       "#26a5e4",
+      "#2a1414",
       "#2a1a1a",
       "#2a2210",
       "#2b0e0d",
@@ -815,6 +846,7 @@
       "--aliwangwang",
       "--backdrop",
       "--bright",
+      "--busy-ring",
       "--callout-warning",
       "--canvas",
       "--cap",
@@ -1218,6 +1250,7 @@
       "--color-v5-aliwangwang",
       "--color-v5-backdrop",
       "--color-v5-bright",
+      "--color-v5-busy-ring",
       "--color-v5-callout-warning",
       "--color-v5-canvas",
       "--color-v5-cap",
@@ -1871,8 +1904,14 @@
     "j3-data-table-page-numbers",
     "j3-data-table-pagination",
     "j3-data-table-pagination--more",
+    "j3-data-table-row",
+    "j3-data-table-row--even",
+    "j3-data-table-row--pinned",
+    "j3-data-table-spacer",
     "j3-data-table-table",
     "j3-data-table-toolbar",
+    "j3-data-table-window",
+    "j3-data-table-windowed",
     "j3-date-picker",
     "j3-date-picker-cal",
     "j3-date-picker-chevron",
@@ -2123,6 +2162,14 @@
     "j3-fin-icon--neutral",
     "j3-fin-icon--out",
     "j3-fin-icon--warn",
+    "j3-funnel",
+    "j3-funnel-bar",
+    "j3-funnel-count",
+    "j3-funnel-label",
+    "j3-funnel-pct",
+    "j3-funnel-plot",
+    "j3-funnel-step",
+    "j3-funnel-track",
     "j3-fx-code",
     "j3-fx-converter",
     "j3-fx-dec",
@@ -2160,6 +2207,18 @@
     "j3-fxc-swap",
     "j3-fxc-swap-bar",
     "j3-fxc-unavailable",
+    "j3-gantt",
+    "j3-gantt-complete-key",
+    "j3-gantt-grid",
+    "j3-gantt-label",
+    "j3-gantt-line",
+    "j3-gantt-planned-key",
+    "j3-gantt-progress",
+    "j3-gantt-range",
+    "j3-gantt-scroll",
+    "j3-gantt-task",
+    "j3-gantt-today",
+    "j3-gantt-window",
     "j3-gauge",
     "j3-gauge-bar-col",
     "j3-gauge-cap",
@@ -2207,6 +2266,18 @@
     "j3-hbar-value",
     "j3-hbar-zero",
     "j3-hbars",
+    "j3-heatmap",
+    "j3-heatmap-axis",
+    "j3-heatmap-calendar",
+    "j3-heatmap-cell",
+    "j3-heatmap-cells",
+    "j3-heatmap-empty-days",
+    "j3-heatmap-ends",
+    "j3-heatmap-grid",
+    "j3-heatmap-row",
+    "j3-heatmap-row-label",
+    "j3-heatmap-scale",
+    "j3-heatmap-weekday",
     "j3-icon",
     "j3-icon--mark",
     "j3-icon-brand",
@@ -2367,6 +2438,12 @@
     "j3-message-list-typing",
     "j3-message-list-typing-dots",
     "j3-message-list-typing-name",
+    "j3-milestone-track",
+    "j3-milestone-track-dates",
+    "j3-milestone-track-delay",
+    "j3-milestone-track-list",
+    "j3-milestone-track-row",
+    "j3-milestone-track-stop",
     "j3-mini-spark",
     "j3-money",
     "j3-money--card",
@@ -2474,6 +2551,9 @@
     "j3-plot",
     "j3-plot-bar",
     "j3-plot-body",
+    "j3-plot-dot",
+    "j3-plot-ends",
+    "j3-plot-hot",
     "j3-plot-key",
     "j3-plot-key--compact",
     "j3-plot-line",
@@ -2486,6 +2566,7 @@
     "j3-plot-table-num",
     "j3-plot-table-wrap",
     "j3-plot-tip",
+    "j3-plot-tip--operations",
     "j3-plot-title",
     "j3-plot-toggle",
     "j3-plot-top",
@@ -2682,6 +2763,10 @@
     "j3-settings-panel-text",
     "j3-settings-panel-tile",
     "j3-settings-panel-title",
+    "j3-shortcuts-dialog",
+    "j3-shortcuts-dialog-keys",
+    "j3-shortcuts-dialog-label",
+    "j3-shortcuts-dialog-row",
     "j3-sidebar-nav",
     "j3-sidebar-nav--groups",
     "j3-sidebar-nav-arrow",
@@ -2965,6 +3050,11 @@
     "j3-treemap",
     "j3-treemap-row",
     "j3-treemap-row--fallback",
+    "j3-uptime-bar",
+    "j3-uptime-bar-cell",
+    "j3-uptime-bar-ends",
+    "j3-uptime-bar-history",
+    "j3-uptime-bar-plot",
     "j3-version-switch",
     "j3-version-switch-sr",
     "j3-virtual-list",
