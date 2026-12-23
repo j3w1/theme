@@ -3693,7 +3693,6 @@ Use the main action directly or open its alternatives in a sheet.
 - Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's
 - Disabled (38%) and loading: the trigger is disabled and the menu closes
 - Keyboard focus on either half: a 1 px focus ring 1 px inside the half
-- A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room
 
 ## Keyboard
 
