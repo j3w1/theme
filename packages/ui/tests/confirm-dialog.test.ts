@@ -183,14 +183,15 @@ describe("J3ConfirmDialog (C2-15)", () => {
     expect(log).toEqual(["confirm", "confirm", "cancel", "open:false"]);
   });
 
-  it("reports one cancel when the cancel handler calls the exposed close()", async () => {
+  it("reports one cancel and one close when the cancel handler calls the exposed close()", async () => {
     const open = ref(true);
     const dialog = ref<{ close(): void } | null>(null);
     let cancels = 0;
+    const updates: boolean[] = [];
     const wrapper = mount(defineComponent({
       setup: () => () => h(J3ConfirmDialog, {
         ref: dialog, id: "confirm", title: "Discard?", open: open.value,
-        "onUpdate:open": (value: boolean) => { open.value = value; },
+        "onUpdate:open": (value: boolean) => { updates.push(value); open.value = value; },
         onCancel: () => { cancels += 1; if (cancels < 5) dialog.value!.close(); },
       }),
     }), { attachTo: document.body, global: { plugins: [UI] } });
@@ -198,6 +199,7 @@ describe("J3ConfirmDialog (C2-15)", () => {
     await wrapper.findAll("footer > button")[0]!.trigger("click");
     await nextTick();
     expect(cancels).toBe(1);
+    expect(updates).toEqual([false]);
     expect(open.value).toBe(false);
   });
 

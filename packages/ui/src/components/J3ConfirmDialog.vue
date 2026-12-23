@@ -35,11 +35,18 @@ function onCancel(close: () => void): void {
   cancelling = false;
 }
 
+let reportedOpen: boolean | undefined;
 function onUpdateOpen(open: boolean): void {
   // Cleared first: a cancel handler may call close() itself, or throw.
   const cancelled = cancelling;
   cancelling = false;
-  if (cancelled) emit("cancel");
+  if (cancelled) {
+    reportedOpen = undefined;
+    emit("cancel");
+    // The handler's own close() already reported this change.
+    if (reportedOpen === open) return;
+  }
+  reportedOpen = open;
   emit("update:open", open);
 }
 
