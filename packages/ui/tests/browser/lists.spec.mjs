@@ -1449,6 +1449,8 @@ for (const [component, rowId] of [
           el.id = id;
           el.type = "button";
           el.textContent = id;
+          // Clear of the row, so the exact row screenshots below hold no pixel of a neighbour's edge or focus ring.
+          el.style.margin = "12px";
           return el;
         };
         row.before(button("a27-before"));
