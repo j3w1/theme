@@ -34,7 +34,7 @@ test("new 5.0 pairs cannot hide a dropped 4.x pair", () => {
 
 test("a manifest entry needs a deleted file, a reason, whole counts and no duplicate", () => {
   for (const bad of [
-    { ...gone, file: "spec/components/button.md" },
+    { ...gone, file: "package.json" },
     { ...gone, file: "" },
     { ...gone, reason: " " },
     { ...gone, pairs: -1 },
