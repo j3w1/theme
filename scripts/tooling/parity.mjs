@@ -18,7 +18,7 @@ import {
   captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateSheetPaint, evaluateZeroMarginPaint, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
-  summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
+  summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, wholePixelShift,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -499,21 +499,21 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         specimen: node.getBoundingClientRect().width + parseFloat(own.marginLeft) + parseFloat(own.marginRight),
       };
     }, v138Selector) : null;
-    await loadPartFonts(page, v138Selector, component.parts);
+    await loadPartFonts(page, v138Selector, partsOf(component, state));
     const copy = await page.evaluate(({ selector, parts, copy }) => {
       const root = document.querySelector(selector);
       return Object.fromEntries(Object.entries(copy).map(([name, { part, attribute, text }]) => {
         const node = parts[part] === ":scope" ? root : root.querySelector(parts[part]);
         return [name, (text ? node?.textContent : node?.getAttribute(attribute)) ?? null];
       }));
-    }, { selector: v138Selector, parts: component.parts, copy: component.kit.copy ?? {} });
+    }, { selector: v138Selector, parts: partsOf(component, state), copy: component.kit.copy ?? {} });
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
-    await drive(page, v138Selector, how, component.parts[target]);
+    await drive(page, v138Selector, how, partsOf(component, state)[target]);
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
-    const result = await measure(page, v138Selector, component.parts, fonts.families, target);
+    const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
     });
@@ -678,7 +678,7 @@ async function captureKit(browser, {
     await page.evaluate(async selector => {
       await Promise.all([...(document.querySelector(selector)?.querySelectorAll("img") ?? [])].map(image => image.decode()));
     }, state.kit);
-    await loadPartFonts(page, state.kit, component.parts);
+    await loadPartFonts(page, state.kit, partsOf(component, state));
     // Put the kit root exactly where the v1.38 root sits, and preserve v1.38's scrollable dimensions on #parity-content
     // even when scrollTop/scrollLeft are 0 (A59b), so both crops share the same composited scroll layer and sub-pixel phase.
     const contentSize = scroller ? scrollerContentSize(scroller) : null;
@@ -698,8 +698,8 @@ async function captureKit(browser, {
     await settle(page);
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
-    await drive(page, state.kit, how, component.parts[target]);
-    const result = await measure(page, state.kit, component.parts, fonts.families, target);
+    await drive(page, state.kit, how, partsOf(component, state)[target]);
+    const result = await measure(page, state.kit, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
     });
