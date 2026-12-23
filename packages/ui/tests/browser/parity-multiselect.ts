@@ -65,6 +65,15 @@ void nextTick(async () => {
       // can still be placed against the field's old box, and the field shows in the crop margin. So on every frame the
       // list first follows the field as it is now, and only then is it measured.
       const follow = () => window.dispatchEvent(new Event("resize"));
+      // Chromium can keep pixels it rastered while the field was on its way, at another fraction of a pixel. Once the
+      // list is in place, the field and list are laid out afresh, within one frame, so both are drawn where they rest.
+      let moved = true;
+      const redraw = () => {
+        const { display } = holder.style;
+        holder.style.display = "none";
+        void holder.offsetHeight;
+        holder.style.display = display;
+      };
       const align = () => {
         follow();
         const now = panel.getBoundingClientRect();
@@ -73,6 +82,11 @@ void nextTick(async () => {
           holder.dataset.y = String(Number(holder.dataset.y) + input.at.y - now.y);
           holder.style.left = `${holder.dataset.x}px`;
           holder.style.top = `${holder.dataset.y}px`;
+          follow();
+          moved = true;
+        } else if (moved) {
+          moved = false;
+          redraw();
           follow();
         }
         requestAnimationFrame(align);
