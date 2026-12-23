@@ -127,8 +127,8 @@ function schedule(urgent: boolean) {
 interface EntryOptions<T> {
   /** Writes that may use the reserve: rare, user-driven changes. */
   urgent?: boolean;
-  /** What the caller shows now, kept for an entry it leaves without writing there. */
-  current?: () => T | undefined;
+  /** What to keep for an entry the caller leaves. own: the entry it last read or wrote, whose stored value it holds. */
+  current?: (own: boolean) => T | undefined;
 }
 
 type Navigation = EventTarget & { currentEntry?: { key: string } };
@@ -183,19 +183,19 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
   }
   // Leaving an entry, even one this caller never wrote (a push it stayed on),
-  // keeps what it showed there in the document, so a traversal back finds it.
-  function keep(owner: object, field: string) {
-    const live = options.current?.();
+  // keeps its place there in the document, so a traversal back finds it.
+  function keep(owner: object, field: string, own: boolean) {
+    const live = options.current?.(own);
     if (live !== undefined) remember(owner, field, parse(live));
   }
   const left = (event: Event) => {
     const from = (event as Event & { from?: { key: string } }).from;
     const key = keyOf();
-    if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]));
+    if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]), seen?.entry === from.key);
   };
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
-    if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field);
+    if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field, true);
     read();
   };
   const sync = (event: Event) => {
@@ -252,7 +252,11 @@ export function useScrollMemory(
     top: el.scrollTop === applied.top ? entry.state.value.top : el.scrollTop,
     left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
   });
-  const shown = () => (element?.isConnected ? place(element) : undefined);
+  // After a push the stored place is still the entry's before it: there only what the pane shows counts.
+  const shown = (own: boolean) => {
+    if (!element?.isConnected) return undefined;
+    return own ? place(element) : { top: element.scrollTop, left: element.scrollLeft };
+  };
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,

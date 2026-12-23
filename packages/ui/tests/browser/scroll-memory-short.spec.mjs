@@ -11,8 +11,8 @@ for (const [component, selector] of Object.entries(PANES)) {
   const about = (states, note) => verification({
     component, category: "structure", states, variants: ["scroll-key"], note: `Chromium, real layout and history (#582): ${note}. Firefox, WebKit and touch hardware not run.`,
   });
-  const open = async page => {
-    await page.goto(`/tests/browser/harness.html?pane=${component}`);
+  const open = async (page, query = "") => {
+    await page.goto(`/tests/browser/harness.html?pane=${component}${query}`);
     await page.evaluate(() => import("/tests/browser/scroll-memory-short.ts").then(() => undefined));
     const pane = (id = "a") => page.locator(selector(id));
     const it = {
@@ -40,10 +40,10 @@ for (const [component, selector] of Object.entries(PANES)) {
         expect(await it.saved()).toBe(500);
         return end;
       },
-      push: () => page.evaluate(() => history.pushState({}, "", "#next")),
-      back: async () => {
+      push: (hash = "#next") => page.evaluate(hash => history.pushState({}, "", hash), hash),
+      back: async (hash = "") => {
         await page.goBack();
-        await expect.poll(() => new URL(page.url()).hash).toBe("");
+        await expect.poll(() => new URL(page.url()).hash).toBe(hash);
         await page.waitForTimeout(100);
       },
     };
@@ -63,6 +63,20 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.reopen(60);
     await expect.poll(it.top).toBe(500);
     expect(await it.saved()).toBe(500);
+  });
+
+  test(`${component}: a page reached with the pane open keeps what the pane showed there`, about(["restore", "short", "traversal"], "review a4: the new entry never takes the place of the entry before it"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(500);
+    const end = await it.reopenShort();
+    await it.set({ rows: 60 });
+    await it.push();
+    await it.push("#third");
+    await it.back("#next");
+    await page.waitForTimeout(300);
+    expect(await it.top()).toBe(end);
+    await it.back();
+    await expect.poll(it.top).toBe(500);
   });
 
   test(`${component}: the reader's scroll in a short pane replaces the place`, about(["restore", "short", "wheel"], "a wheel in the short pane, then a new entry and Back"), async ({ page }) => {
@@ -115,5 +129,24 @@ for (const [component, selector] of Object.entries(PANES)) {
     await it.set({ rows: 60 });
     await page.waitForTimeout(300);
     expect(await it.top()).toBe(end);
+  });
+
+  if (component !== "j3scrollarea") continue;
+  test("j3scrollarea: each axis keeps its own place", about(["restore", "short", "traversal"], "too narrow for the sideways place while the vertical one is reached and then scrolled"), async ({ page }) => {
+    const it = await open(page, "&both");
+    const left = () => it.pane().evaluate(el => Math.round(el.scrollLeft));
+    await it.pane().evaluate(el => { el.scrollLeft = 400; });
+    await it.scroll(500);
+    await it.set({ mounted: false, wide: false });
+    await it.set({ mounted: true });
+    await page.waitForTimeout(RETRIED);
+    expect(await left()).toBeLessThan(100);
+    await it.scroll(300);
+    await it.push();
+    await it.back();
+    await it.set({ mounted: false, wide: true });
+    await it.set({ mounted: true });
+    await expect.poll(left).toBe(400);
+    expect(await it.top()).toBe(300);
   });
 }
