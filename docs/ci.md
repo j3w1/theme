@@ -246,7 +246,10 @@ A description may also use these options; without them a run is the same as befo
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
   holder's given and measured width (`kit.holder`).
 - a state's `target`, a listed part name or `{ v138, kit }`: the pointer, Tab or held button drives that part
-  instead of the root, and the part must reach the driven state.
+  instead of the root, and the part must reach the driven state;
+- `hoverPoint: "first-line"` on a hover or pressed state (A213): on both sides the mouse goes to the middle of the
+  target's first line of text instead of the middle of its box, which can miss a link that wraps over two lines.
+  `values.json` records the point of each side (`hoverPoint`). A target that draws no text fails.
 
 `input` is not a part name: each side's input facts are recorded under it.
 
