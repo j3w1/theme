@@ -894,3 +894,67 @@ test("J3Dialog and J3Drawer satisfy a7 findings 4-8 in Chromium: form-scoped rad
   await page.keyboard.press("Escape");
   await expect(lblDlg).toBeHidden();
 });
+
+test("J3Dialog and J3Drawer close and footer buttons take v1.38's tones through J3Button's hooks at rest, hover, pressed, focus and disabled (#450)", verification({
+  component: "j3dialog",
+  category: "appearance",
+  states: ["default", "hover", "active", "focus-visible", "disabled"],
+  variants: ["j3dialog", "j3drawer", "standalone-j3button"],
+  note: "Chromium computed values against v1.38 html:1310, 1314 and 1315 on forced pseudo-states: frameless bright Close, bright Cancel in its row, canvas-filled danger; a standalone J3Button keeps its own look and the close button keeps its frame under forced colours.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const look = async (selector, forcedPseudoClasses = []) => {
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
+    const values = await page.locator(selector).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.color, s.backgroundColor, `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`];
+    });
+    await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+    return values;
+  };
+  const bright = "rgb(255, 162, 167)";
+  const hover = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-v5-hover)";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  const focus = ["focus", "focus-visible"];
+
+  for (const id of ["#tone-dialog", "#tone-drawer"]) {
+    const close = `${id} .j3-dialog-close`;
+    await expect(page.locator(`${id} .tone-cancel`)).toHaveAttribute("data-j3-in-row", "");
+    for (const states of [[], ["active"], focus]) {
+      expect(await look(close, states), `${close} ${states}`).toEqual([bright, V138.transparent, `0px none ${bright}`]);
+    }
+    expect(await look(close, ["hover"])).toEqual([V138.text, hover, `0px none ${V138.text}`]);
+
+    const cancel = `${id} .tone-cancel`;
+    const line = `1px solid ${V138.line}`;
+    for (const states of [[], ["active"]]) expect(await look(cancel, states), `${cancel} ${states}`).toEqual([bright, V138.canvas, line]);
+    expect(await look(cancel, ["hover"])).toEqual([V138.heading, hover, line]);
+    expect(await look(cancel, focus)).toEqual([V138.heading, V138.canvas, line]);
+
+    const danger = `${id} .tone-delete`;
+    const label = (await look(danger))[0];
+    const active = `1px solid ${V138.active}`;
+    for (const states of [[], ["active"], focus]) expect(await look(danger, states), `${danger} ${states}`).toEqual([label, V138.canvas, active]);
+    expect(await look(danger, ["hover"])).toEqual([label, hover, active]);
+    expect((await look(`${id} .tone-off`))[1]).toBe(V138.transparent);
+  }
+
+  expect((await look("#tone-alone .tone-delete"))[1]).toBe(V138.transparent);
+  expect((await look("#tone-alone .tone-delete", ["hover"]))[0]).toBe(V138.heading);
+  expect(await look("#tone-alone .tone-close")).toEqual([V138.text, V138.transparent, `1px solid ${V138.transparent}`]);
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-width", "1px");
+  await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-style", "solid");
+});

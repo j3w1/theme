@@ -38,6 +38,10 @@ function hasRenderableVNodes(vnodes: readonly VNode[] | undefined): boolean {
   return false;
 }
 
+function isShadowRootWithSheets(node: Node): node is ShadowRoot {
+  return "host" in node && "adoptedStyleSheets" in node;
+}
+
 const moreIcon = () =>
   h(
     "svg",
@@ -112,6 +116,7 @@ export default /* @__PURE__ */ defineComponent({
     let pendingTabEvent: KeyboardEvent | null = null;
     let tabDirectionTimer: ReturnType<typeof setTimeout> | null = null;
     const hiddenForTab = new Set<Element>();
+    const inertForTab = new Set<Element>();
     let restoreVisibilityTimer: ReturnType<typeof setTimeout> | null = null;
     let shadowTabHideRoot: ShadowRoot | null = null;
     let shadowTabHideSheet: CSSStyleSheet | null = null;
@@ -122,6 +127,8 @@ export default /* @__PURE__ */ defineComponent({
     const MAX_FOLLOWUP_STEPS = 6;
     const MAX_ELEMENT_RETRIES = 4;
     const MAX_INERT_ATTEMPTS = 2;
+    // Marks the inert RowCore owns during a Tab, so an inert written by the caller is never taken for it.
+    const TAB_INERT = "j3-tab";
 
     function restoreTabHiddenVisibility(): void {
       if (restoreVisibilityTimer !== null) {
@@ -136,6 +143,10 @@ export default /* @__PURE__ */ defineComponent({
         }
         hiddenForTab.clear();
       }
+      for (const el of inertForTab) {
+        if (el.getAttribute("inert") === TAB_INERT) el.removeAttribute("inert");
+      }
+      inertForTab.clear();
       if (shadowTabHideRoot && shadowTabHideSheet) {
         shadowTabHideRoot.adoptedStyleSheets = shadowTabHideRoot.adoptedStyleSheets.filter(
           (sheet) => sheet !== shadowTabHideSheet,
@@ -164,21 +175,30 @@ export default /* @__PURE__ */ defineComponent({
         el.setAttribute("data-j3-tab-hide", "1");
       }
       if (hiddenForTab.size > 0) {
-        if (
-          typeof ShadowRoot !== "undefined" &&
-          rootNode instanceof ShadowRoot &&
-          "adoptedStyleSheets" in rootNode &&
-          typeof CSSStyleSheet === "function"
-        ) {
+        // A control's own inline "visibility: visible !important" outranks the stylesheet hide, and no style on a
+        // control can undo an inert ancestor. Only RowCore's own elements are marked, never the caller's; the row
+        // root is spared when the caller made it focusable or focus is already inside it.
+        const rootStaysReachable = root.tabIndex >= 0 || root.contains(active);
+        for (const el of rootStaysReachable
+          ? root.querySelectorAll(":scope > .j3-row-content, :scope > .j3-end")
+          : [root]) {
+          if (el.hasAttribute("inert") || el.contains(active)) continue;
+          inertForTab.add(el);
+          el.setAttribute("inert", TAB_INERT);
+        }
+        // The row can live in another document (an iframe or popup): its shadow root is then no instance of this
+        // realm's ShadowRoot, and it only adopts sheets constructed by its own document's window.
+        const SheetCtor = root.ownerDocument.defaultView?.CSSStyleSheet;
+        if (isShadowRootWithSheets(rootNode) && typeof SheetCtor === "function") {
           if (shadowTabHideRoot && shadowTabHideRoot !== rootNode && shadowTabHideSheet) {
             shadowTabHideRoot.adoptedStyleSheets = shadowTabHideRoot.adoptedStyleSheets.filter(
               (sheet) => sheet !== shadowTabHideSheet,
             );
             shadowTabHideRoot = null;
           }
-          if (!shadowTabHideSheet) {
+          if (!(shadowTabHideSheet instanceof SheetCtor)) {
             try {
-              const sheet = new CSSStyleSheet();
+              const sheet = new SheetCtor();
               sheet.replaceSync('@layer j3.tab-hide { [data-j3-tab-hide="1"] { visibility: hidden !important; } }');
               shadowTabHideSheet = sheet;
             } catch {
@@ -423,6 +443,12 @@ export default /* @__PURE__ */ defineComponent({
     function isActionableMutation(rec: MutationRecord): boolean {
       if (rec.type === "attributes" && rec.target instanceof Element) {
         if (exhaustedElements.has(rec.target)) return false;
+        if (
+          rec.attributeName === "inert" &&
+          (rec.oldValue === TAB_INERT || rec.target.getAttribute("inert") === TAB_INERT)
+        ) {
+          return false;
+        }
         if (
           (rec.attributeName === "inert" || rec.attributeName === "tabindex") &&
           quarantinedInert.has(rec.target)
@@ -727,6 +753,7 @@ export default /* @__PURE__ */ defineComponent({
         subtree: true,
         attributes: true,
         attributeFilter: ["tabindex", "href", "contenteditable", "controls", "inert"],
+        attributeOldValue: true,
       });
     }
 
