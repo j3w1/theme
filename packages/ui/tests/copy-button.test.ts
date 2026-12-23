@@ -13,8 +13,9 @@ import { readUiStyles } from "./helpers/styles";
 afterEach(() => { document.querySelectorAll('[role="status"]').forEach(status => { status.remove(); }); });
 enableAutoUnmount(afterEach);
 afterEach(() => {
-  vi.useRealTimers();
+  // Stubs first: one made on fake timers would put the fake back.
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
