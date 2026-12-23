@@ -1,0 +1,207 @@
+/* J3Budget (C3-18): framed card on canvas with control-red border, circular ring and progress bar
+   on color-v5-track, pace marker in color-v5-heading with color-v5-canvas hair border, status pill
+   (On track / Near limit / Over budget), D-061 rem text sizes, and centred finance empty state (D-073). */
+@layer j3.components {
+  .j3-budget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-panel-padding);
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration-line: none;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+
+  .j3-budget .j3-budget-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-10);
+    flex-wrap: wrap;
+  }
+
+  .j3-budget .j3-budget-title {
+    display: grid;
+    gap: var(--v5-size-space-2);
+    min-width: 0;
+  }
+
+  .j3-budget .j3-budget-title > strong {
+    color: var(--color-v5-heading);
+    font-size: calc(0.961538rem * 0.8125);
+    font-weight: 700;
+  }
+
+  .j3-budget .j3-budget-title > small {
+    color: var(--color-v5-subtle);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-budget .j3-budget-body {
+    display: flex;
+    align-items: center;
+    gap: var(--v5-size-space-16);
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .j3-budget .j3-budget-ring-wrap {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .j3-budget .j3-budget-ring {
+    display: block;
+  }
+
+  .j3-budget .j3-budget-ring-pct {
+    position: absolute;
+    font-size: calc(1.076923rem * 0.8125);
+    font-weight: 700;
+    color: var(--color-v5-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-budget .j3-budget-bar-wrap {
+    flex: 1 1 200px;
+    display: grid;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-budget .j3-budget-bar-track {
+    position: relative;
+    height: 6px;
+    background-color: var(--color-v5-track);
+    border-radius: 999px;
+  }
+
+  .j3-budget .j3-budget-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width var(--v5-motion-motion-slow) var(--v5-motion-motion-ease);
+  }
+
+  .j3-budget .j3-budget-pace-mark {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background-color: var(--color-v5-heading);
+    border: var(--v5-size-hair) solid var(--color-v5-canvas);
+    border-radius: 999px;
+    transform: translateX(-50%);
+  }
+
+  .j3-budget .j3-budget-bar-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    flex-wrap: wrap;
+    font-size: var(--v5-type-font-ui);
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-budget .j3-budget-rem {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+  }
+
+  .j3-budget .j3-fin-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--v5-size-space-6);
+    padding: var(--v5-size-space-20) 14px;
+    min-height: 88px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-budget .j3-empty-hairline {
+    width: 100%;
+    max-width: 260px;
+    height: var(--v5-size-hair);
+    background-color: var(--color-v5-data-rule);
+  }
+
+  .j3-budget .j3-fin-empty-zero {
+    font-size: calc(1.230769rem * 0.8125);
+    line-height: calc(1.538462rem * 0.8125);
+    font-weight: 700;
+    color: var(--color-v5-money-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-budget .j3-fin-empty-title {
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.230769rem * 0.8125);
+    color: var(--color-v5-text);
+    max-width: 32ch;
+  }
+
+  .j3-budget .j3-fin-empty-cap {
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.153846rem * 0.8125);
+    color: var(--color-v5-subtle);
+    max-width: 32ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-budget .j3-budget-bar-fill {
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-budget .j3-budget-bar-fill {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .j3-budget .j3-budget-bar-track {
+      border: var(--v5-size-hair) solid CanvasText;
+    }
+    .j3-budget .j3-budget-bar-fill {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+    .j3-budget .j3-budget-pace-mark,
+    .j3-budget .j3-empty-hairline {
+      background-color: CanvasText;
+      border-color: Canvas;
+      forced-color-adjust: none;
+    }
+    .j3-budget .j3-budget-ring-track {
+      stroke: CanvasText;
+      stroke-opacity: 0.35;
+    }
+    .j3-budget .j3-budget-ring-fill {
+      stroke: Highlight;
+    }
+  }
+}

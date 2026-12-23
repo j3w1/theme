@@ -29,6 +29,9 @@ add("absolute-rest", "External (an absolute destination), in a row", "rest", "#e
 for (const drive of ["rest", "hover"]) {
   add(`prose-${drive}`, `${inventory[drive]}, in a paragraph`, drive, "#examples .case-example > p > .j3-link", "#plk-prose");
 }
+// At 412 px and text scale 2 the paragraph link wraps and the middle of its box holds no text, so the mouse goes to the
+// middle of its first line on both sides (A213, #593).
+states["prose-hover"].hoverPoint = "first-line";
 
 const A213 = "Analyst A213 + A218 + A238 (A26.2)";
 const A213_CAUSE = "The link underline strip dithers differently: equal computed values and rects, max channel delta 1, every changed pixel in the underline, both shas the same in two hosted runs (51446810312, 51446817091)";
@@ -46,14 +49,6 @@ export default {
   parts: { root: ":scope", ink: ".j3-link-ink" },
   states,
   allow: [{
-    id: "a213-prose-hover-wrapped",
-    kind: "named",
-    ruling: "Analyst A213: not compared yet; needs the tool's first-line hover point",
-    cause: "At 412 px and text scale 2 the paragraph link wraps, and the centre of its whole box misses the text, so the pointer never reaches v1.38's link.",
-    removalTrigger: 593,
-    scope: { states: ["prose-hover"], widths: [412], scales: [2] },
-    count: 8,
-  }, {
     id: "a213-default-rest-underline-dither-pixels",
     ruling: A213,
     cause: A213_CAUSE,

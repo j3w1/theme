@@ -18,9 +18,24 @@ function reserve(el: HTMLElement) {
   const text = el.textContent ?? "";
   if (el.dataset.text !== text) el.dataset.text = text;
 }
+// A component in the slot can change its own text without this toggle updating, so watch slotted text. A plain label
+// (the directive's value) only changes with an update and needs no observer.
+const observers = new WeakMap<HTMLElement, MutationObserver>();
+function watchText(el: HTMLElement, label: string | undefined) {
+  reserve(el);
+  if (label != null) {
+    observers.get(el)?.disconnect();
+    observers.delete(el);
+  } else if (!observers.has(el)) {
+    const observer = new MutationObserver(() => reserve(el));
+    observer.observe(el, { characterData: true, childList: true, subtree: true });
+    observers.set(el, observer);
+  }
+}
 const vReserve: ObjectDirective<HTMLElement, string | undefined> = {
-  mounted: reserve,
-  updated: reserve,
+  mounted: (el, { value }) => watchText(el, value),
+  updated: (el, { value }) => watchText(el, value),
+  beforeUnmount: el => observers.get(el)?.disconnect(),
   getSSRProps: ({ value }) => value == null ? {} : { "data-text": value },
 };
 

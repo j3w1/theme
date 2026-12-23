@@ -89,4 +89,4 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
-- J3HoverCard
+- [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)

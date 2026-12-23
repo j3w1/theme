@@ -3182,6 +3182,149 @@ describe("Review a7 regressions (a7.1, a7.2)", () => {
     }
   });
 
+  it("a27.3: a synchronous nested keyup or focusin during an outer Tab keeps suppression and direction until that Tab ends", async () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h("div", { id: "a27-3-wrap" }, [
+            h("button", { id: "a27-3-before", type: "button" }, "Before"),
+            h(
+              J3ListRow,
+              { title: "Locked row", disabled: true },
+              { leading: () => h("div", { id: "a27-3-slot" }) },
+            ),
+            h("button", { id: "a27-3-after", type: "button" }, "After"),
+          ]);
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    try {
+      const wrapEl = wrapper.get("#a27-3-wrap").element as HTMLElement;
+      const rowEl = wrapper.get('[data-j3-cmp="J3ListRow"]').element as HTMLElement;
+      const beforeBtn = wrapper.get("#a27-3-before").element as HTMLButtonElement;
+      const afterBtn = wrapper.get("#a27-3-after").element as HTMLButtonElement;
+
+      const restoringCe = document.createElement("x-a27-3-rogue");
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      wrapper.get("#a27-3-slot").element.appendChild(restoringCe);
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      const isSuppressed = () => restoringCe.getAttribute("data-j3-tab-hide") === "1" && rowEl.hasAttribute("inert");
+      const isClean = () => !restoringCe.hasAttribute("data-j3-tab-hide") && !rowEl.hasAttribute("inert");
+      const nested = {
+        keyup: () => new KeyboardEvent("keyup", { key: "Shift", bubbles: true }),
+        focusin: () => new FocusEvent("focusin", { bubbles: true }),
+      };
+
+      for (const type of ["keyup", "focusin"] as const) {
+        let preventOuter = false;
+        let suppressedAfterNested: boolean | null = null;
+        const onWrapKeydown = (event: KeyboardEvent) => {
+          if (event.key !== "Tab") return;
+          if (preventOuter) event.preventDefault();
+          wrapEl.dispatchEvent(nested[type]());
+          suppressedAfterNested = isSuppressed();
+        };
+        wrapEl.addEventListener("keydown", onWrapKeydown);
+        try {
+          const pressTab = (trusted: boolean, shiftKey = false) => {
+            const ev = new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true });
+            if (trusted) Object.defineProperty(ev, "isTrusted", { value: true, configurable: true });
+            (document.activeElement as HTMLElement).dispatchEvent(ev);
+          };
+
+          // 1. The nested event leaves the outer Tab's suppression in place; the same event after the Tab ends it.
+          beforeBtn.focus();
+          pressTab(true);
+          expect(suppressedAfterNested, type).toBe(true);
+          expect(isSuppressed(), type).toBe(true);
+          wrapEl.dispatchEvent(nested[type]());
+          expect(isClean(), type).toBe(true);
+
+          // 2. An outer Tab that is already canceled has nothing left to protect, so the nested event restores at once.
+          preventOuter = true;
+          beforeBtn.focus();
+          pressTab(true);
+          expect(suppressedAfterNested, type).toBe(false);
+          expect(isClean(), type).toBe(true);
+          preventOuter = false;
+
+          // 3. The outer Tab's direction survives the nested event, so the focus fallback still leaves the right way.
+          beforeBtn.focus();
+          pressTab(false);
+          restoringCe.focus();
+          expect(document.activeElement, type).toBe(afterBtn);
+          pressTab(false, true);
+          restoringCe.focus();
+          expect(document.activeElement, type).toBe(beforeBtn);
+        } finally {
+          wrapEl.removeEventListener("keydown", onWrapKeydown);
+        }
+      }
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("a27.1: the temporary inert during Tab never removes or replaces an inert the caller owns", async () => {
+    const wrapper = mount(J3ListRow, {
+      attachTo: document.body,
+      props: { title: "Locked row", disabled: true },
+      slots: { default: () => h("div", { id: "a27-1-slot" }) },
+    });
+    try {
+      const rowEl = wrapper.element as HTMLElement;
+      const restoringCe = document.createElement("x-a27-1-rogue");
+      restoringCe.setAttribute("tabindex", "0");
+      const origSetAttr = restoringCe.setAttribute.bind(restoringCe);
+      restoringCe.setAttribute = (name: string, value: string) => {
+        origSetAttr(name, value);
+        if (name === "tabindex" && value === "-1") {
+          origSetAttr("tabindex", "0");
+        }
+      };
+      wrapper.get("#a27-1-slot").element.appendChild(restoringCe);
+      for (let i = 0; i < 4; i += 1) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      const pressTab = () => {
+        const ev = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "isTrusted", { value: true, configurable: true });
+        document.body.dispatchEvent(ev);
+      };
+      const keyup = () => window.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", bubbles: true }));
+
+      pressTab();
+      expect(rowEl.hasAttribute("inert")).toBe(true);
+      expect(restoringCe.hasAttribute("inert")).toBe(false);
+      keyup();
+      expect(rowEl.hasAttribute("inert")).toBe(false);
+
+      // The caller takes the attribute over while the Tab is running.
+      pressTab();
+      rowEl.setAttribute("inert", "");
+      keyup();
+      expect(rowEl.getAttribute("inert")).toBe("");
+
+      // Already inert before the Tab: left exactly as it is.
+      pressTab();
+      expect(rowEl.getAttribute("inert")).toBe("");
+      keyup();
+      expect(rowEl.getAttribute("inert")).toBe("");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it("a21.3: reverse Shift+Tab skips a preceding negative-tabindex non-delegating shadow host before the disabled row", async () => {
     const Host = defineComponent({
       setup() {

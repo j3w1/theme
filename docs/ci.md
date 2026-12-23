@@ -29,7 +29,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
 | `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
-| `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test and, on shard 1, `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
@@ -156,8 +156,10 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
-For `j3graph` and `j3documentgallery` only, the parity browser uses `--disable-skia-runtime-opts` for both pages,
-because their D-082 references were confirmed in runs that used it. Every other component runs without it: the switch also changes
+For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
+`j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
+first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
+such runs (A170). Every other component runs without it: the switch also changes
 text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
@@ -206,7 +208,7 @@ driven state. Both run in the `visual.mjs` environment, with the real `fonts/fon
 `fonts/manifest.json` on both sides. Each part's fonts load and are checked with the part's own text, and a part
 whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
 blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
-computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+computed values of the listed parts (`parts` for every state, and a state's own `parts` for what only it draws) and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
 plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1, 1.15, 1.3 or 2 (the reader's text
 size; ruling A16 adds 1.15 and 1.3 to the Job C scales). The summary's first line names the widths, DPRs, touch,
 scales and states run, and says whether that is the full Job C matrix (every Job C scale, with or without 1.15 and
@@ -244,7 +246,10 @@ A description may also use these options; without them a run is the same as befo
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
   holder's given and measured width (`kit.holder`).
 - a state's `target`, a listed part name or `{ v138, kit }`: the pointer, Tab or held button drives that part
-  instead of the root, and the part must reach the driven state.
+  instead of the root, and the part must reach the driven state;
+- `hoverPoint: "first-line"` on a hover or pressed state (A213): on both sides the mouse goes to the middle of the
+  target's first line of text instead of the middle of its box, which can miss a link that wraps over two lines.
+  `values.json` records the point of each side (`hoverPoint`). A target that draws no text fails.
 
 `input` is not a part name: each side's input facts are recorded under it.
 
@@ -313,6 +318,11 @@ description is refused otherwise:
   and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
   failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
+  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
+  moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
+  itself again. Without the key nothing changes.
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
@@ -320,8 +330,28 @@ description is refused otherwise:
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
-  `summary.md`. `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  `summary.md`. The sheet's top edge may be fractional (A210) when it is the same on both sides to the last decimal and
+  the bottom is on the screen's edge. The crop then starts at the device pixel row the edge is drawn on (820.1875 is
+  820 at DPR 1, 807.59375 is 808 at DPR 1 and 1616 at DPR 2), or at the first row wholly inside the sheet when the
+  edge falls between two rows. On both sides that first row must be the sheet's top border and the row above must not,
+  or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
+  fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
+  they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
+  crop left out" (A215). `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
+
+A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
+refuses any other key or value, and a ruling without an Analyst A-number. Without the field the state runs on every
+profile. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. The other
+profiles are not captured and have no folder. They get the status `not applicable`, never pass, raster-only or not
+comparable, and are listed by name with their own count: the result line reads `20 compared, 80 not applicable`, and
+`summary.md` (also printed to the console) and `summary.json` (`notApplicable`) name each one. A run in which a limited
+state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
+profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
+also covers applicable ones stays valid.
+J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
+show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
+card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
@@ -329,7 +359,7 @@ an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub iss
 every pinned profile (missing `v138Sha256` is tolerated only while `removalTrigger` points at an open issue, never on
 `"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (Job F release gate)
 to list every machine-data entry, fail while any trigger issue is open (via `gh issue view`), and write
-`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate` and `exports/digests.json`). Pass
+`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate`). Pass
 `--evidence <dir>` to verify paired `v138.png` and `kit.png` SHA-256 bytes against the pinned hashes (failing on mismatch)
 and `--images-out <dir>` (outside `exports/`, never committing PNGs) to copy verified pairs and embed image links.
 
