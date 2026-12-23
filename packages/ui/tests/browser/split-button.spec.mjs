@@ -460,7 +460,7 @@ const narrowGeometry = (page, id) => page.locator(`#narrow-${id}`).evaluate(root
   const textStyle = textBox && getComputedStyle(textBox);
   const icon = label.querySelector(":scope > :is(.j3-icon, .slot-glyph)");
   return {
-    host: box(root.parentElement),
+    host: box(root.closest("[data-narrow]") ?? root.parentElement),
     root: box(root),
     main: box(main),
     trigger: box(root.querySelector(".j3-split-button-trigger")),
@@ -511,6 +511,91 @@ for (const id of ["primary", "outline", "danger", "icon", "slot", "loading"]) {
     await expect(page.locator(`#narrow-${id} > .j3-split-button-main`)).toHaveAccessibleName(LONG_LABEL);
   });
 }
+
+for (const id of ["stack", "grid", "row", "nested", "titled"]) {
+  test(`a long label ellipsizes in a 290 px parent that sizes to its children: ${id}`, verification({
+    component: "j3splitbutton",
+    category: "reflow",
+    variants: ["primary"],
+    states: ["rest"],
+    note: "Chromium geometry in a J3Stack, a grid with an auto track, a flex row beside J3Button, the same row inside a J3Stack, and a flex row beside a long title.",
+  }), async ({ page }) => {
+    await fixture(page, "parents");
+    const g = await narrowGeometry(page, id);
+    expectNarrow(g, id);
+    expect.soft(g.root.width, `${id}: the frame keeps room for the start of its label`).toBeGreaterThanOrEqual(128);
+  });
+}
+
+test("a short label is never cut in a crowded row where it fits", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary"],
+  states: ["rest"],
+  note: "Chromium geometry at text scales 0.8, 1 and 1.3 beside a title that gives way, in a nested row, a toolbar row, J3AppBar, a J3Dialog footer, J3Cluster and J3ButtonGroup. Guards behaviour that did not change.",
+}), async ({ page }) => {
+  await fixture(page, "parents");
+  for (const scale of ["80%", "100%", "130%"]) {
+    await page.evaluate(value => { document.documentElement.style.fontSize = value; }, scale);
+    const alone = await narrowGeometry(page, "short-alone");
+    for (const id of ["row", "nested", "toolbar", "app-bar", "footer", "cluster", "group"]) {
+      const g = await narrowGeometry(page, `short-${id}`);
+      expect.soft(g.text.clipped, `${id} at ${scale}: label cut`).toBe(false);
+      expect.soft(g.root.width, `${id} at ${scale}: frame width`).toBeCloseTo(alone.root.width, 1);
+      expect.soft(g.text.width, `${id} at ${scale}: label width`).toBeCloseTo(alone.text.width, 1);
+    }
+  }
+});
+
+test("an icon slot of any shape leaves the label visible", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary"],
+  states: ["rest"],
+  note: "Chromium geometry for an svg without a size, with size attributes and with a CSS size, and for bare text, with a short label in 900 px and a long one in 290 px.",
+}), async ({ page }) => {
+  await fixture(page, "slots");
+  const plain = await narrowGeometry(page, "short-none");
+  for (const [shape, icon] of [["unsized", 0], ["sized", 16], ["styled", 16]]) {
+    const short = await narrowGeometry(page, `short-${shape}`);
+    expect.soft(short.icon.width, `${shape}: icon beside a short label`).toBe(icon);
+    expect.soft(short.text.width, `${shape}: short label width`).toBeCloseTo(plain.text.width, 1);
+    expect.soft(short.root.width, `${shape}: icon and one 8 px gap`).toBeCloseTo(plain.root.width + icon + 8, 1);
+
+    const long = await narrowGeometry(page, `long-${shape}`);
+    expect.soft(long.icon.width, `${shape}: icon beside a long label`).toBe(icon);
+    expect.soft(long.text, `${shape}: long label ellipsizes`).toMatchObject({ clipped: true, ellipsis: "ellipsis" });
+    expect.soft(long.text.width, `${shape}: long label keeps the free width`).toBeCloseTo(long.label.width - icon - 8, 1);
+    expect.soft(long.first.left, `${shape}: long label starts after the icon`).toBeGreaterThanOrEqual(long.icon.right);
+  }
+  // Bare text in the slot runs on into the label, with no gap of its own.
+  const seam = await page.locator("#narrow-short-text > .j3-split-button-main > .j3-button-label").evaluate(label => {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    range.setEndBefore(label.querySelector(".j3-button-text"));
+    return label.querySelector(".j3-button-text").getBoundingClientRect().left - range.getBoundingClientRect().right;
+  });
+  expect(seam).toBeCloseTo(0, 1);
+});
+
+test("a label is cut at its own end in right-to-left text", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary"],
+  states: ["rest"],
+  note: "Chromium geometry for a Latin and a Hebrew label under dir=rtl and dir=ltr; the first letter must stay inside the text box.",
+}), async ({ page }) => {
+  await fixture(page, "rtl");
+  const widths = {};
+  for (const dir of ["rtl", "ltr"]) for (const id of ["long", "hebrew", "short"]) {
+    const g = await narrowGeometry(page, `${dir}-${id}`);
+    expect.soft(g.first.left, `${dir} ${id}: first letter starts inside`).toBeGreaterThanOrEqual(g.text.left - 0.01);
+    expect.soft(g.first.right, `${dir} ${id}: first letter ends inside`).toBeLessThanOrEqual(g.text.right + 0.01);
+    expect.soft(g.text.clipped, `${dir} ${id}: label cut`).toBe(id !== "short");
+    if (id === "short") widths[dir] = [g.root.width, g.text.width];
+  }
+  expect(widths.rtl).toEqual(widths.ltr);
+});
 
 test("an icon-only main half keeps its size in a 290 px container and short labels are never cut", verification({
   component: "j3splitbutton",
