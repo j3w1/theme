@@ -105,6 +105,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Pagination: 10 * 1024, // measured 9138 B in hosted clean-install-proof (job 156890714701, +10 % = 10051.8 B, next KiB)
   J3Toolbar: 11 * 1024, // measured 9555 B in hosted clean-install-proof (job 156890714701, +10 % = 10510.5 B, next KiB)
   J3HoverCard: 19 * 1024, // measured 16748 B locally (+10 % = 18423 B; J3Drawer measures 1175 B more hosted than locally; composes J3ScrollArea and J3Button for sheet close)
+  J3ShortcutsDialog: 21 * 1024, // measured 17649 B locally, where J3Drawer measures 17634 B (18810 B hosted), so it takes the same budget; J3Dialog plus J3Kbd rows
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
   J3Chip: 4 * 1024, // measured 3097 B
@@ -677,6 +678,7 @@ export default defineConfig({
       <J3Pagination :model-value="1" :pages="5" @update:model-value="(page: number) => page" @more="() => undefined" />
       <J3Toolbar label="Layout" model-value="List" :items="['List', { label: 'Save', value: 'save', loading: true }]" @update:model-value="(value: string | number) => value" @select="(item) => item" />
       <J3HoverCard label="Token accent" :delay="300" :width="300" :max-width="420" :open="false" @update:open="(open: boolean) => open"><a href="#tokens">--accent</a><template #card="{ close }"><button type="button" @click="close">Close</button></template></J3HoverCard>
+      <J3ShortcutsDialog :open="false" title="Shortcuts" width="sm" :persistent="false" :items="[{ label: 'Save', keys: ['Ctrl', 'S'] }]" @update:open="(open: boolean) => open" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
       <J3Chip label="Forms" :pressed="true" />
@@ -868,6 +870,7 @@ import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
 import type { J3HoverCardEvents, J3HoverCardMethods, J3HoverCardProps, J3HoverCardSlots } from "@j3w1/ui";
+import type { J3Shortcut, J3ShortcutsDialogEvents, J3ShortcutsDialogProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
 import type { J3ChipProps, J3ChipTone, J3ChipVariant } from "@j3w1/ui";
@@ -1232,6 +1235,11 @@ export const hoverCardSlots: J3HoverCardSlots = {};
 export const hoverCardMethods: J3HoverCardMethods = { show() {}, hide() {} };
 // @ts-expect-error J3HoverCard delay is a number.
 export const hoverCardDelay: J3HoverCardProps = { delay: "300ms" };
+export const shortcut: J3Shortcut = { label: "Save", keys: ["Ctrl", "S"] };
+export const shortcutsDialogProps: J3ShortcutsDialogProps = { open: false, title: "Shortcuts", items: [shortcut], width: "sm", persistent: false, selectable: true };
+// @ts-expect-error J3ShortcutsDialog lists one entry per key, not one string.
+export const badShortcutKeys: J3ShortcutsDialogProps = { items: [{ label: "Save", keys: "Ctrl+S" }] };
+export type ShortcutsDialogEventsCheck = J3ShortcutsDialogEvents;
 // C3 components: props checks (C3 coordinator).
 export const popoverCountProps: J3PopoverProps = { label: "Filter", count: 8 };
 export const badgeTone: J3BadgeTone = "action";

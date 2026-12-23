@@ -91,6 +91,7 @@ const names = [
   "J3Prose",
   "J3Pagination", "J3Toolbar",
   "J3HoverCard",
+  "J3ShortcutsDialog",
   // C4 components (C4 coordinator).
   "J3MessageList", "J3MessageBubble",
 ];
@@ -108,7 +109,7 @@ const requiredTokens = {
   J3Field: ["--v5-size-space-4", "--v5-size-space-8", "--color-v5-text", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-mono"], // C1 row 26
   J3Fieldset: ["--v5-size-space-12", "--v5-size-space-4", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-panel"], // C1 row 27
   J3Checkbox: ["--v5-size-space-4", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-bright", "--color-v5-primary", "--color-v5-danger", "--color-v5-active", "--color-v5-track", "--color-v5-focus", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-quick", "--v5-motion-slow", "--v5-motion-motion-ease"], // C1 row 14
-  J3Switch: ["--v5-size-space-2", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-primary", "--color-v5-bright", "--color-v5-heading", "--color-v5-track", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease", "--v5-motion-busy-turn"], // C1 row 16
+  J3Switch: ["--v5-size-space-2", "--v5-size-space-8", "--v5-size-control-height", "--v5-size-hair", "--color-v5-text", "--color-v5-control", "--color-v5-canvas", "--color-v5-primary", "--color-v5-bright", "--color-v5-heading", "--color-v5-busy-ring", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono", "--v5-motion-regular", "--v5-motion-motion-ease", "--v5-motion-busy-turn"], // C1 row 16
   J3TextField: ["--v5-size-hair", "--v5-size-control-height", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-muted", "--color-v5-control", "--color-v5-active", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-size-arc-size"], // C1 row 8
   J3Textarea: ["--v5-size-hair", "--color-v5-edge", "--color-v5-canvas", "--color-v5-heading", "--color-v5-bright", "--color-v5-muted", "--color-v5-active", "--color-v5-danger", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-leading-ui"], // C1 row 9
   J3NumberField: ["--v5-size-hair", "--v5-size-control-height", "--v5-size-space-4", "--v5-size-space-8", "--color-v5-edge", "--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-muted", "--color-v5-active", "--color-v5-hover", "--color-v5-select", "--color-v5-focus", "--color-v5-danger", "--color-v5-disabled-border", "--v5-state-disabled-opacity", "--v5-type-font-ui", "--v5-type-mono"], // C1 row 10
@@ -277,6 +278,7 @@ const requiredTokens = {
   J3Pagination: ["--radius-none", "--color-v5-text", "--font-weight-regular", "--v5-type-font-panel", "--v5-type-mono", "--v5-size-hair", "--color-v5-edge", "--color-v5-canvas", "--v5-size-control-icon-gap", "--v5-size-space-8", "--v5-state-disabled-opacity", "--color-v5-structure", "--color-v5-select", "--color-v5-heading", "--font-weight-bold", "--color-v5-hover", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus"], // C2 row 15
   J3Toolbar: ["--v5-size-hair", "--color-v5-tool-frame", "--radius-none", "--color-v5-canvas", "--color-v5-text", "--font-weight-regular", "--v5-type-font-panel", "--v5-type-mono", "--color-v5-structure", "--v5-size-space-4", "--v5-size-space-8", "--color-v5-muted", "--color-v5-select", "--color-v5-heading", "--font-weight-bold", "--v5-state-disabled-opacity", "--color-v5-hover", "--v5-motion-motion-regular", "--color-v5-selected", "--color-v5-bright", "--color-v5-on-hover", "--color-v5-on-press", "--color-v5-focus", "--v5-type-font-caption"], // C2 row 16
   J3HoverCard: ["--color-v5-canvas", "--color-v5-text", "--color-v5-heading", "--color-v5-active", "--color-v5-control", "--color-v5-backdrop", "--color-v5-bright", "--color-v5-link", "--color-v5-focus", "--v5-size-hair", "--v5-size-gap", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-10", "--v5-type-mono", "--v5-type-font-caption", "--v5-motion-motion-regular", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C2 row 21
+  J3ShortcutsDialog: ["--v5-size-space-2", "--v5-size-space-4", "--v5-size-space-8", "--v5-type-leading-ui"], // C2 row 24
   // C4 components (C4 coordinator).
   J3MessageList: ["--color-v5-text", "--v5-type-mono", "--v5-type-font-reading", "--v5-size-gutter", "--color-v5-track", "--color-v5-line", "--color-v5-hairline", "--color-v5-rose", "--color-v5-typing-pill", "--color-v5-bright", "--v5-motion-progress-slide", "--color-v5-canvas", "--color-v5-latest-count", "--color-v5-heading", "--color-v5-focus"], // C4 row 2
   J3MessageBubble: ["--color-v5-raised", "--color-v5-line", "--color-v5-message-own", "--color-v5-frame-hover", "--color-v5-danger", "--color-v5-track", "--color-v5-canvas", "--color-v5-media-scrim", "--color-v5-backdrop", "--color-v5-green", "--color-v5-focus", "--v5-type-font-sans", "--v5-type-mono", "--v5-size-bubble", "--v5-size-joined"], // C4 row 3
@@ -426,6 +428,7 @@ test("the focus table covers every shipped component in it and only them", async
     "J3Prose",
     "J3Pagination", "J3Toolbar",
     "J3HoverCard",
+    "J3ShortcutsDialog",
   ];
   const c3 = [
     // C3 components (C3 coordinator).

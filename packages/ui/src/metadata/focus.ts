@@ -284,6 +284,11 @@ export const focusRings = {
     { part: "The close button (on the phone sheet, when open)", selector: "button.j3-hovercard-close", ring: "J3Button" },
     { part: "The card's scroll area viewport, when open and its content scrolls (tabindex 0)", selector: ".j3-hovercard-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  // Closed, J3ShortcutsDialog adds no tab stop. Open, it has J3Dialog's two and no other: the rows and keys are text.
+  J3ShortcutsDialog: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the rows scroll (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
   // C3 components (C3 coordinator).
   J3Badge: [
     { part: "A toggle badge (when pressed is set)", selector: "button.j3-badge", ring: { offset: 2 } },

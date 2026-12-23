@@ -2724,6 +2724,23 @@ Import from `@j3w1/ui`.
 | `show` | — | `void` |
 | `hide` | — | `void` |
 
+## J3ShortcutsDialog
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `items` | `readonly J3Shortcut[]` | No | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+
 ## J3MessageList
 
 Import from `@j3w1/ui`.
