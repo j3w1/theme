@@ -117,7 +117,10 @@ it("filters in the phone sheet from five workspaces, as J3Select does, and never
   const phone = mount(J3WorkspaceSwitcher, { props: { items: five, modelValue: "work" } });
   await nextTick();
   await phone.get("button").trigger("click");
-  await phone.get('input[aria-label="Filter options"]').setValue("trade");
+  const label = phone.get(".j3-select-sheet-filter label");
+  expect(label.text()).toBe("Filter options");
+  expect(phone.get("input").attributes("id")).toBe(label.attributes("for"));
+  await phone.get("input").setValue("trade");
   expect(phone.findAll('[role="option"]').map(row => row.text())).toEqual(["Trade · /trade"]);
   expect(phone.get("mark").text()).toBe("Trade");
   expect(phone.get("button").text()).toBe("Workboard");

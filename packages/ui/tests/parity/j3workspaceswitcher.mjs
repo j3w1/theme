@@ -9,8 +9,8 @@ const kit = ".j3-workspace-switcher";
 const list = ".j3-workspace-switcher .j3-popover-panel";
 
 // The trigger is J3Select's, whose own description (j3select.mjs) carries the same ruling. The pins are every pointer
-// hover crop (48 profiles) of hosted parity 50973087360: equal boxes, the fill the only value that differs, every
-// changed pixel inside the trigger, at most 13 per channel.
+// hover crop, 80 profiles: 48 from hosted parity 50973087360 and the 32 at text sizes 1.15 and 1.3, matched by hosted
+// parity 50989763066. Equal boxes, the fill the only value that differs, at most 13 per channel.
 const hoverFill = {
   ruling: "A70.1 field hover brightens the border only",
   cause: "The v1.38 picker inherits a row hover fill. The select keeps its canvas fill and the same active border.",
@@ -147,7 +147,7 @@ export default {
     {
       id: "a198-open-row-edge", state: "open",
       ruling: "Analyst A198 and A217 (#383)",
-      cause: "At zoom 1.25 and 1.5 the open list sits on half pixels: the kit draws the selected row's edge, its check and its letters softer than v1.38. At zoom 1.25 and text sizes 0.8, 1.15 and 2, exactly 4 px of the crop's last column are v1.38's page behind the crop edge (A15).",
+      cause: "At zoom 1.25 and 1.5 the open list sits on half pixels: the kit draws the selected row's edge, its check and the letters of both rows softer than v1.38. At zoom 1.25 and text sizes 0.8, 1.15 and 2, exactly 4 px of the crop's last column are v1.38's page behind the crop edge (A15).",
       removalTrigger: 586,
       pixels: {
         "w1024-dpr1.25-s0.8": {"v138Size": "158x68", "kitSize": "158x68", "v138Sha256": "e5741cd1932eae03b78fc248975003a454a0bfe83bc4cdbea3e700fccb5694aa", "kitSha256": "f8b2323f1666cf10f77f51d779d02a945a707ed492e622dd38da8a39266f3e8b", "changed": 621},
@@ -205,7 +205,7 @@ export default {
     {
       id: "a217-sheet-raster", state: "open",
       ruling: "Analyst A217 (#383)",
-      cause: "A217: the sheet's edge falls on a different fraction of a pixel in v1.38 and the kit. That part is permanent. The selected row's edge, its letters and its check are drawn softer until the shared list sits on whole pixels. Changed px per element, 0 unassigned (region-mask-attribution.mjs): dpr1.25-s0.8: border 2467, row edge 984, letters 10, check 44; dpr1.25-s1: border 2569, row edge 1024, letters 252, check 44; dpr1.25-s1.15: border 2569, row edge 1024, letters 10, check 44; dpr1.25-s1.3: border 2569, row edge 1024, letters 1466, check 44; dpr1.25-s2: border 2569, row edge 616, letters 419, check 44; dpr1.5-s0.8: border 2961, row edge 1180, letters 1285, check 60; dpr1.5-s1: border 3082, row edge 1228, letters 648, check 60; dpr1.5-s1.15: border 3082, row edge 1228, letters 0, check 60; dpr1.5-s1.3: border 3082, row edge 1228, letters 1949, check 60; dpr1.5-s2: border 3082, row edge 739, letters 489, check 60.",
+      cause: "A217: the sheet's edge falls on a different fraction of a pixel in v1.38 and the kit. That part is permanent. The selected row's edge and check, and the letters of both rows, are drawn softer until the shared list sits on whole pixels. Changed px per element, 0 unassigned (region-mask-attribution.mjs): dpr1.25-s0.8: border 2467, row edge 984, letters 10, check 44; dpr1.25-s1: border 2569, row edge 1024, letters 252, check 44; dpr1.25-s1.15: border 2569, row edge 1024, letters 10, check 44; dpr1.25-s1.3: border 2569, row edge 1024, letters 1466, check 44; dpr1.25-s2: border 2569, row edge 616, letters 419, check 44; dpr1.5-s0.8: border 2961, row edge 1180, letters 1285, check 60; dpr1.5-s1: border 3082, row edge 1228, letters 648, check 60; dpr1.5-s1.15: border 3082, row edge 1228, letters 0, check 60; dpr1.5-s1.3: border 3082, row edge 1228, letters 1949, check 60; dpr1.5-s2: border 3082, row edge 739, letters 489, check 60.",
       removalTrigger: 586,
       pixels: {
         "w412-touch-dpr1.25-s0.8": {"v138Size": "494x88", "kitSize": "494x88", "v138Sha256": "7c88234050b90623eb1e2967518705c584a1989a01ee4f1b6865787c22aa922d", "kitSha256": "e384e732676d8f43048403b512aabfbe45a0e91646760e2e2b76fec0a50a3973", "changed": 3505},
