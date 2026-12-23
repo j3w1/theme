@@ -850,6 +850,7 @@ describe("Amount field input family (#617)", () => {
     { name: "deleting everything is zero", start: 45, edits: [{ type: "deleteByCut", value: "" }], shown: "", amount: 0, blurred: "" },
     { name: "a letter over the whole amount is refused", start: 45, edits: [{ type: "insertText", data: "x", value: "x" }], shown: "45.00", amount: 45, blurred: "45.00" },
     { name: "a letter over the digits is refused", start: 1250, edits: [{ type: "insertText", data: "x", value: "x.00" }, { type: "deleteByCut", value: "1,250." }, { type: "insertText", data: "x", value: "x." }], shown: "1,250.", amount: 1250, blurred: "1,250.00" },
+    { name: "a comma over the digits is refused", start: 1250, edits: [{ type: "deleteByCut", value: "1,250." }, { type: "insertText", data: ",", value: ",." }], shown: "1,250.", amount: 1250, blurred: "1,250.00" },
     { name: "a digit still replaces the amount", start: 45, edits: [{ type: "insertText", data: "7", value: "7" }], shown: "7", amount: 7, blurred: "7.00" },
     { name: "undo to a lone point is zero", start: 45, edits: [{ type: "insertText", data: ".", value: "." }, { type: "insertText", data: "5", value: ".5" }, { type: "historyUndo", value: "." }], shown: ".", amount: 0, blurred: "" },
     { name: "a valid paste replaces the amount", start: 45, edits: [{ paste: "$1,234.56" }], shown: "1,234.56", amount: 1234.56, blurred: "1,234.56" },
@@ -899,6 +900,20 @@ describe("Amount field input family (#617)", () => {
     expect(field.emitted("update:modelValue")).toBeUndefined();
     expect(drop("12")).toBe(true);
     expect(field.emitted("update:modelValue")).toEqual([[12]]);
+    field.unmount();
+  });
+
+  it("ignores part of the amount dragged within the field, then accepts text from outside", async () => {
+    const field = mount(J3AmountField, { props: { modelValue: 1250 } });
+    const input = field.get("input");
+    const drop = (text: string) => input.trigger("drop", { dataTransfer: { getData: () => text } });
+    await input.trigger("dragstart");
+    await drop("250");
+    await input.trigger("dragend");
+    expect(input.element.value).toBe("1,250.00");
+    expect(field.emitted("update:modelValue")).toBeUndefined();
+    await drop("300");
+    expect(field.emitted("update:modelValue")).toEqual([[300]]);
     field.unmount();
   });
 

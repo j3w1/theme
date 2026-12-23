@@ -163,8 +163,8 @@ function onInput(event: Event): void {
   eraseBack = false;
   erasing = false;
   typed = undefined;
-  // Typing nothing an amount can hold changes nothing, even over selected digits.
-  const refused = Boolean(text) && !/[\d.,]/.test(text!);
+  // Typing without a digit or a point changes nothing, even over selected digits; the field sets its own commas.
+  const refused = Boolean(text) && !/[\d.]/.test(text!);
   if (locked.value || refused || /\..*\./.test(target.value) || (pasteInvalid.value && /[^\d.,]/.test(target.value))) {
     target.value = rawText.value;
     if (previous !== undefined) target.setSelectionRange(...selection);
@@ -206,10 +206,14 @@ function onPaste(event: ClipboardEvent): void {
   replaceAmount(event.clipboardData?.getData("text") ?? "");
 }
 
+let draggingOwnText = false;
+
 function onDrop(event: DragEvent): void {
   const text = event.dataTransfer?.getData("text");
   if (locked.value || !text) return;
   event.preventDefault();
+  // Part of the amount dropped back into the field must not become the whole amount.
+  if (draggingOwnText) return;
   input.value?.focus();
   replaceAmount(text);
 }
@@ -317,6 +321,8 @@ defineExpose<J3AmountFieldMethods>({
         @beforeinput="onBeforeinput"
         @input="onInput"
         @paste="onPaste"
+        @dragstart="draggingOwnText = true"
+        @dragend="draggingOwnText = false"
         @drop="onDrop"
         @focus="onFocus"
         @blur="onBlur"
