@@ -3215,6 +3215,10 @@ describe("J3MessageList", () => {
   it("a12.2: J3MessageList invalidates pendingSavedAnchor when scrollKey is removed or changed to a key held by another mounted list", async () => {
     const ROW_H = 56;
     const VIEW_H = 240;
+    // Only list scroll anchors are under test and row heights are mocked, so skip about 800 full bubble trees (#531).
+    const global = {
+      stubs: { J3MessageBubble: defineComponent({ inheritAttrs: false, props: ["text"], setup: (p) => () => h("div", p.text as string) }) },
+    };
     const prevState = window.history.state;
     const protoScrollHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
     const protoClientHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
@@ -3315,7 +3319,7 @@ describe("J3MessageList", () => {
           return () => h(J3MessageList, { messages: removeMsgs.value, height: VIEW_H, scrollKey: removeKey.value });
         },
       });
-      const wRemove = mount(RemoveHost);
+      const wRemove = mount(RemoveHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3338,6 +3342,7 @@ describe("J3MessageList", () => {
 
       // Case 2: Start empty on scrollKey="chat-a-held", push 1 row, switch scrollKey to "chat-b-held" owned by another mounted list, push 100 rows.
       const holder = mount(J3MessageList, {
+        global,
         props: { messages: fullMsgs.slice(0, 5), height: VIEW_H, scrollKey: "chat-b-held" },
       });
       await nextTick();
@@ -3350,7 +3355,7 @@ describe("J3MessageList", () => {
           return () => h(J3MessageList, { messages: heldMsgs.value, height: VIEW_H, scrollKey: heldKey.value });
         },
       });
-      const wHeld = mount(HeldHost);
+      const wHeld = mount(HeldHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3380,7 +3385,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: sameRemoveMsgs.value, height: VIEW_H, scrollKey: sameRemoveKey.value });
         },
       });
-      const wSameRemove = mount(SameRemoveHost);
+      const wSameRemove = mount(SameRemoveHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3416,7 +3421,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: sameSwitchMsgs.value, height: VIEW_H, scrollKey: sameSwitchKey.value });
         },
       });
-      const wSameSwitch = mount(SameSwitchHost);
+      const wSameSwitch = mount(SameSwitchHost, { global });
       await nextTick();
       await nextTick();
 
@@ -3442,6 +3447,7 @@ describe("J3MessageList", () => {
       // a16.3: remount on "chat-b-saved" to verify effective persisted anchor readback through the public restore path
       // even if history.state write throttling delayed the direct history.state write.
       const wSameSwitchReadback = mount(J3MessageList, {
+        global,
         props: { messages: chatBMsgs, height: VIEW_H, scrollKey: "chat-b-saved" },
       });
       await nextTick();
@@ -3462,7 +3468,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: settledMsgs.value, height: VIEW_H, scrollKey: settledKey.value });
         },
       });
-      const wSettledSwitch = mount(SettledSwitchHost);
+      const wSettledSwitch = mount(SettledSwitchHost, { global });
       await nextTick();
       await nextTick();
       await nextTick();
@@ -3482,6 +3488,7 @@ describe("J3MessageList", () => {
 
       // a16.3: remount on "chat-b-saved" to verify effective persisted anchor readback after settled-switch.
       const wSettledSwitchReadback = mount(J3MessageList, {
+        global,
         props: { messages: chatBMsgs, height: VIEW_H, scrollKey: "chat-b-saved" },
       });
       await nextTick();
@@ -3501,7 +3508,7 @@ describe("J3MessageList", () => {
             h(J3MessageList, { messages: sameHeldMsgs.value, height: VIEW_H, scrollKey: sameHeldKey.value });
         },
       });
-      const wSameHeld = mount(SameHeldHost);
+      const wSameHeld = mount(SameHeldHost, { global });
       await nextTick();
       await nextTick();
 
