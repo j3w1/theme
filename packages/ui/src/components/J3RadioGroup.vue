@@ -17,6 +17,8 @@ const selectable = useSelectable("chrome", () => props.selectable);
 // control per J3Field). This is field-control.ts's wiring from #222, read from useField directly until #222 lands on v5,
 // when the group moves to useFieldControl. The ids come from useId, so they hydrate unchanged.
 const field = useField();
+// Fixed for the group's life: a new root element would drop the focused radio when the field passes to or from the group.
+const rootTag = field ? "div" : "fieldset";
 const fieldsetDisabled = useFieldsetDisabled();
 const allAttrs = useAttrs();
 const own = useId();
@@ -70,13 +72,13 @@ const { focused, stop, onKeydown } = useChoiceFocus(list, items, isOff, () => pr
 
 <template>
   <component
-    :is="wiring.inField ? 'div' : 'fieldset'"
+    :is="rootTag"
     :class="['j3-radio-group', { 'j3-radio-group--row': orientation === 'horizontal', 'j3-radio-group--invalid': wiring.invalid }]"
     data-j3-cmp="J3RadioGroup"
     :data-j3-selectable="String(selectable)"
     v-bind="attrs.root.value"
   >
-    <legend v-if="title" :id="legendId" class="j3-radio-group-legend">{{ title }}</legend>
+    <component :is="rootTag === 'fieldset' ? 'legend' : 'div'" v-if="title" :id="legendId" class="j3-radio-group-legend">{{ title }}</component>
     <div
       v-bind="attrs.control.value"
       :id="wiring.id"

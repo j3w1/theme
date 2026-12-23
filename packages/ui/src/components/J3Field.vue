@@ -33,8 +33,8 @@ const over = computed(() => props.max != null && count.value > props.max);
 function focusGroup(event: MouseEvent) {
   const label = event.currentTarget as HTMLLabelElement;
   if (label.control) return;
-  const group = label.closest(".j3-field")?.querySelector('[role="radiogroup"]');
-  if (group?.id === id) group.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')?.focus();
+  // The owner need not be the first group in the field.
+  label.closest(".j3-field")?.querySelector<HTMLElement>(`[role="radiogroup"][id="${id}"] [role="radio"][tabindex="0"]`)?.focus();
 }
 </script>
 

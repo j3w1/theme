@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref, type PropType, type VNodeChild } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Checkbox, J3Field, J3Fieldset, J3InlineEdit, J3Provider, J3Textarea, J3TextField, type J3FieldControl } from "../src/index";
+import UI, { J3Checkbox, J3ColorField, J3DatePicker, J3Field, J3Fieldset, J3InlineEdit, J3Provider, J3RadioGroup, J3Textarea, J3TextField, type J3FieldControl } from "../src/index";
 import { useField } from "../src/primitives/field";
 
 afterEach(() => {
@@ -260,6 +260,56 @@ it("passes the field on when KeepAlive puts its owner away, and back when it ret
     expect(owner()).toEqual([next ? "area" : "line"]);
   }
   wrapper.unmount();
+});
+
+it("keeps the same owner of two when KeepAlive puts the whole page away and back (#224)", async () => {
+  const away = ref(false);
+  const Page = defineComponent(() => () => h(J3Field, { label: "Summary", error: "Summary required." }, () => [line("line", "Line"), area("area", "Details")]));
+  const wrapper = mount(() => h(KeepAlive, null, { default: () => (away.value ? h("p", "Away") : h(Page)) }));
+  const owner = () => wrapper.get(`#${CSS.escape(wrapper.get(".j3-field-head label").attributes("for")!)}`).attributes("name");
+  expect(owner()).toBe("line");
+  for (away.value of [true, false, true, false]) await nextTick();
+  expect(owner()).toBe("line");
+  expect(wrapper.find(".j3-text-field-label").exists()).toBe(false);
+  expect(wrapper.get(".j3-textarea-label").text()).toBe("Details");
+});
+
+it("keeps a radio group's focused radio when the field passes to it, and sends the label's click to the owner (#224)", async () => {
+  const custom = ref(true);
+  const other = ref(false);
+  const group = (key: string, legend: string) => h(J3RadioGroup, { key, legend, items: [key, "Other"], modelValue: key });
+  const wrapper = mount(() => h(J3Field, { label: "Mode" }, () => [
+    other.value ? group("first", "First") : null, custom.value ? line("line", "Line") : null, group("mode", "Own title"),
+  ]), { attachTo: document.body });
+  const radio = wrapper.get<HTMLElement>("[role=radio]").element;
+  expect(wrapper.get(".j3-radio-group-legend").element.tagName).toBe("DIV");
+  expect(wrapper.get("[role=radiogroup]").attributes("aria-labelledby")).toBe(wrapper.get(".j3-radio-group-legend").attributes("id"));
+  radio.focus();
+  custom.value = false;
+  await nextTick();
+  expect(document.activeElement).toBe(radio);
+  expect(wrapper.find(".j3-radio-group-legend").exists()).toBe(false);
+  // A group that comes later stands before the owner in the page.
+  other.value = true;
+  await nextTick();
+  radio.blur();
+  await wrapper.get(".j3-field-head label").trigger("click");
+  expect(document.activeElement).toBe(radio);
+  wrapper.unmount();
+});
+
+it.each([["J3DatePicker", J3DatePicker], ["J3ColorField", J3ColorField]])("wires %s's own control to the field, or none while another control owns it (#224)", async (_, Composite) => {
+  const beside = ref(true);
+  const wrapper = mount(() => h(J3Field, { label: "Value", hint: "One value." }, () => [
+    beside.value ? line("line") : null, h("div", { class: "composite" }, h(Composite as typeof J3ColorField, { label: "Own" })),
+  ]));
+  const id = wrapper.get(".j3-field-head label").attributes("for")!;
+  const wired = () => wrapper.get(".composite").findAll("[id]").filter(el => el.attributes("id") === id);
+  expect(wired()).toHaveLength(0);
+  beside.value = false;
+  await nextTick();
+  expect(wired()).toHaveLength(1);
+  expect(wired()[0].attributes("aria-describedby")).toContain(`${id}-message`);
 });
 
 it("shares the field between a composite and the control it draws, and leaves none to a control beside it (#224)", async () => {

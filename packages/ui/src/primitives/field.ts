@@ -9,8 +9,10 @@ import type { J3FieldControl } from "../metadata/field";
 const fieldsetKey: InjectionKey<ComputedRef<boolean>> = Symbol("j3-fieldset");
 interface FieldScope {
   control: ComputedRef<J3FieldControl>;
-  /** The live controls in the order they came; the first one owns the field. */
-  claims: ShallowRef<readonly symbol[]>;
+  /** The live controls, numbered and sorted in the order they were set up; the first one owns the field. */
+  claims: ShallowRef<readonly number[]>;
+  /** The number the next control gets. */
+  next: number;
 }
 const fieldKey: InjectionKey<FieldScope | null> = Symbol("j3-field");
 type OwnedControl = ComputedRef<J3FieldControl | undefined>;
@@ -31,7 +33,7 @@ export function useFieldsetDisabled(): ComputedRef<boolean> {
 }
 
 export function provideField(control: ComputedRef<J3FieldControl> | null): void {
-  provide(fieldKey, control && { control, claims: shallowRef([]) });
+  provide(fieldKey, control && { control, claims: shallowRef([]), next: 0 });
 }
 
 /**
@@ -46,8 +48,9 @@ export function useField({ share = false } = {}): OwnedControl | null {
   const outer = inject(sharedKey, null);
   if (outer?.scope === scope) return outer.control;
   const { claims } = scope;
-  const self = Symbol("j3-field-claim");
-  const claim = () => { if (!claims.value.includes(self)) claims.value = [...claims.value, self]; };
+  const self = scope.next++;
+  // Sorted, because Vue activates the controls of a kept-alive page last to first.
+  const claim = () => { if (!claims.value.includes(self)) claims.value = [...claims.value, self].sort((a, b) => a - b); };
   const release = () => { claims.value = claims.value.filter(other => other !== self); };
   claim();
   onActivated(claim);
