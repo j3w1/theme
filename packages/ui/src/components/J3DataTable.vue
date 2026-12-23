@@ -629,17 +629,37 @@ function onFocusout(): void {
   });
 }
 
-// Keep focus on the same row while it stays displayed, and in view after a sort or when windowing starts.
-let focused: HTMLElement | null = null;
-const sortOrder = computed(() => `${sortState.value?.direction} ${sortState.value?.key}`);
-watch(visibleRows, () => {
-  focused = canWindow.value && pinnedIndexes.value.length ? (document.activeElement as HTMLElement | null) : null;
+// An update can move the focused control, which drops its focus, or remove it. Give focus back to a moved control with
+// its text selection; when a row or its action is gone, hand focus to the toolbar. Focus that went elsewhere stays there.
+let focused: { el: HTMLElement; inBody: boolean; caret: Parameters<HTMLInputElement["setSelectionRange"]> | null } | null = null;
+onBeforeUpdate(() => {
+  const el = document.activeElement as HTMLElement | null;
+  const table = ownTable();
+  if (!el || !table?.contains(el)) { focused = null; return; }
+  const { selectionStart: start, selectionEnd: end, selectionDirection: direction } = el as HTMLInputElement;
+  focused = {
+    el,
+    inBody: Boolean(table.tBodies[0]?.contains(el)),
+    caret: typeof start === "number" ? [start, end, direction ?? undefined] : null,
+  };
 });
-watch([visibleRows, windowed, sortOrder], ([, isWindowed, order], [, wasWindowed, previousOrder]) => {
-  const el = focused;
+function restoreFocus(): void {
+  const last = focused;
   focused = null;
-  if (!el || !canWindow.value) return;
-  if (el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
+  if (!last || document.activeElement !== document.body) return;
+  if (last.el.isConnected) {
+    last.el.focus({ preventScroll: true });
+    if (last.caret) (last.el as HTMLInputElement).setSelectionRange(...last.caret);
+  } else if (last.inBody) {
+    rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus();
+  }
+}
+onUpdated(restoreFocus);
+
+// Keep the focused row in view after a sort or when windowing starts.
+const sortOrder = computed(() => `${sortState.value?.direction} ${sortState.value?.key}`);
+watch([visibleRows, windowed, sortOrder], ([, isWindowed, order], [, wasWindowed, previousOrder]) => {
+  restoreFocus();
   const index = rowIndexOf(document.activeElement);
   if (index >= 0 && isWindowed && (!wasWindowed || order !== previousOrder)) scrollToIndex(index, "nearest");
 }, { flush: "post" });
