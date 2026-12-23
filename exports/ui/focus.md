@@ -218,6 +218,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TextViewer | The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3TextViewer | The Find in text input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3TextViewer | The Wrap button | J3Button's ring |
+| J3TextViewer | The Lines button | J3Button's ring |
+| J3TextViewer | The Copy text button | J3Button's ring |
+| J3TextViewer | The Full screen button (Exit in full screen) | J3Button's ring |
+| J3TextViewer | The text's scroll viewport (when the text overflows) | J3ScrollArea's ring |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The wrap toggle button in the header strip | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Code | The fullscreen toggle and exit button in the header strip (when not folded) | 1 px solid v5 focus red, 3 px inside its edge |

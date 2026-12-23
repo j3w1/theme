@@ -163,6 +163,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
+  J3TextViewer: 28 * 1024, // measured 25396 B from a local single-import build (gzip 9; +10 % = 27935.6 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState and J3ErrorState
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
@@ -724,6 +725,7 @@ export default defineConfig({
       <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
       <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
       <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
+      <J3TextViewer title="payment-instruction.txt" :text="'Amount due\\nReference'" :wrap="false" @retry="() => undefined" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
       <J3Code inline lang="ts" text="packages/ui/src/index.ts" />
@@ -939,6 +941,7 @@ import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
+import type { J3TextViewerEvents, J3TextViewerProps, J3TextViewerSlots } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
 import type { J3DiffLine, J3DiffLineKind, J3DiffViewProps } from "@j3w1/ui";
@@ -1477,6 +1480,11 @@ export const fileBrowserProps: J3FileBrowserProps = { items: [{ id: "tokens.css"
 export type FileBrowserEventsCheck = J3FileBrowserEvents;
 // @ts-expect-error J3FileBrowser explorer is a boolean.
 export const badFileBrowserExplorer: J3FileBrowserProps = { explorer: "yes" };
+export const textViewerProps: J3TextViewerProps = { title: "note.txt", text: "One\\nTwo", lineNumbers: true, wrap: false, loading: false, error: undefined, selectable: "all" };
+export type TextViewerEventsCheck = J3TextViewerEvents;
+export type TextViewerSlotsCheck = J3TextViewerSlots;
+// @ts-expect-error J3TextViewer text is a string.
+export const badTextViewerText: J3TextViewerProps = { text: ["One"] };
 // C6 components: props checks (C5/C6 coordinator).
 export const codeTab: J3CodeTab = { label: "Script", text: "const x = 1;", lang: "ts", highlights: [1] };
 export const codeProps: J3CodeProps = { text: "const x = 1;", lang: "ts", language: "TypeScript", label: "app.ts", lineNumbers: true, highlights: [1], tabs: [codeTab], inline: false, copyable: true, wrap: false, selectable: "all" };
