@@ -68,6 +68,28 @@ const inlineFilters = ref<Record<string, string | number>>({ id: "", group: "" }
 const filterQuery = ref("red");
 const filterActive = ref<string | number | undefined>("Open");
 
+const windowedColumns: J3TableColumn[] = [
+  { key: "id", label: "Order" },
+  { key: "supplier", label: "Supplier", fill: true },
+  { key: "region", label: "Region" },
+  { key: "items", label: "Items", numeric: true },
+];
+const windowedRows: J3TableRow[] = Array.from({ length: 10_000 }, (_, i) => ({
+  id: `W-${String(i + 1).padStart(5, "0")}`,
+  supplier: `Supplier Hub ${i + 1}`,
+  region: i % 2 === 0 ? "Andes" : "Pacific",
+  items: (i * 13 + 7) % 1000,
+  disabled: i === 2,
+}));
+const windowedSelected = ref<Array<string | number>>([]);
+const windowedSort = ref<J3TableSort | undefined>(undefined);
+const editorRows = windowedRows.slice(0, 201);
+// Every second amount is empty: a row with J3Money is naturally taller than one without.
+const moneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `M-${i}`, total: i % 2 ? "" : 12.5 }));
+const lateMoneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `L-${i}`, total: i < 500 ? "" : 12.5 }));
+const lateTable = ref<InstanceType<typeof J3DataTable> | null>(null);
+const editorQuery = ref("W-000");
+
 const wideStickyColumns: J3TableColumn[] = [
   { key: "id", label: "Order" },
   { key: "origin", label: "Origin warehouse" },
@@ -211,6 +233,47 @@ createApp(() =>
           filterable: true,
           filters: inlineFilters.value,
           "onUpdate:filters": (next: Record<string, string | number>) => { inlineFilters.value = next; },
+        }),
+      ]),
+      h("div", { id: "datatable-windowed-host" }, [
+        h(J3DataTable, {
+          label: "Windowed orders",
+          columns: windowedColumns,
+          rowKey: "id",
+          rows: windowedRows,
+          filterable: true,
+          selectRows: true,
+          showNumbers: true,
+          height: 360,
+          selected: windowedSelected.value,
+          sort: windowedSort.value,
+          "onUpdate:selected": (next: Array<string | number>) => { windowedSelected.value = next; },
+          "onUpdate:sort": (next: J3TableSort) => { windowedSort.value = next; },
+        }),
+      ]),
+      h("div", { id: "datatable-measured-host" }, [
+        h("button", { onClick: () => { windowedSort.value = { key: "id", direction: "desc" }; } }, "Reverse orders"),
+      ]),
+      h("div", { id: "datatable-money-host" }, [
+        h(J3DataTable, { label: "Amounts", rowKey: "id", rows: moneyRows, columns: ["id", { key: "total", label: "Total", money: true }] }),
+      ]),
+      h("div", { id: "datatable-late-host" }, [
+        h("button", { onClick: () => { lateTable.value?.scrollToIndex(700); } }, "Go to row 700"),
+        h("button", { onClick: () => { lateTable.value?.scrollToIndex(999, "end"); } }, "Go to the end"),
+        h(J3DataTable, {
+          ref: lateTable, label: "Late amounts", rowKey: "id", rows: lateMoneyRows,
+          columns: ["id", { key: "total", label: "Total", money: true }],
+        }),
+      ]),
+      h("div", { id: "datatable-more-host" }, [
+        h(J3DataTable, { label: "Long pages", rowKey: "id", rows: moneyRows, columns: ["id"], pageSize: 150 }),
+      ]),
+      h("div", { id: "datatable-editor-host" }, [
+        h("button", { onClick: () => { editorQuery.value = editorQuery.value ? "" : "W-000"; } }, "Toggle query"),
+        h(J3DataTable, {
+          columns: ["id"], rowKey: "id", rows: editorRows, selectRows: true, query: editorQuery.value, showNumbers: Boolean(editorQuery.value),
+        }, {
+          cell: () => h("div", { contenteditable: "true" }, "Draft"),
         }),
       ]),
       h("div", { id: "filterbar-host" }, [
