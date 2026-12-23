@@ -98,7 +98,7 @@
     display: inline-block;
     flex: none;
     color: var(--color-v5-rose);
-    font-size: calc(1.076923rem * 0.8125);
+    font-size: 0.874999rem;
     line-height: 1;
     transition: transform var(--v5-motion-motion-regular) ease-out;
   }

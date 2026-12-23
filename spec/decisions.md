@@ -1489,6 +1489,17 @@ kit's 11.5 px differs from v1.38's computed 11.499995 px by a fraction Chromium
 renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
 
+**Amendment, `v5.type.font-lead` (#551).** This one size is `0.874999rem`
+instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat and
+J3Disclosure, which write the size themselves, use the same value. Reason: at
+text scale 0.8 both v1.38 and the product compute 11.2 px, but the product
+lands on the other side of a rounding step and Chromium draws the money digits
+slightly differently. At `0.874999rem` they match v1.38 in every measured
+J3AssetRow capture that has no fixed-size coin. The size changes by less than
+0.00002 px at the 16 px default. Line heights and all other sizes keep
+D-061's product. Accepted · 2026-12-22 · owner (j3w1, card
+`oq-63172387e8501f123078be50`, words "Yes, match my approved look").
+
 **Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
 
 ## D-062 color.v5.on-hover and color.v5.on-press

@@ -665,7 +665,7 @@
     --v5-type-font-mono: "Hack Nerd Font", "Hack Nerd Font Mono";
     --v5-type-font-cjk: "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
     --v5-type-font-sans: "Inter", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    --v5-type-font-lead: 0.8749999375rem;
+    --v5-type-font-lead: 0.874999rem;
     --v5-type-font-inline: 0.7875001875rem;
     --v5-type-mono: "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
     --v5-motion-motion-fast: 100ms;
@@ -936,7 +936,7 @@
     --font-mono: "Hack Nerd Font", "Hack Nerd Font Mono";
     --font-cjk: "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC";
     --font-sans: "Inter", var(--font-cjk), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    --font-lead: 0.8749999375rem;
+    --font-lead: 0.874999rem;
     --font-inline: 0.7875001875rem;
     --mono: var(--font-mono), var(--font-cjk), monospace;
     --motion-fast: 100ms;

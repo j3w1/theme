@@ -363,6 +363,24 @@ createApp(() => [
     ),
   ]),
 
+  // Close and footer button tones (#450), beside a standalone J3Button of each level that must keep its own look.
+  h(J3Provider, { id: "tone-provider" }, () => [
+    h(SpecimenBox, null, () => [J3Dialog, J3Drawer].map((component, index) =>
+      h(component as typeof J3Dialog, { id: index ? "tone-drawer" : "tone-dialog", open: true, title: "Delete draft?" }, {
+        default: () => "This cannot be undone.",
+        footer: () => [
+          h(J3Button, { class: "tone-cancel" }, () => "Cancel"),
+          h(J3Button, { class: "tone-off", variant: "danger", disabled: true }, () => "Purge"),
+          h(J3Button, { class: "tone-delete", variant: "danger" }, () => "Delete"),
+        ],
+      }))),
+    h("div", { id: "tone-alone", style: "display: grid; justify-items: start; gap: 8px;" }, [
+      h(J3Button, { class: "tone-cancel" }, () => "Cancel"),
+      h(J3Button, { class: "tone-delete", variant: "danger" }, () => "Delete"),
+      h(J3Button, { class: "tone-close", variant: "tertiary", icon: "close", "aria-label": "Close" }),
+    ]),
+  ]),
+
   // Reduced-motion provider section (verifies J3Provider motion="reduce" independently of OS media).
   h(J3Provider, { id: "reduced-provider", motion: "reduce" }, () => [
     h("div", { style: "display: flex; gap: 8px; margin-top: 16px;" }, [

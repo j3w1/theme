@@ -59,17 +59,27 @@ const privacyGuardAttrs = computed<Record<string, string | undefined>>(() => ({
 }));
 
 const normalizedCurrency = computed(() => normalizeFinanceCurrency(props.currency));
+const entryCurrency = (entry: J3PnLDay) => normalizeFinanceCurrency(entry.currency, normalizedCurrency.value);
+// Entries for the same day add up per currency, so a day holds one total for each currency it has.
 const rows = computed(() => {
-  const byDay = new Map<number, J3PnLDay>();
+  const byDay = new Map<number, J3PnLDay[]>();
   for (const entry of props.days ?? []) {
-    if (Number.isInteger(entry.day) && entry.day >= 1 && entry.day <= 31) {
-      byDay.set(entry.day, entry);
-    }
+    if (!Number.isInteger(entry.day) || entry.day < 1 || entry.day > 31) continue;
+    const totals = byDay.get(entry.day) ?? [];
+    const at = totals.findIndex((total) => entryCurrency(total) === entryCurrency(entry));
+    const total = totals[at];
+    if (total) {
+      // 15 significant digits drop floating-point noise: 100.1 + 200.2 is 300.3, not 300.29999999999995.
+      const sum = Number((finiteAmount(total.amount) + finiteAmount(entry.amount)).toPrecision(15));
+      totals[at] = { ...total, amount: sum };
+    } else totals.push(entry);
+    byDay.set(entry.day, totals);
   }
-  return [...byDay.values()].sort((a, b) => a.day - b.day);
+  return [...byDay].sort(([a], [b]) => a - b).map(([day, totals]) => ({ day, totals }));
 });
-const picked = computed(() => rows.value.find((entry) => entry.day === pickedDay.value));
-const mixedCurrencies = useMixedFinanceCurrencies("J3PnLCalendar", normalizedCurrency, rows);
+const dayTotals = computed(() => rows.value.flatMap((row) => row.totals));
+const picked = computed(() => rows.value.find((row) => row.day === pickedDay.value));
+const mixedCurrencies = useMixedFinanceCurrencies("J3PnLCalendar", normalizedCurrency, dayTotals);
 watch(() => props.month, () => {
   drag.cancel();
   pickedDay.value = null;
@@ -78,6 +88,7 @@ watch(() => props.month, () => {
 watch(rows, () => {
   drag.cancel();
   if (!picked.value) pickedDay.value = null;
+  activeIdx.value = Math.min(activeIdx.value, rows.value.length - 1);
 });
 const plotTitle = computed(() => mixedCurrencies.value ? "Daily result" : `Daily result · ${normalizedCurrency.value}`);
 const safeOffset = computed(() => {
@@ -85,32 +96,32 @@ const safeOffset = computed(() => {
   return ((n % 7) + 7) % 7;
 });
 
-const net = computed(() => rows.value.reduce((sum, d) => sum + finiteAmount(d.amount), 0));
+const net = computed(() => dayTotals.value.reduce((sum, d) => sum + finiteAmount(d.amount), 0));
 const peak = computed(() =>
-  Math.max(1, ...rows.value.map((d) => Math.abs(finiteAmount(d.amount)))),
+  Math.max(1, ...dayTotals.value.map((d) => Math.abs(finiteAmount(d.amount)))),
 );
 
 const cells = computed(() =>
-  rows.value.map((entry, index) => {
-    const amount = finiteAmount(entry.amount);
-    const currency = normalizeFinanceCurrency(entry.currency, normalizedCurrency.value);
+  rows.value.map(({ day, totals }, index) => {
+    const amounts = totals.map((total) => ({ amount: finiteAmount(total.amount), currency: entryCurrency(total) }));
+    const { amount, currency } = amounts[0]!;
     const paint = mixedCurrencies.value ? resolvePnLCellPaint(0, 1) : resolvePnLCellPaint(amount, peak.value);
-    const dateLabel = `${props.month} · ${entry.day}`;
+    const dateLabel = `${props.month} · ${day}`;
     return {
       index,
-      entry,
-      amount,
-      currency,
+      day,
+      amounts,
       dateLabel,
       kind: paint.kind,
       levelStyle: paint.level > 0 ? { "--_j3-pnl-level": `${paint.level}%` } : undefined,
-      shortValue: amount ? `${amount > 0 ? "+" : ""}${numberText(amount)}${mixedCurrencies.value ? ` ${currency}` : ""}` : "",
+      // One cell has room for one amount, so a day with several currencies shows the mixed mark, as the month net does.
+      shortValue: amounts.length > 1 ? "—" : amount ? `${amount > 0 ? "+" : ""}${numberText(amount)}${mixedCurrencies.value ? ` ${currency}` : ""}` : "",
     };
   }),
 );
 
 const calendarSlots = computed(() => {
-  const byDay = new Map(cells.value.map((cell) => [cell.entry.day, cell]));
+  const byDay = new Map(cells.value.map((cell) => [cell.day, cell]));
   const lastDay = rows.value.at(-1)?.day ?? 0;
   return Array.from({ length: safeOffset.value + lastDay }, (_, index) =>
     byDay.get(index - safeOffset.value + 1),
@@ -124,7 +135,9 @@ const clampedIndex = computed(() =>
 function describeIndex(index: number): string {
   const cell = cells.value[index];
   if (!cell) return "";
-  const val = isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(cell.amount)} ${cell.currency}` : numberText(cell.amount);
+  const val = isPrivacyMasked.value ? "••••" : cell.amounts
+    .map(({ amount, currency }) => mixedCurrencies.value ? `${numberText(amount)} ${currency}` : numberText(amount))
+    .join(", ");
   return `${cell.dateLabel} · Value ${val}`;
 }
 
@@ -134,10 +147,10 @@ const tableColumns = computed(() => [
 ]);
 
 const tableRows = computed(() =>
-  cells.value.map((cell) => ({
+  cells.value.flatMap((cell) => cell.amounts.map(({ amount, currency }) => ({
     col0: cell.dateLabel,
-    col1: isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(cell.amount, 2)} ${cell.currency}` : cell.amount,
-  })),
+    col1: isPrivacyMasked.value ? "••••" : mixedCurrencies.value ? `${numberText(amount, 2)} ${currency}` : amount,
+  }))),
 );
 
 function updateActive(index: number): void {
@@ -149,7 +162,7 @@ function chooseDay(index: number): void {
   const item = rows.value[index];
   if (!item) return;
   pickedDay.value = item.day;
-  emit("select", item);
+  emit("select", item.totals[0]!);
 }
 
 function cellIndex(event: PointerEvent, target: EventTarget | null): number | undefined {
@@ -310,8 +323,8 @@ function onSliderPointerleave(): void {
               :class="['j3-heat-cell', { 'j3-heat-cell--hot': cell.index === activeIdx }]"
               :style="cell.levelStyle"
             >
-              <span>{{ cell.entry.day }}</span>
-              <small v-if="cell.amount && !isPrivacyMasked">
+              <span>{{ cell.day }}</span>
+              <small v-if="cell.shortValue && !isPrivacyMasked">
                 {{ cell.shortValue }}
               </small>
             </div>
@@ -331,10 +344,12 @@ function onSliderPointerleave(): void {
     <div v-if="picked" class="j3-pnl-cal-detail" role="status">
       <span>{{ month }} {{ picked.day }}</span>
       <J3Money
-        :amount="picked.amount"
-        :currency="normalizeFinanceCurrency(picked.currency, normalizedCurrency)"
+        v-for="total in picked.totals"
+        :key="entryCurrency(total)"
+        :amount="total.amount"
+        :currency="entryCurrency(total)"
         size="row"
-        :kind="picked.amount > 0 ? 'in' : picked.amount < 0 ? 'out' : 'neutral'"
+        :kind="total.amount > 0 ? 'in' : total.amount < 0 ? 'out' : 'neutral'"
         signed
         code
         :selectable="selectable"

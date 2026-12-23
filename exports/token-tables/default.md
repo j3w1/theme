@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-z2eoxytMHHqIfi0yhcQDzafBoHQI4n3aCBwjGM4xhQI=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-PzwDWowwF1F8aygGPufaF/RHRBx6ESxIXO2OrBFjJYQ=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -606,7 +606,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `v5.type.font-mono` | `--v5-type-font-mono` | `"Hack Nerd Font", "Hack Nerd Font Mono"` | approved | use |
 | `v5.type.font-cjk` | `--v5-type-font-cjk` | `"J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC"` | approved | use |
 | `v5.type.font-sans` | `--v5-type-font-sans` | `"Inter", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif` | approved | use |
-| `v5.type.font-lead` | `--v5-type-font-lead` | `0.8749999375rem` | approved | use |
+| `v5.type.font-lead` | `--v5-type-font-lead` | `0.874999rem` | approved | use |
 | `v5.type.font-inline` | `--v5-type-font-inline` | `0.7875001875rem` | approved | use |
 | `v5.type.mono` | `--v5-type-mono` | `"Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace` | approved | use |
 | `v5.motion.motion-fast` | `--v5-motion-motion-fast` | `100ms` | approved | use |
