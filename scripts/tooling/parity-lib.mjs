@@ -53,7 +53,8 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 
 // A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
 // fractional-DPR text, so every other component keeps the browser its pins were recorded with.
-const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph"]);
+// J3SheetViewer: six of its 300 captures changed bytes between two hosted runs without the switch (A54.2, A144).
+const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph", "j3sheetviewer"]);
 export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
 
 /** A refusal: the tool exits 2 and writes nothing. */
