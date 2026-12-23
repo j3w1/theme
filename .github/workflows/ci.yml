@@ -205,8 +205,14 @@ jobs:
       - name: Dry-run release pack, digest, and notices verification
         run: node scripts/ci/release-dry-run.mjs --dry-run
 
+  # Playwright shards in parallel, each with its own 15-minute limit (#624).
+  # release-gate sees one ui-browser result: success only when every shard passes.
   ui-browser:
     needs: [check]
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: ubuntu-24.04
     container:
       image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
@@ -233,16 +239,17 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
-        run: pnpm run test:browser:ui
+        run: pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ui-browser-failures-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ui-browser-failures-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: test-results/ui/
           retention-days: 14
           if-no-files-found: ignore
       - name: Run site-independent Windows port browser checks
+        if: matrix.shard == 1
         run: pnpm run test:browser:ports
 
   # Four Windows port jobs so each keeps its own 15-minute limit.
@@ -431,6 +438,8 @@ jobs:
           path: .cache/packages
       - name: Verify single pack, digest, notices, version alignment, and main reachability
         run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
+      - name: Verify the tagged commit carries the full digest ledger
+        run: node scripts/generate.mjs --check --release --only=digests
       - name: Verify parity allowances gate (A61.1)
         env:
           GH_TOKEN: ${{ github.token }}

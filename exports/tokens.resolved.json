@@ -15187,12 +15187,12 @@
         "v5.type.font-lead": {
           "type": "dimension",
           "value": {
-            "value": 0.8749999375,
+            "value": 0.874999,
             "unit": "rem"
           },
-          "css": "0.8749999375rem",
+          "css": "0.874999rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem on its 81.25 % root, kept as 0.874999rem so it rasters the same at every text scale; D-061 as amended for #551).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -30694,12 +30694,12 @@
         "v5.type.font-lead": {
           "type": "dimension",
           "value": {
-            "value": 0.8749999375,
+            "value": 0.874999,
             "unit": "rem"
           },
-          "css": "0.8749999375rem",
+          "css": "0.874999rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem on its 81.25 % root, kept as 0.874999rem so it rasters the same at every text scale; D-061 as amended for #551).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",
@@ -46277,12 +46277,12 @@
         "v5.type.font-lead": {
           "type": "dimension",
           "value": {
-            "value": 0.8749999375,
+            "value": 0.874999,
             "unit": "rem"
           },
-          "css": "0.8749999375rem",
+          "css": "0.874999rem",
           "aliasOf": null,
-          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem times 0.8125 per D-061).",
+          "description": "Theme 5.0 typography dimension font-lead (D-049; rem per D-056; v1.38 1.076923rem on its 81.25 % root, kept as 0.874999rem so it rasters the same at every text scale; D-061 as amended for #551).",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-049",

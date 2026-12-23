@@ -10,7 +10,9 @@
    digest, coverage, contrast pairs, ports) is read by the later ones.
 
    --only=<name> runs a single generator for a quick local look. Its output
-   is not a complete regeneration: the digests are stale until a full run. */
+   is not a complete regeneration: the digests are stale until a full run.
+   --release writes the full digest ledger a release tag must carry; with
+   --check it requires it (docs/release.md). */
 
 import { validateAll } from "./lib/validators.mjs";
 import { preflightTokenTables } from "./lib/exports.mjs";
@@ -31,6 +33,7 @@ try {
   process.exit(1);
 }
 context.check = check;
+context.release = process.argv.includes("--release");
 
 let failures = 0;
 for (const generator of GENERATORS) {

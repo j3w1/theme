@@ -884,6 +884,42 @@ test(
 );
 
 test(
+  "J3Chart keeps emoji and supplementary kana category labels strictly inside a 170 px chart in Chromium (#478 a24.2)",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["populated"],
+    variants: ["histogram"],
+    note: "Chromium bounding-box verification of 31-character U+26BD, U+231A, U+1F680 and U+1B000 category labels in 170x44 compact histograms at 100% text: each label is truncated and its left and right edges lie strictly inside the SVG. Glyph widths are those of the fonts installed on the test host.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const root = await fixture(page);
+    for (const name of ["ball", "watch", "rocket", "kana"]) {
+      const chart = root.locator(`#chart-histogram-wide-${name}`);
+      await expect(chart.locator("svg.j3-plot-svg")).toBeVisible();
+      const report = await chart.evaluate((chartRoot) => {
+        const svg = chartRoot.querySelector("svg.j3-plot-svg").getBoundingClientRect();
+        return {
+          svg: { left: svg.left, right: svg.right, width: svg.width },
+          labels: [...chartRoot.querySelectorAll('text[data-axis="x"]')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { text: el.textContent, left: r.left, right: r.right, width: r.width };
+          }),
+        };
+      });
+      expect(report.svg.width).toBeLessThanOrEqual(170);
+      expect(report.labels).toHaveLength(1);
+      const [label] = report.labels;
+      expect(label.text).toMatch(/…$/);
+      expect(label.width).toBeGreaterThan(10);
+      expect(label.left, `${name} label '${label.text}' left inside SVG`).toBeGreaterThan(report.svg.left);
+      expect(label.right, `${name} label '${label.text}' right inside SVG`).toBeLessThan(report.svg.right);
+    }
+  },
+);
+
+test(
   "J3Chart keeps RTL SVG ticks left of bars, keeps RTL 10-series badges disjoint from axis ticks, and bounds wide CJK category labels in Chromium (a22.2, a22.3)",
   verification({
     component: "j3chart",
@@ -981,8 +1017,8 @@ test(
     for (const label of cjkCompactReport.xLabels) {
       expect(label.text).toMatch(/…$/);
       expect(label.width).toBeGreaterThan(10);
-      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThanOrEqual(cjkCompactReport.svg.left - 0.5);
-      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThanOrEqual(cjkCompactReport.svg.right + 0.5);
+      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThan(cjkCompactReport.svg.left);
+      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThan(cjkCompactReport.svg.right);
     }
     expect(cjkCompactReport.valueText).toContain(LONG_CJK);
 

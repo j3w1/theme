@@ -243,6 +243,9 @@ focusTest("Focus table: Tab reaches exactly the listed stops and draws each list
     "J3ConfirmDialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3ConfirmDialog .j3-dialog-footer > button.j3-button--secondary",
     "J3ConfirmDialog .j3-dialog-footer > button.j3-button--danger",
+    // Opened and checked in hovercard.spec.mjs: Close is drawn only on the phone sheet.
+    "J3HoverCard button.j3-hovercard-close",
+    "J3HoverCard .j3-hovercard-scroll > .j3-scroll-area-viewport",
     "J3ShortcutsDialog button.j3-dialog-close",
     "J3ShortcutsDialog .j3-dialog-body > .j3-scroll-area-viewport",
   ]);

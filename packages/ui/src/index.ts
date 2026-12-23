@@ -89,6 +89,7 @@ import J3Drawer from "./components/J3Drawer.vue";
 import J3ConfirmDialog from "./components/J3ConfirmDialog.vue";
 import J3Pagination from "./components/J3Pagination.vue";
 import J3Toolbar from "./components/J3Toolbar.vue";
+import J3HoverCard from "./components/J3HoverCard.vue";
 import J3ShortcutsDialog from "./components/J3ShortcutsDialog.vue";
 // C3 components: imports (C3 coordinator).
 import J3Badge from "./components/J3Badge.vue";
@@ -135,6 +136,9 @@ import J3TimeRange from "./components/J3TimeRange.vue";
 import J3AssetRow from "./components/J3AssetRow.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
+import J3BalanceHero from "./components/J3BalanceHero.vue";
+import J3AmountField from "./components/J3AmountField.vue";
+import J3QuickActions from "./components/J3QuickActions.vue";
 import J3AllocationSplit from "./components/J3AllocationSplit.vue";
 import J3CashFlow from "./components/J3CashFlow.vue";
 import J3Budget from "./components/J3Budget.vue";
@@ -266,6 +270,13 @@ export { J3Pagination };
 export type { J3PaginationEvents, J3PaginationProps, J3PaginationSlots } from "./components/J3Pagination.vue";
 export { J3Toolbar };
 export type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps, J3ToolbarSlots } from "./components/J3Toolbar.vue";
+export { J3HoverCard };
+export type {
+  J3HoverCardEvents,
+  J3HoverCardMethods,
+  J3HoverCardProps,
+  J3HoverCardSlots,
+} from "./components/J3HoverCard.vue";
 export { J3ShortcutsDialog };
 export type { J3Shortcut, J3ShortcutsDialogEvents, J3ShortcutsDialogProps } from "./components/J3ShortcutsDialog.vue";
 // C3 components: one export statement each, with its types (C3 coordinator).
@@ -487,6 +498,12 @@ export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
 export type { J3ReconcileEvents, J3ReconcileProps, J3ReconcileRecord, J3ReconcileState } from "./components/J3Reconcile.vue";
+export { J3BalanceHero };
+export type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "./components/J3BalanceHero.vue";
+export { J3AmountField };
+export type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "./components/J3AmountField.vue";
+export { J3QuickActions };
+export type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "./components/J3QuickActions.vue";
 export { J3AllocationSplit };
 export type {
   J3AllocationSplitColorRole,
@@ -723,6 +740,7 @@ export const components: {
   readonly J3ConfirmDialog: typeof J3ConfirmDialog;
   readonly J3Pagination: typeof J3Pagination;
   readonly J3Toolbar: typeof J3Toolbar;
+  readonly J3HoverCard: typeof J3HoverCard;
   readonly J3ShortcutsDialog: typeof J3ShortcutsDialog;
   // C3 components (C3 coordinator).
   readonly J3Badge: typeof J3Badge;
@@ -769,6 +787,9 @@ export const components: {
   readonly J3AssetRow: typeof J3AssetRow;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
+  readonly J3BalanceHero: typeof J3BalanceHero;
+  readonly J3AmountField: typeof J3AmountField;
+  readonly J3QuickActions: typeof J3QuickActions;
   readonly J3AllocationSplit: typeof J3AllocationSplit;
   readonly J3CashFlow: typeof J3CashFlow;
   readonly J3Budget: typeof J3Budget;
@@ -857,6 +878,7 @@ export const components: {
   J3ConfirmDialog,
   J3Pagination,
   J3Toolbar,
+  J3HoverCard,
   J3ShortcutsDialog,
   // C3 components (C3 coordinator).
   J3Badge,
@@ -903,6 +925,9 @@ export const components: {
   J3AssetRow,
   J3Ledger,
   J3Reconcile,
+  J3BalanceHero,
+  J3AmountField,
+  J3QuickActions,
   J3AllocationSplit,
   J3CashFlow,
   J3Budget,
@@ -1016,6 +1041,7 @@ declare module "vue" {
     J3ConfirmDialog: typeof J3ConfirmDialog;
     J3Pagination: typeof J3Pagination;
     J3Toolbar: typeof J3Toolbar;
+    J3HoverCard: typeof J3HoverCard;
     J3ShortcutsDialog: typeof J3ShortcutsDialog;
     // C3 components (C3 coordinator).
     J3Badge: typeof J3Badge;
@@ -1062,6 +1088,9 @@ declare module "vue" {
     J3AssetRow: typeof J3AssetRow;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
+    J3BalanceHero: typeof J3BalanceHero;
+    J3AmountField: typeof J3AmountField;
+    J3QuickActions: typeof J3QuickActions;
     J3AllocationSplit: typeof J3AllocationSplit;
     J3CashFlow: typeof J3CashFlow;
     J3Budget: typeof J3Budget;
