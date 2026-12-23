@@ -13552,9 +13552,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-link`
 - `--color-v5-rose`
-- `--link-underline-width`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-gutter`
