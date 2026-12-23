@@ -251,7 +251,7 @@ export const coverageGenerator = {
 };
 
 const guideStat = (path) => {
-  const stat = sync.lstatSync(path);
+  const stat = sync.lstatSync(path, { bigint: true });
   if (!stat.isFile()) throw new Error(`${path} must be a regular file, not a symlink or directory`);
   return stat;
 };
@@ -268,9 +268,15 @@ const readGuide = async (path, previous) => {
       }
     };
     verify(initial);
-    verify(await handle.stat());
+    const before = await handle.stat({ bigint: true });
+    verify(before);
     const source = await handle.readFile();
-    verify(guideStat(path));
+    const after = guideStat(path);
+    verify(after);
+    // An in-place write keeps the inode and mode. Edits after this check are not detected.
+    if (["size", "mtimeNs", "ctimeNs"].some((key) => after[key] !== before[key])) {
+      throw new Error(`${path} changed during generation`);
+    }
     return { source, stat: expected, hash: sha256(source) };
   } finally {
     await handle.close();
@@ -283,7 +289,7 @@ const stageGuide = (guide) => {
   guide.temp = temp;
   try {
     sync.writeFileSync(fd, guide.output);
-    sync.fchmodSync(fd, guide.stat.mode & 0o777);
+    sync.fchmodSync(fd, Number(guide.stat.mode) & 0o777);
     sync.fsyncSync(fd);
   } finally {
     sync.closeSync(fd);

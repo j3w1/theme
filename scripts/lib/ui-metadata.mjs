@@ -55,6 +55,7 @@ import { drawerMetadata } from "../../packages/ui/src/metadata/drawer.ts";
 import { proseMetadata } from "../../packages/ui/src/metadata/prose.ts";
 import { paginationMetadata } from "../../packages/ui/src/metadata/pagination.ts";
 import { toolbarMetadata } from "../../packages/ui/src/metadata/toolbar.ts";
+import { shortcutsDialogMetadata } from "../../packages/ui/src/metadata/shortcuts-dialog.ts";
 // C3 components: metadata imports (C3 coordinator).
 import { avatarMetadata, badgeMetadata, chipMetadata } from "../../packages/ui/src/metadata/labels.ts";
 import { loadingIndicatorMetadata, progressMetadata, routeProgressMetadata, skeletonMetadata } from "../../packages/ui/src/metadata/progress.ts";
@@ -425,6 +426,11 @@ const records = [
     name: "J3Toolbar", ...toolbarMetadata,
     keyboard: "The toolbar is one tab stop: the focused, active, or first enabled tool button. ArrowRight / ArrowDown and ArrowLeft / ArrowUp move focus through enabled buttons with wrapping, skipping disabled tools, without changing selection; Home and End jump to the first and last enabled tool. Enter and Space activate the focused button unless disabled or busy (loading). Tab leaves the toolbar.",
     accessibility: "Renders role=\"toolbar\" (named by label or aria-label / aria-labelledby) framing native J3Button tools inside a 1 px v5 tool-frame (D-075) border, switching to 1 px v5 structure with faded 1 px vertical seams between adjacent toggle items (aria-pressed). Unselected toggle items draw v5 muted ink (lifting to v5 bright on v5 selected on hover); pressed items draw bold v5 heading ink on v5 select (v5 on-hover / v5 on-press, D-062). Disabled items fade to 38 % with cursor not-allowed and cannot be reached or activated. Busy items (loading=true) set aria-busy=\"true\" and aria-disabled=\"true\", turn J3Button's 12 px arc while keeping their label width (0 px horizontal shift), and block activation while busy. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside the button, never after a mouse press; under forced colours, focus rings use Highlight, and pressed buttons use a Highlight fill with HighlightText ink and a HighlightText ring. Selection follows the provider and defaults to off for chrome.",
+  },
+  {
+    name: "J3ShortcutsDialog", ...shortcutsDialogMetadata,
+    keyboard: "A J3Dialog: closed, it adds no tab stop. Open it from a visible control through v-model:open; it registers no key of its own, so an app that opens it with ? listens for that key and ignores it while the reader types in a field. Opening moves focus to the Close button; Tab and Shift+Tab stay inside, between Close and, when the rows scroll, the row list, which arrow keys, Page Up, Page Down, Home and End scroll. Escape, a press on the backdrop and Close dismiss it (persistent leaves only Close) and focus returns to the control that opened it.",
+    accessibility: "Lists keyboard shortcuts in a modal J3Dialog named by its title, Keyboard shortcuts unless one is given. Each item is one row, at least 24 px tall and 2 px from the next, in 12 / 18 px v5 text that follows the reader's text size: the label at the start, then its keys at the row's end, one J3Kbd per physical key, 4 px apart and at least 16 px from the label. A long label wraps, and keys that would take more than 60 % of the row wrap under each other at the row's end, so nothing is cut on a phone or at 200 % text; many rows scroll inside the dialog. Like v1.38 it draws neither group headings nor a filter field: pass the items to show, and say in the title when they are filtered. The rows only describe shortcuts, they run nothing: keep every action reachable from a visible control too. Selection follows the provider and defaults to on for the labels; the key caps are chrome and stay off.",
   },
   // C3 components (C3 coordinator).
   {
