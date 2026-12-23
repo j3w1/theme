@@ -257,5 +257,41 @@ export default {
         "w1440-dpr1-s2": {"v138Size": "168x128", "kitSize": "168x128", "v138Sha256": "3bc231428f1189d885a45da26ebbba50c42d64fc022a21f7610341c3ab476f9f", "kitSha256": "c896439bea41fdb8f9821761b0dbc80faf7745f2c090aee3da089ce015dafa0f", "changed": 148, "maxChannelDelta": 3},
       },
     },
+    {
+      id: "a257-touch-rest-photo-pixels",
+      ruling: "A257 with A20 B5, permanent: a named exception above the A26.2 limit of 3, for these three captures only",
+      cause: "A257: v1.38 draws its photo slightly differently at this one place (630 px, at most 7 of 255); position and size of the photo equal; the kit's photo is the same at all five text sizes. Parts, 0 px unassigned: 630 px photo; 1,132 px A20 B5.",
+      removalTrigger: "permanent",
+      state: "rest",
+      touch: true,
+      count: 1,
+      pixels: {
+        "w412-touch-dpr1.5-s1.3": {"v138Size": "252x192", "kitSize": "252x192", "v138Sha256": "298ddcdec1fe890b2ca7f00a1f17025d38166c939c32900024ae9fe430b6b5c9", "kitSha256": "f42e9801df759d64d0bc9d7705b2a3e44cc02612a16f6cd2fa038793dbdeb699", "changed": 1762},
+      },
+    },
+    {
+      id: "a257-touch-hover-photo-pixels",
+      ruling: "A257 with A20 B5, permanent: a named exception above the A26.2 limit of 3, for these three captures only",
+      cause: "A257: v1.38 draws its photo slightly differently at this one place (630 px, at most 7 of 255); position and size of the photo equal; the kit's photo is the same at all five text sizes. Parts, 0 px unassigned: 630 px photo; 1,132 px A20 B5.",
+      removalTrigger: "permanent",
+      state: "hover",
+      touch: true,
+      count: 1,
+      pixels: {
+        "w412-touch-dpr1.5-s1.3": {"v138Size": "252x192", "kitSize": "252x192", "v138Sha256": "298ddcdec1fe890b2ca7f00a1f17025d38166c939c32900024ae9fe430b6b5c9", "kitSha256": "f42e9801df759d64d0bc9d7705b2a3e44cc02612a16f6cd2fa038793dbdeb699", "changed": 1762},
+      },
+    },
+    {
+      id: "a257-touch-focus-photo-pixels",
+      ruling: "A257 with A20 B5, permanent: a named exception above the A26.2 limit of 3, for these three captures only",
+      cause: "A257: v1.38 draws its photo slightly differently at this one place (630 px, at most 7 of 255); position and size of the photo equal; the kit's photo is the same at all five text sizes. Parts, 0 px unassigned: 630 px photo; 1,878 px as at the other four text sizes: 1,132 px A20 B5 and 746 px of the focus ring around the taller box (A20 B5).",
+      removalTrigger: "permanent",
+      state: "focus",
+      touch: true,
+      count: 1,
+      pixels: {
+        "w412-touch-dpr1.5-s1.3": {"v138Size": "252x192", "kitSize": "252x192", "v138Sha256": "eb6823c144471f41c88abb59e64282020e8958f9ca1174d70a2cb2bf52ffaff2", "kitSha256": "749dc0ffe74b548f5c1f9befc12e35721c0306c5915a1e75ffe08f48deac39f8", "changed": 2508},
+      },
+    },
   ],
 };
