@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
+import { computed, createTextVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -476,6 +476,14 @@ function checkEditing(): void {
 }
 checkEditing();
 onBeforeUpdate(checkEditing);
+// Plain cells get the guarded renderer (CellText) only when the table turns out to be editable before anyone could type:
+// changing the renderer later would itself redraw an edited cell.
+const guardCells = ref(mayHoldEdits.value);
+function onEditableChange(): void {
+  if (mayHoldEdits.value) return;
+  checkEditing();
+  guardCells.value = mayHoldEdits.value;
+}
 
 // Typing is the last chance to notice a table that was moved into an editable place.
 function onDocumentInput(event: Event): void {
@@ -708,8 +716,8 @@ onMounted(() => {
     refreshPhone();
     coarseQuery.addEventListener("change", refreshPhone);
   }
-  checkEditing();
-  editingObserver = new MutationObserver(checkEditing);
+  onEditableChange();
+  editingObserver = new MutationObserver(onEditableChange);
   editingObserver.observe(document, { subtree: true, attributes: true, attributeFilter: ["contenteditable"] });
   document.addEventListener("input", onDocumentInput, true);
   observeWindow();
@@ -860,23 +868,29 @@ function createHighlight(query: string): (value: unknown) => VNode {
   };
 }
 
-// A highlighted cell that someone edited in place stays exactly as they left it, whatever the search does next.
-const highlighted = ref(false);
-watch(() => sourceColumns.value.some((col) => cellQuery(col)), (on) => { highlighted.value ||= on; }, { immediate: true });
-const CellMatch = defineComponent({
+// In an editable table, a cell that someone edited in place stays exactly as they left it, whatever the search does next.
+const CellText = defineComponent({
   props: { text: { type: String, required: true }, query: { type: String, required: true } },
   setup(cell) {
-    const match = shallowRef<{ $el: HTMLElement } | null>(null);
+    const self = getCurrentInstance()!;
+    let td: HTMLElement | null = null;
     let drawn = "";
     let shown = { text: cell.text, query: cell.query };
-    const remember = () => { drawn = match.value!.$el.innerHTML; };
+    let edited = false;
+    const remember = () => {
+      if (edited) return;
+      td = (self.subTree.el as Node | null)?.parentElement ?? null;
+      drawn = td?.innerHTML ?? "";
+    };
     onMounted(remember);
-    onUpdated(() => { if (shown.text === cell.text && shown.query === cell.query) remember(); });
+    onUpdated(remember);
     return () => {
       const next = { text: cell.text, query: cell.query };
-      const el = match.value?.$el;
-      if (!mayHoldEdits.value || !el || (el.isConnected && el.innerHTML === drawn)) shown = next;
-      return h(J3Match, { ...shown, ref: match, selectable: resolvedSelectable.value });
+      edited = mayHoldEdits.value && td !== null && td.innerHTML !== drawn;
+      if (!edited) shown = next;
+      return shown.query
+        ? h(J3Match, { ...shown, selectable: resolvedSelectable.value })
+        : createTextVNode(shown.text);
     };
   },
 });
@@ -1037,8 +1051,8 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
           :kind="resolveTableMoneyKind(column, row)"
           :selectable="resolvedSelectable"
         />
-        <CellMatch
-          v-else-if="cellQuery(column) || (highlighted && mayHoldEdits)"
+        <CellText
+          v-else-if="cellQuery(column) || guardCells"
           :text="formatTableCellText(value)"
           :query="cellQuery(column)"
         />

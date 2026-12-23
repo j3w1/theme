@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { h } from "vue";
+import { h, nextTick } from "vue";
 import { describe, expect, it } from "vitest";
 import { J3DataTable } from "../src/index";
 
@@ -77,5 +77,33 @@ describe("static data table draft ownership", () => {
       expect(table.findAll("tbody mark")).toHaveLength(1);
       expect(table.findAll("tbody td").map((cell) => cell.text())).toEqual(["Original", "Origin"]);
     } finally { table.unmount(); }
+  });
+
+  it.each(["attribute", "ancestor"])("keeps a cell edited before the first search (editable by %s)", async (by) => {
+    const host = document.body.appendChild(document.createElement("div"));
+    if (by === "ancestor") host.setAttribute("contenteditable", "true");
+    const table = mount(J3DataTable, {
+      attachTo: host,
+      attrs: by === "attribute" ? { contenteditable: "true" } : {},
+      props: { rows: [{ id: 1, name: "Original" }, { id: 2, name: "Origin" }], columns: ["name"] },
+    });
+    try {
+      await nextTick();
+      const [first, second] = table.findAll("tbody td").map((cell) => cell.element);
+      const text = [...first!.childNodes].find((node) => node.textContent === "Original")!;
+      text.textContent = "Original draft";
+      const mark = first!.appendChild(document.createElement("b"));
+      await table.setProps({ query: "Orig" });
+      expect(first!.textContent).toBe("Original draft");
+      expect(text.isConnected && mark.isConnected).toBe(true);
+      expect(second!.querySelector("mark")?.textContent).toBe("Orig");
+      await table.setProps({ query: "" });
+      expect(first!.textContent).toBe("Original draft");
+      expect(second!.textContent).toBe("Origin");
+      expect(second!.querySelector("mark")).toBeNull();
+    } finally {
+      table.unmount();
+      host.remove();
+    }
   });
 });
