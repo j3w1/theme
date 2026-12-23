@@ -156,6 +156,30 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
+For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
+`j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
+first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
+such runs (A170). Every other component runs without it: the switch also changes
+text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
+`environment.browserArgs`. SVG edges can still vary within a single browser process.
+
+D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
+state and profile. The fixture stem joins those three names with underscores. Each `.rgba.gz` contains
+the kit reference in row-major RGBA order. Each corresponding v1.38 PNG is a named reference crop
+under `references/d082/`, covered by D-004. The list records the designated hosted run and the runs
+used to calculate the limits. Missing or malformed fixtures fail the comparison, even at zero changed
+pixels. The optional `replaces` field names the exact superseded pixel entry for that profile only.
+
+The tool checks exact ruled value differences and the recorded geometry before accepting variation.
+A156 requires every recorded A124 rect delta to match on the four affected graph profiles.
+Other profiles require equal rects. Both pages supply the named SVG child bounds after placement.
+A162 separately limits the two graph badge regions at width 412 and scale 2. The pointer case
+allows one changed kit pixel and the touch case allows two, each at most one channel step. In the touch case
+only, the two measured pixels beside the Working icon, (207,143) and (206,144), may differ by two steps.
+The touch glyph retains its own count and channel limits. Changes outside both regions fail.
+The report labels a successful comparison `svg-aa-bounded` and shows the count and maximum channel
+delta per side along with the runner class. The raw image upload rules remain unchanged.
+
 To dispatch a hosted parity run and inspect its artifacts:
 
 ```sh
@@ -184,7 +208,7 @@ driven state. Both run in the `visual.mjs` environment, with the real `fonts/fon
 `fonts/manifest.json` on both sides. Each part's fonts load and are checked with the part's own text, and a part
 whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
 blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
-computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+computed values of the listed parts (`parts` for every state, and a state's own `parts` for what only it draws) and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
 plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1, 1.15, 1.3 or 2 (the reader's text
 size; ruling A16 adds 1.15 and 1.3 to the Job C scales). The summary's first line names the widths, DPRs, touch,
 scales and states run, and says whether that is the full Job C matrix (every Job C scale, with or without 1.15 and
@@ -211,6 +235,9 @@ A description may also use these options; without them a run is the same as befo
   styles or nested specimen props during code review. Every value is plain data: no function, no class instance, no
   accessor, no cycle and no Vue internal (a `__v_` key) at any depth, so a VNode-shaped object cannot mount an element;
   `kit.slot` is text. A component name must match its contract's name.
+- `viewportHeight: { 2: 1400 }` on a state gives both sides a taller pointer viewport (900 px by default, at most 4000)
+  at the named text scales only, for a specimen that does not fit; touch captures keep 915 px, every other capture is
+  unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
@@ -288,10 +315,40 @@ description is refused otherwise:
   and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
   failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
+  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
+  moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
+  itself again. Without the key nothing changes.
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
+  behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
+  capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
+  `summary.md`. The sheet's top edge may be fractional (A210) when it is the same on both sides to the last decimal and
+  the bottom is on the screen's edge. The crop then starts at the device pixel row the edge is drawn on (820.1875 is
+  820 at DPR 1, 807.59375 is 808 at DPR 1 and 1616 at DPR 2), or at the first row wholly inside the sheet when the
+  edge falls between two rows. On both sides that first row must be the sheet's top border and the row above must not,
+  or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
+  fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
+  they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
+  crop left out" (A215). `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  `region-mask-attribution.mjs` uses to count changed pixels per element.
+
+A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
+refuses any other key or value, and a ruling without an Analyst A-number. Without the field the state runs on every
+profile. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. The other
+profiles are not captured and have no folder. They get the status `not applicable`, never pass, raster-only or not
+comparable, and are listed by name with their own count: the result line reads `20 compared, 80 not applicable`, and
+`summary.md` (also printed to the console) and `summary.json` (`notApplicable`) name each one. A run in which a limited
+state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
+profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
+also covers applicable ones stays valid.
+J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
+show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
+card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word

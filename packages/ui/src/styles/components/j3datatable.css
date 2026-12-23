@@ -60,18 +60,18 @@
      text on cells matching v1.38 html:1257 and html:6167, Analyst A114; disabled rows never lift per A31; never
      leaks into static J3Tables rendered inside slots). */
   @media (hover: hover) {
-    .j3-data-table.j3-data-table--interactive > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):not(.j3-data-table-spacer):hover > td,
-    .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):not(.j3-data-table-spacer):has(a, button:not(:disabled)):hover > td {
+    .j3-data-table.j3-data-table--interactive > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):hover > td,
+    .j3-data-table > .j3-data-table-table > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table > tbody:not(.j3-table-column-set) > tr:not([aria-disabled="true"]):not([aria-selected="true"]):not(.j3-table-empty-row):has(a, button:not(:disabled)):hover > td {
       background-color: var(--color-v5-hover);
       color: var(--color-v5-heading);
     }
   }
 
-  /* A57 table-row windowing: bounded vertical + horizontal scroll region, sticky thead, spacer rows, pinned offscreen
-     focused row, and logical odd/even zebra parity that never flickers as rows enter or leave the window. */
-  .j3-data-table--windowed > .j3-data-table-window > .j3-scroll-area-viewport {
-    height: auto;
-    max-height: var(--_j3-table-height, 360px);
+  /* Windowed rows (A57): a bounded scroll region, a sticky header, spacers for the rows outside the window, and
+     stripes that follow each row's logical index. Rows stay on one line so they keep one height. */
+  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport {
+    max-height: var(--_j3-table-height);
+    scroll-padding-block-start: var(--_j3-table-header);
     overflow-anchor: none;
   }
 
@@ -81,36 +81,37 @@
   }
 
   @media (forced-colors: none) {
-    .j3-data-table > .j3-data-table-window.j3-scroll-area--both:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport {
+    .j3-data-table > .j3-data-table-window:has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-viewport {
+      height: auto;
       margin-bottom: var(--v5-size-gutter);
-      max-height: calc(var(--_j3-table-height, 360px) - var(--v5-size-gutter));
+      max-height: calc(var(--_j3-table-height) - var(--v5-size-gutter));
     }
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed {
+  .j3-data-table-window .j3-data-table-windowed {
     position: relative;
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > thead {
+  .j3-data-table-window .j3-data-table-windowed > thead {
     position: sticky;
     top: 0;
     z-index: 3;
     background-color: var(--color-v5-canvas);
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > thead > tr > th {
+  .j3-data-table-window .j3-data-table-windowed > thead > tr > th {
     background-color: var(--color-v5-canvas);
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > thead > tr > th:first-child {
+  .j3-data-table-window .j3-data-table-windowed > thead > tr > th:first-child {
     z-index: 2;
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > thead > tr:first-child::after {
-    z-index: 3;
+  .j3-data-table-window .j3-table.j3-data-table-windowed > tbody > tr > td:first-child {
+    max-width: none;
+    white-space: nowrap;
   }
 
-  /* Neutralize DOM :nth-child zebra and hairline on windowed tables so logical row index drives parity. */
   .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr:not([aria-selected="true"]) {
     background-color: transparent;
   }
@@ -119,43 +120,27 @@
     background-color: var(--color-v5-canvas);
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr::after {
-    content: none;
-  }
-
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed:not([data-zebra="true"]) > tbody:not(.j3-table-column-set) > tr.j3-data-table-row:not(.j3-data-table-row--last)::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: var(--v5-size-hair);
-    background: var(--color-v5-hairline);
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed[data-zebra="true"] > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]),
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed[data-zebra="true"] > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]) > td:first-child {
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]),
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--even:not([aria-selected="true"]) > td:first-child {
     background-color: var(--color-v5-zebra);
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row[aria-selected="true"],
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row[aria-selected="true"] > td:first-child {
-    background-color: var(--color-v5-selected);
+  /* The tallest row measured so far; a table row treats height as its minimum. */
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-row {
+    height: var(--_j3-table-row);
   }
 
-  .j3-data-table > .j3-data-table-window > .j3-scroll-area-viewport > .j3-scroll-area-content > .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td {
-    position: static;
-    padding: 0;
-    border: 0;
-    line-height: 0;
-    font-size: 0;
-    background-color: transparent;
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-spacer {
     pointer-events: none;
   }
 
-  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-row--pinned {
+  .j3-data-table > .j3-data-table-window .j3-table.j3-data-table-windowed > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td {
+    position: static;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .j3-data-table-window .j3-data-table-windowed .j3-data-table-row--pinned {
     position: absolute;
     top: 0;
     inset-inline-start: 0;
@@ -380,24 +365,6 @@
 
     .j3-data-table .j3-data-table-filters {
       white-space: nowrap;
-    }
-
-    .j3-data-table > .j3-data-table-window:has(.j3-table--stack) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-      width: 100%;
-    }
-
-    .j3-data-table > .j3-data-table-window .j3-table.j3-table--stack > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer {
-      display: block;
-      padding: 0;
-    }
-
-    .j3-data-table > .j3-data-table-window .j3-table.j3-table--stack > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td {
-      display: block;
-      padding: 0;
-    }
-
-    .j3-data-table > .j3-data-table-window .j3-table.j3-table--stack > tbody:not(.j3-table-column-set) > tr.j3-data-table-spacer > td::before {
-      content: none;
     }
   }
 

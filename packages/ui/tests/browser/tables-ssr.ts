@@ -16,12 +16,6 @@ const rows = [
   { id: "R16", label: "Shelf markers", count: 42 },
 ];
 
-const ssrWindowedRows = Array.from({ length: 500 }, (_, i) => ({
-  id: `S-${String(i + 1).padStart(4, "0")}`,
-  label: `Lot ${i + 1}`,
-  count: i + 1,
-}));
-
 const tree = () =>
   h(J3Provider, null, () =>
     h("div", { id: "ssr-tables" }, [
@@ -41,16 +35,6 @@ const tree = () =>
         selected: ["R14"],
         pageSize: 2,
       }),
-      h("div", { id: "ssr-windowed-datatable" }, [
-        h(J3DataTable, {
-          label: "Windowed SSR orders",
-          columns,
-          rows: ssrWindowedRows,
-          selectRows: true,
-          selected: ["S-0001"],
-          height: 300,
-        }),
-      ]),
       h(J3FilterBar, {
         modelValue: "",
         filters: ["All", "Open", "Failed"],
@@ -60,11 +44,29 @@ const tree = () =>
     ]),
   );
 
+const windowedRows = Array.from({ length: 500 }, (_, i) => ({ id: `S-${i + 1}`, label: `Lot ${i + 1}`, count: i + 1 }));
+const windowedTree = () =>
+  h(J3Provider, null, () =>
+    h(J3DataTable, {
+      label: "Windowed SSR orders",
+      columns,
+      rowKey: "id",
+      rows: windowedRows,
+      selectRows: true,
+      selected: ["S-1"],
+      height: 300,
+    }),
+  );
+
 document.getElementById("app")?.setAttribute("hidden", "");
 const host = document.body.appendChild(document.createElement("section"));
 host.id = "tables-ssr";
 host.innerHTML = state.ssrHtml = await renderToString(createSSRApp(tree).use(UI));
+const windowedHost = document.body.appendChild(document.createElement("section"));
+windowedHost.id = "tables-ssr-windowed";
+windowedHost.innerHTML = await renderToString(createSSRApp(windowedTree).use(UI));
 state.hydrate = () => {
   createSSRApp(tree).use(UI).mount(host);
+  createSSRApp(windowedTree).use(UI).mount(windowedHost);
   state.ssrHydrated = true;
 };

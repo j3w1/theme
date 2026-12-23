@@ -326,16 +326,20 @@ export function summarizeCaptures(summaryJson) {
   let rasterOnly = 0;
   let failed = 0;
   let notComparable = 0;
+  let notApplicable = 0;
   let other = 0;
   for (const cap of captures) {
     const status = String(cap?.status ?? "");
-    if (status === "pass" || status === "allowed" || status === "shifted") passed += 1;
+    if (status === "pass" || status === "allowed" || status === "shifted" ||
+        (status === "svg-aa-bounded" && cap.pass === true)) passed += 1;
     else if (status === "raster-only") rasterOnly += 1;
     else if (status.startsWith("not comparable")) notComparable += 1;
+    else if (status === "not applicable" && cap.pass !== true) notApplicable += 1;
+    else if (status === "not applicable") failed += 1; // It was never compared, so it cannot pass (A191).
     else if (status === "FAIL" || cap?.pass === false) failed += 1;
     else other += 1;
   }
-  return { total: captures.length, passed, rasterOnly, failed, notComparable, other };
+  return { total: captures.length, passed, rasterOnly, failed, notComparable, other, ...(notApplicable ? { notApplicable } : {}) };
 }
 
 export function evaluateAllowancesReport(exitCode, parsed) {
@@ -476,17 +480,18 @@ export function stageUploadArtifacts({
 }
 
 function formatMarkdownSummary(report) {
+  const skipped = report.components.some(item => item.counts.notApplicable);
   const lines = [
     "### Hosted v1.38 parity matrix",
     "",
     `- Scales: \`${report.scales.join(",")}\` · Widths: \`${DEFAULT_WIDTHS}\` · DPR: \`${DEFAULT_DPRS}\` · Touch at 412`,
     "",
-    "| Component | Exit | Total | Pass | Raster-only | Fail | Not comparable |",
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    `| Component | Exit | Total | Pass | Raster-only | Fail | Not comparable |${skipped ? " Not applicable |" : ""}`,
+    `| --- | ---: | ---: | ---: | ---: | ---: | ---: |${skipped ? " ---: |" : ""}`,
   ];
   for (const item of report.components) {
     const c = item.counts;
-    lines.push(`| \`${item.component}\` | ${item.exitCode} | ${c.total} | ${c.passed} | ${c.rasterOnly} | ${c.failed} | ${c.notComparable} |`);
+    lines.push(`| \`${item.component}\` | ${item.exitCode} | ${c.total} | ${c.passed} | ${c.rasterOnly} | ${c.failed} | ${c.notComparable} |${skipped ? ` ${c.notApplicable ?? 0} |` : ""}`);
   }
   if (report.allowances.skipped) {
     lines.push("", `Allowance report: skipped (${report.allowances.reason}).`);

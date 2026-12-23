@@ -1,0 +1,111 @@
+# @j3w1/ui 5.0.0-alpha.0 — J3NodeChip
+
+Theme 5.0.0-alpha.0 · Charts > Flows and pipelines
+
+[Documentation](https://j3w1.github.io/theme/components/j3nodechip/)
+
+Identify one role, its model and its current state.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3NodeChip, J3Status } from "@j3w1/ui";
+
+const selected = ref(false);
+</script>
+
+<template>
+  <J3NodeChip density="compact" state="working" :selected="selected" @select="selected = !selected">
+    <template #title>Documentation reviewer</template>
+    <template #state><J3Status state="working" /></template>
+    <template #time>14:15</template>
+    <template #meta>Local preview · high</template>
+    <template #counts>2 requests · 4 checks</template>
+  </J3NodeChip>
+</template>
+```
+
+## Usage
+
+Use a stable label. Enter selects a node. The separate state glyph remains visible on a selected node.
+
+### On phones
+
+Tap the node to select it. The accessible label retains the full text.
+
+## States
+
+- The component has one state; the examples above show it.
+
+## Keyboard
+
+The node chip is a native button (one tab stop standalone, or roving tabindex 0 inside J3Graph). Enter and Space select the node and emit select. Standalone chips draw a 1 px solid v5 focus ring 2 px outside their edge on keyboard focus only (1 px inside inside J3Graph), never after a mouse press.
+
+## Accessibility
+
+Renders a native button with aria-pressed reflecting selected and a 1 px v5 line frame (v5 surface in default density, v5 raised in compact density; v5 accent border and hover/message-own fill with bold heading text when selected) pairing a leading decorative J3Icon (default grid), an optional 8 px circular identity colour dot (aria-hidden), bold heading title, secondary rose metadata/counts, timestamp and a J3Status chip so state never relies on colour alone. In compact density, lines truncate with ellipsis inside J3Graph and wrap cleanly standalone, while J3Tooltip opens on hover and keyboard focus showing truncated lines and full line text stays in the button's accessible name. Identity colours accept approved v5 role keys, strict single var(--color-v5-...) / var(--j3-...) references, or strictly validated app identity literals parsed purely in JavaScript: colours >= 3:1 on black colour both the 1 px frame and 8 px dot, while weaker colours keep the v5 line frame and lighten the 8 px dot to 3:1 on black. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The standalone node chip button: 1 px solid v5 focus red, 2 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `title` | `string` | No | — |
+| `role` | `string` | No | — |
+| `state` | `string` | No | — |
+| `time` | `string` | No | — |
+| `model` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `counts` | `string \| number` | No | — |
+| `selected` | `boolean` | No | `false` |
+| `density` | `"default" \| "compact"` | No | `"default"` |
+| `color` | `J3GraphColorRole \| string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `glyph` | `props: J3NodeChipSlotProps` |
+| `label` | `props: J3NodeChipSlotProps` |
+| `title` | `props: J3NodeChipSlotProps` |
+| `state` | `props: J3NodeChipSlotProps` |
+| `time` | `props: J3NodeChipSlotProps` |
+| `meta` | `props: J3NodeChipSlotProps` |
+| `counts` | `props: J3NodeChipSlotProps` |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-active`
+- `--color-v5-edge`
+- `--color-v5-focus`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-message-own`
+- `--color-v5-muted`
+- `--color-v5-raised`
+- `--color-v5-selected`
+- `--color-v5-surface`
+- `--color-v5-text`
+- `--v5-size-hair`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-leading-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)

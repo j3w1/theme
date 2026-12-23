@@ -58,6 +58,11 @@
 @import "./components/j3card.css";
 @import "./components/j3dialog.css";
 @import "./components/j3drawer.css";
+@import "./components/j3sidebarnav.css";
+@import "./components/j3prose.css";
+@import "./components/j3pagination.css";
+@import "./components/j3toolbar.css";
+@import "./components/j3shortcutsdialog.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";
@@ -90,17 +95,30 @@
 @import "./components/j3table.css";
 @import "./components/j3datatable.css";
 @import "./components/j3filterbar.css";
+@import "./components/j3graph.css";
+@import "./components/j3nodechip.css";
 @import "./components/j3fxrate.css";
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
+@import "./components/j3assetrow.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
+@import "./components/j3allocationsplit.css";
+@import "./components/j3cashflow.css";
+@import "./components/j3budget.css";
+@import "./components/j3pnlcalendar.css";
+@import "./components/j3heatmap.css";
+@import "./components/j3funnel.css";
+@import "./components/j3gantt.css";
+@import "./components/j3milestonetrack.css";
+@import "./components/j3uptimebar.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
 @import "./components/j3filebrowser.css";
+@import "./components/j3textviewer.css";
 /* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3code.css";
 @import "./components/j3diffview.css";
@@ -110,7 +128,14 @@
 @import "./components/j3logviewer.css";
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
+@import "./components/j3settingspanel.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3docslayout.css";
+@import "./components/j3docsoutline.css";
+@import "./components/j3pager.css";
+@import "./components/j3apitable.css";
+@import "./components/j3dosanddonts.css";
+@import "./components/j3callout.css";
 @import "./components/j3docssearch.css";
 @import "./components/j3versionswitch.css";
 @import "./components/j3pageactions.css";

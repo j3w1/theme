@@ -58,7 +58,7 @@ export interface MatchRun {
 }
 
 // Accents and case fold away, and final sigma folds to sigma, so a word matches in any of its forms.
-const fold = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ");
+export const foldText = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/ς/g, "σ");
 
 // User-perceived characters, so a mark never splits a letter from its accents and, where Intl.Segmenter
 // exists (every current browser and Node), never splits an emoji sequence; the fallback keeps accents only.
@@ -87,12 +87,12 @@ function indices(text: string, word: string, fuzzy: boolean): number[] {
   return hits;
 }
 
-const words = (query: string) => fold(query).split(/\s+/).filter(Boolean);
+export const foldWords = (query: string) => foldText(query).split(/\s+/).filter(Boolean);
 
 /** Whether every query word occurs in text, ignoring accents and case (fuzzy also allows letters in order). */
 export function matches(text: string | number, query: string | undefined, fuzzy = false): boolean {
-  const base = fold(String(text));
-  return words(query ?? "").every((word) => indices(base, word, fuzzy).length > 0);
+  const base = foldText(String(text));
+  return foldWords(query ?? "").every((word) => indices(base, word, fuzzy).length > 0);
 }
 
 /**
@@ -107,12 +107,12 @@ export function matchRuns(value: string | number | null | undefined, query: stri
   const owner: number[] = [];
   let base = "";
   parts.forEach((part, i) => {
-    const folded = fold(part);
+    const folded = foldText(part);
     base += folded;
     for (let j = 0; j < folded.length; j++) owner.push(i);
   });
   const marked = new Set<number>();
-  for (const word of words(query)) for (const i of indices(base, word, true)) marked.add(owner[i]!);
+  for (const word of foldWords(query)) for (const i of indices(base, word, true)) marked.add(owner[i]!);
   if (!marked.size) return [{ text: original, marked: false }];
   const runs: MatchRun[] = [];
   parts.forEach((part, i) => {
@@ -179,7 +179,7 @@ export const statusMetadata = {
 type Tone = Exclude<J3StatusTone, "violet" | "bright">;
 
 /** Each state's glyph character, default word and tone (v1.38 parts.js glyphs). */
-export const STATUS_STATES = Object.freeze({
+export const STATUS_STATES = /* @__PURE__ */ Object.freeze({
   online: ["●", "Online", "ok"],
   away: ["◐", "Away", "warn"],
   busy: ["⊖", "Busy", "danger"],
@@ -203,7 +203,7 @@ type KnownState = keyof typeof STATUS_STATES;
 export type J3StatusGlyph = "ok" | "danger" | "warn" | "review" | "info" | "working" | "neutral" | "queued" | "unknown" | "absent";
 
 /** The status glyphs, 10 by 10, filled with the text colour (kit v3.2.5 sprite, sg-*). */
-export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?: true }>> = Object.freeze({
+export const STATUS_GLYPHS: Readonly<Record<J3StatusGlyph, { d: string; evenodd?: true }>> = /* @__PURE__ */ Object.freeze({
   ok: { d: "M-0.19 5.78L3.88 10L10.19 1.34L8.36 0L3.64 6.48L1.44 4.21Z" },
   danger: { d: "M0 1.57L8.43 10L10 8.43L1.57 0ZM8.43 0L0 8.43L1.57 10L10 1.57Z" },
   warn: { d: "M3.9 0L6.1 0L6.1 6.3L3.9 6.3ZM3.9 7.8L6.1 7.8L6.1 10L3.9 10Z" },

@@ -269,3 +269,73 @@ describe("A112 region-mask attribution tool", () => {
     expect(closeProbeEntry!.removalTrigger).toBe(451);
   });
 });
+
+it("attributes A155 Prose changes only to measured A29 rows and A98 code text", async () => {
+  const { attributeCapture } = await import(pathToFileURL(scriptPath).href);
+  const box = { x: 0, y: 20, width: 290, height: 80 };
+  const layout = {
+    rules: [{ x: 0, y: 0, width: 290, height: 20 }],
+    fences: [{ box, bars: [{ ...box, height: 28 }], lines: [{ ...box, y: 60, height: 20 }] }],
+  };
+  const pair = { before: layout, after: layout };
+  const values = makeSubmittingValues(3, {
+    component: "j3prose", state: "markdown", profile: { width: 1440, dpr: 1.5, scale: 1 },
+    facts: { valuesEqual: true, rectsEqual: true }, differences: [],
+    pixels: { ...makeSubmittingValues(3).pixels, proseLayout: { v138: pair, kit: pair } },
+  });
+  const check = (y: number) => attributeCapture({ values, diffPng: makeDiffPng(462, 218, [[40, 34], [40, 76], [40, y]]) });
+  expect(check(101).counts).toEqual({ "a29-heading": 1, "a29-fence": 1, "a98-shell": 1 });
+  expect(check(101).ok).toBe(true);
+  expect(check(90).unassignedCount).toBe(1);
+});
+
+it("attributes A168 sheet changes only to recorded text, icon and line edges", async () => {
+  const { attributeCapture } = await import(pathToFileURL(scriptPath).href);
+  const layout = [
+    { kind: "frame", x: 0, y: 0, width: 300, height: 140 },
+    { kind: "field", x: 13, y: 13, width: 274, height: 34 },
+    { kind: "icon", x: 22, y: 56, width: 14, height: 14 },
+    { kind: "text", x: 41, y: 56, width: 48, height: 11 },
+    { kind: "divider", x: 13, y: 120, width: 274, height: 1 },
+  ];
+  const rect = { x: 0, y: 726, width: 300, height: 140 };
+  const scrim = { part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" };
+  const base = makeSubmittingValues(5);
+  const make = (kit = layout, differences = [scrim]) => makeSubmittingValues(5, {
+    component: "j3menu", state: "example", profile: { width: 412, touch: true, dpr: 1.5, scale: 1 },
+    facts: { valuesEqual: false, rectsEqual: true }, differences, v138: { rect }, kit: { rect },
+    pixels: { ...base.pixels, sheetLayout: { v138: layout, kit } },
+  });
+  const run = (values: unknown, last: [number, number]) =>
+    attributeCapture({ values, diffPng: makeDiffPng(462, 218, [[0, 100], [19, 40], [35, 90], [70, 90], last]) });
+  const ok = run(make(), [200, 181]);
+  expect(ok.errors).toEqual([]);
+  expect(ok.counts).toEqual({ "a168-frame": 1, "a168-field": 1, "a168-icon": 1, "a168-text": 1, "a168-divider": 1 });
+  // The sheet's open surface and the middle of the filter field belong to no element edge.
+  expect(run(make(), [300, 150]).unassignedCount).toBe(1);
+  expect(run(make(), [200, 40]).unassignedCount).toBe(1);
+  expect(run(make(layout.slice(1)), [200, 181]).ok).toBe(false);
+  // At a fractional x the sheet paints one device pixel left of the crop's origin: the field's line is at 18-19, not 20.
+  const shifted = make();
+  Object.assign(shifted, { v138: { rect: { ...rect, x: 8.40625 } }, kit: { rect: { ...rect, x: 8.40625 } } });
+  expect(run(shifted, [17, 40]).unassignedCount).toBe(0);
+  expect(run(shifted, [22, 40]).unassignedCount).toBe(1);
+  expect(run(make(layout, [{ ...scrim, part: "item" }]), [200, 181]).ok).toBe(false);
+});
+
+it("counts a sheet with a fractional top from the row it is cropped from (A210)", async () => {
+  const { attributeCapture } = await import(pathToFileURL(scriptPath).href);
+  // 807.59375 is drawn at 808, device row 1212 at DPR 1.5; the unrounded top would give row 1211.
+  const rect = { x: 0, y: 807.59375, width: 300, height: 140 };
+  const layout = [{ kind: "frame", x: 0, y: 0, width: 300, height: 140 }, { kind: "field", x: 13, y: 13, width: 274, height: 34 }];
+  const values = makeSubmittingValues(5, {
+    component: "j3hovercard", state: "tap", profile: { width: 412, touch: true, dpr: 1.5, scale: 1.15 },
+    facts: { valuesEqual: true, rectsEqual: true }, differences: [], v138: { rect }, kit: { rect },
+    pixels: { ...makeSubmittingValues(5).pixels, sheetLayout: { v138: layout, kit: layout } },
+  });
+  const run = (y: number) =>
+    attributeCapture({ values, diffPng: makeDiffPng(462, 218, [[0, 100], [0, 101], [0, 102], [0, 103], [200, y]]) });
+  expect(run(17).counts).toEqual({ "a168-frame": 4, "a168-field": 1 });
+  expect(run(17).unassignedCount).toBe(0);
+  expect(run(22).unassignedCount).toBe(1);
+});

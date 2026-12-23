@@ -83,10 +83,12 @@ const windowedRows: J3TableRow[] = Array.from({ length: 10_000 }, (_, i) => ({
 }));
 const windowedSelected = ref<Array<string | number>>([]);
 const windowedSort = ref<J3TableSort | undefined>(undefined);
-const tallRows = windowedRows.slice(0, 201);
-const tallSort = ref<J3TableSort>();
+const editorRows = windowedRows.slice(0, 201);
+// Every second amount is empty: a row with J3Money is naturally taller than one without.
+const moneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `M-${i}`, total: i % 2 ? "" : 12.5 }));
+const lateMoneyRows: J3TableRow[] = Array.from({ length: 1000 }, (_, i) => ({ id: `L-${i}`, total: i < 500 ? "" : 12.5 }));
+const lateTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 const editorQuery = ref("W-000");
-const measuredTable = ref<InstanceType<typeof J3DataTable> | null>(null);
 
 const wideStickyColumns: J3TableColumn[] = [
   { key: "id", label: "Order" },
@@ -237,6 +239,7 @@ createApp(() =>
         h(J3DataTable, {
           label: "Windowed orders",
           columns: windowedColumns,
+          rowKey: "id",
           rows: windowedRows,
           filterable: true,
           selectRows: true,
@@ -249,46 +252,28 @@ createApp(() =>
         }),
       ]),
       h("div", { id: "datatable-measured-host" }, [
-        h("button", { onClick: () => measuredTable.value?.scrollToIndex(5000, "end") }, "Show tall row"),
         h("button", { onClick: () => { windowedSort.value = { key: "id", direction: "desc" }; } }, "Reverse orders"),
+      ]),
+      h("div", { id: "datatable-money-host" }, [
+        h(J3DataTable, { label: "Amounts", rowKey: "id", rows: moneyRows, columns: ["id", { key: "total", label: "Total", money: true }] }),
+      ]),
+      h("div", { id: "datatable-late-host" }, [
+        h("button", { onClick: () => { lateTable.value?.scrollToIndex(700); } }, "Go to row 700"),
+        h("button", { onClick: () => { lateTable.value?.scrollToIndex(999, "end"); } }, "Go to the end"),
         h(J3DataTable, {
-          ref: measuredTable,
-          label: "Mixed row heights",
-          columns: ["id"],
-          rows: windowedRows,
-          stack: true,
-          height: 360,
-          rowHeight: 36,
-        }, {
-          cell: ({ index, value }: { index: number; value: unknown }) => {
-            if (index === 0) return h("button", {
-              onKeydown: (event: KeyboardEvent) => {
-                if (event.key === "ArrowDown") event.preventDefault();
-              },
-            }, "First action");
-            if (index === 5000) return h("div", { style: "height: 200px; position: relative" }, [
-              h("button", { style: "position: absolute; top: 160px; left: 0" }, "Open"),
-            ]);
-            return String(value);
-          },
+          ref: lateTable, label: "Late amounts", rowKey: "id", rows: lateMoneyRows,
+          columns: ["id", { key: "total", label: "Total", money: true }],
         }),
       ]),
-      h("div", { id: "datatable-tall-sort-host" }, [
-        h("button", { onClick: () => { tallSort.value = { key: "id", direction: "desc" }; } }, "Reverse tall orders"),
-        h(J3DataTable, {
-          columns: ["id"], rows: tallRows, height: 360, rowHeight: 36, sort: tallSort.value,
-        }, {
-          cell: ({ value }: { value: unknown }) => value === "W-00001"
-            ? h("div", { style: "height: 500px" }, [h("button", "Open order")])
-            : String(value),
-        }),
+      h("div", { id: "datatable-more-host" }, [
+        h(J3DataTable, { label: "Long pages", rowKey: "id", rows: moneyRows, columns: ["id"], pageSize: 150 }),
       ]),
       h("div", { id: "datatable-editor-host" }, [
         h("button", { onClick: () => { editorQuery.value = editorQuery.value ? "" : "W-000"; } }, "Toggle query"),
         h(J3DataTable, {
-          columns: ["id"], rows: tallRows, selectRows: true, query: editorQuery.value, showNumbers: Boolean(editorQuery.value),
+          columns: ["id"], rowKey: "id", rows: editorRows, selectRows: true, query: editorQuery.value, showNumbers: Boolean(editorQuery.value),
         }, {
-          cell: ({ value }: { value: unknown }) => h("div", { contenteditable: "true" }, String(value)),
+          cell: () => h("div", { contenteditable: "true" }, "Draft"),
         }),
       ]),
       h("div", { id: "filterbar-host" }, [
