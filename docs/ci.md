@@ -240,7 +240,8 @@ A description may also use these options; without them a run is the same as befo
   unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
-  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
+  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field),
+  or one whose text wraps at its container's width (a radio group's help line);
   one that the States card sets to `justify-self: start` (a button, a kbd, a thumbnail) keeps the default holder, and
   under `container` it fails rather than pass. The specimen's own width is never given to the kit, because the kit's
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
