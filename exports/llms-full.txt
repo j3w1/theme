@@ -693,7 +693,7 @@ Tab to the button. Enter activates it on press and Space on release. A disabled 
 
 ## Accessibility
 
-A native button: name the action with a verb in the default slot. An icon-only button (an icon and no default slot) needs aria-label, aria-labelledby or title; development builds warn when it has none. Levels follow v1.38: primary is a deep red fill (#7d1310) in a 1 px v5 active frame (#e53935) with a bright label in bold; secondary is a black fill in a 1 px v5 line frame with a bright label; tertiary has no fill or frame and a bright label; danger has no fill, a 1 px v5 active frame and a v5 danger label in bold. Every level is 24 px tall with 8 px sides, 11.5 px mono labels and square corners; colours change over v5.motion-fast. Under a hovering pointer, primary takes the v5 primary-hover fill and the others the v5 hover fill, and danger's label turns heading; a mouse press keeps that look, while Space held with the pointer away fills tertiary and danger with the v5 select fill. icon draws a 16 px J3Icon 8 px before the label in the v5 icon colour (danger and disabled buttons keep the label colour); the icon slot takes its place. Without a label the button is an 18 px icon in a 32 px square, or 20 px in 36 px for primary. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill and a not-allowed cursor, unchanged under the pointer. loading sets aria-busy and aria-disabled, hides the label at the same width (the button keeps its label colour, primary's turns transparent, as v1.38; an element in the label is hidden by opacity, so a text or element label still names the button) and turns one 12 px arc in its middle once every v5.busy-turn (650 ms), in heading on primary, v5 active on secondary, the label colour on tertiary and v5 danger on danger; the arc stops under reduced motion. A busy button keeps its level's look under the pointer, on keyboard focus and when pressed, including the row look below and the v5 select fill of a tertiary or danger button held with Space. Announce the busy action's result yourself; the button does not speak. A button that shares a line with other controls (in a J3Cluster, a button group, a split button or a toolbar even when it wraps, or beside another control in any other parent) takes v1.38's row look once mounted: secondary and tertiary labels turn v5 text rose, heading on hover, keyboard focus and when pressed, selected, expanded or current (a touch press keeps the rose label, as v1.38), and icons on every level take the label colour; a standalone button keeps its bright label and heading icon. Each row container shares one ResizeObserver and one MutationObserver among its buttons, released with the last; server-rendered markup shows the standalone look until it hydrates, with no layout change. Not ported from v1.38: its mark slot (drawn before the icon), which no v1.38 specimen or rule draws, so it has no look to match. Selection follows the provider.
+A native button: name the action with a verb in the default slot. An icon-only button (an icon and no default slot) needs aria-label, aria-labelledby or title; development builds warn when it has none. Levels follow v1.38: primary is a deep red fill (#7d1310) in a 1 px v5 active frame (#e53935) with a bright label in bold; secondary is a black fill in a 1 px v5 line frame with a bright label; tertiary has no fill or frame and a bright label; danger has no fill, a 1 px v5 active frame and a v5 danger label in bold. Every level is 24 px tall with 8 px sides, 11.5 px mono labels and square corners; colours change over v5.motion-fast. Under a hovering pointer, primary takes the v5 primary-hover fill and the others the v5 hover fill, and danger's label turns heading; a mouse press keeps that look, while Space held with the pointer away fills tertiary and danger with the v5 select fill. icon draws a 16 px J3Icon 8 px before the label in the v5 icon colour (danger and disabled buttons keep the label colour); the icon slot takes its place. Without a label the button is an 18 px icon in a 32 px square, or 20 px in 36 px for primary. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill and a not-allowed cursor, unchanged under the pointer. loading sets aria-busy and aria-disabled, hides the label at the same width (the button keeps its label colour, primary's turns transparent, as v1.38; an element in the label is hidden by opacity, so a text or element label still names the button) and turns one 12 px arc in its middle once every v5.busy-turn (650 ms), in heading on primary, v5 active on secondary, the label colour on tertiary and v5 danger on danger; the arc stops under reduced motion. A busy button keeps its level's look under the pointer, on keyboard focus and when pressed, including the row look below and the v5 select fill of a tertiary or danger button held with Space. Announce the busy action's result yourself; the button does not speak. A button that shares a line with other controls (in a J3Cluster, a button group, a split button or a toolbar even when it wraps, or beside another control in any other parent) takes v1.38's row look once mounted: secondary and tertiary labels turn v5 text rose, heading on hover, keyboard focus and when pressed, selected, expanded or current (a touch press keeps the rose label, as v1.38), and icons on every level take the label colour; a standalone button keeps its bright label and heading icon. Each row container shares one ResizeObserver and one MutationObserver among its buttons, released with the last; server-rendered markup shows the standalone look until it hydrates, with no layout change. A parent that owns a button's place sets a tone with these CSS custom properties instead of restyling the button, and each falls back to the look above when unset: --j3-button-tertiary-border (a tertiary button's frame, default 1 px solid transparent), --j3-button-tertiary-icon-only-color (an enabled icon-only tertiary button's text colour outside a row, default v5 text; it colours slotted content and the busy arc, not a J3Icon glyph, which keeps its v5 icon colour), --j3-button-tertiary-press-bg (a tertiary button's fill while pressed with the pointer away, default v5 select), --j3-button-secondary-row-color (a secondary button's resting label in a row, default v5 text), --j3-button-danger-bg (a danger button's fill at rest and while pressed with the pointer away, default none at rest and v5 select pressed), --j3-button-danger-hover-color (a danger button's label under the pointer, default v5 heading), --j3-button-danger-color (its resting label, default v5 danger), --j3-button-danger-border (its border colour, default v5 active), --j3-button-danger-hover-bg (its fill under the pointer, busy or not, default v5 hover), --j3-button-danger-hover-border (its border colour under the pointer while not busy, default its resting border) and --j3-button-danger-arc (its busy arc, default v5 danger). They inherit, so set them on the button or on the region that holds it; J3Dialog sets them for its Close and footer buttons, and J3ConfirmDialog for its filled danger confirm. Disabled buttons keep their own fill and border colour. Not ported from v1.38: its mark slot (drawn before the icon), which no v1.38 specimen or rule draws, so it has no look to match. Selection follows the provider.
 
 ## Focus ring
 
@@ -755,6 +755,17 @@ Import from `@j3w1/ui`.
 - `--density-control-padding-x`
 - `--font-weight-bold`
 - `--font-weight-regular`
+- `--j3-button-danger-arc`
+- `--j3-button-danger-bg`
+- `--j3-button-danger-border`
+- `--j3-button-danger-color`
+- `--j3-button-danger-hover-bg`
+- `--j3-button-danger-hover-border`
+- `--j3-button-danger-hover-color`
+- `--j3-button-secondary-row-color`
+- `--j3-button-tertiary-border`
+- `--j3-button-tertiary-icon-only-color`
+- `--j3-button-tertiary-press-bg`
 - `--mono`
 - `--radius-none`
 - `--v5-motion-busy-turn`
@@ -5491,7 +5502,7 @@ While closed, the dialog adds no tab stop; open it from your own trigger via v-m
 
 ## Accessibility
 
-Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label="Dialog" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy="true" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained; busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label="Dialog" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy="true" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained; busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -5531,8 +5542,13 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-backdrop`
+- `--color-v5-bright`
 - `--color-v5-canvas`
 - `--color-v5-control`
+- `--color-v5-danger`
+- `--color-v5-danger-fill`
+- `--color-v5-danger-fill-border`
+- `--color-v5-danger-fill-hover`
 - `--color-v5-heading`
 - `--color-v5-line`
 - `--color-v5-text`
@@ -5613,7 +5629,7 @@ Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-mode
 
 ## Accessibility
 
-A full-height modal side panel built on J3Dialog (role dialog, aria-modal true, named by its title, defaulting to "Details", with aria-busy="true" on the drawer content and a sibling polite status announcement inside the modal boundary outside the busy subtree when busy=true) on v5 canvas over color.v5.backdrop (D-055). side="right" (default) uses a 1 px v5 control frame, docks to the right edge at 320 px (480 px for md or lg) and full viewport height on desktop, and becomes a bottom sheet (full width, anchored above the visual viewport bottom, auto height up to 85 dvh) on narrow phones (600 px and below) with swipe-down dismissal on the header. side="left" uses a 1 px v5 line frame (v1.38 html:2194) and stays a full-height side panel on the left edge at every viewport (capped at 100 vw minus 48 px on narrow phones, used for mobile navigation drawers). Reuses J3Dialog's wrapping 40 px min-height header, one-device-pixel title line, tertiary icon-only J3Button Close action, J3ScrollArea body, and optional header-actions and footer slots with the scroll-aware footer divider. Selection follows the provider and defaults to on for content.
+A full-height modal side panel built on J3Dialog (role dialog, aria-modal true, named by its title, defaulting to "Details", with aria-busy="true" on the drawer content and a sibling polite status announcement inside the modal boundary outside the busy subtree when busy=true) on v5 canvas over color.v5.backdrop (D-055). side="right" (default) uses a 1 px v5 control frame, docks to the right edge at 320 px (480 px for md or lg) and full viewport height on desktop, and becomes a bottom sheet (full width, anchored above the visual viewport bottom, auto height up to 85 dvh) on narrow phones (600 px and below) with swipe-down dismissal on the header. side="left" uses a 1 px v5 line frame (v1.38 html:2194) and stays a full-height side panel on the left edge at every viewport (capped at 100 vw minus 48 px on narrow phones, used for mobile navigation drawers). Reuses J3Dialog's wrapping 40 px min-height header, one-device-pixel title line, tertiary icon-only J3Button Close action, footer button tones, J3ScrollArea body, and optional header-actions and footer slots with the scroll-aware footer divider. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -5661,7 +5677,127 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
-- J3ConfirmDialog
+- [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3ConfirmDialog
+
+Theme 5.0.0-alpha.0 · Overlays > Dialogs
+
+[Documentation](https://j3w1.github.io/theme/components/j3confirmdialog/)
+
+Ask for confirmation before discarding work.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3Button, J3ConfirmDialog } from "@j3w1/ui";
+
+const visible = ref(false);
+const deleting = ref(false);
+
+async function deleteDraft(): Promise<void> {
+  deleting.value = true;
+  await new Promise((resolve) => setTimeout(resolve, 800)); // Your request goes here.
+  deleting.value = false;
+  visible.value = false;
+}
+</script>
+
+<template>
+  <J3Button variant="danger" @click="visible = true">Delete draft</J3Button>
+  <J3ConfirmDialog
+    v-model:open="visible"
+    title="Delete draft?"
+    message="Removes the draft permanently."
+    confirm="Delete draft"
+    danger
+    :loading="deleting"
+    @confirm="deleteDraft"
+  />
+</template>
+```
+
+## Usage
+
+Put the safe action first. The parent owns completion and closes the model once the action succeeds.
+
+### Do and don't
+
+- Do: Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title.
+- Don't: Don’t rely on native window.confirm() or mismatch title and body copy.
+
+### On phones
+
+The decision stays compact and the action footer remains reachable.
+
+## States
+
+- Standard confirm
+- Danger filled confirm
+- Async busy confirm
+
+## Keyboard
+
+Built on J3Dialog: while closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening moves focus to the safe action, the first button in the footer, unless an input in the default slot comes before it. Tab and Shift+Tab move between the safe action, the confirm button and Close (and a scrolling body) without leaving the dialog; Enter or Space presses the focused button. The safe action emits cancel and then update:open(false). Escape, a backdrop press and Close only emit update:open(false); persistent ignores Escape and backdrop presses. The confirm button only emits confirm: the parent runs the action, sets loading while it runs, and closes the model once it succeeds. While loading, focus stays where it is, and no key or press cancels, closes or confirms again. Closing returns focus to the element that was focused before opening.
+
+## Accessibility
+
+J3Dialog's native modal dialog (role dialog, aria-modal true) named by title, which defaults to "Confirm", with J3Dialog's frame, title line, scrolling body, widths and phone layout over color.v5.backdrop (D-055). message is plain body text; the default slot replaces it. The footer holds two J3Buttons in reading order: the safe action (secondary, "Cancel" by default), then the confirm button (primary, "Confirm" by default). Name the confirm button after its action, such as "Delete draft". danger makes the confirm button a filled danger button: heading text on the v5 danger-fill (6.92:1) in a v5 danger-fill-border frame, with the v5 danger-fill-hover fill (5.57:1) and a bright border under the pointer, unchanged while busy (D-083); the wording, not the colour, must say that the action is destructive. loading sets aria-busy on the content and on the confirm button, whose label keeps its name and width behind the 12 px arc, marks the safe action aria-disabled while it stays focusable and keeps its look, as v1.38 does, and announces "Working" politely from inside the modal. Report a failed action in the default slot and clear loading, so that both choices work again. Under forced colours the browser draws the frame, buttons and labels in system colours, the busy arc uses ButtonText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The close button (when open): J3Button's ring.
+- The body scroll area viewport, when the content scrolls (tabindex 0): J3ScrollArea's ring.
+- The safe action (when open): J3Button's ring.
+- The danger confirm button (when open): J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `message` | `string` | No | — |
+| `confirm` | `string` | No | — |
+| `cancel` | `string` | No | — |
+| `danger` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `confirm` | — |
+| `cancel` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
+## Tokens
+
+- `--color-v5-bright`
+- `--color-v5-danger-fill`
+- `--color-v5-danger-fill-border`
+- `--color-v5-danger-fill-hover`
+- `--color-v5-heading`
+
+## Related
+
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
 - [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Badge
@@ -13600,7 +13736,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
-- J3ConfirmDialog
+- [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
 - [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3MessageList

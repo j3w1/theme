@@ -2,7 +2,6 @@
 // Inventory C2 row 22 (Overlays > Dialogs): Standard confirm, Danger filled confirm and Async busy confirm in #states.
 // Listed here are only the value differences that existing rulings already give J3Dialog's shared parts. The danger
 // button has v1.38's exact colours through the D-083 roles. Pixel pins wait for a hosted run.
-import { buildA87DialogButtonEntries } from "../helpers/a87-dialog-button-guard.mjs";
 
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample > section.inline-dialog`;
 const kit = "#parity-confirm-dialog";
@@ -11,12 +10,6 @@ const PROSE_LINE_HEIGHT = {
   cause: "The inline dialog root and content wrapper inherit J3Provider's body line-height instead of the v1.38 docs article's 1.6; neither holds direct text.",
   removalTrigger: "permanent",
 };
-const DIALOG_BUTTON = {
-  ruling: "A87.1 (as A86.2): v1.38 restyles buttons inside a dialog (docs-site-v1.38.html:1310 header close, :1314 footer Cancel); the kit uses the shipped J3Button until #450 adds documented tone hooks",
-  cause: "The header close and footer Cancel use the shipped J3Button instead of v1.38's dialog-context colours and borders until #450 lands.",
-  removalTrigger: 450,
-};
-const SIDES = ["top", "right", "bottom", "left"];
 
 const danger = { title: "Delete draft?", message: "Removes the draft permanently.", confirm: "Delete", danger: true };
 
@@ -61,14 +54,5 @@ export default {
           id: `a50-confirm-${part}-line-height-s${String(scale).replace(".", "-")}`,
           ...PROSE_LINE_HEIGHT, state: "*", scale, part, property: "line-height", v138, kit: kitValue,
         }))),
-    ...buildA87DialogButtonEntries([
-      ...SIDES.flatMap((side) => [
-        { id: `a87-1-confirm-close-border-${side}-width`, ...DIALOG_BUTTON, state: "*", part: "close", property: `border-${side}-width`, v138: "0px", kit: "1px" },
-        { id: `a87-1-confirm-close-border-${side}-style`, ...DIALOG_BUTTON, state: "*", part: "close", property: `border-${side}-style`, v138: "none", kit: "solid" },
-        { id: `a87-1-confirm-close-border-${side}-color`, ...DIALOG_BUTTON, state: "*", part: "close", property: `border-${side}-color`, v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-      ]),
-      { id: "a87-1-confirm-close-color", ...DIALOG_BUTTON, state: "*", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
-      { id: "a87-1-confirm-cancel-color", ...DIALOG_BUTTON, state: "*", part: "cancel", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
-    ]),
   ],
 };

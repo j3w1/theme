@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import UI, { J3Button, J3ConfirmDialog, J3Provider } from "../src/index";
+import UI, { J3Button, J3ConfirmDialog, J3Dialog, J3Provider } from "../src/index";
 import { confirmDialogMetadata } from "../src/metadata/confirm-dialog";
+import { buttonLook, type ButtonState } from "./helpers/button-cascade";
+import { readUiStyles } from "./helpers/styles";
 
 // Behaviour suite for J3ConfirmDialog (C2 row 22, #392), v1.38 messages.js J3ConfirmDialog on Dialog.vue:
 // the safe action first and focused, parent-owned completion, and no dismissal or second confirm while busy.
@@ -259,11 +261,38 @@ describe("J3ConfirmDialog (C2-15)", () => {
     expect(Object.keys(confirmDialogMetadata.methods)).toEqual(["open", "close"]);
   });
 
-  it("fills only the danger confirm, from v5 roles, and keeps the busy arc readable in forced colours", () => {
+  it("uses no literal colour and keeps the busy arc readable in forced colours", () => {
     const css = readFileSync(path.resolve(__dirname, "../src/styles/components/j3confirmdialog.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toMatch(/\.j3-button--danger:not\(:disabled\) \{[^}]*background-color: var\(--color-v5-danger-fill\);[^}]*color: var\(--color-v5-heading\);/s);
-    expect(css).toMatch(/@media \(hover: hover\)[\s\S]*:hover:not\(:disabled, \.j3-button--busy\)/);
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.j3-button-arc \{ color: ButtonText; \}/);
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
+  });
+
+  it("fills only its danger confirm through J3Button's hooks, over J3Dialog's canvas footer fill, and ignores the pointer while busy (A183)", () => {
+    const css = readUiStyles();
+    const v5 = (role: string) => `var(--color-v5-${role})`;
+    const root = mount({
+      setup() {
+        provide("j3-specimen", true);
+        return () => [
+          h(J3ConfirmDialog, { id: "danger", open: true, danger: true }),
+          h(J3ConfirmDialog, { id: "busy", open: true, danger: true, loading: true }),
+          h(J3ConfirmDialog, { id: "standard", open: true }),
+          h(J3Dialog, { id: "plain", open: true, title: "Delete draft?" }, { footer: () => [h(J3Button, () => "Cancel"), h(J3Button, { variant: "danger" }, () => "Delete")] }),
+        ];
+      },
+    }, { attachTo: document.body }).element.parentElement!;
+    const look = (id: string, states: ButtonState[] = []) => {
+      const { color, background, borderColor } = buttonLook(css, root.querySelector(`#${id} footer > button:last-child`)!, states);
+      return { color, background, borderColor };
+    };
+    const filled = { color: v5("heading"), background: v5("danger-fill"), borderColor: v5("danger-fill-border") };
+    const hovered = { color: v5("heading"), background: v5("danger-fill-hover"), borderColor: v5("bright") };
+    for (const states of [[], ["active"], ["focus-visible"]] as ButtonState[][]) expect(look("danger", states), `${states}`).toEqual(filled);
+    for (const states of [["hover"], ["hover", "active"]] as ButtonState[][]) expect(look("danger", states), `${states}`).toEqual(hovered);
+    for (const states of [[], ["hover"], ["active"], ["hover", "active"], ["focus-visible"]] as ButtonState[][]) expect(look("busy", states), `busy ${states}`).toEqual(filled);
+    // Every other button keeps its own look: a primary confirm, and a danger button in a plain J3Dialog.
+    expect(look("standard").background).toBe("var(--color-action-primary-bg)");
+    expect(look("plain")).toEqual({ color: v5("danger"), background: v5("canvas"), borderColor: v5("active") });
+    expect(look("plain", ["hover"])).toEqual({ color: v5("danger"), background: v5("hover"), borderColor: v5("active") });
   });
 });
