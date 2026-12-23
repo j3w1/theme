@@ -393,6 +393,30 @@ describe("Composer drafts and locks", () => {
       wrapper.unmount();
     });
 
+  it.each(["readonly", "loading", "disabled"])(
+    "keeps the app's new text when %s is bound before v-model and both change in one update", async flag => {
+      const text = ref(""), locked = ref(false), sent: string[] = [];
+      // A compiled template sets props in attribute order; h() always sets modelValue first and hides the fault.
+      const wrapper = mount(defineComponent({
+        components: { J3Composer },
+        setup: () => ({ text, locked, onSend: (value: string) => { sent.push(value); } }),
+        template: `<J3Composer :${flag}="locked" v-model.lazy="text" @send="onSend" />`,
+      }));
+      const area = wrapper.get("textarea");
+      area.element.value = "half typed";
+      await area.trigger("input");
+      text.value = "proposal";
+      locked.value = true;
+      await nextTick();
+      expect(text.value).toBe("proposal");
+      expect(area.element.value).toBe("proposal");
+      locked.value = false;
+      await nextTick();
+      await area.trigger("keydown", { key: "Enter" });
+      expect(sent).toEqual(["proposal"]);
+      wrapper.unmount();
+    });
+
   it("keeps text from an unfinished composition when a lock arrives, and sends nothing", async () => {
     const { wrapper, text, extra, sent, area } = lazyComposer();
     await area.trigger("compositionstart");
@@ -466,7 +490,8 @@ describe("Composer drafts and locks", () => {
     expect(wrapper.get("textarea").element.value).toBe("");
     await wrapper.get("textarea").trigger("keydown", { key: "Enter" });
     expect(sent).toEqual([]);
-    expect(drafts.value.b).toBe("");
+    // Replacing the keyed composer drops the uncommitted draft, as v-model.lazy does.
+    expect(drafts.value).toEqual({ a: "", b: "" });
     wrapper.unmount();
   });
 

@@ -97,6 +97,8 @@ const submitted = ref<string>();
 let submitting = false;
 // An edit under a lazy model that no change event has committed yet.
 let uncommitted = false;
+// The model value that edit started from: a draft never overwrites a value the app has set since.
+let editBase: string | undefined;
 // While sending, the built-in actions turn inert instead of disabled: v1.38 keeps them at full strength.
 const lockedActions = computed(() => isLocked.value || props.loading);
 const sendingAttrs = computed<Record<string, unknown>>(() => (props.loading ? { inert: true } : {}));
@@ -108,6 +110,7 @@ watch(model, next => {
 function edit(event: Event): void {
   if (lockedActions.value) return;
   submitted.value = undefined;
+  if (!uncommitted) editBase = model.value;
   uncommitted = Boolean(props.modelModifiers?.lazy);
   onInput(event);
 }
@@ -119,7 +122,8 @@ function commit(event: Event): void {
 }
 
 function commitDraft(): void {
-  if (uncommitted) model.value = normalize(value.value);
+  // The lock watcher can run before the model's own watchers, so compare the value itself.
+  if (uncommitted && model.value === editBase) model.value = normalize(value.value);
   uncommitted = false;
 }
 
