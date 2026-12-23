@@ -118,6 +118,7 @@
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
 @import "./components/j3filebrowser.css";
+@import "./components/j3remoteframe.css";
 @import "./components/j3textviewer.css";
 /* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3code.css";
