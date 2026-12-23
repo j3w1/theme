@@ -190,10 +190,26 @@ it("J3TextField clearable shows a named clear × only while there is a value, wh
   expect(wrapper.find(".j3-text-field-clear").exists()).toBe(false);
 });
 
-it("J3TextField loading sets aria-busy and shows the Checking status; prefix and suffix sit around the input", () => {
+it("J3TextField keeps one status outside the busy box and changes only its text (#236)", async () => {
+  const wrapper = mount(J3TextField, { props: { label: "Amount" } });
+  const status = wrapper.get("[role=status]").element;
+  expect(status.textContent).toBe("");
+  for (let round = 0; round < 2; round++) {
+    await wrapper.setProps({ loading: true });
+    expect(status.textContent).toBe("Checking");
+    expect(status.closest("[aria-busy=true]")).toBeNull();
+    expect(wrapper.findAll("[role=status]").map(found => found.element)).toEqual([status]);
+    await wrapper.setProps({ loading: false });
+    expect(status.textContent).toBe("");
+    expect(wrapper.get("[role=status]").element).toBe(status);
+  }
+});
+
+it("J3TextField loading sets aria-busy, draws the arc and says Checking; prefix and suffix sit around the input", () => {
   const wrapper = mount(J3TextField, { props: { label: "Amount", loading: true }, slots: { prefix: () => "S/", suffix: () => "PEN" } });
   expect(wrapper.get(".j3-text-field-box").attributes("aria-busy")).toBe("true");
-  expect(wrapper.get(".j3-text-field-busy").attributes()).toMatchObject({ role: "status", "aria-label": "Checking" });
+  expect(wrapper.get(".j3-text-field-busy").attributes("aria-hidden")).toBe("true");
+  expect(wrapper.get("[role=status]").text()).toBe("Checking");
   const box = [...wrapper.get(".j3-text-field-box").element.children].map(el => el.className.split(" ").at(-1));
   expect(box).toEqual(["j3-text-field-addon--prefix", "j3-text-field-input", "j3-text-field-busy", "j3-text-field-addon--suffix"]);
   const idle = mount(J3TextField, { props: { label: "Amount" } });

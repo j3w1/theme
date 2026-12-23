@@ -3097,6 +3097,7 @@
     "j3-text-field-error",
     "j3-text-field-input",
     "j3-text-field-label",
+    "j3-text-field-status",
     "j3-text-viewer",
     "j3-text-viewer--empty",
     "j3-text-viewer--error",

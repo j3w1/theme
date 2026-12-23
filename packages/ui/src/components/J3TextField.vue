@@ -67,7 +67,7 @@ defineExpose({ focus: () => input.value?.focus() });
         @change="onChange"
         @blur="resetDraft"
       />
-      <span v-if="loading" class="j3-text-field-busy" role="status" aria-label="Checking"></span>
+      <span v-if="loading" class="j3-text-field-busy" aria-hidden="true"></span>
       <button
         v-if="clearable && value && !readonly && !wiring.disabled"
         type="button"
@@ -82,6 +82,8 @@ defineExpose({ focus: () => input.value?.focus() });
       </button>
       <span v-if="slots.suffix" class="j3-text-field-addon j3-text-field-addon--suffix"><slot name="suffix" /></span>
     </div>
+    <!-- Always here, outside the aria-busy box, so only its text changes when loading starts and ends (#236). -->
+    <span class="j3-text-field-status" role="status">{{ loading ? "Checking" : "" }}</span>
     <span v-if="error" :id="wiring.errorId" class="j3-text-field-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
   </div>
 </template>
