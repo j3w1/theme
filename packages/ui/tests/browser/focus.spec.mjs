@@ -239,6 +239,11 @@ focusTest("Focus table: Tab reaches exactly the listed stops and draws each list
     "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3Drawer button.j3-dialog-close",
     "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    // Opened and checked in hovercard.spec.mjs: Close is drawn only on the phone sheet.
+    "J3HoverCard button.j3-hovercard-close",
+    "J3HoverCard .j3-hovercard-scroll > .j3-scroll-area-viewport",
+    "J3ShortcutsDialog button.j3-dialog-close",
+    "J3ShortcutsDialog .j3-dialog-body > .j3-scroll-area-viewport",
   ]);
 });
 
@@ -430,7 +435,7 @@ focusTest("Focus table: J3Menu open parts", {
 });
 
 // Close (J3Button ring) and the scrolling body viewport (J3ScrollArea ring).
-for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawer", "__setFocusDrawerOpen"]]) {
+for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawer", "__setFocusDrawerOpen"], ["J3ShortcutsDialog", "__setFocusShortcutsOpen"]]) {
   focusTest(`Focus table: ${cmpName} open parts`, {
     states: ["focus-visible"], variants: ["open"],
     note: "Close takes initial focus; Tab cycles through the body viewport and Close with their listed rings.",

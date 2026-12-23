@@ -4,9 +4,9 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 const NAMES = { named: "report.html", empty: "harness.html", blank: "report.html", routed: "report.html", "routed-blank": "harness.html" };
 
 test("J3Link downloads a same-origin file once, without the router, a new tab or a new-tab note", verification({
-  component: "j3link", category: "pointer",
+  component: "j3link", category: "keyboard",
   states: ["default"], variants: ["download named", "download empty", "target _blank", "routed", "external", "disabled"],
-  note: "Real Chromium downloads from the test server. Accessible names and descriptions are Chromium's; no manual screen reader claim.",
+  note: "Real Chromium downloads from the test server, four by mouse and one with Enter. Accessible names and descriptions are Chromium's; no manual screen reader claim.",
 }), async ({ page, context }) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/link-download.ts").then(() => undefined));

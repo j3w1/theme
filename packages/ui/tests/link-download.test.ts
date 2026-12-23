@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick, ref } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { J3Link } from "../src/index";
@@ -56,6 +56,7 @@ describe("J3Link downloads", () => {
 
   it.each([{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }])("leaves a click with %o to the browser", init => {
     const { wrapper, push, anchor } = routed({ download: "" });
+    expect(anchor.element.hasAttribute("download")).toBe(true);
     expect(click(anchor.element, init)).toBe(false);
     expect(push).not.toHaveBeenCalled();
     wrapper.unmount();
@@ -101,5 +102,49 @@ describe("J3Link downloads", () => {
     expect(html).toMatch(/<a[^>]* download(=""|[ >])/);
     expect(html).not.toContain("_blank");
     expect(html).not.toContain("new tab");
+  });
+
+  it("hydrates a server-rendered download without a mismatch", async () => {
+    const view = () => h(J3Link, { href: "/report.pdf", label: "Report", download: "", target: "_blank" });
+    const root = document.body.appendChild(document.createElement("div"));
+    root.innerHTML = await renderToString(createSSRApp(view));
+    const problems = [vi.spyOn(console, "warn"), vi.spyOn(console, "error")].map(spy => spy.mockImplementation(() => {}));
+    const app = createSSRApp(view);
+    app.mount(root);
+    expect(root.querySelector("a")!.getAttribute("download")).toBe("");
+    for (const spy of problems) expect(spy).not.toHaveBeenCalled();
+    app.unmount();
+    root.remove();
+  });
+
+  it("lets a click listener cancel the download", () => {
+    const { wrapper, push, anchor } = routed({ download: "", onClick: (event: MouseEvent) => event.preventDefault() });
+    expect(anchor.element.hasAttribute("download")).toBe(true);
+    expect(click(anchor.element)).toBe(true);
+    expect(push).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("follows a changed and a removed download", async () => {
+    const download = ref<string | null>("may.pdf");
+    const wrapper = mount(() => h(J3Link, { href: "/report.pdf", label: "Report", target: "_blank", download: download.value }));
+    expect(wrapper.get("a").attributes()).toMatchObject({ download: "may.pdf" });
+    download.value = "june.pdf";
+    await nextTick();
+    expect(wrapper.get("a").attributes("download")).toBe("june.pdf");
+    expect(wrapper.find(".j3-link-sr").exists()).toBe(false);
+    download.value = null;
+    await nextTick();
+    expect(wrapper.get("a").element.hasAttribute("download")).toBe(false);
+    expect(wrapper.get("a").attributes("target")).toBe("_blank");
+    expect(wrapper.find(".j3-link-sr").exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("adds no new-tab description to a named download", () => {
+    const { wrapper, anchor } = routed({ download: "", target: "_blank", "aria-label": "May report", "aria-description": "PDF, 5 MB" });
+    expect(anchor.attributes("aria-describedby")).toBeUndefined();
+    expect(anchor.attributes("aria-description")).toBe("PDF, 5 MB");
+    wrapper.unmount();
   });
 });

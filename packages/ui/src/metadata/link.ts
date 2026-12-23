@@ -22,7 +22,10 @@ export interface J3LinkProps {
   to?: J3RouteLocation;
   /** The link text, when the default slot is empty. */
   label?: string;
-  /** Opens in a new tab with the ↗ mark even when the destination is not absolute http or https. */
+  /**
+   * Opens in a new tab with the ↗ mark even when the destination is not absolute http or https. A link that downloads
+   * (a download attribute on a relative or routed destination) stays on the page and ignores it.
+   */
   external?: boolean;
   /** Keeps the link in place at 38 %, out of the tab order, not activatable, and announced as disabled. */
   disabled?: boolean;

@@ -442,3 +442,26 @@ test("J3Menu hydrates server-rendered HTML with zero console errors or mismatche
   await expect(page.locator('#ssr-menu [role="menu"]')).toBeVisible();
   expect(warnings).toEqual([]);
 });
+
+test("J3Menu in a shadow root judges where focus lands after an item blurred to nothing (#513)", verification({
+  component: "j3menu", category: "keyboard",
+  states: ["open", "closed"], variants: ["default", "custom-trigger"],
+  note: "Chromium event retargeting and native slots, in open and closed shadow roots: after item.blur(), focus beside the menu or in the outer document closes it with one update:open(false); focus on its own trigger, a slotted trigger or a custom element's shadow button keeps it open. The blur is scripted. No screen-reader check.",
+}), async ({ page }) => {
+  await fixture(page);
+  const run = (...args) => page.evaluate(async input => {
+    const { lostFocusInShadow } = await import("/tests/browser/menu.ts");
+    return lostFocusInShadow(...input);
+  }, args);
+
+  for (const mode of ["open", "closed"]) {
+    for (const to of ["root", "document"]) {
+      expect(await run(mode, "own", to), `${mode} root, focus in the ${to}`)
+        .toEqual({ focused: true, afterBlur: [], landed: true, updates: [false], open: false });
+    }
+    for (const trigger of ["own", "slotted", "custom"]) {
+      expect(await run(mode, trigger, "trigger"), `${mode} root, ${trigger} trigger`)
+        .toEqual({ focused: true, afterBlur: [], landed: true, updates: [], open: true });
+    }
+  }
+});

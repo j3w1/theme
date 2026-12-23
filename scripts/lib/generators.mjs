@@ -13,7 +13,8 @@ import { z } from "zod";
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
-import { repoRoot, digestMap, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
+import { repoRoot, exists, listFiles, pruneOrphans, readJson, readText, replaceMarkerBlock, sha256, stableJson, writeOrCheck } from "./fs.mjs";
+import { digestsGenerator } from "./digest-ledger.mjs";
 import { statusOf, toCss, toResolvedExport } from "./tokens.mjs";
 import { buildCss, buildDensityCss } from "./css.mjs";
 import { loadDeclaredPairs, validateDocs, validatePorts, validateReferences } from "./validators.mjs";
@@ -251,7 +252,7 @@ export const coverageGenerator = {
 };
 
 const guideStat = (path) => {
-  const stat = sync.lstatSync(path);
+  const stat = sync.lstatSync(path, { bigint: true });
   if (!stat.isFile()) throw new Error(`${path} must be a regular file, not a symlink or directory`);
   return stat;
 };
@@ -268,9 +269,15 @@ const readGuide = async (path, previous) => {
       }
     };
     verify(initial);
-    verify(await handle.stat());
+    const before = await handle.stat({ bigint: true });
+    verify(before);
     const source = await handle.readFile();
-    verify(guideStat(path));
+    const after = guideStat(path);
+    verify(after);
+    // An in-place write keeps the inode and mode. Edits after this check are not detected.
+    if (["size", "mtimeNs", "ctimeNs"].some((key) => after[key] !== before[key])) {
+      throw new Error(`${path} changed during generation`);
+    }
     return { source, stat: expected, hash: sha256(source) };
   } finally {
     await handle.close();
@@ -283,7 +290,7 @@ const stageGuide = (guide) => {
   guide.temp = temp;
   try {
     sync.writeFileSync(fd, guide.output);
-    sync.fchmodSync(fd, guide.stat.mode & 0o777);
+    sync.fchmodSync(fd, Number(guide.stat.mode) & 0o777);
     sync.fsyncSync(fd);
   } finally {
     sync.closeSync(fd);
@@ -410,17 +417,6 @@ export const parityPermanentDifferencesGenerator = {
     await write("exports/parity/permanent-differences.md", md, { check, changed, files });
     const permanentCount = collected.entries.filter((e) => e.removalTrigger === "permanent").length;
     return { files, changed, note: `${permanentCount} permanent` };
-  },
-};
-
-export const digestsGenerator = {
-  name: "digests",
-  async run({ manifest, check }) {
-    const changed = [];
-    const files = [];
-    const entries = await digestMap(await listFiles("exports", { filter: (f) => f !== "exports/digests.json" }));
-    await write("exports/digests.json", stableJson({ schemaVersion: 1, theme: manifest.name, version: manifest.version, algorithm: "sha256 over the file bytes with LF line endings, base64", files: entries }), { check, changed, files });
-    return { files, changed, note: `${Object.keys(entries).length} files` };
   },
 };
 
