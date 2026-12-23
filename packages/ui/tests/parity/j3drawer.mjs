@@ -1,6 +1,5 @@
 // J3Drawer against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C2 row 23 (Overlays > Dialogs): Right side (320 px) and Left side (320 px) in #states.
-import { buildA87DialogButtonEntries } from "../helpers/a87-dialog-button-guard.mjs";
 
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .open-sample.drawer-stage > section.j3-drawer`;
 const kit = "#parity-drawer";
@@ -12,10 +11,6 @@ const A29_TITLE =
   "A29: at 1.25 and 1.5 dppx v1.38 draws header::after unscaled at 1 CSS px thick (1.25 or 1.5 device px of coverage), whereas the kit scales it to 1 device pixel of coverage (A29)";
 const A29_CAUSE =
   "v1.38 draws an unscaled 1 CSS px header::after title line at 1.25/1.5 DPR where the kit draws a 1-device-pixel hairline (A29).";
-const A87_1_RULING =
-  "A87.1 (as A86.2): v1.38 restyles child buttons in dialog context (docs-site-v1.38.html:1310 header close 0 px border and --bright color); kit uses shipped J3Button unchanged until #450 adds documented tone hooks";
-const A87_1_CLOSE_CAUSE =
-  "Header close uses shipped tertiary J3Button (1 px transparent border, text color) instead of v1.38 dialog-context override (0 px none border, bright color; 0 changed pixels) until #450 lands.";
 const A87_2_RULING =
   "A87.2: v1.38 defect: modal content overflows its frame at high text scale (star 156, WCAG 1.4.4); kit constrains content to the frame and wraps titles without clipping, keeping close and footer buttons inside the frame and the body scrollable (verified in dialog-drawer.spec.mjs)";
 const A87_2_CAUSE =
@@ -30,16 +25,6 @@ const LINE_HEIGHT_SCALES = [
   [1.3, "s1-3", "27.04px", "23.4px"],
   [2, "s2", "41.6px", "36px"],
 ];
-const SIDES = ["top", "right", "bottom", "left"];
-
-const A87_1_ENTRIES = buildA87DialogButtonEntries([
-  ...SIDES.flatMap((side) => [
-    { id: `a87-1-close-border-${side}-width`, ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: `border-${side}-width`, v138: "0px", kit: "1px" },
-    { id: `a87-1-close-border-${side}-style`, ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: `border-${side}-style`, v138: "none", kit: "solid" },
-    { id: `a87-1-close-border-${side}-color`, ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: `border-${side}-color`, v138: "rgb(255, 162, 167)", kit: "rgba(0, 0, 0, 0)" },
-  ]),
-  { id: "a87-1-close-color", ruling: A87_1_RULING, cause: A87_1_CLOSE_CAUSE, removalTrigger: 450, state: "*", part: "close", property: "color", v138: "rgb(255, 162, 167)", kit: "rgb(233, 148, 153)" },
-]);
 
 export default {
   id: "j3drawer",
@@ -104,7 +89,6 @@ export default {
         kit: kitVal,
       })),
     ),
-    ...A87_1_ENTRIES,
     ...["content", "header", "body"].flatMap((part) => [
       { id: `a87-2-right-${part}-width-desktop-s1-3`, ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "rightSide", scale: 1.3, touch: false, part, property: "width", v138: 122, kit: 118 },
       { id: `a87-2-right-${part}-width-desktop-s2`, ruling: A87_2_RULING, cause: A87_2_CAUSE, removalTrigger: "permanent", state: "rightSide", scale: 2, touch: false, part, property: "width", v138: 152, kit: 118 },

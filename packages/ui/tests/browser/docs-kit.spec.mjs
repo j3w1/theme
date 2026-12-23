@@ -55,7 +55,7 @@ test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and
   for (const link of [firstOutlineLink, secondOutlineLink]) {
     await expect(link).toHaveCSS("background-image", "none");
     await expect(link).toHaveCSS("text-decoration-line", "none");
-    expect(await link.evaluate((el) => el.parentElement.clientWidth - el.getBoundingClientRect().width)).toBe(0);
+    expect(await link.evaluate((el) => el.parentElement.getBoundingClientRect().right - el.getBoundingClientRect().right)).toBe(0);
   }
   if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
     await secondOutlineLink.hover();

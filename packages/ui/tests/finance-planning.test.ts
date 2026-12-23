@@ -656,6 +656,83 @@ describe("J3PnLCalendar", () => {
     wrapper.unmount();
   });
 
+  it("adds up entries for the same day in the cell, month net, tooltip, ARIA text, detail, event and table (#599)", async () => {
+    const days = [{ day: 3, amount: 100 }, { day: 5, amount: 18 }, { day: 3, amount: -40 }];
+    const wrapper = mount(J3PnLCalendar, { props: { month: "Dec 2026", currency: "USD", days } });
+    expect(wrapper.get(".j3-pnl-cal-net .j3-money-num").text()).toBe("+$78.00");
+    const cells = wrapper.findAll(".j3-heat-cell");
+    expect(cells).toHaveLength(2);
+    expect(cells[0]!.get("small").text()).toBe("+60");
+
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("focus");
+    expect(slider.attributes("aria-valuetext")).toBe("Dec 2026 · 3 · Value 60");
+    expect(wrapper.get(".j3-plot-tip").text()).toBe("Dec 2026 · 3 · Value 60");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("select")).toEqual([[{ day: 3, amount: 60 }]]);
+    expect(wrapper.get(".j3-pnl-cal-detail .j3-money-num").text()).toBe("+$60.00");
+    expect(days[0]).toEqual({ day: 3, amount: 100 });
+
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    const rows = wrapper.findAll("tbody tr");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]!.text()).toContain("60");
+    wrapper.unmount();
+  });
+
+  it("shows a same-day sum of decimals without floating-point noise (#599)", async () => {
+    const wrapper = mount(J3PnLCalendar, { props: { days: [{ day: 3, amount: 100.1 }, { day: 3, amount: 200.2 }] } });
+    expect(wrapper.get(".j3-heat-cell small").text()).toBe("+300.3");
+    await wrapper.get('[role="slider"]').trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("select")).toEqual([[{ day: 3, amount: 300.3 }]]);
+    wrapper.unmount();
+  });
+
+  it("never adds different currencies on one day together (#599)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const days = [
+      { day: 3, amount: 100 },
+      { day: 3, amount: 25, currency: "EUR" },
+      { day: 3, amount: -40, currency: "usd" },
+    ];
+    const wrapper = mount(J3PnLCalendar, { props: { month: "Dec 2026", currency: "USD", days } });
+    expect(wrapper.get('.j3-pnl-cal-net [aria-label="Mixed currencies"]').text()).toBe("—");
+    expect(wrapper.findAll(".j3-heat-cell")).toHaveLength(1);
+    expect(wrapper.get(".j3-heat-cell small").text()).toBe("—");
+
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("focus");
+    expect(slider.attributes("aria-valuemax")).toBe("1");
+    expect(wrapper.get(".j3-plot-tip").text()).toBe("Dec 2026 · 3 · Value 60 USD, 25 EUR");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.emitted("select")).toHaveLength(1);
+    expect(wrapper.findAll(".j3-pnl-cal-detail .j3-money-num").map((n) => n.text())).toEqual(["+$60.00", "+€25.00"]);
+
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    const rows = wrapper.findAll("tbody tr").map((row) => row.text());
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toContain("60.00 USD");
+    expect(rows[1]).toContain("25.00 EUR");
+    wrapper.unmount();
+  });
+
+  it("keeps the active day within the current days when they shrink, so the tooltip is never empty (#599)", async () => {
+    const all = Array.from({ length: 28 }, (_, index) => ({ day: index + 1, amount: 10 * (index + 1) }));
+    const wrapper = mount(J3PnLCalendar, { props: { month: "Dec 2026", days: all } });
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("focus");
+    await slider.trigger("keydown", { key: "End" });
+    expect(wrapper.get(".j3-plot-tip").text()).toContain("Dec 2026 · 28");
+    await wrapper.setProps({ days: all.slice(0, 5) });
+    expect(wrapper.get(".j3-plot-tip").text()).toBe("Dec 2026 · 5 · Value 50");
+    expect(wrapper.get(".j3-heat-cell--hot span").text()).toBe("5");
+    expect(slider.attributes("aria-valuenow")).toBe("5");
+    await wrapper.setProps({ days: [] });
+    await wrapper.setProps({ days: all.slice(0, 5) });
+    expect(wrapper.find(".j3-plot-tip").exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it("places sparse days in their weekday slots and ignores a tap on a blank slot", async () => {
     const days = [{ day: 3, amount: 72 }, { day: 5, amount: 18 }];
     const wrapper = mount(J3PnLCalendar, { props: { days, startOffset: 2 } });
