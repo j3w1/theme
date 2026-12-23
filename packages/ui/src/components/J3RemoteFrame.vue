@@ -69,9 +69,9 @@ watch(state, () => {
   const held = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
   if (!held || !root.value?.contains(held)) return;
   void nextTick(() => {
-    const now = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
-    // An app that moved focus itself keeps it.
-    if (held.isConnected || (now && now !== document.body)) return;
+    // Lost focus falls back to the body of the frame's document, also from a shadow root; anywhere else, the app moved it and keeps it.
+    const page = root.value?.ownerDocument;
+    if (held.isConnected || (page?.activeElement && page.activeElement !== page.body)) return;
     root.value?.querySelector<HTMLElement>(".j3-remote-frame-action button")?.focus({ preventScroll: true });
   });
 });

@@ -130,6 +130,27 @@ describe("J3RemoteFrame behaviour", () => {
     outside.remove();
   });
 
+  it.each(["open", "closed"] as const)("hands focus over inside an %s shadow root and never takes back focus the app moved out of it (a1.1)", async (mode) => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode });
+    const target = shadow.appendChild(document.createElement("div"));
+    const wrapper = mount(J3RemoteFrame, { props: { state: "connected", label: "Pixel 8" } as J3RemoteFrameProps, attachTo: target, global: { plugins: [UI] } });
+    const press = (name: string) => wrapper.findAll("button").find((button) => button.text() === name)!.element;
+    press("Pause").focus();
+    await wrapper.setProps({ state: "paused" });
+    await nextTick();
+    expect(shadow.activeElement).toBe(press("Resume"));
+    const moved = wrapper.setProps({ state: "lost" });
+    void nextTick(() => outside.focus());
+    await moved;
+    await nextTick();
+    expect(document.activeElement).toBe(outside);
+    wrapper.unmount();
+    host.remove();
+    outside.remove();
+  });
+
   it("replaces the toolbar through the actions slot in every state", () => {
     const actions = () => h("button", "Record");
     expect(buttons(render({ state: "connected" }, { actions }))).toEqual(["Record"]);
