@@ -62,8 +62,9 @@ card `oq-43c4a5d4`, Telegram update 250261403):
 
 1. **Locally (quick checks only):** `pnpm run generate` (after any source
    change; `pnpm run check` only reports drift), `pnpm run validate`,
-   `pnpm run check`, `pnpm test` (unit), `pnpm --filter @j3w1/ui build`,
-   `pnpm --filter @j3w1/ui typecheck`, `pnpm --filter @j3w1/ui test` (and
+   `pnpm run check`, `pnpm --filter @j3w1/ui build`, `pnpm test` (unit; two
+   tests skip without that build), `pnpm --filter @j3w1/ui typecheck`,
+   `pnpm --filter @j3w1/ui test` (and
    `npm run build && npm run test:dist` plus one `test:smoke` where applicable).
    **No local `test:all`, no parallel Playwright or parity runs.**
 2. **Hosted (full suite & parity):** the full browser suite (`test:browser:ui`,
