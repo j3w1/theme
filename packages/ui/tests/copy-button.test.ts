@@ -9,6 +9,8 @@ import { J3CopyButton, J3Provider } from "../src/index";
 import paths from "../src/icons/paths.json";
 import { readUiStyles } from "./helpers/styles";
 
+// Hooks run last to first: this one clears a status that outlives its test's last button (#403).
+afterEach(() => { document.querySelectorAll('[role="status"]').forEach(status => { status.remove(); }); });
 enableAutoUnmount(afterEach);
 afterEach(() => {
   vi.useRealTimers();
@@ -123,6 +125,21 @@ it("shares a status across buttons, ignores a stale completion and hands off own
   await nextTick();
   expect(live()?.textContent).toBe("Copied");
   wrapper.unmount();
+  expect(live()).toBeNull();
+});
+
+it("announces a copy whose handler removes the app's last button, then clears up (#403)", async () => {
+  clipboard();
+  const shown = ref(true);
+  mount(() => shown.value ? h(J3CopyButton, { text: "once", onCopy: () => { shown.value = false; } }) : null, { attachTo: document.body });
+  document.querySelector("button")!.click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(document.querySelector("button")).toBeNull();
+  expect(live()?.textContent).toBe("");
+  await vi.advanceTimersByTimeAsync(16);
+  expect(live()?.textContent).toBe("Copied");
+  expect(document.querySelectorAll('[role="status"]')).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(1000);
   expect(live()).toBeNull();
 });
 

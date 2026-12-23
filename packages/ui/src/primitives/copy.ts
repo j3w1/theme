@@ -1,19 +1,54 @@
 import { getCurrentInstance, onBeforeUnmount, onMounted, reactive, shallowReactive, type AppContext } from "vue";
+import { topModal } from "./interaction";
 
 // v1.38 copy-live.js: one mounted owner per app. The next button takes over with the same text.
 // Register only on mount so the server and the hydrating client both start without a Teleport.
 function createRegion() {
   return shallowReactive({
-    owners: reactive<number[]>([]), target: null as Element | null, message: "", frame: 0,
+    owners: reactive<number[]>([]), target: null as Element | null, message: "", pending: "", frame: 0,
     stopTracking: undefined as (() => void) | undefined,
+    /** Says the message when the last button left before the message was filled in. */
+    standing: undefined as HTMLElement | undefined,
+    reading: undefined as ReturnType<typeof setTimeout> | undefined,
   });
 }
-const regions = new WeakMap<AppContext, ReturnType<typeof createRegion>>();
+type Region = ReturnType<typeof createRegion>;
+/** Time a screen reader gets to pick up a message that no button renders. */
+const READ_MS = 1000;
+
+function fill(region: Region, message: string) {
+  // Clearing and refilling in separate frames makes consecutive identical results audible.
+  cancelAnimationFrame(region.frame);
+  region.message = "";
+  region.pending = message;
+  region.frame = requestAnimationFrame(() => {
+    region.frame = 0;
+    region.message = message;
+    if (!region.standing) return;
+    region.standing.textContent = message;
+    region.reading = setTimeout(() => { clear(region); }, READ_MS);
+  });
+}
+function dropStanding(region: Region) {
+  clearTimeout(region.reading);
+  region.standing?.remove();
+  region.standing = undefined;
+}
+function clear(region: Region) {
+  cancelAnimationFrame(region.frame);
+  region.frame = 0;
+  dropStanding(region);
+  region.stopTracking?.();
+  region.stopTracking = undefined;
+  region.message = "";
+  region.target = null;
+}
+const regions = new WeakMap<AppContext, Region>();
 
 const activeOverlay = ":is(dialog:modal, [popover]:popover-open)";
 
-function trackTarget(region: ReturnType<typeof createRegion>, source: HTMLElement) {
-  const body = source.ownerDocument.body;
+function trackTarget(region: Region, source: HTMLElement) {
+  const doc = source.ownerDocument;
   // Keep the enclosing destinations even if Vue removes the entire inner subtree.
   const overlays: Element[] = [];
   for (let el = source.closest(activeOverlay); el; el = el.parentElement?.closest(activeOverlay) ?? null) {
@@ -23,8 +58,10 @@ function trackTarget(region: ReturnType<typeof createRegion>, source: HTMLElemen
   function move() {
     region.stopTracking?.();
     region.stopTracking = undefined;
-    const target = overlays.find(el => el.isConnected && el.matches(activeOverlay));
-    region.target = target ?? body;
+    // With no enclosing overlay left, a modal opened beside the source's may still block the page around it.
+    const target = overlays.find(el => el.isConnected && el.matches(activeOverlay)) ?? topModal(doc);
+    region.target = target ?? doc.body;
+    if (region.standing) region.target.append(region.standing);
     if (!target) return;
     overlays.splice(0, overlays.indexOf(target) + 1);
 
@@ -55,25 +92,26 @@ export function useCopyStatus() {
   onMounted(() => {
     region.target ??= document.body;
     region.owners.push(uid);
+    // This button renders the region again, with the same text.
+    dropStanding(region);
   });
   onBeforeUnmount(() => {
     const index = region.owners.indexOf(uid);
     if (index >= 0) region.owners.splice(index, 1);
-    if (!region.owners.length) {
-      cancelAnimationFrame(region.frame);
-      region.stopTracking?.();
-      region.stopTracking = undefined;
-      region.message = "";
-      region.target = null;
-    }
+    if (region.owners.length) return;
+    if (!region.frame || !region.target) { clear(region); return; }
+    // The region would go with this button before its message is filled in, so one of our own says it.
+    const standing = region.target.ownerDocument.createElement("div");
+    standing.className = "j3-copy-button-live";
+    for (const [name, value] of [["role", "status"], ["aria-live", "polite"], ["aria-atomic", "true"]]) standing.setAttribute(name, value);
+    region.standing = standing;
+    region.target.append(standing);
+    fill(region, region.pending);
   });
 
   function announce(source: HTMLElement, message: string) {
     trackTarget(region, source);
-    // Clearing and refilling in separate frames makes consecutive identical results audible.
-    cancelAnimationFrame(region.frame);
-    region.message = "";
-    region.frame = requestAnimationFrame(() => { region.message = message; });
+    fill(region, message);
   }
   return { region, uid, announce };
 }
