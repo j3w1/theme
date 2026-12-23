@@ -397,6 +397,29 @@ test("grouped labels reserve bold width without repeating their accessible names
   expect(await boxes()).toEqual(before);
 });
 
+test("a slotted component that changes its own text keeps the toggle's width when pressed (#306)", verification({
+  component: "j3togglebutton", category: "rendering", variants: ["slot", "grouped"],
+  states: ["off", "on"],
+  note: "Chromium with a proportional fallback. The child updates twice without J3ToggleButton rendering; the boxes are compared before and after a press.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(async () => { window.setLabel = (await import("/tests/browser/toggle-button.ts")).mountLiveLabel(); });
+  const group = page.getByRole("group", { name: "Live" });
+  const boxes = () => group.getByRole("button").evaluateAll(buttons => buttons.map(el => {
+    const { x, width } = el.getBoundingClientRect();
+    return { x, width };
+  }));
+  for (const text of ["Pin the pending message", "Pin more messages"]) {
+    await page.evaluate(text => window.setLabel(text), text);
+    const toggle = group.getByRole("button", { name: text, exact: true });
+    const pressed = await toggle.getAttribute("aria-pressed");
+    const before = await boxes();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", String(pressed !== "true"));
+    expect(await boxes()).toEqual(before);
+  }
+});
+
 test("a pressed primary keeps its group fill at rest", verification({
   component: "j3togglebutton", category: "appearance", variants: ["primary", "grouped"],
   states: ["on"],
