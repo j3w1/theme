@@ -12604,6 +12604,81 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3toolbar.md"
     },
     {
+      "name": "J3ShortcutsDialog",
+      "props": {
+        "open": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3Shortcut[]"
+        },
+        "width": {
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "sm"
+        },
+        "persistent": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "A J3Dialog: closed, it adds no tab stop. Open it from a visible control through v-model:open; it registers no key of its own, so an app that opens it with ? listens for that key and ignores it while the reader types in a field. Opening moves focus to the Close button; Tab and Shift+Tab stay inside, between Close and, when the rows scroll, the row list, which arrow keys, Page Up, Page Down, Home and End scroll. Escape, a press on the backdrop and Close dismiss it (persistent leaves only Close) and focus returns to the control that opened it.",
+      "accessibility": "Lists keyboard shortcuts in a modal J3Dialog named by its title, Keyboard shortcuts unless one is given. Each item is one row, at least 24 px tall and 2 px from the next, in 12 / 18 px v5 text that follows the reader's text size: the label at the start, then its keys at the row's end, one J3Kbd per physical key, 4 px apart and at least 16 px from the label. A long label wraps, and keys that would take more than 60 % of the row wrap under each other at the row's end, so nothing is cut on a phone or at 200 % text; many rows scroll inside the dialog. Like v1.38 it draws neither group headings nor a filter field: pass the items to show, and say in the title when they are filtered. The rows only describe shortcuts, they run nothing: keep every action reachable from a visible control too. Selection follows the provider and defaults to on for the labels; the key caps are chrome and stay off.",
+      "purpose": "List keyboard bindings in a single discoverable surface.",
+      "usage": "Use a separate keycap per physical key. Keep keyboard shortcuts available from visible controls too.",
+      "onPhones": "Rows scroll inside the dialog. Each physical key keeps its own label.",
+      "doAndDont": {
+        "do": [
+          "Register bindings through useHotkeys() so the shortcuts dialog never goes stale."
+        ],
+        "dont": [
+          "Don’t trigger single-key shortcuts while the user is typing in a field."
+        ]
+      },
+      "states": [
+        "Grouped rows",
+        "Filtered match"
+      ],
+      "related": [
+        "j3dialog",
+        "j3confirmdialog",
+        "j3drawer"
+      ],
+      "change": null,
+      "id": "j3shortcutsdialog",
+      "group": "Overlays > Dialogs",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-leading-ui"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog.md"
+    },
+    {
       "name": "J3MessageList",
       "props": {
         "messages": {
