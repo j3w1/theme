@@ -322,3 +322,20 @@ it("attributes A168 sheet changes only to recorded text, icon and line edges", a
   expect(run(shifted, [22, 40]).unassignedCount).toBe(1);
   expect(run(make(layout, [{ ...scrim, part: "item" }]), [200, 181]).ok).toBe(false);
 });
+
+it("counts a sheet with a fractional top from the row it is cropped from (A210)", async () => {
+  const { attributeCapture } = await import(pathToFileURL(scriptPath).href);
+  // 807.59375 is drawn at 808, device row 1212 at DPR 1.5; the unrounded top would give row 1211.
+  const rect = { x: 0, y: 807.59375, width: 300, height: 140 };
+  const layout = [{ kind: "frame", x: 0, y: 0, width: 300, height: 140 }, { kind: "field", x: 13, y: 13, width: 274, height: 34 }];
+  const values = makeSubmittingValues(5, {
+    component: "j3hovercard", state: "tap", profile: { width: 412, touch: true, dpr: 1.5, scale: 1.15 },
+    facts: { valuesEqual: true, rectsEqual: true }, differences: [], v138: { rect }, kit: { rect },
+    pixels: { ...makeSubmittingValues(5).pixels, sheetLayout: { v138: layout, kit: layout } },
+  });
+  const run = (y: number) =>
+    attributeCapture({ values, diffPng: makeDiffPng(462, 218, [[0, 100], [0, 101], [0, 102], [0, 103], [200, y]]) });
+  expect(run(17).counts).toEqual({ "a168-frame": 4, "a168-field": 1 });
+  expect(run(17).unassignedCount).toBe(0);
+  expect(run(22).unassignedCount).toBe(1);
+});
