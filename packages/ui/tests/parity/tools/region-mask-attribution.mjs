@@ -280,15 +280,17 @@ function sheetMasks(values) {
   // The screenshot starts at the sheet's rounded device pixel, but Chromium may paint an element at a fractional x
   // (scale 0.8) from its measured or its rounded CSS edge, so each edge spans both, plus one antialiased pixel.
   const { x: left, y: top } = values.v138.rect;
-  const span = (start, size, offset) => {
-    const at = css => [css, Math.round(css)].map(v => v * dpr - Math.round(offset * dpr));
+  // A fractional top is cropped from the row its rounded CSS edge is drawn on (A210, sheetTopRow in parity-lib.mjs).
+  const firstRow = Number.isInteger(top) ? Math.round(top * dpr) : Math.ceil(Math.round(top) * dpr);
+  const span = (start, size, offset, origin = Math.round(offset * dpr)) => {
+    const at = css => [css, Math.round(css)].map(v => v * dpr - origin);
     const [near, far] = [at(offset + start), at(offset + start + size)];
     return {
       from: Math.floor(Math.min(...near)) - 1, fromEnd: Math.ceil(Math.max(...near) + dpr) + 1,
       toStart: Math.floor(Math.min(...far) - dpr) - 1, to: Math.ceil(Math.max(...far)) + 1,
     };
   };
-  const box = m => ({ x: span(m.x, m.width, left), y: span(m.y, m.height, top) });
+  const box = m => ({ x: span(m.x, m.width, left), y: span(m.y, m.height, top, firstRow) });
   const inside = (b, x, y) => x >= b.x.from && x < b.x.to && y >= b.y.from && y < b.y.to;
   const near = (s, v, extra = 0) => v < s.fromEnd + extra || v >= s.toStart - extra;
   const onRing = (b, x, y) => inside(b, x, y) && (near(b.x, x) || near(b.y, y));

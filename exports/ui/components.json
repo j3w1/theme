@@ -962,7 +962,7 @@
       },
       "methods": {},
       "keyboard": "The switch is one tab stop. Space or Enter toggles it, emitting update:modelValue with the opposite of its value, except while busy; bound with v-model the parent's value decides, and unbound the switch keeps its own state, as defineModel does. A disabled switch is skipped.",
-      "accessibility": "A button with role switch: aria-checked is true or false and it is named by its label; there is no On or Off word, the switch alone shows its state. loading (v1.38's name, as on J3Button and J3TextField) sets aria-busy and ignores presses until the parent clears it; it speaks no busy word yet (#236). Every attribute goes to the switch button. Inside a J3Field the switch takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 2 px side padding; a 30 x 16 px pill in a 1 px v5 control frame with 2 px padding, the v5 canvas with a 10 px v5 text thumb when off, v5 primary with a v5 bright thumb moved 14 px when on, both over v5.motion-regular; the label 8 px after it in v5 text at 11.5 / 18 px. Busy keeps the state and turns the thumb into a ring, v5 track with a v5 heading top, that turns every v5.motion.busy-turn and stands still under the system reduced-motion setting or a provider's motion reduce (v1.38 draws the ring in a colour with no v5 role). Disabled fades the row to v5.state.disabled-opacity with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the row, never after a mouse press. Under forced colours the track and the thumb draw in system colours: off a CanvasText thumb at the start of a Canvas track in a CanvasText frame, on a HighlightText thumb at the end of a Highlight track; disabled draws in GrayText at full strength, and busy rings the thumb in its own colour. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "A button with role switch: aria-checked is true or false and it is named by its label; there is no On or Off word, the switch alone shows its state. loading (v1.38's name, as on J3Button and J3TextField) sets aria-busy and ignores presses until the parent clears it; it speaks no busy word yet (#236). Every attribute goes to the switch button. Inside a J3Field the switch takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 2 px side padding; a 30 x 16 px pill in a 1 px v5 control frame with 2 px padding, the v5 canvas with a 10 px v5 text thumb when off, v5 primary with a v5 bright thumb moved 14 px when on, both over v5.motion-regular; the label 8 px after it in v5 text at 11.5 / 18 px. Busy keeps the state and turns the thumb into a ring, v5 busy-ring with a v5 heading top, that turns every v5.motion.busy-turn and stands still under the system reduced-motion setting or a provider's motion reduce. Disabled fades the row to v5.state.disabled-opacity with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the row, never after a mouse press. Under forced colours the track and the thumb draw in system colours: off a CanvasText thumb at the start of a Canvas track in a CanvasText frame, on a HighlightText thumb at the end of a Highlight track; disabled draws in GrayText at full strength, and busy rings the thumb in its own colour. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Apply a binary setting as soon as it changes.",
       "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.",
       "onPhones": "Keep the label next to the switch on the same row.",
@@ -991,13 +991,13 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-bright",
+        "--color-v5-busy-ring",
         "--color-v5-canvas",
         "--color-v5-control",
         "--color-v5-focus",
         "--color-v5-heading",
         "--color-v5-primary",
         "--color-v5-text",
-        "--color-v5-track",
         "--v5-motion-busy-turn",
         "--v5-motion-motion-ease",
         "--v5-motion-quick",
@@ -12672,6 +12672,81 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3toolbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3toolbar.md"
+    },
+    {
+      "name": "J3ShortcutsDialog",
+      "props": {
+        "open": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "title": {
+          "required": false,
+          "type": "string"
+        },
+        "items": {
+          "required": false,
+          "type": "readonly J3Shortcut[]"
+        },
+        "width": {
+          "required": false,
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "default": "sm"
+        },
+        "persistent": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:open": {
+          "payload": [
+            "open: boolean"
+          ]
+        }
+      },
+      "methods": {},
+      "keyboard": "A J3Dialog: closed, it adds no tab stop. Open it from a visible control through v-model:open; it registers no key of its own, so an app that opens it with ? listens for that key and ignores it while the reader types in a field. Opening moves focus to the Close button; Tab and Shift+Tab stay inside, between Close and, when the rows scroll, the row list, which arrow keys, Page Up, Page Down, Home and End scroll. Escape, a press on the backdrop and Close dismiss it (persistent leaves only Close) and focus returns to the control that opened it.",
+      "accessibility": "Lists keyboard shortcuts in a modal J3Dialog named by its title, Keyboard shortcuts unless one is given. Each item is one row, at least 24 px tall and 2 px from the next, in 12 / 18 px v5 text that follows the reader's text size: the label at the start, then its keys at the row's end, one J3Kbd per physical key, 4 px apart and at least 16 px from the label. A long label wraps, and keys that would take more than 60 % of the row wrap under each other at the row's end, so nothing is cut on a phone or at 200 % text; many rows scroll inside the dialog. Like v1.38 it draws neither group headings nor a filter field: pass the items to show, and say in the title when they are filtered. The rows only describe shortcuts, they run nothing: keep every action reachable from a visible control too. Selection follows the provider and defaults to on for the labels; the key caps are chrome and stay off.",
+      "purpose": "List keyboard bindings in a single discoverable surface.",
+      "usage": "Use a separate keycap per physical key. Keep keyboard shortcuts available from visible controls too.",
+      "onPhones": "Rows scroll inside the dialog. Each physical key keeps its own label.",
+      "doAndDont": {
+        "do": [
+          "Register bindings through useHotkeys() so the shortcuts dialog never goes stale."
+        ],
+        "dont": [
+          "Don’t trigger single-key shortcuts while the user is typing in a field."
+        ]
+      },
+      "states": [
+        "Grouped rows",
+        "Filtered match"
+      ],
+      "related": [
+        "j3dialog",
+        "j3confirmdialog",
+        "j3drawer"
+      ],
+      "change": null,
+      "id": "j3shortcutsdialog",
+      "group": "Overlays > Dialogs",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-type-leading-ui"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog.md"
     },
     {
       "name": "J3MessageList",

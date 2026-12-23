@@ -104,4 +104,4 @@ Import from `@j3w1/ui`.
 
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
 - J3ConfirmDialog
-- J3ShortcutsDialog
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)

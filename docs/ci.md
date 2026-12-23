@@ -313,6 +313,11 @@ description is refused otherwise:
   and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
   failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
+  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
+  moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
+  itself again. Without the key nothing changes.
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
@@ -320,8 +325,28 @@ description is refused otherwise:
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
-  `summary.md`. `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
+  `summary.md`. The sheet's top edge may be fractional (A210) when it is the same on both sides to the last decimal and
+  the bottom is on the screen's edge. The crop then starts at the device pixel row the edge is drawn on (820.1875 is
+  820 at DPR 1, 807.59375 is 808 at DPR 1 and 1616 at DPR 2), or at the first row wholly inside the sheet when the
+  edge falls between two rows. On both sides that first row must be the sheet's top border and the row above must not,
+  or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
+  fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
+  they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
+  crop left out" (A215). `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
+
+A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
+refuses any other key or value, and a ruling without an Analyst A-number. Without the field the state runs on every
+profile. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. The other
+profiles are not captured and have no folder. They get the status `not applicable`, never pass, raster-only or not
+comparable, and are listed by name with their own count: the result line reads `20 compared, 80 not applicable`, and
+`summary.md` (also printed to the console) and `summary.json` (`notApplicable`) name each one. A run in which a limited
+state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
+profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
+also covers applicable ones stays valid.
+J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
+show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
+card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
