@@ -716,7 +716,7 @@ export default defineConfig({
       <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
       <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
       <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
-      <J3ImageViewer :model-value="0" :items="[{ title: 'Carton lot HL-14', src: './carton.png', alt: 'Carton lot', meta: { Format: 'PNG' } }]" @update:model-value="(index: number) => index" />
+      <J3ImageViewer :model-value="0" :items="[{ title: 'Carton lot HL-14', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=', alt: 'Carton lot', meta: { Format: 'PNG' } }]" @update:model-value="(index: number) => index" />
       <J3Lightbox :open="false" title="Parcel preview" src="./parcel.png" alt="Parcel outline" :index="0" :total="3" :preload="['./next.png']" @next="() => {}" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
