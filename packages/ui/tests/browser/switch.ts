@@ -29,10 +29,11 @@ createApp(() => h(J3Provider, null, () => [
     toggle("disabled", { label: "Locked", disabled: true }),
     toggle("busy", { label: "Syncing", loading: true }),
   ]),
-  // A247: rows directly under each other; a switch label never wraps.
-  h("div", { id: "rows", style: "display: grid; justify-items: start" }, [
+  // A247, A250: rows directly under each other in a narrow column: one line, a label that wraps, one line.
+  h("div", { id: "rows", style: "width: 180px; display: grid; justify-items: start" }, [
     h(J3Switch, { "data-id": "row-first", label: "Exports" }),
-    h(J3Switch, { "data-id": "row-long", label: "Publish every release" }),
+    h(J3Switch, { "data-id": "row-long", label: "Publish the release for every exported package" }),
+    h(J3Switch, { "data-id": "row-last", label: "Digests" }),
   ]),
   h("div", { id: "wired", style: "width: 320px; display: grid; gap: 16px; padding: 8px" }, [
     h(J3Field, { id: "field-wrap", label: "Auto-save", hint: "Saves every change." }, () => toggle("field")),

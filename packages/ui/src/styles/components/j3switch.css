@@ -1,4 +1,4 @@
-/* J3Switch: a setting that applies at once, on a 24 px row with 2 px side padding (the field look and choices rules).
+/* J3Switch: a setting that applies at once, on a row of at least 24 px with 2 px side padding (the field look and choices rules).
    A 30 x 16 px pill in a 1 px control-red frame with 2 px padding: off is the canvas with a 10 px text-coloured thumb at
    the start, on fills it primary and slides a bright thumb 14 px over the v5 regular motion; no On or Off word, the label
    sits 8 px after it at 11.5 px. Busy keeps the state, turns the thumb into a ring with a heading-coloured top that
@@ -14,6 +14,7 @@
     box-sizing: border-box;
     width: fit-content;
     min-width: 0;
+    max-width: 100%;
     min-height: var(--v5-size-control-height);
     margin: 0;
     padding: 0 var(--v5-size-space-2);
@@ -22,7 +23,8 @@
     background: transparent;
     color: var(--color-v5-text);
     font: 400 var(--v5-type-font-ui) / 1.1249996875rem var(--v5-type-mono);
-    white-space: nowrap;
+    text-align: start;
+    white-space: normal;
     cursor: pointer;
     outline: 0;
     transition: background-color var(--v5-motion-quick), border-color var(--v5-motion-quick), color var(--v5-motion-quick);
@@ -31,8 +33,13 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
-  /* A247: the row's 24 px is a minimum, and a one-line label keeps it at every text scale (as in j3checkbox.css). */
-  .j3-switch .j3-switch-label { margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px)); }
+  /* A247, A250: a one-line row stays 24 px at every text scale (as in j3checkbox.css); a label that does not fit wraps
+     and grows the row instead of running out as v1.38's nowrap does (WCAG 1.4.10). */
+  .j3-switch .j3-switch-label {
+    min-width: 0;
+    margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
+    overflow-wrap: anywhere;
+  }
   .j3-switch .j3-switch-track {
     display: flex;
     flex: none;

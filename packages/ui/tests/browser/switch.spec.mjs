@@ -75,7 +75,7 @@ test("J3Switch On and Off: the v1.38 row, pill and thumb, no On or Off word", ve
 }), async ({ page }) => {
   const root = await fixture(page);
   const off = await measure(at(root, "off"), PARTS);
-  expect(off.root).toMatchObject({ display: "flex", align: "center", justify: "start", gap: "8px", padding: "0px 2px", height: 24, minHeight: "24px", border: `0px none ${V138.text}`, background: V138.clear, color: V138.text, opacity: "1", fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", whiteSpace: "nowrap", cursor: "pointer" });
+  expect(off.root).toMatchObject({ display: "flex", align: "center", justify: "start", gap: "8px", padding: "0px 2px", height: 24, minHeight: "24px", border: `0px none ${V138.text}`, background: V138.clear, color: V138.text, opacity: "1", fontSize: "11.5px", lineHeight: "18px", fontWeight: "400", whiteSpace: "normal", cursor: "pointer" });
   expect(off.track).toMatchObject({ x: 2, y: 4, width: 30, height: 16, display: "flex", align: "center", padding: "2px", border: `1px solid ${V138.control}`, radius: "999px", background: V138.canvas, transition: TRACK_MOTION, fontSize: "12px" });
   expect(off.track.borders).toEqual(Array(4).fill(V138.control));
   expect(off.thumb).toMatchObject({ x: 5, y: 7, width: 10, height: 10, radius: "50%", background: V138.text, translate: "none", transition: THUMB_MOTION, animation: "none" });
@@ -299,10 +299,10 @@ test("J3Switch loading is aria-busy on the one switch button and keeps its name;
   expect(await axNode(page, "[data-id='busy']")).toMatchObject({ role: "switch", name: "Syncing", busy: false });
 });
 
-test("J3Switch's one-line row stays 24 px at 200% text and never touches the next row (A247)", verification({
+test("J3Switch's label wraps where it does not fit and never touches the next row (A247, A250)", verification({
   component: "j3switch", category: "reflow",
-  states: ["off"], variants: ["long-label", "200% text"],
-  note: "Chromium layout of two rows directly under each other at 100% and 200% root text. A switch label does not wrap, so the row never grows.",
+  states: ["off"], variants: ["wrapped-label", "200% text"],
+  note: "Chromium layout of three rows directly under each other in a 180 px column, at 100% and 200% root text. A one-line row stays 24 px, each extra line adds one line height, and nothing sticks out of the column.",
 }), async ({ page }) => {
   const root = await fixture(page);
   for (const scale of ["100%", "200%"]) {
@@ -318,13 +318,20 @@ test("J3Switch's one-line row stays 24 px at 200% text and never touches the nex
         height: box.height, lineHeight, lines: Math.round(text.height / lineHeight),
         offCentre: Math.abs((text.top + text.bottom - box.top - box.bottom) / 2),
         textTop: text.top + halfLeading, textBottom: text.bottom - halfLeading,
+        track: control.querySelector(".j3-switch-track").getBoundingClientRect().width,
+        fits: Math.max(box.right, text.right) <= control.parentElement.getBoundingClientRect().right + 0.5 && label.scrollWidth <= label.clientWidth + 1,
       };
     }));
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
+    expect(rows[0], scale).toMatchObject({ lines: 1, height: 24 });
+    expect(rows[2], scale).toMatchObject({ lines: 1, height: 24 });
+    expect(rows[1].lines, scale).toBeGreaterThan(1);
     for (const row of rows) {
-      expect(row, scale).toMatchObject({ lines: 1, height: 24 });
+      const expected = Math.max(24, row.lines * row.lineHeight - Math.max(0, row.lineHeight - 24));
+      expect(Math.abs(row.height - expected), scale).toBeLessThanOrEqual(0.5);
       expect(row.offCentre, scale).toBeLessThanOrEqual(0.5);
+      expect(row, scale).toMatchObject({ track: 30, fits: true });
     }
-    expect(rows[0].textBottom, scale).toBeLessThanOrEqual(rows[1].textTop + 0.5);
+    for (let i = 0; i < rows.length - 1; i++) expect(rows[i].textBottom, scale).toBeLessThanOrEqual(rows[i + 1].textTop + 0.5);
   }
 });
