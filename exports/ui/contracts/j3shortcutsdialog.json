@@ -14,29 +14,35 @@
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for open.",
         "default": false
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "items": {
         "type": "readonly J3Shortcut[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "width": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Width or size preset.",
         "default": "sm"
       },
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the dialog open on outside taps.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -44,7 +50,8 @@
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -65,6 +72,14 @@
         "Don’t trigger single-key shortcuts while the user is typing in a field."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Groups** organise related actions.",
+        "**Keycaps** separate individual keys in each shortcut."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Auto-populated from registered useHotkeys() scopes",
     "states": [
       "Grouped rows",
       "Filtered match"
@@ -72,7 +87,10 @@
     "related": [
       "j3dialog",
       "j3confirmdialog",
-      "j3drawer"
+      "j3drawer",
+      "j3tooltip",
+      "j3popover",
+      "j3hovercard"
     ],
     "change": null,
     "a11y": {

@@ -49,9 +49,18 @@ const message = ref("");
 
 Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.
 
+### Do and don't
+
+- Do: Put the usual action on the main button and alternatives in the menu.
+- Don't: Do not leave an icon-only action unnamed.
+
 ### On phones
 
 Use the main action directly or open its alternatives in a sheet.
+
+### Anatomy
+
+1. The primary half runs a command. A separate menu trigger opens the alternatives. The primary can use an icon with an accessible label.
 
 ## States
 
@@ -81,27 +90,27 @@ Joins a primary action J3Button and a 26 px J3Menu trigger button inside one sha
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `options` | `readonly J3SplitButtonOption[]` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `icon` | `string` | No | — |
-| `iconOnly` | `boolean` | No | `false` |
-| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` |
-| `open` | `boolean` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `options` | `readonly J3SplitButtonOption[]` | No | — | Selectable choices in display order. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `icon` | `string` | No | — | Name of the primary symbol. |
+| `iconOnly` | `boolean` | No | `false` | Show only the primary icon. Keep label for assistive technology. |
+| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` | Use primary or outline. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `icon` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `icon` | — | Name of the primary symbol. |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-| `select` | `option: J3SplitButtonOption` |
-| `update:open` | `open: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+| `select` | `option: J3SplitButtonOption` | Emits the chosen entry. |
+| `update:open` | `open: boolean` | Write the new value to open. |
 
 ## Tokens
 
@@ -136,3 +145,6 @@ Import from `@j3w1/ui`.
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
 - J3IconButton
 - [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
+- J3Link

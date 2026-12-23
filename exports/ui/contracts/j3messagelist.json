@@ -13,106 +13,128 @@
     "props": {
       "messages": {
         "type": "readonly J3MessageItem[]",
-        "required": false
+        "required": false,
+        "description": "Conversation entries in time order."
       },
       "typing": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Person composing the next reply."
       },
       "unread": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "First unread entry or unread state."
       },
       "unreadCount": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of unread messages."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "hasMore": {
         "type": "boolean",
         "required": false,
+        "description": "More records can be requested.",
         "default": false
       },
       "height": {
         "type": "number",
         "required": false,
+        "description": "Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width.",
         "default": 360
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "selection": {
         "type": "boolean",
         "required": false,
+        "description": "Show selection controls.",
         "default": false
       },
       "selected": {
         "type": "readonly (string | number)[]",
-        "required": false
+        "required": false,
+        "description": "Current selection."
       },
       "scrollKey": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Unique key for restoring a scroll position."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "message": {
         "props": [
           "scope: { message: J3MessageItem; position: J3MessagePosition }"
-        ]
+        ],
+        "description": "Message to show the reader."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       }
     },
     "events": {
       "retry": {
         "payload": [
           "message: J3MessageItem"
-        ]
+        ],
+        "description": "Emits the request to retry the operation."
       },
       "react": {
         "payload": [
           "message: J3MessageItem",
           "reaction: J3MessageReaction"
-        ]
+        ],
+        "description": "Fires when the user requests react."
       },
       "zoom": {
         "payload": [
           "message: J3MessageItem",
           "src: string"
-        ]
+        ],
+        "description": "Emits the image or zoom request."
       },
       "older": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request for earlier messages."
       },
       "update:selected": {
         "payload": [
           "selected: (string | number)[]"
-        ]
+        ],
+        "description": "Write the new value to selected."
       },
       "latest": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to jump to the latest message."
       },
       "forward": {
         "payload": [
           "message: J3MessageItem"
-        ]
+        ],
+        "description": "Fires when the user requests forward."
       },
       "quote": {
         "payload": [
           "message: J3MessageItem",
           "quote: J3MessageQuote"
-        ]
+        ],
+        "description": "Fires when the user requests quote."
       }
     },
     "methods": {},
@@ -156,6 +178,15 @@
         "Don’t hijack user scroll position when the user has scrolled up to read earlier messages (show jump-to-latest instead)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Date** markers group messages by day.",
+        "**Unread marker** identifies the first new message.",
+        "**Jump action** returns to the latest message."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Empty & loading conversation states",
     "states": [
       "Typing indicator",
       "Jump to latest"

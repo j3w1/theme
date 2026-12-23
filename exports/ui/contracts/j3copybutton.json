@@ -13,34 +13,41 @@
     "props": {
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Clipboard payload for a standalone button."
       },
       "value": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Display this value and copy it from the trailing icon."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Copy"
       },
       "showLabel": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the label visible while the icon shows the result.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "state": {
         "type": "\"copied\" | \"error\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -48,12 +55,14 @@
       "copy": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Emits the copied value."
       },
       "error": {
         "payload": [
           "error: unknown"
-        ]
+        ],
+        "description": "Emits the error returned by the operation."
       }
     },
     "methods": {},
@@ -89,12 +98,21 @@
     "onPhones": "Tap once to copy. The glyph confirms the result without changing the label.",
     "doAndDont": {
       "do": [
-        "Always provide a specific accessible label (“Copy SHA-256”) and confirm with ✓ + live region."
+        "Keep the value visible for manual selection."
       ],
       "dont": [
-        "Don’t leave the button unlabelled or silently swallow clipboard failures without selecting fallback text."
+        "Avoid a second action for the same value."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Value** stays selectable in a single-line field.",
+        "**Copy action** sits inside the trailing edge and changes to a check or cross.",
+        "**Label** remains unchanged during feedback."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline next to a command or token",
     "states": [
       "Icon-only · rest",
       "Icon-only · hover",
@@ -112,7 +130,10 @@
     "related": [
       "j3button",
       "j3iconbutton",
-      "j3splitbutton"
+      "j3splitbutton",
+      "j3togglebutton",
+      "j3buttongroup",
+      "j3link"
     ],
     "change": null,
     "a11y": {

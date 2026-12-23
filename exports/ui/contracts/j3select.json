@@ -13,78 +13,94 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "options": {
         "type": "readonly J3SelectItem[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "modelValue": {
         "type": "string | number | object",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "searchable": {
         "type": "boolean",
         "required": false,
+        "description": "Allow filtering the available choices.",
         "default": false
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Registered icon name."
       },
       "variant": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Choose a visual treatment."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "trigger": {
         "props": [
           "scope: { open: boolean; toggle: () => void }"
-        ]
+        ],
+        "description": "Provide custom trigger content."
       },
       "option": {
         "props": [
           "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
-        ]
+        ],
+        "description": "Provide custom option content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number | object"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "option: J3SelectItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -121,18 +137,32 @@
         "Use J3Select searchable with scoped swatch slots."
       ],
       "dont": [
-        "Never emit a native HTML `<select>` (OS blue popup breaks theme)."
+        "Never emit a native HTML <select> (OS blue popup breaks theme)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** displays the selected value and an inset chevron.",
+        "**List** opens flush with the trigger and marks the current row with a check.",
+        "**Search** filters the options when `searchable` is enabled."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Searchable (merged combobox), swatches & async loading",
     "states": [
       "Default",
       "Invalid",
       "Disabled (38%)"
     ],
     "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
       "j3checkbox",
-      "j3radiogroup",
-      "j3switch"
+      "j3radiogroup"
     ],
     "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
     "a11y": {

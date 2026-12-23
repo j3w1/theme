@@ -13,37 +13,44 @@
     "props": {
       "lines": {
         "type": "readonly J3TerminalLine[]",
-        "required": false
+        "required": false,
+        "description": "Lines to display."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Terminal"
       },
       "height": {
         "type": "number",
         "required": false,
+        "description": "Height of the visible area in pixels.",
         "default": 240
       },
       "cursor": {
         "type": "boolean",
         "required": false,
+        "description": "Show the insertion point at the prompt.",
         "default": false
       },
       "running": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Show the current task as active."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "line": {
         "props": [
           "scope: { line: J3TerminalLine; index: number }"
-        ]
+        ],
+        "description": "Provide custom line content."
       }
     },
     "events": {},
@@ -83,21 +90,34 @@
     "onPhones": "Scroll the transcript inside its panel. The height follows the visible viewport.",
     "doAndDont": {
       "do": [
-        "Use solid 3 px #f73f35 progress bars and A · Ember ANSI tokens inside terminal views."
+        "Keep output aligned and use the terminal palette."
       ],
       "dont": [
-        "Don’t use grey ANSI dim text below 4.50:1 contrast or white progress glows."
+        "Avoid replacing the prompt with a colour alone."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Prompt** identifies input.",
+        "**Output** preserves spacing and terminal colour roles."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Streaming build log with 3 px solid red progress",
     "states": [
       "Running (3 px bar)",
       "Exit 0",
       "Exit 1"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
       "j3logviewer",
       "j3jsonviewer",
-      "j3diagnostics"
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

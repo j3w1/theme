@@ -13,53 +13,64 @@
     "props": {
       "modelValue": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "min": {
         "type": "number",
         "required": false,
+        "description": "Lower bound of the control.",
         "default": 0
       },
       "max": {
         "type": "number",
         "required": false,
+        "description": "Upper bound of the control.",
         "default": 100
       },
       "step": {
         "type": "number",
         "required": false,
+        "description": "Increment between allowed values.",
         "default": 1
       },
       "unit": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Unit printed beside the value."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -67,13 +78,15 @@
       "update:modelValue": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -110,15 +123,28 @@
         "Don’t use a slider when exact typing is faster — use J3NumberField."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Track** shows the available interval.",
+        "**Handle** moves to the point you press and follows the arrow keys."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With unit suffix",
     "states": [
       "Default",
       "Focus",
       "Disabled (38%)"
     ],
     "related": [
-      "j3datepicker",
-      "j3timepicker",
-      "j3colorfield"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

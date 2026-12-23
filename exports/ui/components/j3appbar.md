@@ -39,12 +39,18 @@ Put local actions on a page header. The place and tabs slots keep navigation rea
 
 ### Do and don't
 
-- Do: Keep top bar to one 36 px row with 2–5 primary destinations.
-- Don't: Don’t stack two heavy navigation bars on phones.
+- Do: Keep the workspace and main actions on one line.
+- Don't: Avoid long destination labels.
 
 ### On phones
 
 Enable the bottom tab option to keep frequent destinations within thumb reach.
+
+### Anatomy
+
+1. **Brand** identifies the workspace.
+2. **Navigation and** actions share one line.
+3. **Version** shortens when space is tight. The full value stays accessible.
 
 ## States
 
@@ -68,23 +74,23 @@ Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 htm
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `brand` | `string` | No | — |
-| `bottomTabs` | `boolean` | No | `false` |
-| `version` | `string` | No | — |
-| `appVersion` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `brand` | `string` | No | — | Brand identifier for the visible mark. |
+| `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
+| `version` | `string` | No | — | Legacy app version. Theme text is ignored. The compact pin always comes from J3.version. |
+| `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `brand` | — |
-| `default` | — |
-| `actions` | — |
-| `place` | — |
-| `tabs` | — |
-| `agents` | — |
-| `route` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `brand` | — | Brand identifier for the visible mark. |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
+| `place` | — | Provide custom place content. |
+| `tabs` | — | Destinations shown in the tab strip. |
+| `agents` | — | Provide custom agents content. |
+| `route` | — | — |
 
 ## Tokens
 
@@ -107,3 +113,8 @@ Import from `@j3w1/ui`.
 - J3WorkspaceSwitcher
 - [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
 - [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

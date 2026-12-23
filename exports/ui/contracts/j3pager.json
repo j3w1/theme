@@ -13,15 +13,18 @@
     "props": {
       "previous": {
         "type": "J3PagerLink",
-        "required": false
+        "required": false,
+        "description": "Earlier page id and label."
       },
       "next": {
         "type": "J3PagerLink",
-        "required": false
+        "required": false,
+        "description": "Following page id and label."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -49,9 +52,18 @@
     "usage": "Omit whichever destination is missing at the start or end of a guide.",
     "onPhones": "Previous and next destinations keep separate targets and wrap long titles.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Omit whichever destination is missing at the start or end of a guide."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The earlier destination sits on the left. The next destination sits on the right."
+    },
+    "examplesTitle": "In context",
     "states": [
       "First page",
       "Last page"
@@ -59,7 +71,12 @@
     "related": [
       "j3docslayout",
       "j3docsoutline",
-      "j3docssearch"
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
     ],
     "change": null,
     "a11y": {

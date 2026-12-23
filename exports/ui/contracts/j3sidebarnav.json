@@ -13,20 +13,24 @@
     "props": {
       "items": {
         "type": "J3SidebarNavItem[]",
-        "required": false
+        "required": false,
+        "description": "Flat list of links or buttons. A disabled entry cannot navigate."
       },
       "groups": {
         "type": "J3SidebarNavGroup[]",
-        "required": false
+        "required": false,
+        "description": "Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Pages"
       },
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "scrollKey": {
         "type": "string",
@@ -34,26 +38,30 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3SidebarNavItem }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "item: J3SidebarNavItem"
-        ]
+        ],
+        "description": "Returns the original item after updating the model. Modified link clicks stay native."
       }
     },
     "methods": {},
@@ -95,6 +103,14 @@
         "Don’t nest 3+ levels of collapsible accordions in the sidebar."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Items** pair a destination with an optional icon and count.",
+        "**Current page** uses a raised surface and a bold label."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Flat destinations",
     "states": [
       "Active row",
       "Hover (#0d0707 lift)",
@@ -103,7 +119,12 @@
     "related": [
       "j3appbar",
       "j3workspaceswitcher",
-      "j3skiplink"
+      "j3skiplink",
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination",
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

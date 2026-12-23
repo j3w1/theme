@@ -49,6 +49,12 @@ Keep messages in order and identify the first unread one by id. Use the jump but
 
 Day labels stick while messages scroll. Tap the latest control to return to the end.
 
+### Anatomy
+
+1. **Date** markers group messages by day.
+2. **Unread marker** identifies the first new message.
+3. **Jump action** returns to the latest message.
+
 ## States
 
 - Typing indicator
@@ -73,36 +79,36 @@ Renders a chronological conversation inside a named J3ScrollArea (label, default
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `messages` | `readonly J3MessageItem[]` | No | — |
-| `typing` | `string` | No | — |
-| `unread` | `string \| number` | No | — |
-| `unreadCount` | `number` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `hasMore` | `boolean` | No | `false` |
-| `height` | `number` | No | `360` |
-| `label` | `string` | No | — |
-| `selection` | `boolean` | No | `false` |
-| `selected` | `readonly (string \| number)[]` | No | — |
-| `scrollKey` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `messages` | `readonly J3MessageItem[]` | No | — | Conversation entries in time order. |
+| `typing` | `string` | No | — | Person composing the next reply. |
+| `unread` | `string \| number` | No | — | First unread entry or unread state. |
+| `unreadCount` | `number` | No | — | Number of unread messages. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `hasMore` | `boolean` | No | `false` | More records can be requested. |
+| `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `selection` | `boolean` | No | `false` | Show selection controls. |
+| `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
+| `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` |
-| `empty` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Message to show the reader. |
+| `empty` | — | Message shown when there are no records. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | `message: J3MessageItem` |
-| `react` | `message: J3MessageItem, reaction: J3MessageReaction` |
-| `zoom` | `message: J3MessageItem, src: string` |
-| `older` | — |
-| `update:selected` | `selected: (string \| number)[]` |
-| `latest` | — |
-| `forward` | `message: J3MessageItem` |
-| `quote` | `message: J3MessageItem, quote: J3MessageQuote` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | `message: J3MessageItem` | Emits the request to retry the operation. |
+| `react` | `message: J3MessageItem, reaction: J3MessageReaction` | Fires when the user requests react. |
+| `zoom` | `message: J3MessageItem, src: string` | Emits the image or zoom request. |
+| `older` | — | Emits the request for earlier messages. |
+| `update:selected` | `selected: (string \| number)[]` | Write the new value to selected. |
+| `latest` | — | Emits the request to jump to the latest message. |
+| `forward` | `message: J3MessageItem` | Fires when the user requests forward. |
+| `quote` | `message: J3MessageItem, quote: J3MessageQuote` | Fires when the user requests quote. |
 
 ## Tokens
 

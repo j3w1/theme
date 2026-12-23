@@ -52,6 +52,12 @@ Search by name or purpose. Use the arrow keys to move, Enter to select and Escap
 
 Search takes the full screen. Results scroll beneath the query.
 
+### Anatomy
+
+1. **Search** filters commands by name and purpose.
+2. **Results** keep the command name visible. Long descriptions end with an ellipsis.
+3. **Shortcuts** use one keycap per key. Set `shortcut` on the command item.
+
 ## States
 
 - Active match
@@ -77,21 +83,21 @@ Renders a native modal dialog opened in the top layer via showModal() (aria-moda
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `items` | `readonly J3CommandPaletteItem[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and optional shortcut. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3CommandPaletteItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-| `select` | `item: J3CommandPaletteItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `select` | `item: J3CommandPaletteItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -137,4 +143,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Menu](https://j3w1.github.io/theme/components/j3menu/)
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- J3WorkspaceSwitcher
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)

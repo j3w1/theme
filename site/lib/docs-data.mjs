@@ -430,6 +430,14 @@ export function buildImportSnippet(componentName, importPath = "@j3w1/ui") {
   return `import { ${exported} } from '${importPath}'`;
 }
 
+/** Split a line of page text at its **words** and `code` marks, for the template to render without raw HTML. */
+export function splitMarks(line) {
+  return line.split(/(\*\*.+?\*\*|`.+?`)/).filter(Boolean).map((part) =>
+    part.startsWith("**") ? { tag: "b", text: part.slice(2, -2) }
+      : part.startsWith("`") ? { tag: "code", text: part.slice(1, -1) }
+        : { tag: null, text: part });
+}
+
 /**
  * Build the complete component page template model strictly from D2-07 page-text.json,
  * D1 exports/ui/contracts/<id>.json, and packages/ui/examples/<Name>.vue.
@@ -489,7 +497,9 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
         dont: text.doAndDont.dont,
       },
       onPhones: text.onPhones,
+      anatomy: { parts: text.anatomy.parts.map(splitMarks), note: text.anatomy.note },
     },
+    examplesTitle: text.examplesTitle,
     states: [...text.states],
     accessibility: {
       keys: a11yKeys,

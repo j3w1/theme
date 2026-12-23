@@ -13,86 +13,106 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "meta": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting information for the entry."
       },
       "value": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "detail": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Secondary text for this record."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed with the entry."
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "unread": {
         "type": "boolean",
         "required": false,
+        "description": "First unread entry or unread state.",
         "default": false
       },
       "active": {
         "type": "boolean",
         "required": false,
+        "description": "Current item or active state.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "interactive": {
         "type": "boolean",
         "required": false,
+        "description": "Enable selection and keyboard interaction.",
         "default": false
       },
       "href": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Make the row a link. Nested controls remain separate."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "leading": {
-        "props": []
+        "props": [],
+        "description": "Provide custom leading content."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "meta": {
-        "props": []
+        "props": [],
+        "description": "Supporting information for the entry."
       },
       "trailing": {
-        "props": []
+        "props": [],
+        "description": "Provide custom trailing content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "select": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the chosen entry."
       },
       "activate": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Make the full row a single keyboard action. A disabled row cannot activate."
       }
     },
     "methods": {},
@@ -125,16 +145,33 @@
     "usage": "Enable interactive only when selecting the row does something. Keep independent actions in the actions slot.",
     "onPhones": "Swipe to reveal row actions or use the visible actions button.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep trailing actions separate from the row target."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Name** identifies the record.",
+        "**Details and** actions stay alongside it when space permits."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3activityrow",
-      "j3virtuallist"
+      "j3activityrow"
     ],
     "change": null,
     "a11y": {

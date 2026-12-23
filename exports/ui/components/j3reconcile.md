@@ -47,9 +47,18 @@ const right: J3ReconcileRecord = {
 
 Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures.
 
+### Do and don't
+
+- Do: Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 The two records stack around their match state and variance.
+
+### Anatomy
+
+The centre shows the match state and any difference between the wire and receipt.
 
 ## States
 
@@ -77,22 +86,22 @@ Compares outgoing wire and counterpart receipt side cards in a three-column grid
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `left` | `J3ReconcileRecord \| null` | No | — |
-| `right` | `J3ReconcileRecord \| null` | No | — |
-| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"matched"` |
-| `note` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `left` | `J3ReconcileRecord \| null` | No | — | Source record to reconcile. |
+| `right` | `J3ReconcileRecord \| null` | No | — | Counterpart record to reconcile. |
+| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"matched"` | Current interaction or workflow state. |
+| `note` | `string` | No | — | Supporting note shown with the value. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `confirm` | — |
-| `unlink` | — |
-| `resolve` | — |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `confirm` | — | Fires when the user requests confirm. |
+| `unlink` | — | Fires when the user requests unlink. |
+| `resolve` | — | Fires when the user requests resolve. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -125,6 +134,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Ledger](https://j3w1.github.io/theme/components/j3ledger/)
-- J3AllocationSplit
-- J3CashFlow
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- J3BalanceHero
+- J3AmountField
+- J3QuickActions
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)

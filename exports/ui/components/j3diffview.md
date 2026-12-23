@@ -31,12 +31,18 @@ The left marker and line sign carry meaning alongside colour. Keep line numbers 
 
 ### Do and don't
 
-- Do: Use the stronger 5.0 diff tints (#0f2a17 / #3a1110 / #2a2210) with word highlights enabled.
-- Don't: Don’t collapse split panes into cramped < 200 px columns on mobile (switch to unified).
+- Do: Highlight changed words within each edited line.
+- Don't: Keep the signs that distinguish additions from removals.
 
 ### On phones
 
 The comparison stacks on narrow screens and preserves the line markers.
+
+### Anatomy
+
+1. **Line** numbers identify the source positions.
+2. **Signs distinguish** additions and deletions.
+3. **Tints** highlight the changed text.
 
 ## States
 
@@ -60,17 +66,17 @@ Renders unified or side-by-side Before and After diffs on v5 canvas in a 1 px v5
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `lines` | `readonly J3DiffLine[]` | No | — |
-| `label` | `string` | No | `"Difference"` |
-| `language` | `string` | No | — |
-| `split` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lines` | `readonly J3DiffLine[]` | No | — | Lines to display. |
+| `label` | `string` | No | `"Difference"` | Visible or accessible name of the control. |
+| `language` | `string` | No | — | Language to use for display. |
+| `split` | `boolean` | No | `false` | Show separate before and after columns with numbered rows. Narrow layouts stack the panes. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `line` | `scope: { line: J3DiffLine }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `line` | `scope: { line: J3DiffLine }` | Provide custom line content. |
 
 ## Tokens
 
@@ -117,3 +123,8 @@ Import from `@j3w1/ui`.
 - [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
 - [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- J3SettingsPanel

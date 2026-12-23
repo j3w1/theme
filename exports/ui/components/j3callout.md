@@ -22,9 +22,18 @@ import { J3Callout } from "@j3w1/ui/docs";
 
 Use a warning when readers can prevent a problem. Give them the next step.
 
+### Do and don't
+
+- Do: Use a warning when readers can prevent a problem. Give them the next step.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 The glyph and title precede a wrapping message in the reading column.
+
+### Anatomy
+
+A status glyph and short title introduce the message.
 
 ## States
 
@@ -47,16 +56,16 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` |
-| `title` | `string` | No | — |
-| `text` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | Choose note, tip, warning or danger. |
+| `title` | `string` | No | — | Optional heading. |
+| `text` | `string` | No | — | Message body. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -77,6 +86,11 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
 - [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
 - [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
 - [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)

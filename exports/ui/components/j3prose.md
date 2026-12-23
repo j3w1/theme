@@ -42,6 +42,12 @@ Pass content in the default slot or supply Markdown. Raw HTML appears as text. C
 
 Keep headings, list markers and body text inside the same reading column.
 
+### Anatomy
+
+1. **Paragraphs** follow the reading measure.
+2. **Inline** values copy individually.
+3. **Code** blocks keep line breaks and offer a single copy action.
+
 ## States
 
 - Standard (68 ch)
@@ -65,17 +71,17 @@ Renders reading text in one document style: its default slot, or the markdown pr
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `markdown` | `string` | No | — |
-| `copyable` | `boolean` | No | `true` |
-| `compact` | `boolean` | No | `false` |
-| `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `markdown` | `string` | No | — | Markdown content or active reading mode. |
+| `copyable` | `boolean` | No | `true` | Set false to disable copying inline values. |
+| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` | HTML element used for the outer container. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -129,3 +135,6 @@ Import from `@j3w1/ui`.
 - [J3Text](https://j3w1.github.io/theme/components/j3text/)
 - [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
 - [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)
+- [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)

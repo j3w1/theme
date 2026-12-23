@@ -30,9 +30,18 @@ import { J3Button, J3Page, J3Status } from "@j3w1/ui";
 
 Use one main landmark per document. In a small embed, place the page in its own review frame or use J3Panel.
 
+### Do and don't
+
+- Do: Use a single scroll owner for the main content.
+- Don't: Avoid a second frame around an already bordered region.
+
 ### On phones
 
 Use a single reading column and reserve the bottom safe area for navigation.
+
+### Anatomy
+
+1. The view has a title, optional actions, a content area and a footer. Let the page own its primary heading.
 
 ## States
 
@@ -54,21 +63,21 @@ Renders a main landmark, so use one page per document; to show a page inside ano
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `description` | `string` | No | — |
-| `count` | `string \| number` | No | — |
-| `compact` | `boolean` | No | `false` |
-| `height` | `number \| string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `description` | `string` | No | — | Explanation below the heading. |
+| `count` | `string \| number` | No | — | Number of associated items. |
+| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `height` | `number \| string` | No | — | Height of the visible area in pixels. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `header` | — |
-| `actions` | — |
-| `footer` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `header` | — | Provide custom header content. |
+| `actions` | — | Provide custom actions content. |
+| `footer` | — | Content below the main body. |
 
 ## Tokens
 
@@ -84,3 +93,8 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
 - [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

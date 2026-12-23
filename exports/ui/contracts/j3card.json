@@ -13,47 +13,58 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "description": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Explanation below the heading."
       },
       "count": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Use smaller internal spacing.",
         "default": false
       },
       "href": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Make the row a link. Nested controls remain separate."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "header": {
-        "props": []
+        "props": [],
+        "description": "Provide custom header content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "footer": {
-        "props": []
+        "props": [],
+        "description": "Content below the main body."
       }
     },
     "events": {},
@@ -85,6 +96,15 @@
         "Don’t put buttons inside a clickable card wrapper (nested interactive elements)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Heading** identifies the record.",
+        "**Body holds** its summary.",
+        "**Footer groups** actions for this record."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With header, actions & loading skeleton state",
     "states": [
       "Static (no hover)",
       "Clickable hover (#0d0707 lift)",
@@ -92,6 +112,14 @@
       "Loading skeleton"
     ],
     "related": [
+      "j3provider",
+      "j3page",
+      "j3pageheader",
+      "j3panel",
+      "j3splitter",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
       "components"
     ],
     "change": null,

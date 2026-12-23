@@ -14,25 +14,30 @@
       "code": {
         "type": "string",
         "required": false,
+        "description": "The front currency.",
         "default": "USD"
       },
       "quote": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Optional second currency behind the first."
       },
       "size": {
         "type": "number",
         "required": false,
+        "description": "Circle diameter in pixels.",
         "default": 24
       },
       "showCode": {
         "type": "boolean",
         "required": false,
+        "description": "Use the three-letter code on a single coin. Pairs prefer symbols.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -54,9 +59,18 @@
     "usage": "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.",
     "onPhones": "The front coin keeps its cut ring. Short codes fit inside the circular mark.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The front coin identifies the base. A black ring separates it from the quote behind it."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Single · USD",
       "Pair · USD / CNY",
@@ -65,7 +79,12 @@
     "related": [
       "j3money",
       "j3balancehero",
-      "j3amountfield"
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
     "a11y": {

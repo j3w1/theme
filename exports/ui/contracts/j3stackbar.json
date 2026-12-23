@@ -13,42 +13,50 @@
     "props": {
       "items": {
         "type": "readonly J3StackBarItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Upper bound of the control."
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "legend": {
         "props": [
           "props: J3StackBarLegendSlotProps"
-        ]
+        ],
+        "description": "Labelled key for the displayed series."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: J3StackBarItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -93,12 +101,27 @@
         "Don’t split a single bar into 12 tiny unreadable slivers."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Segments show** contributions to the total.",
+        "**Legend** identifies the series."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Empty & loading states",
     "states": [
       "Populated",
       "Empty"
     ],
     "related": [
-      "j3heatmap"
+      "j3chart",
+      "j3sparkline",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
     "a11y": {

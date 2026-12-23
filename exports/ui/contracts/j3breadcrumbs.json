@@ -13,25 +13,29 @@
     "props": {
       "items": {
         "type": "readonly J3BreadcrumbItem[]",
-        "required": true
+        "required": true,
+        "description": "Ordered entries to display."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3BreadcrumbItem }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: J3BreadcrumbItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -64,14 +68,27 @@
         "Don’t turn breadcrumbs into a primary app navigation bar."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Ancestors** link to broader views.",
+        "**Current item** names the page."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Overflow menu for deep paths",
     "states": [
       "Default trail",
       "Focused link"
     ],
     "related": [
+      "j3appbar",
+      "j3workspaceswitcher",
+      "j3sidebarnav",
+      "j3skiplink",
       "j3tabs",
       "j3pagination",
-      "j3toolbar"
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

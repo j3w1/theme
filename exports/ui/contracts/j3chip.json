@@ -13,49 +13,59 @@
     "props": {
       "label": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "tone": {
         "type": "\"quiet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"bright\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Choose violet or bright for emphasis, or use a semantic status tone.",
         "default": "quiet"
       },
       "variant": {
         "type": "\"code\" | \"version\" | \"unit\"",
-        "required": false
+        "required": false,
+        "description": "Use unit for a non-interactive currency code beside an amount."
       },
       "removable": {
         "type": "boolean",
         "required": false,
+        "description": "Show a remove action.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "pressed": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Current toggle state."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       },
       "remove": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests remove."
       }
     },
     "methods": {},
@@ -104,6 +114,15 @@
         "Don’t use chips for primary submit actions; use J3Button."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** identifies a short value.",
+        "**Pressed state** uses a wine fill.",
+        "**Remove** is a separate action when available."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Filter strip with count",
     "states": [
       "Default",
       "Selected",
@@ -113,7 +132,12 @@
     "related": [
       "j3badge",
       "j3status",
-      "j3avatar"
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
     "a11y": {

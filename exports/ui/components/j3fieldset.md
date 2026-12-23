@@ -43,6 +43,11 @@ Disabling the group prevents editing all its fields. The legend supplies context
 
 The legend stays above the group and the fields stack on narrow screens.
 
+### Anatomy
+
+1. **Legend** groups related fields.
+2. **Body** keeps each label with its control.
+
 ## States
 
 - Enabled
@@ -64,15 +69,15 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `legend` | `string` | Yes | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `legend` | `string` | Yes | — | Labelled key for the displayed series. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -90,5 +95,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Field](https://j3w1.github.io/theme/components/j3field/)
-- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

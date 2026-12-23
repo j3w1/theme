@@ -13,35 +13,42 @@
     "props": {
       "text": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Text to display."
       },
       "kind": {
         "type": "\"span\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"p\" | \"strong\" | \"small\" | \"code\" | \"pre\" | \"em\"",
         "required": false,
+        "description": "Select the presentation for this content.",
         "default": "span"
       },
       "tone": {
         "type": "\"normal\" | \"bright\" | \"violet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Choose violet or bright for emphasis, or use a semantic status tone.",
         "default": "normal"
       },
       "truncate": {
         "type": "boolean",
         "required": false,
+        "description": "Shorten long text to one line.",
         "default": false
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -67,16 +74,31 @@
     "usage": "Choose a semantic heading for sections. Use code for an identifier and selectable all for one-click selection.",
     "onPhones": "Long text wraps within its column as the reading size increases.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Choose a semantic tone for each piece of information."
+      ],
+      "dont": [
+        "Avoid a second frame around an already bordered region."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Kind** selects the text role.",
+        "**Tone** gives a value its semantic colour."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3prose",
       "j3kbd",
-      "j3match"
+      "j3match",
+      "j3relativetime",
+      "j3icon",
+      "j3platformmark"
     ],
     "change": null,
     "a11y": {

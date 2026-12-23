@@ -43,6 +43,11 @@ The zoom event carries the image source. Name the image and keep missing, loadin
 
 Tap the preview to open the larger image. The thumbnail keeps its aspect ratio.
 
+### Anatomy
+
+1. **Image** fits the preview area.
+2. **Alternative text** describes the image when it cannot load.
+
 ## States
 
 - Default
@@ -65,20 +70,20 @@ The button is named "Zoom " and the alt text, else "Zoom image"; the image insid
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `src` | `string` | No | — |
-| `alt` | `string` | No | — |
-| `fit` | `"cover" \| "contain"` | No | `"cover"` |
-| `state` | `"loading" \| "failed"` | No | — |
-| `empty` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `alt` | `string` | No | — | Text alternative for the image. |
+| `fit` | `"cover" \| "contain"` | No | `"cover"` | Use contain to keep a complete document visible, or cover for photos. |
+| `state` | `"loading" \| "failed"` | No | — | Current interaction or workflow state. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `zoom` | `src: string` |
-| `error` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `zoom` | `src: string` | Emits the image or zoom request. |
+| `error` | — | Emits the error returned by the operation. |
 
 ## Tokens
 
@@ -102,3 +107,8 @@ Import from `@j3w1/ui`.
 - [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
 - [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- J3DocumentViewer
+- J3ImageViewer
+- J3Lightbox
+- J3SheetViewer
+- J3TextViewer

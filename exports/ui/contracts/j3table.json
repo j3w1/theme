@@ -14,85 +14,104 @@
       "stack": {
         "type": "boolean",
         "required": false,
+        "description": "Show column labels beside the values of each record on phones.",
         "default": false
       },
       "columns": {
         "type": "readonly J3TableColumn[]",
-        "required": false
+        "required": false,
+        "description": "Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column."
       },
       "columnSet": {
         "type": "readonly J3TableRow[]",
-        "required": false
+        "required": false,
+        "description": "Pass the full set of rows to share widths across alternate views."
       },
       "rows": {
         "type": "readonly J3TableRow[]",
-        "required": false
+        "required": false,
+        "description": "Rows of content to show."
       },
       "rowKey": {
         "type": "string",
         "required": false,
+        "description": "Property that uniquely identifies each row.",
         "default": "id"
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "showNumbers": {
         "type": "boolean",
         "required": false,
+        "description": "Show row numbers.",
         "default": false
       },
       "selected": {
         "type": "readonly J3TableRowKey[]",
-        "required": false
+        "required": false,
+        "description": "Current selection."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "header": {
         "props": [
           "scope: { column: J3TableColumn }"
-        ]
+        ],
+        "description": "Provide custom header content."
       },
       "filters": {
-        "props": []
+        "props": [],
+        "description": "Available filters or current filter values."
       },
       "cell": {
         "props": [
           "scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }"
-        ]
+        ],
+        "description": "Provide custom cell content."
       },
       "row": {
         "props": [
           "scope: { row: J3TableRow; index: number }"
-        ]
+        ],
+        "description": "Provide custom row content."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       }
     },
     "events": {
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -131,18 +150,32 @@
     "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
     "doAndDont": {
       "do": [
-        "Right-align numeric columns with tabular numerals."
+        "Set fill on the description column. Share columnSet across tabs."
       ],
       "dont": [
-        "Don’t add row hover highlights to non-interactive J3Table rows."
+        "Avoid splitting short names across lines."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Header** carries a single inset divider.",
+        "**Rows** use a subtle alternating fill in long tables. Numbers align on the right."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Empty & skeleton states",
     "states": [
       "Static rows (no hover fill)"
     ],
     "related": [
-      "j3datatable",
-      "j3filterbar"
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow"
     ],
     "change": null,
     "a11y": {

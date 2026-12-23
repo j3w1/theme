@@ -13,21 +13,25 @@
     "props": {
       "legend": {
         "type": "string",
-        "required": true
+        "required": true,
+        "description": "Labelled key for the displayed series."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -56,13 +60,27 @@
         "Don’t nest 4+ fieldsets deep; flatten into separate sections."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Legend** groups related fields.",
+        "**Body** keeps each label with its control."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Disabled fieldset propagates to all children",
     "states": [
       "Enabled",
       "Disabled (38%)"
     ],
     "related": [
-      "j3field",
-      "j3wizard"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

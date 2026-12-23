@@ -14,45 +14,54 @@
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 42
       },
       "min": {
         "type": "number",
         "required": false,
+        "description": "Lower bound of the control.",
         "default": 15
       },
       "max": {
         "type": "number",
         "required": false,
+        "description": "Upper bound of the control.",
         "default": 85
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "stack": {
         "type": "boolean",
         "required": false,
+        "description": "Stack content on narrow screens.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "first": {
-        "props": []
+        "props": [],
+        "description": "Provide custom first content."
       },
       "second": {
-        "props": []
+        "props": [],
+        "description": "Provide custom second content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {},
@@ -79,6 +88,14 @@
         "Don’t build mouse-only drag dividers that cannot be resized by keyboard."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Grip** moves the boundary between panes.",
+        "**Arrow** keys adjust the split without dragging."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Keyboard resize & double-click reset",
     "states": [
       "Rest handle (6 px)",
       "Focused / active"
@@ -86,7 +103,12 @@
     "related": [
       "j3provider",
       "j3page",
-      "j3pageheader"
+      "j3pageheader",
+      "j3panel",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
+      "j3grid"
     ],
     "change": null,
     "a11y": {

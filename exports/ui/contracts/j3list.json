@@ -13,50 +13,60 @@
     "props": {
       "items": {
         "type": "readonly unknown[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "sortable": {
         "type": "boolean",
         "required": false,
+        "description": "Show reorder handles. Drag or use the arrow keys to move a row.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "item": {
         "props": [
           "scope: { item: unknown; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: unknown"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:items": {
         "payload": [
           "items: unknown[]"
-        ]
+        ],
+        "description": "Write the new value to items."
       },
       "reorder": {
         "payload": [
           "payload: { from: number; to: number; items: unknown[] }"
-        ]
+        ],
+        "description": "Emits the original index, target index and ordered items."
       }
     },
     "methods": {},
@@ -85,15 +95,28 @@
         "Don’t apply row hover highlights to static read-only lists."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Rows** keep one primary value per item.",
+        "**Empty state** replaces the list when there are no matches."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Static info list vs loading skeleton & empty",
     "states": [
       "Clickable hover (#0d0707 lift)",
       "Current / selected",
       "Disabled (38%)"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3listrow",
-      "j3activityrow",
-      "j3virtuallist"
+      "j3activityrow"
     ],
     "change": null,
     "a11y": {

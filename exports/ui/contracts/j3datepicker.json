@@ -13,50 +13,61 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "min": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Lower bound of the control."
       },
       "max": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Upper bound of the control."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Optional v-model:time in HH:mm opens a companion J3TimePicker."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -64,23 +75,27 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:time": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to time."
       },
       "validity": {
         "payload": [
           "valid: boolean"
-        ]
+        ],
+        "description": "Emits the validation result."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -117,10 +132,18 @@
         "Keep the field compact; let the calendar open at its width."
       ],
       "dont": [
-        "Stretch the field or the calendar across the column.",
-        "The rejected large picker is not drawn."
+        "Stretch the field or the calendar across the column."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Date field** keeps the trigger inside the frame.",
+        "**Calendar** marks the chosen day and disables dates outside the range.",
+        "**Time** can be set separately."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Empty (all dates)",
     "states": [
       "a date chosen",
       "empty",
@@ -130,9 +153,14 @@
       "disabled"
     ],
     "related": [
-      "j3timepicker",
-      "j3colorfield",
-      "j3range"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

@@ -14,16 +14,19 @@
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Loading"
       },
       "size": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Size variant or display dimension.",
         "default": "md"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -43,21 +46,34 @@
     "onPhones": "The compact indicator keeps its text label and honours reduced motion.",
     "doAndDont": {
       "do": [
-        "Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses."
+        "Use a compact arc beside the task name."
       ],
       "dont": [
-        "Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button."
+        "Avoid a second loading message."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Arc** rotates while work is pending.",
+        "**Accessible label** names the task."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline ring in a table or toolbar",
     "states": [
       "12 px inline",
       "16 px default",
       "24 px block"
     ],
     "related": [
+      "j3alert",
+      "j3banner",
+      "j3toast",
       "j3progress",
       "j3routeprogress",
-      "j3skeleton"
+      "j3skeleton",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
     "a11y": {

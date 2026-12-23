@@ -37,6 +37,12 @@ Use the current item key for the active step. Set start and end as local hours f
 
 Milestone details wrap alongside the rail. Scroll the schedule inside its frame.
 
+### Anatomy
+
+1. **Nodes** mark milestones.
+2. **Current step** has a red marker and a bold label.
+3. **Connector** shows the sequence.
+
 ## States
 
 - Done node
@@ -59,18 +65,18 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3TimelineItem[]` | No | — |
-| `current` | `string \| number` | No | — |
-| `day` | `boolean` | No | `false` |
-| `progress` | `boolean` | No | `false` |
-| `stepper` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3TimelineItem[]` | No | — | Ordered entries to display. |
+| `current` | `string \| number` | No | — | Identifier of the current step. |
+| `day` | `boolean` | No | `false` | Day to display. |
+| `progress` | `boolean` | No | `false` | Current completion value. |
+| `stepper` | `boolean` | No | `false` | Show increment and decrement controls. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3TimelineItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3TimelineItem }` | Provide custom item content. |
 
 ## Tokens
 
@@ -101,6 +107,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
-- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

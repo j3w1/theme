@@ -13,31 +13,37 @@
     "props": {
       "markdown": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Markdown content or active reading mode."
       },
       "copyable": {
         "type": "boolean",
         "required": false,
+        "description": "Set false to disable copying inline values.",
         "default": true
       },
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Use smaller internal spacing.",
         "default": false
       },
       "as": {
         "type": "\"article\" | \"section\" | \"div\" | \"aside\" | \"main\"",
         "required": false,
+        "description": "HTML element used for the outer container.",
         "default": "article"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -99,6 +105,15 @@
         "Don’t bundle a heavy client-side Markdown parser into @j3w1/ui."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Paragraphs** follow the reading measure.",
+        "**Inline** values copy individually.",
+        "**Code** blocks keep line breaks and offer a single copy action."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Writing standard elements inside J3Prose",
     "states": [
       "Standard (68 ch)",
       "Compact (cards)"
@@ -106,7 +121,10 @@
     "related": [
       "j3text",
       "j3kbd",
-      "j3match"
+      "j3match",
+      "j3relativetime",
+      "j3icon",
+      "j3platformmark"
     ],
     "change": null,
     "a11y": {

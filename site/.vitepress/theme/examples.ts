@@ -11,13 +11,21 @@ interface ExampleModule {
 // Each example is its own chunk, so a page downloads only the example it shows.
 const modules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/*.vue");
 
-const EXAMPLE_COMPONENTS: Record<string, Component> = {};
-for (const [filePath, load] of Object.entries(modules)) {
-  const match = filePath.match(/\/([A-Za-z0-9]+)\.vue$/);
-  if (match) {
-    EXAMPLE_COMPONENTS[match[1]] = defineAsyncComponent(async () => (await load()).default);
+// The live content of a page's Examples and States sections, for the components that have it.
+const contextModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/context/*.vue");
+const stateModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/states/*.vue");
+
+function byName(found: Record<string, () => Promise<ExampleModule>>): Record<string, Component> {
+  const components: Record<string, Component> = {};
+  for (const [filePath, load] of Object.entries(found)) {
+    const match = filePath.match(/\/([A-Za-z0-9]+)\.vue$/);
+    if (match) components[match[1]] = defineAsyncComponent(async () => (await load()).default);
   }
+  return components;
 }
+
+const EXAMPLE_COMPONENTS = byName(modules);
+const SECTION_COMPONENTS = { context: byName(contextModules), states: byName(stateModules) };
 
 export interface ExampleContext {
   markdown?: string;
@@ -26,6 +34,12 @@ export interface ExampleContext {
 /** Return the live Vue SFC component for a shipped component name (e.g. "J3Button"). */
 export function resolveExampleComponent(name: string): Component | null {
   return Object.hasOwn(EXAMPLE_COMPONENTS, name) ? EXAMPLE_COMPONENTS[name] : null;
+}
+
+/** Return the live content of a component page's Examples ("context") or States section, if it has any. */
+export function resolveSectionExample(name: string, section: "context" | "states"): Component | null {
+  const components = SECTION_COMPONENTS[section];
+  return Object.hasOwn(components, name) ? components[name] : null;
 }
 
 /** Supply safe default props for examples with required props (e.g. J3CopyButton). */

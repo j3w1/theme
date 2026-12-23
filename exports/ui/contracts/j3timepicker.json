@@ -13,72 +13,87 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "mode": {
         "type": "\"time\" | \"duration\" | \"range\"",
         "required": false,
+        "description": "Select the interaction or display mode.",
         "default": "time"
       },
       "use24h": {
         "type": "boolean",
         "required": false,
+        "description": "Use two columns for a 24-hour clock. The default adds AM/PM.",
         "default": true
       },
       "minuteStep": {
         "type": "number",
         "required": false,
+        "description": "Interval between times in minutes.",
         "default": 30
       },
       "options": {
         "type": "readonly (string | { value?: string; label?: string })[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "start": {
         "type": "string",
         "required": false,
+        "description": "Parent value for start.",
         "default": "22:00"
       },
       "end": {
         "type": "string",
         "required": false,
+        "description": "Parent value for end.",
         "default": "07:00"
       },
       "days": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Days included in the view."
       },
       "showDays": {
         "type": "boolean",
         "required": false,
+        "description": "Include weekday controls.",
         "default": true
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -86,22 +101,26 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:start": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to start."
       },
       "update:end": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to end."
       },
       "update:days": {
         "payload": [
           "value: number[]"
-        ]
+        ],
+        "description": "Write the new value to days."
       }
     },
     "methods": {},
@@ -151,21 +170,34 @@
     "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
     "doAndDont": {
       "do": [
-        "Let J3TimePicker hug its natural ~128 px width rather than stretching full width."
+        "Show the selected time when the list opens."
       ],
       "dont": [
-        "Don’t use browser native time pickers or mix AM/PM ambiguity in ops logs."
+        "Avoid mixing 12-hour and 24-hour labels in one list."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** displays the selected time.",
+        "**List** opens at the current selection. Type to narrow the choices."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Quiet hours and durations",
     "states": [
       "Default (~128 px)",
       "Invalid",
       "Disabled (38%)"
     ],
     "related": [
-      "j3datepicker",
-      "j3colorfield",
-      "j3range"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

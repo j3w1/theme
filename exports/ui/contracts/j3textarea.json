@@ -13,47 +13,57 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "rows": {
         "type": "number",
         "required": false,
+        "description": "Rows of content to show.",
         "default": 3
       },
       "maxLength": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Maximum length of the entered text."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "modelModifiers": {
         "type": "{ trim?: boolean; lazy?: boolean }",
@@ -65,7 +75,8 @@
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the displayed item."
       },
       "inputmode": {
         "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
@@ -73,7 +84,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -81,18 +93,21 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "submit": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Fires when the user requests submit."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -126,6 +141,14 @@
         "Don’t render a thick native scrollbar inside a compact textarea."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Rows** set the visible height.",
+        "**Text** wraps inside the frame and scrolls when it needs more room."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Auto-grow with compact 4 / 8 px overlay scrollbar",
     "states": [
       "Default",
       "Focus",
@@ -136,7 +159,12 @@
     "related": [
       "j3textfield",
       "j3numberfield",
-      "j3searchfield"
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
     "a11y": {

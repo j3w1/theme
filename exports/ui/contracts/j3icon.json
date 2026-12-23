@@ -13,20 +13,24 @@
     "props": {
       "name": {
         "type": "string",
-        "required": true
+        "required": true,
+        "description": "Movement symbols include incoming, outgoing, credit, refund and transfer."
       },
       "size": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Size variant or display dimension."
       },
       "brand": {
         "type": "boolean",
         "required": false,
+        "description": "Brand identifier for the visible mark.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -40,13 +44,30 @@
     "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
     "onPhones": "Keep the icon next to its label when a group wraps.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Pair an unfamiliar symbol with a short verb."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Shape** follows the selected icon name.",
+        "**Colour** inherits from its context unless a brand mark has its own colour."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3text",
+      "j3prose",
+      "j3kbd",
+      "j3match",
+      "j3relativetime",
       "j3platformmark"
     ],
     "change": null,

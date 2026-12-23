@@ -13,21 +13,25 @@
     "props": {
       "steps": {
         "type": "readonly J3WizardStep[]",
-        "required": true
+        "required": true,
+        "description": "Ordered stages of the workflow."
       },
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 0
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "busy": {
         "type": "boolean",
         "required": false,
+        "description": "Show progress and ignore repeated actions.",
         "default": false
       },
       "backLabel": {
@@ -47,27 +51,32 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
         "props": [
           "scope: { index: number; step: J3WizardStep | undefined }"
-        ]
+        ],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "index: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "finish": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests finish."
       }
     },
     "methods": {},
@@ -101,14 +110,29 @@
         "Don’t drop user inputs when clicking Back."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Step indicator** marks progress.",
+        "**Current step** holds the editable fields.",
+        "**Actions** move back or continue."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Busy Next step (validating before advancing)",
     "states": [
       "Step 1 (Back disabled)",
       "Busy Next (12 px arc)",
       "Final step"
     ],
     "related": [
-      "j3field",
-      "j3fieldset"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

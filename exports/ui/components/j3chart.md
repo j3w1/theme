@@ -37,12 +37,18 @@ Use arrows to inspect marks. Choose View as table for the source values.
 
 ### Do and don't
 
-- Do: Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels.
-- Don't: Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart.
+- Do: Label series directly and leave the plot frameless.
+- Don't: Avoid blue series and decorative borders.
 
 ### On phones
 
 Tap a mark to inspect it. Switch to the table for exact values.
+
+### Anatomy
+
+1. **Plot** shows the series against a quiet grid.
+2. **Labels give** values directly.
+3. **Crosshair** follows the active sample.
 
 ## States
 
@@ -73,34 +79,34 @@ Renders one shared chart foundation with a warm-only series palette (no blue in 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3ChartItem[]` | No | — |
-| `label` | `string` | No | — |
-| `type` | `"line" \| "bar" \| "area" \| "forecast" \| "sparkline" \| "scatter" \| "grouped" \| "grouped-bar" \| "donut" \| "treemap" \| "hbar" \| "gauge" \| "multi-line" \| "combo" \| "waterfall" \| "stacked" \| "histogram" \| "candlestick"` | No | `"line"` |
-| `max` | `number` | No | — |
-| `forecastFrom` | `number` | No | — |
-| `unit` | `string` | No | — |
-| `height` | `number` | No | — |
-| `compact` | `boolean` | No | `false` |
-| `grouped` | `boolean` | No | `false` |
-| `series` | `readonly J3ChartSeries[]` | No | — |
-| `values` | `"all" \| "none"` | No | — |
-| `showValues` | `boolean` | No | — |
-| `axis` | `boolean` | No | `false` |
-| `track` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `type` | `"line" \| "bar" \| "area" \| "forecast" \| "sparkline" \| "scatter" \| "grouped" \| "grouped-bar" \| "donut" \| "treemap" \| "hbar" \| "gauge" \| "multi-line" \| "combo" \| "waterfall" \| "stacked" \| "histogram" \| "candlestick"` | No | `"line"` | Line and forecast cover the entire plot width from first to last point. |
+| `max` | `number` | No | — | Upper bound of the control. |
+| `forecastFrom` | `number` | No | — | First point drawn as a forecast. |
+| `unit` | `string` | No | — | Unit printed beside the value. |
+| `height` | `number` | No | — | Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets. |
+| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
+| `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
+| `values` | `"all" \| "none"` | No | — | All keeps every bar value. Up to 24 bars default to all. Choose auto for conditional labels or none for no labels. |
+| `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
+| `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
+| `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` | Secondary text for this record. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3ChartItem, index: number, seriesIndex: number` | Receive the item, category index and series index. The plot is one continuous pointer target. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -147,3 +153,10 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- J3Heatmap
+- J3Funnel
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- J3Gantt
+- J3MilestoneTrack

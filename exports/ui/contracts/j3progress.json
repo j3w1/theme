@@ -13,52 +13,62 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "value": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "max": {
         "type": "number",
         "required": false,
+        "description": "Upper bound of the control.",
         "default": 100
       },
       "unit": {
         "type": "string",
         "required": false,
+        "description": "Unit printed beside the value.",
         "default": "%"
       },
       "items": {
         "type": "readonly J3ProgressItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "caption": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short supporting text."
       },
       "loadingText": {
         "type": "string",
         "required": false,
+        "description": "Message announced while loading.",
         "default": "Loading"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3ProgressItem; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "retry": {
         "payload": [
           "item: J3ProgressItem"
-        ]
+        ],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -85,21 +95,35 @@
     "onPhones": "The caption wraps above the bar while the reading stays with its unit.",
     "doAndDont": {
       "do": [
-        "Use solid #f73f35 fills on 3 px round-ended tracks with tabular percentages."
+        "Give the track a descriptive label."
       ],
       "dont": [
-        "Don’t add white leading-edge glows, gradients, or loading ellipses."
+        "Avoid showing a percentage for unknown progress."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Track** shows the available length.",
+        "**Fill** follows the completed share.",
+        "**Caption** can include the current count."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline upload row with tabular readout",
     "states": [
       "Determinate (68%)",
       "Indeterminate (30% slide)",
       "RouteProgress (2 px)"
     ],
     "related": [
+      "j3alert",
+      "j3banner",
+      "j3toast",
       "j3routeprogress",
       "j3loadingindicator",
-      "j3skeleton"
+      "j3skeleton",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
     "a11y": {

@@ -28,12 +28,18 @@ Pass value to show the code and its button in one field. Use text for a standalo
 
 ### Do and don't
 
-- Do: Always provide a specific accessible label (“Copy SHA-256”) and confirm with ✓ + live region.
-- Don't: Don’t leave the button unlabelled or silently swallow clipboard failures without selecting fallback text.
+- Do: Keep the value visible for manual selection.
+- Don't: Avoid a second action for the same value.
 
 ### On phones
 
 Tap once to copy. The glyph confirms the result without changing the label.
+
+### Anatomy
+
+1. **Value** stays selectable in a single-line field.
+2. **Copy action** sits inside the trailing edge and changes to a check or cross.
+3. **Label** remains unchanged during feedback.
 
 ## States
 
@@ -67,20 +73,20 @@ The label names the native button and showLabel also displays it. The icon-only 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `value` | `string \| number` | No | — |
-| `label` | `string` | No | `"Copy"` |
-| `showLabel` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `state` | `"copied" \| "error"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | No | — | Clipboard payload for a standalone button. |
+| `value` | `string \| number` | No | — | Display this value and copy it from the trailing icon. |
+| `label` | `string` | No | `"Copy"` | Visible or accessible name of the control. |
+| `showLabel` | `boolean` | No | `false` | Keep the label visible while the icon shows the result. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `state` | `"copied" \| "error"` | No | — | Current interaction or workflow state. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `copy` | `value: string` |
-| `error` | `error: unknown` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `copy` | `value: string` | Emits the copied value. |
+| `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## Tokens
 
@@ -115,3 +121,6 @@ Import from `@j3w1/ui`.
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
 - J3IconButton
 - [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
+- [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- J3Link

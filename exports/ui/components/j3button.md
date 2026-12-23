@@ -40,6 +40,12 @@ Reserve primary for the main action in a group. Use secondary for standard actio
 
 Adjacent buttons wrap together when space runs out.
 
+### Anatomy
+
+1. **Label** names the action with a verb.
+2. **Busy state** keeps the button width and replaces its label with a spinner.
+3. **Focus ring** surrounds the button when reached by keyboard.
+
 ## States
 
 - default
@@ -66,27 +72,27 @@ A native button: name the action with a verb in the default slot. An icon-only b
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
-| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
-| `disabled` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `icon` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` | Choose primary, secondary, tertiary or danger. Reserve primary for the main action. |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | Use submit inside a form. Reset restores native form defaults. |
+| `disabled` | `boolean` | No | `false` | Remove the action from the tab order. Explain the prerequisite nearby. |
+| `loading` | `boolean` | No | `false` | Keep the label width, set aria-busy and suppress clicks. |
+| `icon` | `string` | No | — | Place a named icon before the label. The #icon slot takes priority. |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `icon` | — |
-
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `default` | — | Name the action with a verb. |
+| `icon` | — | Place a named icon before the label. The #icon slot takes priority. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -139,6 +145,12 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- J3IconButton
+- [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
+- [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
+- J3Link
 - [Forms](https://j3w1.github.io/theme/forms/)
 
 ## Change note

@@ -14,21 +14,25 @@
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 1
       },
       "pages": {
         "type": "number",
         "required": false,
+        "description": "Available pages or total page count.",
         "default": 1
       },
       "more": {
         "type": "boolean",
         "required": false,
+        "description": "Request another set of results.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -36,10 +40,12 @@
       "update:modelValue": {
         "payload": [
           "page: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "more": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request for the next page."
       }
     },
     "methods": {},
@@ -75,14 +81,27 @@
         "Don’t hide disabled Prev/Next buttons — hiding shifts button positions."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Page** numbers show the current page on a wine fill.",
+        "**Previous** and next actions disable at the limits."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With item range readout",
     "states": [
       "At first page (Prev 38%)",
       "At last page (Next 38%)"
     ],
     "related": [
+      "j3appbar",
+      "j3workspaceswitcher",
+      "j3sidebarnav",
+      "j3skiplink",
       "j3tabs",
       "j3breadcrumbs",
-      "j3toolbar"
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

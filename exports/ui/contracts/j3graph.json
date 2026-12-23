@@ -13,143 +13,171 @@
     "props": {
       "nodes": {
         "type": "readonly J3GraphNode[]",
-        "required": false
+        "required": false,
+        "description": "Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink."
       },
       "links": {
         "type": "readonly J3GraphLink[]",
-        "required": false
+        "required": false,
+        "description": "Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone."
       },
       "groups": {
         "type": "readonly J3GraphGroup[]",
-        "required": false
+        "required": false,
+        "description": "Use { id, label, nodes } and an optional parent id for one nested level. color draws the region frame and label; a colour under 3:1 (frame) or 4.5:1 (label) on black is lightened to it."
       },
       "legend": {
         "type": "readonly J3GraphLegendItem[]",
-        "required": false
+        "required": false,
+        "description": "Use { color, label } for a 12 × 3 px line key. All node states appear too."
       },
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "height": {
         "type": "number",
         "required": false,
+        "description": "Height of the visible area in pixels.",
         "default": 400
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "density": {
         "type": "\"default\" | \"compact\"",
         "required": false,
+        "description": "Compact uses 8 px insets and a 6 px node gap.",
         "default": "default"
       },
       "layout": {
         "type": "\"auto\" | \"fixed\" | J3GraphLayoutFn",
         "required": false,
+        "description": "Use fixed for absolute positions or supply a function of { width, height, nodes, groups, measure }. Return { nodes, groups } with id, x, y and width, plus height for groups. measure(id) gives the rendered card height. Resizing repacks the map.",
         "default": "auto"
       },
       "highlight": {
         "type": "readonly (string | number)[]",
-        "required": false
+        "required": false,
+        "description": "Pass an array of node ids to keep a chain bright. An empty array clears the highlight."
       },
       "controls": {
         "type": "boolean | \"external\"",
         "required": false,
+        "description": "Use true for built-in controls or external for a custom toolbar. All other values disable interaction, fit and zoom.",
         "default": true
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "glyph": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Provide custom glyph content."
       },
       "label": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Visible or accessible name of the control."
       },
       "title": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Heading for the content."
       },
       "state": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Current interaction or workflow state."
       },
       "time": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Short time displayed with the entry."
       },
       "meta": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Supporting information for the entry."
       },
       "counts": {
         "props": [
           "props: J3GraphSlotProps"
-        ]
+        ],
+        "description": "Summary counts below the title."
       },
       "legend": {
         "props": [
           "props: J3GraphLegendSlotProps"
-        ]
+        ],
+        "description": "Use { color, label } for a 12 × 3 px line key. All node states appear too."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: J3GraphNodeId"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "node: J3GraphNode"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "hover": {
         "payload": [
           "nodeId: J3GraphNodeId | null"
-        ]
+        ],
+        "description": "Emits the node id on hover or focus and null on leave or blur."
       },
       "route-failed": {
         "payload": [
           "linkIds: readonly (string | number)[]"
-        ]
+        ],
+        "description": "Reports unroutable link ids as an array, using the link index for a missing id."
       },
       "layout-error": {
         "payload": [
           "error: unknown"
-        ]
+        ],
+        "description": "Emits the thrown error and keeps the previous placement. Use a stable layout function to avoid repacking on data updates."
       }
     },
     "methods": {
       "fit": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Centre all nodes, regions and routes up to 100%."
       },
       "focus": {
         "parameters": [
           "index: number"
         ],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       },
       "pulse": {
         "parameters": [
           "linkId: string | number",
           "options?: J3GraphPulseOptions"
         ],
-        "returns": "boolean"
+        "returns": "boolean",
+        "description": "Call pulse(linkId) once per event; pulse(linkId, { kind: 'fail' | 'question' }) or pulse(linkId, { color }) colours that signal. Reduced motion suppresses the signal."
       },
       "zoom": {
         "parameters": [
@@ -159,11 +187,13 @@
       },
       "zoomIn": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Zoom in around the centre."
       },
       "zoomOut": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Zoom out around the centre."
       }
     },
     "tokens": [
@@ -198,15 +228,32 @@
     "usage": "Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.",
     "onPhones": "Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Fit the whole map on first load and keep labels legible."
+      ],
+      "dont": [
+        "Do not treat a missing sample as a measured zero."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "Labelled regions surround related nodes. Links route around intervening nodes. The legend includes every present state. The graph exposes fit, focus and one-shot pulse methods. On touch, one finger scrolls the page at the fitted scale; two fingers pan and pinch to zoom, and once zoomed in one finger pans."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
       "j3funnel",
-      "j3nodechip"
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
     "a11y": {

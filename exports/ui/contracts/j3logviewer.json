@@ -13,35 +13,41 @@
     "props": {
       "items": {
         "type": "readonly J3LogViewerItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "height": {
         "type": "number",
         "required": false,
+        "description": "Height of the visible area in pixels.",
         "default": 240
       },
       "follow": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for follow.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "line": {
         "props": [
           "scope: { item: J3LogViewerItem; index: number }"
-        ]
+        ],
+        "description": "Provide custom line content."
       }
     },
     "events": {
       "update:follow": {
         "payload": [
           "follow: boolean"
-        ]
+        ],
+        "description": "Write the new value to follow."
       }
     },
     "methods": {},
@@ -76,14 +82,28 @@
         "Don’t auto-snap scroll back to the bottom while someone is copying an error line."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Rows** pair severity with a message.",
+        "**Filter** limits visible entries.",
+        "**Follow** keeps the latest entry in view."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Level filtering with virtual scroll",
     "states": [
       "Following tail",
       "Paused (scrolled up)"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
       "j3terminal",
       "j3jsonviewer",
-      "j3diagnostics"
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

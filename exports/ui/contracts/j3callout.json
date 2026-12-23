@@ -14,24 +14,29 @@
       "kind": {
         "type": "\"note\" | \"tip\" | \"warning\" | \"danger\" | \"error\"",
         "required": false,
+        "description": "Choose note, tip, warning or danger.",
         "default": "note"
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Optional heading."
       },
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message body."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -56,14 +61,28 @@
     "usage": "Use a warning when readers can prevent a problem. Give them the next step.",
     "onPhones": "The glyph and title precede a wrapping message in the reading column.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use a warning when readers can prevent a problem. Give them the next step."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "A status glyph and short title introduce the message."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Tip",
       "Error"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3pageactions",
       "j3exampleframe",
       "j3apitable"

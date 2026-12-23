@@ -13,84 +13,102 @@
     "props": {
       "items": {
         "type": "readonly J3ChartItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "type": {
         "type": "\"line\" | \"bar\" | \"area\" | \"forecast\" | \"sparkline\" | \"scatter\" | \"grouped\" | \"grouped-bar\" | \"donut\" | \"treemap\" | \"hbar\" | \"gauge\" | \"multi-line\" | \"combo\" | \"waterfall\" | \"stacked\" | \"histogram\" | \"candlestick\"",
         "required": false,
+        "description": "Line and forecast cover the entire plot width from first to last point.",
         "default": "line"
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Upper bound of the control."
       },
       "forecastFrom": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "First point drawn as a forecast."
       },
       "unit": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Unit printed beside the value."
       },
       "height": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets."
       },
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Use smaller internal spacing.",
         "default": false
       },
       "grouped": {
         "type": "boolean",
         "required": false,
+        "description": "Use grouped or type=\"grouped\" with bars or values per category.",
         "default": false
       },
       "series": {
         "type": "readonly J3ChartSeries[]",
-        "required": false
+        "required": false,
+        "description": "Give each series a readable label in column order."
       },
       "values": {
         "type": "\"all\" | \"none\"",
-        "required": false
+        "required": false,
+        "description": "All keeps every bar value. Up to 24 bars default to all. Choose auto for conditional labels or none for no labels."
       },
       "showValues": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Label measured bars. A forecast above the current value draws a soft cap in the series colour."
       },
       "axis": {
         "type": "boolean",
         "required": false,
+        "description": "Draw numeric ticks and the category axis.",
         "default": false
       },
       "track": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a thin row with the item’s track percentage, from 0 to 100.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "detail": {
         "props": [
           "props: J3ChartDetailSlotProps"
-        ]
+        ],
+        "description": "Secondary text for this record."
       }
     },
     "events": {
@@ -99,10 +117,12 @@
           "item: J3ChartItem",
           "index: number",
           "seriesIndex: number"
-        ]
+        ],
+        "description": "Receive the item, category index and series index. The plot is one continuous pointer target."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -152,19 +172,35 @@
     "onPhones": "Tap a mark to inspect it. Switch to the table for exact values.",
     "doAndDont": {
       "do": [
-        "Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels."
+        "Label series directly and leave the plot frameless."
       ],
       "dont": [
-        "Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart."
+        "Avoid blue series and decorative borders."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Plot** shows the series against a quiet grid.",
+        "**Labels give** values directly.",
+        "**Crosshair** follows the active sample."
+      ],
+      "note": null
+    },
+    "examplesTitle": "12 chart examples",
     "states": [
       "Populated",
       "Loading (skeleton)",
       "Empty"
     ],
     "related": [
-      "j3sparkline"
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
     "a11y": {

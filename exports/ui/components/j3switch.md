@@ -47,6 +47,11 @@ Keep the name stable and let the checked state communicate whether the setting i
 
 Keep the label next to the switch on the same row.
 
+### Anatomy
+
+1. **Track** holds the moving handle.
+2. **Position** indicates the setting even without colour.
+
 ## States
 
 - On
@@ -70,17 +75,17 @@ A button with role switch: aria-checked is true or false and it is named by its 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `boolean` | No | `false` |
-| `label` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: boolean` | Write the new value to modelValue. |
 
 ## Tokens
 
@@ -106,6 +111,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
-- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

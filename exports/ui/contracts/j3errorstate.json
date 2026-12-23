@@ -13,39 +13,47 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "message": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message to show the reader."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Current interaction or workflow state.",
         "default": "error"
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Use the compact inline presentation.",
         "default": false
       },
       "closable": {
         "type": "boolean",
         "required": false,
+        "description": "Provide a dismiss button.",
         "default": false
       },
       "details": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context or error details."
       },
       "retry": {
         "type": "boolean",
         "required": false,
+        "description": "Offer another attempt after an error.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       },
       "boundary": {
         "type": "boolean",
@@ -55,23 +63,28 @@
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests close."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       },
       "error": {
         "payload": [
           "err: unknown"
-        ]
+        ],
+        "description": "Emits the error returned by the operation."
       }
     },
     "methods": {
@@ -117,13 +130,28 @@
         "Don’t enclose the warning icon inside a circle or square badge, or dump raw stack traces inline by default."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Warning symbol** marks the failure.",
+        "**Message** explains the problem.",
+        "**Retry** repeats the action when recovery is possible."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline one-line variant",
     "states": [
       "Block (details closed)",
       "Inline one-line"
     ],
     "related": [
-      "j3emptystate",
-      "j3waitstate"
+      "j3alert",
+      "j3banner",
+      "j3toast",
+      "j3progress",
+      "j3routeprogress",
+      "j3loadingindicator",
+      "j3skeleton",
+      "j3emptystate"
     ],
     "change": null,
     "a11y": {

@@ -38,6 +38,11 @@ Use a table for comparisons across multiple records. Long values wrap within the
 
 Keep values with their labels and let long descriptions wrap.
 
+### Anatomy
+
+1. **Term** identifies each value.
+2. **Description aligns** with its term and can contain a component.
+
 ## States
 
 - Default (selectable="all" on hashes)
@@ -59,15 +64,15 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3DescriptionListItem[] \| Readonly<Record<string, unknown>>` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3DescriptionListItem[] \| Readonly<Record<string, unknown>>` | No | — | Ordered entries to display. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `value` | `item: J3DescriptionListNormalizedItem` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `value` | `item: J3DescriptionListNormalizedItem` | Current value to display. |
 
 ## Tokens
 
@@ -83,6 +88,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
-- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

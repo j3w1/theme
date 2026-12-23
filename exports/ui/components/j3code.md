@@ -50,9 +50,20 @@ function collect(boxes: number) {
 
 Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
 
+### Do and don't
+
+- Do: Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
+- Don't: Keep the current state and keyboard focus visible.
+
 ### On phones
 
 Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.
+
+### Anatomy
+
+1. **Header** groups the file name, tabs and actions.
+2. **Body** highlights syntax and marks selected lines with a wine tint.
+3. **Line numbers** stay outside the copied text.
 
 ## States
 
@@ -81,28 +92,28 @@ Renders either a framed code block (default) or a compact inline copyable code c
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `lang` | `string` | No | — |
-| `language` | `string` | No | — |
-| `label` | `string` | No | `"Example"` |
-| `lineNumbers` | `boolean` | No | `false` |
-| `highlights` | `readonly number[]` | No | — |
-| `tabs` | `readonly J3CodeTab[]` | No | — |
-| `inline` | `boolean` | No | `false` |
-| `copyable` | `boolean` | No | `true` |
-| `wrap` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | No | — | Text to display. |
+| `lang` | `string` | No | — | Explicit grammar. Use text for prose or md for Markdown. Each tab can override lang. |
+| `language` | `string` | No | — | Display language and fallback for lang. Labels never choose a grammar. |
+| `label` | `string` | No | `"Example"` | Visible or accessible name of the control. |
+| `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |
+| `highlights` | `readonly number[]` | No | — | List the line numbers to highlight. |
+| `tabs` | `readonly J3CodeTab[]` | No | — | Provide a label and text for each section. |
+| `inline` | `boolean` | No | `false` | Render a short literal in a sentence. |
+| `copyable` | `boolean` | No | `true` | Set false to turn off copying. |
+| `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `copy` | `value: string` |
-| `error` | `error: unknown` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `copy` | `value: string` | — |
+| `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## Tokens
 
@@ -163,3 +174,8 @@ Import from `@j3w1/ui`.
 - [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
 - [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
 - [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- J3SettingsPanel

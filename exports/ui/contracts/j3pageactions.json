@@ -13,24 +13,29 @@
     "props": {
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Markdown for this page."
       },
       "markdown": {
         "type": "boolean",
         "required": false,
+        "description": "Current reading mode.",
         "default": false
       },
       "editHref": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Edit destination."
       },
       "playground": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local playground hash."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -38,7 +43,8 @@
       "toggle": {
         "payload": [
           "markdown: boolean"
-        ]
+        ],
+        "description": "Fires when the user requests toggle."
       },
       "copy": {
         "payload": [
@@ -70,14 +76,28 @@
     "usage": "Offer edit and playground links only when they have a destination.",
     "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Offer edit and playground links only when they have a destination."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "A single row groups the Markdown copy, reading mode, edit and playground actions."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Read only",
       "Markdown open"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3exampleframe",
       "j3apitable",
       "j3dosanddonts"

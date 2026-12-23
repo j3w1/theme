@@ -13,35 +13,43 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "description": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Explanation below the heading."
       },
       "count": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "level": {
         "type": "1 | 2 | 3 | 4 | 5 | 6 | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\"",
         "required": false,
+        "description": "Heading level in the document hierarchy.",
         "default": 1
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "leading": {
-        "props": []
+        "props": [],
+        "description": "Provide custom leading content."
       }
     },
     "events": {},
@@ -68,16 +76,34 @@
     "usage": "Choose the heading level from the surrounding document. Keep actions short so the row can wrap.",
     "onPhones": "Actions wrap below the title so the heading stays readable.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Put the primary action at the end of the title row."
+      ],
+      "dont": [
+        "Avoid a second frame around an already bordered region."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Title** identifies the view.",
+        "**Description** adds context.",
+        "**Actions** apply to the current view."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3provider",
       "j3page",
-      "j3panel"
+      "j3panel",
+      "j3splitter",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
+      "j3grid"
     ],
     "change": null,
     "a11y": {

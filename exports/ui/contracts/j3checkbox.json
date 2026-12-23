@@ -14,51 +14,61 @@
       "modelValue": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": false
       },
       "indeterminate": {
         "type": "boolean",
         "required": false,
+        "description": "Show a partial selection or unknown progress.",
         "default": false
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: boolean"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {},
@@ -89,12 +99,21 @@
     "onPhones": "Tap the whole labelled row to change its value.",
     "doAndDont": {
       "do": [
-        "Use checkboxes for independent yes/no options and pair invalid state with a short ✕ message."
+        "Use checkboxes for independent yes/no options and pair invalid state with a short × message."
       ],
       "dont": [
         "Don’t use checkboxes for mutually exclusive choices (use J3RadioGroup) or instant system toggles (use J3Switch)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Box** marks a selected or mixed state.",
+        "**Label** and box share a single focus target.",
+        "**Error text** identifies an invalid choice."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Group with indeterminate parent",
     "states": [
       "States (disabled 38% & invalid with submit halo pulse)",
       "Focus around row",
@@ -103,9 +122,14 @@
       "Accept release checklist"
     ],
     "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
       "j3radiogroup",
-      "j3switch",
-      "j3segmented"
+      "j3switch"
     ],
     "change": null,
     "a11y": {

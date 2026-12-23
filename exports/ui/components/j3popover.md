@@ -47,6 +47,12 @@ Keep actions inside the panel. Escape dismisses it and restores focus. Use a dia
 
 The content opens from the bottom and scrolls inside the sheet.
 
+### Anatomy
+
+1. **Trigger** opens a compact panel.
+2. **Panel** moves to fit the available space.
+3. **Escape returns** focus to the trigger.
+
 ## States
 
 - Closed trigger
@@ -70,22 +76,22 @@ The default trigger is a J3Button showing the label and a chevron, with aria-exp
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `open` | `boolean` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `count` | `string \| number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `count` | `string \| number` | No | — | Number of associated items. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `trigger` | `scope: { toggle: () => void; open: boolean }` |
-| `default` | `scope: { close: () => void }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `trigger` | `scope: { toggle: () => void; open: boolean }` | Provide custom trigger content. |
+| `default` | `scope: { close: () => void }` | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
 
 ## Tokens
 
@@ -107,5 +113,9 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- J3ConfirmDialog
+- [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
 - [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
 - J3HoverCard

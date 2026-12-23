@@ -48,6 +48,11 @@ Use arrows and Home or End to browse enabled items. Enter chooses one item and E
 
 Commands appear in a bottom sheet, with related rows together.
 
+### Anatomy
+
+1. **Trigger** shows a rose chevron that turns red when the menu opens.
+2. **Rows** pair each action with an optional icon or shortcut.
+
 ## States
 
 - Hover (#0d0707 lift)
@@ -70,26 +75,26 @@ Opens a role menu list of role menuitem commands and role separator dividers thr
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly (string \| J3MenuItem \| J3MenuDivider)[]` | Yes | — |
-| `label` | `string` | No | — |
-| `open` | `boolean` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` |
-| `icon` | `string` | No | — |
-| `searchable` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly (string \| J3MenuItem \| J3MenuDivider)[]` | Yes | — | Ordered entries to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"secondary"` | Choose a visual treatment. |
+| `icon` | `string` | No | — | Registered icon name. |
+| `searchable` | `boolean` | No | `false` | Allow filtering the available choices. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` |
-| `item` | `scope: { item: J3MenuItem; disabled: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | Main content supplied by the caller. |
+| `item` | `scope: { item: J3MenuItem; disabled: boolean }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3MenuItem` |
-| `update:open` | `open: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3MenuItem` | Emits the chosen entry. |
+| `update:open` | `open: boolean` | Write the new value to open. |
 
 ## Tokens
 
@@ -125,4 +130,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3CommandPalette](https://j3w1.github.io/theme/components/j3commandpalette/)
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- J3WorkspaceSwitcher
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)

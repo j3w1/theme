@@ -43,12 +43,17 @@ Give the table an accessible name and mark numeric columns. Use J3DataTable for 
 
 ### Do and don't
 
-- Do: Right-align numeric columns with tabular numerals.
-- Don't: Don’t add row hover highlights to non-interactive J3Table rows.
+- Do: Set fill on the description column. Share columnSet across tabs.
+- Don't: Avoid splitting short names across lines.
 
 ### On phones
 
 Choose stacked rows for short records or scroll a wide table with the first column pinned.
+
+### Anatomy
+
+1. **Header** carries a single inset divider.
+2. **Rows** use a subtle alternating fill in long tables. Numbers align on the right.
 
 ## States
 
@@ -70,33 +75,33 @@ Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (d
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `stack` | `boolean` | No | `false` |
-| `columns` | `readonly J3TableColumn[]` | No | — |
-| `columnSet` | `readonly J3TableRow[]` | No | — |
-| `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | `"id"` |
-| `label` | `string` | No | — |
-| `empty` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `showNumbers` | `boolean` | No | `false` |
-| `selected` | `readonly J3TableRowKey[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stack` | `boolean` | No | `false` | Show column labels beside the values of each record on phones. |
+| `columns` | `readonly J3TableColumn[]` | No | — | Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column. |
+| `columnSet` | `readonly J3TableRow[]` | No | — | Pass the full set of rows to share widths across alternate views. |
+| `rows` | `readonly J3TableRow[]` | No | — | Rows of content to show. |
+| `rowKey` | `string` | No | `"id"` | Property that uniquely identifies each row. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `showNumbers` | `boolean` | No | `false` | Show row numbers. |
+| `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `header` | `scope: { column: J3TableColumn }` |
-| `filters` | — |
-| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` |
-| `row` | `scope: { row: J3TableRow; index: number }` |
-| `empty` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `header` | `scope: { column: J3TableColumn }` | Provide custom header content. |
+| `filters` | — | Available filters or current filter values. |
+| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
+| `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
+| `empty` | — | Message shown when there are no records. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -131,5 +136,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
-- [J3FilterBar](https://j3w1.github.io/theme/components/j3filterbar/)
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)

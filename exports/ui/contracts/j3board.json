@@ -13,20 +13,24 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Accessible name for the task board."
       },
       "columns": {
         "type": "readonly J3BoardColumn[]",
-        "required": false
+        "required": false,
+        "description": "Ordered stages with a label, limit and task list."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -34,12 +38,14 @@
       "move": {
         "payload": [
           "payload: J3BoardMovePayload"
-        ]
+        ],
+        "description": "Emits the task and source and destination indices."
       },
       "update:columns": {
         "payload": [
           "columns: J3BoardColumn[]"
-        ]
+        ],
+        "description": "Write the new value to columns."
       }
     },
     "methods": {},
@@ -65,17 +71,31 @@
     "usage": "Drag a task or focus it and press an arrow key. A full stage refuses another task.",
     "onPhones": "Swipe between snapping columns. Use a task control to move work without dragging.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Name the limit in the column header."
+      ],
+      "dont": [
+        "Avoid silently moving tasks into a full column."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Column headers show work in progress and the limit. Each task has an id and a short title."
+    },
+    "examplesTitle": "Queue limits",
     "states": [
       "At capacity",
       "Read only"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3activityrow"
+      "j3listrow"
     ],
     "change": null,
     "a11y": {

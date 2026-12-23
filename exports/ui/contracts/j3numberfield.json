@@ -13,81 +13,98 @@
     "props": {
       "modelValue": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Emit update:modelValue for valid integers. An invalid draft stays local."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Names the input and the increase and decrease buttons."
       },
       "min": {
         "type": "number",
-        "required": true
+        "required": true,
+        "description": "Set inclusive bounds. The last reachable step can fall below max."
       },
       "max": {
         "type": "number",
-        "required": true
+        "required": true,
+        "description": "Set inclusive bounds. The last reachable step can fall below max."
       },
       "step": {
         "type": "number",
         "required": false,
+        "description": "Use a positive integer. Each valid step starts from min.",
         "default": 1
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow copying and focus. Block edits and both buttons.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Skip the whole control in the tab order.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Controls the label. Input values stay selectable."
       }
     },
     "slots": {
       "prefix": {
-        "props": []
+        "props": [],
+        "description": "Keep units outside the numeric value."
       },
       "suffix": {
-        "props": []
+        "props": [],
+        "description": "Keep units outside the numeric value."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "validity": {
         "payload": [
           "valid: boolean"
-        ]
+        ],
+        "description": "Emits the validation result."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       },
       "increment": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Move one step within bounds."
       },
       "decrement": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Move one step within bounds."
       }
     },
     "tokens": [
@@ -125,6 +142,14 @@
         "Don’t stretch a two-digit number field across a full 600 px column."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Stepper** buttons decrease and increase the value. Each fades at its limit.",
+        "**Input** uses `type=\"text\"`, `inputmode=\"numeric\"` and `role=\"spinbutton\"`."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Bounded concurrency stepper",
     "states": [
       "Default",
       "At min (− faded)",
@@ -132,6 +157,13 @@
     ],
     "related": [
       "j3textfield",
+      "j3textarea",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch",
       "forms"
     ],
     "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",

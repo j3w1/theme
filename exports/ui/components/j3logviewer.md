@@ -51,6 +51,12 @@ Filter the message text or follow the latest entries. Turning follow off keeps t
 
 Filter with the search keyboard. Only the visible log window mounts.
 
+### Anatomy
+
+1. **Rows** pair severity with a message.
+2. **Filter** limits visible entries.
+3. **Follow** keeps the latest entry in view.
+
 ## States
 
 - Following tail
@@ -74,20 +80,20 @@ Combines a J3SearchField filter bar and a Follow tail J3Switch above a virtualiz
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3LogViewerItem[]` | No | — |
-| `height` | `number` | No | `240` |
-| `follow` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3LogViewerItem[]` | No | — | Ordered entries to display. |
+| `height` | `number` | No | `240` | Height of the visible area in pixels. |
+| `follow` | `boolean` | No | `false` | Parent value for follow. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `line` | `scope: { item: J3LogViewerItem; index: number }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `line` | `scope: { item: J3LogViewerItem; index: number }` | Provide custom line content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:follow` | `follow: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:follow` | `follow: boolean` | Write the new value to follow. |
 
 ## Tokens
 
@@ -112,6 +118,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
 - [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- J3SettingsPanel

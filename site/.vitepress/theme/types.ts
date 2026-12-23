@@ -82,7 +82,12 @@ export interface ComponentPageModel {
       dont: string[];
     };
     onPhones: string;
+    anatomy: {
+      parts: { tag: "b" | "code" | null; text: string }[][];
+      note: string | null;
+    };
   };
+  examplesTitle: string;
   states: string[];
   accessibility: {
     keys: [string, string][];

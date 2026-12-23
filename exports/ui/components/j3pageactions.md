@@ -32,9 +32,18 @@ const text = "# Welcome\n\nCopy or read this page as Markdown.";
 
 Offer edit and playground links only when they have a destination.
 
+### Do and don't
+
+- Do: Offer edit and playground links only when they have a destination.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.
+
+### Anatomy
+
+A single row groups the Markdown copy, reading mode, edit and playground actions.
 
 ## States
 
@@ -60,18 +69,18 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `markdown` | `boolean` | No | `false` |
-| `editHref` | `string` | No | — |
-| `playground` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | No | — | Markdown for this page. |
+| `markdown` | `boolean` | No | `false` | Current reading mode. |
+| `editHref` | `string` | No | — | Edit destination. |
+| `playground` | `string` | No | — | Local playground hash. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `toggle` | `markdown: boolean` |
-| `copy` | `text: string` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `toggle` | `markdown: boolean` | Fires when the user requests toggle. |
+| `copy` | `text: string` | — |
 
 ## Tokens
 
@@ -95,6 +104,11 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
 - [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
 - [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
 - [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

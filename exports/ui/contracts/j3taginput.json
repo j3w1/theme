@@ -13,42 +13,51 @@
     "props": {
       "modelValue": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "suggestions": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Optional list of strings. Type to filter or press Down to browse suggestions. Enter picks the current item."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the displayed item."
       },
       "autocomplete": {
         "type": "string",
@@ -56,7 +65,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -64,13 +74,15 @@
       "update:modelValue": {
         "payload": [
           "tags: string[]"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -112,6 +124,15 @@
         "Don’t mix free-form tag entry with unlabelled icon-only remove buttons."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Chips** hold individual values.",
+        "**Suggestions filter** as you type.",
+        "**Remove** acts on a single chip."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Deduplication and max-tag limit",
     "states": [
       "Empty",
       "Populated",
@@ -120,7 +141,12 @@
     "related": [
       "j3textfield",
       "j3textarea",
-      "j3numberfield"
+      "j3numberfield",
+      "j3searchfield",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
     "a11y": {

@@ -819,8 +819,24 @@ const readUiStylesheet = async (rel = "packages/ui/src/styles/index.css") => {
   return parts.join("\n");
 };
 
+// v1.38's API descriptions: a component's own wording first, then the wording shared by its name.
+const describeApi = (notes, { name, props, slots, events, methods }) => {
+  const add = (members, keys) => Object.fromEntries(Object.entries(members).map(([member, spec]) => {
+    const description = keys(member).map((key) => notes.components[name]?.[key] ?? notes.common[key]).find(Boolean);
+    return [member, description ? { ...spec, description } : spec];
+  }));
+  const model = (prop) => prop === "modelValue" ? "v-model" : `v-model:${prop}`;
+  return {
+    props: add(props, (prop) => Object.hasOwn(events, `update:${prop}`) ? [model(prop), prop] : [prop]),
+    slots: add(slots, (slot) => [`#${slot}`]),
+    events: add(events, (event) => [`@${event}`]),
+    methods: add(methods, (method) => [`${method}()`]),
+  };
+};
+
 const loadComponents = async (manifest, pageText) => {
   const navigation = await readJson("packages/ui/src/metadata/navigation.json");
+  const notes = await readJson("packages/ui/src/metadata/api-notes.json");
   const css = postcss.parse(await readUiStylesheet("packages/ui/src/styles/index.css"));
   const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
   if (remaining.size !== records.length) throw new Error("Duplicate UI metadata in navigation registry");
@@ -832,7 +848,7 @@ const loadComponents = async (manifest, pageText) => {
     const { subpath, ...rest } = record;
     const text = getComponentPageText(pageText, id);
     const importPath = subpath ? `${ui.name}/${subpath}` : ui.name;
-    return { ...rest, ...text, id, group, import: importPath, tokens: tokensUsed(css, record.name),
+    return { ...rest, ...describeApi(notes, rest), ...text, id, group, import: importPath, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);
@@ -857,9 +873,13 @@ const apiSection = (component) => {
   const table = (headers, members, cells) => {
     if (!Object.keys(members).length) return;
     const row = (values) => lines.push(`| ${values.join(" | ")} |`);
-    row(headers);
-    row(headers.map(() => "---"));
-    for (const [name, member] of Object.entries(members)) row([code(name), ...cells(member)]);
+    const described = Object.values(members).some((member) => member.description);
+    const head = described ? [...headers, "Description"] : headers;
+    row(head);
+    row(head.map(() => "---"));
+    for (const [name, member] of Object.entries(members)) {
+      row([code(name), ...cells(member), ...(described ? [(member.description ?? "—").replaceAll("|", "\\|")] : [])]);
+    }
     lines.push("");
   };
   table(["Prop", "Type", "Required", "Default"], component.props,

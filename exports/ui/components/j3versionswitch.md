@@ -38,9 +38,18 @@ function onSelect(option: J3VersionOptionObject): void {
 
 Show the current version in the trigger and label archived releases.
 
+### Do and don't
+
+- Do: Show the current version in the trigger and label archived releases.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 Choose another release from the bottom sheet.
+
+### Anatomy
+
+The trigger names the release. Each menu entry identifies an available destination.
 
 ## States
 
@@ -62,22 +71,22 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `options` | `readonly J3VersionOption[]` | No | — |
-| `open` | `boolean` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Active release. |
+| `options` | `readonly J3VersionOption[]` | No | — | Menu entries with release labels and ids. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `option` | `scope: { option: J3VersionOptionObject; disabled: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `option` | `scope: { option: J3VersionOptionObject; disabled: boolean }` | Provide custom option content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `option: J3VersionOptionObject` |
-| `update:open` | `open: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `option: J3VersionOptionObject` | Emits the chosen entry. |
+| `update:open` | `open: boolean` | Write the new value to open. |
 
 ## Tokens
 
@@ -94,3 +103,8 @@ Import from `@j3w1/ui/docs`.
 - [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
 - [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

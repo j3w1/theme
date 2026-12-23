@@ -14,25 +14,30 @@
       "modelValue": {
         "type": "string | number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": "1M"
       },
       "options": {
         "type": "readonly J3SegmentedItem[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Time range"
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -40,10 +45,12 @@
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "custom": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests custom."
       }
     },
     "methods": {},
@@ -73,15 +80,29 @@
     "usage": "Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours.",
     "onPhones": "Period options wrap below the heading on narrow cards.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The wine segment marks the selected period. Custom opens the range supplied by the app."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Selected · 1M",
       "Custom selected",
       "Disabled (38%)"
     ],
     "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
       "j3fxrate",
       "j3fxconverter",
       "j3assetrow"

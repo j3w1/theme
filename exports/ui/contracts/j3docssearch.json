@@ -13,39 +13,46 @@
     "props": {
       "items": {
         "type": "readonly J3CommandPaletteItem[]",
-        "required": false
+        "required": false,
+        "description": "Page names, groups, details and ids."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "title": {
         "type": "string",
         "required": false,
+        "description": "Heading for the content.",
         "default": "Search docs"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3CommandPaletteItem }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       },
       "select": {
         "payload": [
           "item: J3CommandPaletteItem"
-        ]
+        ],
+        "description": "Returns the chosen page."
       }
     },
     "methods": {},
@@ -57,16 +64,30 @@
     "usage": "Keep the current page open until the reader selects a result.",
     "onPhones": "The search palette fills the screen with the query above scrollable results.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the current page open until the reader selects a result."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The search trigger opens the shared command palette. Group captions separate matches."
+    },
+    "examplesTitle": "In context",
     "states": [
       "No entries"
     ],
     "related": [
       "j3docslayout",
       "j3docsoutline",
-      "j3versionswitch"
+      "j3versionswitch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
     ],
     "change": null,
     "a11y": {

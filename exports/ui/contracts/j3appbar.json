@@ -13,44 +13,55 @@
     "props": {
       "brand": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Brand identifier for the visible mark."
       },
       "bottomTabs": {
         "type": "boolean",
         "required": false,
+        "description": "Place slotted tabs above the bottom safe area on phones.",
         "default": false
       },
       "version": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Legacy app version. Theme text is ignored. The compact pin always comes from J3.version."
       },
       "appVersion": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "brand": {
-        "props": []
+        "props": [],
+        "description": "Brand identifier for the visible mark."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "place": {
-        "props": []
+        "props": [],
+        "description": "Provide custom place content."
       },
       "tabs": {
-        "props": []
+        "props": [],
+        "description": "Destinations shown in the tab strip."
       },
       "agents": {
-        "props": []
+        "props": [],
+        "description": "Provide custom agents content."
       },
       "route": {
         "props": []
@@ -78,12 +89,21 @@
     "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
     "doAndDont": {
       "do": [
-        "Keep top bar to one 36 px row with 2–5 primary destinations."
+        "Keep the workspace and main actions on one line."
       ],
       "dont": [
-        "Don’t stack two heavy navigation bars on phones."
+        "Avoid long destination labels."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Brand** identifies the workspace.",
+        "**Navigation and** actions share one line.",
+        "**Version** shortens when space is tight. The full value stays accessible."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Clipped status tooltip (shown only when status overflows)",
     "states": [
       "Idle (no route bar)",
       "Route navigating (2 px top progress)"
@@ -91,7 +111,12 @@
     "related": [
       "j3workspaceswitcher",
       "j3sidebarnav",
-      "j3skiplink"
+      "j3skiplink",
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination",
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

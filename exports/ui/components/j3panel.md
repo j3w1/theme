@@ -26,9 +26,18 @@ import { J3Button, J3Panel } from "@j3w1/ui";
 
 For long content, bound the body height. Actions belong in the header or footer so they remain reachable.
 
+### Do and don't
+
+- Do: Keep the panel title visible while long content scrolls.
+- Don't: Avoid a second frame around an already bordered region.
+
 ### On phones
 
 The heading stays outside the scrollable body to keep its context visible.
+
+### Anatomy
+
+1. A count and short actions share the header. The height prop bounds the body. The footer stays outside that scroll region.
 
 ## States
 
@@ -50,23 +59,23 @@ A section that frames related content: its header, the content and the footer sl
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `description` | `string` | No | — |
-| `count` | `string \| number` | No | — |
-| `compact` | `boolean` | No | `false` |
-| `height` | `number \| string` | No | — |
-| `label` | `string` | No | — |
-| `scrollKey` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `description` | `string` | No | — | Explanation below the heading. |
+| `count` | `string \| number` | No | — | Number of associated items. |
+| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `height` | `number \| string` | No | — | Height of the visible area in pixels. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `scrollKey` | `string` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `header` | — |
-| `actions` | — |
-| `default` | — |
-| `footer` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `header` | — | Provide custom header content. |
+| `actions` | — | Provide custom actions content. |
+| `default` | — | Main content supplied by the caller. |
+| `footer` | — | Content below the main body. |
 
 ## Tokens
 
@@ -82,3 +91,8 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

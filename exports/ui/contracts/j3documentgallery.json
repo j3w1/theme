@@ -13,39 +13,47 @@
     "props": {
       "items": {
         "type": "readonly J3DocumentGalleryItem[]",
-        "required": false
+        "required": false,
+        "description": "Documents with stable unique ids."
       },
       "selected": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Ids of selected records."
       },
       "view": {
         "type": "\"grid\" | \"list\"",
         "required": false,
+        "description": "Choose grid or list.",
         "default": "grid"
       },
       "height": {
         "type": "number",
         "required": false,
+        "description": "Height of the visible area in pixels.",
         "default": 420
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Document gallery"
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -53,25 +61,30 @@
       "update:selected": {
         "payload": [
           "ids: string[]"
-        ]
+        ],
+        "description": "Write the new value to selected."
       },
       "update:view": {
         "payload": [
           "view: J3DocumentCardView"
-        ]
+        ],
+        "description": "Write the new value to view."
       },
       "open": {
         "payload": [
           "item: J3DocumentGalleryItem"
-        ]
+        ],
+        "description": "Fires when the user requests open."
       },
       "bulk": {
         "payload": [
           "payload: J3DocumentGalleryBulkPayload"
-        ]
+        ],
+        "description": "Emits an action and selected ids."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -92,9 +105,18 @@
     "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.",
     "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea."
+      ],
+      "dont": [
+        "Avoid hiding essential information behind a hover action."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Filters narrow the collection. Selecting records reveals bulk actions above the grid."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Grid view · multi-select",
       "List view",
@@ -104,7 +126,12 @@
     "related": [
       "j3filebrowser",
       "j3documentcard",
-      "j3thumbnail"
+      "j3thumbnail",
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox",
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
     "a11y": {

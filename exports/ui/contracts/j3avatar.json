@@ -13,24 +13,29 @@
     "props": {
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the displayed item."
       },
       "src": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local or application-supplied media source."
       },
       "size": {
         "type": "number",
         "required": false,
+        "description": "Size variant or display dimension.",
         "default": 28
       },
       "presence": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\"",
-        "required": false
+        "required": false,
+        "description": "Availability of the person."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -52,14 +57,20 @@
     "onPhones": "The circular mark keeps its proportions as the adjacent name wraps.",
     "doAndDont": {
       "do": [
-        "Always pass",
-        "name",
-        "so initials render crisply whenever an image is missing."
+        "Supply a name so the avatar can fall back to initials."
       ],
       "dont": [
-        "Don’t use square avatars — circular 50% shape is reserved semantically for people."
+        "Avoid a blank image when the portrait fails to load."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Picture** identifies the sender.",
+        "**Initials** provide a fallback when the picture is missing."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Avatar stack with presence ring",
     "states": [
       "Small (24 px)",
       "Medium (32 px)",
@@ -68,7 +79,12 @@
     "related": [
       "j3badge",
       "j3chip",
-      "j3status"
+      "j3status",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
     "a11y": {

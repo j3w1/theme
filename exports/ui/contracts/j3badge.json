@@ -13,49 +13,59 @@
     "props": {
       "label": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "tone": {
         "type": "\"quiet\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"action\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Semantic colour treatment.",
         "default": "quiet"
       },
       "variant": {
         "type": "\"default\" | \"count\"",
-        "required": false
+        "required": false,
+        "description": "Choose a visual treatment."
       },
       "removable": {
         "type": "boolean",
         "required": false,
+        "description": "Show a remove action.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "pressed": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Current toggle state."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       },
       "remove": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests remove."
       }
     },
     "methods": {},
@@ -81,16 +91,32 @@
     "usage": "Pair a count with a noun. Use J3Status for routine state in a row.",
     "onPhones": "Keep the count beside its label. The parent control owns the touch target.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Attach the count to the item it describes."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "A hairline outline surrounds a compact count. Text and colour identify the kind of count."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3chip",
       "j3status",
-      "j3avatar"
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
     "a11y": {

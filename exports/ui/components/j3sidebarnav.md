@@ -51,6 +51,11 @@ Use items for a flat list or groups for nested sections. Give groups stable IDs.
 
 Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position on close; groups start from their defaults when the drawer opens again. Escape collapses the nearest group or closes the drawer.
 
+### Anatomy
+
+1. **Items** pair a destination with an optional icon and count.
+2. **Current page** uses a raised surface and a bold label.
+
 ## States
 
 - Active row
@@ -75,23 +80,23 @@ A nav landmark named by label ("Pages" when unset). The first item matching the 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `J3SidebarNavItem[]` | No | — |
-| `groups` | `J3SidebarNavGroup[]` | No | — |
-| `label` | `string` | No | `"Pages"` |
-| `modelValue` | `string \| number` | No | — |
-| `scrollKey` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `J3SidebarNavItem[]` | No | — | Flat list of links or buttons. A disabled entry cannot navigate. |
+| `groups` | `J3SidebarNavGroup[]` | No | — | Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items. |
+| `label` | `string` | No | `"Pages"` | Visible or accessible name of the control. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `scrollKey` | `string` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3SidebarNavItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3SidebarNavItem }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3SidebarNavItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3SidebarNavItem` | Returns the original item after updating the model. Modified link clicks stay native. |
 
 ## Tokens
 
@@ -126,3 +131,8 @@ Import from `@j3w1/ui`.
 - [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
 - J3WorkspaceSwitcher
 - [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

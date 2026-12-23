@@ -30,9 +30,18 @@ import { J3Prose } from "@j3w1/ui";
 
 Place the article first in reading order on small screens. Give each rail a name.
 
+### Do and don't
+
+- Do: Place the article first in reading order on small screens. Give each rail a name.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 Open the sidebar as a drawer. Contents replaces the right-hand outline.
+
+### Anatomy
+
+Navigation, article and outline occupy named regions. Their source order survives a narrow layout.
 
 ## States
 
@@ -54,16 +63,16 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `wide` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `wide` | `boolean` | No | `false` | Show a full-width example. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `navigation` | — |
-| `default` | — |
-| `outline` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `navigation` | — | Left navigation rail. |
+| `default` | — | Article or scrolling reading pane. |
+| `outline` | — | Right section navigation. |
 
 ## Tokens
 
@@ -81,3 +90,8 @@ Import from `@j3w1/ui/docs`.
 - [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
 - [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

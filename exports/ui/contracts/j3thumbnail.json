@@ -13,33 +13,40 @@
     "props": {
       "src": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local or application-supplied media source."
       },
       "alt": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text alternative for the image."
       },
       "fit": {
         "type": "\"cover\" | \"contain\"",
         "required": false,
+        "description": "Use contain to keep a complete document visible, or cover for photos.",
         "default": "cover"
       },
       "state": {
         "type": "\"loading\" | \"failed\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -47,10 +54,12 @@
       "zoom": {
         "payload": [
           "src: string"
-        ]
+        ],
+        "description": "Emits the image or zoom request."
       },
       "error": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the error returned by the operation."
       }
     },
     "methods": {},
@@ -81,6 +90,14 @@
         "Don’t put a full lightbox caption bar inside a small thumbnail."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Image** fits the preview area.",
+        "**Alternative text** describes the image when it cannot load."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Loading skeleton & broken image fallback",
     "states": [
       "Default",
       "Hover (border #e53935)",
@@ -89,7 +106,12 @@
     "related": [
       "j3filebrowser",
       "j3documentgallery",
-      "j3documentcard"
+      "j3documentcard",
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox",
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
     "a11y": {

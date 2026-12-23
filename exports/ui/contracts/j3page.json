@@ -13,42 +13,52 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "description": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Explanation below the heading."
       },
       "count": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Use smaller internal spacing.",
         "default": false
       },
       "height": {
         "type": "number | string",
-        "required": false
+        "required": false,
+        "description": "Height of the visible area in pixels."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "header": {
-        "props": []
+        "props": [],
+        "description": "Provide custom header content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "footer": {
-        "props": []
+        "props": [],
+        "description": "Content below the main body."
       }
     },
     "events": {},
@@ -65,16 +75,32 @@
     "usage": "Use one main landmark per document. In a small embed, place the page in its own review frame or use J3Panel.",
     "onPhones": "Use a single reading column and reserve the bottom safe area for navigation.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use a single scroll owner for the main content."
+      ],
+      "dont": [
+        "Avoid a second frame around an already bordered region."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "The view has a title, optional actions, a content area and a footer. Let the page own its primary heading."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3provider",
       "j3pageheader",
-      "j3panel"
+      "j3panel",
+      "j3splitter",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
+      "j3grid"
     ],
     "change": null,
     "a11y": {

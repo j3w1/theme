@@ -13,25 +13,29 @@
     "props": {
       "items": {
         "type": "readonly J3DiagnosticItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3DiagnosticItem; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: J3DiagnosticItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -77,15 +81,28 @@
         "Don’t colour-code diagnostics without glyphs or wrap rows into multi-line paragraphs."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Severity** pairs a symbol with a label.",
+        "**Location** links a finding to its source."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Filterable Problems panel in editor footer",
     "states": [
       "Error row",
       "Warning row",
       "Clean (0 problems)"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
       "j3terminal",
       "j3logviewer",
-      "j3jsonviewer"
+      "j3jsonviewer",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

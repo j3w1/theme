@@ -14,25 +14,30 @@
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for open.",
         "default": false
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "side": {
         "type": "\"right\" | \"left\"",
         "required": false,
+        "description": "Edge the panel opens from.",
         "default": "right"
       },
       "width": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Width or size preset.",
         "default": "sm"
       },
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the dialog open on outside taps.",
         "default": false
       },
       "busy": {
@@ -42,12 +47,14 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "header-actions": {
         "props": [
@@ -57,14 +64,16 @@
       "footer": {
         "props": [
           "scope: { close: () => void }"
-        ]
+        ],
+        "description": "Content below the main body."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {
@@ -96,6 +105,15 @@
         "Don’t use a drawer for quick yes/no confirmations (use J3Dialog)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Title** and close action stay at the top.",
+        "**Body** scrolls independently.",
+        "**Footer keeps** actions within reach."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Left navigation drawer vs right inspector",
     "states": [
       "Right side (320 px)",
       "Left side (320 px)"
@@ -103,7 +121,10 @@
     "related": [
       "j3dialog",
       "j3confirmdialog",
-      "j3shortcutsdialog"
+      "j3shortcutsdialog",
+      "j3tooltip",
+      "j3popover",
+      "j3hovercard"
     ],
     "change": null,
     "a11y": {

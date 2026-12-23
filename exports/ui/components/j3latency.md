@@ -27,9 +27,19 @@ import { J3Latency } from "@j3w1/ui";
 
 Values are milliseconds. Use a fixed scale when comparing several connections and name each endpoint.
 
+### Do and don't
+
+- Do: Include the unit beside the measurement.
+- Don't: Do not treat a missing sample as a measured zero.
+
 ### On phones
 
 The value includes its unit. The meter adapts to the width of its panel.
+
+### Anatomy
+
+1. **Reading** reports the delay.
+2. **Tone** and label identify the connection state.
 
 ## States
 
@@ -51,13 +61,13 @@ Combines a J3Gauge millisecond meter (unit " ms", default max 500, default label
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `value` | `number \| null` | No | — |
-| `label` | `string` | No | — |
-| `max` | `number` | No | `500` |
-| `items` | `readonly J3ChartItem[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| null` | No | — | Current value to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `max` | `number` | No | `500` | Upper bound of the control. |
+| `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -69,5 +79,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Gauge](https://j3w1.github.io/theme/components/j3gauge/)
-- J3UptimeBar
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- J3Heatmap
+- J3Funnel
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- J3Gantt
