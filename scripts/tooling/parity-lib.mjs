@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { types } from "node:util";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
+import { hasComparison } from "./parity-capture.mjs";
 import { checkSvgAA, svgCaptures } from "./parity-svg-aa.mjs";
 
 export const decodePng = bytes => PNG.sync.read(bytes);
@@ -1482,11 +1483,6 @@ function entryPointers(entry) {
   const atTouchWidth = (width === undefined || width === TOUCH_WIDTH) && (!scope?.widths || scope.widths.includes(TOUCH_WIDTH));
   return [...(reaches(true) && atTouchWidth ? ["touch"] : []), ...(reaches(false) ? ["fine"] : [])];
 }
-
-/** A not applicable capture was never taken, so any result on it is false. */
-const hasComparison = c => c.pass === true || c.rasterOnly === true || c.rectsAllowed === true || Boolean(c.notComparable) || Boolean(c.facts) ||
-  Boolean(c.record?.kit) || Boolean(c.record?.v138) || c.differences?.length > 0 || c.rectDeltas?.length > 0 || c.allowed?.length > 0 ||
-  c.shiftAttempts?.length > 0 || Boolean(c.shifted) || Object.entries(c.pixels ?? {}).some(([key, value]) => key !== "changed" || value !== 0);
 
 /**
  * The capture the tool starts from for one state and profile. One with a status is never taken: the browser is not
