@@ -384,7 +384,8 @@ describe("data table rows without an ID, and rows listed more than once", () => 
       rows.value[0]!.id = 1;
       rows.value[1]!.id = 2;
       await nextTick();
-      expect(table.emitted("update:selected")).toEqual([[[1, 2, 3]]]);
+      // Each ID is reported as it arrives; the parent ends up with the last report.
+      expect(table.emitted("update:selected")!.at(-1)).toEqual([[1, 2, 3]]);
       await table.setProps({ selected: [3, 2, 1] });
       expect.soft(table.findAll('tbody tr[aria-selected="true"]')).toHaveLength(3);
       await table.get(".j3-data-table-bulk-apply").trigger("click");

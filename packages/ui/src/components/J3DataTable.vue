@@ -14,7 +14,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
-  tableColumnRenderKeys,
+  tableColumnTracker,
   tableDefaults,
   tableRowId,
   tableRowIndexOffset,
@@ -131,7 +131,8 @@ watch(
 );
 
 const sourceColumns = computed<readonly J3TableColumn[]>(() => props.columns ?? []);
-const columnRenderKeys = computed(() => tableColumnRenderKeys(sourceColumns.value));
+const trackColumns = tableColumnTracker();
+const columnRenderKeys = computed(() => trackColumns(sourceColumns.value));
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
@@ -577,6 +578,10 @@ const ownTable = () => rootEl.value?.querySelector<HTMLTableElement>(":scope > .
 
 // Custom cells, or anything that is or might be editable here. Once seen, the table keeps all its rows for good.
 const mayHoldEdits = ref(false);
+// Plain cells then get the guarded renderer (CellText), unless it was typing that gave the table away: changing the
+// renderer at that point would itself redraw the edited cell.
+const guardCells = ref(false);
+let typing = false;
 function checkEditing(): void {
   if (mayHoldEdits.value) return;
   const body = ownTable()?.tBodies[0] ?? rootEl.value;
@@ -588,24 +593,21 @@ function checkEditing(): void {
       body.querySelector("tr[contenteditable], tr:not(.j3-table-empty-row) > td :is([contenteditable], input, textarea, select), td[contenteditable]")
     )),
   );
+  guardCells.value = mayHoldEdits.value && !typing;
 }
 checkEditing();
 onBeforeUpdate(checkEditing);
-// Plain cells get the guarded renderer (CellText) only when the table turns out to be editable before anyone could type:
-// changing the renderer later would itself redraw an edited cell.
-const guardCells = ref(mayHoldEdits.value);
-function onEditableChange(): void {
-  if (mayHoldEdits.value) return;
-  checkEditing();
-  guardCells.value = mayHoldEdits.value;
-}
 
 // Typing is the last chance to notice a table that was moved into an editable place.
 function onDocumentInput(event: Event): void {
   const body = ownTable()?.tBodies[0];
   const target = event.target as Node;
   if (body?.contains(target)) mayHoldEdits.value ||= !(target as Element).closest?.(".j3-table-empty-row");
-  else if (body && target.contains(body)) checkEditing();
+  else if (body && target.contains(body)) {
+    typing = true;
+    checkEditing();
+    typing = false;
+  }
 }
 
 const canWindow = computed(() =>
@@ -755,7 +757,7 @@ function onFocusout(): void {
 
 // An update can move the focused control, which drops its focus, or remove it. Give focus back to a moved control with
 // its text selection; when a row or its action is gone, hand focus to the toolbar. Focus that went elsewhere stays there.
-let focused: { el: HTMLElement; inBody: boolean; caret: Parameters<HTMLInputElement["setSelectionRange"]> | null } | null = null;
+let focused: { el: HTMLElement; inBody: boolean; value: string | undefined; caret: Parameters<HTMLInputElement["setSelectionRange"]> | null } | null = null;
 onBeforeUpdate(() => {
   const el = document.activeElement as HTMLElement | null;
   const table = ownTable();
@@ -764,18 +766,25 @@ onBeforeUpdate(() => {
   focused = {
     el,
     inBody: Boolean(table.tBodies[0]?.contains(el)),
+    value: (el as HTMLInputElement).value,
     caret: typeof start === "number" ? [start, end, direction ?? undefined] : null,
   };
 });
 function restoreFocus(): void {
   const last = focused;
   focused = null;
-  if (!last || document.activeElement !== document.body) return;
+  if (!last) return;
+  const { value, selectionStart } = last.el as HTMLInputElement;
+  if (document.activeElement === last.el && last.caret && value !== last.value && selectionStart === value.length) {
+    // The browser moves the caret to the end when the parent sets a new value.
+    (last.el as HTMLInputElement).setSelectionRange(...last.caret);
+  }
+  if (document.activeElement !== document.body) return;
   if (last.el.isConnected) {
     last.el.focus({ preventScroll: true });
     if (last.caret) (last.el as HTMLInputElement).setSelectionRange(...last.caret);
   } else if (last.inBody) {
-    rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus();
+    rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus({ preventScroll: true });
   }
 }
 onUpdated(restoreFocus);
@@ -832,8 +841,8 @@ onMounted(() => {
     refreshPhone();
     coarseQuery.addEventListener("change", refreshPhone);
   }
-  onEditableChange();
-  editingObserver = new MutationObserver(onEditableChange);
+  checkEditing();
+  editingObserver = new MutationObserver(checkEditing);
   editingObserver.observe(document, { subtree: true, attributes: true, attributeFilter: ["contenteditable"] });
   document.addEventListener("input", onDocumentInput, true);
   observeWindow();
