@@ -127,12 +127,14 @@ watch(
 
 let before: string | undefined;
 let eraseBack = false;
+let deleting = false;
 let selection: [number, number] = [0, 0];
 
 function onBeforeinput(event: InputEvent): void {
   const target = event.target as HTMLInputElement;
   before = target.value;
   selection = [target.selectionStart ?? 0, target.selectionEnd ?? 0];
+  deleting = event.inputType.startsWith("delete");
   eraseBack = event.inputType === "deleteContentBackward" && target.selectionStart === target.selectionEnd;
 }
 
@@ -140,8 +142,10 @@ function onInput(event: Event): void {
   const target = event.target as HTMLInputElement;
   const previous = before;
   const backspace = eraseBack;
+  const deleted = deleting;
   before = undefined;
   eraseBack = false;
+  deleting = false;
   if (locked.value || /\..*\./.test(target.value) || (pasteInvalid.value && /[^\d.,]/.test(target.value))) {
     target.value = rawText.value;
     if (previous !== undefined) target.setSelectionRange(...selection);
@@ -152,7 +156,7 @@ function onInput(event: Event): void {
     target.value = target.value.replace(/[^\d.,]/g, "");
     target.setSelectionRange(pos, pos);
   }
-  // Separators alone are not an amount: a comma is refused and a decimal point waits for its digits.
+  // Separators alone are not an amount: a comma is refused and a typed point waits for its digits.
   if (target.value && !/[\d.]/.test(target.value)) {
     target.value = rawText.value;
     if (previous !== undefined) target.setSelectionRange(...selection);
@@ -160,7 +164,8 @@ function onInput(event: Event): void {
   }
   const draft = groupDraft(target, previous, backspace, 2);
   if (draft === rawText.value) return;
-  if (draft === ".") {
+  // A deletion that leaves only the point erased the amount, so it commits 0 below.
+  if (draft === "." && !deleted) {
     rawText.value = draft;
     return;
   }

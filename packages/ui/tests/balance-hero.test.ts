@@ -808,6 +808,36 @@ describe("Amount field focus and incomplete input", () => {
     expect(field.emitted("update:modelValue")).toEqual([[0]]);
     field.unmount();
   });
+
+  it.each([
+    { typed: ["1250."], cut: ["."], alert: false },
+    { typed: [".75"], cut: [".7", "."], alert: false },
+    { typed: ["1250."], cut: ["."], alert: true },
+  ])("commits 0 when deleting from $typed leaves only a point (rejected paste: $alert)", async ({ typed, cut, alert }) => {
+    const field = mount(J3AmountField, {
+      props: { modelValue: 45, "onUpdate:modelValue": (modelValue: number) => field.setProps({ modelValue }) },
+    });
+    const input = field.get("input");
+    await input.trigger("focus");
+    for (const value of typed) {
+      await input.trigger("beforeinput", { inputType: "insertText" });
+      await input.setValue(value);
+    }
+    if (alert) await input.trigger("paste", { clipboardData: { getData: () => "abc" } });
+    for (const value of cut) {
+      // One cut selects every digit; two are plain backspaces from the end.
+      const end = input.element.value.length;
+      input.element.setSelectionRange(cut.length === 1 ? 0 : end, cut.length === 1 ? end - 1 : end);
+      await input.trigger("beforeinput", { inputType: "deleteContentBackward" });
+      await input.setValue(value);
+    }
+    expect(input.element.value).toBe(".");
+    expect(field.props("modelValue")).toBe(0);
+    expect(field.find('[role="alert"]').exists()).toBe(false);
+    await input.trigger("blur");
+    expect(input.element.value).toBe("");
+    field.unmount();
+  });
 });
 
 describe("Finance action buttons that size to their text", () => {
