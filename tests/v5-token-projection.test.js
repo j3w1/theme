@@ -156,6 +156,10 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     assert.match(root[name], /^\d+(?:\.\d+)?px$/);
     return [name, `${v138Product(rem)}rem`];
   }));
+  // D-061 as amended for #551 (card oq-63172387e8501f123078be50): font-lead alone
+  // is 0.874999rem, so money digits draw as v1.38's at text scale 0.8.
+  assert.equal(d061["--font-lead"], "0.8749999375rem");
+  d061["--font-lead"] = "0.874999rem";
   const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d085 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
@@ -217,6 +221,7 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
     // D-061: the kit's rem at the 16px default is the mockup's rem at its
     // 81.25 % root (13 / 16), so both compute the same size and both scale
     // with the reader's text size.
-    assert.equal(actual[name], `${v138Product(rem)}rem`, name);
+    // font-lead alone differs, as amended for #551 (see d061 above).
+    assert.equal(actual[name], name === "--font-lead" ? "0.874999rem" : `${v138Product(rem)}rem`, name);
   }
 });
