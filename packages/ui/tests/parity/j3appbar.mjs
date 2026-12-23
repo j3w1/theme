@@ -13,6 +13,8 @@ const A84_1_CAUSE = "v1.38 docs sample shows \"theme 5.0.0\", and the kit stamps
 const A84_1_FOCUS_CAUSE = "v1.38 docs sample shows \"theme 5.0.0\", and the kit stamps its real prerelease package version; the focus ring and anchored J3Tooltip text and position widen with the prerelease stamp.";
 const A84_2_RULING = "A84.2 / A15: docs States-card route-bar simulation";
 const A84_2_CAUSE = "v1.38 appbar.js has no built-in route bar; the docs States card simulates one as a top overlay while J3AppBar mounts J3RouteProgress immediately below the bar's bottom border unchanged.";
+// A211: these images hold a lasting difference and the temporary stamp, so they expire with #319.
+const A84_1_STAMP_NOTE = "The image also contains the A84.1 prerelease stamp; cut again without it when the version becomes 5.0.0, then permanent.";
 const PRERELEASE_RE = /^\d+\.\d+\.\d+-[0-9A-Za-z.-]+(?:\+[0-9A-Za-z.-]+)?$/;
 
 const STAMP_WIDTH_SCALES = [
@@ -370,36 +372,36 @@ export function buildAppBarAllow(packageVersion) {
   return [
     {
       id: "a84-2-route-navigating-pixels",
-      ruling: A84_2_RULING,
-      cause: `${A84_2_CAUSE} Co-occurring temporary A84.1 prerelease stamp pixels in the full-crop hashes are covered by a84-1-route-navigating-stamp-pixels (#319).`,
-      removalTrigger: "permanent",
+      ruling: `${A84_2_RULING}; ${A84_1_RULING}`,
+      cause: `${A84_2_CAUSE} ${A84_1_STAMP_NOTE}`,
+      removalTrigger: 319,
       state: "route-navigating",
       count: Object.keys(ROUTE_NAVIGATING_PIXELS).length,
       pixels: ROUTE_NAVIGATING_PIXELS,
     },
     {
       id: "a84-2-a86-1-route-navigating-s0-8-pixels",
-      ruling: `${A84_2_RULING}; ${A86_1}`,
-      cause: `${A84_2_CAUSE} ${A86_1_CAUSE}. Co-occurring temporary A84.1 prerelease stamp pixels in the full-crop hashes are covered by a84-1-route-navigating-s0-8-stamp-pixels (#319).`,
-      removalTrigger: "permanent",
+      ruling: `${A84_2_RULING}; ${A86_1}; ${A84_1_RULING}`,
+      cause: `${A84_2_CAUSE} ${A86_1_CAUSE}. ${A84_1_STAMP_NOTE}`,
+      removalTrigger: 319,
       state: "route-navigating",
       count: Object.keys(ROUTE_NAVIGATING_S08_PIXELS).length,
       pixels: ROUTE_NAVIGATING_S08_PIXELS,
     },
     {
       id: "a86-1-idle-s0-8-pixels",
-      ruling: A86_1,
-      cause: `${A86_1_CAUSE}. Co-occurring temporary A84.1 prerelease stamp pixels in the full-crop hashes are covered by a84-1-idle-s0-8-stamp-pixels (#319).`,
-      removalTrigger: "permanent",
+      ruling: `${A86_1}; ${A84_1_RULING}`,
+      cause: `${A86_1_CAUSE}. ${A84_1_STAMP_NOTE}`,
+      removalTrigger: 319,
       state: "idle",
       count: Object.keys(IDLE_S08_PIXELS).length,
       pixels: IDLE_S08_PIXELS,
     },
     {
       id: "a86-1-focus-s0-8-pixels",
-      ruling: A86_1,
-      cause: `${A86_1_CAUSE}. Co-occurring temporary A84.1 prerelease stamp and focus-ring/tooltip pixels in the full-crop hashes are covered by a84-1-focus-s0-8-stamp-pixels (#319).`,
-      removalTrigger: "permanent",
+      ruling: `${A86_1}; ${A84_1_RULING}`,
+      cause: `${A86_1_CAUSE}. ${A84_1_STAMP_NOTE}`,
+      removalTrigger: 319,
       state: "focus",
       count: Object.keys(FOCUS_S08_PIXELS).length,
       pixels: FOCUS_S08_PIXELS,
@@ -422,42 +424,6 @@ export function buildAppBarAllow(packageVersion) {
       state: "focus",
       count: Object.keys(FOCUS_STAMP_PIXELS).length,
       pixels: FOCUS_STAMP_PIXELS,
-    },
-    {
-      id: "a84-1-route-navigating-stamp-pixels",
-      kind: "named",
-      ruling: A84_1_RULING,
-      cause: `${A84_1_CAUSE} Co-occurs inside the 80 route-navigating full-crop pins (scales 1, 1.15, 1.3, 2; +56 px stamp width at scale 1 at the same coordinates as the idle stamp-only pixels) held by a84-2-route-navigating-pixels; re-pin those crops to stamp-free hashes when #319 closes.`,
-      removalTrigger: 319,
-      scope: { states: ["route-navigating"], widths: [412, 1024, 1280, 1440], dprs: [1, 1.25, 1.5, 2], scales: [1, 1.15, 1.3, 2], touch: [false, true] },
-      count: Object.keys(ROUTE_NAVIGATING_PIXELS).length,
-    },
-    {
-      id: "a84-1-route-navigating-s0-8-stamp-pixels",
-      kind: "named",
-      ruling: A84_1_RULING,
-      cause: `${A84_1_CAUSE} Co-occurs inside the 20 route-navigating scale-0.8 full-crop pins (+40 px stamp width) held by a84-2-a86-1-route-navigating-s0-8-pixels; re-pin those crops to stamp-free hashes when #319 closes.`,
-      removalTrigger: 319,
-      scope: { states: ["route-navigating"], widths: [412, 1024, 1280, 1440], dprs: [1, 1.25, 1.5, 2], scales: [0.8], touch: [false, true] },
-      count: Object.keys(ROUTE_NAVIGATING_S08_PIXELS).length,
-    },
-    {
-      id: "a84-1-idle-s0-8-stamp-pixels",
-      kind: "named",
-      ruling: A84_1_RULING,
-      cause: `${A84_1_CAUSE} Co-occurs inside the 20 idle scale-0.8 full-crop pins (+40 px stamp width) held by a86-1-idle-s0-8-pixels; re-pin those crops to stamp-free hashes when #319 closes.`,
-      removalTrigger: 319,
-      scope: { states: ["idle"], widths: [412, 1024, 1280, 1440], dprs: [1, 1.25, 1.5, 2], scales: [0.8], touch: [false, true] },
-      count: Object.keys(IDLE_S08_PIXELS).length,
-    },
-    {
-      id: "a84-1-focus-s0-8-stamp-pixels",
-      kind: "named",
-      ruling: A84_1_RULING,
-      cause: `${A84_1_FOCUS_CAUSE} Co-occurs inside the 20 focus scale-0.8 full-crop pins (+40 px stamp width) held by a86-1-focus-s0-8-pixels; re-pin those crops to stamp-free hashes when #319 closes.`,
-      removalTrigger: 319,
-      scope: { states: ["focus"], widths: [412, 1024, 1280, 1440], dprs: [1, 1.25, 1.5, 2], scales: [0.8], touch: [false, true] },
-      count: Object.keys(FOCUS_S08_PIXELS).length,
     },
   ];
 }
