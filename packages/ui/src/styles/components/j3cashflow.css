@@ -81,6 +81,14 @@
     flex-wrap: wrap;
   }
 
+  /* The label's gap and the card's padding leave space on both sides of these amounts, so neither edge digit is cut (issue 598,
+     Analyst A223). */
+  .j3-cash-flow .j3-cash-flow-totals,
+  .j3-cash-flow .j3-cash-flow-inspect {
+    --j3-money-start-room: 1px;
+    --j3-money-end-room: 1px;
+  }
+
   .j3-cash-flow .j3-cash-flow-totals {
     display: flex;
     align-items: center;
