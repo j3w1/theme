@@ -93,6 +93,7 @@
   .j3-chat-row .j3-chat-row-avatar--archive {
     width: 40px;
     height: 24px;
+    font-size: calc(1.153846rem * 0.8125);
     background: none;
     color: var(--color-v5-rose);
   }

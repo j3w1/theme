@@ -101,4 +101,4 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Latency](https://j3w1.github.io/theme/components/j3latency/)
-- J3UptimeBar
+- [J3UptimeBar](https://j3w1.github.io/theme/components/j3uptimebar/)

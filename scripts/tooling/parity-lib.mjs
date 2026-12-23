@@ -28,6 +28,9 @@ export const RASTER_ONLY_MAX_PIXELS = 2000;
 export const RASTER_ONLY_MAX_PERCENT = 1;
 export const NOT_COMPARABLE_OVERFLOW = "not comparable (crop exceeds viewport)";
 export const NOT_COMPARABLE_PREFIX = "not comparable: ";
+// A191: a state may apply to one pointer type only. The status of its captures on the other one.
+export const POINTERS = ["touch", "fine"];
+export const NOT_APPLICABLE = "not applicable";
 // What a description's kit.width gives the kit holder: the v1.38 specimen's parent content box (A15: the container width
 // is page layout, so the kit takes the same width). The specimen's own width is never given to the kit: the kit would
 // then be compared with v1.38's width instead of its own (#214 review a2.1).
@@ -50,7 +53,10 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 
 // A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
 // fractional-DPR text, so every other component keeps the browser its pins were recorded with.
-const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph"]);
+// A170: the five operations charts take their first pins from runs with the switch.
+const SKIA_SWITCH_COMPONENTS = new Set([
+  "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
+]);
 export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
 
 /** A refusal: the tool exits 2 and writes nothing. */
@@ -337,6 +343,9 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
 
 const plain = value => value !== null && typeof value === "object" && !types.isProxy(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
+/** The parts measured in one state: the component's own, which every state has, and those only this state draws. */
+export const partsOf = (component, state) => ({ ...component.parts, ...state.parts });
+
 export function validateComponent(spec, id, options = {}) {
   const strictAllowances = options?.strictAllowances === true;
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
@@ -393,12 +402,20 @@ export function validateComponent(spec, id, options = {}) {
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }
+    // Parts only this state draws. They add to the shared parts and never replace one.
+    if ("parts" in state) {
+      if (!plain(state.parts) || !Object.values(state.parts).every(part => typeof part === "string" && part)) {
+        fail(`state ${name} parts must map names to selectors`);
+      }
+      const taken = Object.keys(state.parts).filter(part => Object.hasOwn(spec.parts, part) || RESERVED_PARTS.includes(part.toLowerCase()));
+      if (taken.length) fail(`state ${name} parts ${taken.join(", ")} are already listed or reserved; rename them`);
+    }
     // A drive target is a listed part, the same on both sides or { v138, kit }.
     if ("target" in state) {
       const target = state.target;
       const named = typeof target === "string" ? [target] : plain(target) && Object.keys(target).length &&
         Object.keys(target).every(side => ["v138", "kit"].includes(side)) ? Object.values(target) : null;
-      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(spec.parts, part))) {
+      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(partsOf(spec, state), part))) {
         fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
       }
     }
@@ -422,6 +439,11 @@ export function validateComponent(spec, id, options = {}) {
         }
       }
     }
+    // A191: the one pointer type the state applies to, with its ruling; absent, it runs on every profile.
+    if (Object.hasOwn(state, "pointer")) {
+      const problem = pointerProblem(state);
+      if (problem) fail(`state ${name} pointer ${problem}`);
+    }
     // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
     if (Object.hasOwn(state, "v138Open")) {
       const openDesc = Object.getOwnPropertyDescriptor(state, "v138Open");
@@ -436,7 +458,7 @@ export function validateComponent(spec, id, options = {}) {
       }
       if (!plain(openSnap)) fail(`state ${name} v138Open must be a plain object`);
       const openKeys = Object.keys(openSnap);
-      const badOpen = openKeys.filter(k => !["trigger", "selector", "whenHidden"].includes(k));
+      const badOpen = openKeys.filter(k => !["trigger", "selector", "whenHidden", "pointer"].includes(k));
       if (badOpen.length) fail(`state ${name} v138Open has unknown keys ${badOpen.join(", ")}`);
       if (typeof openSnap.trigger !== "string" || !openSnap.trigger.trim()) {
         fail(`state ${name} v138Open.trigger must be a non-empty CSS selector`);
@@ -446,6 +468,9 @@ export function validateComponent(spec, id, options = {}) {
       }
       if (Object.hasOwn(openSnap, "whenHidden") && typeof openSnap.whenHidden !== "boolean") {
         fail(`state ${name} v138Open.whenHidden must be a boolean`);
+      }
+      if (Object.hasOwn(openSnap, "pointer") && openSnap.pointer !== "touch") {
+        fail(`state ${name} v138Open.pointer must be "touch" when specified`);
       }
     }
   }
@@ -541,9 +566,11 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     }
+    const named = !entry.state || entry.state === "*" ? Object.values(spec.states) : [spec.states[entry.state]];
     // "::backdrop" is a live sheet's scrim (A168), which is compared by value and is not a measured part.
     const scrim = entry.part === "::backdrop" && Object.values(spec.states).some(state => state?.v138Open);
-    if (entry.part !== undefined && !scrim && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
+    if (entry.part !== undefined && !scrim &&
+        (typeof entry.part !== "string" || !named.some(state => Object.hasOwn(partsOf(spec, state), entry.part)))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
     if (strictAllowances) {
@@ -1425,6 +1452,82 @@ export function notComparableFor(allow, capture, spec = null) {
   return null;
 }
 
+const pointerOf = profile => profile?.touch ? "touch" : "fine";
+
+/** Why a state's own pointer limit is not { only: "touch" | "fine", ruling }, or null. Never invokes a getter. */
+function pointerProblem(state) {
+  const limit = Object.getOwnPropertyDescriptor(state, "pointer")?.value;
+  if (!hasPlainOwnData(limit)) return `must be a plain { only, ruling } object`;
+  const unknown = Object.keys(limit).filter(key => !["only", "ruling"].includes(key));
+  if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
+  if (!POINTERS.includes(limit.only)) return `only must be one of ${POINTERS.join(", ")}`;
+  if (typeof limit.ruling !== "string" || !extractRulings(limit.ruling).length) return "ruling must cite an Analyst A-number (such as A191)";
+  return null;
+}
+
+/** Each state's pointer limit (null without one), read without invoking a getter or Proxy trap. */
+function pointerLimits(spec, problems) {
+  const limits = new Map();
+  let states;
+  try {
+    states = snapshotPlainData(plain(spec) ? Object.getOwnPropertyDescriptor(spec, "states")?.value : undefined, "states");
+  } catch {
+    return limits; // snapshotAllowEntries reports invalid states.
+  }
+  for (const [name, state] of Object.entries(plain(states) ? states : {})) {
+    const limited = plain(state) && Object.hasOwn(state, "pointer");
+    const problem = limited ? pointerProblem(state) : null;
+    if (problem) problems.push(`State ${name} pointer ${problem}`);
+    limits.set(name, limited && !problem ? { only: state.pointer.only, ruling: state.pointer.ruling } : null);
+  }
+  return limits;
+}
+
+/** Whether an allow entry's states and profiles hold only ones its states' pointer limits exclude (A191). */
+function matchesOnlyExcluded(entry, limits, pointers) {
+  const names = [...limits.keys()].filter(name => (!entry.state || entry.state === "*" || entry.state === name) &&
+    (!entry.scope?.states || entry.scope.states.includes(name)));
+  return names.length > 0 && pointers.length > 0 &&
+    names.every(name => limits.get(name) && !pointers.includes(limits.get(name).only));
+}
+
+/** The pointer types an entry's own touch and width filters leave. */
+function entryPointers(entry) {
+  const { width, touch, scope } = entry;
+  const reaches = value => (touch === undefined || touch === value) && (!scope?.touch || scope.touch.includes(value));
+  const atTouchWidth = (width === undefined || width === TOUCH_WIDTH) && (!scope?.widths || scope.widths.includes(TOUCH_WIDTH));
+  return [...(reaches(true) && atTouchWidth ? ["touch"] : []), ...(reaches(false) ? ["fine"] : [])];
+}
+
+/** A not applicable capture was never taken, so any result on it is false. */
+const hasComparison = c => c.pass === true || c.rasterOnly === true || c.rectsAllowed === true || Boolean(c.notComparable) || Boolean(c.facts) ||
+  Boolean(c.record?.kit) || Boolean(c.record?.v138) || c.differences?.length > 0 || c.rectDeltas?.length > 0 || c.allowed?.length > 0 ||
+  c.shiftAttempts?.length > 0 || Boolean(c.shifted) || Object.entries(c.pixels ?? {}).some(([key, value]) => key !== "changed" || value !== 0);
+
+/**
+ * The capture the tool starts from for one state and profile. One with a status is never taken: the browser is not
+ * opened for it and judge() reports it apart.
+ */
+export function planCapture(component, name, profile) {
+  const state = component.states[name];
+  const capture = {
+    state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
+    ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
+    ...(!profile.touch && state.viewportHeight?.[profile.scale] ? { viewportHeight: state.viewportHeight[profile.scale] } : {}),
+  };
+  if (state.pointer && state.pointer.only !== pointerOf(profile)) {
+    capture.status = NOT_APPLICABLE;
+    capture.notApplicable = { only: state.pointer.only, ruling: state.pointer.ruling };
+    return capture;
+  }
+  const excluded = notComparableFor(component.allow, capture, component);
+  if (excluded) {
+    capture.status = excluded.reason;
+    capture.notComparable = { reason: excluded.reason, ...(excluded.id ? { id: excluded.id } : {}), ruling: excluded.ruling };
+  }
+  return capture;
+}
+
 const isRectDeltaEntry = entry => "rectDelta" in entry;
 const isShiftEntry = entry => "shift" in entry;
 
@@ -1908,6 +2011,7 @@ export function evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole
  * A168: A141's paint containment for a live phone sheet. The sheet dims the page by design and may sit at a fractional
  * x (min(100%, 30.875rem) centred), so only those three A141 conditions are replaced: the sheet's own ::backdrop is
  * compared by value (compareBackdrops), and cropBox requires both sheets' edges to be identical. Everything else holds.
+ * A210: the top edge may be fractional too; cropSheetRows then proves the first cropped row.
  */
 export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
   if (snapshot?.nestedBackdropsClear !== true) {
@@ -1919,17 +2023,70 @@ export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
         [rect.bottom, expectedRect.y + expectedRect.height]].some(([a, b]) => Math.abs(a - b) > SCREENSHOT_INT_EPS)) {
     return { eligible: false, reasons: ["sheet border rect is invalid or drifted between measure and paint inspection"] };
   }
-  // The horizontal edges are proved above; round them outwards for A141's whole-pixel test of the same rect.
-  const whole = { ...rect, left: Math.floor(rect.left), right: Math.ceil(rect.right) };
+  // These edges are proved above; round them outwards for A141's whole-pixel test of the same rect.
+  const whole = { ...rect, left: Math.floor(rect.left), top: Math.floor(rect.top), right: Math.ceil(rect.right) };
   const result = evaluateZeroMarginPaint({ ...snapshot, backdropClear: true, rect: whole }, {
     expectedRect: { x: whole.left, y: whole.top, width: whole.right - whole.left, height: whole.bottom - whole.top },
     placementWhole: true,
   });
   const outside = (snapshot.descendants ?? []).filter(d => d?.paints && finiteRect(d.paintedRect) &&
-    (d.paintedRect.left < rect.left - ZERO_MARGIN_EPS || d.paintedRect.right > rect.right + ZERO_MARGIN_EPS))
+    (d.paintedRect.left < rect.left - ZERO_MARGIN_EPS || d.paintedRect.right > rect.right + ZERO_MARGIN_EPS ||
+      d.paintedRect.top < rect.top - ZERO_MARGIN_EPS))
     .map(d => `${d.label} paints outside the sheet's border box`);
   const reasons = [...result.reasons, ...outside];
   return { eligible: reasons.length === 0, reasons };
+}
+
+/** Whether a sheet's top edge is on a whole CSS pixel, as A168's crop takes it. */
+export const hasWholeTop = rect => isExactInteger(rect.y);
+
+/**
+ * The device row a sheet with a fractional top is cropped from (A210). Chromium draws the edge at the top rounded to a
+ * whole CSS pixel, then scaled: 807.59375 is 808 at DPR 1 and 1616 at DPR 2. Where that is between two device rows
+ * (only at DPR 1.25 and 1.5) it is the first row wholly inside the sheet, so the page behind is never mixed in.
+ */
+export const sheetTopRow = (top, dpr) => Math.ceil(Math.round(top) * dpr);
+
+/** A215: what the crop of a live sheet leaves out above its first row, named per capture; null when nothing is. */
+export const sheetCropNote = (top, dpr) => !isExactInteger(top) && !Number.isInteger(Math.round(top) * dpr) ?
+  "1 mixed row above the crop left out" : null;
+
+const opaqueRgb = color => /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color ?? "")?.slice(1).map(Number) ?? null;
+
+/**
+ * A210: a sheet with a fractional top, cut from a screenshot that starts at the screen's top. The first row must be the
+ * sheet's top border and the row above must not, so the crop can neither take in the page behind nor lose the border.
+ * Where the border covers only part of the first row, that row must be exactly its mix with the sheet's fill. The
+ * corners are not read: side borders and a fractional x are drawn there.
+ */
+export function cropSheetRows(bytes, { top, dpr, border }) {
+  const color = opaqueRgb(border?.color);
+  const width = parseFloat(border?.width);
+  if (!color || border.style !== "solid" || !(width > 0)) {
+    throw new Error("Live sheet has no solid opaque top border to check its first cropped row against");
+  }
+  const png = decodePng(bytes);
+  const start = sheetTopRow(top, dpr);
+  const covered = Math.min(1, Math.round(top) * dpr + Math.max(1, width * dpr) - start);
+  const fill = opaqueRgb(border.fill);
+  if (covered < 1 && !fill) throw new Error("Live sheet's top border is mixed with a fill that is not opaque");
+  const mixed = covered < 1 ? color.map((value, channel) => value * covered + fill[channel] * (1 - covered)) : color;
+  const corner = Math.ceil(dpr) + 1;
+  const rowIs = (y, expected) => {
+    for (let x = corner; x < png.width - corner; x++) {
+      const at = (y * png.width + x) * 4;
+      // The browser writes whole shades, so a mix is one of its two neighbours; a plain border is exact.
+      if (expected.some((value, channel) => ![Math.floor(value), Math.ceil(value)].includes(png.data[at + channel]))) return false;
+    }
+    return png.width > 2 * corner;
+  };
+  if (start >= png.height || !rowIs(start, mixed)) throw new Error(`Live sheet's first cropped row (device pixel ${start}) is not its top border`);
+  if (start > 0 && (rowIs(start - 1, color) || rowIs(start - 1, mixed))) {
+    throw new Error(`Live sheet's top border starts above its first cropped row (device pixel ${start})`);
+  }
+  const out = new PNG({ width: png.width, height: png.height - start });
+  png.data.copy(out.data, 0, start * png.width * 4);
+  return PNG.sync.write(out);
 }
 
 /** A168: the scrim behind both sheets, compared by computed value; a missing value is a difference. */
@@ -2483,6 +2640,7 @@ function captureError(c) {
       c.shiftAttempts?.length || c.allowed?.some(d => d.property === "shift"))) {
     return "Reference crop overflow conflicts with earlier shift results";
   }
+  if (c.notApplicable && hasComparison(c)) return "Not applicable capture carries comparison results";
   return null;
 }
 
@@ -2490,7 +2648,8 @@ function captureError(c) {
  * Applies the allow-list to the captures. A capture passes when every value difference and any pixel difference
  * is allowed by an entry naming its ruling, or (A48/A55.1/A59a) qualifies as fractional-DPR raster-only. Crops
  * exceeding the viewport (A32.4) are reported apart as not comparable, never pass, and cannot be pinned. An entry
- * that matches nothing fails, as do zero comparable captures.
+ * that matches nothing fails, as do zero comparable captures. Captures on profiles a state's pointer limit excludes
+ * (A191) are not applicable: never a pass, and only options.spec can make them so.
  */
 export function judge(captures, allow, statesRun, options = {}) {
   const images = options?.images;
@@ -2504,9 +2663,13 @@ export function judge(captures, allow, statesRun, options = {}) {
   const id = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "id")?.value : undefined;
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
+  const limits = pointerLimits(spec, problems);
   for (const capture of captures) {
     delete capture.svgAA;
-    const error = captureError(capture);
+    const limit = limits.get(capture.state);
+    const excluded = Boolean(limit) && limit.only !== pointerOf(capture.profile);
+    if (excluded) capture.notApplicable = { ...limit };
+    const error = captureError(capture) ?? (capture.notApplicable && !excluded ? "Unverified not applicable capture" : null);
     const overflow = capture.notComparable?.reason === NOT_COMPARABLE_OVERFLOW &&
       !error && referenceOverflow(capture, images);
     capture.unexpected = [];
@@ -2519,7 +2682,13 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (error) {
       capture.error = error;
       delete capture.notComparable;
+      delete capture.notApplicable;
       capture.status = "FAIL";
+      capture.pass = false;
+      continue;
+    }
+    if (excluded) {
+      capture.status = NOT_APPLICABLE;
       capture.pass = false;
       continue;
     }
@@ -2782,6 +2951,8 @@ export function judge(captures, allow, statesRun, options = {}) {
     if (kind === "invalid") return false;
     if (entry.state && entry.state !== "*" && !statesRun.includes(entry.state)) return false;
     if (entry.scope?.states && !entry.scope.states.some(s => statesRun.includes(s))) return false;
+    const matched = captures.filter(capture => applies(entry, capture));
+    if (matched.length && matched.every(capture => capture.notApplicable)) return false;
     if (kind === "rectDelta") {
       return captures.some(capture => !captureFailed(capture) && !capture.notComparable &&
         isFractionalMatrixDpr(capture.profile?.dpr) && applies(entry, capture));
@@ -2799,15 +2970,34 @@ export function judge(captures, allow, statesRun, options = {}) {
   };
   const stale = safeAllow.filter((entry, index) => kinds[index] !== "invalid" && !used.has(index) && exercised(entry, kinds[index]) && !pinned(entry, kinds[index]) && kinds[index] !== "shift" && kinds[index] !== "named");
   if (!captures.length) problems.push("Zero specimens were captured");
-  else if (captures.every(capture => Boolean(capture.notComparable))) problems.push("Zero comparable specimens were captured");
+  else if (captures.some(capture => capture.notComparable) &&
+    captures.every(capture => Boolean(capture.notComparable || capture.notApplicable))) problems.push("Zero comparable specimens were captured");
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
+  // A191: a limited state compares something, unless the caller selected only the other pointer type.
+  const selected = options?.profiles ?? captures.map(capture => capture.profile);
+  for (const [name, limit] of limits) {
+    if (!limit || !statesRun.includes(name) || !selected.some(profile => pointerOf(profile) === limit.only)) continue;
+    if (!captures.some(c => c.state === name && !captureFailed(c) && !c.notComparable && !c.notApplicable)) {
+      problems.push(`State ${name} (${limit.only} only, ${limit.ruling}) compared nothing`);
+    }
+  }
   safeAllow.forEach((entry, index) => {
     const kind = kinds[index];
     if (kind === "invalid") return;
+    // A191: an entry or pin that can only match profiles its states do not apply to is stale whatever profiles ran.
+    const stateRan = statesRun.some(name => limits.has(name) && (!entry.state || entry.state === "*" || entry.state === name) &&
+      (!entry.scope?.states || entry.scope.states.includes(name)));
+    const dead = !stateRan ? [] : pinned(entry, kind) ?
+      Object.keys(entry.pixels).filter(name => matchesOnlyExcluded(entry, limits, [pointerOf(parseProfileName(name))])).map(name => ` at ${name}`) :
+      matchesOnlyExcluded(entry, limits, entryPointers(entry)) ? [""] : [];
+    for (const at of dead) {
+      stale.push(entry);
+      problems.push(`Stale allow-list entry: "${entry.ruling}" can only match profiles its state does not apply to${at}`);
+    }
     if (kind === "shift") {
       let reportedStale = false;
       for (const capture of captures) {
-        if (!applies(entry, capture)) continue;
+        if (!applies(entry, capture) || capture.notApplicable) continue;
         if (capture.notComparable) {
           problems.push(`Cannot shift-compare a not-comparable capture: "${entry.ruling}" at ${capture.state} ${profileName(capture.profile)}`);
           continue;
@@ -2831,14 +3021,14 @@ export function judge(captures, allow, statesRun, options = {}) {
         problems.push(`Cannot pin a not-comparable capture: "${entry.ruling}" at ${name}`);
         continue;
       }
-      const ran = captures.some(capture => !captureFailed(capture) && !capture.notComparable && profileName(capture.profile) === name && applies(entry, capture));
+      const ran = captures.some(capture => !captureFailed(capture) && !capture.notComparable && !capture.notApplicable && profileName(capture.profile) === name && applies(entry, capture));
       if (ran && !usedPins.has(`${index} ${name}`)) {
         stale.push(entry);
         problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${name}`);
       }
     }
   });
-  const pass = problems.length === 0 && captures.every(capture => !captureFailed(capture) && (capture.pass || Boolean(capture.notComparable)));
+  const pass = problems.length === 0 && captures.every(capture => !captureFailed(capture) && (capture.pass || Boolean(capture.notComparable || capture.notApplicable)));
   return { pass, problems, stale };
 }
 
@@ -2886,6 +3076,13 @@ function previousSummaryProblem(parsed) {
       const rowKey = `${item.state}::${parsedProfile.name}`;
       if (seenKeys.has(rowKey)) return `captures[${i}] duplicates ${item.state} at ${parsedProfile.name}`;
       seenKeys.add(rowKey);
+    }
+    if (item.status === NOT_APPLICABLE || item.notApplicable !== undefined) {
+      if (item.status !== NOT_APPLICABLE) return `captures[${i}].status contradicts notApplicable`;
+      const why = pointerProblem({ pointer: item.notApplicable });
+      if (why) return `captures[${i}].notApplicable ${why}`;
+      if (!parsedProfile || pointerOf(parsedProfile) === item.notApplicable.only) return `captures[${i}].profile is one its state applies to`;
+      if (hasComparison(item)) return `captures[${i}] is not applicable and cannot carry comparison results`;
     }
     if (item.status === "raster-only") {
       if (!parsedProfile) return `captures[${i}].profile is missing or invalid`;
@@ -2957,6 +3154,8 @@ function previousSummaryProblem(parsed) {
 
 /** Summarises A48 raster-only captures per component and state, with same-Chromium delta against a previous run. */
 export function summarizeRasterOnly(captures, { componentId, browser, previous, states, matrix } = {}) {
+  // A profile a state does not apply to was not covered (A191).
+  captures = captures.filter(c => !c.notApplicable);
   const list = captures.filter(c => !captureFailed(c) && !c.notComparable && c.status === "raster-only");
   const totalChanged = list.reduce((sum, c) => sum + (c.pixels?.changed ?? 0), 0);
   let compared = false;
@@ -2994,6 +3193,7 @@ export function summarizeRasterOnly(captures, { componentId, browser, previous, 
       const prevUnprofiledStates = new Set();
       let prevAllProfiled = prevSnap.captures.length > 0;
       for (const prev of prevSnap.captures) {
+        if (prev.notApplicable) continue;
         const parsedProfile = prev.profile === undefined ? null : parseSavedProfile(prev.profile);
         if (parsedProfile) prevCoverage.add(`${prev.state}::${parsedProfile.name}`);
         else { prevAllProfiled = false; prevUnprofiledStates.add(prev.state); }
@@ -3153,13 +3353,25 @@ export function summarizeShiftCompares(captures) {
   return { count: rows.length, passed, failed: rows.length - passed, captures: rows };
 }
 
+/** The captures a state's pointer limit excluded, by name, and how many were compared (A191). */
+export function summarizeNotApplicable(captures) {
+  const skipped = captures.filter(c => !captureFailed(c) && c.notApplicable);
+  return {
+    compared: captures.filter(c => !captureFailed(c) && !c.notComparable && !c.notApplicable).length,
+    count: skipped.length,
+    captures: skipped.map(c => ({ state: c.state, profile: profileName(c.profile), only: c.notApplicable.only, ruling: c.notApplicable.ruling })),
+  };
+}
+
 /** One Markdown table for the run; its first line names the matrix run. */
 export function summaryMarkdown({ component, options, states, allStates = Object.keys(component.states ?? {}), captures, verdict, fonts, browser, previous, runnerClass, kernel }) {
   // The renderer also accepts captures directly, without a preceding judge call.
   captures = captures.map(c => {
     const error = captureError(c);
-    return error ? { ...c, error, allowed: [], notComparable: null, pass: false, status: "FAIL" } : c;
+    return error ? { ...c, error, allowed: [], notComparable: null, notApplicable: null, pass: false, status: "FAIL" } : c;
   });
+  const skipped = summarizeNotApplicable(captures);
+  captures = captures.filter(c => !c.notApplicable);
   const passCount = captures.filter(c => !captureFailed(c) && !c.notComparable && c.pass).length;
   const matrix = matrixName(options, states, allStates);
   const rasterSummary = summarizeRasterOnly(captures, { componentId: component.id, browser, previous, states, matrix });
@@ -3177,6 +3389,7 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     for (const [reason, count] of byReason) resultParts.push(`${count} ${reason}`);
   }
   if (failCount) resultParts.push(`${failCount} fail`);
+  if (skipped.count) resultParts.unshift(`${skipped.compared} compared`, `${skipped.count} ${NOT_APPLICABLE}`);
   const resolvedRunnerClass = runnerClass ?? (kernel ? runnerClassOf(kernel) : null);
   const runnerLine = resolvedRunnerClass || kernel
     ? `Runner class: ${resolvedRunnerClass ?? "unknown"}${kernel ? ` (kernel ${kernel})` : ""}.`
@@ -3235,6 +3448,8 @@ export function summaryMarkdown({ component, options, states, allStates = Object
       lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(c.backdrop.v138["background-color"])} | ` +
         `${cell(c.backdrop.kit["background-color"])} | ${c.backdrop.equal ? "equal" : "differs (ruled only if listed under Allowed above)"} |`);
     }
+    const cut = sheets.filter(c => c.cropNote);
+    if (cut.length) lines.push("", ...cut.map(c => `- ${cell(c.state)} ${profileName(c.profile)}: ${cell(c.cropNote)}`));
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
     const idLabel = component.id ?? component.kit.component;
@@ -3323,6 +3538,12 @@ export function summaryMarkdown({ component, options, states, allStates = Object
         lines.push(`| ${cell(c.state)} | ${cell(profileName(c.profile))} | ${cell(c.notComparable.reason ?? c.status)} | ${cell(c.notComparable.ruling ?? "–")} |`);
       }
     }
+  }
+  if (skipped.count) {
+    lines.push("", "## Not applicable (A191)", "",
+      "The state does not exist for these profiles' pointer type, so they were not captured and never count as passes.", "",
+      "| State | Profile | Applies to | Ruling |", "|---|---|---|---|",
+      ...skipped.captures.map(c => `| ${cell(c.state)} | ${c.profile} | ${c.only} | ${cell(c.ruling)} |`));
   }
   if (verdict.problems.length) lines.push("", ...verdict.problems.map(problem => `- ${problem}`));
   return lines.join("\n") + "\n";

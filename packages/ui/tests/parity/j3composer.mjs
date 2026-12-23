@@ -16,6 +16,7 @@ export default {
   },
   parts: {
     root: ":scope",
+    field: "textarea",
   },
   states: {
     "empty-mic": {
