@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 133,
+    "shippedComponents": 137,
     "pages": 41,
     "total": 194
   },
@@ -116,9 +116,9 @@
         "j3balancehero"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3amountfield/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3amountfield.md"
     },
     {
       "id": "j3apitable",
@@ -280,9 +280,9 @@
         "j3amountfield"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3balancehero/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3balancehero.md"
     },
     {
       "id": "j3banner",
@@ -2833,9 +2833,9 @@
         "j3balancehero"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3quickactions/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3quickactions.md"
     },
     {
       "id": "j3radiogroup",
@@ -3787,7 +3787,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
+      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],
@@ -3805,9 +3805,9 @@
         "j3lightbox"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3textviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3textviewer.md"
     },
     {
       "id": "j3thumbnail",
