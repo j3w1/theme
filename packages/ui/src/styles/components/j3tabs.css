@@ -8,7 +8,9 @@
    not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab (v1.38 html:3428),
    never after a mouse press. On coarse pointers the strip spans full width, reveals the horizontal scroll
    indicator, and draws a static canvas edge fade when overflowing. Values are v1.38's final computed cascade,
-   measured in Chromium. */
+   measured in Chromium.
+   Density hook, for a parent that runs out of room: --j3-tabs-tab-padding-x is each tab's side padding,
+   v5 space-8 when unset. J3AppBar sets v5 space-6 at its fallback-dense step (v1.38 html:2199). */
 @layer j3.components {
   .j3-tabs {
     width: fit-content;
@@ -49,7 +51,7 @@
     min-height: var(--v5-size-control-height);
     min-width: 0;
     margin: 0;
-    padding: 0 var(--v5-size-space-8);
+    padding: 0 var(--j3-tabs-tab-padding-x, var(--v5-size-space-8));
     border: 0 none var(--color-v5-text);
     border-radius: 0;
     background-color: transparent;

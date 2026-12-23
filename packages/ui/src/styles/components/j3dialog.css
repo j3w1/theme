@@ -128,7 +128,12 @@
     justify-content: space-between;
   }
 
+  /* v1.38's footer buttons (html:1314 and 1315), through J3Button's tone hooks (issue 450): a secondary label stays bright
+     beside other buttons; a danger button is filled with canvas and keeps its danger label under the pointer. */
   .j3-dialog .j3-dialog-footer {
+    --j3-button-secondary-row-color: var(--color-v5-bright);
+    --j3-button-danger-bg: var(--color-v5-canvas);
+    --j3-button-danger-hover-color: var(--color-v5-danger);
     justify-content: flex-end;
     flex-wrap: wrap;
   }
@@ -227,11 +232,19 @@
     border: 0;
   }
 
+  /* v1.38's header close (html:1310), through J3Button's tone hooks (issue 450): bright, frameless, no pressed fill. */
   .j3-dialog .j3-dialog-close {
+    --j3-button-tertiary-border: none;
+    --j3-button-tertiary-icon-only-color: var(--color-v5-bright);
+    --j3-button-tertiary-press-bg: transparent;
     position: relative;
     z-index: 3;
     flex-shrink: 0;
     overflow: visible;
+  }
+
+  @media (hover: hover) {
+    .j3-dialog .j3-dialog-close:hover { --j3-button-tertiary-icon-only-color: var(--color-v5-text); }
   }
 
   .j3-dialog .j3-dialog-body {
@@ -388,6 +401,9 @@
     .j3-dialog.j3-dialog--inline {
       border-color: CanvasText;
     }
+
+    /* Forced colours paint J3Button's transparent frame; keep it so the close button still has an edge. */
+    .j3-dialog .j3-dialog-close { --j3-button-tertiary-border: initial; }
 
     .j3-dialog .j3-dialog-header::after,
     .j3-dialog .j3-dialog-footer::before {
