@@ -308,19 +308,44 @@ export function formatScaledTick(v: number, scale = 1, digits?: number, maxChars
 
 export const AXIS_CHAR_WIDTH_RATIO = 0.66;
 export const WIDE_CHAR_EM_WIDTH = 1.12;
+/** Colour emoji fonts advance further than CJK fonts: Noto Color Emoji 1.27em at 11 px, Segoe UI Emoji about 1.37em. */
+export const EMOJI_EM_WIDTH = 1.38;
 export const ELLIPSIS_EM_WIDTH = 1.0;
 
+/** Default-emoji symbols only: text-presentation symbols such as U+2713 are not matched. */
+const EMOJI_PRESENTATION = /\p{Emoji_Presentation}/u;
+
+/**
+ * Emoji are the U+1F000 to U+1FFFF blocks and BMP symbols with default emoji presentation. Wide is the rest of
+ * East Asian Width W and F (Unicode 16), taken by block so unassigned gaps count as wide. Everything
+ * else, including ambiguous-width and text-presentation symbols, is narrow.
+ */
 function codePointEmWidth(cp: number): number {
   if (cp === 0x2026) return ELLIPSIS_EM_WIDTH;
+  if (cp < 0x1100) return AXIS_CHAR_WIDTH_RATIO;
   if (
-    (cp >= 0x1100 && cp <= 0x115f) ||
+    (cp >= 0x1f000 && cp <= 0x1ffff) ||
+    (cp >= 0x231a && cp <= 0x2b55 && EMOJI_PRESENTATION.test(String.fromCodePoint(cp)))
+  ) {
+    return EMOJI_EM_WIDTH;
+  }
+  if (
+    cp <= 0x115f ||
+    cp === 0x2329 ||
+    cp === 0x232a ||
+    (cp >= 0x2630 && cp <= 0x2637) ||
+    (cp >= 0x268a && cp <= 0x268f) ||
     (cp >= 0x2e80 && cp <= 0xa4cf) ||
+    (cp >= 0xa960 && cp <= 0xa97c) ||
     (cp >= 0xac00 && cp <= 0xd7a3) ||
     (cp >= 0xf900 && cp <= 0xfaff) ||
     (cp >= 0xfe10 && cp <= 0xfe6f) ||
     (cp >= 0xff00 && cp <= 0xff60) ||
     (cp >= 0xffe0 && cp <= 0xffe6) ||
-    cp >= 0x1f000
+    (cp >= 0x16fe0 && cp <= 0x18dff) ||
+    (cp >= 0x1aff0 && cp <= 0x1b2ff) ||
+    (cp >= 0x1d300 && cp <= 0x1d376) ||
+    cp >= 0x20000
   ) {
     return WIDE_CHAR_EM_WIDTH;
   }
@@ -331,14 +356,21 @@ function codePointEmWidth(cp: number): number {
 export function estimateTextEmWidth(text: string): number {
   let narrow = 0;
   let wide = 0;
+  let emoji = 0;
   let ellipsis = 0;
   for (const ch of String(text ?? "")) {
-    const cp = ch.codePointAt(0)!;
-    if (cp === 0x2026) ellipsis += 1;
-    else if (codePointEmWidth(cp) === WIDE_CHAR_EM_WIDTH) wide += 1;
+    const w = codePointEmWidth(ch.codePointAt(0)!);
+    if (w === ELLIPSIS_EM_WIDTH) ellipsis += 1;
+    else if (w === WIDE_CHAR_EM_WIDTH) wide += 1;
+    else if (w === EMOJI_EM_WIDTH) emoji += 1;
     else narrow += 1;
   }
-  return narrow * AXIS_CHAR_WIDTH_RATIO + wide * WIDE_CHAR_EM_WIDTH + ellipsis * ELLIPSIS_EM_WIDTH;
+  return (
+    narrow * AXIS_CHAR_WIDTH_RATIO +
+    wide * WIDE_CHAR_EM_WIDTH +
+    emoji * EMOJI_EM_WIDTH +
+    ellipsis * ELLIPSIS_EM_WIDTH
+  );
 }
 
 /** Truncates visible SVG text with an ellipsis so its estimated em width never exceeds maxEm. */
@@ -358,18 +390,6 @@ export function truncateTextToEmWidth(raw: string, maxEm: number): string {
     used += w;
   }
   return `${out.trimEnd()}…`;
-}
-
-/** Truncates visible SVG category/axis labels with an ellipsis to stay within maxChars. */
-export function truncateAxisLabel(raw: string, maxChars: number): string {
-  const str = String(raw ?? "");
-  const limit = Math.floor(maxChars);
-  if (limit <= 0) return "";
-  if (str.length <= limit) return str;
-  const chars = Array.from(str);
-  if (chars.length <= limit) return str;
-  if (limit === 1) return "…";
-  return `${chars.slice(0, limit - 1).join("").trimEnd()}…`;
 }
 
 /** Overflow-safe linear interpolation between finite low and high for t in [0, 1]. */

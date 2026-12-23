@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
 import { z } from "zod";
-import { readJson, readText, repoRoot, sha256, sha256File } from "../scripts/lib/fs.mjs";
+import { readJson, readText, repoRoot, sha256, sha256File, stableJson } from "../scripts/lib/fs.mjs";
+import { digestLedger } from "../scripts/lib/digest-ledger.mjs";
 
 function keys(record, expected) {
   assert.deepEqual(Object.keys(record).sort(), expected.split(" ").sort());
@@ -10,7 +11,8 @@ function keys(record, expected) {
 
 test("a pinned CSS consumer can read the compact role table, verify digests and write a lock", async () => {
   const paths = ["exports/tokens.css", "exports/theme.compact.md", "exports/digests.json"];
-  const [css, compact, digestBytes] = await Promise.all(paths.map(readText));
+  const [css, compact] = await Promise.all(paths.slice(0, 2).map(readText));
+  const digestBytes = stableJson(await digestLedger(await readJson("theme.json"), { release: true })); // what a release tag carries
   const digestIndex = JSON.parse(digestBytes);
   keys(digestIndex, "algorithm files schemaVersion theme version");
   assert.equal(digestIndex.schemaVersion, 1);
@@ -56,7 +58,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
   const [resolvedBytes, catalogueBytes, digests, winManifest, settings] = await Promise.all([
     readText(resolvedPath),
     readText(cataloguePath),
-    readJson("exports/digests.json"),
+    digestLedger(await readJson("theme.json"), { release: true }),
     readJson("ports/windows/port.json"),
     readJson("ports/windows/dist/windows-settings.json"),
   ]);
