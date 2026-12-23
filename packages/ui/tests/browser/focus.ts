@@ -63,6 +63,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3RemoteFrame } from "../../src/index";
 import { J3TextViewer } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3SettingsPanel, J3Terminal } from "../../src/index";
@@ -537,6 +538,10 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  box("J3RemoteFrame", [
+    h(J3RemoteFrame, { state: "connected", label: "Pixel 8", device: "phone" }),
+    h(J3RemoteFrame, { state: "disconnected", label: "Office PC", device: "desktop" }),
+  ]),
   box("J3TextViewer", h(J3TextViewer, {
     title: "payment-instruction.txt",
     text: Array.from({ length: 24 }, (_, index) => `Line ${index + 1}`).join("\n"),

@@ -151,6 +151,7 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
+import J3RemoteFrame from "./components/J3RemoteFrame.vue";
 import J3TextViewer from "./components/J3TextViewer.vue";
 // C6 components: imports (C5/C6 coordinator).
 import J3Code from "./components/J3Code.vue";
@@ -567,6 +568,15 @@ export type {
   J3FileBrowserTab,
   J3FileBrowserTimeUnit,
 } from "./components/J3FileBrowser.vue";
+export { J3RemoteFrame };
+export type {
+  J3RemoteFrameDevice,
+  J3RemoteFrameEvents,
+  J3RemoteFrameProps,
+  J3RemoteFrameQuality,
+  J3RemoteFrameSlots,
+  J3RemoteFrameState,
+} from "./components/J3RemoteFrame.vue";
 export { J3TextViewer };
 export type { J3TextViewerEvents, J3TextViewerProps, J3TextViewerSlots } from "./components/J3TextViewer.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
@@ -807,6 +817,7 @@ export const components: {
   readonly J3DocumentCard: typeof J3DocumentCard;
   readonly J3DocumentGallery: typeof J3DocumentGallery;
   readonly J3FileBrowser: typeof J3FileBrowser;
+  readonly J3RemoteFrame: typeof J3RemoteFrame;
   readonly J3TextViewer: typeof J3TextViewer;
   // C6 components (C5/C6 coordinator).
   readonly J3Code: typeof J3Code;
@@ -945,6 +956,7 @@ export const components: {
   J3DocumentCard,
   J3DocumentGallery,
   J3FileBrowser,
+  J3RemoteFrame,
   J3TextViewer,
   // C6 components (C5/C6 coordinator).
   J3Code,
@@ -1108,6 +1120,7 @@ declare module "vue" {
     J3DocumentCard: typeof J3DocumentCard;
     J3DocumentGallery: typeof J3DocumentGallery;
     J3FileBrowser: typeof J3FileBrowser;
+    J3RemoteFrame: typeof J3RemoteFrame;
     J3TextViewer: typeof J3TextViewer;
     // C6 components (C5/C6 coordinator).
     J3Code: typeof J3Code;
