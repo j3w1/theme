@@ -502,6 +502,7 @@ export const focusRings = {
     { part: "The Fit button", selector: ".j3-image-viewer-tools > button:nth-child(5)", ring: "J3Button" },
     { part: "The Rotate button", selector: '.j3-image-viewer-tools > button[aria-label="Rotate 90 degrees"]', ring: "J3Button" },
     { part: "The Info button (when the image has details)", selector: ".j3-image-viewer-tools > button:nth-child(7):not(:disabled)", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: '.j3-image-viewer-tools > button[aria-label="Keyboard shortcuts"]', ring: "J3Button" },
     { part: "The Full screen or Exit button", selector: ".j3-image-viewer-tools > button:last-child", ring: "J3Button" },
     { part: "The stage that pans and zooms the image", selector: ".j3-image-viewer-stage", ring: { offset: 2 } },
     { part: "The Previous image button (when there is one)", selector: "button.j3-image-viewer-nav--previous", ring: "J3Button" },

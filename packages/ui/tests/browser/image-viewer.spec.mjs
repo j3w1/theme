@@ -175,6 +175,57 @@ test("J3ImageViewer keyboard journey, full screen and details", verification({
   await expect(stage).toBeFocused();
 });
 
+test("J3ImageViewer opens its shortcuts sheet in the page and in full screen", verification({
+  component: "j3imageviewer", category: "keyboard",
+  states: ["shortcuts", "full-screen"], variants: ["default"],
+  note: "Chromium: the ? button and key open the sheet, ? and Escape close it and focus returns; in full screen Escape closes only the sheet first. At both sizes and at 200 % text the sheet stays inside the page.",
+}), async ({ page }) => {
+  await load(page);
+  const root = page.locator("#gallery");
+  const stage = root.locator(".j3-image-viewer-stage");
+  const sheet = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const help = tool(page, "Keyboard shortcuts");
+  await help.focus();
+  await page.keyboard.press("Enter");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator(".j3-shortcuts-dialog-row")).toHaveCount(7);
+  await page.keyboard.press("+");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(help).toBeFocused();
+  await expect(zoomValue(page)).toHaveText("100%");
+
+  await stage.evaluate((el) => el.focus());
+  await page.keyboard.press("f");
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  // The sheet draws above the full-screen viewer and keeps Tab inside itself.
+  expect(await sheet.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(root).toHaveCSS("position", "fixed");
+  await expect(root).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(root).toHaveCSS("position", "relative");
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  const box = await sheet.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await page.keyboard.press("?");
+  await expect(sheet).toBeHidden();
+});
+
 test("J3Lightbox is a modal: focus, arrows, zoom, Escape and its round steps", verification({
   component: "j3lightbox", category: "keyboard",
   states: ["fit", "zoomed", "hover", "disabled", "focus-visible"], variants: ["modal", "inline"],

@@ -1,5 +1,6 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
+import type { J3Shortcut } from "./shortcuts-dialog.ts";
 
 export interface J3ImageViewerItem {
   /** Your own identifier; the viewer does not read it. */
@@ -42,6 +43,17 @@ export const imageViewerDefaults = {
   error: undefined,
   selectable: undefined,
 } as const satisfies Partial<J3ImageViewerProps>;
+
+/** v1.38's rows of the "?" sheet. */
+export const IMAGE_VIEWER_SHORTCUTS: readonly J3Shortcut[] = [
+  { label: "Previous / next image (or swipe)", keys: ["←", "→"] },
+  { label: "Zoom in, zoom out, fit", keys: ["+", "−", "0"] },
+  { label: "Toggle fit and actual size", keys: ["1"] },
+  { label: "Rotate 90°", keys: ["R"] },
+  { label: "Toggle image info panel", keys: ["I"] },
+  { label: "Full screen (focus-trapped)", keys: ["F"] },
+  { label: "Show keyboard shortcuts", keys: ["?"] },
+];
 
 export const imageViewerMetadata = {
   props: {

@@ -374,8 +374,66 @@ describe("J3ImageViewer tools and keys", () => {
       return event.defaultPrevented;
     };
     for (const init of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { isComposing: true }]) expect(press("r", init)).toBe(false);
-    for (const name of ["?", "Tab", "Enter", "a", "ArrowUp"]) expect(press(name)).toBe(false);
-    for (const name of ["ArrowLeft", "ArrowRight", "+", "=", "-", "0", "1", "r", "i", "f"]) expect(press(name)).toBe(true);
+    expect(press("?", { ctrlKey: true })).toBe(false);
+    for (const name of ["Tab", "Enter", "a", "ArrowUp"]) expect(press(name)).toBe(false);
+    for (const name of ["ArrowLeft", "ArrowRight", "+", "=", "-", "0", "1", "r", "i", "f", "?"]) expect(press(name)).toBe(true);
+  });
+
+  const sheet = (w: VueWrapper) => w.get<HTMLDialogElement>("dialog.j3-shortcuts-dialog");
+  const inSheet = async (w: VueWrapper) => vi.waitFor(() => expect(sheet(w).element.contains(document.activeElement)).toBe(true));
+  /** A key pressed where focus is, as the browser sends it. */
+  const pressed = async (name: string, init = {}) => {
+    const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init });
+    document.activeElement!.dispatchEvent(event);
+    await nextTick();
+    return event.defaultPrevented;
+  };
+
+  it("opens the shortcuts sheet from its button and with ?, and closes it with ? and Close", async () => {
+    const w = viewer();
+    const help = tool(w, "Keyboard shortcuts");
+    expect(help.text()).toBe("?");
+    expect(help.attributes()).toMatchObject({ "aria-haspopup": "dialog", "aria-keyshortcuts": "?" });
+    expect(sheet(w).find(".j3-dialog-content").exists()).toBe(false);
+    (help.element as HTMLElement).focus();
+    await help.trigger("click");
+    await inSheet(w);
+    expect(sheet(w).findAll(".j3-shortcuts-dialog-row").map((row) => [
+      row.get(".j3-shortcuts-dialog-label").text(), ...row.findAll("kbd").map((item) => item.text()),
+    ])).toEqual([
+      ["Previous / next image (or swipe)", "←", "→"], ["Zoom in, zoom out, fit", "+", "−", "0"], ["Toggle fit and actual size", "1"],
+      ["Rotate 90°", "R"], ["Toggle image info panel", "I"], ["Full screen (focus-trapped)", "F"], ["Show keyboard shortcuts", "?"],
+    ]);
+    expect(await pressed("?")).toBe(true);
+    await vi.waitFor(() => expect(sheet(w).element.open).toBe(false));
+    expect(document.activeElement).toBe(help.element);
+    await pressed("?", { shiftKey: true });
+    await inSheet(w);
+    await pressed("?", { repeat: true });
+    expect(sheet(w).element.open).toBe(true);
+    await sheet(w).get(".j3-dialog-close").trigger("click");
+    await vi.waitFor(() => expect(sheet(w).element.open).toBe(false));
+  });
+
+  it("keeps the viewer still behind the sheet", async () => {
+    const w = viewer({ modelValue: 1 });
+    await key(w, "?");
+    await inSheet(w);
+    for (const name of ["ArrowLeft", "ArrowRight", "+", "=", "-", "0", "1", "r", "i", "f"]) expect(await pressed(name), name).toBe(false);
+    expect(w.emitted("update:modelValue")).toBeUndefined();
+    expect(zoomText(w)).toBe("100%");
+    expect(w.get(".j3-image-viewer-image").attributes("style")).toContain("rotate(0deg)");
+    expect(w.get(".j3-image-viewer").classes()).not.toContain("j3-image-viewer--fullscreen");
+  });
+
+  it("does not bring the sheet back when the images go away and return", async () => {
+    const w = viewer();
+    await key(w, "?");
+    await inSheet(w);
+    await w.setProps({ loading: true });
+    await w.setProps({ loading: false });
+    expect(sheet(w).find(".j3-dialog-content").exists()).toBe(false);
+    expect(document.documentElement.style.overflow).toBe("");
   });
 });
 

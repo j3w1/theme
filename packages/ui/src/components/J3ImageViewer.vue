@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
+  IMAGE_VIEWER_SHORTCUTS,
   imageViewerDefaults,
   type J3ImageViewerEvents,
   type J3ImageViewerItem,
@@ -19,6 +20,7 @@ import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Icon from "./J3Icon.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
+import J3ShortcutsDialog from "./J3ShortcutsDialog.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 
 export type {
@@ -66,6 +68,7 @@ const rotation = ref(0);
 const pan = ref({ x: 0, y: 0 });
 const infoOpen = ref(false);
 const fullscreen = ref(false);
+const help = ref(false);
 const motion = useViewerMotion(root, pan, zoom, rotation, false, step);
 
 // Another image always starts at fit. This runs before the render, so the image that fades out keeps its own place.
@@ -78,9 +81,11 @@ watch(pictureKey, () => {
 useStageFocus(stage, root, () => [pictureKey.value, items.value.length]);
 useImagePreload(() => [items.value[index.value - 1]?.src, items.value[index.value + 1]?.src]);
 useViewerFullscreen(fullscreen, root, () => { fullscreen.value = false; });
-// Without a stage there is nothing to show full screen or to pan.
+// Without a stage there is nothing to show full screen or to pan, and no sheet to come back later.
 watch(stage, (element) => {
-  if (!element) fullscreen.value = false;
+  if (element) return;
+  fullscreen.value = false;
+  help.value = false;
 });
 
 function step(direction: number): void {
@@ -109,14 +114,16 @@ const keys: Record<string, () => void> = {
   r: rotate,
   i: () => { if (details.value.length) infoOpen.value = !infoOpen.value; },
   f: () => { fullscreen.value = !fullscreen.value; },
+  "?": () => { help.value = !help.value; },
 };
 
 function onKeydown(event: KeyboardEvent): void {
   if (!stage.value || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
   const run = keys[event.key.length === 1 ? event.key.toLowerCase() : event.key];
-  if (!run) return;
+  // The sheet sits inside the viewer, so its keys arrive here too: only ? acts, and closes it.
+  if (!run || (help.value && event.key !== "?")) return;
   event.preventDefault();
-  run();
+  if (event.key !== "?" || !event.repeat) run();
 }
 
 // J3Card passes these to its section.
@@ -207,6 +214,7 @@ onBeforeUnmount(() => sizes?.disconnect());
           :aria-pressed="infoOpen && details.length > 0"
           @click="infoOpen = !infoOpen"
         >Info</J3Button>
+        <J3Button class="j3-image-viewer-tool" variant="tertiary" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-keyshortcuts="?" @click="help = true">?</J3Button>
         <J3Button class="j3-image-viewer-tool" variant="tertiary" :aria-pressed="fullscreen" @click="fullscreen = !fullscreen">{{ fullscreen ? "Exit" : "Full screen" }}</J3Button>
       </div>
     </header>
@@ -285,5 +293,6 @@ onBeforeUnmount(() => sizes?.disconnect());
         </J3Button>
       </div>
     </J3ScrollArea>
+    <J3ShortcutsDialog v-model:open="help" :items="IMAGE_VIEWER_SHORTCUTS" :selectable="selectable" />
   </J3Card>
 </template>

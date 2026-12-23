@@ -225,6 +225,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ImageViewer | The Fit button | J3Button's ring |
 | J3ImageViewer | The Rotate button | J3Button's ring |
 | J3ImageViewer | The Info button (when the image has details) | J3Button's ring |
+| J3ImageViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
 | J3ImageViewer | The Full screen or Exit button | J3Button's ring |
 | J3ImageViewer | The stage that pans and zooms the image | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ImageViewer | The Previous image button (when there is one) | J3Button's ring |
