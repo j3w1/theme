@@ -99,6 +99,7 @@ let submitting = false;
 let uncommitted = false;
 // While sending, the built-in actions turn inert instead of disabled: v1.38 keeps them at full strength.
 const lockedActions = computed(() => isLocked.value || props.loading);
+const sendingAttrs = computed(() => (props.loading ? { inert: true } : {}));
 watch(model, next => {
   uncommitted = false;
   if (next !== submitted.value) submitted.value = undefined;
@@ -164,6 +165,7 @@ function onKeydown(event: KeyboardEvent): void {
 function onPrimaryKeydown(event: KeyboardEvent): void {
   if (event.repeat && event.key === "Enter") event.preventDefault();
 }
+const primaryListeners = { onKeydown: onPrimaryKeydown };
 
 const stateAttr = computed<Record<string, string>>(() => {
   const out: Record<string, string> = {};
@@ -190,7 +192,7 @@ defineExpose({ focus: () => area.value?.focus() });
           icon="emoji"
           class="j3-composer-pill-btn j3-composer-emoji"
           :disabled="isLocked"
-          :inert="loading || undefined"
+          v-bind="sendingAttrs"
           aria-label="Emoji"
           @click="emit('emoji')"
         />
@@ -224,7 +226,7 @@ defineExpose({ focus: () => area.value?.focus() });
           icon="paperclip"
           class="j3-composer-pill-btn j3-composer-attach"
           :disabled="isLocked"
-          :inert="loading || undefined"
+          v-bind="sendingAttrs"
           aria-label="Attach file"
           @click="emit('attach')"
         />
@@ -234,7 +236,7 @@ defineExpose({ focus: () => area.value?.focus() });
           icon="camera"
           class="j3-composer-pill-btn j3-composer-camera"
           :disabled="isLocked"
-          :inert="loading || undefined"
+          v-bind="sendingAttrs"
           aria-label="Camera"
           @click="emit('camera')"
         />
@@ -248,7 +250,7 @@ defineExpose({ focus: () => area.value?.focus() });
         :loading="loading"
         :disabled="isLocked || (!voice && !isTyping) || (!loading && !showMic && submitted === normalize(value))"
         @click="onPrimaryClick"
-        @keydown="onPrimaryKeydown"
+        v-bind="primaryListeners"
       >
         <template v-if="showMic" #icon><component :is="voiceIcon" /></template>
       </J3Button>
