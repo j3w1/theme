@@ -663,3 +663,41 @@ describe("J3SplitButton menu (part 2)", () => {
     expect(intersectionObserved).toContain(splitRoot);
   });
 });
+
+describe("J3SplitButton: focus landing on the main half after an option blurred to nothing (#513)", () => {
+  for (const shadow of [false, true]) {
+    for (const controlled of [false, true]) {
+      it(`closes once in ${shadow ? "an open ShadowRoot" : "light DOM"}, ${controlled ? "controlled" : "uncontrolled"}`, async () => {
+        const host = document.body.appendChild(document.createElement("div"));
+        const scope = shadow ? host.attachShadow({ mode: "open" }) : host;
+        const updates: boolean[] = [];
+        const open = ref(false);
+        const wrapper = mount(() => h(J3SplitButton, {
+          label: "Sync now",
+          options: ["From a date", { label: "Archive (locked)", disabled: true }],
+          ...(controlled ? { open: open.value } : {}),
+          "onUpdate:open": (next: boolean) => { updates.push(next); open.value = next; },
+        }), { attachTo: scope.appendChild(document.createElement("div")) });
+        const main = wrapper.get("button.j3-split-button-main").element as HTMLElement;
+        const trigger = wrapper.get("button.j3-split-button-trigger");
+        await trigger.trigger("keydown", { key: "ArrowDown" });
+        await nextTick();
+        const option = wrapper.get('[role="menuitem"]').element as HTMLElement;
+        const active = () => (main.getRootNode() as Document | ShadowRoot).activeElement;
+        expect(active()).toBe(option);
+
+        option.blur();
+        await nextTick();
+        expect(updates).toEqual([true]);
+        expect(trigger.attributes("aria-expanded")).toBe("true");
+
+        main.focus();
+        await nextTick();
+        expect(updates).toEqual([true, false]);
+        expect(trigger.attributes("aria-expanded")).toBe("false");
+        expect(wrapper.find('[role="menu"]').exists()).toBe(false);
+        expect(active()).toBe(main);
+      });
+    }
+  }
+});
