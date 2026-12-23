@@ -627,7 +627,9 @@ function createClickSuppressor(): ClickSuppressor {
       const pid = hasId ? rawPid : released;
       if (pid !== undefined) {
         if (released === pid) released = undefined;
-        return suppressed?.delete(pid) ?? false;
+        if (suppressed?.delete(pid)) return true;
+        // An ID-less click may trail a release of a pointer the chart never tracked, so it can still belong to a suppressed one.
+        if (hasId) return false;
       }
       for (const [id, available] of suppressed ?? []) {
         if (!available) continue;

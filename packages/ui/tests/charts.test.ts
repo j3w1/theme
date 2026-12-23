@@ -3651,6 +3651,25 @@ describe("J3Chart (C3-05)", () => {
       }
     });
 
+    it.each(["committed", "cancelled"] as const)("a24.1: a stray release of another pointer never lets the late click of a %s pointer select", async (fate) => {
+      const t = await mountSurface();
+      try {
+        t.pointer("pointerdown", 5);
+        if (fate === "cancelled") t.escape();
+        t.pointer("pointerup", 5);
+        const selected = fate === "committed" ? 1 : 0;
+        expect(t.selects(), "pointer 5 release").toBe(selected);
+        // Pointer 9 was pressed outside the chart, so the chart never tracked it.
+        t.pointer("pointerup", 9);
+        t.legacyClick();
+        expect(t.selects(), "pointer 5 late click").toBe(selected);
+        t.legacyClick();
+        expect(t.selects(), "click with no pointer behind it").toBe(selected + 1);
+      } finally {
+        t.cleanup();
+      }
+    });
+
     it("a24.1: a click that no release explains cannot spend the suppression of a cancelled pointer that stays held", async () => {
       const t = await mountSurface();
       try {
