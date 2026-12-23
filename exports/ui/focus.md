@@ -223,6 +223,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3TextViewer | The Wrap button | J3Button's ring |
 | J3TextViewer | The Lines button | J3Button's ring |
 | J3TextViewer | The Copy text button | J3Button's ring |
+| J3TextViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
 | J3TextViewer | The Full screen button (Exit in full screen) | J3Button's ring |
 | J3TextViewer | The text's scroll viewport (when the text overflows) | J3ScrollArea's ring |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

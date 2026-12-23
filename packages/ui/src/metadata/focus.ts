@@ -500,6 +500,7 @@ export const focusRings = {
     { part: "The Wrap button", selector: "button.j3-text-viewer-wrap", ring: "J3Button" },
     { part: "The Lines button", selector: "button.j3-text-viewer-numbers", ring: "J3Button" },
     { part: "The Copy text button", selector: ".j3-text-viewer-actions > .j3-copy-button > button.j3-button", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-text-viewer-help", ring: "J3Button" },
     { part: "The Full screen button (Exit in full screen)", selector: "button.j3-text-viewer-screen", ring: "J3Button" },
     { part: "The text's scroll viewport (when the text overflows)", selector: ".j3-text-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
