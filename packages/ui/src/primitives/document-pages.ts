@@ -70,7 +70,7 @@ function wrap(line: string): string[] {
 export function documentPdf(title: string, pages: readonly DocumentPage[]): Uint8Array<ArrayBuffer> {
   const sheets: string[][] = [];
   pages.forEach((page, index) => {
-    const rows = [...(index ? [] : [title, ""]), ...pageLines(page), "", page.footer].flatMap(wrap);
+    const rows = [...(index ? [] : [text(title), ""]), ...pageLines(page), "", page.footer].flatMap(wrap);
     while (rows.length && !rows.at(-1)) rows.pop();
     do sheets.push(rows.splice(0, ROWS)); while (rows.length);
   });

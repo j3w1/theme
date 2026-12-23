@@ -317,6 +317,14 @@ describe("J3DocumentViewer place, link and file", () => {
 
 const legacy = async () => (await import("pdfjs-dist/legacy/build/pdf.mjs")) as unknown as J3PdfjsLike;
 
+describe("documentPdf", () => {
+  it("still saves the pages when the title is null", () => {
+    const file = new TextDecoder("latin1").decode(documentPdf(null as unknown as string, documentPages(PAGES)));
+    expect(file).toContain("(BRAMBLEQUAY FREIGHT LTD) Tj");
+    expect(file).not.toContain("(null)");
+  });
+});
+
 describe("@j3w1/ui/documents", () => {
   it("refuses unsafe URLs before loading pdf.js", async () => {
     const loadPdfjs = vi.fn(legacy);
