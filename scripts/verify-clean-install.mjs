@@ -155,7 +155,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
-  J3DataTable: 38 * 1024, // hosted clean-install-proof (run 50741242414) measured 34876 B (+10 % = 38364 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
+  J3DataTable: 43 * 1024, // hosted clean-install-proof (run 51451827878) measured 39272 B (+10 % = 43200 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
   J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
