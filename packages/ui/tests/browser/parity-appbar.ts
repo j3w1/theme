@@ -11,7 +11,25 @@ import { assertParityProps } from "./parity-guard";
 // page layout per A15). For the route-navigating state, mounts inline J3RouteProgress in J3AppBar's #route slot
 // (spec shell.app-bar / A84.2: immediately below the header's bottom border, never covering it).
 // With gallery set, the bar holds the same children as v1.38's full app-bar sample on its Shell gallery page (A267).
+// The sample's six icons (16-unit box, stroke 1.35) are not in the kit's icon set, so they are registered as custom icons
+// with v1.38's own shapes, as parity-button.ts does.
 export const parityInputs = ["tabs", "activeTab", "tabsLabel", "routeProgress", "gallery"];
+
+const glyph = (...shapes: [tag: string, attrs: Record<string, string>][]) => () => h("svg", {
+  viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round",
+  "stroke-linecap": "round", "aria-hidden": "true", focusable: "false",
+}, shapes.map(([tag, attrs]) => h(tag, attrs)));
+const galleryIcons = {
+  globe: glyph(["circle", { cx: "8", cy: "8", r: "5.5" }], ["path", { d: "M2.5 8h11M8 2.5c2 2 2 9 0 11c-2-2-2-9 0-11z" }]),
+  down: glyph(["path", { d: "M4.5 6.2L8 9.8l3.5-3.6" }]),
+  agents: glyph(
+    ["circle", { cx: "8", cy: "8", r: "1.6", transform: "translate(0 0.5)" }],
+    ["path", { d: "M8 2v4.4M3 13l3.8-3.4M13 13l-3.8-3.4", transform: "translate(0 0.5)" }],
+  ),
+  inbox: glyph(["path", { d: "M2 9.5 4 3.5h8l2 6v3H2zM2 9.5h3.5l1 1.5h3l1-1.5H14" }]),
+  stop: glyph(["path", { d: "M4 4h8v8H4z" }]),
+  more: glyph(...["3.5", "8", "12.5"].map((cx): [string, Record<string, string>] => ["circle", { cx, cy: "8", r: "1.1" }])),
+};
 
 type Box = {
   x: number;
@@ -90,7 +108,7 @@ if (input) {
         ]),
       ]),
     ]),
-  ).use(UI).mount(target);
+  ).use(UI, { icons: gallery ? galleryIcons : {} }).mount(target);
 
   void nextTick(() => {
     const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
