@@ -48,11 +48,13 @@ import { J3Alert, J3Banner, J3Toast } from "../../src/index";
 import { J3Chart, J3Sparkline } from "../../src/index";
 import { J3ActivityRow, J3List, J3ListRow } from "../../src/index";
 import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
+import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
+import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
@@ -276,6 +278,54 @@ createApp(() => [
   box("J3StackBar", h(J3StackBar, { label: "Capacity", items: [{ label: "Photos", value: 48 }] })),
   box("J3Gauge", h(J3Gauge, { label: "Disk storage", caption: "Resets monthly", value: 48, max: 100, marker: 70, markerLabel: "Limit" })),
   box("J3Latency", h(J3Latency, { label: "Sync API", value: 148, max: 500, items: [122, 135, 181, 115, 152, 142, 148] })),
+  box("J3Heatmap", h(J3Heatmap, {
+    label: "Deploys by hour",
+    columns: 4,
+    rowNames: ["Mon", "Tue"],
+    items: [
+      { label: "Mon 00:00", value: 3 },
+      { label: "Tue 00:00", value: 8 },
+      { label: "Mon 06:00", value: 12 },
+      { label: "Tue 06:00", value: 6 },
+      { label: "Mon 12:00", value: 18 },
+      { label: "Tue 12:00", value: 11 },
+      { label: "Mon 18:00", value: 9 },
+      { label: "Tue 18:00", value: 5 },
+    ],
+  })),
+  box("J3Funnel", h(J3Funnel, {
+    label: "Order pipeline",
+    items: [
+      { label: "Quoted", value: 240 },
+      { label: "Confirmed", value: 186 },
+      { label: "Delivered", value: 84 },
+    ],
+  })),
+  box("J3Gantt", h(J3Gantt, {
+    label: "April schedule",
+    today: 13,
+    max: 30,
+    items: [
+      { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
+      { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
+      { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
+    ],
+  })),
+  box("J3MilestoneTrack", h(J3MilestoneTrack, {
+    label: "Container route",
+    items: [
+      { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", state: "ok" },
+      { label: "Port · Callao", planned: "Apr 28", eta: "Apr 30", delay: 2, state: "warning" },
+    ],
+  })),
+  box("J3UptimeBar", h(J3UptimeBar, {
+    label: "Dispatch API",
+    items: [
+      { label: "Check #1", state: "up", value: 120 },
+      { label: "Check #2", state: "degraded", value: 410 },
+      { label: "Check #3", state: "down", value: 0 },
+    ],
+  })),
   // Wide 5-column table so J3ScrollArea's horizontal viewport overflows 320 px and becomes J3Table's one tab stop.
   box("J3Table", h(J3Table, {
     label: "Components",
@@ -399,6 +449,34 @@ createApp(() => [
     items: [
       { id: "add", label: "Add", icon: "add", tone: "in" },
       { id: "send", label: "Send", icon: "send", tone: "out", disabled: true },
+    ],
+  })),
+  // One slice and one period so the focus walk sees one stop per repeated button part without a duplicate part name.
+  box("J3AllocationSplit", h(J3AllocationSplit, {
+    title: "December settlement split",
+    currency: "USD",
+    items: [{ id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" }],
+  })),
+  box("J3CashFlow", h(J3CashFlow, {
+    title: "Monthly cash flow",
+    currency: "USD",
+    periods: [{ label: "Dec", in: 53400, out: 32700 }],
+  })),
+  box("J3Budget", h(J3Budget, {
+    label: "Monthly freight budget",
+    spent: 13200,
+    limit: 26000,
+    currency: "USD",
+    pacePct: 55,
+  })),
+  box("J3PnLCalendar", h(J3PnLCalendar, {
+    month: "Dec 2026",
+    currency: "USD",
+    startOffset: 2,
+    days: [
+      { day: 1, amount: 1420 },
+      { day: 2, amount: -380 },
+      { day: 3, amount: 920 },
     ],
   })),
   // C5 components (C5 coordinator).

@@ -3756,9 +3756,11 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
 
-test("A132: only j3graph and j3documentgallery launch with --disable-skia-runtime-opts, for both v1.38 and kit (#512)", () => {
+test("A132/A170: only j3graph, j3documentgallery and the five operations charts launch with --disable-skia-runtime-opts, for both v1.38 and kit (#512, #251)", () => {
   const flag = "--disable-skia-runtime-opts";
-  const flagged = ["j3documentgallery", "j3graph"];
+  const flagged = [
+    "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
+  ];
   for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
     .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));

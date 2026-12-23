@@ -148,6 +148,17 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3StackBar | Each legend segment button (populated) | J3Button's ring |
 | J3Gauge | none | no focusable element of its own |
 | J3Latency | The recent-samples sparkline surface (when items contains at least one finite sample) | 1 px solid v5 focus red, 2 px inside its edge |
+| J3Heatmap | The interactive heatmap surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Heatmap | The View as table toggle button | J3Button's ring |
+| J3Funnel | The interactive funnel surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Funnel | The View as table toggle button | J3Button's ring |
+| J3Gantt | The interactive schedule surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Gantt | The horizontal schedule scroll viewport on coarse pointers (tabindex 0) | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Gantt | The View as table toggle button | J3Button's ring |
+| J3MilestoneTrack | The interactive milestone track surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3MilestoneTrack | The View as table toggle button | J3Button's ring |
+| J3UptimeBar | The interactive uptime history surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3UptimeBar | The View as table toggle button | J3Button's ring |
 | J3Table | Its horizontal scroll area viewport, when columns overflow (tabindex 0) | J3ScrollArea's ring |
 | J3DataTable | The toolbar search input (when filterable without inline column filters) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DataTable | The Show numbers switch | 1 px solid v5 focus red, 2 px outside its edge |
@@ -181,12 +192,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
-| J3BalanceHero | The session privacy toggle button (in the live state) | J3Button's ring |
-| J3AmountField | The Max shortcut button (when max is set) | J3Button's ring |
-| J3AmountField | The amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
-| J3AmountField | The currency selector trigger (when multiple currencies are configured) | 1 px solid v5 focus red, 2 px outside its edge |
-| J3AmountField | Each quick-amount preset button (when quickAmounts is set) | J3Button's ring |
-| J3QuickActions | Each enabled circular action button | J3Button's ring |
+| J3AllocationSplit | Each category row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AllocationSplit | The View as table toggle button | J3Button's ring |
+| J3CashFlow | Each period column button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3CashFlow | The View as table toggle button | J3Button's ring |
+| J3Budget | none | no focusable element of its own |
+| J3PnLCalendar | The calendar heat-map slider surface (role slider) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3PnLCalendar | The View as table toggle button | J3Button's ring |
 | J3PlatformMark | none | no focusable element of its own |
 | J3BarcodeLabel | none | no focusable element of its own |
 | J3DocumentCard | The document card | 1 px solid v5 focus red, 1 px outside its edge |

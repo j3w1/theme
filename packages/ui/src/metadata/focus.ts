@@ -372,6 +372,29 @@ export const focusRings = {
   J3Latency: [
     { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
   ],
+  // Slider precedes toggle because focus.spec.mjs clicks closed parts sequentially on one specimen and clicking
+  // View as table unmounts the slider surface; DOM Tab order puts View as table before the slider.
+  J3Heatmap: [
+    { part: "The interactive heatmap surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Funnel: [
+    { part: "The interactive funnel surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Gantt: [
+    { part: "The interactive schedule surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The horizontal schedule scroll viewport on coarse pointers (tabindex 0)", selector: ".j3-gantt-scroll > .j3-scroll-area-viewport", ring: { offset: -3 }, coarse: true },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3MilestoneTrack: [
+    { part: "The interactive milestone track surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3UptimeBar: [
+    { part: "The interactive uptime history surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
   J3Table: [
     { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
@@ -438,6 +461,21 @@ export const focusRings = {
   ],
   J3QuickActions: [
     { part: "Each enabled circular action button", selector: "button.j3-quick-actions-btn:not(:disabled)", ring: "J3Button" },
+  ],
+  // Interactive chart parts precede j3-plot-toggle because focus.spec.mjs clicks entries sequentially on one specimen
+  // and clicking j3-plot-toggle switches to table view; Tab order is verified independently by DOM order.
+  J3AllocationSplit: [
+    { part: "Each category row button", selector: "button.j3-allocation-split-row", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3CashFlow: [
+    { part: "Each period column button", selector: "button.j3-cash-flow-col", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Budget: [],
+  J3PnLCalendar: [
+    { part: "The calendar heat-map slider surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],

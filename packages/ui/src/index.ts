@@ -117,6 +117,11 @@ import J3Sparkline from "./components/J3Sparkline.vue";
 import J3StackBar from "./components/J3StackBar.vue";
 import J3Gauge from "./components/J3Gauge.vue";
 import J3Latency from "./components/J3Latency.vue";
+import J3Heatmap from "./components/J3Heatmap.vue";
+import J3Funnel from "./components/J3Funnel.vue";
+import J3Gantt from "./components/J3Gantt.vue";
+import J3MilestoneTrack from "./components/J3MilestoneTrack.vue";
+import J3UptimeBar from "./components/J3UptimeBar.vue";
 import J3Table from "./components/J3Table.vue";
 import J3DataTable from "./components/J3DataTable.vue";
 import J3FilterBar from "./components/J3FilterBar.vue";
@@ -131,6 +136,10 @@ import J3Reconcile from "./components/J3Reconcile.vue";
 import J3BalanceHero from "./components/J3BalanceHero.vue";
 import J3AmountField from "./components/J3AmountField.vue";
 import J3QuickActions from "./components/J3QuickActions.vue";
+import J3AllocationSplit from "./components/J3AllocationSplit.vue";
+import J3CashFlow from "./components/J3CashFlow.vue";
+import J3Budget from "./components/J3Budget.vue";
+import J3PnLCalendar from "./components/J3PnLCalendar.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
@@ -357,6 +366,43 @@ export { J3Gauge };
 export type { J3GaugeItem, J3GaugeProps } from "./components/J3Gauge.vue";
 export { J3Latency };
 export type { J3LatencyProps } from "./components/J3Latency.vue";
+export { J3Heatmap };
+export type {
+  J3HeatmapEvents,
+  J3HeatmapItem,
+  J3HeatmapItemObject,
+  J3HeatmapProps,
+  J3HeatmapSlots,
+} from "./components/J3Heatmap.vue";
+export { J3Funnel };
+export type {
+  J3FunnelEvents,
+  J3FunnelItem,
+  J3FunnelProps,
+  J3FunnelSlots,
+} from "./components/J3Funnel.vue";
+export { J3Gantt };
+export type {
+  J3GanttEvents,
+  J3GanttItem,
+  J3GanttProps,
+  J3GanttSlots,
+} from "./components/J3Gantt.vue";
+export { J3MilestoneTrack };
+export type {
+  J3MilestoneTrackEvents,
+  J3MilestoneTrackItem,
+  J3MilestoneTrackProps,
+  J3MilestoneTrackSlots,
+} from "./components/J3MilestoneTrack.vue";
+export { J3UptimeBar };
+export type {
+  J3UptimeBarEvents,
+  J3UptimeBarItem,
+  J3UptimeBarProps,
+  J3UptimeBarSlots,
+  J3UptimeBarState,
+} from "./components/J3UptimeBar.vue";
 export { J3Table };
 export type {
   J3TableAriaSort,
@@ -442,6 +488,19 @@ export { J3AmountField };
 export type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "./components/J3AmountField.vue";
 export { J3QuickActions };
 export type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "./components/J3QuickActions.vue";
+export { J3AllocationSplit };
+export type {
+  J3AllocationSplitColorRole,
+  J3AllocationSplitEvents,
+  J3AllocationSplitItem,
+  J3AllocationSplitProps,
+} from "./components/J3AllocationSplit.vue";
+export { J3CashFlow };
+export type { J3CashFlowEvents, J3CashFlowPeriod, J3CashFlowProps } from "./components/J3CashFlow.vue";
+export { J3Budget };
+export type { J3BudgetProps, J3BudgetVariant } from "./components/J3Budget.vue";
+export { J3PnLCalendar };
+export type { J3PnLCalendarEvents, J3PnLCalendarProps, J3PnLDay } from "./components/J3PnLCalendar.vue";
 // C5 components: one export statement each, with its types (C5 coordinator).
 export { J3PlatformMark, registerMarks };
 export type { J3MarkInput, J3PlatformMarkProps } from "./components/J3PlatformMark.vue";
@@ -676,6 +735,11 @@ export const components: {
   readonly J3StackBar: typeof J3StackBar;
   readonly J3Gauge: typeof J3Gauge;
   readonly J3Latency: typeof J3Latency;
+  readonly J3Heatmap: typeof J3Heatmap;
+  readonly J3Funnel: typeof J3Funnel;
+  readonly J3Gantt: typeof J3Gantt;
+  readonly J3MilestoneTrack: typeof J3MilestoneTrack;
+  readonly J3UptimeBar: typeof J3UptimeBar;
   readonly J3Table: typeof J3Table;
   readonly J3DataTable: typeof J3DataTable;
   readonly J3FilterBar: typeof J3FilterBar;
@@ -690,6 +754,10 @@ export const components: {
   readonly J3BalanceHero: typeof J3BalanceHero;
   readonly J3AmountField: typeof J3AmountField;
   readonly J3QuickActions: typeof J3QuickActions;
+  readonly J3AllocationSplit: typeof J3AllocationSplit;
+  readonly J3CashFlow: typeof J3CashFlow;
+  readonly J3Budget: typeof J3Budget;
+  readonly J3PnLCalendar: typeof J3PnLCalendar;
   // C5 components (C5 coordinator).
   readonly J3PlatformMark: typeof J3PlatformMark;
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
@@ -800,6 +868,11 @@ export const components: {
   J3StackBar,
   J3Gauge,
   J3Latency,
+  J3Heatmap,
+  J3Funnel,
+  J3Gantt,
+  J3MilestoneTrack,
+  J3UptimeBar,
   J3Table,
   J3DataTable,
   J3FilterBar,
@@ -814,6 +887,10 @@ export const components: {
   J3BalanceHero,
   J3AmountField,
   J3QuickActions,
+  J3AllocationSplit,
+  J3CashFlow,
+  J3Budget,
+  J3PnLCalendar,
   // C5 components (C5 coordinator).
   J3PlatformMark,
   J3BarcodeLabel,
@@ -949,6 +1026,11 @@ declare module "vue" {
     J3StackBar: typeof J3StackBar;
     J3Gauge: typeof J3Gauge;
     J3Latency: typeof J3Latency;
+    J3Heatmap: typeof J3Heatmap;
+    J3Funnel: typeof J3Funnel;
+    J3Gantt: typeof J3Gantt;
+    J3MilestoneTrack: typeof J3MilestoneTrack;
+    J3UptimeBar: typeof J3UptimeBar;
     J3Table: typeof J3Table;
     J3DataTable: typeof J3DataTable;
     J3FilterBar: typeof J3FilterBar;
@@ -963,6 +1045,10 @@ declare module "vue" {
     J3BalanceHero: typeof J3BalanceHero;
     J3AmountField: typeof J3AmountField;
     J3QuickActions: typeof J3QuickActions;
+    J3AllocationSplit: typeof J3AllocationSplit;
+    J3CashFlow: typeof J3CashFlow;
+    J3Budget: typeof J3Budget;
+    J3PnLCalendar: typeof J3PnLCalendar;
     // C5 components (C5 coordinator).
     J3PlatformMark: typeof J3PlatformMark;
     J3BarcodeLabel: typeof J3BarcodeLabel;

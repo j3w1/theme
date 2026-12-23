@@ -7943,6 +7943,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hairline`
 - `--color-v5-header-separator`
 - `--color-v5-heading`
+- `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-money-in`
 - `--color-v5-money-label`
@@ -8557,7 +8558,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Heatmap
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Gauge
 
@@ -8662,7 +8663,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Latency](https://j3w1.github.io/theme/components/j3latency/)
-- J3UptimeBar
+- [J3UptimeBar](https://j3w1.github.io/theme/components/j3uptimebar/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Latency
 
@@ -8736,7 +8737,545 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Gauge](https://j3w1.github.io/theme/components/j3gauge/)
-- J3UptimeBar
+- [J3UptimeBar](https://j3w1.github.io/theme/components/j3uptimebar/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Heatmap
+
+Theme 5.0.0-alpha.0 · Charts > Comparisons
+
+[Documentation](https://j3w1.github.io/theme/components/j3heatmap/)
+
+Compare activity by hour and weekday.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Heatmap, type J3HeatmapItem } from "@j3w1/ui";
+
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const activity: J3HeatmapItem[] = Array.from({ length: 168 }, (_, index) => {
+  const day = index % 7;
+  const hour = Math.floor(index / 7);
+  const peak = day < 5 && hour >= 9 && hour <= 17 ? 12 : 3;
+  const value = Math.max(0, Math.round(peak + Math.sin(index * 0.7) * 5 + (hour === 14 ? 7 : 0)));
+  return { label: `${days[day]} ${String(hour).padStart(2, "0")}:00`, value };
+});
+</script>
+
+<template>
+  <J3Heatmap label="Deploys by hour" :items="activity" :columns="24" />
+</template>
+```
+
+## Usage
+
+Read the time on the top axis. Inspect a square for its exact count.
+
+### On phones
+
+Tap a cell for its count, or read the same data in the table.
+
+## States
+
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive heatmap surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted cells, announcing each reading in the polite aria-live tooltip; Enter and Space emit select with the active item and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the heatmap with an accessible J3Table.
+
+## Accessibility
+
+Renders an hour-by-weekday activity grid (default 24 columns in column-major order with Mon–Sun row labels and a Low–High gradient scale) or, with calendar true, a 7-column Sun–Sat calendar grid supporting leading blank offset days, positive/negative colour-mix intensity fills on approved v5 roles (money-in, money-out, rose, track, canvas), and masked mode hiding values behind ••••. Under forced colours, cells switch to distinct cross-hatch patterns and borders so intensity never relies on colour alone. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The interactive heatmap surface (role slider): 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3HeatmapItem[]` | No | — |
+| `columns` | `number` | No | `24` |
+| `rowNames` | `readonly string[]` | No | — |
+| `offset` | `number` | No | — |
+| `calendar` | `boolean` | No | `false` |
+| `masked` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3HeatmapItem, index: number` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Funnel
+
+Theme 5.0.0-alpha.0 · Charts > Flows and pipelines
+
+[Documentation](https://j3w1.github.io/theme/components/j3funnel/)
+
+Follow a cohort through successive order stages.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Funnel, type J3FunnelItem } from "@j3w1/ui";
+
+const stages: J3FunnelItem[] = [
+  { label: "Quoted", value: 240 },
+  { label: "Confirmed", value: 186 },
+  { label: "Packed", value: 143 },
+  { label: "In transit", value: 102 },
+  { label: "Delivered", value: 84 },
+];
+</script>
+
+<template>
+  <J3Funnel label="Order pipeline" :items="stages" />
+</template>
+```
+
+## Usage
+
+Use the same starting group for every stage. Each percentage compares with the first count.
+
+### On phones
+
+Tap a stage for its count and share. The label remains beside the bar.
+
+## States
+
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive funnel surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across stages, announcing stage name, count and conversion share in the polite aria-live tooltip; Enter and Space emit select with the active stage item and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the funnel with an accessible J3Table.
+
+## Accessibility
+
+Displays centred stage bars scaled against the first stage's cohort count alongside tabular stage totals in v5 heading and conversion percentages in v5 subtle, with each percentage based on the first stage in both the live readout and accessible table. Active stages lift onto v5 hover and highlight their bar in v5 money-in (Highlight under forced colours). Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The interactive funnel surface (role slider): 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3FunnelItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3FunnelItem, index: number` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Gantt
+
+Theme 5.0.0-alpha.0 · Charts > Schedules
+
+[Documentation](https://j3w1.github.io/theme/components/j3gantt/)
+
+Compare production, loading and shipping windows.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Gantt, type J3GanttItem } from "@j3w1/ui";
+
+const tasks: J3GanttItem[] = [
+  { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
+  { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
+  { label: "QC inspection", start: 13, end: 16, progress: 0.4, range: "Apr 14–16" },
+  { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
+  { label: "Customs + port", start: 26, end: 30, progress: 0, range: "Apr 27–30" },
+];
+</script>
+
+<template>
+  <J3Gantt label="April schedule" :items="tasks" :today="13" :max="30" />
+</template>
+```
+
+## Usage
+
+Use one scale for every task and mark today once.
+
+### On phones
+
+Swipe the schedule horizontally. Sticky task labels keep each bar identifiable.
+
+## States
+
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive schedule surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across tasks, announcing label, window and completion in the polite aria-live tooltip; Enter and Space emit select with the active task and its original index; Escape clears the active readout or cancels a pointer drag. On coarse pointers, the schedule wraps in a horizontal J3ScrollArea whose viewport is keyboard-scrollable with a 3 px inset focus ring while task labels stay pinned sticky at the start edge.
+
+## Accessibility
+
+Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 rose planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The interactive schedule surface (role slider): 1 px solid v5 focus red, 2 px outside its edge.
+- The horizontal schedule scroll viewport on coarse pointers (tabindex 0): 1 px solid v5 focus red, 3 px inside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3GanttItem[]` | No | — |
+| `max` | `number` | No | — |
+| `today` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3GanttItem, index: number` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3MilestoneTrack
+
+Theme 5.0.0-alpha.0 · Charts > Schedules
+
+[Documentation](https://j3w1.github.io/theme/components/j3milestonetrack/)
+
+Trace a shipment from supplier pickup to delivery.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3MilestoneTrack, type J3MilestoneTrackItem } from "@j3w1/ui";
+
+const stops: J3MilestoneTrackItem[] = [
+  { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", state: "ok" },
+  { label: "Port · Yantian", planned: "Apr 07", actual: "Apr 08", delay: 1, state: "warning" },
+  { label: "Vessel · MSC Alma", planned: "Apr 09", actual: "Apr 10", delay: 1, state: "warning" },
+  { label: "Port · Callao", planned: "Apr 28", eta: "Apr 30", delay: 2, state: "warning" },
+  { label: "Warehouse · Lima", planned: "May 02", eta: "May 04", delay: 2, state: "idle" },
+];
+</script>
+
+<template>
+  <J3MilestoneTrack label="Container route" :items="stops" />
+</template>
+```
+
+## Usage
+
+Keep the planned date beside the actual date or ETA. Include the delay in days.
+
+### On phones
+
+Tap a stop to compare the planned date with arrival or delay.
+
+## States
+
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive milestone track surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across stops, announcing stop name, arrival or ETA, planned date and delay in the polite aria-live tooltip; Enter and Space emit select with the active stop and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the rows with an accessible J3Table.
+
+## Accessibility
+
+Lists shipment stops with a plain J3Status glyph and word (Arrived when actual is set, else ETA), bold v5 heading stop name, planned date in v5 subtle, actual or ETA date, and signed delay counts in v5 money-out so schedule slippage never relies on colour alone. Narrow containers below 280 px reflow the status chip cleanly onto its own row without horizontal overflow. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The interactive milestone track surface (role slider): 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3MilestoneTrackItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3MilestoneTrackItem, index: number` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3UptimeBar
+
+Theme 5.0.0-alpha.0 · Charts > Status
+
+[Documentation](https://j3w1.github.io/theme/components/j3uptimebar/)
+
+Scan recent service checks for interruptions.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3UptimeBar, type J3UptimeBarItem } from "@j3w1/ui";
+
+const checks: J3UptimeBarItem[] = Array.from({ length: 36 }, (_, index) => ({
+  label: `Check #${index + 1}`,
+  state: index === 14 ? "down" : index === 15 || index === 28 ? "degraded" : "up",
+  value: index === 14 ? 0 : index === 15 ? 410 : 120 + (index % 5) * 14,
+}));
+</script>
+
+<template>
+  <J3UptimeBar label="Dispatch API · last 36 checks" :items="checks" />
+</template>
+```
+
+## Usage
+
+Keep checks in time order and use View as table for exact response times.
+
+### On phones
+
+Tap a check for status and response time. The table gives a larger reading surface.
+
+## States
+
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive uptime history surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across checks, announcing check label, state and response time in the polite aria-live tooltip; Enter and Space emit select with the active check and its original index; Escape clears the active readout or cancels a pointer drag. Switching to View as table replaces the bars with an accessible J3Table.
+
+## Accessibility
+
+Shows chronological service checks as variable-height bars (100 % height in v5 money-in for up, 70 % in v5 violet for degraded, 40 % in v5 money-out for down, and v5 line for unknown) paired with a dynamic state legend, first/last window labels and overall healthy percentage so status never relies on colour alone. Under forced colours, each state uses distinct fill, hatch, border width and dotted border styling. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The interactive uptime history surface (role slider): 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | — |
+| `items` | `readonly J3UptimeBarItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3UptimeBarItem, index: number` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-money-out`
+- `--color-v5-muted`
+- `--color-v5-rose`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-violet`
+- `--font-weight-bold`
+- `--font-weight-regular`
+- `--v5-size-control-height`
+- `--v5-size-hair`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Gauge](https://j3w1.github.io/theme/components/j3gauge/)
+- [J3Latency](https://j3w1.github.io/theme/components/j3latency/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Table
 
@@ -9269,7 +9808,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Funnel
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3NodeChip
@@ -9381,7 +9920,7 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Funnel
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3FxRate
@@ -9946,8 +10485,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Reconcile](https://j3w1.github.io/theme/components/j3reconcile/)
-- J3AllocationSplit
-- J3CashFlow
+- [J3AllocationSplit](https://j3w1.github.io/theme/components/j3allocationsplit/)
+- [J3CashFlow](https://j3w1.github.io/theme/components/j3cashflow/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Reconcile
 
@@ -10077,8 +10616,458 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Ledger](https://j3w1.github.io/theme/components/j3ledger/)
-- J3AllocationSplit
-- J3CashFlow
+- [J3AllocationSplit](https://j3w1.github.io/theme/components/j3allocationsplit/)
+- [J3CashFlow](https://j3w1.github.io/theme/components/j3cashflow/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3AllocationSplit
+
+Theme 5.0.0-alpha.0 · Finance > Ledger
+
+[Documentation](https://j3w1.github.io/theme/components/j3allocationsplit/)
+
+Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3AllocationSplit, type J3AllocationSplitItem } from "@j3w1/ui";
+
+const items: readonly J3AllocationSplitItem[] = [
+  { id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" },
+  { id: "freight", label: "Ocean freight", amount: 18400, color: "gold" },
+  { id: "customs", label: "Duties & customs", amount: 9850, color: "violet" },
+  { id: "fx", label: "FX reserve buffer", amount: 6100, color: "rose" },
+  { id: "fees", label: "Bank & desk fees", amount: 1450, color: "accent" },
+];
+</script>
+
+<template>
+  <J3AllocationSplit title="December settlement split" currency="USD" :items="items" />
+</template>
+```
+
+## Usage
+
+Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.
+
+### On phones
+
+Tap a category row to inspect a segment or read the complete table.
+
+## States
+
+- Populated
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each category row button (1 px solid v5 focus ring 2 px outside its edge). ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Home and End move focus across category rows with wrapping, highlighting the matching proportional bar segment; Enter and Space emit select with the focused item.
+
+## Accessibility
+
+Renders a framed allocation card on v5 canvas with a 1 px v5 control border, total J3Money header, a proportional bar on color.v5.track (A122(3)) with role img naming the breakdown count, and a role list of listitem-wrapped category row buttons showing dot, label, share percentage, and J3Money figure. Segment and dot colours accept only the six approved v1.38 role names (money-in, gold, violet, rose, accent, heading, also the default cycle order; no blue) and fall back to the cycle order for any other string so zero CSS colour injection is possible. Each allocation uses one currency (A150): mismatched items keep their own units, show an em dash for the total with the accessible name Mixed currencies, and trigger one development warning. Bar widths and shares use absolute magnitudes while totals and rows preserve signed amounts. View as table toggles to a semantic J3Table. Browser privacy masks figures and table amount cells. To omit the clear figures from HTTP markup, provide a request-scoped J3_PRIVACY_KEY set to true and use the same value for hydration. Loading renders a four-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty or all-zero items render the hairline empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Each category row button: 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Allocation"` |
+| `currency` | `string` | No | `"USD"` |
+| `items` | `readonly J3AllocationSplitItem[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `item: J3AllocationSplitItem` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-bright`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-rose`
+- `--color-v5-select`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--color-v5-violet`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Ledger](https://j3w1.github.io/theme/components/j3ledger/)
+- [J3Reconcile](https://j3w1.github.io/theme/components/j3reconcile/)
+- [J3CashFlow](https://j3w1.github.io/theme/components/j3cashflow/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3CashFlow
+
+Theme 5.0.0-alpha.0 · Finance > Ledger
+
+[Documentation](https://j3w1.github.io/theme/components/j3cashflow/)
+
+Compare incoming and outgoing totals per period using green and red bars on quiet dark tracks.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3CashFlow, type J3CashFlowPeriod } from "@j3w1/ui";
+
+const periods: readonly J3CashFlowPeriod[] = [
+  { label: "Jul", in: 42100, out: 31400 },
+  { label: "Aug", in: 48900, out: 35200 },
+  { label: "Sep", in: 39400, out: 41800 },
+  { label: "Oct", in: 56200, out: 38900 },
+  { label: "Nov", in: 61800, out: 44100 },
+  { label: "Dec", in: 53400, out: 32700 },
+];
+</script>
+
+<template>
+  <J3CashFlow title="6-month cash flow" currency="USD" :periods="periods" />
+</template>
+```
+
+## Usage
+
+Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow.
+
+### On phones
+
+Tap a period for inflow and outflow. The table shows exact totals.
+
+## States
+
+- Six periods
+- Loading
+- Empty
+- Error
+
+## Keyboard
+
+Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and each period column button (1 px solid v5 focus ring 2 px outside its edge). Focusing a period opens the polite status readout below the chart; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move focus across periods with wrapping, and Enter or Space emits select with the period.
+
+## Accessibility
+
+Compares incoming (color.v5.money-in) and outgoing (color.v5.money-out) bars on color.v5.hairline tracks inside a framed v5 canvas card with baseline-aligned In, Out, and Net J3Money totals. Each period button sits inside a listitem wrapper in a named role list and uses a coarse-pointer horizontal J3ScrollArea rail when pointer: coarse is active. Each chart uses one currency (A150): mismatched periods keep their original units and the aggregate displays an em dash named Mixed currencies with one development warning. Incoming and outgoing fields give direction, and their magnitudes are used consistently in bars, totals, period labels, and the semantic J3Table. Browser privacy masks amounts, and the shared first-paint guard hides clear period labels before hydration. Provide a request-scoped J3_PRIVACY_KEY set to true to omit clear financial values from HTTP markup and use the same value for hydration. Loading renders a three-line J3Skeleton with aria-busy; error delegates to J3ErrorState with Retry; empty periods render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- Each period column button: 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Cash flow"` |
+| `currency` | `string` | No | `"USD"` |
+| `periods` | `readonly J3CashFlowPeriod[]` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `period: J3CashFlowPeriod` |
+| `retry` | — |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-money-out`
+- `--color-v5-rose`
+- `--color-v5-select`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-fast`
+- `--v5-motion-motion-regular`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-20`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Ledger](https://j3w1.github.io/theme/components/j3ledger/)
+- [J3Reconcile](https://j3w1.github.io/theme/components/j3reconcile/)
+- [J3AllocationSplit](https://j3w1.github.io/theme/components/j3allocationsplit/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3Budget
+
+Theme 5.0.0-alpha.0 · Finance > Planning
+
+[Documentation](https://j3w1.github.io/theme/components/j3budget/)
+
+Track spending against a limit as a progress bar and ring with On track, Near limit and Over budget states.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3Budget } from "@j3w1/ui";
+</script>
+
+<template>
+  <J3Budget
+    label="Monthly freight budget"
+    :spent="13200"
+    :limit="26000"
+    currency="USD"
+    :pace-pct="55"
+  />
+</template>
+```
+
+## Usage
+
+Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red.
+
+### On phones
+
+The ring and spending bar stack when space is tight.
+
+## States
+
+- On track · bar + ring
+- Near limit · bar
+- Over budget · ring
+- Loading
+
+## Keyboard
+
+Adds no focusable element or tab stop of its own.
+
+## Accessibility
+
+Tracks spending against a limit inside a framed v5 canvas card with a J3Status pill (On track in color.v5.money-in, Near limit in color.v5.gold, or Over budget in color.v5.accent), a circular 84 x 84 px SVG ring (track in color.v5.track, aria-hidden) paired with tabular percentage text, and/or a role meter bar on color.v5.track with an optional pacePct marker in color.v5.heading framed by a 1 px color.v5.canvas border. Spent and limit use the same instance currency (A150). Spent, limit, and remaining/over figures render through J3Money. Privacy masks amounts and uses a percentage meter (0–100). The meter value stays within its range while its accessible value text gives actual usage. The shared first-paint guard hides the clear meter before hydration. Provide a request-scoped J3_PRIVACY_KEY set to true to omit clear amounts from HTTP markup and use the same value for hydration. Loading renders a three-line J3Skeleton with aria-busy; non-positive limits render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+It adds no focusable element of its own, so it draws no focus ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | No | `"Monthly logistics budget"` |
+| `spent` | `number` | No | `0` |
+| `limit` | `number` | No | `1000` |
+| `currency` | `string` | No | `"USD"` |
+| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` |
+| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` |
+| `pacePct` | `number` | No | — |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+## Tokens
+
+- `--color-v5-accent`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-gold`
+- `--color-v5-heading`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-motion-motion-ease`
+- `--v5-motion-motion-slow`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-size-space-10`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-20`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3PnLCalendar](https://j3w1.github.io/theme/components/j3pnlcalendar/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3PnLCalendar
+
+Theme 5.0.0-alpha.0 · Finance > Planning
+
+[Documentation](https://j3w1.github.io/theme/components/j3pnlcalendar/)
+
+Map daily profit and loss across a month with green gain cells, red loss cells and neutral flat days.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { J3PnLCalendar, type J3PnLDay } from "@j3w1/ui";
+
+const days: readonly J3PnLDay[] = [
+  { day: 1, amount: 1420 },
+  { day: 2, amount: -380 },
+  { day: 3, amount: 920 },
+  { day: 4, amount: 2150 },
+  { day: 5, amount: 0 },
+  { day: 6, amount: 0 },
+  { day: 7, amount: 640 },
+  { day: 8, amount: -1120 },
+  { day: 9, amount: 1890 },
+  { day: 10, amount: 740 },
+  { day: 11, amount: 1310 },
+  { day: 12, amount: -260 },
+  { day: 13, amount: 0 },
+  { day: 14, amount: 2480 },
+];
+</script>
+
+<template>
+  <J3PnLCalendar month="Dec 2026" currency="USD" :days="days" :start-offset="2" />
+</template>
+```
+
+## Usage
+
+Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.
+
+### On phones
+
+Tap a day to inspect the exact result or switch to the list of values.
+
+## States
+
+- Monthly heat map
+- Loading
+- Empty
+
+## Keyboard
+
+Tab reaches the View as table toggle button (J3Button's 2 px focus ring) and the interactive calendar heat-map slider (role slider, 1 px solid v5 focus ring 2 px outside its edge). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End move across trading days updating the tooltip and aria-valuetext; Enter or Space selects the active day, emits select, and updates the status detail bar below the grid.
+
+## Accessibility
+
+Displays a framed monthly P&L heat map with a baseline-aligned Month net J3Money header, a 7-column Sun–Sat grid respecting startOffset, and a View as table toggle backed by J3Table. Gain days mix color.v5.money-in into color.v5.canvas, loss days mix color.v5.money-out into color.v5.canvas (capped at 32 % per A150 and decision 193 so loss text retains at least 4.5:1 AA contrast at the peak), and zero-activity days stay on color.v5.track; selecting a day reveals a polite status detail row over a color.v5.hairline divider. Each calendar uses one currency (A150): mismatched days keep their own units and the month net displays an em dash named Mixed currencies with one development warning. Missing days leave blank slots, and only observed days can be selected. Browser privacy hides amounts from the calendar and its accessible labels, with the shared first-paint guard covering the clear slider before hydration. Provide a request-scoped J3_PRIVACY_KEY set to true to omit clear financial values from HTTP markup and use the same value for hydration. Loading renders a two-line J3Skeleton with aria-busy; empty days render the centred finance empty state on color.v5.data-rule (D-073). Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The calendar heat-map slider surface (role slider): 1 px solid v5 focus red, 2 px outside its edge.
+- The View as table toggle button: J3Button's ring.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `month` | `string` | No | `"Dec 2026"` |
+| `currency` | `string` | No | `"USD"` |
+| `days` | `readonly J3PnLDay[]` | No | — |
+| `startOffset` | `number` | No | `2` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | `day: J3PnLDay` |
+
+## Tokens
+
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-heading`
+- `--color-v5-line`
+- `--color-v5-money-in`
+- `--color-v5-money-label`
+- `--color-v5-money-out`
+- `--color-v5-rose`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-track`
+- `--v5-size-control-height`
+- `--v5-size-gap`
+- `--v5-size-hair`
+- `--v5-size-panel-padding`
+- `--v5-size-space-10`
+- `--v5-size-space-2`
+- `--v5-size-space-20`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3Budget](https://j3w1.github.io/theme/components/j3budget/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3BalanceHero
 
