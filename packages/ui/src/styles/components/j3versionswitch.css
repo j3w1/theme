@@ -17,6 +17,21 @@
     color: var(--color-v5-text);
   }
 
+  /* In an app bar the button is the only frame, as in the v1.38 docs header (html .top .vchip). */
+  .j3-app-bar .j3-menu.j3-version-switch {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .j3-app-bar .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button {
+    padding-inline: var(--v5-size-space-6);
+  }
+
+  .j3-app-bar .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button:not(:disabled):not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
+    color: var(--color-v5-bright);
+  }
+
   .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button > .j3-button-label {
     width: 100%;
     justify-content: space-between;
