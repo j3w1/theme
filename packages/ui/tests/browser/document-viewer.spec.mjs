@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const V5 = {
-  canvas: "rgb(0, 0, 0)", raised: "rgb(7, 3, 3)", strip: "rgb(13, 7, 7)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
+  canvas: "rgb(0, 0, 0)", raised: "rgb(7, 3, 3)", strip: "rgb(13, 7, 7)", documentPage: "rgb(13, 7, 7)", hover: "rgb(13, 7, 7)", dataRule: "rgb(36, 20, 20)",
   line: "rgb(72, 43, 43)", select: "rgb(66, 15, 12)", heading: "rgb(244, 238, 238)", control: "rgb(200, 26, 26)", focus: "rgb(229, 57, 53)",
 };
 const component = "j3documentviewer";
@@ -41,7 +41,7 @@ test("J3DocumentViewer draws v1.38's frame, bars, thumbnails and sheet on v5 rol
   expect(await css(".j3-doc-viewer-title", "font-size")).toBe("12px");
   expect(await css(".j3-doc-viewer-rail", "border-right-color")).toBe(V5.dataRule);
   expect((await viewer.locator(".j3-doc-viewer-rail").boundingBox()).width).toBe(136);
-  expect(await css(".j3-doc-viewer-sheet", "background-color")).toBe(V5.strip);
+  expect(await css(".j3-doc-viewer-sheet", "background-color")).toBe(V5.documentPage);
   expect(await css(".j3-doc-viewer-sheet", "border-top-color")).toBe(V5.line);
   expect(await css(".j3-doc-viewer-sheet", "width")).toBe("520px");
   expect([await css(".j3-doc-viewer-block > p", "font-size"), await css(".j3-doc-viewer-block > p", "line-height")]).toEqual(["11.5px", "17px"]);

@@ -129,6 +129,9 @@ export default {
       kit: "#pf-doc-viewer",
       parts: {
         bar: ".dv-bar, .j3-doc-viewer-bar",
+        previous: ":is(.dv-bar, .j3-doc-viewer-bar) button[aria-label='Previous page']",
+        actual: ".dv-bar > .dv-group:nth-child(2) > :nth-child(6), .j3-doc-viewer-actual",
+        fit: ".dv-bar > .dv-group:nth-child(2) > :nth-child(7), .j3-doc-viewer-fit",
         "previous-icon": ":is(.dv-bar button[aria-label='Previous page'], .j3-doc-viewer-bar button[aria-label='Previous page']) svg",
         "copy-text-icon": ":is(.dv-bar button[aria-label='Copy page text'], .j3-doc-viewer-bar button[aria-label='Copy page text']) svg",
         "copy-link-icon": ":is(.dv-bar button[aria-label='Copy link'], .j3-doc-viewer-bar button[aria-label='Copy link']) svg",
