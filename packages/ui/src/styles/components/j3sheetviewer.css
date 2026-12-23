@@ -5,6 +5,12 @@
    Analyst A195): 1 px v5 hairlines between fewer than 6 rows, v5 zebra on every second row from 6. Selected cells take v5 select
    and v5 heading; the active cell keeps a 1 px v5 active ring. A summary line and J3Tabs close the frame. Full screen
    fixes the same element over the page on v5 canvas, with D-061 text sizes. */
+/* One digit of the body cells' font. Registered, so the smaller headings inherit its length instead of measuring their own. */
+@property --_j3-sheet-ch {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 @layer j3.components {
   .j3-card.j3-sheet-viewer {
     position: relative;
@@ -86,6 +92,7 @@
   .j3-sheet-viewer-scroll > .j3-scroll-area-viewport > .j3-scroll-area-content { min-width: 100%; padding-bottom: var(--v5-size-space-12); }
 
   .j3-sheet-viewer-table {
+    --_j3-sheet-ch: 1ch;
     --_j3-sheet-first: var(--_j3-sheet-numbers, 38px);
     width: 100%;
     min-width: 100%;
@@ -122,7 +129,7 @@
     position: absolute;
     inset: 25% auto 1px -1.5px;
     width: 3px;
-    background: linear-gradient(to right, transparent 1px, var(--color-v5-header-separator) 1px calc(1px + var(--hair)), transparent calc(1px + var(--hair)));
+    background: linear-gradient(to right, transparent 1px, var(--_j3-sheet-separator, var(--color-v5-header-separator)) 1px calc(1px + var(--hair)), transparent calc(1px + var(--hair)));
     pointer-events: none;
   }
   .j3-sheet-viewer-table tbody > tr { position: relative; }
@@ -141,7 +148,7 @@
   .j3-sheet-viewer-table td.j3-sheet-viewer-number { color: var(--color-v5-heading); }
 
   /* The second and third columns hold descriptions and wrap; long sheets, and touch by its table width, keep one line per row. */
-  .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { min-width: 15ch; white-space: normal; }
+  .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { min-width: var(--_j3-sheet-column, 15ch); white-space: normal; }
 
   .j3-sheet-viewer-table tr > :first-child {
     position: sticky;
@@ -223,7 +230,7 @@
     .j3-sheet-viewer:focus-visible { outline-color: Highlight; }
     .j3-sheet-viewer-table td[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
     .j3-sheet-viewer-table td.j3-sheet-viewer-active { outline: 2px solid HighlightText; outline-offset: -3px; }
-    .j3-sheet-viewer-table thead th + th::before { background: CanvasText; }
+    .j3-sheet-viewer-table thead th + th::before { --_j3-sheet-separator: CanvasText; forced-color-adjust: none; }
     /* Shadows are dropped here, so the first column sits right beside the row numbers. */
     .j3-sheet-viewer-table tr > :nth-child(2) { left: var(--_j3-sheet-first); }
     .j3-sheet-viewer-handle::before { forced-color-adjust: none; border-color: Canvas; background: Highlight; }

@@ -179,6 +179,33 @@ test("J3SheetViewer keeps a 10,000-row sheet light while scrolling and dragging 
   await expect(cell(end - 1, 1)).toHaveAttribute("aria-selected", "true");
 });
 
+test("J3SheetViewer lines up the frozen columns of a long sheet and keeps its column widths while scrolling", verification({
+  component, category: "rendering",
+  states: ["long-sheet", "scrolled"], variants: ["10000-rows", "text-scale-2", "forced-colors"],
+  note: "Chromium boxes of the row numbers, the first column and its heading at text sizes 1 and 2, column widths before and after a far row with a long value is drawn, and the heading separator's fill in forced colours.",
+}), async ({ page }) => {
+  const { root, view, cell, head } = await sheet(page, "sheet-long");
+  const box = async target => { const b = await target.boundingBox(); return [b.x, b.x + b.width]; };
+  for (const scale of ["100%", "200%"]) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+    await view.evaluate(el => { el.scrollTop = 0; el.scrollLeft = 0; });
+    await expect(cell(1, 0)).toBeVisible();
+    const widths = () => root.locator("thead th").evaluateAll(all => all.map(el => el.getBoundingClientRect().width));
+    const before = await widths();
+    // Sideways, the first column sticks at its own offset: no slit beside the row numbers, no step under its heading.
+    await view.evaluate(el => { el.scrollLeft = 200; });
+    const [number, first, heading] = [await box(root.locator('tr[data-row="1"] th')), await box(cell(1, 0)), await box(head(1))];
+    expect(Math.abs(first[0] - number[1]), `gap at ${scale}`).toBeLessThan(0.1);
+    expect(Math.abs(first[0] - heading[0]), `step at ${scale}`).toBeLessThan(0.1);
+    await view.evaluate(el => { el.scrollTop = (6000 / 10000) * (el.scrollHeight - el.clientHeight); });
+    await expect(cell(6000, 1)).toBeAttached();
+    expect(await widths(), `widths at ${scale}`).toEqual(before);
+  }
+  await page.emulateMedia({ forcedColors: "active" });
+  const separator = await head(2).evaluate(el => { const s = getComputedStyle(el, "::before"); return [s.width, s.backgroundColor, s.backgroundImage.startsWith("linear-gradient")]; });
+  expect(separator).toEqual(["3px", "rgba(0, 0, 0, 0)", true]);
+});
+
 test("J3SheetViewer works by touch: a drag scrolls, a long press shows handles that extend", verification({
   component, category: "rendering",
   states: ["tap", "scroll", "long-press", "handles"], variants: ["coarse-pointer"],

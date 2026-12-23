@@ -64,7 +64,7 @@ const widths = computed(() => (windowed.value && grid.value ? columnWidths(grid.
 // Row numbers above 999 need more than the 38 px number column.
 const numbers = computed(() => {
   const length = numberText(grid.value?.rows.length ?? 0).length;
-  return length > 3 ? { "--_j3-sheet-numbers": `max(38px, ${length}ch + 9px)` } : undefined;
+  return length > 3 ? { "--_j3-sheet-numbers": `max(38px, ${length} * var(--_j3-sheet-ch) + 9px)` } : undefined;
 });
 const allText = computed(() => (grid.value ? sheetText(grid.value) : ""));
 const activeText = computed(() => {
@@ -179,7 +179,7 @@ function onContextmenu(event: Event): void {
               :key="c"
               scope="col"
               :class="{ 'j3-sheet-viewer-number': grid.numeric[c] }"
-              :style="widths[c] ? { '--_j3-sheet-column': `calc(${widths[c]}ch + 17px)` } : undefined"
+              :style="widths[c] ? { '--_j3-sheet-column': `calc(${widths[c]} * var(--_j3-sheet-ch) + 17px)` } : undefined"
             ><small class="j3-sheet-viewer-letter">{{ columnLetter(c) }}</small> {{ heading }}</th>
           </tr>
         </thead>
