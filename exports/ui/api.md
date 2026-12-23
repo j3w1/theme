@@ -2207,6 +2207,24 @@ Import from `@j3w1/ui`.
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
 
+## J3TextViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | `"Text file"` |
+| `text` | `string` | No | — |
+| `lineNumbers` | `boolean` | No | `true` |
+| `wrap` | `boolean` | No | `true` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `retry` | — |
+
 ## J3Code
 
 Import from `@j3w1/ui`.
