@@ -47,7 +47,7 @@
     gap: var(--v5-size-gap);
     min-width: 0;
     color: var(--color-v5-money-out);
-    font-size: calc(1.076923rem * 0.8125);
+    font-size: 0.874999rem;
     line-height: calc(1.384615rem * 0.8125);
     overflow-wrap: anywhere;
   }

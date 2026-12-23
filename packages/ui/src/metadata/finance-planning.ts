@@ -298,7 +298,7 @@ export interface J3PnLCalendarProps {
   month?: string;
   /** ISO 4217 currency code for net and selected-day totals. */
   currency?: string;
-  /** Daily profit/loss entries rendered across the 7-column calendar heat map. */
+  /** Daily profit/loss entries rendered across the 7-column calendar heat map. Entries for the same day add up, separately for each currency. */
   days?: readonly J3PnLDay[];
   /** Leading weekday offset (0 = Sun .. 6 = Sat) before day 1. */
   startOffset?: number;
@@ -308,6 +308,7 @@ export interface J3PnLCalendarProps {
 }
 
 export interface J3PnLCalendarEvents {
+  /** The chosen day with its total. A day with several currencies gives the total of the currency listed first. */
   select: [day: J3PnLDay];
 }
 
