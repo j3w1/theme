@@ -213,6 +213,7 @@ describe("static data table draft ownership", () => {
       wrapper.unmount();
       outer.remove();
     }
+  });
 
   it.each([
     ["joins", ["Net"], ["Net", "Gross"], "Net"],
