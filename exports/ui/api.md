@@ -2162,6 +2162,80 @@ Import from `@j3w1/ui`.
 | `resolve` | — | Fires when the user requests resolve. |
 | `retry` | — | Emits the request to retry the operation. |
 
+## J3BalanceHero
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | `"Total balance"` | Visible or accessible name of the control. |
+| `amount` | `number` | No | `0` | Available balance in major currency units. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `approxAmount` | `number` | No | — | Estimated value after conversion. |
+| `approxCurrency` | `string` | No | — | Currency of the estimated value. |
+| `change` | `J3MoneyChange` | No | — | Today’s amount and percentage change. |
+| `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
+| `asOf` | `string` | No | — | Time of the most recent update. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `empty` | `boolean` | No | `false` | Message shown when there are no records. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `actions` | — | Actions below the balance. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
+| `privacy` | `masked: boolean` | Emits the new session masking state. |
+
+## J3AmountField
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | `0` | Parent value for modelValue. |
+| `currency` | `string` | No | `"USD"` | Selected currency code. |
+| `currencies` | `readonly string[]` | No | — | Codes available in the selector. |
+| `label` | `string` | No | `"Amount"` | Visible or accessible name of the control. |
+| `hint` | `string` | No | — | Help text below the control. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `max` | `number` | No | — | Upper limit and shortcut value. |
+| `quickAmounts` | `readonly number[]` | No | — | Preset amounts in major currency units. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: number` | Write the new value to modelValue. |
+| `update:currency` | `currency: string` | Write the new value to currency. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+
+## J3QuickActions
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3QuickActionItem[]` | No | — | Actions with an id, label and icon. Each can be disabled independently. |
+| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `label` | `string` | No | `"Quick actions"` | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3QuickActionItem` | Emits the chosen action. |
+
 ## J3AllocationSplit
 
 Import from `@j3w1/ui`.
@@ -2910,6 +2984,34 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
 | `select` | `item: J3ToolbarItem` | Emits the chosen entry. |
+
+## J3HoverCard
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `delay` | `number` | No | `300` | Delay before the detail appears, in milliseconds. |
+| `width` | `number` | No | `300` | Width or size preset. |
+| `maxWidth` | `number` | No | `420` | Maximum width in pixels. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `card` | `scope: { close: () => void }` | Provide custom card content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `show` | — | `void` | Open the detail panel. |
+| `hide` | — | `void` | Close the detail panel. |
 
 ## J3ShortcutsDialog
 

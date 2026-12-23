@@ -24,7 +24,7 @@ const options = ["Releases", "Components", "Guides", "App themes"];
 
 ## Usage
 
-The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.
+The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.
 
 ### Do and don't
 

@@ -30,7 +30,7 @@ const items = [
 
 ## Usage
 
-Arrow keys move between enabled tabs. Preserve the selected key when counts change.
+Arrow keys move between enabled tabs. Preserve the selected key when counts change. Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.
 
 ### Do and don't
 
@@ -97,6 +97,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-muted`
 - `--color-v5-text`
+- `--j3-tabs-tab-padding-x`
 - `--v5-motion-motion`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`

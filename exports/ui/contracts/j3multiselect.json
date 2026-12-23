@@ -126,7 +126,7 @@
       "--v5-state-disabled-opacity"
     ],
     "purpose": "Pick several keys while the list remains open.",
-    "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.",
+    "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
     "onPhones": "Search in the sheet and tap several rows before dismissing it.",
     "doAndDont": {
       "do": [

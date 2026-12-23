@@ -125,9 +125,9 @@ Import from `@j3w1/ui`.
 
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
-- J3BalanceHero
-- J3AmountField
-- J3QuickActions
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
 - [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)

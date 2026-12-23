@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
+import { plan, verifyGate } from "../scripts/ci/select.mjs";
 
 const source = readFileSync(".github/workflows/ci.yml", "utf8");
 const workflow = parseYaml(source);
@@ -226,6 +227,37 @@ test("only the cumulative pull request run publishes the required check name", (
     "${{ github.event_name == 'pull_request' && 'release-gate' || 'release-gate (non-PR)' }}",
   );
 });
+
+test("ui-browser runs every Playwright shard as its own job and the gate needs them all", () => {
+  const job = workflow.jobs["ui-browser"];
+  const shards = job.strategy.matrix.shard;
+  assert.ok(shards.length > 1);
+  // Shards are 1..N and N is the number of matrix jobs, so no part of the suite can go missing.
+  assert.deepEqual(job.strategy, { "fail-fast": false, matrix: { shard: shards.map((_, i) => i + 1) } });
+  assert.equal(job["timeout-minutes"], 15);
+  const ui = job.steps.filter((s) => s.run?.includes("test:browser:ui"));
+  assert.deepEqual(ui.map((s) => [s.run, s.if]), [["pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}", undefined]]);
+  const ports = job.steps.filter((s) => s.run?.includes("test:browser:ports"));
+  assert.deepEqual(ports.map((s) => [s.run, s.if]), [["pnpm run test:browser:ports", "matrix.shard == 1"]]);
+  // A matrix job reports success to the gate only when every shard succeeds, unless a failure is tolerated.
+  assert.equal(job["continue-on-error"], undefined);
+  assert.ok(job.steps.every((s) => s["continue-on-error"] === undefined));
+  assert.ok(workflow.jobs["release-gate"].needs.includes("ui-browser"));
+  const upload = job.steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
+  assert.ok(upload.with.name.includes("${{ matrix.shard }}"), "each shard uploads its own failure artifact");
+});
+
+for (const result of ["failure", "cancelled", "skipped", undefined]) {
+  test(`release-gate refuses ui-browser when its shards report ${result ?? "no result"}`, () => {
+    const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });
+    const needs = Object.fromEntries(workflow.jobs["release-gate"].needs.map((name) => [name, { result: p.proofs.includes(name) ? "success" : "skipped" }]));
+    needs.select.outputs = { ports: JSON.stringify(p.ports), proofs: JSON.stringify(p.proofs), windows: JSON.stringify(p.windows) };
+    verifyGate(needs, "pull_request");
+    if (result) needs["ui-browser"].result = result;
+    else delete needs["ui-browser"];
+    assert.throws(() => verifyGate(needs, "pull_request"), /ui-browser expected success|missing job results/);
+  });
+}
 
 test("hosted UI browser checks keep the renderer image and its recorded identity fixed", () => {
   const job = workflow.jobs["ui-browser"];

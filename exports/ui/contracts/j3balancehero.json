@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3balancehero",
+    "name": "J3BalanceHero",
+    "import": "@j3w1/ui",
+    "group": "Finance > Amounts",
+    "props": {
+      "label": {
+        "type": "string",
+        "required": false,
+        "description": "Visible or accessible name of the control.",
+        "default": "Total balance"
+      },
+      "amount": {
+        "type": "number",
+        "required": false,
+        "description": "Available balance in major currency units.",
+        "default": 0
+      },
+      "currency": {
+        "type": "string",
+        "required": false,
+        "description": "Currency code used for monetary values.",
+        "default": "USD"
+      },
+      "approxAmount": {
+        "type": "number",
+        "required": false,
+        "description": "Estimated value after conversion."
+      },
+      "approxCurrency": {
+        "type": "string",
+        "required": false,
+        "description": "Currency of the estimated value."
+      },
+      "change": {
+        "type": "J3MoneyChange",
+        "required": false,
+        "description": "Today’s amount and percentage change."
+      },
+      "sparkline": {
+        "type": "readonly number[]",
+        "required": false,
+        "description": "Ordered values for the small trend line."
+      },
+      "asOf": {
+        "type": "string",
+        "required": false,
+        "description": "Time of the most recent update."
+      },
+      "stale": {
+        "type": "boolean",
+        "required": false,
+        "description": "Warn that the data may be out of date.",
+        "default": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "description": "Show a loading state until content is available.",
+        "default": false
+      },
+      "empty": {
+        "type": "boolean",
+        "required": false,
+        "description": "Message shown when there are no records.",
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false,
+        "description": "Display the supplied error message."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {
+      "actions": {
+        "props": [],
+        "description": "Actions below the balance."
+      }
+    },
+    "events": {
+      "retry": {
+        "payload": [],
+        "description": "Emits the request to retry the operation."
+      },
+      "privacy": {
+        "payload": [
+          "masked: boolean"
+        ],
+        "description": "Emits the new session masking state."
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-data-rule",
+      "--color-v5-gold",
+      "--color-v5-line",
+      "--color-v5-money-label",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-panel-padding",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel"
+    ],
+    "purpose": "Lead a treasury screen with the primary balance, an approximate conversion, today’s change and a session privacy eye.",
+    "usage": "Toggling the eye masks every J3Money amount on screen to width-preserving dots for the session. Keep the \"as of\" time beside the label.",
+    "onPhones": "The amount adapts to the card width. Tap the eye to mask the session.",
+    "doAndDont": {
+      "do": [
+        "Show the balance first and make the last update easy to find."
+      ],
+      "dont": [
+        "Avoid presenting an approximate conversion as a second available balance."
+      ]
+    },
+    "anatomy": {
+      "parts": [],
+      "note": "The header pairs the account with its update time. The balance sits above today’s change and the approximate conversion."
+    },
+    "examplesTitle": "In context",
+    "states": [
+      "Live · with change & sparkline",
+      "Stale",
+      "Loading",
+      "Empty",
+      "Error"
+    ],
+    "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter Space",
+          "Use the eye button to hide or show amounts for the session."
+        ]
+      ],
+      "notes": [
+        "The eye button announces its state. Hidden values keep their space."
+      ]
+    },
+    "keyboard": "In the live state, unless the provided privacy ref is readonly, Tab reaches the privacy eye toggle button (a tertiary icon-only J3Button drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only) and then any interactive controls placed in the actions footer slot. Pressing Enter or Space on the eye toggles the provided privacy ref when present or session privacy otherwise and emits privacy with the new boolean state. In the error state, Tab reaches J3ErrorState's Retry button; loading and empty states add no tab stop.",
+    "accessibility": "Renders a framed section on v5 canvas with a 1 px v5 control border, 12 px padding, 8 px gaps, container-type inline-size, and a level-2 J3PageHeader underlined by a one-device-pixel v5 title line (D-058). The header pairs the optional tabular freshness stamp (v5 subtle, or v5 gold with a warning glyph when stale) with a tertiary icon-only eye toggle button backed by usePrivacyMode() (exposing aria-pressed and switching its accessible name between \"Hide amounts\" and \"Show amounts\" with the same privacy scope as J3Money. A provided privacy ref takes precedence over sessionStorage and a readonly ref disables the toggle). The primary figure delegates to J3Money at size hero (32 / 36 px on D-061 rem scales, kind balance, code true, optional change pill and mini sparkline), followed by an optional approximate conversion line (decorative ≈ plus row-size neutral J3Money when approxAmount is finite and approxCurrency is set) and an optional footer bordered by 1 px v5 line for the actions slot. loading sets aria-busy true with a two-line J3Skeleton, empty renders the centred finance empty block with a 1 px v5 data-rule hairline (D-073) and neutral 0 figure, and error delegates to J3ErrorState (\"Balance unavailable\") forwarding retry. At 480 px and narrower, the header actions wrap below the heading with space-between alignment and zero horizontal overflow. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3balancehero/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3balancehero.md"
+  }
+}

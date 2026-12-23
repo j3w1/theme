@@ -95,4 +95,4 @@ Import from `@j3w1/ui`.
 - [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
 - [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
-- J3HoverCard
+- [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)
