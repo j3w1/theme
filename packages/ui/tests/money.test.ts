@@ -1437,7 +1437,7 @@ it("#580: room before the first character is off by default and only padded cont
   expect(room).toContain("margin-inline-start: calc(-1 * var(--j3-money-start-room, 0px));");
   expect(css("j3money")).not.toMatch(/--j3-money-start-room:/);
   const users = readdirSync(path.join(pkgRoot, "src/styles/components")).filter(file => /--j3-money-start-room:/.test(css(file.replace(/\.css$/, ""))));
-  expect(users).toEqual(["j3assetrow.css", "j3cashflow.css", "j3documentcard.css", "j3fxconverter.css"]);
+  expect(users).toEqual(["j3assetrow.css", "j3balancehero.css", "j3cashflow.css", "j3documentcard.css", "j3fxconverter.css"]);
 });
 
 it("#598: room after the last digit is off by default and only padded containers turn it on", () => {

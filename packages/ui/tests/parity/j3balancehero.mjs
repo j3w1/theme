@@ -47,8 +47,6 @@ const H_TITLE_LINE = "Analyst A23.1, A221, A29: differences in the header, body 
 const H_TITLE_LINE_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel";
 const H_TITLE_LINE_SCROLL = "Analyst A23.1, A221, A29, A230, A169: differences in the header, body and title line of the hero, measured part by part";
 const H_TITLE_LINE_SCROLL_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A169: v1.38 docs scrollbar inside the crop margin (A15/A137)";
-const H_TITLE_LINE_START = "Analyst A23.1, A221, A29, A230: differences in the header, body and title line of the hero, measured part by part";
-const H_TITLE_LINE_START_CAUSE = "A23.1: v1.38's docs padding under the card title is hidden by the 32 px eye button, so only the title text sits 4 px lower in the kit; A29: v1.38 draws the title line 1 CSS px high at DPR 1.25 and 1.5, the kit one device pixel; A230: the kit's scroll box cuts the first pixel column of the approximate amount, until #598 gives that row its start room";
 
 export default {
   id: "j3balancehero",
@@ -900,14 +898,6 @@ export default {
       id: "a23-1-stale-h-title-line-scroll-pixels", ruling: H_TITLE_LINE_SCROLL, cause: H_TITLE_LINE_SCROLL_CAUSE, removalTrigger: "permanent", state: "stale",
       pixels: {
         "w1024-dpr1.25-s0.8": { v138Size: "463x141", kitSize: "463x141", v138Sha256: "a3b70eab36235cc08542072c8f4b151e1c37ffa93a1f2488f30cc58a116d511f", kitSha256: "6290e099ddd00d8695582a6c36c6f18f0f80b2652aa759f1b14c4661e9c0670a", changed: 2433 }, // maxChannelDelta: 244
-      },
-    },
-    {
-      id: "a23-1-live-h-title-line-start-pixels", ruling: H_TITLE_LINE_START, cause: H_TITLE_LINE_START_CAUSE, removalTrigger: 598, state: "live",
-      pixels: {
-        "w1024-dpr1.25-s1": { v138Size: "463x228", kitSize: "463x228", v138Sha256: "ab406223362a150b104120ea8a22d434e3db64749145c975f017694c373e0880", kitSha256: "ae438f48b95a339d75585f8f3149b1754041dc8a3b0215bceb1528ce4a1e46fe", changed: 2564 }, // maxChannelDelta: 244
-        "w1280-dpr1.25-s1": { v138Size: "475x228", kitSize: "475x228", v138Sha256: "7028cb5b39f5ca937a9049245eabde7fbcf5cdabe57b9a83f29a86ba63627dbf", kitSha256: "3a73e3fe046ec958eec80d0fabfb3b4e33757542f0742fa768ad9625892cd152", changed: 2576 }, // maxChannelDelta: 244
-        "w1440-dpr1.25-s1": { v138Size: "475x228", kitSize: "475x228", v138Sha256: "a6c6aa447064c8cb490340ac656387f3a55f473f84fdb8015d62449f6018e39c", kitSha256: "cae0489fcdf7ee1a937c552b21a55f56d335574fbfa4480faee56e62eefc52f8", changed: 2576 }, // maxChannelDelta: 244
       },
     },
   ],

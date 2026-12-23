@@ -373,20 +373,23 @@ test("#598: room after the last digit, where a container turns it on, moves noth
   }
 });
 
-test("#598: J3FxConverter's and J3CashFlow's room at both edges of their amounts moves nothing and gains no scroll or tab stop", verification({
+test("#598: the room J3FxConverter, J3CashFlow and J3BalanceHero give their amounts moves nothing and gains no scroll or tab stop", verification({
   component: "j3money", category: "appearance",
-  states: ["inflow", "outflow"], variants: ["converter", "cash-flow", "wrapped", "rtl", "narrow", "text-200"],
-  note: "Chromium boxes, scroll ranges and Tab order of the converter and the cash flow card, compared with the room switched off.",
+  states: ["inflow", "outflow"], variants: ["converter", "cash-flow", "balance-hero", "wrapped", "rtl", "narrow", "text-200"],
+  note: "Chromium boxes, scroll ranges and Tab order of the converter, the cash flow card and the balance hero, compared with the room switched off.",
 }), async ({ page }) => {
   const load = async (text, off) => {
     await page.goto("/tests/browser/harness.html");
-    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-fxc-result-val, .j3-fxc-fee, .j3-cash-flow-totals, .j3-cash-flow-inspect { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-fxc-result-val, .j3-fxc-fee, .j3-cash-flow-totals, .j3-cash-flow-inspect, .j3-balance-hero-approx { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
     await page.evaluate(() => import("/tests/browser/money-container-room.ts").then(() => undefined));
-    await expect(page.locator("#money-container-room .j3-money")).toHaveCount(56);
+    await expect(page.locator("#money-container-room .j3-money")).toHaveCount(72);
+    // Point at a period in every cash flow card, so its readout with two more amounts shows.
+    await page.locator("#money-container-room .j3-cash-flow").evaluateAll(cards => cards.forEach(card => card.querySelector(".j3-cash-flow-col").dispatchEvent(new PointerEvent("pointerenter"))));
+    await expect(page.locator("#money-container-room .j3-cash-flow-inspect .j3-money")).toHaveCount(16);
   };
   const read = () => page.locator("#money-container-room .room").evaluateAll(rooms => rooms.map(room => {
     const at = room.getBoundingClientRect(), round = n => Math.round(n * 10) / 10;
-    // [start, end] of each amount. A unit code follows the converted result and the net total, so those have 1 px at the end either way (#549).
+    // [start, end] of each amount. A unit code follows the converted result, the net total and both hero amounts, so those have 1 px at the end either way (#549).
     const edges = [...room.querySelectorAll(".j3-money-val")].map(el => {
       const val = el.getBoundingClientRect(), num = el.querySelector(".j3-money-num").getBoundingClientRect();
       const sides = [round(num.left - val.left), round(val.right - num.right)];
@@ -395,7 +398,7 @@ test("#598: J3FxConverter's and J3CashFlow's room at both edges of their amounts
     return { name: room.dataset.name, edges,
       scroll: [room, ...room.querySelectorAll("*")].filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
         ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
-      boxes: [room, ...room.querySelectorAll(".j3-fx-converter, .j3-cash-flow, button, .j3-fxc-fee, .j3-cash-flow-tot, .j3-money, .j3-money-num, .j3-money-code")].map(el => {
+      boxes: [room, ...room.querySelectorAll(".j3-fx-converter, .j3-cash-flow, button, .j3-fxc-fee, .j3-cash-flow-tot, .j3-cash-flow-inspect, .j3-balance-hero, .j3-balance-hero-approx, .j3-money, .j3-money-num, .j3-money-code")].map(el => {
         const { x, y, width, height } = el.getBoundingClientRect();
         return [x - at.x, y - at.y, width, height].map(round);
       }) };
@@ -417,13 +420,68 @@ test("#598: J3FxConverter's and J3CashFlow's room at both edges of their amounts
     await load(text, true);
     const off = await read(), offStops = await stops();
     const wide = item => item.name.startsWith("converter ") && item.name.endsWith("480px"), flow = item => item.name.startsWith("cash-flow ") && item.name.endsWith("480px");
+    // Only the approximate row, the second amount, has the room.
+    const approx = item => item.name.startsWith("hero ") && item.name.endsWith("480px");
+    expect(on.filter(approx).map(item => item.edges[1])).toEqual(Array(2).fill([1, 1]));
+    expect(off.filter(approx).map(item => item.edges[1])).toEqual(Array(2).fill([0, 1]));
+    expect(on.filter(approx).map(item => item.edges[0])).toEqual(off.filter(approx).map(item => item.edges[0]));
     expect(on.filter(wide).map(item => item.edges)).toEqual(Array(2).fill([[1, 1], [1, 1]]));
     expect(off.filter(wide).map(item => item.edges)).toEqual(Array(2).fill([[0, 1], [0, 0]]));
-    expect(on.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[1, 1], [1, 1], [1, 1]]));
-    expect(off.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[0, 0], [0, 0], [0, 1]]));
+    expect(on.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[1, 1], [1, 1], [1, 1], [1, 1], [1, 1]]));
+    expect(off.filter(flow).map(item => item.edges)).toEqual(Array(2).fill([[0, 0], [0, 0], [0, 1], [0, 0], [0, 0]]));
     expect(on.map(({ edges, ...rest }) => rest)).toEqual(off.map(({ edges, ...rest }) => rest));
     expect(offStops.length, "tab stops reached").toBeGreaterThan(16);
     expect(onStops).toEqual(offStops);
+  }
+});
+
+test("#598: J3CashFlow's totals stay inside a card narrower than they are, with the label whole", verification({
+  component: "j3cashflow", category: "appearance",
+  states: ["populated"], variants: ["narrow", "rtl", "text-200"],
+  note: "Chromium boxes and scroll ranges of the totals with the card content at 64, 80 and 91 px, with the edge room on and off, and Tab order at a normal width (Analyst A268).",
+}), async ({ page }) => {
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-cash-flow-totals { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-totals.ts").then(() => undefined));
+    await expect(page.locator("#money-totals .j3-money")).toHaveCount(24);
+  };
+  const read = () => page.locator("#money-totals .room").evaluateAll(rooms => rooms.map(room => {
+    const round = n => Math.round(n * 10) / 10, card = room.querySelector(".j3-cash-flow"), head = room.querySelector(".j3-cash-flow-head").getBoundingClientRect();
+    return { name: room.dataset.name, content: round(head.width),
+      totals: [...room.querySelectorAll(".j3-cash-flow-tot")].map(tot => {
+        const box = tot.getBoundingClientRect(), range = document.createRange();
+        range.selectNodeContents(tot.querySelector("small"));
+        return { lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size,
+          inside: box.left >= head.left - 0.1 && box.right <= head.right + 0.1 };
+      }),
+      scroll: [room.scrollWidth - room.clientWidth, card.scrollWidth - card.clientWidth],
+      boxes: [...room.querySelectorAll(".j3-cash-flow-tot, .j3-cash-flow-tot > small, .j3-money, .j3-money-num, .j3-money-code")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - head.x, y - head.y, width, height].map(round);
+      }) };
+  }));
+  for (const text of ["100%", "200%"]) {
+    await load(text, true);
+    const off = await read();
+    await load(text, false);
+    const on = await read();
+    expect(on.map(item => item.content)).toEqual([64, 80, 91, 480, 64, 80, 91, 480]);
+    expect(on.filter(item => item.totals.length !== 3 || item.totals.some(tot => tot.lines !== 1 || !tot.inside)).map(({ name, totals }) => ({ name, totals }))).toEqual([]);
+    // One known exception, the same without the room: at 64 px and 200 % text the net total's unit code is wider than what its label leaves.
+    expect(on.filter(item => item.scroll.some(Boolean)).map(item => item.name)).toEqual(text === "200%" ? ["ltr 64", "rtl 64"] : []);
+    expect(on).toEqual(off);
+    const stops = [];
+    for (let i = 0; i < 100; i += 1) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(() => document.activeElement?.closest("#money-totals") && [[...document.querySelectorAll("#money-totals *")].indexOf(document.activeElement),
+        document.activeElement.closest(".room").dataset.name, document.activeElement.matches(".j3-money-val")]);
+      if (!stop || stops.some(([index]) => index === stop[0])) break;
+      stops.push(stop);
+    }
+    const normal = stops.filter(([, name]) => name.endsWith(" 480"));
+    expect(normal.length, "tab stops reached at a normal width").toBeGreaterThan(1);
+    expect(normal.filter(([,, amount]) => amount)).toEqual([]);
   }
 });
 

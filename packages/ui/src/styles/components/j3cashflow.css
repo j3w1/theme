@@ -81,8 +81,8 @@
     flex-wrap: wrap;
   }
 
-  /* The label's gap and the card's padding leave space on both sides of these amounts, so neither edge digit is cut (issue 598,
-     Analyst A223). */
+  /* The label's gap before these amounts and the gap or card padding after them leave space on both sides, so neither edge digit is
+     cut (issue 598, Analyst A223). This needs totals that stay inside the card: see .j3-cash-flow-tot. */
   .j3-cash-flow .j3-cash-flow-totals,
   .j3-cash-flow .j3-cash-flow-inspect {
     --j3-money-start-room: 1px;
@@ -94,17 +94,21 @@
     align-items: center;
     gap: var(--v5-size-space-12);
     flex-wrap: wrap;
+    min-width: 0;
     font-size: var(--v5-type-font-ui);
     color: var(--color-v5-subtle);
   }
 
+  /* In a card narrower than a total the amount scrolls, and the label stays whole (Analyst A268). */
   .j3-cash-flow .j3-cash-flow-tot {
     display: inline-flex;
     align-items: baseline;
     gap: var(--v5-size-space-4);
+    min-width: 0;
   }
 
   .j3-cash-flow .j3-cash-flow-tot > small {
+    flex: none;
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
   }
