@@ -85,30 +85,47 @@ function onPopState(event: PopStateEvent) {
   else shown = "";
 }
 
+// The form VitePress gives route.path: no index.html, and .html on an address that is not a folder.
+const pagePath = (href: string) => {
+  const path = new URL(href, window.location.origin).pathname.replace(/(^|\/)index(\.html)?$/, "$1");
+  return path.endsWith("/") || path.endsWith(".html") ? path : `${path}.html`;
+};
+
+function hasSection(hash: string) {
+  try {
+    return document.getElementById(decodeURIComponent(hash).slice(1)) !== null;
+  } catch {
+    return false; // Not a valid escape, so no section has that name.
+  }
+}
+
 // VitePress calls this after every navigation, once the page is loaded and on screen. The address changes earlier,
 // so nothing may read or apply a place before then; a load that a newer one overtook is ignored.
 function settle(to: string) {
-  if (new URL(to, window.location.origin).pathname !== route.path) return;
+  if (pagePath(to) !== route.path || pagePath(window.location.href) !== route.path) return;
   const samePage = route.path === shownPath;
-  // The same entry means a link to where the reader already is: it goes to its target, not back to their place.
+  // A link to where the reader already is goes to its target, not back to their place. A Back or Forward that
+  // loads after a newer section link also finds that link's entry, but was meant for another address.
   const entry = entryKey();
-  const sameEntry = shown !== "" && shown === entry;
+  const { hash } = window.location;
+  const sameEntry = shown !== "" && shown === entry && new URL(to, window.location.origin).hash === hash;
   shownPath = route.path;
   shown = entry;
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
-  const { hash } = window.location;
   void nextTick(() => {
     const view = article.value?.view;
+    // A new page without the #section in the address opens at its title, like one without a #section.
+    const atTop = !hash || (!samePage && !hasSection(hash));
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
       requestAnimationFrame(() => requestAnimationFrame(() => { if (shown === entry) view.scrollTop = saved; }));
-    } else if (view && !hash) {
+    } else if (view && atTop) {
       view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section.
-    if (!samePage && !hash) focusTitle();
+    if (!samePage && atTop) focusTitle();
     follow();
   });
 }
