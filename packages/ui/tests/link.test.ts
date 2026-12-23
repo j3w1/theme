@@ -280,7 +280,7 @@ describe("J3Link effective anchor attributes", () => {
 });
 
 describe("J3Link forwarding boundaries", () => {
-  it.each(["", "may.pdf"])("rejects unsupported download %s without changing target handling", download => {
+  it.each(["", "may.pdf"])("downloads natively with download %j whatever the target (#543)", download => {
     const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const target of ["_self", "_blank"]) {
       const push = vi.fn();
@@ -289,15 +289,15 @@ describe("J3Link forwarding boundaries", () => {
         global: { config: { globalProperties: { $router: { resolve: () => ({ href: "#report" }), push } } } },
       });
       const anchor = wrapper.get("a");
-      expect(anchor.attributes("download")).toBeUndefined();
-      expect(anchor.attributes("target")).toBe(target);
-      expect(wrapper.find(".j3-link-sr").exists()).toBe(target === "_blank");
+      expect(anchor.attributes("download")).toBe(download);
+      expect(anchor.attributes("target")).toBeUndefined();
+      expect(wrapper.find(".j3-link-sr").exists()).toBe(false);
       anchor.element.addEventListener("click", e => e.preventDefault(), { once: true });
       anchor.element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-      expect(push).toHaveBeenCalledTimes(target === "_self" ? 1 : 0);
+      expect(push).not.toHaveBeenCalled();
       wrapper.unmount();
     }
-    expect(warning.mock.calls.some(args => String(args[0]).includes("download"))).toBe(true);
+    expect(warning).not.toHaveBeenCalled();
   });
 
   it.each(["title", "aria-description"])("keeps the %s when describing a new tab", key => {
@@ -326,11 +326,11 @@ describe("J3Link binding modifiers", () => {
     { attachTo: document.body, global },
   );
 
-  it.each([`:download.attr="'report.pdf'"`, `:download.prop="'report.pdf'"`])("drops and warns about %s", binding => {
+  it.each([`:download.attr="'report.pdf'"`, `:download.prop="'report.pdf'"`])("downloads with %s", binding => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const wrapper = compiled(`href="/report.pdf" ${binding}`);
-    expect(wrapper.get("a").element.hasAttribute("download")).toBe(false);
-    expect(warn.mock.calls.filter(args => String(args[0]).includes("J3Link does not support download"))).toHaveLength(1);
+    expect(wrapper.get("a").element.getAttribute("download")).toBe("report.pdf");
+    expect(warn).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 
