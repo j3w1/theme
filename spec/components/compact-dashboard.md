@@ -79,7 +79,7 @@ keyboard:
   - key: Enter / Space
     action: Request the chosen record through an event.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Compose a small operational overview from named metrics, a complete chart

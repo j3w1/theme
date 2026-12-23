@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — range
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Nwe8wGd6vzr/pet9cqwh2hktEFGMYvFxyjO+RZS9Wp8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-EUk7jd2SnZcLwvZTiiQ2HXPBRs3H+lWlG5Mo3k/GLQc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/range.json
 spec: spec/components/range.md  site: https://j3w1.github.io/theme/reference/#c-range
 maturity: stable  priority: R2
@@ -37,7 +37,7 @@ Keyboard:
   Arrow keys / Home / End: Use native stepping, minimum and maximum behavior.
 
 ARIA: Native labelled range input and output
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Set a numeric value with a native range input and a visible output. The input retains min, max, step, disabled, name/value submission and form reset. Platform track geometry is a native rendering boundary; the semantic accent and focus roles remain explicit.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

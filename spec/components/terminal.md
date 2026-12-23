@@ -117,7 +117,7 @@ keyboard:
     action: Reaches the transcript as one focus stop; inside a live emulator Tab belongs to the shell.
   - key: Shift+Arrows / mouse
     action: Selection is the emulator's; the theme draws it in selection-bg and selection-text.
-responsive: The transcript scrolls horizontally inside its box and never wraps; at 320px the prompt segments stay on one line and the grid scrolls. Type is the terminal scale (13/19, −0.5px letter-spacing) in both densities. The terminal is always left-to-right; RTL pages do not mirror it.
+responsive: The transcript scrolls horizontally inside its box and never wraps; at 320px the prompt segments stay on one line and the grid scrolls. Type is the terminal scale (13/19, −0.5px letter-spacing) in compact density. The terminal is always left-to-right; RTL pages do not mirror it.
 portability:
   web: "<pre role=log aria-live=polite> for a transcript; slot classes on spans; the cursor is a span, not a caret; selection through ::selection with the terminal roles; xterm.js and similar map the sixteen slots, foreground, background, cursor and selection from these roles."
   nativeFallbacks:

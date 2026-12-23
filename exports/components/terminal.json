@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-Nwe8wGd6vzr/pet9cqwh2hktEFGMYvFxyjO+RZS9Wp8=",
+  "sourceDigest": "sha256-EUk7jd2SnZcLwvZTiiQ2HXPBRs3H+lWlG5Mo3k/GLQc=",
   "id": "terminal",
   "family": "developer",
   "maturity": "stable",
@@ -668,7 +668,7 @@
       "action": "Selection is the emulator's; the theme draws it in selection-bg and selection-text."
     }
   ],
-  "responsive": "The transcript scrolls horizontally inside its box and never wraps; at 320px the prompt segments stay on one line and the grid scrolls. Type is the terminal scale (13/19, −0.5px letter-spacing) in both densities. The terminal is always left-to-right; RTL pages do not mirror it.",
+  "responsive": "The transcript scrolls horizontally inside its box and never wraps; at 320px the prompt segments stay on one line and the grid scrolls. Type is the terminal scale (13/19, −0.5px letter-spacing) in compact density. The terminal is always left-to-right; RTL pages do not mirror it.",
   "portability": {
     "web": "<pre role=log aria-live=polite> for a transcript; slot classes on spans; the cursor is a span, not a caret; selection through ::selection with the terminal roles; xterm.js and similar map the sixteen slots, foreground, background, cursor and selection from these roles.",
     "nativeFallbacks": [

@@ -61,7 +61,7 @@ keyboard:
   - key: Tab
     action: No additional tab stop. An enclosing link remains native.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Identify a person or entity with an optional caller-owned image and text

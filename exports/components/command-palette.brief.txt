@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — command-palette
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Nwe8wGd6vzr/pet9cqwh2hktEFGMYvFxyjO+RZS9Wp8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-EUk7jd2SnZcLwvZTiiQ2HXPBRs3H+lWlG5Mo3k/GLQc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/command-palette.json
 spec: spec/components/command-palette.md  site: https://j3w1.github.io/theme/reference/#c-command-palette
 maturity: stable  priority: R2
@@ -52,7 +52,7 @@ Keyboard:
   Tab / Shift+Tab: Cycle through native modal controls.
 
 ARIA: combobox (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Find and invoke local commands from a compact square floating utility panel. One prompt filters dense rows with category labels. Results are caller-supplied links or bounded actions; no remote search occurs. The host may opt into Ctrl+K or Cmd+K.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

@@ -82,7 +82,7 @@ keyboard:
     action: Add, remove or move a row. Focus follows the affected row or nearest
       survivor.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Repeat native fields from trusted inert HTML. Add, remove and reorder

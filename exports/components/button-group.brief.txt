@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — button-group
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Nwe8wGd6vzr/pet9cqwh2hktEFGMYvFxyjO+RZS9Wp8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-EUk7jd2SnZcLwvZTiiQ2HXPBRs3H+lWlG5Mo3k/GLQc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/button-group.json
 spec: spec/components/button-group.md  site: https://j3w1.github.io/theme/reference/#c-button-group
 maturity: stable  priority: R2
@@ -41,7 +41,7 @@ Keyboard:
   Enter / Space: Activate the focused native button.
 
 ARIA: Labelled native button group
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Group related independent actions without turning them into an exclusive choice. Each button keeps its native type, accessible name and tab stop. Application effects belong to the host.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

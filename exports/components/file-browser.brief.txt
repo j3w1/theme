@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — file-browser
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Nwe8wGd6vzr/pet9cqwh2hktEFGMYvFxyjO+RZS9Wp8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-EUk7jd2SnZcLwvZTiiQ2HXPBRs3H+lWlG5Mo3k/GLQc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/file-browser.json
 spec: spec/components/file-browser.md  site: https://j3w1.github.io/theme/reference/#c-file-browser
 maturity: stable  priority: R2
@@ -46,7 +46,7 @@ Keyboard:
   Enter / Space: Request opening the chosen file through an event.
 
 ARIA: Tree composition, native search input and table
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Compose hierarchical location navigation with a filterable file table. Opening an entry emits its stable identity. The caller owns file access, upload, deletion and permissions. The supplied names and sizes are synthetic local examples.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

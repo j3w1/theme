@@ -67,7 +67,7 @@ keyboard:
   - key: Enter / Space
     action: Toggle native details.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Reveal supporting content with native details and summary. Essential

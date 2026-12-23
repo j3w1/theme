@@ -85,7 +85,7 @@ keyboard:
   - key: Enter / Space
     action: Request opening the chosen file through an event.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Compose hierarchical location navigation with a filterable file table.

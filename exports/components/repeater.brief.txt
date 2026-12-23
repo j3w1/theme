@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — repeater
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Nwe8wGd6vzr/pet9cqwh2hktEFGMYvFxyjO+RZS9Wp8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-EUk7jd2SnZcLwvZTiiQ2HXPBRs3H+lWlG5Mo3k/GLQc=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/repeater.json
 spec: spec/components/repeater.md  site: https://j3w1.github.io/theme/reference/#c-repeater
 maturity: stable  priority: R2
@@ -44,7 +44,7 @@ Keyboard:
   Enter / Space: Add, remove or move a row. Focus follows the affected row or nearest survivor.
 
 ARIA: Ordered list, inert template and native controls
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Repeat native fields from trusted inert HTML. Add, remove and reorder preserve row identities. The host supplies fields and handles submission; the component does not execute a schema or provide persistence. A max attribute bounds the number of rows; the supplied example is limited to ten.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

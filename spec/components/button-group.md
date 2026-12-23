@@ -76,7 +76,7 @@ keyboard:
   - key: Enter / Space
     action: Activate the focused native button.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Group related independent actions without turning them into an exclusive

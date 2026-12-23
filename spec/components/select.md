@@ -71,7 +71,7 @@ anatomy:
   - part: label
     description: Always above the control; carries the required mark.
   - part: root
-    description: The control box, 1px border.control on surface.input, height from the density mode; position relative for the chevron.
+    description: The control box, 1px border.control on surface.input, height from the compact density; position relative for the chevron.
   - part: control
     description: The themed combobox trigger or multiple listbox. A hidden native select remains the successful form control; without JavaScript it is visible.
   - part: chevron

@@ -316,7 +316,7 @@
   },
   "density": {
     "$type": "dimension",
-    "$description": "Two density modes (D-009), applied with data-density on any subtree.",
+    "$description": "One density, compact (D-087). It applies everywhere, with or without data-density.",
     "compact": {
       "control-height": {
         "$value": {

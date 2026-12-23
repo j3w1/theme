@@ -80,7 +80,7 @@ keyboard:
   - key: Enter / Space
     action: Request a retry without moving focus.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Explain a failed operation and offer a bounded recovery action. Retrying
