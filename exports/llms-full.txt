@@ -8205,12 +8205,14 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-muted`
 - `--color-v5-text`
+- `--color-v5-track`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
+- `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-8`
@@ -12290,6 +12292,149 @@ Import from `@j3w1/ui`.
 - [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
 
+# @j3w1/ui 5.0.0-alpha.0 — J3SettingsPanel
+
+Theme 5.0.0-alpha.0 · Developer tools > Settings
+
+[Documentation](https://j3w1.github.io/theme/components/j3settingspanel/)
+
+Organise settings into a two-pane searchable panel or a compact list of rows.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3SettingsPanel, type J3SettingsChange, type J3SettingsSection, type J3SettingsValue } from "@j3w1/ui";
+
+// The caller owns the values: these are applied at once. Pass unsaved, and handle save and reset, to hold them as drafts.
+const values = ref<Record<string, J3SettingsValue>>({
+  "file-tools": true, "file-network": true, language: "English", "workspace-name": "North Pier Desk",
+});
+const section = ref("capabilities");
+const sections = computed<J3SettingsSection[]>(() => [
+  { id: "general", group: "workspace", label: "General", rows: [
+    { id: "workspace-name", title: "Workspace name", help: "Shown in exported ledgers.", control: "text", value: values.value["workspace-name"] },
+  ] },
+  { id: "capabilities", group: "workspace", label: "Capabilities", icon: "grid", rows: [
+    { id: "file-tools", title: "Create and edit files", tag: "Local only", help: "Export packing lists and invoices to disk.", control: "switch", value: values.value["file-tools"] },
+    { id: "file-network", title: "Fetch reference rates while exporting", help: "Pull the latest quotes into workbooks.", control: "switch", value: values.value["file-network"], parent: "file-tools" },
+    { id: "language", title: "Spoken language", help: "Used for voice summaries.", control: "select", value: values.value.language, options: ["English", "Spanish", "Mandarin"] },
+  ] },
+]);
+
+function apply({ id, value }: J3SettingsChange) {
+  values.value = { ...values.value, [id]: value };
+}
+</script>
+
+<template>
+  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api-keys' }" @change="apply" />
+</template>
+```
+
+## Usage
+
+Pass sections for grouped navigation, cross-section search highlights, dependant rows, locked rows and plugin lists; changes apply immediately.
+
+### Do and don't
+
+- Do: Keep each setting row scannable with one control on the right and concise help underneath.
+- Don't: Don’t mix instant-apply switches with Save-button fields in the same group without clear feedback.
+
+### On phones
+
+Choose a section, adjust its controls and use Back to return to navigation.
+
+## States
+
+- Clean
+- Dirty (unsaved)
+
+## Keyboard
+
+Tab moves through the search field, the section buttons, the footer link when its destination is safe, the open section's controls in row order and, while unsaved is above 0, Reset and Save changes. Enter or Space on a section button opens that section and clears the search; Escape in the search field clears it. On a viewport of 640 px or less, opening a section moves focus to Back, and Back returns it to the open section's button. In a list section the filter field, the kind J3Segmented, the sort button and each entry's J3Menu button come first in that order, then the Included J3Disclosure. When unsaved returns to 0 while focus is on Reset or Save changes, focus moves to the panel itself (tabindex -1, no ring).
+
+## Accessibility
+
+With sections, a group named by title (default "Settings") holds a navigation landmark named Settings sections, whose open section button carries aria-current page, and a region named after the open section, or Search results while searching. The nav is 196 px wide on v5 canvas in a 1 px v5 line frame; the open section's button is bold v5 heading on v5 hover. Each built-in control takes the row title as its accessible name (a button row adds it after its own text) and is described by the row's help and, while locked, its locked note. A locked row's control is disabled; a dependant row's control is disabled and the row fades to 48 % while a row it depends on has the value false. Search matches titles, help, tags, meta and section labels in every section, marks the matches through J3Match, announces the number of settings found in a status, and shows a J3EmptyState when nothing matches. Values stay with the caller: change asks for a new one and the panel shows what the props say. With sections, a status in the pane header shows Saved for 1.6 seconds: with unsaved unset, once the caller has taken the new value; with unsaved set, after Save changes once unsaved reaches 0. In both forms, while unsaved is above 0, a bar shows the count in a status with Reset and Save changes, and a beforeunload handler makes the browser ask before the page is left; opening another section keeps the bar, a panel hidden by KeepAlive does not ask until it is shown again, and leaving through a router is the caller's to guard. A duration row leaves a disabled choice out unless it is the current value, and is disabled when every choice is. An unsafe footer destination is refused and its label is drawn as text; a link that opens a new tab says so to screen readers. Without sections, it is J3Panel in a 1 px v5 control frame, with the default slot or J3ListRow items. In forced colours the open section's button is Highlight and the lines and the dot are CanvasText. Selection follows the provider and defaults to on for content.
+
+## Focus ring
+
+- The settings search input: no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
+- Each section button: 1 px solid v5 focus red, 2 px outside its edge.
+- The footer link (when its destination is safe): 1 px solid v5 focus red, 2 px outside its edge.
+- A switch row's J3Switch: 1 px solid v5 focus red, 2 px outside its edge.
+- A button row's J3Button: J3Button's ring.
+- The Reset button (while changes are unsaved): J3Button's ring.
+- The Save changes button (while changes are unsaved): 1 px solid v5 focus red, 1 px outside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `items` | `readonly J3SettingsItem[]` | No | — |
+| `sections` | `readonly J3SettingsSection[]` | No | — |
+| `activeSection` | `string` | No | — |
+| `footerLink` | `J3SettingsFooterLink` | No | — |
+| `unsaved` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:activeSection` | `id: string` |
+| `change` | `change: J3SettingsChange` |
+| `action` | `row: J3SettingsAction` |
+| `save` | — |
+| `reset` | — |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-control`
+- `--color-v5-data-rule`
+- `--color-v5-focus`
+- `--color-v5-gold`
+- `--color-v5-heading`
+- `--color-v5-hover`
+- `--color-v5-line`
+- `--color-v5-muted`
+- `--color-v5-raised`
+- `--color-v5-rose`
+- `--color-v5-status-ok`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-title-line`
+- `--color-v5-track`
+- `--v5-motion-quick`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-2`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-h3`
+- `--v5-type-font-panel`
+- `--v5-type-font-ui`
+- `--v5-type-leading-heading`
+- `--v5-type-mono`
+
+## Related
+
+- [Components](https://j3w1.github.io/theme/components/)
+
 # @j3w1/ui 5.0.0-alpha.0 — J3ExampleFrame
 
 Theme 5.0.0-alpha.0 · Docs kit > Page content
@@ -13465,11 +13610,16 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-canvas`
+- `--color-v5-control`
 - `--color-v5-focus`
 - `--color-v5-line`
+- `--color-v5-text`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-panel-padding`
+- `--v5-size-space-12`
+- `--v5-type-font-panel`
+- `--v5-type-mono`
 
 ## Related
 

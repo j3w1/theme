@@ -242,6 +242,13 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3JsonViewer | The active tree row (roving tabindex 0) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3JsonViewer | The Copy button (when copyable) | J3Button's ring |
 | J3Diagnostics | Each diagnostic row button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3SettingsPanel | The settings search input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3SettingsPanel | Each section button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SettingsPanel | The footer link (when its destination is safe) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SettingsPanel | A switch row's J3Switch | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SettingsPanel | A button row's J3Button | J3Button's ring |
+| J3SettingsPanel | The Reset button (while changes are unsaved) | J3Button's ring |
+| J3SettingsPanel | The Save changes button (while changes are unsaved) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ExampleFrame | The Show code / Hide code toggle button | J3Button's ring |
 | J3ExampleFrame | The Open in Playground link (when playground is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3DocsSearch | The Search trigger button (opens J3CommandPalette) | J3Button's ring |

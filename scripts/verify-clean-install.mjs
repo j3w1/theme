@@ -168,6 +168,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
   J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
+  J3SettingsPanel: 52 * 1024, // measured 47591 B from a local single-import build (gzip 9; +10 % = 52350.1 B, next KiB; J3Dialog measures 0.8 % less there than hosted); composes J3Panel, J3ListRow, J3Menu, J3Disclosure, J3EmptyState, J3Select, J3TimePicker and the other field controls
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DocsSearch: 20 * 1024, // measured 18256 B hosted CI 156695998417 from @j3w1/ui/docs (+10 % = 20082 B, next KiB; includes J3CommandPalette, J3Button, J3Kbd, J3Icon and J3ScrollArea)
   J3VersionSwitch: 26 * 1024, // measured 23878 B from @j3w1/ui/docs (+10 % = 26265.8 B, next KiB; includes J3Menu with J3SearchField and J3Match, #517)
@@ -728,6 +729,7 @@ export default defineConfig({
       <J3EditorSearch model-value="radius" :count="12" :index="2" :modes="['Aa']" replace-text="border-radius" replace-open @replace="(text: string) => text.length" />
       <J3LogViewer :height="120" :follow="false" :items="[{ id: 1, level: 'info', text: '19:01:12  Read design tokens' }, { id: 2, level: 'error', text: '19:01:13  Missing metadata' }]" @update:follow="(follow: boolean) => follow" />
       <J3JsonViewer label="order" :value="{ file: 'draft', count: 2 }" :expand-depth="2" copyable @select="(payload) => payload.path" />
+      <J3SettingsPanel :sections="[{ id: 'privacy', label: 'Privacy', rows: [{ id: 'mask', title: 'Mask amounts', control: 'switch', value: true }] }]" :unsaved="1" @change="({ id, value }) => [id, value]" />
       <J3Diagnostics :items="[{ state: 'error', message: 'Missing label', file: 'App.vue', line: 12 }]" @select="(item) => item.file" />
       <J3Stat framed label="Components" :value="70" detail="+12%" />
       <J3StatList title="Treasury snapshot" :items="[{ label: 'Available cash', amount: 84240.5, currency: 'USD', kind: 'balance', code: true, group: 'liquidity' }, { label: 'Open items', value: '2 awaiting', tone: 'warn', group: 'ops' }]" />
@@ -938,6 +940,7 @@ import type { J3EditorSearchMode, J3EditorSearchProps } from "@j3w1/ui";
 import type { J3LogLevel, J3LogViewerItem, J3LogViewerProps } from "@j3w1/ui";
 import type { J3JsonSelectPayload, J3JsonViewerProps } from "@j3w1/ui";
 import type { J3DiagnosticItem, J3DiagnosticsProps, J3DiagnosticState } from "@j3w1/ui";
+import type { J3SettingsAction, J3SettingsChange, J3SettingsPanelProps, J3SettingsRow, J3SettingsSection } from "@j3w1/ui";
 import {
   J3ApiTable,
   J3Callout,
@@ -1504,6 +1507,13 @@ export const invalidJsonDepth: J3JsonViewerProps = { expandDepth: "2" };
 export const diagState: J3DiagnosticState = "warning";
 export const diagItem: J3DiagnosticItem = { state: diagState, message: "Unused role", file: "App.vue", line: 12, column: 4 };
 export const diagnosticsProps: J3DiagnosticsProps = { items: [diagItem], selectable: true };
+export const settingsRow: J3SettingsRow = { id: "mask", title: "Mask amounts", control: "switch", value: true };
+export const settingsSection: J3SettingsSection = { id: "privacy", label: "Privacy", rows: [settingsRow] };
+export const settingsChange: J3SettingsChange = { id: "mask", value: false };
+export const settingsAction: J3SettingsAction = { ...settingsRow, action: "Configure" };
+export const settingsPanelProps: J3SettingsPanelProps = { sections: [settingsSection], activeSection: "privacy", unsaved: 2 };
+// @ts-expect-error J3SettingsPanel unsaved is a number.
+export const badSettingsPanelUnsaved: J3SettingsPanelProps = { unsaved: "2" };
 // @ts-expect-error J3DiagnosticItem state values are a closed list.
 export const invalidDiagState: J3DiagnosticItem = { state: "fatal", file: "App.vue", line: 12 };
 export const exampleFrameComponent = J3ExampleFrame;

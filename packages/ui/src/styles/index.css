@@ -123,6 +123,7 @@
 @import "./components/j3logviewer.css";
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
+@import "./components/j3settingspanel.css";
 @import "./components/j3exampleframe.css";
 @import "./components/j3docslayout.css";
 @import "./components/j3docsoutline.css";

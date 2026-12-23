@@ -2482,6 +2482,33 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `select` | `item: J3DiagnosticItem` |
 
+## J3SettingsPanel
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `title` | `string` | No | — |
+| `items` | `readonly J3SettingsItem[]` | No | — |
+| `sections` | `readonly J3SettingsSection[]` | No | — |
+| `activeSection` | `string` | No | — |
+| `footerLink` | `J3SettingsFooterLink` | No | — |
+| `unsaved` | `number` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:activeSection` | `id: string` |
+| `change` | `change: J3SettingsChange` |
+| `action` | `row: J3SettingsAction` |
+| `save` | — |
+| `reset` | — |
+
 ## J3ExampleFrame
 
 Import from `@j3w1/ui/docs`.

@@ -529,6 +529,15 @@ export const focusRings = {
   J3Diagnostics: [
     { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
   ],
+  J3SettingsPanel: [
+    { part: "The settings search input", selector: ".j3-settings-panel-nav .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "Each section button", selector: "button.j3-settings-panel-item", ring: { offset: 2 } },
+    { part: "The footer link (when its destination is safe)", selector: "a.j3-settings-panel-foot--link", ring: { offset: 2 } },
+    { part: "A switch row's J3Switch", selector: ".j3-settings-panel-control > button.j3-switch", ring: { offset: 2 } },
+    { part: "A button row's J3Button", selector: ".j3-settings-panel-control > button.j3-button", ring: "J3Button" },
+    { part: "The Reset button (while changes are unsaved)", selector: ".j3-settings-panel-bar > button.j3-button--tertiary", ring: "J3Button" },
+    { part: "The Save changes button (while changes are unsaved)", selector: ".j3-settings-panel-bar > button.j3-button--primary", ring: { offset: 1 } },
+  ],
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },

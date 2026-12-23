@@ -120,6 +120,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3logviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3logviewer.md)
 - [j3jsonviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3jsonviewer.md)
 - [j3diagnostics brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3diagnostics.md)
+- [j3settingspanel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3settingspanel.md)
 - [j3exampleframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3exampleframe.md)
 - [j3docssearch brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3docssearch.md)
 - [j3versionswitch brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3versionswitch.md)

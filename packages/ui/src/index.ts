@@ -151,6 +151,7 @@ import J3EditorSearch from "./components/J3EditorSearch.vue";
 import J3LogViewer from "./components/J3LogViewer.vue";
 import J3JsonViewer from "./components/J3JsonViewer.vue";
 import J3Diagnostics from "./components/J3Diagnostics.vue";
+import J3SettingsPanel from "./components/J3SettingsPanel.vue";
 // C4 components: imports (C4 coordinator).
 import J3MessageBubble from "./components/J3MessageBubble.vue";
 import J3MessageList from "./components/J3MessageList.vue";
@@ -579,6 +580,21 @@ export type {
   J3DiagnosticsSlots,
   J3DiagnosticState,
 } from "./components/J3Diagnostics.vue";
+export { J3SettingsPanel };
+export type {
+  J3SettingsAction,
+  J3SettingsChange,
+  J3SettingsControl,
+  J3SettingsFooterLink,
+  J3SettingsItem,
+  J3SettingsOption,
+  J3SettingsPanelEvents,
+  J3SettingsPanelProps,
+  J3SettingsPanelSlots,
+  J3SettingsRow,
+  J3SettingsSection,
+  J3SettingsValue,
+} from "./components/J3SettingsPanel.vue";
 // C4 components: one export statement each, with its types (C4 coordinator).
 export { J3MessageBubble };
 export type {
@@ -744,6 +760,7 @@ export const components: {
   readonly J3LogViewer: typeof J3LogViewer;
   readonly J3JsonViewer: typeof J3JsonViewer;
   readonly J3Diagnostics: typeof J3Diagnostics;
+  readonly J3SettingsPanel: typeof J3SettingsPanel;
   // C4 components (C4 coordinator).
   readonly J3MessageBubble: typeof J3MessageBubble;
   readonly J3MessageList: typeof J3MessageList;
@@ -871,6 +888,7 @@ export const components: {
   J3LogViewer,
   J3JsonViewer,
   J3Diagnostics,
+  J3SettingsPanel,
   // C4 components (C4 coordinator).
   J3MessageBubble,
   J3MessageList,
@@ -1023,6 +1041,7 @@ declare module "vue" {
     J3LogViewer: typeof J3LogViewer;
     J3JsonViewer: typeof J3JsonViewer;
     J3Diagnostics: typeof J3Diagnostics;
+    J3SettingsPanel: typeof J3SettingsPanel;
     // C4 components (C4 coordinator).
     J3MessageBubble: typeof J3MessageBubble;
     J3MessageList: typeof J3MessageList;
