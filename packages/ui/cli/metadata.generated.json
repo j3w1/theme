@@ -709,6 +709,11 @@
       "name": "J3Wizard",
       "id": "j3wizard",
       "import": "@j3w1/ui"
+    },
+    {
+      "name": "J3WorkspaceSwitcher",
+      "id": "j3workspaceswitcher",
+      "import": "@j3w1/ui"
     }
   ],
   "nativeControls": [

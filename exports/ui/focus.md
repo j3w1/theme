@@ -84,6 +84,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
 | J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
+| J3WorkspaceSwitcher | The listbox trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Disclosure | The disclosure trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Menu | The default trigger | J3Button's ring |
