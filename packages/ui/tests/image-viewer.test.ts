@@ -143,7 +143,7 @@ describe("J3ImageViewer states", () => {
     expect(w.get(".j3-image-viewer-count").text()).toBe("1 / 3");
     expect(zoomText(w)).toBe("100%");
     expect(w.findAll(".j3-image-viewer-tools button").map((b) => b.attributes("aria-label") ?? b.text())).toEqual([
-      "Zoom out", "Zoom in", "1:1", "Fit", "Rotate 90 degrees", "Info", "Full screen",
+      "Zoom out", "Zoom in", "1:1", "Fit", "Rotate 90 degrees", "Info", "Keyboard shortcuts", "Full screen",
     ]);
     expect(tool(w, "Fit").attributes("aria-pressed")).toBe("true");
     expect(tool(w, "1:1").attributes("aria-pressed")).toBe("false");
