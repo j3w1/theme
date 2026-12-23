@@ -180,6 +180,16 @@ test.describe("coarse pointer", () => {
     await expect(sheet).toBeHidden();
     await expect(trigger).toBeFocused();
     await expect(trigger).toHaveText("Workboard");
+    // From a match, Escape closes the list at once, even with text in the filter.
+    await trigger.tap();
+    await filter.fill("trade");
+    await filter.press("ArrowDown");
+    const match = sheet.getByRole("option", { name: "Trade · /trade" });
+    await expect(match).toBeFocused();
+    await match.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText("Workboard");
     await trigger.tap();
     await filter.fill("fin");
     await sheet.getByRole("option", { name: "Finance" }).tap();
