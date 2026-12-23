@@ -78,6 +78,7 @@ export default {
       inventory: "Multi-sheet workbook",
       drive: "rest",
       v138: unit(1),
+      v138Remeasure: ".sv-scroll > .viewport",
       kit: "#pf-sheet-viewer",
       parts: {
         bar: ".dv-bar, .j3-sheet-viewer-bar",

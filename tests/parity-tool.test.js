@@ -3816,3 +3816,34 @@ test("A152 records each Markdown fence, line and title rule before and after the
   assert.equal(before.fences[0].bars[0].height, 29);
   assert.equal(after.fences[0].bars[0].height, 28);
 });
+
+test("v138Remeasure makes v1.38's scroll areas measure again and leaves their style as it was", async () => {
+  const { remeasureScrollAreas } = await import("../scripts/tooling/parity.mjs");
+  const log = [];
+  const view = (style, width) => {
+    const node = {
+      getAttribute: () => style, getBoundingClientRect: () => ({ width }),
+      setAttribute: (name, value) => log.push(["set", name, value]), removeAttribute: name => log.push(["remove", name]),
+      style: { setProperty: (...args) => log.push(args) },
+    };
+    return node;
+  };
+  const root = views => ({ querySelectorAll: () => views });
+  const before = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = run => { log.push("frame"); queueMicrotask(run); };
+  try {
+    await remeasureScrollAreas(root([view(null, 374), view("height: 9px", 200.5)]), ".viewport");
+    assert.deepEqual(log, [
+      ["width", "373px", "important"], ["width", "199.5px", "important"], "frame", "frame",
+      ["remove", "style"], ["set", "style", "height: 9px"], "frame", "frame",
+    ]);
+    await assert.rejects(remeasureScrollAreas(root([]), ".gone"), /v138Remeasure \.gone matched nothing/);
+  } finally {
+    globalThis.requestAnimationFrame = before;
+  }
+  const spec = await parityLib.loadComponent("j3sheetviewer");
+  for (const v138Remeasure of ["", " ", 1, null]) {
+    const broken = { ...spec, states: { ...spec.states, loading: { ...spec.states.loading, v138Remeasure } } };
+    assert.throws(() => validateComponent(broken, "j3sheetviewer"), /state loading v138Remeasure must be a non-empty CSS selector/);
+  }
+});

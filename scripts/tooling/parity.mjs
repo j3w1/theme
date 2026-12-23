@@ -362,6 +362,22 @@ const markdownLayout = (page, component, state, side) =>
     ? page.$eval(state[side], proseLayout, side) : undefined;
 
 /**
+ * Makes v1.38's scroll areas measure again. Their thumb is sized from scrollWidth, but v1.38 watches only the viewport
+ * and the content box, so a table that widens inside them when a font arrives leaves the thumb at the old length in
+ * some runs. A viewport 1 px narrower for two frames, then restored, lets v1.38's own code size it from the final width.
+ */
+export async function remeasureScrollAreas(root, selector) {
+  const views = [...root.querySelectorAll(selector)];
+  if (!views.length) throw new Error(`v138Remeasure ${selector} matched nothing in the v1.38 specimen`);
+  const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const styles = views.map(view => view.getAttribute("style"));
+  for (const view of views) view.style.setProperty("width", `${view.getBoundingClientRect().width - 1}px`, "important");
+  await frames();
+  views.forEach((view, i) => styles[i] === null ? view.removeAttribute("style") : view.setAttribute("style", styles[i]));
+  await frames();
+}
+
+/**
  * A168: where a live sheet draws text, icons and lines, relative to the sheet, so changed pixels can be counted per
  * element. Structural, so v1.38 and the kit are read by the same rule whatever their class names are.
  */
@@ -513,6 +529,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
+    if (state.v138Remeasure) await page.$eval(v138Selector, remeasureScrollAreas, state.v138Remeasure);
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
