@@ -171,6 +171,16 @@ test.describe("coarse pointer", () => {
     await expect(trigger).toHaveText("Workboard");
     await filter.fill("nowhere");
     await expect(sheet.getByText("No matches")).toBeVisible();
+    // The first Escape clears the filter, the next one closes the list; neither switches.
+    await filter.press("Escape");
+    await expect(filter).toHaveValue("");
+    await expect(sheet.getByText("No matches")).toHaveCount(0);
+    await expect(sheet).toBeVisible();
+    await filter.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText("Workboard");
+    await trigger.tap();
     await filter.fill("fin");
     await sheet.getByRole("option", { name: "Finance" }).tap();
     await expect(sheet).toBeHidden();
