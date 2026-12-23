@@ -102,6 +102,8 @@
 
   /* Explorer mode (ref-10): black chrome, red top-line active tab, quiet separators, D-079/D-080 selected row. */
   .j3-explorer {
+    /* Its own copy of the page's 18 px line height, so a Chinese page's 1.6 stays out (A228). */
+    line-height: calc(1.384615rem * 0.8125);
     container-type: inline-size;
     display: grid;
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
