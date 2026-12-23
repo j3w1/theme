@@ -40,3 +40,8 @@ test("a missing module or a worker URL that misses the packed worker fails (#556
   assert.throws(() => verify({ "metadata/editor.js": 'new Worker(new URL("./regex-worker.js", import.meta.url));' }),
     /metadata\/editor\.js loads missing \.\/regex-worker\.js/);
 });
+
+test("a worker that is inlined or no longer loaded from the packed file fails (#556)", () => {
+  assert.throws(() => verify({ "metadata/editor.js": 'export const w = () => new Worker("data:video/mp2t;base64,AA");' }), /inlines a worker as a data URL/);
+  assert.throws(() => verify({ "metadata/editor.js": "export const w = 1;" }), /must load the packed dist\/regex-worker\.js/);
+});

@@ -42,11 +42,17 @@ export function verifyPackageModules(files, components) {
   for (const file of ["code.js", "docs.js", ...docsOnly]) {
     if (core.modules.has(file)) throw new Error(`Core @j3w1/ui must not reach dist/${file}`);
   }
+  const assets = new Set();
   for (const [file, code] of files) {
     for (const specifier of specifiers(code, ASSET)) {
-      if (!files.has(resolveFrom(file, specifier))) throw new Error(`dist/${file} loads missing ${specifier}`);
+      const asset = resolveFrom(file, specifier);
+      if (!files.has(asset)) throw new Error(`dist/${file} loads missing ${specifier}`);
+      if (core.modules.has(file)) assets.add(asset);
     }
+    // Vite inlines a .ts worker under this type when its URL is not rewritten to the packed file.
+    if (code.includes("data:video/mp2t")) throw new Error(`dist/${file} inlines a worker as a data URL`);
   }
+  if (!assets.has("regex-worker.js")) throw new Error("Core @j3w1/ui must load the packed dist/regex-worker.js");
   const gzipBytes = [...core.modules].reduce((sum, file) => sum + gzipSync(files.get(file), { level: 9 }).length, 0);
   return { modules: files.size, coreModules: core.modules.size, coreGzipBytes: gzipBytes };
 }
