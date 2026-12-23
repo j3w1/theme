@@ -362,19 +362,43 @@ const markdownLayout = (page, component, state, side) =>
     ? page.$eval(state[side], proseLayout, side) : undefined;
 
 /**
- * Makes v1.38's scroll areas measure again. Their thumb is sized from scrollWidth, but v1.38 watches only the viewport
- * and the content box, so a table that widens inside them when a font arrives leaves the thumb at the old length in
- * some runs. A viewport 1 px narrower for two frames, then restored, lets v1.38's own code size it from the final width.
+ * A245: makes v1.38's scroll areas measure again. Their thumb is sized from scrollWidth, but v1.38 watches only the
+ * viewport and the content box, so a table that widens inside them when a font arrives leaves the thumb at the old
+ * length in some runs. A viewport 1 px narrower for two frames, then restored, lets v1.38's own code size it from the
+ * final width. Returns every thumb's length before and after, and v1.38's formula (ScrollArea.vue rail) for the current
+ * widths, which the length after must equal. The viewport and the scroll position must come back as they were.
  */
 export async function remeasureScrollAreas(root, selector) {
   const views = [...root.querySelectorAll(selector)];
   if (!views.length) throw new Error(`v138Remeasure ${selector} matched nothing in the v1.38 specimen`);
   const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  const styles = views.map(view => view.getAttribute("style"));
+  const geometry = view => [view.clientWidth, view.clientHeight, view.scrollWidth, view.scrollHeight, view.scrollLeft, view.scrollTop].join(" ");
+  const thumbs = view => [...view.parentElement.querySelectorAll(":scope > .gutter > .thumb")].map(thumb => {
+    const across = thumb.parentElement.classList.contains("across");
+    return { axis: across ? "x" : "y", length: parseFloat(across ? thumb.style.width : thumb.style.height) };
+  });
+  const formula = (view, axis) => {
+    const [size, total] = axis === "x" ? [view.clientWidth, view.scrollWidth] : [view.clientHeight, view.scrollHeight];
+    const run = size - 2 * (size < 160 ? 4 : 16);
+    return Math.min(run, Math.max(24, run * size / total));
+  };
+  const was = views.map(view => ({ geometry: geometry(view), thumbs: thumbs(view), style: view.getAttribute("style") }));
   for (const view of views) view.style.setProperty("width", `${view.getBoundingClientRect().width - 1}px`, "important");
   await frames();
-  views.forEach((view, i) => styles[i] === null ? view.removeAttribute("style") : view.setAttribute("style", styles[i]));
+  views.forEach((view, i) => was[i].style === null ? view.removeAttribute("style") : view.setAttribute("style", was[i].style));
   await frames();
+  return views.flatMap((view, i) => {
+    if (geometry(view) !== was[i].geometry) throw new Error(`v138Remeasure changed the scroll area from ${was[i].geometry} to ${geometry(view)}`);
+    const now = thumbs(view);
+    const scrolls = view.scrollWidth - view.clientWidth > 1 || view.scrollHeight - view.clientHeight > 1;
+    if (now.length !== was[i].thumbs.length || (scrolls && !now.length)) throw new Error(`v138Remeasure found ${now.length} scroll thumbs, ${was[i].thumbs.length} before`);
+    return now.map(({ axis, length }, n) => {
+      const expected = formula(view, axis);
+      // Chromium writes a style length with six significant digits.
+      if (!(Math.abs(length - expected) <= expected * 1e-5)) throw new Error(`v138Remeasure left the ${axis} thumb at ${length} px, not ${expected} px`);
+      return { axis, before: was[i].thumbs[n].length, after: length, formula: expected };
+    });
+  });
 }
 
 /**
@@ -529,8 +553,13 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
     if (how === "focus") { await centre(); await settle(page); }
-    if (state.v138Remeasure) await page.$eval(v138Selector, remeasureScrollAreas, state.v138Remeasure);
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
+    if (state.v138Remeasure) {
+      const scrollThumbs = await page.$eval(v138Selector, remeasureScrollAreas, state.v138Remeasure);
+      const again = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
+      if (JSON.stringify(again) !== JSON.stringify(result)) throw new Error("v138Remeasure changed a value or box of the v1.38 specimen");
+      result.scrollThumbs = scrollThumbs;
+    }
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
     });
@@ -840,6 +869,7 @@ async function run(argv) {
             ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
             ...(v138.sheet ? { sheetLayout: { v138: v138.sheet.layout, kit: kit.sheet.layout } } : {}),
           };
+          if (v138.scrollThumbs) capture.scrollThumbs = v138.scrollThumbs;
           capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
           capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
           const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {

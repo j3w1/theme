@@ -323,6 +323,8 @@ description is refused otherwise:
   A state may also name v1.38 scroll viewports in `v138Remeasure: "<selector>"`. The tool makes them 1 px narrower for
   two frames and restores them before it measures, so v1.38 sizes their thumb from the final content width. Without it
   the thumb can keep the width from before the last font arrived, which changes bytes between runs (J3SheetViewer).
+  The report records each thumb's length before and after beside v1.38's own formula. The capture fails when the length
+  after differs from the formula, or when the viewport, the scroll position, a value or a box has changed (A245).
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if

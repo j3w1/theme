@@ -3817,33 +3817,62 @@ test("A152 records each Markdown fence, line and title rule before and after the
   assert.equal(after.fences[0].bars[0].height, 28);
 });
 
-test("v138Remeasure makes v1.38's scroll areas measure again and leaves their style as it was", async () => {
+test("A245: v138Remeasure sizes v1.38's thumb from the final table width, and only where a state asks", async () => {
   const { remeasureScrollAreas } = await import("../scripts/tooling/parity.mjs");
-  const log = [];
-  const view = (style, width) => {
-    const node = {
-      getAttribute: () => style, getBoundingClientRect: () => ({ width }),
-      setAttribute: (name, value) => log.push(["set", name, value]), removeAttribute: name => log.push(["remove", name]),
-      style: { setProperty: (...args) => log.push(args) },
+  // v1.38's ScrollArea: it sizes the thumb when its own box changes, not when the table widens inside it.
+  const length = (client, total) => Number(((client - 32) * client / total).toPrecision(6));
+  const scrollArea = ({ client = 374, first = 1460, final = 1462, style = null, observes = true, restores = true } = {}) => {
+    let width = client;
+    let seen = client;
+    let css = style;
+    const thumb = { style: { width: `${length(client, first)}px` }, parentElement: { classList: { contains: name => name === "across" } } };
+    const restore = value => { css = value; if (restores) width = client; };
+    return {
+      thumb, css: () => css,
+      frame() { if (observes && width !== seen) { seen = width; thumb.style.width = `${length(width, final)}px`; } },
+      view: {
+        get clientWidth() { return width; }, scrollWidth: final, clientHeight: 240, scrollHeight: 240, scrollLeft: 0, scrollTop: 0,
+        getBoundingClientRect: () => ({ width }), getAttribute: () => css,
+        setAttribute: (name, value) => restore(value), removeAttribute: () => restore(null),
+        style: { setProperty: (name, value) => { width = parseFloat(value); } },
+        parentElement: { querySelectorAll: () => [thumb] },
+      },
     };
-    return node;
   };
-  const root = views => ({ querySelectorAll: () => views });
+  const areas = [];
+  const run = (...list) => {
+    areas.splice(0, areas.length, ...list);
+    return remeasureScrollAreas({ querySelectorAll: () => list.map(area => area.view) }, ".viewport");
+  };
   const before = globalThis.requestAnimationFrame;
-  globalThis.requestAnimationFrame = run => { log.push("frame"); queueMicrotask(run); };
+  globalThis.requestAnimationFrame = next => { queueMicrotask(() => { for (const area of areas) area.frame(); next(); }); };
   try {
-    await remeasureScrollAreas(root([view(null, 374), view("height: 9px", 200.5)]), ".viewport");
-    assert.deepEqual(log, [
-      ["width", "373px", "important"], ["width", "199.5px", "important"], "frame", "frame",
-      ["remove", "style"], ["set", "style", "height: 9px"], "frame", "frame",
+    const late = scrollArea();
+    late.frame();
+    assert.equal(late.thumb.style.width, "87.6082px", "without it, the late table leaves the old length");
+    const styled = scrollArea({ style: "height: 9px", first: 1462 });
+    assert.deepEqual(await run(late, styled), [
+      { axis: "x", before: 87.6082, after: 87.4884, formula: 342 * 374 / 1462 },
+      { axis: "x", before: 87.4884, after: 87.4884, formula: 342 * 374 / 1462 },
     ]);
-    await assert.rejects(remeasureScrollAreas(root([]), ".gone"), /v138Remeasure \.gone matched nothing/);
+    assert.equal(late.thumb.style.width, "87.4884px");
+    assert.deepEqual([late.css(), styled.css()], [null, "height: 9px"], "the style comes back as it was");
+    await assert.rejects(run(scrollArea({ observes: false })), /left the x thumb at 87\.6082 px/);
+    await assert.rejects(run(scrollArea({ restores: false })), /changed the scroll area/);
+    await assert.rejects(run(), /v138Remeasure \.viewport matched nothing/);
   } finally {
     globalThis.requestAnimationFrame = before;
   }
+
   const spec = await parityLib.loadComponent("j3sheetviewer");
   for (const v138Remeasure of ["", " ", 1, null]) {
     const broken = { ...spec, states: { ...spec.states, loading: { ...spec.states.loading, v138Remeasure } } };
     assert.throws(() => validateComponent(broken, "j3sheetviewer"), /state loading v138Remeasure must be a non-empty CSS selector/);
   }
+  const asking = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity")).filter(name => name.endsWith(".mjs") &&
+    readFileSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity", name), "utf8").includes("v138Remeasure"));
+  assert.deepEqual(asking, ["j3sheetviewer.mjs"]);
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /if \(state\.v138Remeasure\) \{\s*const scrollThumbs = await page\.\$eval\(v138Selector, remeasureScrollAreas,/);
+  assert.equal(src.match(/remeasureScrollAreas/g).length, 2, "defined once and used once, on v1.38's side only");
 });
