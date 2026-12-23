@@ -2102,6 +2102,28 @@ Import from `@j3w1/ui`.
 | --- | --- |
 | `select` | `payload: J3AssetRowSelectPayload` |
 
+## J3Watchlist
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3WatchlistItem[]` | No | — |
+| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — |
+| `tab` | `string` | No | `"Watchlist"` |
+| `asOf` | `string` | No | `"14:02"` |
+| `source` | `string` | No | `"Delayed 10 min"` |
+| `stale` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:tab` | `value: J3WatchlistTab` |
+| `select` | `payload: J3AssetRowSelectPayload` |
+| `retry` | — |
+
 ## J3TimeRange
 
 Import from `@j3w1/ui`.

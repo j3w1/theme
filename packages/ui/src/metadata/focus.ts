@@ -446,6 +446,10 @@ export const focusRings = {
   J3AssetRow: [
     { part: "The interactive asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
   ],
+  J3Watchlist: [
+    { part: "The active market filter tab stop", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "Each interactive tracked asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
+  ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },

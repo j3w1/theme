@@ -52,7 +52,7 @@ import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
-import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange, J3Watchlist } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
@@ -413,6 +413,20 @@ createApp(() => [
     currency: "USD",
     changePct: 1.84,
     sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
+  })),
+  box("J3Watchlist", h(J3Watchlist, {
+    summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+    items: [
+      {
+        code: "USD",
+        name: "US Dollar Reserve",
+        subtitle: "Alderstone Operating · USD",
+        amount: 84240.5,
+        currency: "USD",
+        changePct: 1.84,
+        watched: true,
+      },
+    ],
   })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,
