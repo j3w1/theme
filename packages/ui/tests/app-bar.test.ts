@@ -1235,3 +1235,80 @@ try {
     expect(result.signOffWithImages).toContain(`![kit j3appbar ${rep.state} ${rep.profile}]`);
   }
 });
+
+it("sets only the documented density hooks of its controls, at the fit steps v1.38 uses (#448)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const row = ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row";
+  const hooks = (selector: string): Record<string, string> => {
+    const at = block.indexOf(`\n  ${selector} {\n    --j3-`);
+    if (at < 0) return {};
+    const body = block.slice(block.indexOf("{", at) + 1, block.indexOf("}", at));
+    return Object.fromEntries(
+      body.split(";").map((line) => line.trim()).filter(Boolean).map((line) => line.split(/:\s*/) as [string, string]),
+    );
+  };
+
+  // html:1115 (every step below full), 1121-1123 (dense and fallback-dense), 1125-1129 (dense), 2199 (fallback-dense).
+  const selectLabel = hooks(`${row}:not([data-fit="full"])`);
+  const picker = hooks(`${row}:is([data-fit="dense"], [data-fit="fallback-dense"])`);
+  const dense = hooks(`${row}[data-fit="dense"]`);
+  const tabs = hooks(`${row}[data-fit="fallback-dense"]`);
+  expect(selectLabel).toEqual({
+    "--j3-select-label-position": "absolute",
+    "--j3-select-label-clip-path": "inset(50%)",
+    "--j3-select-label-width": "1px",
+    "--j3-select-label-height": "1px",
+    "--j3-select-label-overflow": "hidden",
+  });
+  expect(picker).toEqual({
+    "--j3-select-trigger-min-width": "44px",
+    "--j3-select-trigger-max-width": "72px",
+    "--j3-select-content-gap": "var(--v5-size-space-4)",
+    "--j3-select-value-max-width": "5ch",
+  });
+  expect(dense).toEqual({
+    "--j3-switch-min-width": "44px",
+    "--j3-switch-justify-content": "center",
+    "--j3-switch-label-position": "absolute",
+    "--j3-switch-label-clip-path": "inset(50%)",
+    "--j3-switch-label-width": "0",
+    "--j3-switch-label-height": "1px",
+    "--j3-switch-label-overflow": "hidden",
+  });
+  expect(tabs).toEqual({ "--j3-tabs-tab-padding-x": "var(--v5-size-space-6)" });
+
+  // Every hook the bar sets is one its component reads with a fallback, so a misspelt hook fails here.
+  const set = [selectLabel, picker, dense, tabs].flatMap((rule) => Object.keys(rule));
+  for (const name of set) expect(css, name).toContain(`var(${name}, `);
+  // No other hook is set. A labelled v1.38 button keeps 8 px at dense (html:1437 outranks 1125), as J3Button ships.
+  // The resets for overlays (`initial`) have their own test below.
+  expect([...block.matchAll(/(--(?:j3|density)-[\w-]+):(?! initial;)/g)].map((match) => match[1]).sort()).toEqual([...set].sort());
+});
+
+it("pads the row at every step only for a picker that draws its own label (#448, A179)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const padded = [...block.matchAll(/^ {2}([^\n{]+) \{\s*padding-block: ([^;]+);/gm)].map((m) => [m[1], m[2]]);
+  expect(padded).toEqual([
+    [
+      ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-app-bar-row .j3-popover-panel *, .j3-app-bar-row .j3-dialog *))",
+      "var(--v5-size-space-6)",
+    ],
+  ]);
+});
+
+it("resets every density hook it sets for a popover or dialog opened from the row (#448)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const at = block.indexOf('.j3-app-bar-row:not([data-fit="full"]) :is(.j3-popover-panel, .j3-dialog) {');
+  expect(at).toBeGreaterThan(0);
+  const body = block.slice(block.indexOf("{", at) + 1, block.indexOf("}", at));
+  const reset = [...body.matchAll(/(--j3-[a-z-]+): initial;/g)].map((m) => m[1]).sort();
+  const set = [...new Set([...block.slice(0, at).matchAll(/^ {4}(--j3-(?:select|switch|tabs)-[a-z-]+): /gm)].map((m) => m[1]))].sort();
+  expect(set).toHaveLength(17);
+  expect(reset).toEqual(set);
+});

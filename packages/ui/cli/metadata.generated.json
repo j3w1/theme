@@ -2765,6 +2765,7 @@
     "j3-status-presence--busy",
     "j3-status-presence--online",
     "j3-switch",
+    "j3-switch-label",
     "j3-switch-thumb",
     "j3-switch-track",
     "j3-table",
