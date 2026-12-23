@@ -44,6 +44,7 @@ export function mountForm(external = false) {
       form.requestSubmit();
       // An ignoring parent declines new files but still accepts a clear.
       if (!next.length || !host.hasAttribute("data-ignore")) selection.value = next;
+      if (!next.length) host.dataset.cleared = String(Number(host.dataset.cleared ?? 0) + 1);
       // The same files again, once the empty list has been reported: at once or a task later.
       if (!next.length && host.dataset.answer === "after") selection.value = [...held];
       if (!next.length && host.dataset.answer === "later") setTimeout(() => { selection.value = [...held]; });

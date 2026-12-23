@@ -126,7 +126,7 @@ let resets: PendingReset[] = [];
 let sent: File[] = [];
 const completed = ({ event }: PendingReset) => event.eventPhase === Event.NONE && !event.defaultPrevented;
 const clearedBy = (reset: PendingReset, now: File[]) => now.length > 0 && (
-  (now.length === reset.shown.length && now.every((file, i) => file === reset.shown[i]))
+  (now.length === reset.shown.length && now.every(file => reset.shown.includes(file)))
   || now.every(file => reset.sent.includes(file)));
 function selected() {
   const now = files.value;
@@ -160,6 +160,8 @@ watchPostEffect(onCleanup => {
       const current = selected();
       resets = resets.filter(reset => reset !== mine);
       if (!completed(mine) || input.value?.form !== form) return;
+      // Of several resets in one task the last one acts, so the empty list is reported once and what follows it stays.
+      if (resets.some(completed)) return;
       if (!mine.answered) problems.value = [];
       // On a real click the parent's own files reach the input before the browser clears it, so give them again.
       if (current.length) { syncFiles(current); return; }

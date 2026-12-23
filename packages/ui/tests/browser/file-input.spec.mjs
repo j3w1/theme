@@ -421,8 +421,16 @@ for (const external of [false, true]) {
       expect(await form.evaluate(el => new FormData(el).getAll("docs").map(file => file.name).filter(Boolean)), message).toEqual(files);
     };
     const resets = { click: () => root.getByRole("button", { name: "Reset" }).click(), script: () => form.evaluate(el => el.reset()) };
+    // How often the empty list was reported since the last look.
+    const reports = () => root.evaluate(el => {
+      const count = Number(el.dataset.cleared ?? 0);
+      delete el.dataset.cleared;
+      return count;
+    });
     const outcomes = { render: [], same: [], other: ["default.txt"], after: ["old.txt"], later: ["old.txt"] };
-    for (const [answer, files] of Object.entries(outcomes)) for (const [name, reset] of Object.entries(resets)) {
+    for (const [answer, files] of Object.entries(outcomes)) for (const [name, reset] of Object.entries({
+      ...resets, twice: () => form.evaluate(el => { el.reset(); el.reset(); }),
+    })) {
       // Start each case from one file.
       await root.evaluate(el => { delete el.dataset.answer; el.removeAttribute("data-restore"); });
       await resets.click();
@@ -433,14 +441,17 @@ for (const external of [false, true]) {
         if (answer === "other") el.setAttribute("data-restore", "");
         else el.dataset.answer = answer;
       }, answer);
+      await reports();
       // A cancelled reset changes nothing, whatever the page does with it.
-      if (answer !== "other") {
+      if (answer !== "other" && name !== "twice") {
         await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault(), { once: true }));
         await reset();
         await shows(["old.txt"], `${answer}, ${name}: cancelled`);
+        expect(await reports(), `${answer}, ${name}: cancelled`).toBe(0);
       }
       await reset();
       await shows(files, `${answer}, ${name}`);
+      expect(await reports(), `${answer}, ${name}`).toBe(answer === "other" ? 0 : 1);
     }
   });
 }
