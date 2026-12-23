@@ -582,3 +582,207 @@ test("J3AppBar hydrates SSR markup with zero hydration warnings and interactive 
   await expect(tip).toBeHidden();
   expect(warnings).toEqual([]);
 });
+
+// v1.38's final cascade at the dense steps, from design/docs-site-v1.38.html: a bar rendered outside the docs containers
+// (A15) with data-fit set, its controls cloned from their own docs pages (html:1115, 1121-1129, 1437, 2199). v1.38's own #gallery-shell bar reads
+// data-fit="dense" from 390 px down to 320 px, and its "Auto" switch is 44 x 24 px there with the values below (A189). The picker
+// measures 65 px wide there with the kit's Hack font, which v1.38 names but does not embed: a 5ch value (35 px), a 4 px gap, the 8 px chevron, 16 px padding and the frame.
+const DENSE = {
+  hiddenLabel: { position: "absolute", clipPath: "inset(50%)", height: "1px" },
+  switch: { paddingInline: "2px", justifyContent: "center", minWidth: "44px", width: 44, height: 24 },
+  picker: { paddingInline: "8px", minWidth: "44px", maxWidth: "72px", width: 65, gap: "4px" },
+  buttonPadding: "8px",
+  tabPadding: "6px",
+};
+
+const openDense = async page => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/app-bar-dense.ts").then(() => undefined));
+  const root = page.locator("#app-bar-dense-fixture");
+  await expect(root).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  return root;
+};
+
+/** Narrows the bars 4 px at a time until one reaches the step on a single row, as a resized window would. */
+const narrowTo = (page, id, step) => page.evaluate(async ([id, step]) => {
+  const row = document.querySelector(`[data-id="${id}"] .j3-app-bar-row`);
+  const frame = () => new Promise(done => requestAnimationFrame(done));
+  for (let px = 1000; px >= 120; px -= 4) {
+    window.setDenseWidth(px);
+    await frame();
+    await frame();
+    if (row.dataset.fit === step && !row.dataset.wrap) return px;
+  }
+  return null;
+}, [id, step]);
+
+const readDense = bar => bar.evaluate(el => {
+  const css = (selector, ...names) => {
+    const node = el.querySelector(selector);
+    const style = getComputedStyle(node);
+    return Object.fromEntries(names.map(name => [name, style[name]]));
+  };
+  const box = selector => {
+    const { width, height } = el.querySelector(selector).getBoundingClientRect();
+    return { width, height };
+  };
+  const row = el.querySelector(".j3-app-bar-row");
+  return {
+    switch: { ...css(".j3-switch", "paddingInline", "justifyContent", "minWidth"), ...box(".j3-switch") },
+    switchLabel: css(".j3-switch-label", "position", "clipPath", "width", "height"),
+    picker: {
+      ...css(".j3-select-trigger", "paddingInline", "minWidth", "maxWidth"),
+      width: Math.round(box(".j3-select-trigger").width),
+      ...css(".j3-select-content", "gap"),
+    },
+    selectLabel: css(".j3-select-label", "position", "clipPath", "width", "height"),
+    value: (() => {
+      const node = el.querySelector(".j3-select-value");
+      const probe = node.appendChild(document.createElement("i"));
+      probe.style.cssText = "position: absolute; width: 5ch";
+      const fiveCh = probe.getBoundingClientRect().width;
+      probe.remove();
+      return { ellipsis: getComputedStyle(node).textOverflow, cut: node.scrollWidth > node.clientWidth, within: node.getBoundingClientRect().width <= fiveCh + 0.1 };
+    })(),
+    rowOverflow: row.scrollWidth - row.clientWidth,
+  };
+});
+
+test("J3AppBar's dense step squeezes its switch and select through their density hooks and keeps both names", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["dense"], variants: ["inline-menu"],
+  note: "Chromium: a bar with an inline J3Menu narrowed to data-fit=dense on one row gives J3Switch, J3Select and J3Button v1.38's final computed values, with both hidden labels still naming their controls and no row overflow from the hidden text.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  expect(await narrowTo(page, "dense", "dense")).not.toBeNull();
+  const bar = root.locator('[data-id="dense"]');
+  expect(await readDense(bar)).toEqual({
+    switch: DENSE.switch,
+    switchLabel: { ...DENSE.hiddenLabel, width: "0px" },
+    picker: DENSE.picker,
+    selectLabel: { ...DENSE.hiddenLabel, width: "1px" },
+    value: { ellipsis: "ellipsis", cut: true, within: true },
+    rowOverflow: 0,
+  });
+  expect(await bar.locator(".j3-button--danger").evaluate(el => getComputedStyle(el).paddingInline)).toBe(DENSE.buttonPadding);
+
+  const strict = bar.getByRole("switch", { name: "Strict mode", exact: true });
+  await expect(strict).toHaveAttribute("aria-checked", "false");
+  await strict.click();
+  await expect(strict).toHaveAttribute("aria-checked", "true");
+  await expect(bar.getByRole("switch", { name: "Follow the newest entries", exact: true })).toHaveCount(1);
+  await expect(bar.getByRole("button", { name: "Environment Production", exact: true })).toHaveCount(1);
+});
+
+test("J3AppBar's fallback-dense step draws tabs with 6 px side padding and leaves the switch label visible", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["fallback-dense"], variants: ["inline-tabs"],
+  note: "Chromium: a bar with no inline menu narrowed to data-fit=fallback-dense on one row gives J3Tabs and J3Select v1.38's final computed values, keeps the switch label visible as v1.38 does, and keeps the tab ink on the selected tab.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  expect(await narrowTo(page, "fallback-dense", "fallback-dense")).not.toBeNull();
+  const bar = root.locator('[data-id="fallback-dense"]');
+  const read = await readDense(bar);
+  expect(read.picker).toEqual(DENSE.picker);
+  expect(read.selectLabel).toEqual({ ...DENSE.hiddenLabel, width: "1px" });
+  expect(read.switchLabel.position).toBe("static");
+  expect(read.switch.minWidth).toBe("0px");
+  expect(read.rowOverflow).toBe(0);
+  expect(await bar.getByRole("tab").evaluateAll(tabs => tabs.map(tab => getComputedStyle(tab).paddingInline)))
+    .toEqual([DENSE.tabPadding, DENSE.tabPadding]);
+  await expect.poll(() => bar.locator(".j3-tabs-list").evaluate(list => {
+    const tab = list.querySelector('[aria-selected="true"]').getBoundingClientRect();
+    const ink = list.querySelector(".j3-tabs-ink").getBoundingClientRect();
+    return Math.abs(tab.left - ink.left) <= 0.5 && Math.abs(tab.width - ink.width) <= 0.5;
+  })).toBe(true);
+});
+
+test("J3Switch, J3Select and J3Tabs keep their shipped look with no density hook set", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["default"], variants: ["hooks-unset"],
+  note: "Chromium: the same controls outside a bar compute the shipped padding, widths and visible labels.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  await page.evaluate(() => window.setDenseWidth(300));
+  const read = await root.locator('[data-id="defaults"]').evaluate(el => {
+    const css = (selector, ...names) => names.map(name => getComputedStyle(el.querySelector(selector))[name]);
+    return {
+      switch: css(".j3-switch", "paddingInline", "justifyContent", "minWidth"),
+      switchLabel: css(".j3-switch-label", "position", "clipPath", "overflow"),
+      trigger: css(".j3-select-trigger", "paddingInline", "minWidth", "maxWidth"),
+      content: css(".j3-select-content", "gap"),
+      value: css(".j3-select-value", "maxWidth"),
+      selectLabel: css(".j3-select-label", "position", "clipPath", "overflow"),
+      tab: css(".j3-tabs-tab", "paddingInline"),
+      button: css(".j3-button", "paddingInline"),
+    };
+  });
+  expect(read).toEqual({
+    switch: ["2px", "start", "0px"],
+    switchLabel: ["static", "none", "visible"],
+    trigger: ["8px", "112px", "100%"],
+    content: ["8px"],
+    value: ["none"],
+    selectLabel: ["static", "none", "visible"],
+    tab: ["8px"],
+    button: ["8px"],
+  });
+});
+
+test("J3AppBar pads its row 6 px above and below at every step for a picker that draws its own label", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["full", "dense"], variants: ["labelled-picker", "unlabelled-picker", "no-picker"],
+  note: "Chromium: v1.38 html:903 (A179, A185) read as computed padding at full and dense. v1.38's gallery bar draws no picker label and keeps 0 and 34 px; no v1.38 page shows a drawn one, so v1.38's label element was added to that bar by hand for the measurement (A186): the row is then its tallest child plus 12 px (57.25 at full, 44 around a 32 px button below). Not a parity capture.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  const row = id => root.locator(`[data-id="${id}"] .j3-app-bar-row`).evaluate(el => {
+    const { paddingTop, paddingBottom } = getComputedStyle(el);
+    const height = el.getBoundingClientRect().height;
+    const tallest = Math.max(...[...el.children].map(child => child.getBoundingClientRect().height));
+    return { fit: el.dataset.fit, paddingTop, paddingBottom, height, around: height - tallest };
+  });
+  expect(await row("dense")).toMatchObject({ fit: "full", paddingTop: "6px", paddingBottom: "6px", around: 12 });
+  expect(await row("in-dialog")).toMatchObject({ paddingTop: "6px", paddingBottom: "6px", around: 12 });
+  for (const id of ["unlabelled", "no-picker"]) {
+    expect(await row(id)).toMatchObject({ fit: "full", paddingTop: "0px", paddingBottom: "0px", height: 34 });
+  }
+  expect(await narrowTo(page, "dense", "dense")).not.toBeNull();
+  expect(await row("dense")).toMatchObject({ fit: "dense", paddingTop: "6px", paddingBottom: "6px", around: 12 });
+  for (const id of ["unlabelled", "no-picker"]) {
+    expect(await row(id)).toMatchObject({ paddingTop: "0px", paddingBottom: "0px" });
+  }
+});
+
+test("J3AppBar's dense step leaves a filled multiselect's frame and an opened popover's controls alone", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["dense"], variants: ["filled-multiselect", "popover-in-bar"],
+  note: "Chromium: at data-fit=dense a filled J3Multiselect's frame still holds its chips and chevron, and a popover opened from the row shows its J3Select label, J3Switch label and J3Tabs padding as shipped without changing the bar's height. Not a parity capture.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  expect(await narrowTo(page, "overlay", "dense")).not.toBeNull();
+  const bar = root.locator('[data-id="overlay"]');
+  const row = bar.locator(".j3-app-bar-row");
+  const frame = await bar.locator(".j3-multiselect").evaluate(el => {
+    const box = selector => el.querySelector(selector).getBoundingClientRect();
+    const [trigger, chip, end] = [box(".j3-multiselect-trigger"), box(".j3-chip"), box(".j3-select-end")];
+    return { chipInside: chip.right <= trigger.right, chevronClear: chip.right <= end.left, wide: trigger.width > 72 };
+  });
+  expect(frame).toEqual({ chipInside: true, chevronClear: true, wide: true });
+
+  const size = () => row.evaluate(el => [getComputedStyle(el).paddingTop, el.getBoundingClientRect().height, el.dataset.fit]);
+  const closed = await size();
+  expect(closed[0]).toBe("0px");
+  await page.evaluate(() => window.setOverlayOpen(true));
+  const panel = bar.locator(".j3-popover-panel").filter({ has: page.locator(".j3-switch") });
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate(el => {
+    const css = (selector, name) => getComputedStyle(el.querySelector(selector))[name];
+    return {
+      selectLabel: css(".j3-select-label", "position"), triggerMin: css(".j3-select-trigger", "minWidth"),
+      triggerMax: css(".j3-select-trigger", "maxWidth"), switchLabel: css(".j3-switch-label", "position"),
+      switchMin: css(".j3-switch", "minWidth"), tab: css('[role="tab"]', "paddingInline"),
+    };
+  })).toEqual({ selectLabel: "static", triggerMin: "112px", triggerMax: "100%", switchLabel: "static", switchMin: "0px", tab: "8px" });
+  expect(await size()).toEqual(closed);
+});
