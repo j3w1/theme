@@ -355,9 +355,10 @@ test("every inventory entry rejects missing required tokens", async () => {
 const pathOf = (name) => `exports/ui/components/${name.toLowerCase()}.md`;
 const title = `${pkg.name} ${pkg.version}`;
 
-test("J3NumberField documents the limit on grids with an unrepresentable last step", async () => {
+test("J3NumberField documents where End and Increase stop on grids with an unrepresentable last step", async () => {
   const { component } = await readJson("exports/ui/contracts/j3numberfield.json");
-  assert.match(component.keyboard, /last step.*#326/);
+  assert.match(component.keyboard, /exact last step, End and Increase reach the highest step it can represent/);
+  assert.doesNotMatch(component.keyboard, /#326/);
 });
 
 test("generated UI headers use @j3w1/ui package version and never emit 4.0.0 (A49.3)", async () => {
@@ -380,9 +381,10 @@ test("generated UI headers use @j3w1/ui package version and never emit 4.0.0 (A4
   }
 });
 
-test("J3FileInput documents the same-task reset limit", async () => {
+test("J3FileInput documents what a form reset does and how to restore default files (A239)", async () => {
   const { component } = await readJson("exports/ui/contracts/j3fileinput.json");
-  assert.match(component.accessibility, /reset.*same task.*FileList.*#315/i);
+  assert.match(component.accessibility, /A form reset empties the list\. To restore default files, set them after update:modelValue reports the empty list\./);
+  assert.doesNotMatch(component.accessibility, /#315/);
 });
 
 test("the toggle contract asks the caller to announce the busy action outside the button", async () => {
@@ -390,9 +392,10 @@ test("the toggle contract asks the caller to announce the busy action outside th
   assert.match(component.accessibility, /announce.*action.*polite.*status.*outside.*button/i);
 });
 
-test("the toggle contract flags the width limit for child-owned slot text", async () => {
+test("the toggle contract says the bold width follows child-owned slot text", async () => {
   const { component } = await readJson("exports/ui/contracts/j3togglebutton.json");
-  assert.match(component.accessibility, /slotted child.*text.*width.*#306/i);
+  assert.match(component.accessibility, /slotted child changes its own text, the reserved bold width follows it/);
+  assert.doesNotMatch(component.accessibility, /#306/);
 });
 
 test("catalogue and Markdown twins share the public API, examples and usage notes", async () => {
