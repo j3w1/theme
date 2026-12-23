@@ -232,6 +232,14 @@ jobs:
         with:
           browsers: chromium
           system-deps: "false"
+      # The J3 CJK face (#595) draws an installed Chinese font; the image has none of the ones it names.
+      # The .conf keeps it out of the Latin text of specs that do not load Hack.
+      - name: Install Noto Sans CJK SC
+        shell: bash
+        run: |
+          cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
         run: pnpm run test:browser:ui
       # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.

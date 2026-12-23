@@ -225,3 +225,15 @@ test("hosted UI browser checks keep the renderer image and its recorded identity
   assert.equal(job.env.VISUAL_RUNNER_IMAGE, job.container.image);
   assert.equal(job.steps.find(step => step.uses === "./.github/actions/playwright").with["system-deps"], "false");
 });
+
+test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {
+  const { proofs } = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
+  const step = workflow.jobs["ui-browser"].steps.find((s) => s.run?.includes("fonts-noto-cjk")).run;
+  for (const command of [step, proofs["ui-browser"]]) {
+    const copy = command.match(/cp (scripts\/ci\/(\S+)) \/etc\/fonts\/conf\.d\//);
+    assert.ok(copy, "the rule is copied into conf.d");
+    assert.match(copy[2], /^\d.*\.conf$/, "fontconfig skips conf.d names that do not start with a digit");
+    assert.match(readFileSync(copy[1], "utf8"), /<match target="scan">/);
+    assert.ok(copy.index < command.indexOf("apt-get install"), "copied before the install builds the font cache");
+  }
+});
