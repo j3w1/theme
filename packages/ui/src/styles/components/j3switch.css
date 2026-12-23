@@ -4,16 +4,22 @@
    sits 8 px after it at 11.5 px. Busy keeps the state, turns the thumb into a ring with a heading-coloured top that
    turns (it stands still under reduced motion) and ignores presses. Disabled fades it to 38 % and keeps that look under the pointer.
    Keyboard focus draws the 1 px focus ring 2 px outside, never after a mouse press. Values are v1.38's final computed
-   cascade (the v1.38 ui source, J3Switch), measured in Chromium. The busy ring's quiet sides are v5 busy-ring (D-085). */
+   cascade (the v1.38 ui source, J3Switch), measured in Chromium. The busy ring's quiet sides are v5 busy-ring (D-085).
+   Density hooks, for a parent that runs out of room. Unset, each keeps the value above; J3AppBar sets them at its
+   dense step (v1.38 html:1125-1129).
+   --j3-switch-min-width (0) and --j3-switch-justify-content (start) keep a switch without a visible label easy to press.
+   --j3-switch-label-position (static), -clip-path (none), -width (auto), -height (auto) and -overflow (visible) hide the
+   label from sight. Set all five together: absolute, inset(50%), 0, 1px and hidden. The label stays in the
+   accessibility tree, so it still names the switch. */
 @layer j3.components {
   .j3-switch {
     display: inline-flex;
     align-items: center;
-    justify-content: start;
+    justify-content: var(--j3-switch-justify-content, start);
     gap: var(--v5-size-space-8);
     box-sizing: border-box;
     width: fit-content;
-    min-width: 0;
+    min-width: var(--j3-switch-min-width, 0);
     max-width: 100%;
     min-height: var(--v5-size-control-height);
     margin: 0;
@@ -39,6 +45,11 @@
     min-width: 0;
     margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
     overflow-wrap: anywhere;
+    position: var(--j3-switch-label-position, static);
+    clip-path: var(--j3-switch-label-clip-path, none);
+    width: var(--j3-switch-label-width, auto);
+    height: var(--j3-switch-label-height, auto);
+    overflow: var(--j3-switch-label-overflow, visible);
   }
   .j3-switch .j3-switch-track {
     display: flex;

@@ -281,3 +281,15 @@ it("allows a px line height only as the chip's approved content-box cap (A81)", 
   // The chip exception holds only on the chip rule at top level, not nested inside another rule.
   bad(`.j3-multiselect { ${chipRule} { line-height: ${chipLineHeight}; } }`);
 });
+
+it("marks the root while it draws its own label, and only then (#448, A179)", () => {
+  const base = { options: ["Lin", "Mei"], modelValue: ["Lin"] };
+  const marker = (own: Record<string, unknown>) =>
+    mount(J3Multiselect, { props: { ...base, ...own } }).get(".j3-multiselect").attributes("data-j3-labelled");
+  expect(marker({ label: "Suppliers" })).toBe("");
+  expect(marker({ "aria-label": "Suppliers" })).toBeUndefined();
+  const inField = mount(J3Field, {
+    props: { label: "Suppliers" }, slots: { default: () => h(J3Multiselect, { ...base, label: "Own" }) },
+  });
+  expect(inField.get(".j3-multiselect").attributes("data-j3-labelled")).toBeUndefined();
+});

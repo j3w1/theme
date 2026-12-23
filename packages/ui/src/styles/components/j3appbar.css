@@ -8,7 +8,12 @@
    Keyboard focus on the version stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after
    a mouse press. The #route slot anchors an inline J3RouteProgress immediately below the header's bottom
    border without covering it. On coarse-pointer phones, bottomTabs pins the #tabs nav to the bottom edge
-   and wrapped full version stamps wrap inside the row without overflowing. */
+   and wrapped full version stamps wrap inside the row without overflowing.
+   Below full the row also sets the documented density hooks of the controls inside it, with v1.38's values: every
+   step hides J3Select labels; dense and fallback-dense narrow J3Select triggers to 44-72 px with a 5ch value; dense hides
+   J3Switch labels in a 44 px switch; fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name
+   their controls. A row holding a picker that draws its own label (data-j3-labelled) gets 6 px above and below at every
+   step (v1.38 html:903), wherever the bar itself sits. J3Button keeps its 8 px: v1.38's 2 px dense rule (html:1125) loses to html:1437 on every labelled button. */
 @layer j3.components {
   .j3-app-bar {
     position: relative;
@@ -173,6 +178,63 @@
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:is([data-fit="tight"], [data-fit="more"], [data-fit="dense"], [data-fit^="fallback"]) .j3-app-bar-end {
     row-gap: var(--v5-size-space-4);
     column-gap: var(--v5-size-gap);
+  }
+
+  /* v1.38 html:903, at every step: the marker says the picker draws its own label. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-app-bar-row .j3-popover-panel *, .j3-app-bar-row .j3-dialog *)) { padding-block: var(--v5-size-space-6); }
+
+  /* v1.38 html:1115. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:not([data-fit="full"]) {
+    --j3-select-label-position: absolute;
+    --j3-select-label-clip-path: inset(50%);
+    --j3-select-label-width: 1px;
+    --j3-select-label-height: 1px;
+    --j3-select-label-overflow: hidden;
+  }
+
+  /* v1.38 html:1121-1123. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:is([data-fit="dense"], [data-fit="fallback-dense"]) {
+    --j3-select-trigger-min-width: 44px;
+    --j3-select-trigger-max-width: 72px;
+    --j3-select-content-gap: var(--v5-size-space-4);
+    --j3-select-value-max-width: 5ch;
+  }
+
+  /* v1.38 html:1126 and 1129; its 2 px side padding (html:1125) is what J3Switch ships. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row[data-fit="dense"] {
+    --j3-switch-min-width: 44px;
+    --j3-switch-justify-content: center;
+    --j3-switch-label-position: absolute;
+    --j3-switch-label-clip-path: inset(50%);
+    --j3-switch-label-width: 0;
+    --j3-switch-label-height: 1px;
+    --j3-switch-label-overflow: hidden;
+  }
+
+  /* v1.38 html:2199. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row[data-fit="fallback-dense"] {
+    --j3-tabs-tab-padding-x: var(--v5-size-space-6);
+  }
+
+  /* A popover or dialog opened from the row stays its descendant but has its own room: its controls keep their shipped look. */
+  .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:not([data-fit="full"]) :is(.j3-popover-panel, .j3-dialog) {
+    --j3-select-label-position: initial;
+    --j3-select-label-clip-path: initial;
+    --j3-select-label-width: initial;
+    --j3-select-label-height: initial;
+    --j3-select-label-overflow: initial;
+    --j3-select-trigger-min-width: initial;
+    --j3-select-trigger-max-width: initial;
+    --j3-select-content-gap: initial;
+    --j3-select-value-max-width: initial;
+    --j3-switch-min-width: initial;
+    --j3-switch-justify-content: initial;
+    --j3-switch-label-position: initial;
+    --j3-switch-label-clip-path: initial;
+    --j3-switch-label-width: initial;
+    --j3-switch-label-height: initial;
+    --j3-switch-label-overflow: initial;
+    --j3-tabs-tab-padding-x: initial;
   }
 
   .j3-app-bar-version-note {
