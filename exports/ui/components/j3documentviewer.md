@@ -84,7 +84,6 @@ Draws the pages the app passes as real, selectable text inside a J3Card that is 
 - The 1:1 button: J3Button's ring.
 - The Fit button: J3Button's ring.
 - The Rotate 90 degrees button: J3Button's ring.
-- The Find text in document button: J3Button's ring.
 - The Compare versions button (when comparePages has pages): J3Button's ring.
 - The Copy page text button: J3Button's ring.
 - The Copy link button (when docId is set): J3Button's ring.
@@ -94,9 +93,12 @@ Draws the pages the app passes as real, selectable text inside a J3Card that is 
 - The search field (when Find is on): no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer.
 - The previous match button (when Find has matches): J3Button's ring.
 - The next match button (when Find has matches): J3Button's ring.
+- The search field's Clear button (when it has text): 1 px solid v5 focus red, 1 px inside its edge.
+- The Find text in document button: J3Button's ring.
 - The thumbnail list's scroll viewport (when it overflows): J3ScrollArea's ring.
 - The current page's thumbnail button: J3Button's ring.
-- Another page's thumbnail button: J3Button's ring.
+- The first page's thumbnail button: J3Button's ring.
+- The last page's thumbnail button: J3Button's ring.
 - A page's scroll viewport (when the page overflows): J3ScrollArea's ring.
 - The Retry button (in the error state): 1 px solid v5 focus red, 1 px outside its edge.
 

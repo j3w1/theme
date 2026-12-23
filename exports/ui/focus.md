@@ -96,6 +96,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3ShortcutsDialog | The close button (when open) | J3Button's ring |
+| J3ShortcutsDialog | The body scroll area viewport, when the rows scroll (tabindex 0) | J3ScrollArea's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Badge | The remove button (when removable) | J3Button's ring |
 | J3Chip | A toggle chip (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -205,7 +207,6 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DocumentViewer | The 1:1 button | J3Button's ring |
 | J3DocumentViewer | The Fit button | J3Button's ring |
 | J3DocumentViewer | The Rotate 90 degrees button | J3Button's ring |
-| J3DocumentViewer | The Find text in document button | J3Button's ring |
 | J3DocumentViewer | The Compare versions button (when comparePages has pages) | J3Button's ring |
 | J3DocumentViewer | The Copy page text button | J3Button's ring |
 | J3DocumentViewer | The Copy link button (when docId is set) | J3Button's ring |
@@ -215,9 +216,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3DocumentViewer | The search field (when Find is on) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3DocumentViewer | The previous match button (when Find has matches) | J3Button's ring |
 | J3DocumentViewer | The next match button (when Find has matches) | J3Button's ring |
+| J3DocumentViewer | The search field's Clear button (when it has text) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DocumentViewer | The Find text in document button | J3Button's ring |
 | J3DocumentViewer | The thumbnail list's scroll viewport (when it overflows) | J3ScrollArea's ring |
 | J3DocumentViewer | The current page's thumbnail button | J3Button's ring |
-| J3DocumentViewer | Another page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | The first page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | The last page's thumbnail button | J3Button's ring |
 | J3DocumentViewer | A page's scroll viewport (when the page overflows) | J3ScrollArea's ring |
 | J3DocumentViewer | The Retry button (in the error state) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |

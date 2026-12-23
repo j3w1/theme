@@ -37,6 +37,7 @@ import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
+import { J3ShortcutsDialog } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
 import { J3LoadingIndicator, J3Progress, J3RouteProgress, J3Skeleton } from "../../src/index";
@@ -97,6 +98,10 @@ const drawerOpen = ref(false);
 };
 (window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
   drawerOpen.value = value;
+};
+const shortcutsOpen = ref(false);
+(window as unknown as { __setFocusShortcutsOpen?: (value: boolean) => void }).__setFocusShortcutsOpen = (value) => {
+  shortcutsOpen.value = value;
 };
 const box = (name: string, child: unknown) => h("div", { "data-c0": name, style: "margin: 0 0 24px; width: 320px" }, [child as never]);
 
@@ -225,6 +230,11 @@ createApp(() => [
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
   box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
   box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
+  box("J3ShortcutsDialog", h(J3ShortcutsDialog, {
+    open: shortcutsOpen.value,
+    items: Array.from({ length: 60 }, (_, index) => ({ label: `Go to order ${index + 1}`, keys: ["G", String(index % 10)] })),
+    "onUpdate:open": (value: boolean) => { shortcutsOpen.value = value; },
+  })),
   // C3 components (C3 coordinator).
   box("J3Badge", [h(J3Badge, { label: "Alerts", pressed: false }), h(J3Badge, { label: "Draft", removable: true, style: "margin-left: 16px" })]),
   box("J3Chip", [h(J3Chip, { label: "Forms", pressed: false }), h(J3Chip, { label: "Peru", removable: true, style: "margin-left: 16px" })]),
@@ -421,13 +431,14 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
-  // The middle page, so Previous and Next both work; Find is opened below. A second viewer shows Retry.
+  // The middle page, so Previous and Next both work; Find is opened below. The long thumbnail labels make the rail
+  // scroll with three pages, one for each listed thumbnail. A second viewer shows Retry.
   box("J3DocumentViewer", [h(J3DocumentViewer, {
     docId: "focus-doc",
     title: "W12.pdf",
     initialPage: 2,
     pages: [1, 2, 3].map((page) => ({
-      page, label: `Sheet ${page}`, header: page === 2 ? "Middle sheet" : `Sheet ${page}`,
+      page, label: `Sheet ${page}: ${"charges, credits and settled amounts, ".repeat(6)}`, header: page === 2 ? "Middle sheet" : `Sheet ${page}`,
       blocks: [{ title: "Lines", lines: Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`) }],
     })),
     comparePages: [{ page: 1, header: "Sheet 1, first draft" }],

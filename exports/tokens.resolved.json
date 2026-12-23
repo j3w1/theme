@@ -10769,6 +10769,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.busy-ring": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1647,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#2a1414"
+          },
+          "css": "#2a1414",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role busy-ring (#2a1414): the three quiet sides of J3Switch's spinning busy ring only; the turning top stays heading (D-085).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-085",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.sky": {
           "type": "color",
           "value": {
@@ -26198,6 +26222,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-084",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.busy-ring": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1647,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#2a1414"
+          },
+          "css": "#2a1414",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role busy-ring (#2a1414): the three quiet sides of J3Switch's spinning busy ring only; the turning top stays heading (D-085).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-085",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -41709,6 +41757,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-084",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.busy-ring": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1647,
+              0.0784,
+              0.0784
+            ],
+            "alpha": 1,
+            "hex": "#2a1414"
+          },
+          "css": "#2a1414",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role busy-ring (#2a1414): the three quiet sides of J3Switch's spinning busy ring only; the turning top stays heading (D-085).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-085",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

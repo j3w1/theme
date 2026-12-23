@@ -452,6 +452,7 @@
     --color-v5-explorer-selected-border: #b23a32;
     --color-v5-optical-white: #ffffff;
     --color-v5-document-page: #0d0707;
+    --color-v5-busy-ring: #2a1414;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
     --color-v5-violet: #d9a6ff;
@@ -808,6 +809,7 @@
     --explorer-selected-border: #b23a32;
     --optical-white: #ffffff;
     --document-page: var(--wine-100);
+    --busy-ring: #2a1414;
     --sky: var(--sky-200);
     --gold: var(--gold-200);
     --violet: var(--violet-200);

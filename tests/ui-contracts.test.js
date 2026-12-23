@@ -165,6 +165,40 @@ test("a guide edited after pair validation is rechecked before publication", asy
   assert.equal(await read(consume, "utf8"), stale + "New note.\n");
 });
 
+for (const lateFile of ["consume", "agents"]) {
+  test(`an append to ${lateFile} between the final handle read and path check is refused`, async (t) => {
+    const { UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
+    const fixture = await scratchGuides(t);
+    const target = fixture[lateFile];
+    const expected = new Map();
+    for (const path of [fixture.consume, fixture.agents]) {
+      const stale = (await fs.readFile(path, "utf8")).replace(UI_RULES, "stale");
+      await fs.writeFile(path, stale);
+      expected.set(path, stale + (path === target ? "Late append.\n" : ""));
+    }
+    const open = fs.open;
+    let opened = 0;
+    t.mock.method(fs, "open", async (path, flags) => {
+      const handle = await open(path, flags);
+      // The first open takes the snapshot; the second is the final recheck.
+      if (path === target && ++opened === 2) {
+        const read = handle.readFile.bind(handle);
+        handle.readFile = async (...args) => {
+          const source = await read(...args);
+          sync.appendFileSync(target, "Late append.\n");
+          return source;
+        };
+      }
+      return handle;
+    });
+    const rename = t.mock.method(sync, "renameSync");
+    await assert.rejects(fixture.run(), /changed during generation/);
+    assert.equal(opened, 2);
+    assert.equal(rename.mock.callCount(), 0);
+    for (const [path, text] of expected) assert.equal(await fs.readFile(path, "utf8"), text);
+  });
+}
+
 test("a UTF-8 BOM does not shift marker offsets", async () => {
   const { applyUiRules, UI_RULES } = await import("../scripts/lib/ui-rules.mjs");
   const guide = "\uFEFF" + await readText("AGENTS.md");
