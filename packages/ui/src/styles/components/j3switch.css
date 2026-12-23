@@ -39,17 +39,19 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
+  .j3-switch .j3-switch-label {
+    position: var(--j3-switch-label-position, static);
+    clip-path: var(--j3-switch-label-clip-path, none);
+    width: var(--j3-switch-label-width, auto);
+    height: var(--j3-switch-label-height, auto);
+    overflow: var(--j3-switch-label-overflow, visible);
+  }
   /* A247, A250: a one-line row stays 24 px at every text scale, as J3Checkbox does; a label that does not fit wraps
      and grows the row instead of running out as v1.38's nowrap does (WCAG 1.4.10). */
   .j3-switch .j3-switch-label {
     min-width: 0;
     margin-block: min(0px, round(down, (var(--v5-size-control-height) - 1lh) / 2, 0.125px));
     overflow-wrap: anywhere;
-    position: var(--j3-switch-label-position, static);
-    clip-path: var(--j3-switch-label-clip-path, none);
-    width: var(--j3-switch-label-width, auto);
-    height: var(--j3-switch-label-height, auto);
-    overflow: var(--j3-switch-label-overflow, visible);
   }
   .j3-switch .j3-switch-track {
     display: flex;
