@@ -18,6 +18,15 @@ const colour = (root, name) => root.evaluate((el, token) => {
   return value;
 }, name);
 
+/** The system's LinkText as the browser computes it. */
+const linkText = page => page.evaluate(() => {
+  const probe = document.body.appendChild(document.createElement("i"));
+  probe.style.cssText = "color: LinkText; forced-color-adjust: none";
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+});
+
 const rect = locator => locator.evaluate(el => {
   const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
   return { left, top, right, bottom, width, height };
@@ -230,6 +239,53 @@ test("J3HoverCard brightens a plain bold title and leaves the tone of a J3Text a
   await expect(card.locator("#tone-title")).toHaveCSS("color", await colour(root, "--color-v5-heading"));
   await expect(card.locator("#tone-text")).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(card.locator("#tone-stat > strong")).toHaveCSS("color", await colour(root, "--color-v5-danger"));
+});
+
+test("J3HoverCard lets a normal, bright or violet J3Text paragraph or code keep its own tone", verification({
+  component: "j3hovercard",
+  category: "appearance",
+  states: ["open"],
+  variants: ["text-tones"],
+  note: "Chromium computed colours inside an open card, against v1.38's cascade: .j3-text.normal, .bright and .violet (html:1046, 1047, 3044) beat the card's own p and code colours (html:2560, 2546); a status tone does not (html:498), and a plain p or code takes the card's colour.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const card = cardOf(root, "hc-tones");
+  await root.locator("#trigger-tones").focus();
+  await expect.poll(() => isOpen(card)).toBe(true);
+  const ink = { text: "--color-v5-text", heading: "--color-v5-heading", violet: "--color-v5-violet" };
+  for (const name of Object.keys(ink)) ink[name] = await colour(root, ink[name]);
+  const expected = {
+    p: { plain: ink.text, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.text },
+    code: { plain: ink.heading, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.heading },
+  };
+  for (const [kind, tones] of Object.entries(expected)) {
+    for (const [tone, value] of Object.entries(tones)) {
+      await expect(card.locator(`#tone-${kind}-${tone}`), `${kind} ${tone}`).toHaveCSS("color", value);
+    }
+  }
+});
+
+test("J3HoverCard's trigger link keeps a LinkText underline under the pointer and on focus in forced colours", verification({
+  component: "j3hovercard",
+  category: "appearance",
+  states: ["closed", "open"],
+  variants: ["forced-colours"],
+  note: "Chromium forcedColors: active emulation with a real pointer and real focus: the underline strip's ink is the system LinkText at rest, on hover and on focus, not v5 link. No Windows High Contrast run.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const system = await linkText(page);
+  expect(system, "LinkText differs from v5 link").not.toBe(await colour(root, "--color-v5-link"));
+  const link = root.locator("#trigger-accent");
+  const underline = () => link.evaluate(el => getComputedStyle(el).backgroundImage);
+  expect(await underline(), "at rest").toContain(system);
+  await link.hover();
+  expect(await underline(), "hover").toContain(system);
+  await page.mouse.move(0, 0);
+  await link.focus();
+  expect(await underline(), "focus").toContain(system);
 });
 
 test.describe("reduced motion", () => {
