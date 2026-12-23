@@ -16,7 +16,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - open
@@ -46,7 +45,6 @@ tokens:
   dependency.role-color-interaction-selection-text: color.interaction.selection.text
   dependency.role-color-surface-backdrop: color.surface.backdrop
   dependency.role-color-surface-overlay: color.surface.overlay
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none

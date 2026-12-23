@@ -18,7 +18,7 @@ variants:
   - id: overflow
     name: Overflow
     description: The trailing controls collapse behind a "More" menu button when the row is narrower than its contents.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

@@ -212,14 +212,6 @@ const COMPACT_DENSITY = {
   "--density-gap": "2px",
 };
 
-const COMFORTABLE_DENSITY = {
-  "--density-control-height": "32px",
-  "--density-row-height": "36px",
-  "--density-control-padding-x": "12px",
-  "--density-icon": "16px",
-  "--density-gap": "4px",
-};
-
 export function formatCoreSizeReport(bytes, previousBytes = null) {
   if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
     const diff = bytes - previousBytes;
@@ -349,10 +341,7 @@ function assertDensityContract(tokensCss) {
   for (const [prop, value] of Object.entries(COMPACT_DENSITY)) {
     assert.equal(compact[prop], value, `packed tokens.css compact ${prop}`);
   }
-  const comfortable = declarationsOf('[data-density="comfortable"]');
-  for (const [prop, value] of Object.entries(COMFORTABLE_DENSITY)) {
-    assert.equal(comfortable[prop], value, `packed tokens.css comfortable ${prop}`);
-  }
+  assert.doesNotMatch(root.toString(), /comfortable/i, "packed tokens.css has no comfortable density");
 }
 
 function resolveRegistry(argv) {
@@ -1722,7 +1711,7 @@ async function verifyRealBrowserMount(distDir) {
     const comfortableHeight = await page
       .locator('[data-test="comfortable-zone"] button.j3-button').first()
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
-    assert.equal(comfortableHeight, "32px", "data-density=comfortable must opt in to 32px controls");
+    assert.equal(comfortableHeight, "24px", "data-density=comfortable is removed and must stay compact");
 
     // Verify nested provider in GlobalUsage inherited selectable=true.
     const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button').first();

@@ -21,7 +21,7 @@ variants:
   - id: attributes
     name: Attributes
     description: Bold, dim, italic, underline, inverse and strikethrough.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - focus-visible

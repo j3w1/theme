@@ -7,14 +7,6 @@
     --density-icon: var(--density-compact-icon);
     --density-gap: var(--density-compact-gap);
   }
-
-  [data-density="comfortable"] {
-    --density-control-height: var(--density-comfortable-control-height);
-    --density-row-height: var(--density-comfortable-row-height);
-    --density-control-padding-x: var(--density-comfortable-control-padding-x);
-    --density-icon: var(--density-comfortable-icon);
-    --density-gap: var(--density-comfortable-gap);
-  }
 }
 
 @layer j3.base {

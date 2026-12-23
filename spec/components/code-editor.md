@@ -22,7 +22,7 @@ variants:
   - id: folded
     name: Folded region
     description: A collapsed block with its fold marker and skipped line numbers.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - focus-visible

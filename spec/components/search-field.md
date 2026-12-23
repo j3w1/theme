@@ -17,7 +17,7 @@ variants:
   - id: with-shortcut
     name: With shortcut hint
     description: A kbd hint at the inline end showing the key that focuses the field.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

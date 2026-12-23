@@ -22,7 +22,7 @@ variants:
   - id: with-checks
     name: With checks
     description: menuitemcheckbox items that toggle settings and show the ✓ glyph.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

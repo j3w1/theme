@@ -24,7 +24,7 @@ variants:
   - id: destructive
     name: Destructive
     description: Outline in the danger tone that fills on hover.
-sizes: [compact, comfortable]
+sizes: [compact]
 states: [default, hover, focus-visible, active, disabled, loading]
 tokens:
   root.bg: color.action.primary.bg

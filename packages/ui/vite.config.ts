@@ -16,17 +16,14 @@ function buildDensityCssFromResolved(): string {
   };
   const tokens = resolved.profiles[resolved.defaultProfile].tokens;
   const lines: string[] = ["@layer j3.tokens {"];
-  for (const mode of ["compact", "comfortable"] as const) {
-    // D-038: compact is the default density when no data-density attribute is set.
-    lines.push(mode === "compact" ? '  :root, [data-density="compact"] {' : `  [data-density="${mode}"] {`);
-    for (const key of DENSITY_KEYS) {
-      const value = tokens[`density.${mode}.${key}`]?.css;
-      if (!value) throw new Error(`Missing resolved density token: density.${mode}.${key}`);
-      lines.push(`    --density-${key}: ${value};`);
-    }
-    lines.push("  }");
+  // Compact is the only density; any other data-density value changes nothing.
+  lines.push('  :root, [data-density="compact"] {');
+  for (const key of DENSITY_KEYS) {
+    const value = tokens[`density.compact.${key}`]?.css;
+    if (!value) throw new Error(`Missing resolved density token: density.compact.${key}`);
+    lines.push(`    --density-${key}: ${value};`);
   }
-  lines.push("}");
+  lines.push("  }", "}");
   return `${lines.join("\n")}\n`;
 }
 

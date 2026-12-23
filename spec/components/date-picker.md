@@ -18,7 +18,6 @@ variants:
     name: From / to
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - hover

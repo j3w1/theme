@@ -22,7 +22,7 @@ variants:
     name: Number with stepper
   - id: affix
     name: With prefix and suffix
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

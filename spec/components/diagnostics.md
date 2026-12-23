@@ -19,7 +19,7 @@ variants:
   - id: panel
     name: Problems panel
     description: The listbox of problems with glyphs, counts, locations and rule codes.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

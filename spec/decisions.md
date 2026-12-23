@@ -95,6 +95,7 @@ ordered by topic.
 | D-033 | Rose prose, semantic content headings and inherited bold | accepted | 2026-09-28 | owner (explicit implementation plan) |
 | D-037 | Display and title type sizes | accepted | 2026-10-14 | owner (G2 authority review) |
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
+| D-087 | One density: compact; `data-density="comfortable"` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
@@ -744,6 +745,8 @@ applications. Rule: `spec/foundations.md`, Spacing and density.
 
 **Status.** proposed · 2026-09-06.
 
+Superseded in part by D-087 (the `comfortable` mode is removed).
+
 ## D-033 Rose prose, semantic content headings and inherited bold
 
 **Decision.** Interface, body and long-form prose use rose `#e99499`;
@@ -796,6 +799,8 @@ back to per-component values that were the comfortable ones.
 
 **Status.** accepted · 2026-10-14 · owner (explicit instruction at the G1
 design review). Builds on D-009 (proposed), which defines the two modes.
+
+Superseded in part by D-087 (`comfortable` is no longer an opt-in).
 
 ## D-006 Focus-ring rule
 
@@ -1692,3 +1697,11 @@ The list names each capture (component, state, profile), its SVG child elements,
 **Decision.** `color.v5.busy-ring` = `#2a1414`: the three quiet sides of J3Switch's spinning busy ring, and nothing else. The turning top side stays `color.v5.heading`, and forced colours keep their system colours. It is not `color.v5.track` (`#241414`: panel frames and the checkbox track). This reverses A25.4 R-a, which drew the ring in track to avoid a new role. Source: `design/docs-site-v1.38.html:1041`. Census v24 row 119.
 
 **Status.** accepted · 2026-12-22 · owner (j3w1, decision 236 v1.38 final look, Analyst A205).
+
+## D-087 One density: compact
+
+**Decision.** `compact` is the only density. The `[data-density="comfortable"]` block, the five `density.comfortable.*` tokens and the `comfortable` size in the component specs are removed. An app that still sets `data-density="comfortable"` gets compact. Compact values do not change. The 4.x table styles keep their 36 px rows as a plain value until those pages go. Rule: `spec/foundations.md`, Spacing and density.
+
+**Why.** Rule 7 of the 5.0 plan: "One density: compact. `data-density="comfortable"` is removed". The approved v1.38 (decision 236) says "never reintroduce data-density="comfortable"" (`design/docs-site-v1.38.html:23940`). Analyst A266 found the mode still in the package and asked for its removal before the release. Supersedes D-009 and D-038 in part.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266).

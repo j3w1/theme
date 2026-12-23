@@ -19,7 +19,7 @@ variants:
     name: With shortcut
   - id: long
     name: Long description
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

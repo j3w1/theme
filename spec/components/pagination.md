@@ -17,7 +17,7 @@ variants:
   - id: compact
     name: Compact
     description: Previous and next around a "3 of 12" status; for toolbars and narrow layouts.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

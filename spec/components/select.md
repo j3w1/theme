@@ -20,7 +20,7 @@ variants:
   - id: multiple
     name: Multiple
     description: An always-open listbox; no chevron.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

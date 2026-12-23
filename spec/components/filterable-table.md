@@ -20,7 +20,7 @@ variants:
   - id: loading
     name: Loading
     description: The table carries aria-busy; its body is the ⋯ row and the search field shows the loading glyph.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

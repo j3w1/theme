@@ -17,7 +17,7 @@ variants:
   - id: with-count
     name: With character count
     description: A live count under the box in text.muted.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

@@ -75,7 +75,7 @@ export const componentSchema = (z, { families } = {}) => {
       variants: z
         .array(z.object({ id: z.string().regex(ID), name: z.string().min(1), description: z.string().optional() }).strict())
         .min(1),
-      sizes: z.array(z.enum(["compact", "comfortable"])).min(1),
+      sizes: z.array(z.enum(["compact"])).min(1),
       states: z.array(stateString).min(1).refine((s) => s.includes("default"), { message: "states must include default" }),
       tokens: z.record(z.string().regex(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/), z.string().regex(ROLE_PATH)),
       stateTokens: z

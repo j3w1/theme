@@ -20,7 +20,7 @@ variants:
   - id: current
     name: Current
     description: Navigation link to the page being shown; aria-current="page".
-sizes: [compact, comfortable]
+sizes: [compact]
 states: [default, hover, focus-visible, visited, current]
 tokens:
   root.text: color.text.link

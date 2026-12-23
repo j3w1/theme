@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - checked
@@ -50,7 +49,6 @@ tokens:
   dependency.role-color-status-danger-border: color.status.danger.border
   dependency.role-color-status-danger-text: color.status.danger.text
   dependency.role-color-text-disabled: color.text.disabled
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-focus-ring: focus.ring

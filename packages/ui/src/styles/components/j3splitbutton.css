@@ -62,7 +62,7 @@
     min-height: 36px;
   }
 
-  /* Fixed 8 px horizontal trigger insets keep the 8x5 chevron unclipped in comfortable density. */
+  /* Fixed 8 px horizontal trigger insets keep the 8x5 chevron unclipped. */
   .j3-split-button .j3-split-button-trigger {
     width: 26px;
     min-width: 26px;

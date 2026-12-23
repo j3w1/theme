@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - filled
@@ -42,7 +41,6 @@ tokens:
   dependency.role-color-code-search-match-bg: color.code.search-match-bg
   dependency.role-color-interaction-focus-ring-container: color.interaction.focus.ring-container
   dependency.role-color-surface-code: color.surface.code
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none

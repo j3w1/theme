@@ -18,7 +18,7 @@ variants:
   - id: toggle
     name: Toggle
     description: Holds a boolean through aria-pressed.
-sizes: [compact, comfortable]
+sizes: [compact]
 states: [default, hover, focus-visible, active, disabled, toggled, toggled+focus-visible]
 tokens:
   root.bg: color.action.secondary.bg

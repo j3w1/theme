@@ -16,7 +16,6 @@ variants:
     name: Time
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - hover
