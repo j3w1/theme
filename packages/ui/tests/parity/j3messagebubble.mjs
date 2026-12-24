@@ -11,6 +11,7 @@ const PLATE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w
 
 const A411 = "Analyst A411 (permanent)";
 const A411_LINE = "A411: the live example around v1.38's sample passes on an 18 px line; its #states samples, like the kit, have 20.8. All boxes are equal.";
+const A411_THREAD = "A411: v1.38's conversation passes an 18 px line to the message box; its #states samples, like the kit, have 20.8. All boxes are equal.";
 
 export default {
   id: "j3messagebubble",
@@ -93,6 +94,14 @@ export default {
       props: {
         id: "pm-bubble-link-preview",
         inList: true,
+        above: {
+          own: true,
+          text: "Sí, 18 cajas listas para el lunes.",
+          time: "09:02",
+          state: "read",
+          quote: { sender: "+51 900 000 123", text: "¿Tienen el set de 6 en stock?" },
+          position: "first",
+        },
         own: true,
         text: "Catálogo actualizado:",
         link: {
@@ -108,6 +117,12 @@ export default {
     },
   },
   allow: [
+    { id: "a411-sender-note-root-line-height-s0-8", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-sender-note-root-line-height-s1", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-sender-note-root-line-height-s2", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
+    { id: "a411-link-preview-root-line-height-s0-8", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-link-preview-root-line-height-s1", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-link-preview-root-line-height-s2", ruling: A411, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
     { id: "a411-reactions-root-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-reactions-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "reactions", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-root-line-height-s1", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },

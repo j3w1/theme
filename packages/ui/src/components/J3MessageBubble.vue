@@ -9,7 +9,7 @@ import {
   type J3MessageBubbleSlots,
   type J3MessageQuote,
 } from "../metadata/chat-messages";
-import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
+import { EXTERNAL_LINK_SUFFIX, externalLinkArrow } from "../primitives/external-link";
 import { returnFocus } from "../primitives/interaction";
 import { MESSAGE_LIST_ITEM_KEY, createZoomListenerTracker, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
@@ -133,6 +133,7 @@ onBeforeUnmount(() => {
 });
 
 const isDeleted = computed(() => props.state === "deleted");
+const ExternalArrow = () => externalLinkArrow("j3-message-bubble-link-arrow");
 const isGrouped = computed(() => props.position === "middle" || props.position === "last");
 const pics = computed<readonly string[]>(() => {
   if (props.images?.length) return props.images;
@@ -300,7 +301,7 @@ const accessibleLabel = computed(() =>
               <img v-if="link.image" :src="link.image" alt="" />
               <span>
                 <strong>
-                  {{ link.title }}<span v-if="safeLink.external" class="j3-message-bubble-link-out" aria-hidden="true">↗</span>
+                  {{ link.title }}<span v-if="safeLink.external" class="j3-message-bubble-link-out" aria-hidden="true"><ExternalArrow /></span>
                 </strong>
                 <small v-if="link.description">{{ link.description }}</small>
                 <small v-if="linkHost" class="j3-message-bubble-link-host">{{ linkHost }}</small>
