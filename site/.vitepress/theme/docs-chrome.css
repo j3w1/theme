@@ -506,7 +506,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--v5-size-space-8) var(--v5-size-space-16);
-  line-height: 24px;
+  line-height: var(--v5-size-space-24);
 }
 
 .docs-related-list > a {
@@ -528,7 +528,7 @@ body {
 .docs-icon-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 0 24px;
+  gap: 0 var(--v5-size-space-24);
 }
 
 .docs-icon-links > a {
