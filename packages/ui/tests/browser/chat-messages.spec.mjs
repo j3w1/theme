@@ -34,13 +34,14 @@ const fixture = async (page, { reduced = false } = {}) => {
 };
 
 // The size of a picture-only bubble depends on its row alone: not on the picture, the time or "Sending" (A374).
-async function expectSteadyPictures(page, root, { forwardBeside }) {
+async function expectSteadyPictures(page, root) {
   await expect.poll(() => root.locator('[id^="mb-"][id$="-sent"] img').evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
   for (const scale of [80, 100, 115, 130, 200]) {
     await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
     const cards = await root.locator(".j3-message-bubble-card--media").evaluateAll((all) => Object.fromEntries(all.map((card) => {
       const { width, height } = card.getBoundingClientRect();
-      return [card.closest('[id^="mb-"]').id, { width, height, row: card.parentElement.getBoundingClientRect().width }];
+      const column = card.closest('[id^="mb-"]').parentElement.getBoundingClientRect().width;
+      return [card.closest('[id^="mb-"]').id, { width, height, row: Math.min(0.78 * column, 520) }];
     })));
     for (const column of ["wide", "narrow", "rtl"]) {
       for (const picture of [40, 160, 320]) {
@@ -54,8 +55,7 @@ async function expectSteadyPictures(page, root, { forwardBeside }) {
     }
   }
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
-  // On touch screens the row may wrap, as in v1.38.
-  for (const id of forwardBeside ? ["mb-forward-own", "mb-forward-other"] : []) {
+  for (const id of ["mb-forward-own", "mb-forward-other"]) {
     const gap = await root.locator(`#${id}`).evaluate((el) => {
       const card = el.querySelector(".j3-message-bubble-card").getBoundingClientRect();
       const button = el.querySelector(".j3-message-bubble-forward").getBoundingClientRect();
@@ -72,7 +72,7 @@ test("J3MessageBubble with only a picture keeps its size while it is sent", veri
   variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
   note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
 }), async ({ page }) => {
-  await expectSteadyPictures(page, await fixture(page), { forwardBeside: true });
+  await expectSteadyPictures(page, await fixture(page));
 });
 
 test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
@@ -446,10 +446,10 @@ test.describe("J3MessageBubble on a touch device", () => {
 
   test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
     component: "j3messagebubble", category: "rendering",
-    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
-    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left.",
+    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
+    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
   }), async ({ page }) => {
-    await expectSteadyPictures(page, await fixture(page), { forwardBeside: false });
+    await expectSteadyPictures(page, await fixture(page));
   });
 
   test("tapped J3MessageBubble controls keep no hover look", verification({
