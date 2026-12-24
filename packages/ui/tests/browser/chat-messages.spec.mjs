@@ -96,7 +96,10 @@ async function expectWholeWords(root, page) {
           const range = document.createRange();
           range.selectNodeContents(walk.currentNode);
           const { left, right, top, bottom, width } = range.getBoundingClientRect();
-          if (width > 0 && left >= box.left && right <= box.right && top >= box.top && bottom <= box.bottom) seen.push(word);
+          // A text's box also holds empty space above and below its letters; the letters fill about 0.8em around its middle.
+          const middle = (top + bottom) / 2;
+          const half = 0.4 * parseFloat(getComputedStyle(walk.currentNode.parentElement).fontSize);
+          if (width > 0 && left >= box.left && right <= box.right && middle - half >= box.top && middle + half <= box.bottom) seen.push(word);
         }
         return seen;
       });
