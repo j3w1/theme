@@ -31,8 +31,6 @@ const A214 = {
   cause: "A203 (the golden's list); #586 (half a device pixel inside the list, search icon included); A214 (the open field in the crop margin: the tool moves v1.38's div.j3-fly onto a whole pixel and the field stays)",
   removalTrigger: 586,
 };
-// Temporary until #586: these ten must then be 0 px, and the pins go.
-const A225 = { ruling: "Analyst A225, A231: touch sheet at zoom 1.25 and 1.5, expected 0 px after #586", removalTrigger: 586 };
 
 export default {
   id: "j3multiselect",
@@ -110,7 +108,7 @@ export default {
         "w1440-dpr2-s1": { v138Size: "548x304", kitSize: "536x282", v138Sha256: "b740a15df276b3525110b60c840eb3ab55101060b25d7d61db16afb4d3320bdd", kitSha256: "967f0f3655397ecf2e3aad90cf75b30c69a19b065218e880583f077eebc858b8", changed: 57081 },
         "w1440-dpr2-s1.15": { v138Size: "600x304", kitSize: "590x282", v138Sha256: "f83c21b7ff93f9ef3453125e826e7ef43dbcd37a62a4d18e355796f4b31a62dc", kitSha256: "0901fe29e0811820d565c3fd2e3f9503742db7774485f59e5df2c08d248fdf36", changed: 62888 },
         "w1440-dpr2-s1.3": { v138Size: "654x304", kitSize: "644x282", v138Sha256: "a07bf5ada715dca3b2b8be8a06ccd000d7348a980dd09c66dfc33bcd6db0e798", kitSha256: "463cb05fdf2f2a87e309753235c1803b243762f91a9f4aeb908e96c5e77aa861", changed: 69939 },
-        "w1440-dpr2-s2": { v138Size: "736x304", kitSize: "736x282", v138Sha256: "89198e581de09d03b0280a97f17ae9253b155c30f6ff6040904ad4fbbd1b0304", kitSha256: "1516a438598df9399ef4f6196c9fcbd13c4361cbc549a179773b485be6fb5e42", changed: 83215 },
+        "w1440-dpr2-s2": { v138Size: "736x304", kitSize: "736x282", v138Sha256: "89198e581de09d03b0280a97f17ae9253b155c30f6ff6040904ad4fbbd1b0304", kitSha256: "028fb1363705d4898b35570d296fe660d112a2a1932b6fe275ffe8a51fc8a66b", changed: 83215 },
         "w1280-dpr1-s0.8": { v138Size: "247x152", kitSize: "232x141", v138Sha256: "cf29fe511f461da522fae134839a3f62b02a40b0431065cbcc47b92ad159e8ca", kitSha256: "795ab4ddc3df97dd6fe8e981d8631dbd2e853be13327c6a9e61b5110cc3c7b92", changed: 14085 },
         "w1280-dpr1-s1": { v138Size: "274x152", kitSize: "268x141", v138Sha256: "8c09a532f42094430a6658b91da88a68c254e51fc18b6274a35b96135024c56d", kitSha256: "774a3d3ddc270bc15d47dcc131889ed0f24f0c125c141b9ff7981167f242383d", changed: 15078 },
         "w1280-dpr1-s1.15": { v138Size: "300x152", kitSize: "295x141", v138Sha256: "01a2a51e0fa11dfb915b2f3733764670cf00f9b7880c374a0195eb38a02d454e", kitSha256: "5f051f6cae55c5f0178f78fab7afec23db2b1fb421a2e0f061f528570ac0a204", changed: 16668 },
@@ -120,7 +118,7 @@ export default {
         "w1280-dpr2-s1": { v138Size: "548x304", kitSize: "536x282", v138Sha256: "b740a15df276b3525110b60c840eb3ab55101060b25d7d61db16afb4d3320bdd", kitSha256: "967f0f3655397ecf2e3aad90cf75b30c69a19b065218e880583f077eebc858b8", changed: 57081 },
         "w1280-dpr2-s1.15": { v138Size: "600x304", kitSize: "590x282", v138Sha256: "f83c21b7ff93f9ef3453125e826e7ef43dbcd37a62a4d18e355796f4b31a62dc", kitSha256: "0901fe29e0811820d565c3fd2e3f9503742db7774485f59e5df2c08d248fdf36", changed: 62888 },
         "w1280-dpr2-s1.3": { v138Size: "654x304", kitSize: "644x282", v138Sha256: "a07bf5ada715dca3b2b8be8a06ccd000d7348a980dd09c66dfc33bcd6db0e798", kitSha256: "463cb05fdf2f2a87e309753235c1803b243762f91a9f4aeb908e96c5e77aa861", changed: 69939 },
-        "w1280-dpr2-s2": { v138Size: "736x304", kitSize: "736x282", v138Sha256: "89198e581de09d03b0280a97f17ae9253b155c30f6ff6040904ad4fbbd1b0304", kitSha256: "1516a438598df9399ef4f6196c9fcbd13c4361cbc549a179773b485be6fb5e42", changed: 83215 },
+        "w1280-dpr2-s2": { v138Size: "736x304", kitSize: "736x282", v138Sha256: "89198e581de09d03b0280a97f17ae9253b155c30f6ff6040904ad4fbbd1b0304", kitSha256: "028fb1363705d4898b35570d296fe660d112a2a1932b6fe275ffe8a51fc8a66b", changed: 83215 },
         "w1024-dpr1-s0.8": { v138Size: "247x152", kitSize: "232x141", v138Sha256: "cf29fe511f461da522fae134839a3f62b02a40b0431065cbcc47b92ad159e8ca", kitSha256: "795ab4ddc3df97dd6fe8e981d8631dbd2e853be13327c6a9e61b5110cc3c7b92", changed: 14085 },
         "w1024-dpr1-s1": { v138Size: "274x152", kitSize: "268x141", v138Sha256: "8c09a532f42094430a6658b91da88a68c254e51fc18b6274a35b96135024c56d", kitSha256: "774a3d3ddc270bc15d47dcc131889ed0f24f0c125c141b9ff7981167f242383d", changed: 15078 },
         "w1024-dpr1-s1.15": { v138Size: "300x152", kitSize: "295x141", v138Sha256: "01a2a51e0fa11dfb915b2f3733764670cf00f9b7880c374a0195eb38a02d454e", kitSha256: "5f051f6cae55c5f0178f78fab7afec23db2b1fb421a2e0f061f528570ac0a204", changed: 16668 },
@@ -129,7 +127,7 @@ export default {
         "w1024-dpr2-s0.8": { v138Size: "494x304", kitSize: "464x282", v138Sha256: "05b2985c61f79c00432e06f11c3dc0603a6a9047f538f15743883187d8e9bbe6", kitSha256: "f6a3f2ad641bbaab5f7d410e07587c4fdbf2417556de9abf64d76edf7bc3eefc", changed: 54399 },
         "w1024-dpr2-s1": { v138Size: "548x304", kitSize: "536x282", v138Sha256: "b740a15df276b3525110b60c840eb3ab55101060b25d7d61db16afb4d3320bdd", kitSha256: "967f0f3655397ecf2e3aad90cf75b30c69a19b065218e880583f077eebc858b8", changed: 57081 },
         "w1024-dpr2-s1.15": { v138Size: "600x304", kitSize: "590x282", v138Sha256: "f83c21b7ff93f9ef3453125e826e7ef43dbcd37a62a4d18e355796f4b31a62dc", kitSha256: "0901fe29e0811820d565c3fd2e3f9503742db7774485f59e5df2c08d248fdf36", changed: 62888 },
-        "w1024-dpr2-s1.3": { v138Size: "654x304", kitSize: "644x282", v138Sha256: "a07bf5ada715dca3b2b8be8a06ccd000d7348a980dd09c66dfc33bcd6db0e798", kitSha256: "9b064d2d3ec02582a5a796110e9f596c8e20ba83e757b4ec70d222c9d2c7c70b", changed: 69939 },
+        "w1024-dpr2-s1.3": { v138Size: "654x304", kitSize: "644x282", v138Sha256: "a07bf5ada715dca3b2b8be8a06ccd000d7348a980dd09c66dfc33bcd6db0e798", kitSha256: "463cb05fdf2f2a87e309753235c1803b243762f91a9f4aeb908e96c5e77aa861", changed: 69939 },
         "w1024-dpr2-s2": { v138Size: "736x304", kitSize: "736x282", v138Sha256: "89198e581de09d03b0280a97f17ae9253b155c30f6ff6040904ad4fbbd1b0304", kitSha256: "028fb1363705d4898b35570d296fe660d112a2a1932b6fe275ffe8a51fc8a66b", changed: 83215 },
         "w412-dpr1-s0.8": { v138Size: "247x152", kitSize: "232x141", v138Sha256: "a882cd71267278b270bc7f8b95381599c15951a0a0d80f5145cfdbffa5c25fa8", kitSha256: "795ab4ddc3df97dd6fe8e981d8631dbd2e853be13327c6a9e61b5110cc3c7b92", changed: 14222 },
         "w412-dpr1-s1": { v138Size: "274x152", kitSize: "268x141", v138Sha256: "31e1ab0e98babc2021ac27b8921184de70702b9b863feb0c571358a8add9658a", kitSha256: "774a3d3ddc270bc15d47dcc131889ed0f24f0c125c141b9ff7981167f242383d", changed: 15199 },
@@ -186,76 +184,6 @@ export default {
         "w412-dpr1.5-s1.15": { v138Size: "450x228", kitSize: "443x212", v138Sha256: "761afcfd6cc6d2e6a2857cfda99fd4781cb97f20c2a00be68d2b0338fa558f5a", kitSha256: "3e3c56829270ecdc5496ef4740c510d4ea0a88c15953478ec2960b1567be2d97", changed: 37410 },
         "w412-dpr1.5-s1.3": { v138Size: "491x228", kitSize: "483x212", v138Sha256: "a9e6e5187c6b7e62f93a052612857fb323d49b704c1d85bd89c0a7b30cecf73f", kitSha256: "39ffcaacc46d765373ad167b6291895af112eb858ded388bed9133584895426b", changed: 40894 },
         "w412-dpr1.5-s2": { v138Size: "552x228", kitSize: "552x212", v138Sha256: "dbcbb0c83597bffe665922a69e7e004041011ccdb1ce1f7e02cdba04b89ecc62", kitSha256: "1b8f779a6e1500e444cc9cfc95e2332cc039bc2f8564c4f81f7e90939a1628b5", changed: 49005 },
-      },
-    },
-    {
-      ...A225, id: "a231-open-touch-dpr1-25-s0-8", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 616 + check boxes 700 + option letters 376 + filter left edge 43 + Clear 5 = 1740 px, 0 unassigned. 'Clear' letter edges, same scrolled list as #586, likely the same half pixel; at 0.8 the sheet also starts at a fractional x (A168).",
-      pixels: {
-        "w412-touch-dpr1.25-s0.8": { v138Size: "494x200", kitSize: "494x200", v138Sha256: "b7a4c02f6a49a03f9039b0b1fa115afc122e2a476197cf0e91dac117ef1c18b0", kitSha256: "d3657ad3b9c65c9360bf97734c5a46b6d3ae35da15ed3a861a40a02ed49bb989", changed: 1740 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-25-s1", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 656 + check boxes 700 + option letters 785 + filter left edge 43 = 2184 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.25-s1": { v138Size: "515x200", kitSize: "515x200", v138Sha256: "1e0b9d32fa0ef824c09a81ec688038e1ff5e3a4dca2bb38c04c80a1761cc680b", kitSha256: "cc30f8f3d7c871eff96d3daf208ca3a0f7c63fce426671e69dd247d59a76a09d", changed: 2184 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-25-s1-15", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 656 + check boxes 700 + option letters 381 + filter left edge 43 = 1780 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.25-s1.15": { v138Size: "515x200", kitSize: "515x200", v138Sha256: "b7d1cd5833adf36a60083b3cd89881875288f9ad13f61fe28da7428a726a0eee", kitSha256: "9058b68c8eaa8271df371bd869de96b549359562523cc3f0bdd9c16def026335", changed: 1780 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-25-s1-3", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 656 + check boxes 700 + option letters 1262 + filter left edge 43 = 2661 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.25-s1.3": { v138Size: "515x200", kitSize: "515x200", v138Sha256: "47fd82e812069f06ca5c1e87cb763b370821b45c602b89e1e87d2499bcd2711a", kitSha256: "64f7f1b8ff81332dd8220a3c34b1789bf965a62225c9e0e4a2a0948b509dffc8", changed: 2661 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-25-s2", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 656 + check boxes 700 + option letters 383 + filter left edge 43 = 1782 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.25-s2": { v138Size: "515x200", kitSize: "515x200", v138Sha256: "d208c35d54cef2765567611d1a3f3200fa4cfdd280847c39f0d0a01425a2930a", kitSha256: "78725cec14b9643f732a52cf91b6cb3b9013a78d7a3c059e632dfa4cc9fe97f0", changed: 1782 },
-      },
-    },
-    {
-      ...A225, id: "a231-open-touch-dpr1-5-s0-8", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 1038 + check boxes 927 + option letters 2874 + filter left edge 52 + Clear 2 = 4893 px, 0 unassigned. 'Clear' letter edges, same scrolled list as #586, likely the same half pixel; at 0.8 the sheet also starts at a fractional x (A168).",
-      pixels: {
-        "w412-touch-dpr1.5-s0.8": { v138Size: "593x240", kitSize: "593x240", v138Sha256: "bf5a4ce7b7bda4af84c3cef7e361b37ba664b320876ac95b808bd8eea2b8b153", kitSha256: "9532a146d333b7631a84063f380936584f2d0b5582fc8c4e51b1cdaad6fc7758", changed: 4893 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-5-s1", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 1110 + check boxes 927 + option letters 1951 + filter left edge 52 = 4040 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.5-s1": { v138Size: "618x240", kitSize: "618x240", v138Sha256: "cde3f5a01026618cb34c1a0700cfd918e0eba52cd0c1c78d3d137b7467dcaa42", kitSha256: "834c206812420829b756f74ce1904a4ce676aa0398417d8000b8b4154974e6b1", changed: 4040 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-5-s1-15", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 1110 + check boxes 927 + option letters 681 + filter left edge 52 = 2770 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.5-s1.15": { v138Size: "618x240", kitSize: "618x240", v138Sha256: "453ad763870de704b81aba861ed7733813e4a68855044017175ec4d06dd3d0bb", kitSha256: "473fa2d5109c77540f8eac3f700d25176af5555a31e0d57040db1165df1c5239", changed: 2770 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-5-s1-3", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 1110 + check boxes 927 + option letters 4237 + filter left edge 52 = 6326 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.5-s1.3": { v138Size: "618x240", kitSize: "618x240", v138Sha256: "ed0a57c00a1c4c5ced702b19a948fd41d6d15c71dbcd01a8e1e640e7957d9561", kitSha256: "1745419bd5e9eb2e9a058302572bf95d9162b990f78f63c9d5cfff443c37f14b", changed: 6326 },
-      },
-    },
-    {
-      ...A225, id: "a225-open-touch-dpr1-5-s2", state: "open",
-      cause: "#586: the list starts on half a device pixel. Row edges 1110 + check boxes 927 + option letters 685 + filter left edge 52 = 2774 px, 0 unassigned.",
-      pixels: {
-        "w412-touch-dpr1.5-s2": { v138Size: "618x240", kitSize: "618x240", v138Sha256: "77afea74598982e22d54d7a968e0122612afcebf4769fcebfdf03a77b115fffe", kitSha256: "8a4d530dd80f621e73c28bb867260aed26610c98f34ac1b7433a695b9f9854bb", changed: 2774 },
       },
     },
     { ...A81_13, id: "a81-disabled-root-height-s1-3", state: "disabled", scale: 1.3, part: "root", property: "height", v138: 52.421875, kit: 53.578125 },
