@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { J3InlineEdit, J3TextField } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
 
 const name = ref("Release");
 const draft = ref("Release");
 const notice = ref("");
+watch(name, (value) => { draft.value = value; });
 
 // v1.38 pictures the editing state as its field alone. The keys do what J3InlineEdit does with them.
 function finish(event: KeyboardEvent): void {
+  if (event.isComposing) return;
   if (event.key === "Enter") {
     name.value = draft.value;
     notice.value = "Saved";

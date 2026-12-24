@@ -92,7 +92,7 @@
     "examplesTitle": "Inline in prose",
     "states": [
       "Default",
-      "Hover (#f4eeee)",
+      "Hover",
       "Focus-visible",
       "External",
       "Disabled (38%)"
