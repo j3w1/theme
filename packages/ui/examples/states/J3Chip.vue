@@ -18,6 +18,12 @@ import StateGrid from "../parts/StateGrid.vue";
       </div>
     </div>
     <div class="docs-state-unit">
+      <small>Focus</small>
+      <div class="docs-state-render docs-state-render--hug docs-state-render--focus">
+        <J3Chip label="Forms" />
+      </div>
+    </div>
+    <div class="docs-state-unit">
       <small>Disabled (38%)</small>
       <div class="docs-state-render docs-state-render--hug">
         <J3Chip label="Archived" disabled />

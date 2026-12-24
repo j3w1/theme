@@ -6,6 +6,18 @@ import StateGrid from "../parts/StateGrid.vue";
 <template>
   <StateGrid>
     <div class="docs-state-unit">
+      <small>Clickable hover (#0d0707 lift)</small>
+      <div class="docs-state-render docs-state-render--hover">
+        <J3List :items="[{ label: 'extended' }]">
+          <template #item>
+            <J3ListRow title="extended" interactive>
+              <template #leading><J3Icon name="file" /></template>
+            </J3ListRow>
+          </template>
+        </J3List>
+      </div>
+    </div>
+    <div class="docs-state-unit">
       <small>Current / selected</small>
       <div class="docs-state-render">
         <J3List :items="[{ label: 'default' }]" data-j3-component="J3List" data-j3-state="active">
