@@ -246,18 +246,6 @@ export default {
       },
     },
     {
-      id: "a110-busy-frame-divider-pixels",
-      ruling: "A110: A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR; A87(3) spinner arc",
-      cause: "A107: kit group is a local scroll container (overflow-x:auto, j3w1 option A); frame and divider rows rasterise differently at fractional DPR; A87(3) spinner arc",
-      removalTrigger: "permanent",
-      state: "busy",
-      pixels: {
-        "w1024-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "4d2e6fee4bbad4171d9c32d7043fcd27ee32dec2da4bd75828f3c897cfdee9b5", kitSha256: "e2cde7b1abcac710f4a97f5563643e0ac9afcb149a0f8b45ee97c7606483ea90", changed: 167, maxChannelDelta: 118 }, // maxChannelDelta 118
-        "w1280-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "8920d53474445e24c033e830fc76e15282b32996416b2351dcb4d9abe4d74274", kitSha256: "e2cde7b1abcac710f4a97f5563643e0ac9afcb149a0f8b45ee97c7606483ea90", changed: 167, maxChannelDelta: 118 }, // maxChannelDelta 118
-        "w1440-dpr1.5-s2": { v138Size: "231x48", kitSize: "231x48", v138Sha256: "c378b8d6ac8839f3bf01525a2ba81bbb6ef6ce1adf88098efd25def1332f1c5d", kitSha256: "e2cde7b1abcac710f4a97f5563643e0ac9afcb149a0f8b45ee97c7606483ea90", changed: 167, maxChannelDelta: 118 }, // maxChannelDelta 118
-      },
-    },
-    {
       id: "a361-busy-frame-divider-pixels",
       ruling: "A107 with A361: the kit group is a local scroll container (overflow: auto hidden, j3w1 card option A), so frame and divider rows rasterise differently at fractional DPR",
       cause: "A107 with A361: the kit group is a local scroll container (overflow: auto hidden, j3w1 card option A), so frame and divider rows rasterise differently at fractional DPR",
@@ -286,7 +274,6 @@ export default {
         "w1024-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "134ffb7ff0679d95af1a95e72a2f69feb5c61d607b1a6ff8f34c92fdf75a9a31", changed: 3085, maxChannelDelta: 233 }, // measured docs-scroller shift dx 0, dy 0.640625 CSS px; maxChannelDelta 233
         "w1280-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "134ffb7ff0679d95af1a95e72a2f69feb5c61d607b1a6ff8f34c92fdf75a9a31", changed: 3085, maxChannelDelta: 233 }, // measured docs-scroller shift dx 0, dy 0.515625 CSS px; maxChannelDelta 233
         "w1440-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "f38388d81e7254c2d4fef1c0e172c6f49f37622c003a426c050553c78bcb8561", kitSha256: "134ffb7ff0679d95af1a95e72a2f69feb5c61d607b1a6ff8f34c92fdf75a9a31", changed: 3085, maxChannelDelta: 233 }, // measured docs-scroller shift dx 0, dy 0.515625 CSS px; maxChannelDelta 233
-        "w412-dpr1.5-s2": { v138Size: "273x48", kitSize: "273x48", v138Sha256: "4369eba24c26c61f0ff07de627ab362509629df9db3bd5c49ee5295d4fd8ee36", kitSha256: "544d7cc3dff18760f047270e41b790f8918e9bf7c823d2529cca514a80c73018", changed: 227, maxChannelDelta: 66 }, // measured docs-scroller shift dx 0, dy 0.703125 CSS px; maxChannelDelta 66
       },
     },
     {
@@ -305,15 +292,5 @@ export default {
       },
     },
     // A106 item 5: the busy arc rasterises differently at DPR 2 (values and rects equal), plus five delta-1 glyph-edge pixels.
-    {
-      id: "a106-busy-arc-dpr2-pixels",
-      ruling: "A87(3) spinner arc (11 px, delta 33) + A106 delta-1 label glyph edge (5 px)",
-      cause: "A87(3) spinner arc (11 px, delta 33) + A106 delta-1 label glyph edge (5 px)",
-      removalTrigger: "permanent",
-      state: "busy",
-      pixels: {
-        "w412-touch-dpr2-s2": { v138Size: "308x64", kitSize: "308x64", v138Sha256: "04217af720a752be928ad367d5da04f4d2b0ae30c3e4bae94214101a55b09bea", kitSha256: "96219040851b4f6c2de5c995cc3d3c20c95ebfdfd606a42f9b24e3a98b5a14ed", changed: 16, maxChannelDelta: 33 },
-      },
-    },
   ],
 };
