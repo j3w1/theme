@@ -282,7 +282,13 @@
         color: LinkText;
         line-height: 1;
       }
-      :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
+      /* Forced colours drop gradients, so the strip becomes a real underline in LinkText. */
+      :scope.j3-prose :is(a[href]:is([class~="external"], :not([class]), [class="j3-selectable"]), .j3-prose-ink) {
+        background-image: none;
+        text-decoration: underline LinkText;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.24em;
+      }
       :scope.j3-prose code:not(pre code)[data-copy-chip]:focus-visible { outline-color: Highlight; }
     }
     /* Tables (rule table lines): ui text, one header line, hairlines between short bodies, zebra from 6 rows. */

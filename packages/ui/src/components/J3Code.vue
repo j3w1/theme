@@ -15,7 +15,8 @@ import {
   splitInlinePieces,
   type CodeToken,
 } from "../primitives/code-highlight";
-import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
+import { beginCopy, copyHold } from "../primitives/copy";
+import { useLiveStatus } from "../primitives/live-status";
 import {
   anchorInlineCopy,
   isInlineCopyBlocked,
@@ -37,7 +38,7 @@ defineSlots<J3CodeSlots>();
 
 const config = useJ3Config();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
-const { announce } = useCopyStatus();
+const { announce } = useLiveStatus();
 const baseId = useId();
 const tabId = (index: number) => `${baseId}-tab-${index}`;
 const panelId = `${baseId}-panel`;
