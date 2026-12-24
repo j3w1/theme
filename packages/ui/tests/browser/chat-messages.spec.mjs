@@ -37,25 +37,31 @@ test("J3MessageBubble keeps the time and loading mark of a message being sent cl
   component: "j3messagebubble",
   category: "rendering",
   states: ["sending"],
-  variants: ["own", "text-100", "text-200"],
-  note: "Chromium layout check: the trailing time and loading indicator start after the last letter at 100% and 200% text, and the one-line bubble has the height of a sent one.",
+  variants: ["own", "short", "wrapped", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A328): at all five text sizes the trailing time and 16 px loading mark touch no line of a short or wrapped text and fit the room kept for them, and at 100% a one-line bubble has the height of a sent one.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  for (const scale of ["100%", "200%"]) {
-    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, scale);
-    const box = await root.locator("#mb-sending").evaluate((el) => {
-      const range = document.createRange();
-      const text = el.querySelector(".j3-message-bubble-text");
-      range.selectNodeContents([...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
-      const words = range.getBoundingClientRect();
-      const meta = el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta").getBoundingClientRect();
-      return { textRight: words.right, textBottom: words.bottom, metaLeft: meta.left, metaTop: meta.top, height: el.querySelector(".j3-message-bubble-card").getBoundingClientRect().height };
-    });
-    expect(box.metaTop, `one line at ${scale}`).toBeLessThan(box.textBottom);
-    expect(box.metaLeft, `time after the text at ${scale}`).toBeGreaterThanOrEqual(box.textRight);
-    const sent = await root.locator("#mb-own-read .j3-message-bubble-card").evaluate((el) => el.getBoundingClientRect().height);
-    expect(box.height, `height at ${scale}`).toBeCloseTo(sent, 1);
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    for (const id of ["mb-sending", "mb-sending-long"]) {
+      const box = await root.locator(`#${id}`).evaluate((el) => {
+        const text = el.querySelector(".j3-message-bubble-text");
+        const range = document.createRange();
+        range.selectNodeContents([...text.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+        const meta = el.querySelector(".j3-message-bubble-card > .j3-message-bubble-meta").getBoundingClientRect();
+        const covered = [...range.getClientRects()].filter((line) =>
+          Math.min(line.right, meta.right) - Math.max(line.left, meta.left) > 0.5 && Math.min(line.bottom, meta.bottom) - Math.max(line.top, meta.top) > 0.5);
+        return { lines: range.getClientRects().length, covered: covered.length, meta: meta.width, room: el.querySelector(".j3-message-bubble-meta-spacer").getBoundingClientRect().width };
+      });
+      expect(box.lines, `${id} has text at ${scale}%`).toBeGreaterThan(id === "mb-sending" ? 0 : 1);
+      expect(box.covered, `${id} lines under the time at ${scale}%`).toBe(0);
+      expect(box.room, `${id} room at ${scale}%`).toBeGreaterThanOrEqual(box.meta - 0.5);
+    }
   }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await expect(root.locator("#mb-sending .j3-loading-indicator-ring").last()).toHaveCSS("width", "16px");
+  const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
+  expect(await heightOf("mb-sending")).toBeCloseTo(await heightOf("mb-own-read"), 1);
 });
 
 test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({
