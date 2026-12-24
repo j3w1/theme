@@ -97,6 +97,29 @@ test("J3SheetViewer draws the v5 frame, frozen cells, hover, selection and focus
   await expect(page.locator("#sheet-loading .j3-skeleton")).toBeVisible();
 });
 
+test("J3SheetViewer never widens the page when the window gets narrower, even before its bars are measured again", verification({
+  component, category: "reflow",
+  states: ["multi-sheet-workbook"], variants: ["desktop"],
+  note: "Chromium page width at 412 px right after 1440 px, with every ResizeObserver callback held back, so the sideways bars still have their old length. No claim about what is painted.",
+}), async ({ page }) => {
+  await page.addInitScript(() => {
+    const Native = window.ResizeObserver;
+    window.ResizeObserver = class extends Native {
+      constructor(callback) { super((...args) => { if (!window.holdResize) callback(...args); }); }
+    };
+  });
+  await sheet(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.evaluate(() => { window.holdResize = true; });
+  await page.setViewportSize({ width: 412, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "overflow at 412 px").toBeLessThanOrEqual(0);
+  // The old length is still there, or this test would show nothing.
+  const ends = await page.locator(".j3-sheet-viewer-scroll > .j3-scroll-area-gutter--across > .j3-scroll-area-thumb")
+    .evaluateAll(thumbs => thumbs.map(thumb => thumb.getBoundingClientRect().right));
+  expect(Math.max(...ends)).toBeGreaterThan(412);
+});
+
 test("J3SheetViewer selects by mouse and keyboard, copies tab-separated text and fills the screen", verification({
   component, category: "keyboard",
   states: ["range", "additive-range", "column", "all", "copy", "full-screen"], variants: ["mouse", "keyboard"],

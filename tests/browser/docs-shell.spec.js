@@ -922,6 +922,53 @@ test(
 );
 
 test(
+  "reading text is 72ch wide and 80ch in a window above 1440 px, in the page's own text as in J3Prose",
+  scope(["default"], "Computed maximum widths on one component page at 1440 and 1600 px."),
+  async ({ page }) => {
+    for (const [width, measure] of [[1440, 72], [1600, 80]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3prose/`, { waitUntil: "networkidle" });
+      for (const selector of [".docs-lead", ".docs-section > p", ".j3-prose:not(.docs-prose) p"]) {
+        const [actual, expected] = await page.locator(selector).first().evaluate((el, ch) => {
+          const before = getComputedStyle(el).maxWidth;
+          el.style.maxWidth = `${ch}ch`;
+          return [before, getComputedStyle(el).maxWidth];
+        }, measure);
+        expect(actual, `${selector} at ${width} px`).toBe(expected);
+      }
+    }
+  },
+);
+
+test(
+  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead beside it or on touch below it",
+  scope(["default"], "Positions of the page head only: a mouse at 1440 and 412 px, a touch phone at 412 px. Not the page's own content."),
+  async ({ page, browser }) => {
+    const head = (target) => target.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const start = box("#main").top;
+      const mark = box(".docs-hero-mark");
+      const [title, top, bottom, lead] = [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
+      return { title, top, bottom, lead };
+    });
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(origin, { waitUntil: "networkidle" });
+      expect(await head(page), `${width} px`).toEqual({ title: 36, top: 36, bottom: 92, lead: 69 });
+    }
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(origin, { waitUntil: "networkidle" });
+      const { bottom, lead } = await head(touch);
+      expect(lead).toBe(bottom);
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
   "a still picture beside the main example is drawn in place and is not in Show code",
   scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
   async ({ page }) => {
@@ -1056,6 +1103,38 @@ for (const name of HELD_PAGES) {
     },
   );
 }
+
+test(
+  "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
+  scope(["gallery-crown"], "Both links followed before the next frame, at 1280 px. Focus only; no screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
+    // The view's code loads on its first opening. After that it opens without waiting for anything.
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+    await page.getByRole("link", { name: "Return to examples" }).click();
+    await expect(page.getByRole("link", { name: "Open compact crown layout at full width" })).toBeVisible();
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+    const focused = await page.evaluate(async () => {
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      document.activeElement.blur();
+      const link = (text) => [...document.querySelectorAll("#crown a")].find((a) => a.textContent.includes(text));
+      const until = async (text) => {
+        // Promises only, so no frame runs in between.
+        for (let i = 0; i < 1000 && !link(text); i += 1) await Promise.resolve();
+        return link(text);
+      };
+      let frames = 0;
+      requestAnimationFrame(() => { frames += 1; });
+      (await until("Open compact crown layout")).click();
+      (await until("Return to examples")).click();
+      await until("Open compact crown layout");
+      const before = frames;
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
+    });
+    expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
+  },
+);
 
 test(
   "the article keeps 12 px on its right once while it scrolls, and v1.38's whole margin when it does not",
