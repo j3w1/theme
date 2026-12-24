@@ -275,10 +275,10 @@ test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread
 
 test("J3MessageList without messages shows J3EmptyState, or the empty slot with nothing around it", verification({
   component: "j3messagelist",
-  category: "layout",
+  category: "structure",
   states: ["empty"],
   variants: ["default", "empty-slot"],
-  note: "Chromium geometry at the default desktop size (Analyst A376): the slot's box fills the log exactly, with no padding on any side; without the slot the list draws J3EmptyState titled 'No messages'. No screen reader claim.",
+  note: "Chromium geometry at the default desktop size (Analyst A376): the slot's box starts at the log's top edge and reaches both sides, with no padding there; without the slot the list draws J3EmptyState titled 'No messages'. No screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
 

@@ -4,8 +4,8 @@
 
 - **J3MessageList's empty thread.** The `empty` slot is drawn as it is; the
   list no longer puts padding, centring and a muted colour around it.
-  Migration: an app that fills this slot and wants that room sets it on its
-  own content. Without the slot the list now shows a `J3EmptyState` titled
+  Migration: slot text is now start-aligned, in the normal text colour and at
+  the reading size; an app that wants the old look sets it on its own content. Without the slot the list now shows a `J3EmptyState` titled
   "No messages" instead of a plain line.
 - **`focus.ring-contrast`** (D-040): the 1px dashed control ring in
   `interaction.focus.ring-container`, for controls on a fill and invalid
