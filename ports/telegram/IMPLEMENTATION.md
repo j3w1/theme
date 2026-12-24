@@ -83,7 +83,7 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 | Android unread counts, muted chats too | `heading` on `control`, as J3ChatRow |
 | Android counts of topics never opened / muted ones | `accent` / `muted`, each on its own pale pill (A332, [Limitations](#limitations)) |
 | Progress, music and video seek | `accent` on `track` |
-| Voice waveform | played bars `heading`; unplayed bars `hint` on Android (A327), `muted` on Desktop ([Limitations](#limitations)) |
+| Voice waveform | played bars `heading`; unplayed bars `hint` on both clients (A327, A333; [Limitations](#limitations)) |
 | Code | `syntax-*`; comments take `muted` (A319), because `syntax-comment` is only 4.04:1 on the outgoing code block |
 | Links, accents, verified ticks, list section headers | `link`, `accent` |
 | Error and delete text, Desktop's spelling underline; fills under text or a glyph (delete, swipe, remove, hang up, close, send failed) | `danger`; `red-solid` |

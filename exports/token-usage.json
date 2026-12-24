@@ -665,7 +665,7 @@
             {"port":"codex","reason":"Interface colour role; a Codex tmTheme colours code only.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.action.primary.bg","line":80}},
             {"port":"ghostty","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.action.primary.bg","line":86}},
             {"port":"orca","reason":"Not used: this port takes 5.0 roles only (#746).","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.action.primary.bg","line":914}},
-            {"port":"telegram","reason":"Replaced by color.v5.primary and color.v5.control: this port uses the 5.0 colour roles (A310, A327).","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.action.primary.bg","line":1894}},
+            {"port":"telegram","reason":"Replaced by color.v5.primary, color.v5.control and color.v5.muted: this port uses the 5.0 colour roles (A310, A327, A332).","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.action.primary.bg","line":1894}},
             {"port":"warp","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.action.primary.bg","line":79}}
           ],
           "uses": [
@@ -8192,7 +8192,7 @@
             {"port":"codex","reason":"Interface colour role; a Codex tmTheme colours code only.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.interaction.selection.text","line":168}},
             {"port":"ghostty","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.interaction.selection.text","line":193}},
             {"port":"orca","reason":"No independent Orca public token consumes this role; supported controls use canonical surface and rose foreground roles.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.interaction.selection.text","line":390}},
-            {"port":"telegram","reason":"Replaced by color.v5.heading: this port uses the 5.0 colour roles (A310).","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.interaction.selection.text","line":1886}},
+            {"port":"telegram","reason":"Replaced by color.v5.heading and color.v5.hint: this port uses the 5.0 colour roles (A310, A333).","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.interaction.selection.text","line":1886}},
             {"port":"warp","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.interaction.selection.text","line":187}}
           ],
           "uses": [
@@ -23591,7 +23591,7 @@
             {"port":"codex","reason":"Interface colour role; a Codex tmTheme colours code only.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.text.muted","line":432}},
             {"port":"ghostty","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.text.muted","line":438}},
             {"port":"orca","reason":"Not used: this port takes 5.0 roles only (#746).","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.text.muted","line":890}},
-            {"port":"telegram","reason":"Replaced by color.v5.muted and color.v5.track: this port uses the 5.0 colour roles (A310, A327).","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.text.muted","line":1871}},
+            {"port":"telegram","reason":"Replaced by color.v5.muted, color.v5.track and color.v5.hint: this port uses the 5.0 colour roles (A310, A327, A333).","source":{"file":"ports/telegram/mapping.json","pointer":"/unmapped/color.text.muted","line":1871}},
             {"port":"warp","reason":"Interface colour role; a terminal theme file carries terminal colours only.","source":{"file":"ports/warp/mapping.json","pointer":"/unmapped/color.text.muted","line":433}}
           ],
           "uses": [

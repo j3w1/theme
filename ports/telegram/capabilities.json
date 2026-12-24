@@ -113,7 +113,7 @@
     "color.action.primary.bg": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.primary and color.v5.control: this port uses the 5.0 colour roles (A310, A327)."
+      "reason": "Replaced by color.v5.primary, color.v5.control and color.v5.muted: this port uses the 5.0 colour roles (A310, A327, A332)."
     },
     "color.action.primary.border": {
       "state": "unsupported",
@@ -653,7 +653,7 @@
     "color.interaction.selection.text": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.heading: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.heading and color.v5.hint: this port uses the 5.0 colour roles (A310, A333)."
     },
     "color.interaction.text-selection.bg": {
       "state": "unsupported",
@@ -1983,7 +1983,7 @@
     "color.text.muted": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.muted and color.v5.track: this port uses the 5.0 colour roles (A310, A327)."
+      "reason": "Replaced by color.v5.muted, color.v5.track and color.v5.hint: this port uses the 5.0 colour roles (A310, A327, A333)."
     },
     "color.text.on-action": {
       "state": "out-of-scope",
