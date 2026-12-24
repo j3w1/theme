@@ -15244,7 +15244,6 @@
         "modelValue": {
           "required": false,
           "type": "string | number",
-          "default": "1M",
           "description": "Parent value for modelValue."
         },
         "options": {
@@ -15392,7 +15391,6 @@
         "range": {
           "required": false,
           "type": "string | number",
-          "default": "1M",
           "description": "Selected period for the displayed series."
         },
         "ranges": {

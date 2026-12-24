@@ -2496,7 +2496,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | `"1M"` | Parent value for modelValue. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `options` | `readonly J3SegmentedItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | `"Time range"` | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
@@ -2518,7 +2518,7 @@ Import from `@j3w1/ui`.
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
 | `baseline` | `number` | No | — | Reference level for gains and losses. |
-| `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
+| `range` | `string \| number` | No | — | Selected period for the displayed series. |
 | `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
 | `asOf` | `string` | No | — | Time of the latest price. Without it the “As of” part is left out. |
 | `source` | `string` | No | — | Origin of the displayed data. |

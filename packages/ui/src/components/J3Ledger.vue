@@ -122,7 +122,8 @@ function renderEvidence(row: J3LedgerItem): VNode | null {
 
 function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
   const muted = isRowMuted(row);
-  const [stState, stDefaultLabel] = resolveLedgerStatus(row.status);
+  const status = resolveLedgerStatus(row.status);
+  const statusLabel = row.statusLabel || status?.[1];
   const leading = row.initials || row.avatar
     ? h(
         "span",
@@ -171,11 +172,9 @@ function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
           disabled: row.status === "declined",
           selectable: selectable.value,
         }),
-        h(J3Status, {
-          state: stState,
-          label: row.statusLabel || stDefaultLabel,
-          selectable: selectable.value,
-        }),
+        statusLabel
+          ? h(J3Status, { state: status?.[0] ?? "queued", label: statusLabel, selectable: selectable.value })
+          : null,
       ]),
     ],
   );
@@ -201,16 +200,18 @@ const listNode = computed<VNode>(() => {
       { class: "j3-ledger-groups", role: "list", "aria-label": props.label },
       dayGroups.value.map((group) =>
         h("div", { key: group.day, class: "j3-ledger-day-group" }, [
-          h("div", { class: "j3-ledger-day-head" }, [
-            h("span", { class: "j3-ledger-day-label" }, group.day),
-            group.totals.length === 1
-              ? renderDayTotal(group.totals[0]!, false)
-              : h(
-                  "div",
-                  { class: "j3-ledger-day-totals" },
-                  group.totals.map((total) => renderDayTotal(total, true)),
-                ),
-          ]),
+          group.day
+            ? h("div", { class: "j3-ledger-day-head" }, [
+                h("span", { class: "j3-ledger-day-label" }, group.day),
+                group.totals.length === 1
+                  ? renderDayTotal(group.totals[0]!, false)
+                  : h(
+                      "div",
+                      { class: "j3-ledger-day-totals" },
+                      group.totals.map((total) => renderDayTotal(total, true)),
+                    ),
+              ])
+            : null,
           ...group.rows.map((row, idx) => renderRow(row, idx)),
         ]),
       ),

@@ -817,6 +817,18 @@ describe("J3FxConverter", () => {
 });
 
 describe("J3TimeRange", () => {
+  it("marks no range that the app did not give, alone and in J3PriceChart (#382)", () => {
+    const roots: Element[] = [mount(J3TimeRange).element, mount(J3PriceChart, { props: { points: [1, 2, 3] } }).element];
+    for (const root of roots) {
+      const radios = [...root.querySelectorAll("button[role='radio']")];
+      expect(radios.length).toBeGreaterThan(0);
+      expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(radios.map(() => "false"));
+      expect(radios.map((radio) => radio.getAttribute("tabindex"))).toEqual(radios.map((_, index) => (index ? "-1" : "0")));
+    }
+    const chart = mount(J3PriceChart, { props: { points: [1, 2, 3], range: "3M" } });
+    expect(chart.get("button[aria-checked='true']").text()).toBe("3M");
+  });
+
   it("renders standard finance options, emits update:modelValue and custom, and supports keyboard navigation", async () => {
     const wrapper = mount(J3TimeRange, { props: { modelValue: "1M" } });
     expect(wrapper.attributes("data-j3-cmp")).toBe("J3TimeRange");

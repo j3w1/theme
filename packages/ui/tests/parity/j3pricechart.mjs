@@ -40,6 +40,7 @@ export default {
       props: {
         title: "Treasury net value",
         currency: "USD",
+        range: "1M",
         points,
         baseline: 119000,
         asOf: "14:02",
@@ -54,6 +55,7 @@ export default {
       props: {
         title: "Treasury net value",
         currency: "USD",
+        range: "1M",
         points,
         asOf: "13:15",
         stale: true,

@@ -104,7 +104,7 @@ const props = withDefaults(defineProps<J3PriceChartProps>(), {
   currency: "USD",
   points: undefined,
   baseline: undefined,
-  range: "1M",
+  range: undefined,
   ranges: undefined,
   asOf: undefined,
   source: undefined,

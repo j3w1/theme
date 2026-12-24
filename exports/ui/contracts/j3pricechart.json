@@ -41,8 +41,7 @@
       "range": {
         "type": "string | number",
         "required": false,
-        "description": "Selected period for the displayed series.",
-        "default": "1M"
+        "description": "Selected period for the displayed series."
       },
       "ranges": {
         "type": "readonly J3SegmentedItem[]",
