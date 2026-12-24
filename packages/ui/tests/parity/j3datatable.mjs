@@ -27,6 +27,39 @@ const rows = [
   { id: "R16", label: "Shelf markers", count: 42, state: "ok", date: "Dec 11" },
 ];
 
+// The page's main example (Usage.vue:439) has the inline filter row (A434): a text filter, a select and a column without
+// one. Its table is captured without the toolbar and the pager. v1.38 starts with "tab" typed in, so the empty text
+// filter is reached by pressing its clear button.
+const filterTable = "#example .j3-data-table > .j3-table-wrap";
+const filterProps = {
+  stack: false,
+  label: "Component states",
+  columns: [
+    { key: "id", label: "Component", filter: "text" },
+    { key: "group", label: "Group", filter: ["Navigation", "Data display", "Actions"] },
+    { key: "states", label: "States", numeric: true },
+  ],
+  rows: [
+    { id: "J3Tabs", group: "Navigation", states: 7 },
+    { id: "J3Table", group: "Data display", states: 5 },
+    { id: "J3DataTable", group: "Data display", states: 8 },
+    { id: "J3Button", group: "Actions", states: 6 },
+    { id: "J3Menu", group: "Navigation", states: 4 },
+    { id: "J3IconButton", group: "Actions", states: 5 },
+  ],
+  filterable: true,
+  selectRows: true,
+  selected: ["J3Tabs"],
+  pageSize: 2,
+  sort: { key: "id", direction: "desc" },
+};
+
+const FILTER_PARTS = {
+  filterCell: "table thead > tr:nth-child(2) > th:nth-child(2)",
+  textFilter: "table thead > tr:nth-child(2) :is(.input-box, .j3-text-field-box)",
+  selectFilter: "table thead > tr:nth-child(2) :is(.j3-picker, .j3-select-trigger)",
+};
+
 export default {
   id: "j3datatable",
   route: "/components/j3datatable/",
@@ -45,7 +78,6 @@ export default {
   },
   parts: {
     root: ":scope",
-    switchTrack: 'button[role="switch"] > span:first-child',
     table: "table",
     orderHeader: "table thead > tr:first-child > th:first-child",
     firstRow: "table tbody:first-of-type > tr:first-child",
@@ -57,14 +89,32 @@ export default {
       drive: "rest",
       v138,
       kit,
+      parts: { switchTrack: 'button[role="switch"] > span:first-child' },
+    },
+    "filters-typed": {
+      inventory: "Inline filter row, text typed in (A434)",
+      drive: "rest",
+      v138: filterTable,
+      kit: `${kit} > .j3-table-wrap`,
+      parts: { ...FILTER_PARTS, clearFilter: "table thead > tr:nth-child(2) :is(.input-box > .btn, .j3-text-field-clear)" },
+      props: { ...filterProps, filters: { id: "tab", group: "" } },
+    },
+    filters: {
+      inventory: "Inline filter row, no text (A434)",
+      drive: "rest",
+      v138: filterTable,
+      v138Open: { trigger: "#example .j3-filters .input-box > .btn.icon-only", whenHidden: false },
+      kit: `${kit} > .j3-table-wrap`,
+      parts: FILTER_PARTS,
+      props: { ...filterProps, filters: { id: "", group: "" } },
     },
   },
   allow: [
-    { id: "a113-root-line-height-s0-8", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 0.8, part: "root", property: "line-height", v138: "16.64px", kit: "14.4px" },
-    { id: "a113-root-line-height-s1", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 1, part: "root", property: "line-height", v138: "20.8px", kit: "18px" },
-    { id: "a113-root-line-height-s1-15", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 1.15, part: "root", property: "line-height", v138: "23.92px", kit: "20.7px" },
-    { id: "a113-root-line-height-s1-3", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
-    { id: "a113-root-line-height-s2", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, scale: 2, part: "root", property: "line-height", v138: "41.6px", kit: "36px" },
+    { id: "a113-root-line-height-s0-8", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, state: "rest", scale: 0.8, part: "root", property: "line-height", v138: "16.64px", kit: "14.4px" },
+    { id: "a113-root-line-height-s1", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, state: "rest", scale: 1, part: "root", property: "line-height", v138: "20.8px", kit: "18px" },
+    { id: "a113-root-line-height-s1-15", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, state: "rest", scale: 1.15, part: "root", property: "line-height", v138: "23.92px", kit: "20.7px" },
+    { id: "a113-root-line-height-s1-3", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, state: "rest", scale: 1.3, part: "root", property: "line-height", v138: "27.04px", kit: "23.4px" },
+    { id: "a113-root-line-height-s2", ruling: A113_LINE_HEIGHT, cause: A113_LINE_HEIGHT_CAUSE, removalTrigger: PERMANENT, state: "rest", scale: 2, part: "root", property: "line-height", v138: "41.6px", kit: "36px" },
     ...[1024, 1280, 1440].map((width) => ({
       id: `a54-rest-w${width}-dpr1-5-s2-shift`,
       ruling:

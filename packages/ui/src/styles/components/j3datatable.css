@@ -190,14 +190,10 @@
     outline-offset: -3px;
   }
 
-  /* Inline per-column filter row. */
+  /* Inline per-column filter row. The cells keep J3Table's 6 px, the text field its own 34 px box and 32 px clear
+     button, and a select is as wide as its content (A434). */
   .j3-data-table .j3-table:has(.j3-data-table-filters) :is(td, th) {
     padding-inline: var(--v5-size-space-6);
-  }
-
-  .j3-data-table .j3-table .j3-data-table-filters th {
-    padding: 3px var(--v5-size-space-6);
-    background: var(--color-v5-canvas);
   }
 
   .j3-data-table .j3-data-table-filters :is(.j3-text-field-label, .j3-select-label) {
@@ -210,22 +206,15 @@
 
   .j3-data-table .j3-data-table-filters :is(.j3-text-field, .j3-select) {
     min-width: 92px;
-    width: 100%;
   }
 
-  .j3-data-table .j3-data-table-filters .j3-text-field-box {
-    height: var(--v5-size-control-height);
-    min-height: var(--v5-size-control-height);
+  .j3-data-table .j3-data-table-filters .j3-text-field {
+    width: 100%;
   }
 
   .j3-data-table .j3-data-table-filters .j3-text-field-input {
     width: 0;
     min-width: 0;
-  }
-
-  .j3-data-table .j3-data-table-filters .j3-text-field-clear {
-    width: var(--v5-size-space-20);
-    height: 22px;
   }
 
   .j3-data-table .j3-data-table-filters .j3-select-trigger {
