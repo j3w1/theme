@@ -357,7 +357,7 @@ export default {
     {
       id: "a361-disabled-two-v138-forms",
       ruling: "A361 as A255, with A220 / A26.2 (permanent)",
-      cause: "A220: v1.38 sets no placeholder colour on the composer; the browser's grey shows, where the kit keeps color.v5.muted. A26.2: the faded outlines and icons differ by at most 3 colour steps; values and positions equal. A329, as A255: v1.38's own picture has two forms at this place (seen on azure and aws); the kit's is always the same. A361: each form has its own count; the largest colour step is 36 in the second one.",
+      cause: "A220: v1.38 sets no placeholder colour on the composer; the browser's grey shows, where the kit keeps color.v5.muted. A26.2: the faded outlines and icons differ by at most 3 colour steps; values and positions equal. A361: v1.38's own picture has two forms here, each with its own count; the kit's is always the same. The largest colour step is 36, in the second form.",
       removalTrigger: "permanent",
       state: "disabled",
       count: 1,
