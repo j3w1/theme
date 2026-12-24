@@ -17,6 +17,8 @@ const valueOf = (exported, role, kind) => {
   const v = token.value;
   if (kind === "color" && typeof v === "object" && v?.hex) return v.hex.toLowerCase();
   if (kind === "px" && typeof v === "object" && v?.unit === "px") return v.value;
+  // 5.0 type sizes are rem at a 16 px root; ChatGPT takes whole px.
+  if (kind === "px" && typeof v === "object" && v?.unit === "rem") return Math.round(v.value * 16);
   throw new Error(`ports/chatgpt: ${role} is not a ${kind === "px" ? "px size" : "colour"}`);
 };
 

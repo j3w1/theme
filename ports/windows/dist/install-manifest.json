@@ -60,11 +60,11 @@
     },
     {
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "0b9e616d1ed9f14a4cd54336a2ccd1e1086c7ff10560d670de70f8940083983a"
+      "sha256": "6ff672f0658c72219e561d60b50c63469b014b083635715a843cc2c387b3f20a"
     },
     {
       "path": "dist/markdown-theme.css",
-      "sha256": "d3880452892f3ba46d7a9f8a761fa8ec6a0782f69c569a6f0593b64362f917a3"
+      "sha256": "a514f92ae9ec7cd2cea0d61a308fe36daaa47ff8f55e6357eb981d54203089b7"
     },
     {
       "path": "dist/j3w1-powertoys-markdown.json",
@@ -72,7 +72,7 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "79efb4f7af81ae545b756c938390a180edc4a914ad1e1e6f69de447cb74de017"
+      "sha256": "82695d4560a5ef7b01669d890d2d8f4a92e6cfe6307190ef3dcc695a4aee8545"
     },
     {
       "path": "dist/terminal-fragment.json",
@@ -212,7 +212,7 @@
     },
     {
       "path": "host.json",
-      "sha256": "31122296f380c4a8b4219d9c83377924a23f3fa3fb16e76bd2061aef135c319f"
+      "sha256": "755bcd227bf0c7eaf2b22e95a26b733b37a30df78cca2e396f07dd10840e1402"
     }
   ]
 }

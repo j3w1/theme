@@ -150,12 +150,12 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
 
 test("roles a format cannot carry stay unmapped with a reason", () => {
   const byId = Object.fromEntries(ports.map((entry) => [entry.port.id, entry.mapping]));
-  for (const role of ["color.terminal.selection-bg", "color.terminal.selection-text", "color.border.divider"]) assert.ok(byId.warp.unmapped[role], role);
+  for (const role of ["color.terminal.selection-bg", "color.terminal.selection-text", "color.v5.line"]) assert.ok(byId.warp.unmapped[role], role);
   for (const role of ["font.line-height.terminal", "font.letter-spacing.terminal", "color.surface.terminal"]) assert.ok(byId.orca.unmapped[role], role);
   assert.ok(byId.ghostty.unmapped["font.family.mono"]);
   for (const role of ["color.code.syntax.keyword", "color.text.link", "color.terminal.ansi.1"]) assert.ok(byId["claude-code"].unmapped[role], role);
   for (const role of ["color.terminal.ansi.1", "color.diff.added.gutter"]) assert.ok(byId.codex.unmapped[role], role);
-  assert.match(byId.codex.unmapped["color.code.bg"], /globals\.background/, "a carried global names its key");
+  assert.match(byId.codex.unmapped["color.v5.canvas"], /globals\.background/, "a carried global names its key");
 });
 
 test("mapping.json and host.json agree key for key, and a disagreement fails generation", async () => {

@@ -18,10 +18,10 @@
     "native.selection": "#5a1512",
     "cursor.foreground": "#000000",
     "cursor.outline": "#e53935",
-    "powertoys.highlight": "#e53935",
+    "powertoys.highlight": "#701713",
     "powertoys.inactive": "#070303",
     "powertoys.border": "#c81a1a",
-    "powertoys.number": "#ffa2a7",
+    "powertoys.number": "#f4eeee",
     "font.family": "\"Hack Nerd Font\", \"Hack Nerd Font Mono\", \"J3 CJK\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"PingFang SC\", \"HarmonyOS Sans SC\", \"Noto Sans CJK SC\", \"Source Han Sans SC\", monospace",
     "terminal.ansi.0": "#000000",
     "terminal.ansi.1": "#f07178",
@@ -169,7 +169,7 @@
       "id": "j3w1-powertoys-markdown",
       "version": "1.4.5",
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "0b9e616d1ed9f14a4cd54336a2ccd1e1086c7ff10560d670de70f8940083983a"
+      "sha256": "6ff672f0658c72219e561d60b50c63469b014b083635715a843cc2c387b3f20a"
     }
   ],
   "adapterExclusions": [],
