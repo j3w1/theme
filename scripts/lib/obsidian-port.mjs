@@ -525,11 +525,11 @@ export const OBSIDIAN_RULES = [
     "properties": {
       "--text-color": "color",
       "color": "color",
-      "background-color": "color",
       "border-color": "color"
     },
-    "reason": "Native disabled button uses opacity; explicit disabled roles retain contrast accounting.",
+    "reason": "Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change.",
     "fixed": {
+      "background-color": "transparent",
       "opacity": "1"
     }
   },
@@ -538,11 +538,11 @@ export const OBSIDIAN_RULES = [
     "properties": {
       "--text-color": "color",
       "color": "color",
-      "background-color": "color",
       "border-color": "color"
     },
-    "reason": "Native disabled button uses opacity; explicit disabled roles retain contrast accounting.",
+    "reason": "Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change.",
     "fixed": {
+      "background-color": "transparent",
       "opacity": "1"
     }
   },

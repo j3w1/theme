@@ -28,9 +28,7 @@
       "--settings-background",
       "--setting-items-background",
       "--modal-sidebar-background",
-      "--search-result-background",
-      ".theme-dark button:not(.clickable-icon)[disabled] | background-color",
-      ".theme-dark button:not(.clickable-icon)[aria-disabled=\"true\"] | background-color"
+      "--search-result-background"
     ],
     "color.v5.raised": [
       "--background-secondary-alt",
@@ -138,8 +136,6 @@
       "--metadata-divider-color",
       "--code-border-color",
       "--tab-outline-color",
-      ".theme-dark button:not(.clickable-icon)[disabled] | border-color",
-      ".theme-dark button:not(.clickable-icon)[aria-disabled=\"true\"] | border-color",
       "--indentation-guide-color",
       "--indentation-guide-color-active"
     ],
@@ -156,9 +152,7 @@
       ".theme-dark .workspace-tab-header-container .workspace-tab-header.is-active | background-color",
       ".theme-dark .workspace-tab-header-container .workspace-tab-header.is-active:hover | background-color",
       "--background-modifier-active-hover",
-      ".theme-dark .markdown-source-view.mod-cm6 .cm-scroller | --text-selection"
-    ],
-    "color.interaction.text-selection.bg": [
+      ".theme-dark .markdown-source-view.mod-cm6 .cm-scroller | --text-selection",
       "--text-selection"
     ],
     "color.v5.hover": [
@@ -327,7 +321,7 @@
     "color.v5.edge": [
       ".theme-dark button:not(.clickable-icon) | border-color"
     ],
-    "color.text.disabled": [
+    "color.v5.hint": [
       ".theme-dark button:not(.clickable-icon)[disabled] | --text-color",
       ".theme-dark button:not(.clickable-icon)[aria-disabled=\"true\"] | --text-color",
       ".theme-dark button:not(.clickable-icon)[disabled] | color",
@@ -361,6 +355,10 @@
       ".theme-dark button.mod-destructive:hover | --background-modifier-border-focus",
       ".theme-dark button.mod-destructive.mobile-tap | --text-color",
       ".theme-dark button.mod-destructive.mobile-tap | --background-modifier-border-focus"
+    ],
+    "color.v5.disabled-border": [
+      ".theme-dark button:not(.clickable-icon)[disabled] | border-color",
+      ".theme-dark button:not(.clickable-icon)[aria-disabled=\"true\"] | border-color"
     ]
   },
   "unmapped": {
@@ -434,7 +432,7 @@
     "color.interaction.drop-target": "Host drag/drop affordances and native data colors remain; no dashed drop-target replacement is installed.",
     "color.interaction.marquee": "Canvas/Graph marquee and user data selection are outside this Markdown/chrome port.",
     "color.interaction.text-selection.text": "Obsidian native text-selection changes its fill and preserves content/syntax foregrounds; no global ::selection foreground override is installed.",
-    "color.interaction.text-selection.tint": "Obsidian preserves text colour inside a selection. D-041 darkens the opaque text-selection.bg so ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role.",
+    "color.interaction.text-selection.tint": "Obsidian preserves text colour inside a selection. The opaque color.v5.select fill lets ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role.",
     "color.primitive.alpha.black-55": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.alpha.black-65": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
     "color.primitive.alpha.red-12": "Inspection-only primitive; Obsidian consumes semantic roles, never primitives.",
@@ -690,7 +688,6 @@
     "color.v5.diff-add": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.diff-change": "color.v5.diff-change: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.diff-remove": "color.v5.diff-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.disabled-border": "color.v5.disabled-border: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider": "color.v5.divider: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider-accent": "color.v5.divider-accent: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider-start": "color.v5.divider-start: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -708,7 +705,6 @@
     "color.v5.hairline": "color.v5.hairline: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.header-separator": "color.v5.header-separator: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.icon": "color.v5.icon: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.hint": "color.v5.hint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.inline-frame": "color.v5.inline-frame: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.inline-tint": "color.v5.inline-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.instagram": "color.v5.instagram: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -926,7 +922,7 @@
     "color.interaction.scrollbar.track": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint.",
     "color.action.secondary.bg": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint.",
     "color.surface.default": "Replaced by color.v5.strip, the 5.0 role for what these keys paint.",
-    "color.interaction.disabled.bg": "Replaced by color.v5.strip, the 5.0 role for what these keys paint.",
+    "color.interaction.disabled.bg": "Disabled buttons have a transparent fill in 5.0, written as a plain value in the port.",
     "color.surface.raised": "Replaced by color.v5.raised, the 5.0 role for what these keys paint.",
     "color.surface.chrome-alt": "Replaced by color.v5.raised, the 5.0 role for what these keys paint.",
     "color.surface.overlay": "Replaced by color.v5.raised, the 5.0 role for what these keys paint.",
@@ -959,7 +955,7 @@
     "color.action.primary.border": "Replaced by color.v5.active, the 5.0 role for what these keys paint.",
     "color.border.divider": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
     "color.border.default": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
-    "color.border.disabled": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
+    "color.border.disabled": "Replaced by color.v5.disabled-border, the 5.0 role for what these keys paint.",
     "color.border.selected-indicator-inactive": "Replaced by color.v5.structure, the 5.0 role for what these keys paint.",
     "color.action.secondary.border": "Replaced by color.v5.edge, the 5.0 role for what these keys paint.",
     "color.interaction.focus.ring": "Replaced by color.v5.focus, the 5.0 role for what these keys paint.",
@@ -989,6 +985,8 @@
     "focus.offset": "Written as a plain -2px on the prompt field, whose host clips an outside ring; 5.0 has no token for this offset.",
     "border.width.emphasis": "Written as a plain 2px on the selection indicators; 5.0 has no width token of this size.",
     "space.32": "Written as a plain 32px minimum height on the prompt field; 5.0 has no size token of this value.",
-    "color.code.indent-guide": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
+    "color.code.indent-guide": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
+    "color.interaction.text-selection.bg": "Replaced by color.v5.select, the 5.0 role for what these keys paint.",
+    "color.text.disabled": "Replaced by color.v5.hint, the 5.0 role for what these keys paint."
   }
 }

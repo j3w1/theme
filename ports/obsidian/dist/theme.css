@@ -463,21 +463,21 @@
   border-style: solid;
 }
 
-/* Native disabled button uses opacity; explicit disabled roles retain contrast accounting. */
+/* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[disabled] {
-  --text-color: #a3676b;
-  color: #a3676b;
-  background-color: #0d0707;
-  border-color: #482b2b;
+  --text-color: #b06f73;
+  color: #b06f73;
+  border-color: #2a1a1a;
+  background-color: transparent;
   opacity: 1;
 }
 
-/* Native disabled button uses opacity; explicit disabled roles retain contrast accounting. */
+/* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[aria-disabled="true"] {
-  --text-color: #a3676b;
-  color: #a3676b;
-  background-color: #0d0707;
-  border-color: #482b2b;
+  --text-color: #b06f73;
+  color: #b06f73;
+  border-color: #2a1a1a;
+  background-color: transparent;
   opacity: 1;
 }
 

@@ -180,7 +180,7 @@
     "color.border.disabled": {
       "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
+      "reason": "Replaced by color.v5.disabled-border, the 5.0 role for what these keys paint."
     },
     "color.border.divider": {
       "state": "out-of-scope",
@@ -575,7 +575,7 @@
     "color.interaction.disabled.bg": {
       "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Replaced by color.v5.strip, the 5.0 role for what these keys paint."
+      "reason": "Disabled buttons have a transparent fill in 5.0, written as a plain value in the port."
     },
     "color.interaction.drop-target": {
       "state": "inherited",
@@ -648,9 +648,9 @@
       "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.interaction.text-selection.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.select, the 5.0 role for what these keys paint."
     },
     "color.interaction.text-selection.text": {
       "state": "inherited",
@@ -660,7 +660,7 @@
     "color.interaction.text-selection.tint": {
       "state": "unsupported",
       "surface": "interface",
-      "reason": "Obsidian preserves text colour inside a selection. D-041 darkens the opaque text-selection.bg so ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role."
+      "reason": "Obsidian preserves text colour inside a selection. The opaque color.v5.select fill lets ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role."
     },
     "color.primitive.alpha.black-55": {
       "state": "out-of-scope",
@@ -1938,9 +1938,9 @@
       "reason": "Replaced by color.v5.text, the 5.0 role for what these keys paint."
     },
     "color.text.disabled": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.hint, the 5.0 role for what these keys paint."
     },
     "color.text.heading": {
       "state": "out-of-scope",
@@ -2103,9 +2103,9 @@
       "reason": "color.v5.diff-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.disabled-border": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.disabled-border: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.divider": {
       "state": "out-of-scope",
@@ -2213,9 +2213,9 @@
       "reason": "color.v5.icon: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.hint": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.hint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.hover": {
       "state": "mapped",

@@ -88,7 +88,10 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
   focus shadow recolored. Destructive confirmations keep their
   `color.v5.red-solid` fill in every enabled state. Warning confirmations keep
   desktop error fills and mobile standard-button fills (`color.v5.canvas`),
-  with danger text measured on that fill. Disabled/aria-disabled overrides win over all variants.
+  with danger text measured on that fill. Disabled and
+  aria-disabled buttons share one look for every variant, with no hover or press
+  change: a `color.v5.hint` label at full opacity, a transparent fill and a
+  `color.v5.disabled-border` frame.
 - Native action variables conflate pressed/hover states. Unmapped action,
   inactive-navigation, diagnostic stripe/underline and editor search/current-
   line roles have precise capability reasons; equal hex values add no coverage.
@@ -111,7 +114,8 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
   meets the text floor on `--text-selection`; Search `:hover`, `.mobile-tap`
   and ordinary Reading View selection now retain readable text. The
   muted/faint UI foregrounds also meet the 4.5:1 text floor on the dark
-  red selection fill. D-041 uses this deeper fill because the host preserves
+  red `color.v5.select` fill. The port uses this fill, not the brighter
+  `color.v5.selection`, because the host preserves
   foregrounds during selection; ordinary rose text must remain readable.
   CM6's scoped fill passes for ordinary text in synthetic cascade tests;
   selected syntax handling remains host-owned. This limitation is explicit,
@@ -189,8 +193,8 @@ source-audited, not validated in a running app; regression contracts pin scope.
 | `.theme-dark select` | Select uses decorative input shadow as edge; add real border. |
 | `.theme-dark .dropdown` | Dropdown uses decorative input shadow as edge; add real border. |
 | `.theme-dark .combobox-button` | Combobox uses decorative input shadow as edge; add real border. |
-| `.theme-dark button:not(.clickable-icon)[disabled]` | Native disabled opacity replaced by explicit contrast-accounted roles. |
-| `.theme-dark button:not(.clickable-icon)[aria-disabled="true"]` | Native aria-disabled opacity replaced by explicit roles. |
+| `.theme-dark button:not(.clickable-icon)[disabled]` | Native disabled opacity replaced by one full-opacity look with a measurable label contrast. |
+| `.theme-dark button:not(.clickable-icon)[aria-disabled="true"]` | Native aria-disabled opacity replaced by the same look. |
 | `.theme-dark .prompt input.prompt-input:hover` | Native hover forces transparency; retain fill/border under `(hover: hover)`. |
 | `.theme-dark .workspace-tab-header-container .workspace-tab-header.is-active:hover` | Active sidebar hover borrows hover fill; selection wins under `(hover: hover)`. |
 | `.theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active` | Inactive tabs have text but no inactive fill/indicator variables. |

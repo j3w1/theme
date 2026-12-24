@@ -16,7 +16,7 @@ const emitted = obsidianArtifacts({ manifest, port, mapping, resolved }).find(f 
 const audit = await readJson("tests/fixtures/obsidian-hooks.json");
 const role = name => toCss(resolved.get(name).type, resolved.get(name).resolved);
 const color = hex => {
-  if (hex === "rgb(0 0 0 / 0%)") return { colorSpace: "srgb", components: [0, 0, 0], alpha: 0, hex: "#000000" };
+  if (hex === "transparent") return { colorSpace: "srgb", components: [0, 0, 0], alpha: 0, hex: "#000000" };
   assert.match(hex, /^#[0-9a-f]{6}$/);
   return colorValue(hex);
 };
@@ -106,11 +106,12 @@ for (const { version } of audit.versions) {
           const plainDanger = variant.includes("mod-destructive") && !variant.includes("mod-cta");
           const dangerInteraction = plainDanger && (states.includes("hover") || state === "mobile-tap");
           const filledDanger = variant.includes("mod-warning") || (variant.includes("mod-destructive") && variant.includes("mod-cta"));
-          const expected = disabled ? role("color.text.disabled") : mobile && variant.includes("mod-warning") ? role("color.v5.danger") : filledDanger ? role("color.v5.heading") : dangerInteraction ? role("color.v5.heading") : plainDanger ? role("color.v5.danger") : role("color.v5.bright");
+          const expected = disabled ? role("color.v5.hint") : mobile && variant.includes("mod-warning") ? role("color.v5.danger") : filledDanger ? role("color.v5.heading") : dangerInteraction ? role("color.v5.heading") : plainDanger ? role("color.v5.danger") : role("color.v5.bright");
           assert.equal(result.value("color"), expected, `${variant}/${mobile}/${state}/${disabled}`);
-          const border = disabled ? role("color.v5.line") : plainDanger || filledDanger || variant.includes("mod-cta") ? role("color.v5.active") : role("color.v5.edge");
+          const border = disabled ? role("color.v5.disabled-border") : plainDanger || filledDanger || variant.includes("mod-cta") ? role("color.v5.active") : role("color.v5.edge");
           assert.equal(result.value("border-color"), border);
           const bg = result.value("background-color");
+          if (disabled) assert.equal(bg, "transparent", `disabled has no fill: ${variant}/${mobile}/${state}`);
           if (!disabled && filledDanger && !variant.includes("mod-warning")) assert.equal(bg, role("color.v5.red-solid"), `confirmation keeps its fill: ${mobile}/${state}`);
           if (!bg.startsWith("color-mix")) assert.ok(pair(expected, bg, disabled ? 3 : 4.5).pass, `${expected} on ${bg}`);
           else {
@@ -224,9 +225,9 @@ for (const { version } of audit.versions) {
       const editor = element("div", ["cm-editor"], view), scroller = element("div", ["cm-scroller"], editor);
       const content = element("div", ["cm-content"], scroller), layer = element("div", ["cm-selectionLayer"], scroller), selection = element("div", ["cm-selectionBackground"], layer);
       for (const node of [content, layer, selection]) assert.equal(cascade(css, node).value("--text-selection"), role("color.v5.select"));
-      assert.equal(cascade(css, element("input", [], root)).value("--text-selection"), role("color.interaction.text-selection.bg"));
+      assert.equal(cascade(css, element("input", [], root)).value("--text-selection"), role("color.v5.select"));
       const broken = native + emitted.replace(".theme-dark .markdown-source-view.mod-cm6 .cm-scroller", ".theme-dark .markdown-source-view.mod-cm6 .cm-content");
-      assert.equal(cascade(broken, selection).value("--text-selection"), role("color.interaction.text-selection.bg"));
+      assert.equal(cascade(broken, selection).value("--text-selection"), role("color.v5.select"));
     }
   });
   test(`${version}: prompt clear-button end space survives both entrypoints and RTL`, () => {
@@ -247,9 +248,9 @@ for (const { version } of audit.versions) {
       assert.equal(contrast.pass, true);
       assert.equal(contrast.display, "7.02");
     }
-    assert.equal(pair(role("color.v5.text"), role("color.interaction.text-selection.bg")).pass, true);
-    for (const fg of ["color.v5.muted", "color.v5.subtle"]) assert.equal(pair(role(fg), role("color.interaction.text-selection.bg")).pass, true);
-    assert.ok(pair(role("color.v5.heading"), role("color.interaction.text-selection.bg")).pass);
+    assert.equal(pair(role("color.v5.text"), role("color.v5.select")).pass, true);
+    for (const fg of ["color.v5.muted", "color.v5.subtle"]) assert.equal(pair(role(fg), role("color.v5.select")).pass, true);
+    assert.ok(pair(role("color.v5.heading"), role("color.v5.select")).pass);
     const preview = element("div", ["markdown-preview-view"], body());
     assert.equal(cascade(css, preview).value("color"), role("color.v5.text"));
     assert.equal(pair(cascade(css, preview).value("color"), cascade(css, preview).value("--text-selection")).pass, true, "D-041 ordinary Reading View text remains readable in native selection");
