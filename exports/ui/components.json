@@ -15797,7 +15797,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the viewer, its toolbar buttons (Zoom out, Zoom in, 1:1, Fit, Rotate, Info when the image has details, ? named Keyboard shortcuts, Full screen), the stage, the Previous and Next image buttons that have somewhere to go, and each thumbnail. With focus anywhere in the viewer, ArrowLeft and ArrowRight move between images, + (or =) and - zoom by 50 %, 0 returns to fit, 1 switches between fit and the image's own size, R rotates by 90 degrees, I shows or hides the details, F turns full screen on or off, and ? opens or closes the shortcuts sheet, a J3ShortcutsDialog that closes with Escape too and returns focus; while it is open the other keys do nothing. Keys pressed with Control, Command or Alt are left to the browser. In full screen Tab stays inside, Escape leaves, and focus returns to where it was. Pressing Previous or Next at the last possible step moves focus to the stage, because that button turns off.",
-      "accessibility": "A J3Card named by the image's title (else \"Image viewer\") with a toolbar, a stage (role group, \"Image canvas\"), an optional Image details panel and, for two or more images, a thumbnail strip in J3ScrollArea. The count and the zoom value are polite live regions; 1:1, Fit, Info and Full screen carry aria-pressed, and so does each thumbnail (\"Show\" plus its title). Zoom keeps the point under the pointer in place, from 25 % to 800 % of fit, by wheel (at fit, only scrolling up zooms, so the page keeps scrolling down), pinch, double-click or double-tap, and the buttons; double-click switches between fit and the image's own size, or 200 % when they are the same. A zoomed image follows the pointer 1:1, glides only from the last 80 ms of movement and stops at its edges; at fit a sideways swipe over 48 px moves to the next image. A new image always opens at fit and fades in over 140 ms; the images before and after it load ahead. Above fit, a decorative 96 x 64 px minimap (aria-hidden) frames the visible part. With a mouse the Previous and Next buttons appear while the pointer or focus is on the stage; on touch they always show. Reduced motion removes the fade and the glide. Two fills are translucent mixes: a hovered or keyboard-focused Previous or Next button is color.v5.hover at 85 %, and the minimap frame is color.v5.accent at 22 %. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows \"Preview unavailable\". Loading shows a two-line J3Skeleton, error a J3ErrorState whose Retry emits retry, and no images a J3EmptyState, each in the middle of the frame. Forced colours draw focus rings, pressed frames and the minimap frame in Highlight. The ? button opens a J3ShortcutsDialog that lists the keys. Selection follows the provider and defaults to on for content.",
+      "accessibility": "A J3Card named by the image's title (else \"Image viewer\") with a toolbar (its icon-only buttons are J3IconButtons), a stage (role group, \"Image canvas\"), an optional Image details panel and, for two or more images, a thumbnail strip in J3ScrollArea. The count and the zoom value are polite live regions; 1:1, Fit, Info and Full screen carry aria-pressed, and so does each thumbnail (\"Show\" plus its title). Zoom keeps the point under the pointer in place, from 25 % to 800 % of fit, by wheel (at fit, only scrolling up zooms, so the page keeps scrolling down), pinch, double-click or double-tap, and the buttons; double-click switches between fit and the image's own size, or 200 % when they are the same. A zoomed image follows the pointer 1:1, glides only from the last 80 ms of movement and stops at its edges; at fit a sideways swipe over 48 px moves to the next image. A new image always opens at fit and fades in over 140 ms; the images before and after it load ahead. Above fit, a decorative 96 x 64 px minimap (aria-hidden) frames the visible part. With a mouse the Previous and Next buttons appear while the pointer or focus is on the stage; on touch they always show. Reduced motion removes the fade and the glide. Two fills are translucent mixes: a hovered or keyboard-focused Previous or Next button is color.v5.hover at 85 %, and the minimap frame is color.v5.accent at 22 %. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows \"Preview unavailable\". Loading shows a two-line J3Skeleton, error a J3ErrorState whose Retry emits retry, and no images a J3EmptyState, each in the middle of the frame. Forced colours draw focus rings, pressed frames and the minimap frame in Highlight. The ? button opens a J3ShortcutsDialog that lists the keys. Selection follows the provider and defaults to on for content.",
       "purpose": "Inspect photos and receipts with wheel, pinch and double-tap zoom, drag pan with inertia, a zoomed minimap, rotate, swipe navigation and an info panel.",
       "usage": "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.",
       "onPhones": "Swipe between images at fit. Double-tap or pinch to zoom into a detail.",
@@ -15984,7 +15984,7 @@
       },
       "methods": {},
       "keyboard": "Opening moves focus to the image view; Tab then moves through the Previous and Next image buttons that have somewhere to go and the Close button, and stays inside the dialog. In the view, ArrowLeft emits previous and ArrowRight emits next while there is such an image, + (or =) and - zoom by 50 % but not below fit, 0 returns to fit and 1 switches between fit and the image's own size; keys pressed with Control, Command or Alt are left to the browser. Escape closes unless persistent is set, and focus returns to the control that opened the lightbox. A press that turns its own button off moves focus to the view.",
-      "accessibility": "A J3Dialog named by title (default \"Image preview\"), modal, with 10 px between its frame and its content. The image is at most 65 % of the viewport height and sits between two 24 px round buttons, shown when total is above 0. The caption in the footer is a polite live region with the image's name (alt, else title, else \"Image\"), its position and its zoom (\"Fit\" or a percentage of fit), next to a hint that names the keys for a mouse and the gestures for a touch screen. Double-click, double-tap, wheel and pinch zoom around the pointer inside the image's own frame, a zoomed image pans 1:1, and at fit a sideways swipe over 48 px emits previous or next. zoomed shows 200 % of fit. Opening starts from the zoomed prop and a new image starts at fit, fading in over 140 ms unless motion is reduced. Addresses in preload are loaded ahead while the lightbox is open. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows \"Preview unavailable\". The default slot replaces the image and has no zoom; its own controls keep their keys. Forced colours draw the view's focus ring in Highlight. Selection follows the provider and defaults to on for content.",
+      "accessibility": "A J3Dialog named by title (default \"Image preview\"), modal, with 10 px between its frame and its content. The image is at most 65 % of the viewport height and sits between two 24 px round J3IconButtons, shown when total is above 0. The caption in the footer is a polite live region with the image's name (alt, else title, else \"Image\"), its position and its zoom (\"Fit\" or a percentage of fit), next to a hint that names the keys for a mouse and the gestures for a touch screen. Double-click, double-tap, wheel and pinch zoom around the pointer inside the image's own frame, a zoomed image pans 1:1, and at fit a sideways swipe over 48 px emits previous or next. zoomed shows 200 % of fit. Opening starts from the zoomed prop and a new image starts at fit, fading in over 140 ms unless motion is reduced. Addresses in preload are loaded ahead while the lightbox is open. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows \"Preview unavailable\". The default slot replaces the image and has no zoom; its own controls keep their keys. Forced colours draw the view's focus ring in Highlight. Selection follows the provider and defaults to on for content.",
       "purpose": "Inspect an image at a larger size without losing the current page.",
       "usage": "Give the image alternative text. Escape closes the preview and restores the trigger.",
       "onPhones": "Double-tap to toggle zoom. On-screen controls move between previews.",
@@ -20302,6 +20302,459 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3messagebubble/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3messagebubble.md"
+    },
+    {
+      "name": "J3ChatRow",
+      "props": {
+        "query": {
+          "required": false,
+          "type": "string",
+          "description": "Text used to filter or highlight matches."
+        },
+        "name": {
+          "required": false,
+          "type": "string",
+          "description": "Name of the conversation or contact."
+        },
+        "title": {
+          "required": false,
+          "type": "string",
+          "description": "Fallback name when name is absent."
+        },
+        "avatar": {
+          "required": false,
+          "type": "string",
+          "description": "Profile image or avatar placeholder."
+        },
+        "time": {
+          "required": false,
+          "type": "string",
+          "description": "Short time displayed at the end of the row."
+        },
+        "preview": {
+          "required": false,
+          "type": "string",
+          "description": "First line of the latest message."
+        },
+        "detail": {
+          "required": false,
+          "type": "string",
+          "description": "Fallback preview when preview is absent."
+        },
+        "meta": {
+          "required": false,
+          "type": "string",
+          "description": "Supporting information for the entry."
+        },
+        "sender": {
+          "required": false,
+          "type": "string",
+          "description": "Name of the person who sent the message."
+        },
+        "media": {
+          "required": false,
+          "type": "\"photo\" | \"video\" | \"sticker\" | \"voice\" | \"document\" | \"link\"",
+          "description": "Type of attachment shown in the preview."
+        },
+        "own": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "The latest message came from the current user."
+        },
+        "delivery": {
+          "required": false,
+          "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\"",
+          "description": "Delivery state of the latest outgoing message."
+        },
+        "unread": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "First unread entry or unread state."
+        },
+        "count": {
+          "required": false,
+          "type": "number",
+          "description": "Number of associated items."
+        },
+        "muted": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Show the conversation as muted."
+        },
+        "pinned": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Pin the item for quick access."
+        },
+        "typing": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Person composing the next reply."
+        },
+        "selected": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Current selection."
+        },
+        "active": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Current item or active state."
+        },
+        "href": {
+          "required": false,
+          "type": "string",
+          "description": "Make the row a link. Nested controls remain separate."
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the control visible and block interaction."
+        },
+        "archived": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Show the archive shortcut and count."
+        },
+        "value": {
+          "required": false,
+          "type": "string | number",
+          "description": "Current value to display."
+        },
+        "state": {
+          "required": false,
+          "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\"",
+          "description": "Current interaction or workflow state."
+        },
+        "interactive": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Enable selection and keyboard interaction."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {
+        "leading": {
+          "props": [],
+          "description": "Provide custom leading content."
+        },
+        "default": {
+          "props": [],
+          "description": "Main content supplied by the caller."
+        },
+        "meta": {
+          "props": [],
+          "description": "Supporting information for the entry."
+        },
+        "trailing": {
+          "props": [],
+          "description": "Provide custom trailing content."
+        },
+        "actions": {
+          "props": [],
+          "description": "Provide custom actions content."
+        }
+      },
+      "events": {
+        "select": {
+          "payload": [],
+          "description": "Emits the chosen entry."
+        },
+        "activate": {
+          "payload": [],
+          "description": "Make the full row a single keyboard action. A disabled row cannot activate."
+        }
+      },
+      "methods": {},
+      "keyboard": "The full row is one native button or safe link tab stop (1 px solid v5 focus ring 3 px inside its edge); Enter or Space activates a button row and emits activate and select, while disabled rows are inert and skipped. On fine pointers, controls in the actions slot stay inline in source order; on coarse pointers, a visible mobile actions toggle button (J3Button's ring) or a left/right swipe reveals or collapses the actions slot.",
+      "accessibility": "Combines the rendered name and preview, including custom slots, sender or media fallback, typing state, unread count (via Intl.PluralRules), time, muted and pinned marks into one accessible name on the row control without native title attributes; truncated previews and muted/pinned marks use J3Tooltip. Renders a 40 px circular avatar (image or up to two initials tinted by senderColour), bold name (13 px reading size, 1.42857 line-height), top-right timestamp (color.v5.accent bold when unread), Inter sans preview line with optional own-message delivery ticks (Sent, Delivered, Read in color.v5.green), sender prefix, media glyph/label, or three pulsing typing dots on color.v5.typing-pill that pause at 0.8 opacity under reduced motion, and trailing marks in fixed order (value, J3Status, muted, pinned, count pill up to 99+ or unread dot). Selected rows set aria-current=\"true\" and use color.v5.selected; archived rows render the compact 48 px header layout with chat count; disabled rows apply v5.state.disabled-opacity, aria-disabled, and inert, omitting href and hover lift. Safe URLs are validated through row-url linkAttrs (unsafe schemes render a button). Query highlighting uses inline mark.j3-match across accents and case. Selection follows the provider and defaults to on for content.",
+      "purpose": "Show the sender, latest message and unread count in a conversation list.",
+      "usage": "Unread weight and selected background communicate different states. Keep the count readable alongside the time.",
+      "onPhones": "Swipe to reveal available actions or tap the visible menu beside the conversation.",
+      "doAndDont": {
+        "do": [
+          "Use the latest message as the preview."
+        ],
+        "dont": [
+          "Keep retry available when a send fails."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Avatar** and name identify the conversation.",
+          "**Preview** shows the sender’s words in Inter.",
+          "**Time** and unread count align at the trailing edge."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Chat list: filters, Archived row, unread, muted and pinned",
+      "states": [
+        "Unread · count · pinned",
+        "Read · own message ✓✓",
+        "Muted group · sender · media",
+        "Typing",
+        "Selected",
+        "Archived row",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3messagelist",
+        "j3messagebubble",
+        "j3composer"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "id": "j3chatrow",
+      "group": "Messaging > Conversations",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-accent",
+        "--color-v5-bright",
+        "--color-v5-control",
+        "--color-v5-focus",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-hover",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-selected",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-typing-pill",
+        "--v5-motion-progress-slide",
+        "--v5-motion-regular",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-2",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-reading",
+        "--v5-type-font-sans",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3chatrow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3chatrow.md"
+    },
+    {
+      "name": "J3Composer",
+      "props": {
+        "modelValue": {
+          "required": false,
+          "type": "string",
+          "description": "Parent value for modelValue."
+        },
+        "modelModifiers": {
+          "required": false,
+          "type": "{ trim?: boolean }"
+        },
+        "label": {
+          "required": false,
+          "type": "string",
+          "description": "Accessible name of the reply field."
+        },
+        "state": {
+          "required": false,
+          "type": "\"draft\" | \"proposed\" | \"approved\" | \"held\" | (string & {})",
+          "description": "Review stage shown above the draft, such as proposed, approved or held."
+        },
+        "placeholder": {
+          "required": false,
+          "type": "string",
+          "description": "Prompt shown while the draft is empty."
+        },
+        "disabled": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the control visible and block interaction."
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Keep the draft visible while the reply is sending."
+        },
+        "attach": {
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": "Offer a file attachment action."
+        },
+        "camera": {
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": "Offer the camera beside an empty draft."
+        },
+        "emoji": {
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": "Offer the emoji picker."
+        },
+        "voice": {
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": "Show a microphone while there is no draft."
+        },
+        "readonly": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Allow reading and selection without edits."
+        },
+        "lang": {
+          "required": false,
+          "type": "string",
+          "description": "Language of the supplied content."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {
+        "actions": {
+          "props": [],
+          "description": "Provide custom actions content."
+        }
+      },
+      "events": {
+        "update:modelValue": {
+          "payload": [
+            "value: string"
+          ],
+          "description": "Write the new value to modelValue."
+        },
+        "send": {
+          "payload": [
+            "value: string"
+          ],
+          "description": "Emits the draft text after the user taps Send or presses Enter."
+        },
+        "attach": {
+          "payload": [],
+          "description": "Requests an attachment from the device."
+        },
+        "camera": {
+          "payload": [],
+          "description": "Requests the device camera."
+        },
+        "emoji": {
+          "payload": [],
+          "description": "Requests the emoji chooser."
+        },
+        "record": {
+          "payload": [],
+          "description": "Requests a voice recording when the draft is empty."
+        }
+      },
+      "methods": {
+        "focus": {
+          "parameters": [],
+          "returns": "void",
+          "description": "Focus the underlying control."
+        }
+      },
+      "keyboard": "Tab visits the enabled controls in source order: emoji button (J3Button's ring), message textarea (whose 1 px pill border turns v5 active red on any focus with no outer outline), any actions slot controls, attach button (J3Button's ring), camera button while empty (J3Button's ring), and the round primary record or send button (1 px solid v5 focus ring 1 px outside its edge). Pressing Enter sends a non-empty draft on every device including phones unless IME composition is active or Shift is held; Shift+Enter inserts a newline. Every edit emits update:modelValue at once; v-model.trim is supported and v-model.lazy has no effect. The caller clears modelValue after accepting the draft. If the caller declines it, edit the retained draft before retrying. Repeated Enter and the Enter key confirming IME text do not submit.",
+      "accessibility": "Pill reply composer (40 px minimum height, 20 px pill radius, 1 px color.v5.line border on color.v5.track) pairing bottom-anchored 32 px icon actions (emoji, attach, and camera while empty) with a multi-line textarea (14 px lead size, 20 px line height, 38 px minimum height, enterkeyhint=\"send\") inside a named J3ScrollArea whose viewport caps auto-growth at 170 px (calc(9 * 18px + 8px)) before scrolling under the themed bar without a native scrollbar. Beside the pill sits a 40 x 40 px round primary button with a 20 px icon that switches between Record voice message (when voice is enabled and draft is empty) and Send (when typing or voice is disabled, disabled while empty), or shows a busy arc with aria-busy while loading (making the textarea read-only). Optional state renders a status caption above the row (draft, Agent-proposed draft in color.v5.violet, Approved in color.v5.green, On hold in color.v5.gold). Emits attach without a built-in attachment preview interface. Supports v-model.trim and exposes focus(). Selection follows the provider and defaults to on for content.",
+      "purpose": "Review and send a multi-line reply without losing a local draft.",
+      "usage": "Enter submits a non-empty draft. Shift and Enter insert a line. The caller clears text only after accepting the send.",
+      "onPhones": "The reply field stays above the keyboard. Voice and send share one bottom-aligned action.",
+      "doAndDont": {
+        "do": [
+          "Keep Attach and Send anchored to the bottom edge as the draft grows across multiple lines."
+        ],
+        "dont": [
+          "Don’t show a native browser scrollbar inside the rounded composer frame."
+        ]
+      },
+      "anatomy": {
+        "parts": [
+          "**Draft** grows to fit the message.",
+          "**Attachment** and send actions sit beside the last line."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Composer with attachment chip above input",
+      "states": [
+        "Empty · mic",
+        "Typing · send",
+        "Sending",
+        "Disabled (38%)"
+      ],
+      "related": [
+        "j3chatrow",
+        "j3messagelist",
+        "j3messagebubble"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Send a nonempty reply."
+          ],
+          [
+            "Shift Enter",
+            "Insert a new line."
+          ]
+        ],
+        "notes": []
+      },
+      "id": "j3composer",
+      "group": "Messaging > Conversations",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-ghost-hover",
+        "--color-v5-gold",
+        "--color-v5-green",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-muted",
+        "--color-v5-rose",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--color-v5-violet",
+        "--v5-motion-motion-ease",
+        "--v5-motion-motion-fast",
+        "--v5-motion-regular",
+        "--v5-size-hair",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
+        "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
+        "--v5-type-font-lead",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3composer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3composer.md"
     }
   ]
 }

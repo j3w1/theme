@@ -255,24 +255,29 @@ test("the filter's text is not cut at 200% text size", verification({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the list has its full width from its first frame under reduced motion", verification({
+test("the list has its full width and meets its trigger from its first frame under reduced motion", verification({
   component: "j3multiselect", category: "motion", states: ["open"], variants: ["searchable", "reduced-motion"],
-  note: "Chromium with prefers-reduced-motion: every width the opening list shows, frame by frame (A207).",
+  note: "Chromium with prefers-reduced-motion: every width the opening list shows (A207) and its gap to the trigger (#666), frame by frame.",
 }), async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await fixture(page);
-  const widths = await page.evaluate(async () => {
-    document.querySelector("#topics").click();
+  const frames = await page.evaluate(async () => {
+    const trigger = document.querySelector("#topics");
+    trigger.click();
     const seen = [];
     for (let frame = 0; frame < 60 && seen.length < 6; frame++) {
       await new Promise(done => requestAnimationFrame(done));
       const panel = document.querySelector(".j3-popover-panel:popover-open");
-      if (panel) seen.push(panel.getBoundingClientRect().width);
+      if (!panel) continue;
+      const box = panel.getBoundingClientRect();
+      seen.push({ width: box.width, gap: box.top - trigger.getBoundingClientRect().bottom });
     }
     return seen;
   });
-  expect(widths).toHaveLength(6);
-  expect(new Set(widths).size).toBe(1);
+  expect(frames).toHaveLength(6);
+  expect(new Set(frames.map(frame => frame.width)).size).toBe(1);
+  // The seam's margin once came a frame after its border, so the list sat 1 px high and the test above could read it there.
+  expect(frames.map(frame => frame.gap)).toEqual([0, 0, 0, 0, 0, 0]);
 });
 
 test.describe("coarse pointer", () => {

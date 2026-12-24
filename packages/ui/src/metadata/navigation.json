@@ -146,5 +146,7 @@
   { "id": "j3hovercard", "group": "Overlays > Floating", "route": "/components/j3hovercard/" },
   { "id": "j3shortcutsdialog", "group": "Overlays > Dialogs", "route": "/components/j3shortcutsdialog/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
-  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
+  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" },
+  { "id": "j3chatrow", "group": "Messaging > Conversations", "route": "/components/j3chatrow/" },
+  { "id": "j3composer", "group": "Messaging > Conversations", "route": "/components/j3composer/" }
 ]
