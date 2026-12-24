@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { J3Icon } from "@j3w1/ui";
 
-/* A row of links to other pages, each with an arrow. */
-defineProps<{ links: readonly { label: string; href: string }[] }>();
+/* A row of links to other pages, each with an arrow. In a plain row the arrow alone marks the link, with no line under it. */
+defineProps<{ links: readonly { label: string; href: string }[]; plain?: boolean }>();
 
 // v1.38 trims the empty sides of a link's arrow: its box becomes the drawing plus half its line, set against the text.
 const trimArrow = (link: unknown) => {
@@ -18,7 +18,7 @@ const trimArrow = (link: unknown) => {
 <template>
   <div class="docs-arrow-links">
     <a v-for="link in links" :key="link.href + link.label" :ref="trimArrow" :href="link.href" class="j3-prose-link">
-      <span><span class="j3-prose-ink">{{ link.label }}</span></span><J3Icon name="arrow" class="docs-arrow" />
+      <span><span :class="{ 'j3-prose-ink': !plain }">{{ link.label }}</span></span><J3Icon name="arrow" class="docs-arrow" />
     </a>
   </div>
 </template>
