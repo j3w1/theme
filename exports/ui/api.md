@@ -2398,14 +2398,14 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `base` | `string` | No | `"USD"` | First currency in the pair. |
 | `quote` | `string` | No | `"CNY"` | Currency used to price one unit of the base. |
-| `rate` | `number` | No | `7.2485` | Exchange rate between the selected currencies. |
+| `rate` | `number` | No | — | Exchange rate between the selected currencies. Without it the card shows “No rate quoted”. |
 | `bid` | `number` | No | — | Current price to sell the base currency. |
 | `ask` | `number` | No | — | Current price to buy the base currency. |
 | `changePct` | `number` | No | — | Percentage change since the previous reading. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Interbank mid"` | Origin of the displayed data. |
-| `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
+| `asOf` | `string` | No | — | Time of the quote. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
+| `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |
@@ -2423,14 +2423,14 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
+| `amount` | `number` | No | `0` | Numeric amount in the selected currency. Without it the amount is 0 and the convert button is off. |
 | `from` | `string` | No | `"USD"` | Parent value for from. |
 | `to` | `string` | No | `"CNY"` | Target currency code. The default is CNY. |
-| `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
-| `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
-| `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
+| `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair, such as USD/CNY. Without them, or without the chosen pair, the rate shows “—” and the convert button is off. |
+| `feePct` | `number` | No | — | Fee charged as a percentage of the source amount. Without it no fee is taken and the fee line is left out. |
+| `asOf` | `string` | No | — | Time of the quote. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
+| `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
@@ -2452,7 +2452,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `code` | `string` | No | `"USD"` | Short identifier shown beside the value. |
-| `name` | `string` | No | `"US Dollar Reserve"` | Name of the displayed item. |
+| `name` | `string` | No | — | Name of the account or instrument. Without it the row shows its code. |
 | `subtitle` | `string` | No | — | Supporting text beneath the title. |
 | `amount` | `number` | No | `0` | Numeric amount in the selected currency. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
@@ -2477,8 +2477,8 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3WatchlistItem[]` | No | — | Ordered entries to display. |
 | `summary` | `readonly J3WatchlistSummaryTile[]` | No | — | Summary displayed before the details. |
 | `tab` | `string` | No | `"Watchlist"` | Parent value for tab. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Delayed 10 min"` | Origin of the displayed data. |
+| `asOf` | `string` | No | — | Time of the latest quotes. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin or delay of the quotes. Without it the list names no source. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
@@ -2513,14 +2513,14 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `title` | `string` | No | `"Portfolio value"` | Heading for the content. |
+| `title` | `string` | No | — | Heading and accessible name of the chart. Without it no heading shows and the accessible name is “Price chart”. |
 | `mode` | `"area" \| "candlestick"` | No | `"area"` | Use area for closing values or candlestick for open, high, low and close. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
 | `baseline` | `number` | No | — | Reference level for gains and losses. |
 | `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
 | `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `asOf` | `string` | No | — | Time of the latest price. Without it the “As of” part is left out. |
 | `source` | `string` | No | — | Origin of the displayed data. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `height` | `number` | No | `180` | Height of the visible area in pixels. |
@@ -2564,7 +2564,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `left` | `J3ReconcileRecord \| null` | No | — | Source record to reconcile. |
 | `right` | `J3ReconcileRecord \| null` | No | — | Counterpart record to reconcile. |
-| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"matched"` | Current interaction or workflow state. |
+| `state` | `"matched" \| "partial" \| "awaiting" \| "unmatched"` | No | `"unmatched"` | Match status of the two records. Without it the pair reads as Unmatched. |
 | `note` | `string` | No | — | Supporting note shown with the value. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
@@ -2619,12 +2619,12 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `label` | `string` | No | `"Monthly logistics budget"` | Visible or accessible name of the control. |
+| `label` | `string` | No | `"Budget"` | Name of the budget. Without it the card is named “Budget”. |
 | `spent` | `number` | No | `0` | Amount already used. |
-| `limit` | `number` | No | `1000` | Maximum allowed amount. |
+| `limit` | `number` | No | — | Maximum allowed amount. Without it the card shows “No budget cap set”. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` | Choose a visual treatment. |
-| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` | Reporting interval. |
+| `period` | `string` | No | — | Reporting interval. Without it the line under the name is left out. |
 | `pacePct` | `number` | No | — | Expected usage by this point in the period. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2635,10 +2635,10 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `month` | `string` | No | `"Dec 2026"` | Month shown in the calendar. |
+| `month` | `string` | No | — | Month shown in the calendar. Without it no month shows and a day has only its number. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `days` | `readonly J3PnLDay[]` | No | — | Days included in the view. |
-| `startOffset` | `number` | No | `2` | Number of empty cells before the first day. |
+| `startOffset` | `number` | No | `0` | Number of empty cells before the first day. Without it day 1 sits under Sunday. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

@@ -30,14 +30,12 @@
       "asOf": {
         "type": "string",
         "required": false,
-        "description": "Time of the latest update.",
-        "default": "14:02"
+        "description": "Time of the latest quotes. Without it the “As of” part is left out."
       },
       "source": {
         "type": "string",
         "required": false,
-        "description": "Origin of the displayed data.",
-        "default": "Delayed 10 min"
+        "description": "Origin or delay of the quotes. Without it the list names no source."
       },
       "stale": {
         "type": "boolean",

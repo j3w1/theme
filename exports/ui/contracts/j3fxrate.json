@@ -26,8 +26,7 @@
       "rate": {
         "type": "number",
         "required": false,
-        "description": "Exchange rate between the selected currencies.",
-        "default": 7.2485
+        "description": "Exchange rate between the selected currencies. Without it the card shows “No rate quoted”."
       },
       "bid": {
         "type": "number",
@@ -52,20 +51,17 @@
       "asOf": {
         "type": "string",
         "required": false,
-        "description": "Time of the latest update.",
-        "default": "14:02"
+        "description": "Time of the quote. Without it the “As of” part is left out."
       },
       "source": {
         "type": "string",
         "required": false,
-        "description": "Origin of the displayed data.",
-        "default": "Interbank mid"
+        "description": "Origin of the quote. Without it the card names no source."
       },
       "ageMinutes": {
         "type": "number",
         "required": false,
-        "description": "Age of the latest quote in minutes.",
-        "default": 2
+        "description": "Age of the quote in minutes. Without it only stale marks the quote as old."
       },
       "stale": {
         "type": "boolean",

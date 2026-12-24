@@ -210,6 +210,10 @@
     min-width: 0;
     max-width: 100%;
   }
+  /* Without a desk fee the button stands alone and keeps its place at the end. */
+  .j3-fx-converter .j3-fxc-submit:only-child {
+    margin-inline-start: auto;
+  }
   @media (prefers-reduced-motion: reduce) {
     .j3-fx-converter .j3-fxc-amt-box {
       transition: none;

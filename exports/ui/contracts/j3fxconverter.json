@@ -14,8 +14,8 @@
       "amount": {
         "type": "number",
         "required": false,
-        "description": "Numeric amount in the selected currency.",
-        "default": 10000
+        "description": "Numeric amount in the selected currency. Without it the amount is 0 and the convert button is off.",
+        "default": 0
       },
       "from": {
         "type": "string",
@@ -32,31 +32,27 @@
       "rates": {
         "type": "Readonly<Record<string, number>>",
         "required": false,
-        "description": "Exchange rates indexed by currency pair."
+        "description": "Exchange rates indexed by currency pair, such as USD/CNY. Without them, or without the chosen pair, the rate shows “—” and the convert button is off."
       },
       "feePct": {
         "type": "number",
         "required": false,
-        "description": "Fee charged as a percentage of the source amount.",
-        "default": 0.25
+        "description": "Fee charged as a percentage of the source amount. Without it no fee is taken and the fee line is left out."
       },
       "asOf": {
         "type": "string",
         "required": false,
-        "description": "Time of the latest update.",
-        "default": "14:02"
+        "description": "Time of the quote. Without it the “As of” part is left out."
       },
       "source": {
         "type": "string",
         "required": false,
-        "description": "Origin of the displayed data.",
-        "default": "Desk quote"
+        "description": "Origin of the quote. Without it the card names no source."
       },
       "ageMinutes": {
         "type": "number",
         "required": false,
-        "description": "Age of the latest quote in minutes.",
-        "default": 3
+        "description": "Age of the quote in minutes. Without it only stale marks the quote as old."
       },
       "stale": {
         "type": "boolean",
@@ -189,7 +185,7 @@
       "notes": []
     },
     "keyboard": "Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.",
-    "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+    "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown when feePct is set, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3fxconverter/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3fxconverter.md"
   }

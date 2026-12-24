@@ -438,6 +438,12 @@ export function resetPrivacyMode(): void {
   if (sessionPrivacyRef) sessionPrivacyRef.value = false;
 }
 
+/** Freshness line of a quote. A part with no value is left out with its dot; with neither time nor source it is empty. */
+export function freshnessLine(stale: boolean | undefined, asOf: string | undefined, source: string | undefined): string {
+  const parts = stale ? ["⚠ Stale", asOf ? `as of ${asOf}` : source] : [asOf && `As of ${asOf}`, source];
+  return parts.filter(Boolean).join(" · ");
+}
+
 export interface J3PrivacyMode {
   readonly masked: Readonly<Ref<boolean>>;
   readonly toggle: () => void;

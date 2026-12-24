@@ -24,8 +24,8 @@
       "state": {
         "type": "\"matched\" | \"partial\" | \"awaiting\" | \"unmatched\"",
         "required": false,
-        "description": "Current interaction or workflow state.",
-        "default": "matched"
+        "description": "Match status of the two records. Without it the pair reads as Unmatched.",
+        "default": "unmatched"
       },
       "note": {
         "type": "string",

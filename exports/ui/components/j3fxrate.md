@@ -74,14 +74,14 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `base` | `string` | No | `"USD"` | First currency in the pair. |
 | `quote` | `string` | No | `"CNY"` | Currency used to price one unit of the base. |
-| `rate` | `number` | No | `7.2485` | Exchange rate between the selected currencies. |
+| `rate` | `number` | No | — | Exchange rate between the selected currencies. Without it the card shows “No rate quoted”. |
 | `bid` | `number` | No | — | Current price to sell the base currency. |
 | `ask` | `number` | No | — | Current price to buy the base currency. |
 | `changePct` | `number` | No | — | Percentage change since the previous reading. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Interbank mid"` | Origin of the displayed data. |
-| `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
+| `asOf` | `string` | No | — | Time of the quote. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
+| `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |

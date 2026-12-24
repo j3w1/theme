@@ -28,7 +28,7 @@ export type {
 const props = withDefaults(defineProps<J3ReconcileProps>(), {
   left: undefined,
   right: undefined,
-  state: "matched",
+  state: "unmatched",
   note: undefined,
   loading: false,
   error: undefined,

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, useAttrs, watch, type VNode } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import type { J3FxRateEvents, J3FxRateProps } from "../metadata/markets";
-import { changePill, FLASH_HOLD_MS, miniSparkline, numberText } from "../primitives/money";
+import { changePill, FLASH_HOLD_MS, freshnessLine, miniSparkline, numberText } from "../primitives/money";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
@@ -50,14 +50,14 @@ function isSafeRootAttr(key: string): boolean {
 const props = withDefaults(defineProps<J3FxRateProps>(), {
   base: "USD",
   quote: "CNY",
-  rate: 7.2485,
+  rate: undefined,
   bid: undefined,
   ask: undefined,
   changePct: undefined,
   sparkline: undefined,
-  asOf: "14:02",
-  source: "Interbank mid",
-  ageMinutes: 2,
+  asOf: undefined,
+  source: undefined,
+  ageMinutes: undefined,
   stale: false,
   loading: false,
   empty: false,
@@ -209,8 +209,8 @@ const sparkNode = computed(() => {
   return miniSparkline(finiteSparkline.value, { width: 84, height: 26, tone });
 });
 
-const freshText = computed(() => `As of ${props.asOf} · ${props.source}`);
-const staleText = computed(() => ` Stale · as of ${props.asOf} · ${props.source}`);
+const freshText = computed(() => freshnessLine(false, props.asOf, props.source));
+const staleText = computed(() => ` ${["Stale", props.asOf && `as of ${props.asOf}`, props.source].filter(Boolean).join(" · ")}`);
 
 // Read attrs at render time (never cached in computed) so dynamic root attributes forward cleanly
 // while keeping internal component identity and state attributes authoritative.
@@ -285,7 +285,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         <J3CurrencyCoin :code="baseCode" :quote="quoteCode" :size="24" :selectable="selectable" />
         <div class="j3-fx-pair-meta">
           <strong class="j3-fx-code">{{ baseCode }} / {{ quoteCode }}</strong>
-          <span :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
+          <span v-if="isStale || freshText" :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
             <template v-if="isStale">
               <span class="j3-fx-stale-glyph" aria-hidden="true">⚠</span>{{ staleText }}
             </template>

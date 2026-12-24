@@ -6,17 +6,6 @@ import type { J3SegmentedItem } from "./segmented";
 // J3FxRate, J3FxConverter, J3AssetRow, J3Watchlist, J3TimeRange, and J3PriceChart metadata
 // (C3 rows 42-47; Finance > Markets; promoted from frozen v1.38 finance.js).
 
-export const DEFAULT_FX_RATES: Readonly<Record<string, number>> = {
-  "USD/CNY": 7.2485,
-  "CNY/USD": 0.13796,
-  "USD/PEN": 3.742,
-  "PEN/USD": 0.26724,
-  "EUR/USD": 1.0842,
-  "USD/EUR": 0.9223,
-  "CNY/PEN": 0.5162,
-  "PEN/CNY": 1.9371,
-};
-
 export const DEFAULT_FX_FROM_CURRENCIES: readonly string[] = ["USD", "CNY", "PEN", "EUR"];
 export const DEFAULT_FX_TO_CURRENCIES: readonly string[] = ["CNY", "USD", "PEN", "EUR"];
 
@@ -51,7 +40,7 @@ export interface J3FxRateProps {
   base?: string;
   /** Quote ISO 4217 currency code (e.g. "CNY"). */
   quote?: string;
-  /** Exchange rate of 1 base currency in quote currency. Non-finite or non-positive values show the empty state. */
+  /** Exchange rate of 1 base currency in quote currency. Without it, or with a non-finite or non-positive value, the card shows the empty state ("No rate quoted"). */
   rate?: number;
   /** Explicit bid quote; defaults to rate - 0.0012 when omitted or non-finite. */
   bid?: number;
@@ -61,11 +50,11 @@ export interface J3FxRateProps {
   changePct?: number;
   /** Recent rate points plotted as an inline mini sparkline (sparse holes and non-finite values are ignored). */
   sparkline?: readonly number[];
-  /** Quote timestamp label paired with source (e.g. "14:02"). */
+  /** Quote time label paired with source (e.g. "14:02"). Without it the card leaves out the "As of" part. */
   asOf?: string;
-  /** Quote venue or desk source label (e.g. "Interbank mid"). */
+  /** Quote venue or desk source label (e.g. "Interbank mid"). Without it the card names no source. */
   source?: string;
-  /** Quote age in minutes; values above 15 automatically switch the card to stale warning styling. */
+  /** Quote age in minutes; values above 15 automatically switch the card to stale warning styling. Without it only stale marks the quote as old. */
   ageMinutes?: number;
   /** Explicitly mark the quote as stale regardless of ageMinutes. */
   stale?: boolean;
@@ -90,14 +79,14 @@ export const fxRateMetadata = {
   props: {
     base: { required: false, type: "string", default: "USD" },
     quote: { required: false, type: "string", default: "CNY" },
-    rate: { required: false, type: "number", default: 7.2485 },
+    rate: { required: false, type: "number" },
     bid: { required: false, type: "number" },
     ask: { required: false, type: "number" },
     changePct: { required: false, type: "number" },
     sparkline: { required: false, type: "readonly number[]" },
-    asOf: { required: false, type: "string", default: "14:02" },
-    source: { required: false, type: "string", default: "Interbank mid" },
-    ageMinutes: { required: false, type: "number", default: 2 },
+    asOf: { required: false, type: "string" },
+    source: { required: false, type: "string" },
+    ageMinutes: { required: false, type: "number" },
     stale: { required: false, type: "boolean", default: false },
     loading: { required: false, type: "boolean", default: false },
     empty: { required: false, type: "boolean", default: false },
@@ -122,21 +111,21 @@ export interface J3FxConvertPayload {
 }
 
 export interface J3FxConverterProps {
-  /** Source amount to convert (non-finite, negative, or out-of-range values clamp or mark the result unavailable). */
+  /** Source amount to convert (non-finite, negative, or out-of-range values clamp or mark the result unavailable). Without it the amount is 0 and the convert button is off. */
   amount?: number;
   /** Source ISO 4217 currency code (v-model:from). */
   from?: string;
   /** Target ISO 4217 currency code (v-model:to). */
   to?: string;
-  /** Direct pair rate table keyed as "BASE/QUOTE"; inverse pairs are derived when strictly positive and finite, otherwise cross-currency conversion is unavailable. Defaults to built-in USD/CNY/PEN/EUR desk rates. */
+  /** Direct pair rate table keyed as "BASE/QUOTE"; inverse pairs are derived when strictly positive and finite, otherwise the rate shows "—", the result reads "Quote unavailable" and the convert button is off. Without it no cross-currency pair has a rate. */
   rates?: Readonly<Record<string, number>>;
-  /** Desk fee percentage deducted before conversion (clamped to 0..100). */
+  /** Desk fee percentage deducted before conversion (clamped to 0..100). Without it no fee is taken and the fee line is left out. */
   feePct?: number;
-  /** Quote timestamp label (e.g. "14:02"). */
+  /** Quote time label (e.g. "14:02"). Without it the card leaves out the "As of" part. */
   asOf?: string;
-  /** Quote source label (e.g. "Desk quote"). */
+  /** Quote source label (e.g. "Desk quote"). Without it the card names no source. */
   source?: string;
-  /** Quote age in minutes; values above 15 mark the quote stale and prompt a refresh. */
+  /** Quote age in minutes; values above 15 mark the quote stale and prompt a refresh. Without it only stale marks the quote as old. */
   ageMinutes?: number;
   /** Explicitly mark the quote as stale regardless of ageMinutes. */
   stale?: boolean;
@@ -161,14 +150,14 @@ export type J3FxConverterSlots = Record<never, never>;
 
 export const fxConverterMetadata = {
   props: {
-    amount: { required: false, type: "number", default: 10000 },
+    amount: { required: false, type: "number", default: 0 },
     from: { required: false, type: "string", default: "USD" },
     to: { required: false, type: "string", default: "CNY" },
     rates: { required: false, type: "Readonly<Record<string, number>>" },
-    feePct: { required: false, type: "number", default: 0.25 },
-    asOf: { required: false, type: "string", default: "14:02" },
-    source: { required: false, type: "string", default: "Desk quote" },
-    ageMinutes: { required: false, type: "number", default: 3 },
+    feePct: { required: false, type: "number" },
+    asOf: { required: false, type: "string" },
+    source: { required: false, type: "string" },
+    ageMinutes: { required: false, type: "number" },
     stale: { required: false, type: "boolean", default: false },
     pasteLocale: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
@@ -230,9 +219,9 @@ export interface J3AssetRowSelectPayload {
 export interface J3AssetRowProps {
   /** ISO 4217 currency or instrument code rendered in J3CurrencyCoin and as the fallback subtitle (e.g. "USD"). */
   code?: string;
-  /** Primary account or instrument name (e.g. "US Dollar Reserve"). */
+  /** Primary account or instrument name (e.g. "US Dollar Reserve"). Without it the row shows its code. */
   name?: string;
-  /** Secondary line beneath the name; defaults to code when omitted. */
+  /** Secondary line beneath the name; defaults to code when omitted, and is left out when the code already stands in for the name. */
   subtitle?: string;
   /** Balance or market value formatted with J3Money (Rulebook §20; non-finite values fall back to 0). */
   amount?: number;
@@ -262,7 +251,7 @@ export type J3AssetRowSlots = Record<never, never>;
 export const assetRowMetadata = {
   props: {
     code: { required: false, type: "string", default: "USD" },
-    name: { required: false, type: "string", default: "US Dollar Reserve" },
+    name: { required: false, type: "string" },
     subtitle: { required: false, type: "string" },
     amount: { required: false, type: "number", default: 0 },
     currency: { required: false, type: "string", default: "USD" },
@@ -309,11 +298,11 @@ export interface J3WatchlistProps {
   summary?: readonly J3WatchlistSummaryTile[];
   /** Active filter tab: "Watchlist", "Gainers", "Losers", or "All" (v-model:tab). */
   tab?: string;
-  /** Market quote timestamp label paired with source (e.g. "14:02"). */
+  /** Market quote time label paired with source (e.g. "14:02"). Without it the filter bar leaves out the "As of" part. */
   asOf?: string;
-  /** Feed source or delay label (e.g. "Delayed 10 min"). */
+  /** Feed source or delay label (e.g. "Delayed 10 min"). Without it the filter bar names no source. */
   source?: string;
-  /** Marks the market feed stale with gold warning styling and "⚠ Stale · as of …" copy. */
+  /** Marks the market feed stale with gold warning styling and "⚠ Stale · as of …" copy, or "⚠ Stale" and the source when there is no time. */
   stale?: boolean;
   /** Renders a 3-line J3Skeleton card placeholder while market data loads. */
   loading?: boolean;
@@ -335,8 +324,8 @@ export const watchlistMetadata = {
     items: { required: false, type: "readonly J3WatchlistItem[]" },
     summary: { required: false, type: "readonly J3WatchlistSummaryTile[]" },
     tab: { required: false, type: "string", default: "Watchlist" },
-    asOf: { required: false, type: "string", default: "14:02" },
-    source: { required: false, type: "string", default: "Delayed 10 min" },
+    asOf: { required: false, type: "string" },
+    source: { required: false, type: "string" },
     stale: { required: false, type: "boolean", default: false },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },
@@ -372,7 +361,7 @@ export interface J3PriceChartSelectPoint {
 export type J3PriceChartSelectPayload = J3PriceChartSelectPoint | J3PriceChartPoint;
 
 export interface J3PriceChartProps {
-  /** Chart title shown in the plot header and used as the accessible slider/table name. */
+  /** Chart title shown in the plot header and used as the accessible slider/table name. Without it the header shows no title and the accessible name is "Price chart". */
   title?: string;
   /** Visualisation mode: "area" (green/red baseline-split line + area fade) or "candlestick" (OHLC range candles). */
   mode?: J3PriceChartMode;
@@ -386,9 +375,9 @@ export interface J3PriceChartProps {
   range?: J3ChoiceValue;
   /** Period options passed to J3TimeRange; defaults to ["1D","7D","1M","3M","6M","YTD","1Y","All"]. Pass [] to hide the range selector. */
   ranges?: readonly J3SegmentedItem[];
-  /** Quote timestamp label shown in the freshness strip (e.g. "14:02"). */
+  /** Quote time label shown in the freshness strip (e.g. "14:02"). Without it the strip leaves out the "As of" part. */
   asOf?: string;
-  /** Optional feed or desk source appended after asOf. */
+  /** Optional feed or desk source shown after asOf, or alone when there is no time. */
   source?: string;
   /** Marks the price feed stale with gold warning styling. */
   stale?: boolean;
@@ -411,14 +400,14 @@ export type J3PriceChartSlots = Record<never, never>;
 
 export const priceChartMetadata = {
   props: {
-    title: { required: false, type: "string", default: "Portfolio value" },
+    title: { required: false, type: "string" },
     mode: { required: false, type: '"area" | "candlestick"', default: "area" },
     currency: { required: false, type: "string", default: "USD" },
     points: { required: false, type: "readonly J3PriceChartPoint[]" },
     baseline: { required: false, type: "number" },
     range: { required: false, type: "string | number", default: "1M" },
     ranges: { required: false, type: "readonly J3SegmentedItem[]" },
-    asOf: { required: false, type: "string", default: "14:02" },
+    asOf: { required: false, type: "string" },
     source: { required: false, type: "string" },
     stale: { required: false, type: "boolean", default: false },
     height: { required: false, type: "number", default: 180 },
