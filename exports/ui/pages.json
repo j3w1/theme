@@ -7483,7 +7483,7 @@
       "name": "J3VirtualList",
       "group": "Data display > Lists",
       "purpose": "Render only the visible slice of a large fixed-height list.",
-      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.",
+      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.",
       "onPhones": "Only nearby rows mount as you scroll through a long list.",
       "doAndDont": {
         "do": [

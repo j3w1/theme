@@ -48,8 +48,6 @@ export const VIRTUAL = /* @__PURE__ */ Object.freeze({
   viewport: 240,
   /** Default accessible name of the scroll region, as in v1.38. */
   label,
-  /** Lists with at least this many rows use zebra rows; shorter lists separate rows with a hairline (table.lines). */
-  zebraFrom: 6,
   /** Text shown in an empty list when the empty slot is not given. */
   empty: "No items",
 });
