@@ -330,7 +330,7 @@ test("J3SidebarNav memory: with a scrollKey the scroll position survives a reloa
   await expect(group2()).toHaveAttribute("aria-expanded", "false");
   await nav.evaluate(el => (el.scrollTop = 120));
   await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/sidebar"]?.top)).toBe(120);
-  expect(await page.evaluate(() => Object.keys(history.state).filter(key => key.startsWith("j3:")))).toEqual(["j3:scroll:app/sidebar"]);
+  expect(await page.evaluate(() => Object.keys(history.state).filter(key => key.startsWith("j3:")))).toEqual(["j3:scroll:app/sidebar", "j3:entry"]);
   await page.reload();
   root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
   nav = root.locator("#scroll nav");
