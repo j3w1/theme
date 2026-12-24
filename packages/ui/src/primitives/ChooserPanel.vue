@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { ComponentPublicInstance } from "vue";
+import { provide, type ComponentPublicInstance } from "vue";
 import { provideField } from "./field";
+import { embeddedScroll } from "./scroll-bar";
 import J3SearchField from "../components/J3SearchField.vue";
 import { numberText } from "./money";
 import type { useChooser } from "./chooser";
@@ -28,6 +29,8 @@ const props = defineProps<{
 defineSlots<Pick<J3SelectSlots, "option">>();
 // The sheet search has its own label and id, independent of the trigger's J3Field.
 provideField(null);
+// The options are the list's Tab stop, so its scroller is not one between the filter and them.
+provide(embeddedScroll, true);
 const { coarse, searchable, query, filter, rows, current, hasOptions, rowKey, chosen, highlight, optionKey, filterKey } = props.chooser;
 
 function bindSheetFilter(el: Element | ComponentPublicInstance | null) {

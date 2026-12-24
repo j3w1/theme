@@ -111,7 +111,7 @@
     border-color: var(--color-v5-disabled-border);
   }
 
-  /* The popup owns placement, the sheet and scrolling. Keep the filter above a scrolling list. */
+  /* The popup owns placement and the sheet. The list under the filter owns scrolling, and its height limit counts only the rows. */
   .j3-select > .j3-select-popup > .j3-popover-panel:not([data-sheet]) { padding: var(--v5-size-space-2); }
   .j3-select .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport { max-height: min(240px, 48dvh); }
   .j3-select .j3-select-search {

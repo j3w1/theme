@@ -337,7 +337,7 @@ test.describe("coarse pointer", () => {
 
 for (const kind of ["multiselect", "select"]) {
   test(`the ${kind} filter stays put while only the rows scroll`, verification({
-    component: "j3multiselect", category: "reflow", states: ["open"], variants: ["searchable"],
+    component: "j3" + kind, category: "reflow", states: ["open"], variants: ["searchable"],
     note: "Chromium layout of a long anchored list (#586): the filter is outside the scroller, which keeps its scrolling to itself.",
   }), async ({ page }) => {
     // The opening rise moves the list 2 px, so it is off while places are measured.
@@ -365,5 +365,28 @@ for (const kind of ["multiselect", "select"]) {
     const box = await viewport.boundingBox();
     expect(row.y).toBeGreaterThanOrEqual(box.y - 0.5);
     expect(row.y + row.height).toBeLessThanOrEqual(box.y + box.height + 0.5);
+  });
+
+  test(`Tab goes from the ${kind} filter straight to an option of a long list, and back`, verification({
+    component: "j3" + kind, category: "keyboard", states: ["open", "focus-visible"], variants: ["searchable"],
+    note: "Chromium keyboard events on an 80-row anchored list with nothing chosen, so Clear is disabled (#586): the scrolling list is no Tab stop of its own.",
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(async (value) => {
+      const { renderWidth } = await import("/tests/browser/multiselect.ts");
+      renderWidth(value, Array.from({ length: 80 }, (_, n) => "Branch " + n));
+      await document.fonts.ready;
+    }, kind);
+    await page.locator("#width").click();
+    const panel = page.locator(".j3-popover-panel");
+    const viewport = panel.locator(":scope > .j3-scroll-area > .j3-scroll-area-viewport");
+    const filter = page.getByRole("textbox", { name: "Filter options" });
+    // The list does scroll: without that it would be no Tab stop anyway.
+    await expect.poll(() => viewport.evaluate(el => el.scrollHeight > el.clientHeight + 1)).toBe(true);
+    await filter.focus();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("option").first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(filter).toBeFocused();
   });
 }
