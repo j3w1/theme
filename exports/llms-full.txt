@@ -10,21 +10,19 @@ Set shared defaults for a subtree without changing every child.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Cluster, J3LoadingIndicator, J3Money, J3Provider, J3Segmented, J3Stack, J3Text } from "@j3w1/ui";
+import { J3Button, J3Provider, useSelectable, vJ3Selectable } from "@j3w1/ui";
 
-const scope = ref<string | number>("content");
-const selectable = computed(() => (scope.value === "chrome" ? false : scope.value === "IDs" ? "all" : true));
+const content = useSelectable("content");
 </script>
 
 <template>
-  <J3Stack>
-    <J3Segmented v-model="scope" :items="['chrome', 'content', 'IDs']" label="Selection scope" />
-    <J3Provider :selectable="selectable">
-      <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
-      <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+  <J3Provider locale="en" time-zone="Asia/Shanghai" motion="reduce" :selectable="false">
+    <J3Button>Save</J3Button>
+    <J3Provider :selectable="content">
+      <p>Changes saved.</p>
+      <code v-j3-selectable="'all'">INV-123</code>
     </J3Provider>
-  </J3Stack>
+  </J3Provider>
 </template>
 ```
 
@@ -114,12 +112,18 @@ Frame a complete view with a single primary title.
 
 ```vue
 <script setup lang="ts">
-import { J3Page, J3Status } from "@j3w1/ui";
+import { J3Button, J3Page, J3Status } from "@j3w1/ui";
 </script>
 
 <template>
   <J3Page title="Batch review" description="5 orders awaiting sign-off">
+    <template #actions>
+      <J3Button>Export</J3Button>
+    </template>
     <J3Status state="review" label="Review in progress" />
+    <template #footer>
+      <J3Button variant="primary">Sign off</J3Button>
+    </template>
   </J3Page>
 </template>
 ```
@@ -209,20 +213,18 @@ Align a title, count and action without adding a panel.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
 import { J3Button, J3PageHeader } from "@j3w1/ui";
-
-const last = ref("");
 </script>
 
 <template>
-  <!-- One root keeps the empty status line from taking space. -->
-  <div>
-    <J3PageHeader title="Shipments" :count="8" :level="2">
-      <template #actions><J3Button @click="last = 'Refreshed'">Refresh</J3Button></template>
+  <section>
+    <J3PageHeader title="Shipments" description="8 in transit" :level="2">
+      <template #actions>
+        <J3Button>Refresh</J3Button>
+      </template>
     </J3PageHeader>
-    <small role="status">{{ last }}</small>
-  </div>
+    <p>Carton 4471 cleared customs.</p>
+  </section>
 </template>
 ```
 
@@ -322,22 +324,15 @@ Keep a scannable group of records and its actions together.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3ListRow, J3Panel } from "@j3w1/ui";
-
-const last = ref("");
+import { J3Button, J3Panel } from "@j3w1/ui";
 </script>
 
 <template>
-  <!-- One root keeps the empty status line from taking space. -->
-  <div>
-    <J3Panel title="Packing list" :count="5">
-      <J3ListRow title="Labels" value="18" />
-      <J3ListRow title="Receipts" value="8" />
-      <template #footer><J3Button @click="last = 'Marked for review'">Review</J3Button></template>
-    </J3Panel>
-    <small role="status">{{ last }}</small>
-  </div>
+  <J3Panel title="Packing list" description="12 cartons" :height="120" scroll-key="packing-list">
+    <template #actions><J3Button>Refresh</J3Button></template>
+    <p v-for="n in 12" :key="n">Carton {{ n }} packed and labelled.</p>
+    <template #footer><J3Button>Review</J3Button></template>
+  </J3Panel>
 </template>
 ```
 
@@ -434,28 +429,16 @@ Let the reader resize a list beside its detail view.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Splitter, J3Stack, J3Text } from "@j3w1/ui";
+import { J3Splitter } from "@j3w1/ui";
 
 // The first pane's share of the width, in percent.
-const split = ref(38);
+const split = ref(45);
 </script>
 
 <template>
-  <J3Splitter v-model="split" label="Resize explorer" :min="10" :max="80">
-    <template #first>
-      <J3Stack :padding="8">
-        <J3Text kind="strong" text="Explorer" />
-        <J3Text text="tokens.css" />
-        <J3Text text="styles.css" />
-        <J3Text text="J3Button.vue" />
-      </J3Stack>
-    </template>
-    <template #second>
-      <J3Stack :padding="8">
-        <J3Text kind="strong" text="Editor" />
-        <J3Text :text="`Left pane · ${split}%`" />
-      </J3Stack>
-    </template>
+  <J3Splitter v-model="split" label="Resize order list" :min="25" :max="70" stack>
+    <template #first>Order 14</template>
+    <template #second>18 labels · Dispatch today ({{ split }} %)</template>
   </J3Splitter>
 </template>
 ```
@@ -553,12 +536,14 @@ Bound a scrolling region and keep the same scrollbar as the page.
 
 ```vue
 <script setup lang="ts">
-import { J3ListRow, J3ScrollArea } from "@j3w1/ui";
+import { J3ScrollArea } from "@j3w1/ui";
+
+const orders = Array.from({ length: 40 }, (_, i) => `Order ${1001 + i}`);
 </script>
 
 <template>
-  <J3ScrollArea label="Order queue" selectable style="height: 156px">
-    <J3ListRow v-for="n in 20" :key="n" :title="`Batch ${n}`" meta="Awaiting review" />
+  <J3ScrollArea label="Recent orders" style="height: 240px">
+    <p v-for="order in orders" :key="order">{{ order }}</p>
   </J3ScrollArea>
 </template>
 ```
@@ -656,13 +641,14 @@ Space a vertical sequence of controls or messages.
 
 ```vue
 <script setup lang="ts">
-import { J3Stack, J3Text } from "@j3w1/ui";
+import { J3Button, J3Stack } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack :gap="8" align="start">
-    <J3Text kind="strong" text="Packing list" />
-    <J3Text text="2 cartons ready" />
+  <J3Stack>
+    <p>Shipment 4471 cleared customs.</p>
+    <p>Pickup is booked for Friday.</p>
+    <J3Button>Open shipment</J3Button>
   </J3Stack>
 </template>
 ```
@@ -744,13 +730,14 @@ Group short labels or actions in a row that can wrap.
 
 ```vue
 <script setup lang="ts">
-import { J3Badge, J3Chip, J3Cluster } from "@j3w1/ui";
+import { J3Button, J3Cluster } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster :gap="8" justify="start">
-    <J3Badge tone="ok" label="Ready" />
-    <J3Chip label="Batch 14" />
+  <J3Cluster justify="end">
+    <J3Button variant="tertiary">Cancel</J3Button>
+    <J3Button>Save draft</J3Button>
+    <J3Button variant="primary">Send</J3Button>
   </J3Cluster>
 </template>
 ```
@@ -832,15 +819,15 @@ Lay out equally important summaries in columns.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid, J3Stat } from "@j3w1/ui";
+import { J3Grid } from "@j3w1/ui";
 </script>
 
 <template>
-  <!-- A fixed count suits short cells; :min="160" wraps the columns instead. -->
-  <J3Grid :columns="2" :gap="12">
-    <J3Stat label="Open" :value="18" />
-    <J3Stat label="Closed" :value="42" />
-    <J3Stat label="Review" :value="4" />
+  <J3Grid :min="160">
+    <p>Orders 128</p>
+    <p>Pending 14</p>
+    <p>Shipped 96</p>
+    <p>Returned 2</p>
   </J3Grid>
 </template>
 ```
@@ -924,13 +911,17 @@ Separate a small, self-contained summary from its surroundings.
 
 ```vue
 <script setup lang="ts">
-import { J3Card, J3Grid } from "@j3w1/ui";
+import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="200">
-    <J3Card title="Static card (no hover)">Holds grouped information or a J3Stat strip without pretending to be clickable.</J3Card>
-    <J3Card title="Clickable card" href="#main">Open the Components index</J3Card>
+  <J3Grid :min="220">
+    <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
+    <J3Card title="All shipments" href="#main">Open the shipment list.</J3Card>
+    <J3Card title="Delivery" loading>
+      <template #actions><J3Button>Show result</J3Button></template>
+      Delivery window confirmed.
+    </J3Card>
   </J3Grid>
 </template>
 ```
@@ -1035,15 +1026,15 @@ Give a short line the right typography and semantic weight.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Text } from "@j3w1/ui";
+import { J3Cluster, J3Stack, J3Text } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Text text="Standard" />
-    <J3Text tone="bright" text="Bright" />
-    <J3Text tone="violet" text="Violet" />
-  </J3Cluster>
+  <J3Stack>
+    <J3Text kind="h2" text="Shipment 4471" />
+    <J3Cluster><J3Text text="Standard" /><J3Text tone="bright" text="Bright" /><J3Text tone="violet" text="Violet" /></J3Cluster>
+    <J3Cluster><J3Text tone="ok" text="✓ Packed" /><J3Text kind="small" tone="quiet" :text="1280" /><J3Text kind="code" text="release/R14" selectable="all" /></J3Cluster>
+  </J3Stack>
 </template>
 ```
 
@@ -1290,20 +1281,12 @@ Show a single physical key inside a shortcut.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Kbd, J3Stack, J3Text } from "@j3w1/ui";
+import { J3Kbd } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack :gap="12">
-    <J3Cluster :gap="16">
-      <J3Cluster><J3Kbd>Ctrl</J3Kbd> + <J3Kbd>K</J3Kbd></J3Cluster>
-      <J3Cluster><J3Kbd>Shift</J3Kbd> + <J3Kbd>Alt</J3Kbd> + <J3Kbd>F</J3Kbd></J3Cluster>
-      <J3Cluster><J3Kbd v-for="key in ['Esc', 'Enter', '↑', '↓']" :key="key">{{ key }}</J3Kbd></J3Cluster>
-    </J3Cluster>
-    <J3Cluster><J3Kbd>K</J3Kbd><J3Text kind="small" text="Rest · black face and rose legend" /></J3Cluster>
-    <J3Cluster><J3Kbd pressed>K</J3Kbd><J3Text kind="small" text="Pressed · 1 px sink and bright legend" /></J3Cluster>
-    <J3Cluster><J3Kbd variant="lit">K</J3Kbd><J3Text kind="small" text="Optional backlight" /></J3Cluster>
-  </J3Stack>
+  <p>Open the command menu with <J3Kbd>Ctrl</J3Kbd> <J3Kbd>K</J3Kbd>.</p>
+  <p>Held: <J3Kbd pressed>Shift</J3Kbd> · Showcase: <J3Kbd variant="lit">Esc</J3Kbd></p>
 </template>
 ```
 
@@ -1336,7 +1319,7 @@ The key cap is not focusable and adds no tab stop. It only names a key; the shor
 
 ## Accessibility
 
-Use one J3Kbd per key, never "Ctrl+K" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant "lit" is the opt-in showcase key: a bold v5 ember legend at 12 px on the v5 cap face, in a v5 accent frame with a 2 px canvas edge below and a red glow. The key is chrome, so selection is off unless selectable turns it on.
+Use one J3Kbd per key, never "Ctrl+K" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant "lit" is the opt-in showcase key. The key is chrome, so selection is off unless selectable turns it on.
 
 ## Focus ring
 
@@ -1366,10 +1349,10 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-ember`
 - `--color-v5-key-legend-pressed`
+- `--color-v5-key-lit-edge`
 - `--color-v5-keyword`
 - `--color-v5-line`
 - `--color-v5-text`
-- `--color-v5-thumb-expanded`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
 - `--v5-size-key-radius`
@@ -1401,7 +1384,9 @@ import { J3Match } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Match text="Café delivery · Lima" query="cafe lim" />
+  <p><J3Match text="Café delivery · Lima" query="cafe lim" /></p>
+  <p><J3Match text="Café delivery · Lima" query="Cusco" /></p>
+  <p><J3Match text="Café delivery · Lima" query="" /></p>
 </template>
 ```
 
@@ -1567,16 +1552,16 @@ Use a familiar symbol at a consistent optical size.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Icon, J3Text } from "@j3w1/ui";
-
-const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
+import { J3Icon } from "@j3w1/ui";
 </script>
 
 <template>
   <!-- J3Icon draws in currentColor; the element that holds it supplies the role. -->
-  <J3Cluster>
-    <J3Cluster v-for="name in names" :key="name"><J3Icon :name="name" :size="18" /><J3Text :text="name" /></J3Cluster>
-  </J3Cluster>
+  <p style="color: var(--color-v5-icon)"><J3Icon name="incoming" /> Incoming</p>
+  <p style="color: var(--color-v5-muted)"><J3Icon name="outgoing" /> Outgoing</p>
+  <p style="color: var(--color-v5-active)"><J3Icon name="transfer" :size="18" /> Transfer</p>
+  <p style="color: var(--color-v5-heading)"><J3Icon name="exchange" brand /> Exchange</p>
+  <p><J3Icon name="j3w1" :size="24" /> j3w1</p>
 </template>
 ```
 
@@ -1755,20 +1740,20 @@ Use a button to change something on this page. Use a link to take the reader som
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3Cluster } from "@j3w1/ui";
+import { J3Button } from "@j3w1/ui";
 
-const message = ref("");
+// The parent sets saving while the save runs; the busy button keeps its width and ignores further clicks.
+defineProps<{ saving?: boolean }>();
+const emit = defineEmits<{ save: []; preview: []; cancel: []; remove: [] }>();
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Button variant="primary" @click="message = 'Draft saved locally'">Save changes</J3Button>
-    <J3Button @click="message = 'Preview opened'">Preview</J3Button>
-    <J3Button variant="tertiary" @click="message = 'Cancelled'">Cancel</J3Button>
-    <J3Button variant="danger" icon="trash" @click="message = 'Simulated removal'">Delete workspace</J3Button>
-    <span role="status">{{ message }}</span>
-  </J3Cluster>
+  <J3Button variant="primary" icon="save" :loading="saving" @click="emit('save')">Save changes</J3Button>
+  <J3Button variant="secondary" @click="emit('preview')">Preview</J3Button>
+  <J3Button variant="tertiary" @click="emit('cancel')">Cancel</J3Button>
+  <J3Button variant="danger" icon="trash" @click="emit('remove')">Delete workspace</J3Button>
+  <J3Button icon="download" aria-label="Download" />
+  <J3Button disabled>Publish</J3Button>
 </template>
 ```
 
@@ -1928,22 +1913,25 @@ Put a frequent action in a tight toolbar when the symbol is familiar.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3IconButton } from "@j3w1/ui";
+import { J3Cluster, J3IconButton, J3Tooltip } from "@j3w1/ui";
 
-// Each icon action needs a label, which names it for assistive technology. The pin is a toggle through aria-pressed.
-const message = ref("");
+// A toolbar of icon actions: each needs a label, which names it for assistive technology. The pin is a toggle
+// through aria-pressed; the parent sets saving while the save runs.
+defineProps<{ saving?: boolean }>();
+const emit = defineEmits<{ refresh: []; copy: []; close: []; save: [] }>();
 const pinned = ref(false);
 </script>
 
 <template>
-  <J3Cluster>
-    <J3IconButton label="Refresh" icon="refresh" @click="message = 'Updated'" />
-    <J3IconButton label="Copy link" icon="copy" variant="secondary" @click="message = 'Copy requested'" />
-    <J3IconButton label="Pin panel" icon="pin" :aria-pressed="pinned" @click="pinned = !pinned" />
-    <J3IconButton label="Close" icon="close" @click="message = 'Closed'" />
-    <J3IconButton label="Saving" icon="save" loading />
-    <J3IconButton label="Unavailable" icon="plus" disabled />
-    <span role="status">{{ message }}</span>
+  <J3Cluster :gap="8">
+    <J3IconButton label="Refresh" icon="reset" @click="emit('refresh')" />
+    <J3IconButton label="Copy link" icon="copy" variant="secondary" @click="emit('copy')" />
+    <J3Tooltip text="Pin panel" shortcut="P">
+      <J3IconButton label="Pin panel" icon="pin" :aria-pressed="pinned" @click="pinned = !pinned" />
+    </J3Tooltip>
+    <J3IconButton label="Save" icon="save" :loading="saving" @click="emit('save')" />
+    <J3IconButton label="Close" icon="close" @click="emit('close')" />
+    <J3IconButton label="Add" icon="plus" disabled />
   </J3Cluster>
 </template>
 ```
@@ -2055,12 +2043,12 @@ const message = ref("");
       @select="message = String($event)"
     />
     <J3SplitButton
-      label="Refresh"
-      icon="refresh"
+      label="Rotate"
+      icon="rotate"
       icon-only
       variant="outline"
       :options="['Reload', 'Full history']"
-      @click="message = 'Refresh requested'"
+      @click="message = 'Rotate requested'"
       @select="message = String($event)"
     />
     <J3SplitButton
@@ -2070,7 +2058,7 @@ const message = ref("");
       @click="message = 'Study requested'"
       @select="message = String($event)"
     />
-    <span role="status">{{ message }}</span>
+    <span role="status" aria-live="polite">{{ message }}</span>
   </J3Cluster>
 </template>
 ```
@@ -2200,11 +2188,8 @@ const checked = ref(false);
 </script>
 
 <template>
-  <!-- One root keeps the empty status line from taking space. -->
-  <div>
-    <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
-    <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
-  </div>
+  <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
+  <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
 </template>
 ```
 
@@ -2307,18 +2292,17 @@ Keep related actions together while each retains its own focus stop.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3ButtonGroup, J3Cluster } from "@j3w1/ui";
+import { J3Button, J3ButtonGroup } from "@j3w1/ui";
 
-const message = ref("");
+const page = ref(1);
 </script>
 
 <template>
-  <J3Cluster :gap="8">
-    <J3ButtonGroup label="History">
-      <J3Button v-for="action in ['Back', 'Forward', 'Reload']" :key="action" @click="message = action">{{ action }}</J3Button>
-    </J3ButtonGroup>
-    <small role="status">{{ message }}</small>
-  </J3Cluster>
+  <J3ButtonGroup label="Pages">
+    <J3Button :disabled="page === 1" @click="page--">Back</J3Button>
+    <J3Button @click="page++">Next</J3Button>
+  </J3ButtonGroup>
+  <output>Page {{ page }}</output>
 </template>
 ```
 
@@ -2411,28 +2395,15 @@ Copy a value with one action.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3Cluster, J3CopyButton, J3Stack } from "@j3w1/ui";
+import { J3CopyButton } from "@j3w1/ui";
 
 defineProps<{ markdown: string }>();
-
-// Simulate a failed copy, then return to the resting button.
-const state = ref<"error" | undefined>();
-function fail() {
-  state.value = "error";
-  setTimeout(() => (state.value = undefined), 1600);
-}
 </script>
 
 <template>
-  <J3Stack :gap="6">
-    <!-- value shows the text in a rail beside the button. -->
-    <J3Cluster :gap="8">
-      <J3CopyButton value="pnpm add @j3w1/ui" label="Copy install command" :state="state" />
-      <J3Button variant="tertiary" @click="fail">Simulate failure</J3Button>
-    </J3Cluster>
-    <J3CopyButton :text="markdown" label="Copy page as Markdown" show-label />
-  </J3Stack>
+  <J3CopyButton text="var(--color-action-bg)" label="Copy token" />
+  <J3CopyButton :text="markdown" label="Copy page as Markdown" show-label />
+  <J3CopyButton value="pnpm run build" label="Copy build command" />
 </template>
 ```
 
@@ -2557,9 +2528,12 @@ import { J3Cluster, J3Link } from "@j3w1/ui";
 
 <template>
   <J3Cluster :gap="16">
-    <J3Link href="#main" label="Read the changelog" />
-    <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" external />
+    <J3Link href="#usage" label="Read the changelog" />
+    <J3Link to="#api" label="Tokens route" />
+    <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
+    <J3Link href="/archive/2025" disabled>Archived link</J3Link>
   </J3Cluster>
+  <p>Check the <J3Link href="#accessibility">colour contrast table</J3Link> before changing the palette.</p>
 </template>
 ```
 
@@ -3738,16 +3712,22 @@ Apply a binary setting as soon as it changes.
 import { ref } from "vue";
 import { J3Cluster, J3Switch } from "@j3w1/ui";
 
-const wrap = ref(false);
-const autoSave = ref(true);
+// Settings that persist at once: the switch is busy until the save answers, and ignores presses meanwhile.
+const strict = ref(true);
+const verbose = ref(false);
+const saving = ref(false);
+async function save(value: boolean): Promise<void> {
+  saving.value = true;
+  await new Promise(done => setTimeout(done, 600));
+  verbose.value = value;
+  saving.value = false;
+}
 </script>
 
 <template>
-  <J3Cluster :gap="16">
-    <J3Switch v-model="wrap" label="Wrap long lines" />
-    <J3Switch v-model="autoSave" label="Auto-save" />
-    <!-- loading: a saved setting still on its way. The switch ignores presses until it is done. -->
-    <J3Switch :model-value="true" loading label="Syncing" />
+  <J3Cluster>
+    <J3Switch v-model="strict" label="Strict dark-only check" />
+    <J3Switch :model-value="verbose" :loading="saving" label="Verbose token log" @update:model-value="save" />
     <J3Switch :model-value="true" disabled label="Locked" />
   </J3Cluster>
 </template>
@@ -3863,14 +3843,24 @@ Switch between a small set of mutually exclusive views.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Segmented } from "@j3w1/ui";
+import { J3Field, J3Segmented, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
 
-// The value is an item's value, else its text.
-const view = ref<string | number>("Compact");
+// The value is a J3ChoiceValue: an item's value, else its text.
+const view = ref<J3ChoiceValue>("Compact");
+const filter = ref<J3ChoiceValue>("open");
 </script>
 
 <template>
-  <J3Segmented v-model="view" label="View" :items="['Compact', 'Wide', 'List']" />
+  <J3Stack>
+    <J3Segmented v-model="view" label="View" :items="['Compact', 'Wide', 'List']" />
+    <!-- Counts follow the label; a disabled segment is skipped by the arrow keys. Inside a J3Field the field's label names it. -->
+    <J3Field label="Issues" hint="Archived issues are read-only.">
+      <J3Segmented
+        v-model="filter"
+        :items="[{ label: 'Open', value: 'open', count: 12 }, { label: 'Closed', value: 'closed', count: 1480 }, { label: 'Archived', value: 'archived', disabled: true }]"
+      />
+    </J3Field>
+  </J3Stack>
 </template>
 ```
 
@@ -5418,7 +5408,7 @@ const loading = ref(true);
     <J3AppBar brand="j3w1 / app">
       <J3Tabs v-model="selected" label="App sections" :items="['Overview', 'Releases', 'Settings']" />
       <template #actions>
-        <J3Text tone="ok" text="✓ 5.0.0" />
+        <J3Text tone="ok" text="✓ ready" />
         <J3Button variant="tertiary" icon="search" aria-label="Search" />
       </template>
       <template #route>
@@ -5635,23 +5625,28 @@ Navigate a set of destinations with one current item.
 import { ref } from "vue";
 import { J3SidebarNav, type J3SidebarNavGroup, type J3SidebarNavValue } from "@j3w1/ui";
 
-const page = ref<J3SidebarNavValue>("Overview");
+const page = ref<J3SidebarNavValue>("overview");
+const view = ref<J3SidebarNavValue>("Labels");
 const sections: J3SidebarNavGroup[] = [
   {
-    id: "work", label: "Workspace", icon: "folder", items: [
+    id: "workspace", label: "Workspace", icon: "folder", items: [
       { caption: "Reports" },
-      { label: "Overview", value: "Overview" },
-      { label: "Releases", value: "Releases", count: 3 },
-      { label: "Billing", value: "Billing", disabled: true },
+      { label: "Overview", value: "overview", href: "#usage" },
+      { label: "Releases", value: "releases", href: "#examples", count: 3 },
+      { label: "Billing", value: "billing", disabled: true },
     ],
   },
-  { id: "account", label: "Settings", open: false, items: ["Profile", "Keys"] },
+  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#api" }] },
 ];
 </script>
 
 <template>
-  <!-- Give a long nav a height to scroll it, and a scroll-key to keep its place per history entry. -->
-  <J3SidebarNav v-model="page" label="Workspace" :groups="sections" />
+  <div>
+    <!-- Groups: give the nav a height to scroll it; scrollKey keeps its place per history entry. -->
+    <J3SidebarNav v-model="page" label="Workspace" :groups="sections" scroll-key="workspace/sidebar" style="height: 240px" />
+    <!-- A flat list of views. -->
+    <J3SidebarNav v-model="view" label="Project" :items="['Labels', 'Orders', 'Receipts']" />
+  </div>
 </template>
 ```
 
@@ -5689,7 +5684,7 @@ Tab moves through every visible item and group title in order; there is no rovin
 
 ## Accessibility
 
-A nav landmark named by label ("Pages" when unset). The first item matching the current value has aria-current="page". Items with an href are real links (an absolute http or https link opens in a new tab; a refused URL, such as javascript:, makes the item a button). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), an item with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; without a router, a safe string to renders a native anchor while an unsafe string or object location renders a button (object locations warn in development); href wins when both href and to are given. Other items are native buttons. Group titles follow the disclosure-navigation pattern: native buttons with aria-expanded and aria-controls naming their rows, which are hidden while closed. Choosing an item updates v-model (unbound, the nav keeps its own current item; clearing a bound v-model leaves no item current) and then emits select with the original item; a disabled item does nothing, and a link opened with a modifier key stays native and changes nothing. A top-level group starts open and a nested one closed unless its open says otherwise, and the current item's branch opens when its branch changes. The item slot replaces an item's content. The look is v1.38's final computed cascade, measured in Chromium. A flat list (items) is at least 168 px wide and as wide as its widest row, in a 1 px v5 track frame on the v5 canvas with 6 px above and below; rows are 24 px, 12 px text on an 18 px line in v5 text, 26 px from the start and 10 px from the end; a count ends its row in an 18 px pill, v5 heading at 11 px on v5 latest-count. The current row is v5 heading 700 on the v5 hover lift, a hovered row takes the same lift in v5 heading 400, and a disabled row fades to v5.state.disabled-opacity with no lift (A31). Under a coarse pointer (phones) the rows sit 4 px apart, as v1.38 places them; no size changes. A list of groups has 8 px above and 16 px below and 4 px under each group, with 28 px rows: a title in v5 rose 700 at 11.5 px (v5.type.font-ui) with an optional 12 px icon in v5 active, a count in v5 subtle at 11 px and a 12 px solid arrow, v5 muted while closed and v5 active turned a quarter while open (a nested title starts with its arrow, always v5 active, 28 px in); items 32 px in (48 px in a nested group) with an optional icon and count; captions in v5 subtle 700 at 10 px upper case with 0.1em tracking. The arrow turns over v5.motion-fast, at once under reduced motion, and mirrors right to left. Hover and press lift any row to v5 hover in v5 heading. The keyboard focus ring is 1 px solid v5 focus, 2 px outside a flat row and 3 px inside a grouped row or title. Only a list of groups scrolls (give the nav or its container a height): through v-j3-scroll, with the j3w1 bar. Memory is by scrollKey only (A8): with one, the scroll position is kept per history entry under that key and restored on Back, Forward and reload, through the same memory and key rules as J3ScrollArea and J3Panel, one mounted holder per key. Open groups are not stored: they last while the nav is mounted, and a new mount starts from the defaults with the current item's branch open; keeping them per history entry is tracked in #452 (J3SidebarNav per-entry memory journeys). Without a remembered position a new page or deep link brings the current item into view by the smallest scroll (A142). When colours are forced, the current row is Highlight with HighlightText and the arrows are ButtonText. Not yet ported from v1.38: a flat item's count, which v1.38 draws as a badge pill and waits for J3Badge (C3); v1.38's memoryKey and remember props: scrollKey replaces them for the scroll position, and open groups wait for #452. Selection follows the provider and defaults to off for chrome.
+A nav landmark named by label ("Pages" when unset). The first item matching the current value has aria-current="page". Items with an href are real links (an absolute http or https link opens in a new tab; a refused URL, such as javascript:, makes the item a button). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), an item with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; without a router, a safe string to renders a native anchor while an unsafe string or object location renders a button (object locations warn in development); href wins when both href and to are given. Other items are native buttons. Group titles follow the disclosure-navigation pattern: native buttons with aria-expanded and aria-controls naming their rows, which are hidden while closed. Choosing an item updates v-model (unbound, the nav keeps its own current item; clearing a bound v-model leaves no item current) and then emits select with the original item; a disabled item does nothing, and a link opened with a modifier key stays native and changes nothing. A top-level group starts open and a nested one closed unless its open says otherwise, and the current item's branch opens when its branch changes. The item slot replaces an item's content. The look is v1.38's final computed cascade, measured in Chromium. A flat list (items) is at least 168 px wide and as wide as its widest row, in a 1 px v5 track frame on the v5 canvas with 6 px above and below; rows are 24 px, 12 px text on an 18 px line in v5 text, 26 px from the start and 10 px from the end. The current row is v5 heading 700 on the v5 hover lift, a hovered row takes the same lift in v5 heading 400, and a disabled row fades to v5.state.disabled-opacity with no lift (A31). Under a coarse pointer (phones) the rows sit 4 px apart, as v1.38 places them; no size changes. A list of groups has 8 px above and 16 px below and 4 px under each group, with 28 px rows: a title in v5 rose 700 at 11.5 px (v5.type.font-ui) with an optional 12 px icon in v5 active, a count in v5 subtle at 11 px and a 12 px solid arrow, v5 muted while closed and v5 active turned a quarter while open (a nested title starts with its arrow, always v5 active, 28 px in); items 32 px in (48 px in a nested group) with an optional icon and count; captions in v5 subtle 700 at 10 px upper case with 0.1em tracking. The arrow turns over v5.motion-fast, at once under reduced motion, and mirrors right to left. Hover and press lift any row to v5 hover in v5 heading. The keyboard focus ring is 1 px solid v5 focus, 2 px outside a flat row and 3 px inside a grouped row or title. Only a list of groups scrolls (give the nav or its container a height): through v-j3-scroll, with the j3w1 bar. Memory is by scrollKey only (A8): with one, the scroll position is kept per history entry under that key and restored on Back, Forward and reload, through the same memory and key rules as J3ScrollArea and J3Panel, one mounted holder per key. Open groups are not stored: they last while the nav is mounted, and a new mount starts from the defaults with the current item's branch open; keeping them per history entry is tracked in #452 (J3SidebarNav per-entry memory journeys). Without a remembered position a new page or deep link brings the current item into view by the smallest scroll (A142). When colours are forced, the current row is Highlight with HighlightText and the arrows are ButtonText. Not yet ported from v1.38: a flat item's count, which v1.38 draws as a badge pill and waits for J3Badge (C3); v1.38's memoryKey and remember props: scrollKey replaces them for the scroll position, and open groups wait for #452. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -5726,7 +5721,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
-- `--color-v5-latest-count`
 - `--color-v5-muted`
 - `--color-v5-rose`
 - `--color-v5-subtle`
@@ -6008,8 +6002,8 @@ import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
 // The two middle levels collapse into one "…" button with a menu of them.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#usage" },
-  { hidden: [{ label: "Gallery", href: "#examples" }, { label: "Boards", href: "#api" }] },
+  { label: "Library", href: "#main" },
+  { hidden: [{ label: "Gallery", href: "#main" }, { label: "Boards", href: "#main" }] },
   { label: "Workboard" },
 ];
 const picked = ref("");
@@ -6229,17 +6223,20 @@ Collect related tools in one keyboard group.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3LoadingIndicator, J3Toolbar, type J3ToolbarItem } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Provider, J3Toolbar } from "@j3w1/ui";
 
-const view = ref<string | number>("Whitespace");
-const items: J3ToolbarItem[] = ["Undo", { label: "Redo", disabled: true }, "Wrap", "Whitespace"];
+const view = ref<string | number>("List");
+const busy = ref(false);
+const items = ["List", "Grid", "Whitespace"];
 </script>
 
 <template>
-  <J3Cluster :gap="8">
-    <J3Toolbar v-model="view" label="Editor" :items="items" />
-    <J3LoadingIndicator label="Saving" />
-  </J3Cluster>
+  <J3Provider>
+    <J3Cluster>
+      <J3Toolbar v-model="view" label="View tools" :items="items" />
+      <J3Button :loading="busy" @click="busy = !busy">Save</J3Button>
+    </J3Cluster>
+  </J3Provider>
 </template>
 ```
 
@@ -6476,23 +6473,32 @@ Navigate nested folders and select a file.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Tree, type J3TreeItem } from "@j3w1/ui";
+import { J3Provider, J3Tree, type J3TreeItem } from "@j3w1/ui";
 
-const selection = ref<string | number>("tokens.css");
-const openBranches = ref<Array<string | number>>(["packages", "ui", "docs"]);
+const selection = ref<string | number>("draft");
+const openBranches = ref<Array<string | number>>(["release"]);
 const items: J3TreeItem[] = [
   {
-    id: "packages",
-    label: "packages",
-    children: [{ id: "ui", label: "ui", children: ["J3Button.vue", "J3CopyButton.vue", "tokens.css"] }],
+    id: "release",
+    label: "Release notes",
+    children: [
+      { id: "draft", label: "draft.md" },
+      { id: "final", label: "signed.md" },
+    ],
   },
-  { id: "docs", label: "docs", children: ["index.md"] },
-  "package.json",
+  { id: "report", label: "checks.json" },
 ];
 </script>
 
 <template>
-  <J3Tree v-model="selection" v-model:expanded="openBranches" label="Evidence" :items="items" />
+  <J3Provider>
+    <J3Tree
+      v-model="selection"
+      v-model:expanded="openBranches"
+      label="Evidence"
+      :items="items"
+    />
+  </J3Provider>
 </template>
 ```
 
@@ -6606,7 +6612,7 @@ import { J3Cluster, J3Menu, type J3MenuEntry, type J3MenuItem } from "@j3w1/ui";
 const items: J3MenuEntry[] = [
   { label: "New file", value: "new", icon: "plus", keys: ["N"] },
   { label: "Duplicate", value: "duplicate", icon: "copy", keys: ["D"] },
-  { label: "Export as", value: "export", icon: "layers", submenu: true },
+  { label: "Export as", value: "export", submenu: true },
   { divider: true },
   { label: "Archive (locked)", value: "archive", icon: "lock", disabled: true },
   { label: "Delete", value: "delete", icon: "close", danger: true },
@@ -6654,7 +6660,7 @@ Tab reaches the trigger button. Enter, Space, Arrow Down or Arrow Up opens the m
 
 ## Accessibility
 
-Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button (at the secondary level a black fill in a 1 px v5 structure frame, also under the pointer, with a v5 text label) with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
+Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -7370,15 +7376,14 @@ Give one high-priority number a label and a short qualifier.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
+import { J3Grid, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="150">
-    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
-      <J3Sparkline label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
-    </J3Stat>
-    <J3Stat framed label="Bundle gzip" value="41.2 KB" detail="68% of 60 KB budget" />
+  <J3Grid :min="160" :gap="12">
+    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week" />
+    <J3Stat framed label="Available cash" :value="84240.5" currency="USD" money-kind="balance" detail="+2.4% today" />
+    <J3Stat framed label="Feed status" error="Unavailable" />
   </J3Grid>
 </template>
 ```
@@ -7617,7 +7622,6 @@ const selected = ref("default");
   <J3List
     :items="profiles"
     sortable
-    style="max-width: 340px"
     @update:items="(next) => { profiles = next as ProfileItem[]; }"
   >
     <template #item="{ item }">
@@ -8006,29 +8010,25 @@ Render only the visible slice of a large fixed-height list.
 
 ```vue
 <script setup lang="ts">
-import { J3Stack, J3Status, J3VirtualList } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3VirtualList, type J3VirtualListRange } from "@j3w1/ui";
 
-const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStart(5, "0")}  event.tokens.verified`);
+const orders = Array.from({ length: 10000 }, (_, i) => `Order ${1001 + i}`);
+const shown = ref<J3VirtualListRange>({ start: 0, end: 0 });
 </script>
 
 <template>
-  <J3Stack>
-    <small>10,000 rows · 26 px per row</small>
-    <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
-      <template #item="{ item }">
-        <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
-          <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ item }}</span>
-          <J3Status state="ok" label="OK" />
-        </div>
-      </template>
-    </J3VirtualList>
-  </J3Stack>
+  <J3VirtualList :items="orders" label="Orders" :height="240" @range="shown = $event">
+    <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
+    <template #empty>No orders yet</template>
+  </J3VirtualList>
+  <p>Drawing rows {{ shown.start + 1 }} to {{ shown.end }} of {{ orders.length }}</p>
 </template>
 ```
 
 ## Usage
 
-Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.
+Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.
 
 ### Do and don't
 
@@ -8055,7 +8055,7 @@ The list scrolls inside J3ScrollArea: when the rows overflow, its viewport is on
 
 ## Accessibility
 
-Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. The scroll region is named by label (default "Rows"); give each list its own. It is 240 px tall unless the height prop or your CSS sizes it (height: 100% inside a sized parent, a grid cell or a flex row, or flex: 1 in a column); before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. A 1 px v5 track frame counts in that height, and 12 px stay free at the end of the viewport. Rows have no stripes and no lines between them, as in v1.38. An empty list shows the empty slot (default "No items") and no list role. Selection follows the provider and defaults to on for content. The component is not generic: items and the item slot's item are typed unknown, so cast the item to your row type inside the slot.
+Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. The scroll region is named by label (default "Rows"); give each list its own. It is 240 px tall unless the height prop or your CSS sizes it (height: 100% inside a sized parent, a grid cell or a flex row, or flex: 1 in a column); before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. Lists of 6 or more rows use zebra rows (v5 zebra on even rows); shorter lists separate rows with a v5 hairline, none after the last. An empty list shows the empty slot (default "No items") and no list role. Selection follows the provider and defaults to on for content. The component is not generic: items and the item slot's item are typed unknown, so cast the item to your row type inside the slot.
 
 ## Focus ring
 
@@ -8091,9 +8091,9 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-hairline`
 - `--color-v5-muted`
-- `--color-v5-track`
-- `--v5-size-gutter`
+- `--color-v5-zebra`
 - `--v5-size-hair`
 - `--v5-size-space-8`
 
@@ -8123,15 +8123,15 @@ Pair stable labels with facts about one record.
 import { J3DescriptionList } from "@j3w1/ui";
 
 const facts = {
-  Package: "@j3w1/ui · 5.0.0 proposal",
-  Tarball: "j3w1-ui-5.0.0.tgz",
-  Format: "Vue 3.5 components",
-  Dependencies: "Vue ^3.5 peer",
+  Reference: "R14",
+  Commit: "cd721daf",
+  Supplier: "Lin",
+  Contents: "18 red labels",
 };
 </script>
 
 <template>
-  <J3DescriptionList :items="facts" selectable />
+  <J3DescriptionList :items="facts" selectable="all" />
 </template>
 ```
 
@@ -8444,25 +8444,30 @@ Present compact data in a stable reading order.
 
 ```vue
 <script setup lang="ts">
-import { J3Table, type J3TableColumn } from "@j3w1/ui";
+import { J3Money, J3Status, J3Table, type J3MoneyKind, type J3TableColumn } from "@j3w1/ui";
 
 const columns: J3TableColumn[] = [
-  { key: "id", label: "Component" },
-  { key: "family", label: "Family" },
-  { key: "priority", label: "Priority" },
-  { key: "states", label: "States", numeric: true },
+  { key: "label", label: "Order" },
+  { key: "count", label: "Items", numeric: true },
+  { key: "amount", label: "Amount", numeric: true, money: true, currency: "USD" },
+  { key: "state", label: "State" },
 ];
 
 const rows = [
-  { id: "tabs", family: "navigation", priority: "R1", states: 7 },
-  { id: "menu", family: "navigation", priority: "R1", states: 8 },
-  { id: "table", family: "display", priority: "R1", states: 8 },
-  { id: "chart", family: "display", priority: "R2", states: 0 },
+  { id: "R14", label: "Red labels", count: 18, amount: 1240, state: "review" },
+  { id: "R15", label: "Packing slips", count: 8, amount: -318.5, state: "queued" },
+  { id: "R16", label: "Shelf markers", count: 42, amount: 640, kind: "fee" as J3MoneyKind, state: "ok" },
 ];
 </script>
 
 <template>
-  <J3Table label="Order totals" :columns="columns" :rows="rows" />
+  <J3Table label="Order totals" :columns="columns" :rows="rows">
+    <template #cell="{ row, column, value }">
+      <J3Status v-if="typeof column === 'object' && column.key === 'state'" size="sm" :state="String(value) as 'review' | 'queued' | 'ok'" />
+      <J3Money v-else-if="typeof column === 'object' && column.key === 'amount'" :amount="Number(value)" currency="USD" :kind="row.kind as J3MoneyKind | undefined" />
+      <template v-else>{{ value }}</template>
+    </template>
+  </J3Table>
 </template>
 ```
 
@@ -8587,7 +8592,7 @@ Sort, filter and select multiple records before applying an action.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3DataTable, type J3TableColumn, type J3TableRowKey, type J3TableSort } from "@j3w1/ui";
+import { J3DataTable, type J3TableColumn, type J3TableRowKey, type J3TableSort } from "@j3w1/ui";
 
 const columns: J3TableColumn[] = [
   { key: "id", label: "Component", filter: "text" },
@@ -8600,14 +8605,11 @@ const rows = [
   { id: "J3Table", group: "Data display", states: 5 },
   { id: "J3DataTable", group: "Data display", states: 8 },
   { id: "J3Button", group: "Actions", states: 6 },
-  { id: "J3Menu", group: "Navigation", states: 4 },
-  { id: "J3IconButton", group: "Actions", states: 5 },
 ];
 
-const sort = ref<J3TableSort>({ key: "id", direction: "desc" });
+const sort = ref<J3TableSort>({ key: "id", direction: "asc" });
 const selected = ref<J3TableRowKey[]>(["J3Tabs"]);
-const filters = ref<Record<string, string | number>>({ id: "tab", group: "" });
-const message = ref("");
+const filters = ref<Record<string, string | number>>({ id: "", group: "" });
 </script>
 
 <template>
@@ -8617,16 +8619,11 @@ const message = ref("");
     :rows="rows"
     filterable
     select-rows
-    :page-size="2"
+    :page-size="3"
     v-model:sort="sort"
     v-model:selected="selected"
     v-model:filters="filters"
-  >
-    <template #bulk>
-      <J3Button variant="tertiary" @click="message = selected.join(', ')">Show names</J3Button>
-      <small role="status">{{ message }}</small>
-    </template>
-  </J3DataTable>
+  />
 </template>
 ```
 
@@ -8658,11 +8655,11 @@ Use stacked rows to compare fields within one record. The table view supports ho
 
 ## Keyboard
 
-Tab moves in source order through the toolbar J3SearchField (when filterable without inline column filters), the Show numbers J3Switch, any actions-slot controls, bulk-bar actions (Apply and Clear selection when enabled rows are selected), the J3ScrollArea viewport when it scrolls, the header select-all J3Checkbox and sortable column header buttons (Enter and Space toggle ascending/descending order and update aria-sort), inline column filters (when columns declare filter), enabled row checkboxes and any interactive controls supplied through the cell slot, and the J3Pagination buttons (Previous, page numbers and Next on fine pointers, or Load more on coarse pointers when pageSize produces more than one page; focus stays on the activated page button across window shifts and moves to the current page when Previous or Next disables). In a windowed table ArrowUp, ArrowDown, PageUp, PageDown, Home and End on a row checkbox move focus through all displayed rows, skipping disabled rows. A focused row stays rendered while it is scrolled out of view, and comes back into view after a sort. Controls inside the table draw a 1 px solid v5 focus ring 3 px inside their edge; pagination buttons draw a 1 px solid v5 focus ring 1 px inside their edge. Disabled rows and their checkboxes are skipped.
+Tab moves in source order through the toolbar J3SearchField (when filterable without inline column filters), the Show numbers J3Switch, any actions-slot controls, bulk-bar actions (Apply and Clear selection when enabled rows are selected), the J3ScrollArea viewport when it scrolls, the header select-all J3Checkbox and sortable column header buttons (Enter and Space toggle ascending/descending order and update aria-sort), inline column filters (when columns declare filter), enabled row checkboxes and any interactive controls supplied through the cell slot, and the private internal pagination buttons (Previous, page numbers and Next on fine pointers, or Load more on coarse pointers when pageSize produces more than one page; focus stays on the activated page button across window shifts and moves to the current page when Previous or Next disables). In a windowed table ArrowUp, ArrowDown, PageUp, PageDown, Home and End on a row checkbox move focus through all displayed rows, skipping disabled rows. A focused row stays rendered while it is scrolled out of view, and comes back into view after a sort. Controls inside the table draw a 1 px solid v5 focus ring 3 px inside their edge; pagination buttons draw a 1 px solid v5 focus ring 1 px inside their edge. Disabled rows and their checkboxes are skipped.
 
 ## Accessibility
 
-Composes J3Table with client-side searching, inline per-column filtering (J3Select with strict option value matching for option arrays, J3TextField for text filters), Show numbers toggle, sortable headers (arrow ↑/↓ placed on the side away from the alignment edge: left of numeric headers, right of text headers, with zero horizontal inset), match highlighting via J3Match (preserving original spelling and accent/case-insensitive word matching), multi-row selection with stable source row identity, an indeterminate header checkbox targeting only enabled filtered rows, a bulk bar reporting the pluralized active enabled selected count with Apply and Clear selection actions (excluding disabled rows while preserving enabled selections hidden by filters), and client-side pagination through J3Pagination (Load more on coarse pointers). A table with more than 200 displayed rows renders only the rows in view plus 4 on each side (overscan), in a scroll region up to 360 px high (height) with a sticky header, spacer rows, stripes by logical row, aria-rowcount and aria-rowindex; virtual=true windows shorter tables and virtual=false turns windowing off. Only read-only tables with stable row IDs are windowed: set rowKey explicitly, even for "id", and give every displayed row a unique, non-empty string or finite number. A table renders all its rows, even with virtual=true, when rowKey is not set, when an ID is missing, non-finite or duplicated, when it uses the cell slot or the stacked layout, and when it, a cell or an ancestor has a contenteditable attribute, the document is in design mode, or it sits in a shadow root. A table that gains one of these while mounted switches to all rows; after a cell slot or editable content it stays that way. A table that is moved into an editable element or a shadow root switches at the next input, scroll or update. Windowed rows keep one height, the tallest measured so far, and their cells stay on one line; rowHeight is the estimate used on the server and until a row is measured. On coarse pointers Load more keeps the scroll position. Browser find, select all and printing only reach rendered rows. measure() reads the geometry again and scrollToIndex() brings a displayed row to the start (default), center, end or nearest edge. Selectable or clickable non-disabled rows lift to v5 hover fill and v5 heading text under hover pointers (A114); plain read-only rows and disabled rows (row.disabled true, aria-disabled="true", disabled checkboxes, A31) keep their rest look under the pointer. Selection follows the provider and defaults to on for content.
+Composes J3Table with client-side searching, inline per-column filtering (J3Select with strict option value matching for option arrays, J3TextField for text filters), Show numbers toggle, sortable headers (arrow ↑/↓ placed on the side away from the alignment edge: left of numeric headers, right of text headers, with zero horizontal inset), match highlighting via J3Match (preserving original spelling and accent/case-insensitive word matching), multi-row selection with stable source row identity, an indeterminate header checkbox targeting only enabled filtered rows, a bulk bar reporting the pluralized active enabled selected count with Apply and Clear selection actions (excluding disabled rows while preserving enabled selections hidden by filters), and client-side pagination through a private internal nav (not exported; removal trigger C2-09 #389 J3Pagination; switches to Load more on coarse pointers). A table with more than 200 displayed rows renders only the rows in view plus 4 on each side (overscan), in a scroll region up to 360 px high (height) with a sticky header, spacer rows, stripes by logical row, aria-rowcount and aria-rowindex; virtual=true windows shorter tables and virtual=false turns windowing off. Only read-only tables with stable row IDs are windowed: set rowKey explicitly, even for "id", and give every displayed row a unique, non-empty string or finite number. A table renders all its rows, even with virtual=true, when rowKey is not set, when an ID is missing, non-finite or duplicated, when it uses the cell slot or the stacked layout, and when it, a cell or an ancestor has a contenteditable attribute, the document is in design mode, or it sits in a shadow root. A table that gains one of these while mounted switches to all rows; after a cell slot or editable content it stays that way. A table that is moved into an editable element or a shadow root switches at the next input, scroll or update. Windowed rows keep one height, the tallest measured so far, and their cells stay on one line; rowHeight is the estimate used on the server and until a row is measured. On coarse pointers Load more keeps the scroll position. Browser find, select all and printing only reach rendered rows. measure() reads the geometry again and scrollToIndex() brings a displayed row to the start (default), center, end or nearest edge. Selectable or clickable non-disabled rows lift to v5 hover fill and v5 heading text under hover pointers (A114); plain read-only rows and disabled rows (row.disabled true, aria-disabled="true", disabled checkboxes, A31) keep their rest look under the pointer. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -8731,9 +8728,15 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-canvas`
+- `--color-v5-edge`
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-muted`
+- `--color-v5-on-hover`
+- `--color-v5-on-press`
+- `--color-v5-select`
+- `--color-v5-structure`
 - `--color-v5-text`
 - `--color-v5-zebra`
 - `--v5-size-control-height`
@@ -8744,6 +8747,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
+- `--v5-state-disabled-opacity`
 - `--v5-type-font-ui`
 - `--v5-type-leading-ui`
 
@@ -8775,10 +8779,17 @@ import { J3FilterBar } from "@j3w1/ui";
 
 const query = ref("");
 const active = ref<string | number | undefined>("All");
+const filters = ["All", "Open", "Failed"];
 </script>
 
 <template>
-  <J3FilterBar v-model="query" v-model:active="active" :filters="['All', 'Open', 'Failed']" label="Find a shipment" />
+  <J3FilterBar
+    v-model="query"
+    v-model:active="active"
+    :filters="filters"
+    label="Find a shipment"
+    :count="12"
+  />
 </template>
 ```
 
@@ -12057,9 +12068,7 @@ import { J3Button, J3Kbd, J3ShortcutsDialog, type J3Shortcut } from "@j3w1/ui";
 const visible = ref(false);
 
 const shortcuts: J3Shortcut[] = [
-  { label: "Keyboard shortcuts", keys: ["?"] },
   { label: "Open command palette", keys: ["Ctrl", "K"] },
-  { label: "Find in editor", keys: ["Ctrl", "F"] },
   { label: "Save active panel", keys: ["Ctrl", "S"] },
   { label: "Dismiss overlay", keys: ["Esc"] },
 ];
@@ -12152,13 +12161,25 @@ Provide an extra hint for a control whose name already makes sense.
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
 import { J3Button, J3Tooltip } from "@j3w1/ui";
+
+const copied = ref(false);
+function copy() {
+  copied.value = true;
+  setTimeout(() => (copied.value = false), 1500);
+}
 </script>
 
 <template>
-  <J3Tooltip text="Reload keeps the current layout (R)">
-    <J3Button icon="refresh">Reload</J3Button>
-  </J3Tooltip>
+  <p>
+    <J3Tooltip text="Reload keeps the current layout" shortcut="R">
+      <J3Button>Reload</J3Button>
+    </J3Tooltip>
+    <J3Tooltip :text="copied ? 'Copied' : 'Copy the SHA-256 digest'" :open="copied">
+      <J3Button @click="copy">Copy digest</J3Button>
+    </J3Tooltip>
+  </p>
 </template>
 ```
 
@@ -12243,19 +12264,29 @@ Reveal short contextual details beside a trigger.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Checkbox, J3Popover, J3Stack } from "@j3w1/ui";
+import { J3Button, J3Popover } from "@j3w1/ui";
 
-const breaking = ref(false);
-const deprecated = ref(false);
+const open = ref(false);
 </script>
 
 <template>
-  <J3Popover label="Filter options">
-    <J3Stack>
-      <J3Checkbox v-model="breaking" label="Only breaking changes" />
-      <J3Checkbox v-model="deprecated" label="Include deprecated" />
-    </J3Stack>
-  </J3Popover>
+  <div>
+    <J3Popover label="Shipment">
+      <template #default="{ close }">
+        <p>Carton 4 of 6 shipped on 12 March.</p>
+        <J3Button @click="close">Done</J3Button>
+      </template>
+    </J3Popover>
+    <J3Popover label="Downloads" icon="download">
+      <p>Invoice 4471 and its packing list are ready.</p>
+    </J3Popover>
+    <J3Popover v-model:open="open" label="Filters">
+      <template #trigger="{ toggle, open: shown }">
+        <J3Button variant="tertiary" :aria-expanded="shown" @click="toggle">Filters</J3Button>
+      </template>
+      <p>Show only unpaid invoices.</p>
+    </J3Popover>
+  </div>
 </template>
 ```
 
@@ -12480,15 +12511,26 @@ Show a balance or movement in four sizes with tabular digits and smaller decimal
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Money } from "@j3w1/ui";
+import { J3Cluster, J3Money, J3Stack } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Money :amount="1240" signed />
-    <J3Money :amount="-318.5" signed />
-    <J3Money :amount="0" signed />
-  </J3Cluster>
+  <J3Stack>
+    <J3Cluster>
+      <J3Money :amount="1240" signed />
+      <J3Money :amount="-318.5" signed />
+      <J3Money :amount="0" signed />
+    </J3Cluster>
+    <J3Money
+      :amount="1234567.89"
+      currency="CNY"
+      size="hero"
+      kind="balance"
+      code
+      :change="{ pct: 2.4, amount: 1240, currency: 'CNY' }"
+      :sparkline="[118200, 119450, 121300, 126480.5]"
+    />
+  </J3Stack>
 </template>
 ```
 
