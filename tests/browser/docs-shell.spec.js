@@ -886,6 +886,25 @@ test(
 );
 
 test(
+  "reading text is 72ch wide and 80ch in a window above 1440 px, in the page's own text as in J3Prose",
+  scope(["default"], "Computed maximum widths on one component page at 1440 and 1600 px."),
+  async ({ page }) => {
+    for (const [width, measure] of [[1440, 72], [1600, 80]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3prose/`, { waitUntil: "networkidle" });
+      for (const selector of [".docs-lead", ".docs-section > p", ".j3-prose:not(.docs-prose) p"]) {
+        const [actual, expected] = await page.locator(selector).first().evaluate((el, ch) => {
+          const before = getComputedStyle(el).maxWidth;
+          el.style.maxWidth = `${ch}ch`;
+          return [before, getComputedStyle(el).maxWidth];
+        }, measure);
+        expect(actual, `${selector} at ${width} px`).toBe(expected);
+      }
+    }
+  },
+);
+
+test(
   "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead beside it or on touch below it",
   scope(["default"], "Positions of the page head only: a mouse at 1440 and 412 px, a touch phone at 412 px. Not the page's own content."),
   async ({ page, browser }) => {
