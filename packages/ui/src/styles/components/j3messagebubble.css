@@ -377,6 +377,7 @@
     width: 1em;
     height: 1em;
     margin-inline-start: var(--v5-size-link-icon-gap);
+    line-height: 1;
     vertical-align: -0.11em;
     pointer-events: none;
   }
