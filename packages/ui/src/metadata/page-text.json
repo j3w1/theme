@@ -7314,6 +7314,7 @@
       "id": "app-chatgpt",
       "title": "ChatGPT",
       "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
+      "lead": "Review the ChatGPT theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7366,6 +7367,7 @@
       "id": "app-claude-code",
       "title": "Claude Code",
       "description": "Claude Code custom terminal palette for tool output and diffs.",
+      "lead": "Review the Claude Code theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7418,6 +7420,7 @@
       "id": "app-codex",
       "title": "Codex",
       "description": "Codex CLI tmTheme palette for streamed output and code blocks.",
+      "lead": "Review the Codex theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7470,6 +7473,7 @@
       "id": "app-ghostty",
       "title": "Ghostty",
       "description": "Ghostty terminal palette, cursor and selection colours.",
+      "lead": "Review the Ghostty theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7522,6 +7526,7 @@
       "id": "app-obsidian",
       "title": "Obsidian",
       "description": "Obsidian theme stylesheet for notes, reading mode and fenced code.",
+      "lead": "Review the Obsidian theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7575,6 +7580,7 @@
       "id": "app-orca",
       "title": "Orca",
       "description": "Orca app, editor and terminal theme from the canonical palette.",
+      "lead": "Review the Orca theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7627,6 +7633,7 @@
       "id": "app-telegram",
       "title": "Telegram",
       "description": "Telegram Android and Desktop themes built from the canonical palette.",
+      "lead": "Review the Telegram theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7754,6 +7761,7 @@
       "id": "app-warp",
       "title": "Warp",
       "description": "Warp terminal theme YAML (also compatible with Orca Import from YAML).",
+      "lead": "Review the Warp theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7805,6 +7813,7 @@
       "id": "app-windows",
       "title": "Windows",
       "description": "Windows 11 native, Windhawk and Windows Terminal colour scheme.",
+      "lead": "Review the Windows theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -8995,6 +9004,7 @@
       "id": "editor-chrome",
       "title": "Editor chrome",
       "description": "Filename headers, inline find controls and read-only code alignment.",
+      "lead": "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output.",
       "sections": [
         {
           "id": "chrome-layout",
@@ -9016,6 +9026,7 @@
       "id": "editor-colour-scheme",
       "title": "Ember colour scheme",
       "description": "Syntax colour roles that stay distinct from red error states.",
+      "lead": "Use the Ember palette to distinguish syntax without competing with a red error state.",
       "sections": [
         {
           "id": "syntax-roles",
@@ -9037,6 +9048,7 @@
       "id": "editor-diff",
       "title": "Diff",
       "description": "Line signs, markers and subtle tints for readable keyboard patch review.",
+      "lead": "Read a patch by its line sign and marker as well as its tint.",
       "sections": [
         {
           "id": "diff-markers",
@@ -9060,6 +9072,7 @@
       "id": "editor-exports",
       "title": "Editor exports",
       "description": "Token role mappings shared with terminal and editor app themes.",
+      "lead": "Inspect the mapping between theme colours and editor roles before preparing a port.",
       "sections": [
         {
           "id": "role-mapping",
@@ -9081,6 +9094,7 @@
       "id": "editor-syntax",
       "title": "Syntax samples",
       "description": "Highlighted code samples across supported languages on true black.",
+      "lead": "Compare the same order calculation across twelve languages on a single black canvas.",
       "sections": [
         {
           "id": "language-samples",
@@ -9102,6 +9116,7 @@
       "id": "editor-terminal",
       "title": "Terminal",
       "description": "Prompt markers, selectable output and severity emphasis in terminal transcripts.",
+      "lead": "Use the prompt and severity words to guide attention through a recorded session.",
       "sections": [
         {
           "id": "terminal-output",
@@ -10444,6 +10459,7 @@
       "id": "install",
       "title": "Installation",
       "description": "Install @j3w1/ui, import styles once and render your first component.",
+      "lead": "Install @j3w1/ui, import the styles once and use your first component.",
       "sections": [
         {
           "id": "requirements",
@@ -10723,6 +10739,7 @@
       "id": "playground",
       "title": "Playground",
       "description": "Try the props of any component and copy the Vue code.",
+      "lead": "Try the props of any component and copy the Vue it generates.",
       "sections": [
         {
           "id": "component",
