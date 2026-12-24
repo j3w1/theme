@@ -591,6 +591,39 @@ test.describe("touch phone sheet scrolling and focus", () => {
     await cdp.detach();
   });
 
+  test("J3HoverCard phone sheet has its own padding from its first frame under reduced motion", verification({
+    component: "j3hovercard",
+    category: "motion",
+    states: ["open"],
+    variants: ["sheet", "reduced-motion"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile), J3Provider motion reduce: the opening sheet's computed padding, frame by frame. The same opening with every property transitioning again shows the anchored card's 10 px first, so the check can see the fault.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const card = cardOf(root, "hc-calm");
+    const open = async () => {
+      await page.evaluate(() => {
+        window.hcFrames = new Promise(resolve => {
+          const seen = [];
+          const step = () => {
+            const sheet = document.querySelector("#hc-calm .j3-hovercard[data-sheet]:popover-open");
+            if (sheet) seen.push(getComputedStyle(sheet).paddingLeft);
+            if (seen.length < 6) requestAnimationFrame(step);
+            else resolve(seen);
+          };
+          requestAnimationFrame(step);
+        });
+      });
+      await root.locator("#trigger-calm").tap();
+      return page.evaluate(() => window.hcFrames);
+    };
+    expect(await open()).toEqual(Array(6).fill("12px"));
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+    await page.addStyleTag({ content: ".j3-hovercard { transition-property: all; }" });
+    const old = await open();
+    expect([old[0], old.at(-1)]).toEqual(["10px", "12px"]);
+  });
+
   test("J3HoverCard phone sheet: keyboard focus opens the same sheet as a tap", verification({
     component: "j3hovercard",
     category: "keyboard",
