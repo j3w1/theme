@@ -36,5 +36,6 @@ onMounted(() => {
   background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-size: var(--v5-type-font-caption);
+  line-height: 18px;
 }
 </style>

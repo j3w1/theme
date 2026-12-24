@@ -84,5 +84,6 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
   gap: var(--v5-size-space-4);
   margin: var(--v5-size-space-6) 0 0;
   padding-inline-start: 18px;
+  line-height: 1.55;
 }
 </style>
