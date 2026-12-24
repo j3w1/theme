@@ -152,6 +152,16 @@
   .j3-message-bubble--tail.j3-message-bubble--own > .j3-message-bubble-row > .j3-message-bubble-card--failed::after {
     right: -6px;
   }
+  /* A picture-only bubble takes its width from the row, not from the picture or the time, so it keeps its size
+     while the message is being sent (A374). */
+  .j3-message-bubble > .j3-message-bubble-row:has(> .j3-message-bubble-card--media) {
+    width: 100%;
+  }
+  @media (pointer: coarse) {
+    .j3-message-bubble > .j3-message-bubble-row:has(> .j3-message-bubble-card--media) {
+      flex-wrap: wrap;
+    }
+  }
   .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card--media {
     padding: 3px;
     flex: 0 1 288px;
