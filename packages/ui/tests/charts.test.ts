@@ -1631,6 +1631,21 @@ describe("J3Chart (C3-05)", () => {
     multi.unmount();
   });
 
+  it("A345: starts the plot where v1.38 does for the longest axis number", () => {
+    // The highest value and its half are axis numbers: 8 and 4, 24 and 12, 200 and 100, 25 and 12.5.
+    for (const [max, longest, start] of [[8, "8", 19], [24, "24", 26], [200, "200", 33], [25, "12.5", 40]] as const) {
+      for (const type of ["bar", "line"] as const) {
+        const w = mount(J3Chart, { props: { items: [max / 2, max], type, axis: true, label: `Axis ${max}` } });
+        const svg = w.find("svg.j3-point");
+        const ticks = svg.findAll('text[text-anchor="end"]').map((el) => el.text());
+        expect(ticks, `${type} ${max}`).toContain(longest);
+        const starts = svg.findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0]));
+        expect(new Set(starts), `${type} ${max}`).toEqual(new Set([start]));
+        w.unmount();
+      }
+    }
+  });
+
   it("A309: numbers the series only when there are more of them than palette colours, and gives each a round legend dot", () => {
     const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
       const row = Array.from({ length: count }, (_, s) => 10 + s * 4);
