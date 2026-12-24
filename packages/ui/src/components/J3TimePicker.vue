@@ -64,7 +64,7 @@ onBeforeUnmount(() => {
 });
 const isRangePrimary = computed(() => Boolean(inRange?.active.value && inRange.primaryToken.value === rangeSelf));
 
-const rawField = useField();
+const rawField = useField({ share: true });
 const field = computed(() => (isRangeChild.value ? null : rawField?.value ?? null));
 const fieldsetDisabled = useFieldsetDisabled();
 

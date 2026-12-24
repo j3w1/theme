@@ -21,7 +21,7 @@ variants:
   - id: resizable
     name: Resizable
     description: A static resize handle at the end of every header cell.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

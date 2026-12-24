@@ -23,7 +23,7 @@ variants:
   - id: with-caption
     name: With caption
     description: A visible caption above the table that names it.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

@@ -16,17 +16,14 @@ function buildDensityCssFromResolved(): string {
   };
   const tokens = resolved.profiles[resolved.defaultProfile].tokens;
   const lines: string[] = ["@layer j3.tokens {"];
-  for (const mode of ["compact", "comfortable"] as const) {
-    // D-038: compact is the default density when no data-density attribute is set.
-    lines.push(mode === "compact" ? '  :root, [data-density="compact"] {' : `  [data-density="${mode}"] {`);
-    for (const key of DENSITY_KEYS) {
-      const value = tokens[`density.${mode}.${key}`]?.css;
-      if (!value) throw new Error(`Missing resolved density token: density.${mode}.${key}`);
-      lines.push(`    --density-${key}: ${value};`);
-    }
-    lines.push("  }");
+  // Compact is the only density; any other data-density value changes nothing.
+  lines.push('  :root, [data-density="compact"] {');
+  for (const key of DENSITY_KEYS) {
+    const value = tokens[`density.compact.${key}`]?.css;
+    if (!value) throw new Error(`Missing resolved density token: density.compact.${key}`);
+    lines.push(`    --density-${key}: ${value};`);
   }
-  lines.push("}");
+  lines.push("  }", "}");
   return `${lines.join("\n")}\n`;
 }
 
@@ -75,7 +72,12 @@ const emitPackageStyles = (): Plugin => ({
 
 const WORKER_SRC_RE = /new\s+Worker\(\s*new\s+URL\(\s*["']\.\.\/primitives\/regex-worker\.ts["']\s*,\s*import\.meta\.url\s*\)\s*,\s*\{\s*type:\s*["']module["']\s*\}\s*\)/g;
 const WORKER_PLACEHOLDER = "__J3_REGEX_WORKER_CTOR__()";
-const WORKER_DIST_EXPR = 'new Worker(new URL("./regex-worker.js", import.meta.url), { type: "module" })';
+// The worker sits at the dist root while its caller keeps its source folder, so the URL depends on the emitting module.
+const workerDistExpr = (chunkFile: string): string => {
+  const relative = path.posix.relative(path.posix.dirname(chunkFile), "regex-worker.js");
+  const specifier = relative.startsWith(".") ? relative : `./${relative}`;
+  return `new Worker(new URL("${specifier}", import.meta.url), { type: "module" })`;
+};
 
 const emitRegexWorker = (): Plugin => ({
   name: "j3w1-emit-regex-worker",
@@ -89,9 +91,9 @@ const emitRegexWorker = (): Plugin => ({
     WORKER_SRC_RE.lastIndex = 0;
     return { code: code.replace(WORKER_SRC_RE, WORKER_PLACEHOLDER), map: null };
   },
-  renderChunk(code) {
+  renderChunk(code, chunk) {
     if (!code.includes(WORKER_PLACEHOLDER)) return null;
-    return { code: code.replaceAll(WORKER_PLACEHOLDER, WORKER_DIST_EXPR), map: null };
+    return { code: code.replaceAll(WORKER_PLACEHOLDER, workerDistExpr(chunk.fileName)), map: null };
   },
   async closeBundle() {
     await viteBuild({
@@ -135,6 +137,8 @@ export default defineConfig({
       // Metadata modules define top-level *Metadata objects that read *Defaults.<prop>; without this,
       // Rollup retains dead *Defaults objects and bare property reads in dist/index.js, bloating single-component imports.
       treeshake: { propertyReadSideEffects: false },
+      // One module per source file, so a consumer's bundler can split the kit by page (#556, A173).
+      output: { preserveModules: true, preserveModulesRoot: path.resolve(pkgRoot, "src") },
     },
   },
 });

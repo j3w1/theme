@@ -27,12 +27,13 @@ const cardOf = (root, id) => root.locator(`#${id} .j3-hovercard`);
 // evaluateAll checks immediately without auto-waiting for a v-if card to mount.
 const isOpen = locator => locator.evaluateAll(els => els.some(el => el.matches(":popover-open")));
 
-// What each v1.38 parity part (tests/parity/j3hovercard.mjs) finds under a root, as scripts/tooling/parity.mjs looks it up.
-const parityParts = root => root.evaluate((el, parts) => Object.fromEntries(Object.entries(parts).map(([name, selector]) => [
+// What each v1.38 parity part (tests/parity/j3hovercard.mjs) finds under a root, as scripts/tooling/parity.mjs looks it up:
+// the parts of every state and the state's own.
+const parityParts = (root, state = "rest") => root.evaluate((el, parts) => Object.fromEntries(Object.entries(parts).map(([name, selector]) => [
   name,
   (selector === ":scope" ? [el] : [...el.querySelectorAll(selector)]).map(node =>
     [...node.classList].find(item => /^j3-hovercard/.test(item)) ?? (node.id || node.textContent)),
-])), parity.parts);
+])), { ...parity.parts, ...parity.states[state].parts });
 
 const underlay = page => page.evaluate(() => {
   const row = document.body.appendChild(document.createElement("div"));
@@ -612,6 +613,10 @@ test("J3HoverCard parity parts find each piece of the anchored card once, and no
   expect(await parityParts(wrap)).toEqual({
     root: ["j3-hovercard-wrap"], trigger: [trigger], link: ["trigger-second"], card: ["j3-hovercard"],
     title: ["color.canvas"], text: ["#000000 · true black background"],
+  });
+  // tap-anchored has the open card itself as root; it holds no trigger link and no sheet head.
+  expect(await parityParts(cardOf(root, "hc-second"), "tap-anchored")).toEqual({
+    root: ["j3-hovercard"], trigger: ["j3-hovercard-scroll"], title: ["color.canvas"], text: ["#000000 · true black background"],
   });
   await root.evaluate(el => {
     const copy = el.querySelector("#hc-second .j3-hovercard-trigger").cloneNode(true);
