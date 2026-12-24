@@ -3,6 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const ROW = 26;
 const OVERSCAN = 4;
+const VIEW = 260 - 2; // the 260 px list less its 1 px frame above and below (A308)
 
 const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
@@ -59,7 +60,7 @@ test("10,000 rows draw only the visible window plus the overscan, each at its in
   const root = await fixture(page);
   const { view, spacer } = list(root, "long");
   const state = await layout(view);
-  expect(state.viewport).toBe(258); // 260 px less the 1 px frame above and below
+  expect(state.viewport).toBe(VIEW);
   expect(state.total).toBe(10000 * ROW);
   expect(state.rows.length).toBeLessThanOrEqual(10 + 1 + 2 * OVERSCAN);
   expectAligned(state);
@@ -123,17 +124,17 @@ test("scrollToIndex reaches the last row, clamps past the end and reports each r
   const { view, rows } = list(root, "long");
   await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: 0, end: 14 });
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(9999));
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - 260);
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - VIEW);
   await expect(rows.last()).toHaveAttribute("aria-posinset", "10000");
   const viewBox = await view.boundingBox();
   const lastBox = await rows.last().boundingBox();
   expect(lastBox.y + lastBox.height).toBeCloseTo(viewBox.y + viewBox.height, 0);
-  await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: (10000 * ROW - 260) / ROW - OVERSCAN, end: 10000 });
+  await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: Math.floor((10000 * ROW - VIEW) / ROW) - OVERSCAN, end: 10000 });
   expectAligned(await layout(view));
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(5000, "center"));
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(5000 * ROW - (260 - ROW) / 2);
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(5000 * ROW - (VIEW - ROW) / 2);
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(1e9));
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - 260);
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - VIEW);
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(-10));
   await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(0);
   await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: 0, end: 14 });
@@ -193,7 +194,7 @@ test("without a height prop the list stays bounded: 240 px by default, or the si
   for (const [id, height] of [["unsized", 240], ["plain", 240], ["parented", 300], ["flexed", 360]]) {
     const { node, view, rows } = list(root, id);
     expect(await node.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
-    expect(await view.evaluate(el => el.clientHeight)).toBe(height);
+    expect(await view.evaluate(el => el.clientHeight)).toBe(height - 2); // the 1 px frame above and below
     expect(await rows.count()).toBeLessThanOrEqual(Math.ceil(height / ROW) + 1 + OVERSCAN);
     await view.evaluate(el => (el.scrollTop = 26 * 5000));
     await expect.poll(() => rows.first().getAttribute("aria-posinset")).toBe(String(5000 + 1 - OVERSCAN));
