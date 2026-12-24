@@ -231,12 +231,12 @@ const pixelPins = [
   },
   {
     id: "a127-coin-negative-selected-s0-8-w1024",
-    ruling: "Analyst A192 / A127 / A16",
-    cause: "827 px fixed coin (A127/A16) + 5 px left edge of the amount, likely the J3Money start clip (A190.3). All values and rects are equal. Hosted run 50967538321.",
-    removalTrigger: 580,
+    ruling: "Analyst A242 / A127 / A16",
+    cause: "827 px fixed coin (A127/A16). All values and rects are equal.",
+    removalTrigger: "permanent",
     state: "negative-selected",
     pixels: {
-      "w1024-dpr1.25-s0.8": { v138Size: "446x74", kitSize: "446x74", v138Sha256: "9bbc88265ec9036aedcf3f81376335a9c5f5a43756b34d3ed6a29e642cea81e5", kitSha256: "456cb57ba51f657d7440f0fb154077a89d2397089b76755cff9c046515e17724", changed: 832, maxChannelDelta: 210 },
+      "w1024-dpr1.25-s0.8": { v138Size: "446x74", kitSize: "446x74", v138Sha256: "9bbc88265ec9036aedcf3f81376335a9c5f5a43756b34d3ed6a29e642cea81e5", kitSha256: "69ba2547a5d030b0ff21c4cef9dff259b5483def2130554c6cc276ca3025a566", changed: 827, maxChannelDelta: 210 },
     },
   },
   {
@@ -316,14 +316,14 @@ const tallPixelPins = [
   },
   {
     id: "a125-whole-number-negative-selected-w1024-s2",
-    ruling: "Analyst A125 / A127 / A44 / A16",
-    cause: "At width 1024 and scale 2 v1.38 breaks the amount inside the number (S/41,28 then 0 on the next line); the kit keeps S/41,280.00 on one line, because an integer never splits (A125). v1.38's value cell is one line taller, so the figure and the change pill sit at a different height in the centred cell. The pill also grows with its label (A44) and the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145.",
+    ruling: "Analyst A125 / A127 / A44 / A16 / A242",
+    cause: "At width 1024 and scale 2 v1.38 breaks the amount inside the number (S/41,28 then 0 on the next line); the kit keeps S/41,280.00 on one line, because an integer never splits (A125). v1.38's value cell is one line taller, so the figure and the change pill sit at a different height in the centred cell. The pill also grows with its label (A44) and the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145; zoom 1.25 and 1.5 in runs 51464345734 and 51471473787 (A242).",
     removalTrigger: "permanent",
     state: "negative-selected",
     pixels: {
       "w1024-dpr1-s2": { v138Size: "357x1076", kitSize: "357x1076", v138Sha256: "93044dd8488714cd5e6887d418feb9595fe88c04139eb39fe7b557b4c4ceab19", kitSha256: "2f8648c93c86daaaddcc23a171ef60c3ef1dd0ff8139d63d4b1b78cd78000534", changed: 8996, maxChannelDelta: 231 },
-      "w1024-dpr1.25-s2": { v138Size: "446x1345", kitSize: "446x1345", v138Sha256: "93e6e1049aa7be57a50e4669c116ee974df7b669cfb7ecb4fb9c826881221a47", kitSha256: "140255fc7d2a3f17ea635d6275f416cd5549b7a53981e661971dfcf40c2d1d04", changed: 14041, maxChannelDelta: 231 },
-      "w1024-dpr1.5-s2": { v138Size: "536x1614", kitSize: "536x1614", v138Sha256: "1615c6db970a1de9e1c0d674b900c8ee0403c9cc12ce35f3c8589f8d0562af73", kitSha256: "c04174c57cd9e41c2379f2c78865e02f98e92ed54a9c58b1ae4ffe34250ab7b3", changed: 19677, maxChannelDelta: 231 },
+      "w1024-dpr1.25-s2": { v138Size: "446x1345", kitSize: "446x1345", v138Sha256: "93e6e1049aa7be57a50e4669c116ee974df7b669cfb7ecb4fb9c826881221a47", kitSha256: "058de7ab38995f68900e578c6fcedd73cc0159cf6c76349dc209f2e13e6415e0", changed: 14040, maxChannelDelta: 231 },
+      "w1024-dpr1.5-s2": { v138Size: "536x1614", kitSize: "536x1614", v138Sha256: "1615c6db970a1de9e1c0d674b900c8ee0403c9cc12ce35f3c8589f8d0562af73", kitSha256: "817b8e3568990a49f6931d7c94ffe02ce546b6276329be4dd2f530f4b4351730", changed: 19655, maxChannelDelta: 231 },
       "w1024-dpr2-s2": { v138Size: "714x2152", kitSize: "714x2152", v138Sha256: "c8de462f8865f5b0edc2eb14aba994bb1a0f8888f385f5dd810a3f312128668a", kitSha256: "b64a9afc2ab2a2bf8a84c0d64c0f8e40e8de325f594bd4c95c25e622743b796a", changed: 34462, maxChannelDelta: 231 },
     },
   },
