@@ -42,7 +42,7 @@ const images: J3ImageViewerItem[] = [
 </script>
 
 <template>
-  <StateGrid single style="padding: 0; border: 0">
+  <StateGrid subtle single style="padding: 0; border: 0">
     <div class="docs-state-unit">
       <small>Gallery · fit mode</small>
       <div class="docs-state-render">

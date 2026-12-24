@@ -4,7 +4,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid subtle>
     <div class="docs-state-unit">
       <small>Paired guidance</small>
       <div class="docs-state-render">

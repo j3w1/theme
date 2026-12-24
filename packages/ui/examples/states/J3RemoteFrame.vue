@@ -5,7 +5,7 @@ import phone from "../assets/screen-phone.svg";
 </script>
 
 <template>
-  <StateGrid :min="236" fill>
+  <StateGrid subtle :min="236" fill>
     <div class="docs-state-unit">
       <small>Connected · good · 42 ms</small>
       <div class="docs-state-render">

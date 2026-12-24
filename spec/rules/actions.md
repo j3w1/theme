@@ -27,8 +27,8 @@ J3Prose does the same for Markdown links, for slotted links that hold only text 
 the name you give them. A J3Ledger evidence link gets the ↗ and the spoken text only when the app does not listen to `evidence`; with a
 listener a plain click stays on the page. "Open in Playground" on the example frame ends in →, which nudges 2 px on hover with
 `--motion-fast`. Icon gap in links (`--link-icon-gap`): 0.25em from the last letter to the icon's visible ink,
-icon box 1em trimmed to its ink, current colour, centred; the underline stops at the text. Links side by side
-in a row of a page sit 16 px apart.
+icon box 1em trimmed to its ink, current colour, centred; the underline stops at the text. Put a leading icon beside
+J3Link, not in its slot, or the underline runs under it. Links side by side in a row of a page sit 16 px apart.
 
 **Why:** one gap and one arrow set make every link read the same.
 
