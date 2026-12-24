@@ -24,7 +24,7 @@ test("J3Multiselect exports its disabled frame, chevron and chip border roles", 
   }
 });
 
-// In navigation order: C1 components follow J3Button, C2 components come last.
+// Which components exist, in one block per batch.
 const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
   // C1 components (C1 coordinator).
@@ -106,6 +106,9 @@ const names = [
   // C4 components (C4 coordinator).
   "J3MessageList", "J3MessageBubble",
 ];
+// Their order is navigation.json's (A297).
+const nameOf = new Map(names.map((name) => [name.toLowerCase(), name]));
+const listed = (await readJson("packages/ui/src/metadata/navigation.json")).map(({ id }) => nameOf.get(id) ?? id);
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
   J3ScrollArea: ["--v5-size-gutter", "--v5-size-indicator", "--v5-size-expanded", "--color-v5-thumb-indicator", "--color-v5-thumb-expanded"], // C0 row 2
@@ -420,7 +423,8 @@ test("catalogue and Markdown twins share the public API, examples and usage note
   const catalogue = await readJson("exports/ui/components.json");
   assert.equal(catalogue.version, pkg.version, "components.json top-level version must match @j3w1/ui package version (A49.3)");
   const { components } = catalogue;
-  assert.deepEqual(components.map((item) => item.name), names);
+  assert.deepEqual(components.map((item) => item.name), listed);
+  assert.deepEqual(components.map((item) => item.name).sort(), [...names].sort());
   const api = await readText("exports/ui/api.md");
   const pageText = await loadPageText();
   const shippedIds = new Set(components.map((item) => item.id));
@@ -599,7 +603,7 @@ test("llms links use the release tag and full text preserves exact twins in navi
   const index = await readText("exports/llms.txt");
   const raw = manifest.sourceRevision.rawBase.replace("{rev}", `v${manifest.version}`);
   assert.deepEqual(index.split("\n").filter((line) => line.startsWith("- [J3")),
-    names.map((name) => `- [${name}](${raw}${pathOf(name)})`));
-  const twins = await Promise.all(names.map((name) => readText(pathOf(name))));
+    listed.map((name) => `- [${name}](${raw}${pathOf(name)})`));
+  const twins = await Promise.all(listed.map((name) => readText(pathOf(name))));
   assert.equal(await readText("exports/llms-full.txt"), twins.join("\n"));
 });

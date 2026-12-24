@@ -1272,3 +1272,19 @@ test("scripts/ci/select.mjs classifies site-check.mjs and site-agent-files.test.
   });
   assert.deepEqual(p.ports, [], `expected 0 ports for core site agent files, got: ${p.ports.join(", ")} (reasons: ${p.reasons.join("; ")})`);
 });
+
+test("the built CSS keeps the exact sizes of its sources", async () => {
+  // A minifier that rounds 0.7187496875rem to 0.71875rem moves glyphs by a pixel. The kit's styles.css and the site's
+  // own bundle are both minified, so a rounded number in either build is missing here.
+  const exact = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?<![\w.])0*(\d*\.\d{7,})rem/g)].map(([, number]) => Number(number)));
+  const read = async (files) => (await Promise.all(files.map((file) => fs.readFile(file, "utf8")))).join("\n");
+  const cssIn = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".css")).map((name) => path.join(dir, name));
+  const sources = exact(await read([
+    ...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))),
+    path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css"),
+  ]));
+  const built = exact(await read(await cssIn(distDir)));
+  assert.ok(sources.has(0.9999998125), "the sources hold v1.38's exact sizes");
+  assert.deepEqual([...sources].filter((number) => !built.has(number)), []);
+});
+
