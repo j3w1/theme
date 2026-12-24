@@ -430,6 +430,8 @@ test("J3Breadcrumbs Collapsed levels: a 24 px button without a frame, on one lin
   await expect(button).toHaveCSS("background-color", selected);
   const panel = nav.locator(".j3-popover-panel");
   await expect(panel).toBeVisible();
+  // Measured at rest: the panel slides in as it opens.
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   const [at, below] = [await button.boundingBox(), await panel.boundingBox()];
   expect(below.y - (at.y + at.height)).toBeCloseTo(2, 0);
   expect(below.x).toBeCloseTo(at.x, 0);
