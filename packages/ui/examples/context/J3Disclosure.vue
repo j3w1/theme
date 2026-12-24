@@ -76,7 +76,7 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
 
 .copy {
   margin: 0;
-  line-height: 20px;
+  line-height: 1.55;
 }
 
 .points {
