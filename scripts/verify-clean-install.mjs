@@ -188,7 +188,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CodeEditor: 30 * 1024, // measured 27121 B hosted CI 156642662042 (+10 % = 29833 B, next KiB; includes same-origin regex Worker + ReDoS Pike VM guard, DOM Range Find reveal, J3EditorSearch, J3Button, J3CopyButton, J3TextField, J3Icon and J3ScrollArea; Shiki excluded)
   J3EditorSearch: 13 * 1024, // measured 11298 B hosted CI 156642662042 (+10 % = 12428 B, next KiB; includes J3Button, J3TextField and J3Icon)
   J3LogViewer: 19 * 1024, // measured 16867 B local / 17064 B hosted CI 50674392011 (17080 B baseline 50670373425; composes J3SearchField, J3Switch, J3VirtualList and J3Match)
-  J3JsonViewer: 20 * 1024, // measured 18510 B local / 18674 B hosted CI 50674392011 (18595 B baseline 50670373425; 20 KiB = 20480 B limit; composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea)
+  J3JsonViewer: 22 * 1024, // measured 20502 B in hosted clean-install-proof (run 51645338159, single import, gzip 9); 22 KiB approved by the lead in place of the +10 % step, which is 23 KiB; J3ScrollArea keeps the focus when its content starts to fit (#933); composes J3CopyButton -> J3Button + J3Icon + J3ScrollArea
   J3Diagnostics: 3 * 1024, // measured 2366 B local / 2402 B hosted CI 50674392011 (2402 B baseline 50670373425)
   J3SettingsPanel: 52 * 1024, // measured 47591 B from a local single-import build (gzip 9; +10 % = 52350.1 B, next KiB; J3Dialog measures 0.8 % less there than hosted); composes J3Panel, J3ListRow, J3Menu, J3Disclosure, J3EmptyState, J3Select, J3TimePicker and the other field controls
   J3ExampleFrame: 23 * 1024, // measured 21084 B CI from @j3w1/ui/docs (+10 % = 23193 B, next KiB; includes J3Code, J3Button, J3Icon, J3CopyButton and J3ScrollArea)
