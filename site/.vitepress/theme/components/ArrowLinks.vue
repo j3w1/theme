@@ -16,7 +16,7 @@ const trimArrow = (link: unknown) => {
 </script>
 
 <template>
-  <div class="docs-arrow-links">
+  <div :class="['docs-arrow-links', { 'docs-arrow-links--plain': plain }]">
     <a v-for="link in links" :key="link.href + link.label" :ref="trimArrow" :href="link.href" class="j3-prose-link">
       <span><span :class="{ 'j3-prose-ink': !plain }">{{ link.label }}</span></span><J3Icon name="arrow" class="docs-arrow" />
     </a>
@@ -38,6 +38,18 @@ const trimArrow = (link: unknown) => {
   gap: var(--v5-size-link-icon-gap);
   /* As in v1.38 only the inline text is padded. Its underline is set against that text, not against the line. */
   padding-block: 0;
+}
+
+.docs-arrow-links--plain {
+  line-height: 1.6;
+}
+
+.docs-arrow-links--plain > a {
+  color: var(--color-v5-bright);
+}
+
+.docs-arrow-links--plain > a:hover {
+  color: var(--color-v5-heading);
 }
 
 .docs-arrow {
