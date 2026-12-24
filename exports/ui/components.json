@@ -13611,66 +13611,80 @@
         "title": {
           "required": false,
           "type": "string",
-          "default": "Portfolio value"
+          "default": "Portfolio value",
+          "description": "Heading for the content."
         },
         "mode": {
           "required": false,
           "type": "\"area\" | \"candlestick\"",
-          "default": "area"
+          "default": "area",
+          "description": "Use area for closing values or candlestick for open, high, low and close."
         },
         "currency": {
           "required": false,
           "type": "string",
-          "default": "USD"
+          "default": "USD",
+          "description": "Currency code used for monetary values."
         },
         "points": {
           "required": false,
-          "type": "readonly J3PriceChartPoint[]"
+          "type": "readonly J3PriceChartPoint[]",
+          "description": "Time-ordered prices or OHLC records."
         },
         "baseline": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Reference level for gains and losses."
         },
         "range": {
           "required": false,
           "type": "string | number",
-          "default": "1M"
+          "default": "1M",
+          "description": "Selected period for the displayed series."
         },
         "ranges": {
           "required": false,
-          "type": "readonly J3SegmentedItem[]"
+          "type": "readonly J3SegmentedItem[]",
+          "description": "Available time windows."
         },
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02"
+          "default": "14:02",
+          "description": "Time of the latest update."
         },
         "source": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Origin of the displayed data."
         },
         "stale": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Warn that the data may be out of date."
         },
         "height": {
           "required": false,
           "type": "number",
-          "default": 180
+          "default": 180,
+          "description": "Height of the visible area in pixels."
         },
         "loading": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show a loading state until content is available."
         },
         "error": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Display the supplied error message."
         },
         "selectable": {
           "required": false,
-          "type": "boolean | \"all\""
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
         }
       },
       "slots": {},
@@ -13678,15 +13692,18 @@
         "update:range": {
           "payload": [
             "value: string | number"
-          ]
+          ],
+          "description": "Write the new value to range."
         },
         "select": {
           "payload": [
             "point: J3PriceChartSelectPayload"
-          ]
+          ],
+          "description": "Emits the chosen entry."
         },
         "retry": {
-          "payload": []
+          "payload": [],
+          "description": "Emits the request to retry the operation."
         }
       },
       "methods": {},
@@ -13696,9 +13713,18 @@
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
       "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Compare against the opening level. Use candlestick mode to expose the full trading range."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The first price anchors the colour split. The crosshair connects the selected date to its price."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Live · green/red split",
         "Stale",
@@ -13707,11 +13733,31 @@
         "Error"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxrate",
         "j3fxconverter",
         "j3assetrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next price."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last price."
+          ]
+        ],
+        "notes": [
+          "The chart label includes the price and currency. The current value also appears above the plot."
+        ]
+      },
       "id": "j3pricechart",
       "group": "Finance > Markets",
       "import": "@j3w1/ui",
