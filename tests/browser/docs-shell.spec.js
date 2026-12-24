@@ -1334,6 +1334,76 @@ test(
 );
 
 test(
+  "the finance page keeps its quick actions at the bottom of a phone screen",
+  scope(["pattern-finance"], "One bar: at 412 px it sticks to the screen's bottom while its section scrolls and ends below the last row; at 1440 px it stands in the balance."),
+  async ({ page }) => {
+    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    const section = page.locator("#balance-and-privacy");
+    const footer = section.locator(".j3-balance-hero-footer");
+    await page.setViewportSize({ width: 412, height: 700 });
+    await page.goto(`${origin}finance-patterns/`, { waitUntil: "networkidle" });
+    await expect(footer).toHaveCount(0);
+    await expect(bar).toHaveCount(1);
+    const bottom = () => bar.evaluate((el) => Math.round(innerHeight - el.getBoundingClientRect().bottom));
+
+    // Halfway down the section the bar is at the screen's bottom, on top, and the section goes on below it.
+    await section.evaluate((el) => {
+      const { top, height } = el.getBoundingClientRect();
+      scrollBy({ top: top + height / 2 - innerHeight / 2, behavior: "instant" });
+    });
+    await expect.poll(bottom).toBe(0);
+    expect(await section.evaluate((el) => el.getBoundingClientRect().bottom > innerHeight)).toBe(true);
+    expect(await bar.getByRole("button").first().evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })).toBe(true);
+
+    // At the section's end it lies under the last row and covers nothing.
+    await section.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect.poll(bottom).toBe(0);
+    const [row, own] = await Promise.all([section.locator(".docs-panels").boundingBox(), bar.boundingBox()]);
+    expect(row.y + row.height).toBeLessThanOrEqual(own.y);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(bar).toHaveCount(1);
+    await expect(footer.locator('[data-j3-cmp="J3QuickActions"]')).toHaveCount(1);
+  },
+);
+
+test(
+  "the finance page's quick actions keep the focus when they move, and hydrate without a warning on a phone",
+  scope(["pattern-finance"], "Focus set before the page's scripts run at 412 px, and across the 480 px limit in both directions; console messages about hydration."),
+  async ({ page }) => {
+    const problems = [];
+    page.on("console", (message) => { if (/hydrat|mismatch/i.test(message.text())) problems.push(message.text()); });
+    page.on("pageerror", (error) => problems.push(String(error)));
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route("**/*.js", async (route) => { await held; await route.continue(); });
+
+    await page.setViewportSize({ width: 412, height: 700 });
+    await page.goto(`${origin}finance-patterns/`, { waitUntil: "commit" });
+    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    const footer = page.locator("#balance-and-privacy .j3-balance-hero-footer");
+    const second = bar.getByRole("button").nth(1);
+    // The server's page has the bar in the balance.
+    await expect(footer).toHaveCount(1);
+    await second.focus();
+    release();
+    await expect(footer).toHaveCount(0);
+    await expect(second).toBeFocused();
+    expect(problems).toEqual([]);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(footer).toHaveCount(1);
+    await expect(second).toBeFocused();
+    await page.setViewportSize({ width: 412, height: 700 });
+    await expect(footer).toHaveCount(0);
+    await expect(second).toBeFocused();
+  },
+);
+
+test(
   "the header's icons sit where v1.38 puts them on a narrow window and a phone",
   scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn. Pixels are compared by the page compare."),
   async ({ page }) => {

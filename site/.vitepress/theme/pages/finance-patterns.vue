@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import { withBase } from "vitepress";
 import {
   J3AllocationSplit, J3BalanceHero, J3Budget, J3CashFlow, J3FxConverter, J3Gauge, J3Ledger, J3PnLCalendar, J3PriceChart,
@@ -12,6 +12,25 @@ import DocPageTemplate from "../components/DocPageTemplate.vue";
 
 /* One treasury desk seen four ways. The eye on the balance hides the amounts of the whole page. */
 defineProps<{ model: DocPageModel }>();
+
+/* On a phone the quick actions stand last in the section, so they stay at the bottom of the screen while it scrolls.
+   Inside the balance they could only stick within its footer. A focused action keeps the focus when they move. */
+const phone = ref(false);
+const balance = ref<HTMLElement>();
+let narrow: MediaQueryList | undefined;
+const actionButtons = () => [...balance.value?.querySelectorAll<HTMLElement>('[data-j3-cmp="J3QuickActions"] button') ?? []];
+const syncPhone = async () => {
+  const focused = actionButtons().findIndex((button) => button === document.activeElement);
+  phone.value = narrow?.matches ?? false;
+  await nextTick();
+  if (focused >= 0) actionButtons()[focused]?.focus({ preventScroll: true });
+};
+onMounted(() => {
+  narrow = matchMedia("(max-width: 480px)");
+  void syncPhone();
+  narrow.addEventListener("change", syncPhone);
+});
+onUnmounted(() => narrow?.removeEventListener("change", syncPhone));
 
 const amount = ref(10000);
 const from = ref("USD");
@@ -78,23 +97,26 @@ const days = [
 <template>
   <DocPageTemplate :model="model" related="links" class="docs-finance">
     <template #section-balance-and-privacy>
-      <div class="docs-panels">
-        <J3BalanceHero
-          label="Treasury balance"
-          :amount="126480.5"
-          currency="USD"
-          :approx-amount="916793.9"
-          approx-currency="CNY"
-          :change="{ pct: 2.4, amount: 2960 }"
-          :sparkline="[118200, 119450, 117100, 121300, 124250, 126480.5]"
-          as-of="14:02"
-        >
-          <template #actions><J3QuickActions sticky-mobile /></template>
-        </J3BalanceHero>
-        <div class="docs-pair">
-          <J3StatList title="Account liquidity" :items="liquidity" />
-          <J3FxConverter v-model:amount="amount" v-model:from="from" v-model:to="to" :rates="rates" :fee-pct="0.25" as-of="14:02" source="Desk quote" :age-minutes="3" />
+      <div ref="balance" class="docs-balance">
+        <div class="docs-panels">
+          <J3BalanceHero
+            label="Treasury balance"
+            :amount="126480.5"
+            currency="USD"
+            :approx-amount="916793.9"
+            approx-currency="CNY"
+            :change="{ pct: 2.4, amount: 2960 }"
+            :sparkline="[118200, 119450, 117100, 121300, 124250, 126480.5]"
+            as-of="14:02"
+          >
+            <template v-if="!phone" #actions><J3QuickActions sticky-mobile /></template>
+          </J3BalanceHero>
+          <div class="docs-pair">
+            <J3StatList title="Account liquidity" :items="liquidity" />
+            <J3FxConverter v-model:amount="amount" v-model:from="from" v-model:to="to" :rates="rates" :fee-pct="0.25" as-of="14:02" source="Desk quote" :age-minutes="3" />
+          </div>
         </div>
+        <J3QuickActions v-if="phone" sticky-mobile />
       </div>
     </template>
 
@@ -140,6 +162,10 @@ const days = [
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+}
+
+.docs-balance > .docs-panels:not(:last-child) {
+  margin-bottom: 14px;
 }
 
 @media (min-width: 781px) {

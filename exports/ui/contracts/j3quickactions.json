@@ -19,7 +19,7 @@
       "stickyMobile": {
         "type": "boolean",
         "required": false,
-        "description": "Keep the row within reach at the bottom of a phone view.",
+        "description": "Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls.",
         "default": false
       },
       "disabled": {
