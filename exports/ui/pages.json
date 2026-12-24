@@ -12058,38 +12058,26 @@
           "id": "composables",
           "title": "Composable helpers",
           "paragraphs": [
-            "The package exports three composables. Write your own for the rest, and use the same cleanup pattern as the example when a component owns a listener."
+            "The package exports these helpers. Use the same cleanup pattern as the example when a component owns a listener."
           ],
-          "bullets": [],
-          "tables": [
-            {
-              "label": "Composables in the package",
-              "columns": [
-                "Name",
-                "What it does"
-              ],
-              "rows": [
-                [
-                  "`useJ3Config`",
-                  "Read the settings of the nearest J3Provider."
-                ],
-                [
-                  "`useSelectable`",
-                  "Resolve a component’s own setting before the provider default."
-                ],
-                [
-                  "`usePrivacyMode`",
-                  "Read and switch the masking of money amounts."
-                ]
-              ]
-            }
+          "bullets": [
+            "`useToast`: Queue feedback and remove each message after its duration.",
+            "`useConfirm`: Resolve a decision once and restore the opener.",
+            "`useClipboard`: Report clipboard failures and select the fallback text.",
+            "`useHotkeys`: Register shortcuts within a scope and remove them on unmount.",
+            "`useScrollArea`: Observe scroll position and detach the resize observer on unmount.",
+            "`useSelectable`: Resolve a component override before the provider default.",
+            "`useBreakpoint`: Observe a media query only while the component is mounted.",
+            "`useTokens`: Read the loaded token values without copying them.",
+            "`useJ3Config`: Read the settings of the nearest J3Provider.",
+            "`usePrivacyMode`: Read and switch the masking of money amounts."
           ]
         },
         {
           "id": "teleport-transitions",
           "title": "Teleport and transitions",
           "paragraphs": [
-            "The dialog opens above the page, so nothing clips it. TransitionGroup keys let a notification enter or leave without replacing its neighbours."
+            "The dialog opens in the browser’s top layer, so nothing clips it and it needs no Teleport. TransitionGroup keys let a notification enter or leave without replacing its neighbours."
           ],
           "bullets": []
         },
@@ -12113,7 +12101,7 @@
           "id": "directives",
           "title": "Directives and wrappers",
           "paragraphs": [
-            "app.use(J3w1UI) registers two directives. `v-j3-scroll` gives an element that scrolls itself the kit’s scrollbar, and `v-j3-selectable` sets text selection on one element. J3ScrollArea and the selectable prop do the same for components."
+            "app.use(J3w1UI) registers three directives. `v-j3-tooltip` shows a hint on an element, `v-j3-scroll` gives an element that scrolls itself the kit’s scrollbar, and `v-j3-selectable` sets text selection on one element. J3Tooltip, J3ScrollArea and the selectable prop do the same for components."
           ],
           "bullets": []
         },
@@ -12219,7 +12207,7 @@
           "id": "agent-files",
           "title": "Agent files",
           "paragraphs": [
-            "Every page has a Markdown twin at the same path plus `.md` (use View as Markdown in any page head). Preview the page index and the complete text below."
+            "Every page has a Markdown twin at the same path plus `.md` (use View as Markdown in any page head). Preview the page index, complete text and component contracts below."
           ],
           "bullets": [
             "`llms.txt` · page list in sidebar order",
@@ -12230,6 +12218,7 @@
       ],
       "related": [
         "components",
+        "gallery-layout",
         "checklist"
       ],
       "path": "/use-with-agents/",

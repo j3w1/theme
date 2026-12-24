@@ -29,6 +29,9 @@ import { anchorFor } from "../../scripts/lib/anchors.mjs";
 import { buildApiTableRows, buildInterface } from "./api-rows.mjs";
 import { splitMarks } from "./marks.mjs";
 
+/** Pages a closing link names by what the reader does there, not by their title. */
+const CLOSING_LINKS = { checklist: "Accessibility checklist", forms: "Save a release draft" };
+
 export { buildApiTableRows };
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -497,7 +500,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
     if (isDoc || isShippedComp) {
       related.push({
         id: relId,
-        label: labelForId(pageText, relId),
+        label: CLOSING_LINKS[relId] ?? labelForId(pageText, relId),
         href: withSiteBase(siteBase, routePathForId(relId)),
       });
     }

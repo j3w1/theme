@@ -75,9 +75,9 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
   }
 }
 
-/* Shorter than small text on the reading pages. */
+/* Shorter than small text on the reading pages. v1.38's own value: a hair under 16 px, which places the switch below. */
 p + small.docs-mode {
-  line-height: 1rem;
+  line-height: calc(1.230769rem * 0.8125);
 }
 
 .docs-start {

@@ -9,7 +9,7 @@ import DocPageTemplate from "../components/DocPageTemplate.vue";
 import MarkedText from "../components/MarkedText.vue";
 
 /* A first Vue app, then one small running example for each Vue feature the kit works with. */
-defineProps<{ model: DocPageModel }>();
+const props = defineProps<{ model: DocPageModel }>();
 
 const JOBS = 24;
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -35,6 +35,11 @@ const stage = ref("draft");
 const isCount = (column: unknown) => (column as { key?: string }).key === "count";
 
 const selectable = ref(false);
+
+// Each line of the page text is "`name`: what it does".
+const helpers = Object.fromEntries((props.model.sections.find((section) => section.id === "composables")?.bullets ?? [])
+  .map((line) => line.slice(1).split("`: ") as [string, string]));
+const helper = ref("useClipboard");
 
 const requestOpen = ref(false);
 const feed = ref(["Draft created"]);
@@ -106,7 +111,8 @@ ${END}
 
 <template>
   <output aria-live="polite">
-    24 jobs · Workers: {{ workers }} · Batches: {{ batches }}
+    24 jobs · {{ workers }} {{ workers === 1 ? 'worker' : 'workers' }} ·
+    {{ batches }} {{ batches === 1 ? 'batch' : 'batches' }}
   </output>
 </template>`,
   parent: `<script setup>
@@ -176,7 +182,8 @@ export function useBreakpoint(query: string) {
   directives: `<ul v-j3-scroll class="queue">
   <li v-for="order in orders" :key="order.id">{{ order.title }}</li>
 </ul>
-<code v-j3-selectable="'all'">release/R14</code>`,
+<code v-j3-selectable="'all'">release/R14</code>
+<J3Button v-j3-tooltip="'Copy the release name'">Copy</J3Button>`,
   router: `router.beforeEach(() => { loading.value = true })
 router.afterEach(() => { loading.value = false })
 router.onError(() => { loading.value = false })`,
@@ -249,7 +256,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
     <template #section-provide-inject>
       <J3Switch v-model="selectable" label="Allow selection" />
       <J3Provider :selectable="selectable">
-        <J3Cluster>
+        <J3Cluster class="docs-reading-line">
           <J3Text text="Static label" />
           <J3Text selectable="all" text="release/R14" />
         </J3Cluster>
@@ -257,6 +264,11 @@ defineExpose({ focus: () => input.value?.focus() })`,
       <J3Code lang="vue" label="vue · provider" :text="code.provider" />
     </template>
 
+    <template #body-composables="{ section }">
+      <p>{{ section.paragraphs[0] }}</p>
+      <J3Select v-model="helper" label="Helper" :options="Object.keys(helpers)" />
+      <p>{{ helpers[helper] }}</p>
+    </template>
     <template #section-composables>
       <J3Code lang="ts" label="Example composable" :text="code.composable" />
     </template>
@@ -329,7 +341,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-intro {
   max-width: var(--measure);
-  margin: 0.3rem 0 0;
+  margin: calc(-1 * var(--v5-size-space-16)) 0 0;
 }
 
 .docs-vue > :deep(.docs-next-links) {
@@ -352,11 +364,17 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-sample > output {
   color: var(--color-v5-text);
+  font-size: var(--v5-type-font-ui);
 }
 
 .docs-value,
 .docs-start {
   justify-self: start;
+}
+
+/* The provider sets the interface's line height; the two words here are reading text. */
+.docs-reading-line {
+  line-height: 1.6;
 }
 
 .docs-feed {
