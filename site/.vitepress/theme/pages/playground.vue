@@ -36,13 +36,21 @@ const code = computed(() => {
   const source = writeProps(shown.value.source, shown.value.name, playground);
   return format.value === "Template" ? templateOf(source) : source;
 });
-const changed = computed(() => Object.keys(playground));
+/* The changed props, the latest last. */
+const changed = ref<string[]>([]);
+const status = computed(() => {
+  const prop = changed.value.at(-1);
+  if (!prop) return "Runs Vue · local example";
+  const value = playground[prop];
+  return `${prop} → ${value === undefined || value === "" ? "empty" : value}`;
+});
 
 /* "loadingLabel" reads "Loading Label" beside its control. */
 const labelOf = (prop: string) => prop.replace(/([A-Z])/g, " $1").replace(/^./, (first) => first.toUpperCase());
 
 function clear() {
   for (const key of Object.keys(playground)) delete playground[key];
+  changed.value = [];
 }
 function reset() {
   clear();
@@ -53,8 +61,14 @@ function reset() {
 
 const valueOf = (control: Control) => (Object.hasOwn(playground, control.name) ? playground[control.name] : control.initial) as Value;
 function change(control: Control, value: Value) {
-  if (value === control.initial || (value === "" && control.initial === undefined)) delete playground[control.name];
-  else playground[control.name] = value;
+  const others = changed.value.filter((name) => name !== control.name);
+  if (value === control.initial || (value === "" && control.initial === undefined)) {
+    delete playground[control.name];
+    changed.value = others;
+  } else {
+    playground[control.name] = value;
+    changed.value = [...others, control.name];
+  }
 }
 const pick = (control: Control, value: string) => change(control, value === "true" ? true : value === "false" ? false : value);
 
@@ -111,7 +125,7 @@ onBeforeUnmount(clear);
         </div>
         <div class="docs-play-status" role="status">
           <span class="docs-play-pulse"><J3Icon name="pulse" /></span>
-          <span>{{ changed.length ? `Changed: ${changed.join(", ")}` : "No props changed" }}</span>
+          <span>{{ status }}</span>
         </div>
         <div v-if="controls.length" class="docs-play-controls">
           <template v-for="control in controls" :key="`${shown.name}-${control.name}`">
