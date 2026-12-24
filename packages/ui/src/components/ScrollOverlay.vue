@@ -75,6 +75,7 @@ function measure(skipSame = false): (() => void) | undefined {
   const propagated = getComputedStyle(html).overflow === "visible";
   // Where the host's containing block ends. An element that ends inside it caps the host there, so a
   // width from before a resize never widens the page. Unknown for an absolute or fixed element: no cap.
+  // clientWidth is a whole number, so a page or pane 1265.33 px wide reads as 1265: hence the 1 px below.
   let edge = -Infinity;
   if (!/absolute|fixed/.test(style.position)) {
     edge = html.clientWidth - window.scrollX;
@@ -109,7 +110,7 @@ function measure(skipSame = false): (() => void) | undefined {
     host.style.top = px(offset.top);
     host.style.left = px(offset.left);
     host.style.width = px(unit(box.right - box.left));
-    host.style.maxWidth = box.right <= edge + 1 / 64 ? `calc(100% - ${offset.left - 1 / 128}px)` : "";
+    host.style.maxWidth = box.right <= edge + 1 ? `calc(100% - ${offset.left - 1 / 128}px)` : "";
     host.style.height = px(unit(box.bottom - box.top));
     host.style.clipPath = inset.some((n) => n > 0) ? `inset(${inset.map((n) => n + "px").join(" ")})` : "";
   };

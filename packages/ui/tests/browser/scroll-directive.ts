@@ -30,6 +30,10 @@ createApp(() => [
   withDirectives(h("div", { id: "odd", style: "height: 150.4px; width: 210.3px; overflow: auto; border: 1.5px solid transparent; margin-left: 3.3px" }, rows(20)), [[vJ3Scroll]]),
   // As wide as the page.
   withDirectives(h("pre", { id: "full", style: "overflow-x: auto; margin: 0" }, "x".repeat(400)), [[vJ3Scroll]]),
+  // As wide as its pane, whose fractional width reads as a smaller whole number.
+  h("div", { id: "pane", style: "position: relative; width: 33.35vw; border: 3px solid" }, [
+    withDirectives(h("pre", { id: "held", style: "overflow-x: auto; margin: 0" }, "x".repeat(400)), [[vJ3Scroll]]),
+  ]),
   h("div", { style: "height: 2000px" }, "Page continues"),
 ]).use(UI).mount(target);
 
