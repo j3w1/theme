@@ -279,6 +279,21 @@ test("hosted UI browser checks keep the renderer image and its recorded identity
   assert.equal(job.steps.find(step => step.uses === "./.github/actions/playwright").with["system-deps"], "false");
 });
 
+test("both font installs limit the download to 3 minutes and try exactly once more (#843)", () => {
+  const parity = parseYaml(readFileSync(".github/workflows/parity.yml", "utf8"));
+  const fetches = [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]].map((job) => {
+    const { run } = job.steps.find((s) => s.run?.includes("fonts-noto-cjk"));
+    const fetch = run.match(/^fetch_font\(\) \{\n[\s\S]*?\n\}\nfetch_font \|\| \{\n[\s\S]*?\n\}\n/m)?.[0];
+    assert.ok(fetch, "the download has a retry");
+    assert.match(fetch, /timeout -k 10 180 bash -c '[^']*--download-only fonts-noto-cjk'/);
+    assert.equal(fetch.match(/^ *fetch_font\b(?!\()/gm).length, 2, "one try and one retry");
+    // The install itself runs after the download, without a limit that could stop it halfway.
+    assert.match(run.slice(run.indexOf(fetch) + fetch.length), /^DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk$/m);
+    return fetch;
+  });
+  assert.equal(fetches[0], fetches[1], "both workflows use the same lines");
+});
+
 test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {
   const { proofs } = JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8"));
   const step = workflow.jobs["ui-browser"].steps.find((s) => s.run?.includes("fonts-noto-cjk")).run;

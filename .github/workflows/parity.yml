@@ -123,7 +123,15 @@ jobs:
       - name: Install Noto Sans CJK SC and disable subpixel LCD font AA for parity determinism
         shell: bash
         run: |
-          apt-get update
+          # #843: a slow mirror once took 41 minutes. Only the download is limited, so an install is never cut off.
+          fetch_font() {
+            timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'
+          }
+          fetch_font || {
+            echo "::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com."
+            { grep -rl 'azure\.archive\.ubuntu\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'
+            fetch_font
+          }
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
           cat <<'EOF' > /etc/fonts/conf.d/99-j3w1-parity-no-subpixel.conf
           <?xml version="1.0"?>
