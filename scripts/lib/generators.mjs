@@ -10,6 +10,7 @@ import sync, { promises as fs } from "node:fs";
 import { replaceDurableTemp } from "./host-install/files.mjs";
 import { join } from "node:path";
 import { z } from "zod";
+import ui from "../../packages/ui/package.json" with { type: "json" };
 import { evidenceSchema } from "../../schemas/evidence.mjs";
 import { eligibilitySchema } from "../../schemas/eligibility.mjs";
 import { POLICY_TEXT, releaseOf, eligibilityOf, eligibilityText } from "./eligibility.mjs";
@@ -298,6 +299,7 @@ export const readmeGenerator = {
       return `| \`${path}\` | \`${toCss(token.type, token.resolved)}\` | ${statusOf(token)}; ${eligibilityText(eligibilityOf(manifest.profiles.find((p) => p.id === defaultId), token, resolved))} | ${token.description ?? ""} |`;
     });
     if (readme.includes("<!-- tokens:start -->")) readme = replaceMarkerBlock(readme, "tokens", ["| Role | Value | Status | Use |", "| --- | --- | --- | --- |", ...rows].join("\n"));
+    readme = replaceMarkerBlock(readme, "install", ["```sh", `pnpm add @j3w1/ui@${ui.version} --save-exact`, "```"].join("\n"));
     readme = replaceMarkerBlock(readme, "version", `Specification version **${manifest.version}** (${releaseOf(manifest.version).stability}; ${manifest.profiles.map((p) => `${p.id}: ${p.status}`).join(", ")}).\n\n${POLICY_TEXT}`);
     {
       const guide = "ports/chatgpt/README.md";

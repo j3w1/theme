@@ -6,9 +6,7 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 ## A. Work that already has an issue
 
-| Rule | What the code lacks today | Issue |
-| --- | --- | --- |
-| readme.style | screenshots of the real pages, the pinned install line | #566 |
+None is open.
 
 ## B. Small gaps
 

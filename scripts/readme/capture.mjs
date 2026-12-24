@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/* Scripted README screenshot capture and SHA-256 hash verifier (E-prep #320).
-   Usage:
-     node scripts/readme/capture.mjs --url http://127.0.0.1:4186   # capture PNGs & write manifest
+/* Takes the README's screenshots from the built docs site and checks their SHA-256 hashes (#320, #566).
+   Usage, on a hosted runner after `pnpm run site:build`:
+     node tests/browser/serve-dist.mjs 4186 &
+     node scripts/readme/capture.mjs --url http://localhost:4186/theme   # capture PNGs & write manifest
      node scripts/readme/capture.mjs --check                       # verify committed PNGs match manifest
 */
 
@@ -20,16 +21,16 @@ export const CAPTURES = [
   {
     id: "showcase-desktop",
     file: "showcase-desktop.png",
-    route: "/tests/browser/harness.html",
-    viewport: { width: 1280, height: 720 },
-    alt: "j3w1/ui desktop placeholder showcase showing J3Button variants (primary, secondary, tertiary, danger, disabled) and selection-rule text on the true-black canvas",
+    route: "/dashboards/",
+    viewport: { width: 1440, height: 900 },
+    alt: "The Dashboards page of the j3w1/theme docs: sidebar, order pipeline, receivables by age and two waterfall charts in rose, green and red on black",
   },
   {
     id: "showcase-mobile",
     file: "showcase-mobile.png",
-    route: "/tests/browser/harness.html",
-    viewport: { width: 390, height: 844 },
-    alt: "j3w1/ui mobile placeholder showcase at 390 px width showing wrapped J3Button variants and selection-rule text on the true-black canvas",
+    route: "/components/j3button/",
+    viewport: { width: 412, height: 844 },
+    alt: "The J3Button page of the j3w1/theme docs on a phone: page actions, a sample with buttons of each kind, and the import line",
   },
 ];
 
@@ -83,6 +84,8 @@ async function captureAll(baseUrl, sourceLabel) {
       const context = await browser.newContext({
         viewport: spec.viewport,
         deviceScaleFactor: 1,
+        // A phone's own layout: one column and the bar for touch.
+        ...(spec.viewport.width <= 430 ? { hasTouch: true, isMobile: true } : {}),
         colorScheme: "dark",
         reducedMotion: "reduce",
       });
@@ -90,33 +93,10 @@ async function captureAll(baseUrl, sourceLabel) {
       const targetUrl = `${baseUrl.replace(/\/+$/, "")}${spec.route}`;
       const response = await page.goto(targetUrl, { waitUntil: "networkidle" });
       assert.ok(response && response.ok(), `Navigation to ${targetUrl} failed with status ${response?.status()}`);
-      await page.locator("[data-j3-cmp]").first().waitFor({ state: "visible", timeout: 10000 });
-      await page.evaluate(() => {
-        const bg = getComputedStyle(document.body).backgroundColor;
-        if (bg === "rgba(0, 0, 0, 0)" || bg === "rgb(255, 255, 255)") {
-          document.documentElement.style.background = "var(--color-v5-canvas, #000)";
-          document.body.style.background = "var(--color-v5-canvas, #000)";
-          document.body.style.margin = "0";
-        }
-        // Wrap single-row flex button strips so narrow mobile viewports do not clip controls.
-        for (const el of document.querySelectorAll("#app div")) {
-          if (getComputedStyle(el).display === "flex") {
-            el.style.flexWrap = "wrap";
-          }
-        }
-      });
+      await page.locator("main h1").waitFor({ state: "visible", timeout: 10000 });
       await page.evaluate(() => document.fonts?.ready);
-      const clipped = await page.evaluate((vw) => {
-        const issues = [];
-        for (const el of document.querySelectorAll("[data-j3-cmp]")) {
-          const r = el.getBoundingClientRect();
-          if (r.width > 0 && (r.left < 0 || r.right > vw + 0.5)) {
-            issues.push({ cmp: el.getAttribute("data-j3-cmp"), text: el.textContent?.trim(), left: r.left, right: r.right, vw });
-          }
-        }
-        return issues;
-      }, spec.viewport.width);
-      assert.equal(clipped.length, 0, `${spec.file} clipped controls at ${spec.viewport.width}px: ${JSON.stringify(clipped)}`);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(wide <= 0, `${spec.route} is ${wide} px wider than ${spec.viewport.width} px`);
       const pngPath = path.join(outDir, spec.file);
       await page.screenshot({ path: pngPath, fullPage: false });
       await context.close();
@@ -138,7 +118,6 @@ async function captureAll(baseUrl, sourceLabel) {
   }
   const manifest = {
     source: sourceLabel,
-    placeholder: true,
     captures: records,
   };
   writeFileSync(manifestPath, stableJson(manifest));
