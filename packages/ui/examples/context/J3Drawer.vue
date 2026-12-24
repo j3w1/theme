@@ -60,7 +60,7 @@ const orders = [
 
 /* "Navigation" and the cross need 4 px more than "Inspector", or the word breaks. */
 .pane:first-child {
-  width: min(154px, 47%);
+  min-width: 154px;
 }
 
 @media (max-width: 600px) {
