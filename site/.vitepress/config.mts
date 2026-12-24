@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme } from "vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
+import { buildSearchItems, buildSidebarGroups } from "../lib/docs-data.mjs";
 import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
 import { buildHeadForPage, emitSeoArtifacts } from "../lib/seo.mjs";
 
@@ -15,10 +16,12 @@ interface SiteRouteIndex {
 interface SiteThemeConfig {
   tabs: ReadonlyArray<{ label: string; id: string; path: string }>;
   routeIndex: SiteRouteIndex;
+  sidebarGroups: ReturnType<typeof buildSidebarGroups>;
+  searchItems: ReturnType<typeof buildSearchItems>;
 }
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { routeIndex } = await buildRedirectContext();
+const { routeIndex, detailed } = await buildRedirectContext();
 
 export default defineConfigWithTheme<SiteThemeConfig>({
   lang: "en",
@@ -42,6 +45,8 @@ export default defineConfigWithTheme<SiteThemeConfig>({
   themeConfig: {
     tabs: TOP_TABS,
     routeIndex,
+    sidebarGroups: buildSidebarGroups(detailed),
+    searchItems: buildSearchItems(detailed),
   },
   transformHtml(code, _id, ctx) {
     if (ctx.page === "404.md" && ctx.content) {

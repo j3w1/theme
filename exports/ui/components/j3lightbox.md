@@ -21,7 +21,7 @@ const images = [
   { alt: "Whiteboard review plan", src: drawing("M40 30H320V220H40ZM64 60H152V104H64ZM208 60H296V104H208Z") },
   { alt: "Packing list", src: drawing("M110 30H250V240H110ZM130 70H230M130 110H230M130 150H190") },
 ];
-const open = ref(true);
+const open = ref(false);
 const at = ref(1);
 const neighbours = computed(() => [images[at.value - 1]?.src, images[at.value + 1]?.src].filter((src) => src !== undefined));
 </script>
@@ -55,6 +55,11 @@ Give the image alternative text. Escape closes the preview and restores the trig
 
 Double-tap to toggle zoom. On-screen controls move between previews.
 
+### Anatomy
+
+1. **Viewer** displays the selected media.
+2. **Controls** move through the collection and close the viewer.
+
 ## States
 
 - Fit view (100%)
@@ -80,30 +85,30 @@ A J3Dialog named by title (default "Image preview"), modal, with 10 px between i
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `src` | `string` | No | — |
-| `alt` | `string` | No | — |
-| `index` | `number` | No | `0` |
-| `total` | `number` | No | `0` |
-| `zoomed` | `boolean` | No | `false` |
-| `preload` | `readonly string[]` | No | — |
-| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
-| `persistent` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `alt` | `string` | No | — | Text alternative for the image. |
+| `index` | `number` | No | `0` | Zero-based position in the collection. |
+| `total` | `number` | No | `0` | Total number of items or units. |
+| `zoomed` | `boolean` | No | `false` | — |
+| `preload` | `readonly string[]` | No | — | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-| `update:zoomed` | `zoomed: boolean` |
-| `previous` | — |
-| `next` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `update:zoomed` | `zoomed: boolean` | — |
+| `previous` | — | Fires when the user requests previous. |
+| `next` | — | Fires when the user requests next. |
 
 ## Tokens
 
@@ -126,6 +131,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - J3DocumentViewer
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - J3SheetViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

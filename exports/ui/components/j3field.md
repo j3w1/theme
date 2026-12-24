@@ -37,6 +37,11 @@ Pass the scoped id and describedBy values to the input. An error replaces the hi
 
 The label, help and error stay beside their control in reading order.
 
+### Anatomy
+
+1. **Label** connects to the control by id.
+2. **Hint** gives way to a validation message when the value is invalid.
+
 ## States
 
 - With help
@@ -59,20 +64,20 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | Yes | — |
-| `hint` | `string` | No | — |
-| `error` | `string` | No | — |
-| `required` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `count` | `number` | No | — |
-| `max` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | Yes | — | Visible or accessible name of the control. |
+| `hint` | `string` | No | — | Help text below the control. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `count` | `number` | No | — | — |
+| `max` | `number` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | `scope: { id: string; labelId: string; describedBy: string \| undefined; invalid: boolean; required: boolean; disabled: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { id: string; labelId: string; describedBy: string \| undefined; invalid: boolean; required: boolean; disabled: boolean }` | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -88,5 +93,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
-- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

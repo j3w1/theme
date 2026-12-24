@@ -31,9 +31,20 @@ import { J3Gauge } from "@j3w1/ui";
 
 Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.
 
+### Do and don't
+
+- Do: Label the reset time and the expected pace.
+- Don't: Avoid using the same mark for a target and the current reading.
+
 ### On phones
 
 The bar moves below the label on narrow cards to keep the reading legible.
+
+### Anatomy
+
+1. **Bar** measures usage against the limit.
+2. **Marker** shows the target or expected pace.
+3. **Value** gives the exact reading.
 
 ## States
 
@@ -58,20 +69,20 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `value` | `number \| null` | No | — |
-| `max` | `number` | No | `100` |
-| `label` | `string` | No | — |
-| `caption` | `string` | No | — |
-| `unit` | `string` | No | `"%"` |
-| `valueText` | `string` | No | — |
-| `forecast` | `number` | No | — |
-| `marker` | `number` | No | — |
-| `markerLabel` | `string` | No | — |
-| `paceWarning` | `string` | No | — |
-| `items` | `readonly J3GaugeItem[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `number \| null` | No | — | Current value to display. |
+| `max` | `number` | No | `100` | Upper bound of the control. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `caption` | `string` | No | — | Short supporting text. |
+| `unit` | `string` | No | `"%"` | Unit printed beside the value. |
+| `valueText` | `string` | No | — | Text shown instead of the automatic reading. |
+| `forecast` | `number` | No | — | Expected future reading. |
+| `marker` | `number` | No | — | Position of the reference mark. |
+| `markerLabel` | `string` | No | — | Caption describing the reference mark. |
+| `paceWarning` | `string` | No | — | Warning shown when usage exceeds the expected pace. |
+| `items` | `readonly J3GaugeItem[]` | No | — | Ordered entries to display. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -98,5 +109,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Latency](https://j3w1.github.io/theme/components/j3latency/)
-- [J3UptimeBar](https://j3w1.github.io/theme/components/j3uptimebar/)
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)

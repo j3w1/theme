@@ -1,8 +1,9 @@
 export const uiContractSchema = (z) => {
   const text = z.string().min(1);
   const value = z.union([text, z.number(), z.boolean()]);
-  const prop = { type: text, required: z.boolean() };
-  const fields = (shape) => z.record(text, z.object(shape).strict());
+  const description = text.optional();
+  const prop = { type: text, required: z.boolean(), description };
+  const fields = (shape) => z.record(text, z.object({ ...shape, description }).strict());
   return z.object({
     schemaVersion: z.literal(1),
     package: z.object({ name: text, version: text }).strict(),
@@ -27,9 +28,18 @@ export const uiContractSchema = (z) => {
         do: z.array(text),
         dont: z.array(text),
       }).strict(),
+      anatomy: z.object({
+        parts: z.array(text),
+        note: text.nullable(),
+      }).strict(),
+      examplesTitle: text,
       states: z.array(text).min(1),
       related: z.array(z.string().regex(/^[a-z0-9-]+$/)),
       change: text.nullable(),
+      a11y: z.object({
+        keys: z.array(z.tuple([text, text])),
+        notes: z.array(text),
+      }).strict(),
       keyboard: text,
       accessibility: text,
       docsUrl: z.url(),

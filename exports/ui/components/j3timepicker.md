@@ -27,12 +27,17 @@ The popup opens scrolled to the selected value with type-to-filter and a right-a
 
 ### Do and don't
 
-- Do: Let J3TimePicker hug its natural ~128 px width rather than stretching full width.
-- Don't: Don’t use browser native time pickers or mix AM/PM ambiguity in ops logs.
+- Do: Show the selected time when the list opens.
+- Don't: Avoid mixing 12-hour and 24-hour labels in one list.
 
 ### On phones
 
 The time list opens in a sheet at the selected time. Type to filter.
+
+### Anatomy
+
+1. **Trigger** displays the selected time.
+2. **List** opens at the current selection. Type to narrow the choices.
 
 ## States
 
@@ -56,30 +61,30 @@ Renders a 24 px trigger button (at least 104 px wide) showing the formatted valu
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `mode` | `"time" \| "duration" \| "range"` | No | `"time"` |
-| `use24h` | `boolean` | No | `true` |
-| `minuteStep` | `number` | No | `30` |
-| `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — |
-| `start` | `string` | No | `"22:00"` |
-| `end` | `string` | No | `"07:00"` |
-| `days` | `readonly number[]` | No | — |
-| `showDays` | `boolean` | No | `true` |
-| `label` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `mode` | `"time" \| "duration" \| "range"` | No | `"time"` | Select the interaction or display mode. |
+| `use24h` | `boolean` | No | `true` | — |
+| `minuteStep` | `number` | No | `30` | Interval between times in minutes. |
+| `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — | Selectable choices in display order. |
+| `start` | `string` | No | `"22:00"` | Parent value for start. |
+| `end` | `string` | No | `"07:00"` | Parent value for end. |
+| `days` | `readonly number[]` | No | — | — |
+| `showDays` | `boolean` | No | `true` | Include weekday controls. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `update:start` | `value: string` |
-| `update:end` | `value: string` |
-| `update:days` | `value: number[]` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `update:start` | `value: string` | Write the new value to start. |
+| `update:end` | `value: string` | Write the new value to end. |
+| `update:days` | `value: number[]` | Write the new value to days. |
 
 ## Tokens
 
@@ -125,6 +130,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
-- [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
-- [J3Range](https://j3w1.github.io/theme/components/j3range/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

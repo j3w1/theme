@@ -13,21 +13,25 @@
     "props": {
       "steps": {
         "type": "readonly J3WizardStep[]",
-        "required": true
+        "required": true,
+        "description": "Ordered stages of the workflow."
       },
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 0
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "busy": {
         "type": "boolean",
         "required": false,
+        "description": "Show progress and ignore repeated actions.",
         "default": false
       },
       "backLabel": {
@@ -47,27 +51,32 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
         "props": [
           "scope: { index: number; step: J3WizardStep | undefined }"
-        ]
+        ],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "index: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "finish": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests finish."
       }
     },
     "methods": {},
@@ -101,16 +110,35 @@
         "Don’t drop user inputs when clicking Back."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Step indicator** marks progress.",
+        "**Current step** holds the editable fields.",
+        "**Actions** move back or continue."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Busy Next step (validating before advancing)",
     "states": [
       "Step 1 (Back disabled)",
       "Busy Next (12 px arc)",
       "Final step"
     ],
     "related": [
-      "j3field",
-      "j3fieldset"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab moves through the step content, Back when enabled, any extra actions and Next or Finish. Enter and Space activate the focused button. Focus stays on the button while it remains enabled. If it becomes disabled, focus moves to an available action or, if none is available, to the step content. Back has a 2 px focus offset, the primary action 1 px, and the step body fallback 1 px inside its edge (tabindex -1, out of Tab order), all with a 1 px solid v5 focus ring on keyboard focus only (Highlight under forced colours).",
     "accessibility": "Name the section with aria-label or aria-labelledby. The ordered list marks the current step with aria-current=step and a solid dot, completed steps with a check and hidden done text, and future steps with an open circle. Separate polite live regions announce the step number, total and name, and the busy action. Supply the required steps prop as an array of strings, numbers or objects with label, title or name. Bind the zero-based index with v-model. The default slot receives the index and original step. An empty list or invalid index leaves no current step and disables both navigation buttons. The slot then receives index -1 and step undefined. Use the actions slot before the primary button. Back is disabled on the first step. disabled blocks only the forward action. busy disables Back and keeps the primary action focused with aria-busy, aria-disabled and a 12 px arc. Finish emits finish without changing the index. The 520 px maximum width frame has a 1 px v5 line on canvas, 13 px text on an 18 px line, 10 by 12 px list padding, 8 px gaps, 12 px body padding and 8 by 12 px action padding. Selection defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3wizard/",

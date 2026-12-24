@@ -14,25 +14,30 @@
       "code": {
         "type": "string",
         "required": false,
+        "description": "The front currency.",
         "default": "USD"
       },
       "quote": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Optional second currency behind the first."
       },
       "size": {
         "type": "number",
         "required": false,
+        "description": "Circle diameter in pixels.",
         "default": 24
       },
       "showCode": {
         "type": "boolean",
         "required": false,
+        "description": "Use the three-letter code on a single coin. Pairs prefer symbols.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -54,9 +59,18 @@
     "usage": "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.",
     "onPhones": "The front coin keeps its cut ring. Short codes fit inside the circular mark.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The front coin identifies the base. A black ring separates it from the quote behind it."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Single · USD",
       "Pair · USD / CNY",
@@ -65,9 +79,20 @@
     "related": [
       "j3money",
       "j3balancehero",
-      "j3amountfield"
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": [
+        "The accessible name gives the base and quote codes in order."
+      ]
+    },
     "keyboard": "The currency mark adds no tab stop.",
     "accessibility": "Renders one circular 1:1 currency mark or an overlapping FX pair (base in front with a 2 px canvas cut ring, quote overlapped by −4 px) with role img and a spoken aria-label naming the currency or pair. Size is clamped to 16..48 px (finite negative values clamp to 16 px; omitted, 0 or non-finite values default to 24 px) and stays a fixed-pixel sprite under text scaling so coins keep crisp circular geometry beside scaled text. Known currencies show their symbol on pairs and single coins (or their uppercase code on a single coin when showCode is true); empty or omitted codes fall back to USD, while unknown or short non-empty codes are uppercased and sliced up to three characters scaled to fit without clipping (for example XTS renders as XTS and a renders as A). Every hairline ring and foreground derives from approved v5 colour roles with zero literal colours. The coin is chrome, so selection defaults to off unless selectable overrides it.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3currencycoin/",

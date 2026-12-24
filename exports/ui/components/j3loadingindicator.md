@@ -33,12 +33,17 @@ Name the operation and replace the indicator with the result. Reduced motion lea
 
 ### Do and don't
 
-- Do: Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses.
-- Don't: Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button.
+- Do: Use a compact arc beside the task name.
+- Don't: Avoid a second loading message.
 
 ### On phones
 
 The compact indicator keeps its text label and honours reduced motion.
+
+### Anatomy
+
+1. **Arc** rotates while work is pending.
+2. **Accessible label** names the task.
 
 ## States
 
@@ -62,11 +67,11 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | `"Loading"` |
-| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | `"Loading"` | Visible or accessible name of the control. |
+| `size` | `"sm" \| "md" \| "lg"` | No | `"md"` | Size variant or display dimension. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -80,6 +85,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
 - [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
 - [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
 - [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

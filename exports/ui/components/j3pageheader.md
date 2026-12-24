@@ -29,9 +29,20 @@ import { J3Button, J3PageHeader } from "@j3w1/ui";
 
 Choose the heading level from the surrounding document. Keep actions short so the row can wrap.
 
+### Do and don't
+
+- Do: Put the primary action at the end of the title row.
+- Don't: Avoid a second frame around an already bordered region.
+
 ### On phones
 
 Actions wrap below the title so the heading stays readable.
+
+### Anatomy
+
+1. **Title** identifies the view.
+2. **Description** adds context.
+3. **Actions** apply to the current view.
 
 ## States
 
@@ -53,19 +64,19 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `description` | `string` | No | — |
-| `count` | `string \| number` | No | — |
-| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `description` | `string` | No | — | Explanation below the heading. |
+| `count` | `string \| number` | No | — | Number of associated items. |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| "1" \| "2" \| "3" \| "4" \| "5" \| "6"` | No | `1` | Heading level in the document hierarchy. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `actions` | — |
-| `leading` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | — |
+| `actions` | — | Provide custom actions content. |
+| `leading` | — | Provide custom leading content. |
 
 ## Tokens
 
@@ -92,3 +103,8 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

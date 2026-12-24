@@ -27,6 +27,9 @@ export const SAMPLED_SPEED_ROUTES = Object.freeze([
 export const SPEED_BUDGETS = Object.freeze({
   schemaVersion: 1,
   calibrationBasis: "vitepress-first-pack",
+  // A173: these sizes are printed, not gated, until the 5.0 release candidate sets new limits.
+  // lighthouserc.json marks the same kinds "warn"; the release gate refuses a v* tag until both are gates again.
+  reportOnlySizes: Object.freeze(["stylesheet", "script", "total"]),
   observedFirstPack: Object.freeze({
     maxFcpMs: 236,
     maxLcpMs: 236,
@@ -88,6 +91,7 @@ const KIND_ACCENT_INDEX = Object.freeze({
   component: 3,
   "app-themes-index": 4,
   "app-theme": 5,
+  gallery: 2,
 });
 
 // Compact 5x7 uppercase/ASCII bitmap glyphs for deterministic social card labels.
@@ -354,7 +358,7 @@ function buildBreadcrumbs(route, byPath, siteUrl) {
     },
   ];
   if (route.kind !== "home") {
-    if (route.kind === "component") {
+    if (route.kind === "component" || route.kind === "gallery") {
       const compIndex = byPath.get("/components/");
       items.push({
         "@type": "ListItem",

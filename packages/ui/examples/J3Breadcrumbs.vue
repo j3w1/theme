@@ -2,10 +2,10 @@
 import { ref } from "vue";
 import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
-// Collapsed middle levels are held and arrive with J3Menu (C2-12); until then the full trail renders.
+// The full trail renders: every level stays visible.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#library" },
-  { label: "Gallery", href: "#gallery" },
+  { label: "Library", href: "#main" },
+  { label: "Gallery", href: "#main" },
   { label: "Workboard" },
 ];
 const picked = ref("");

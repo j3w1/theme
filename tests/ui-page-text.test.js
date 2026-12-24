@@ -8,10 +8,11 @@ import {
   loadPageText,
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
+import { describeApis } from "../scripts/lib/ui-metadata.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 import { generateAgentFiles } from "../site/lib/agent-files.mjs";
 
-test("page-text.json and exports/ui/pages.json cover all 153 components and 41 doc pages deterministically", async () => {
+test("page-text.json and exports/ui/pages.json cover all 153 components and 59 doc pages deterministically", async () => {
   const pageText = await loadPageText();
   const pagesExport = await readJson("exports/ui/pages.json");
   const catalogue = await readJson("exports/ui/components.json");
@@ -21,11 +22,11 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 41 d
   const shippedIds = new Set(catalogue.components.map((c) => c.id));
 
   assert.equal(Object.keys(pageText.components).length, 153);
-  assert.equal(Object.keys(pageText.pages).length, 41);
+  assert.equal(Object.keys(pageText.pages).length, 59);
   assert.equal(pagesExport.counts.components, 153);
   assert.equal(pagesExport.counts.shippedComponents, shippedIds.size);
-  assert.equal(pagesExport.counts.pages, 41);
-  assert.equal(pagesExport.counts.total, 194);
+  assert.equal(pagesExport.counts.pages, 59);
+  assert.equal(pagesExport.counts.total, 212);
   assert.equal(pagesExport.version, pkg.version);
 
   // Generated export matches fresh deterministic build byte-for-byte.
@@ -131,4 +132,48 @@ test("site/lib/routes.mjs contains no duplicated doc or port descriptions (singl
   assert.doesNotMatch(routesSource, /PORT_META\s*=/);
   assert.doesNotMatch(routesSource, /Placeholder section for/);
   assert.doesNotMatch(routesSource, /component documentation and API reference/);
+});
+
+test("every component needs either anatomy parts or an anatomy note, never both or neither", async () => {
+  const valid = await loadPageText();
+  for (const anatomy of [{ parts: [], note: null }, { parts: ["One part."], note: "And a note." }]) {
+    const mutated = structuredClone(valid);
+    mutated.components.j3button.anatomy = anatomy;
+    assert.throws(() => validatePageText(mutated), /anatomy/i);
+  }
+});
+
+test("API notes prefer the component's own wording, and null keeps unfitting shared wording out", () => {
+  const record = {
+    name: "J3Sample",
+    props: { label: { type: "string" }, name: { type: "string" }, open: { type: "boolean" }, size: { type: "string" } },
+    slots: { default: {} },
+    events: { "update:open": {} },
+    methods: { focus: {} },
+  };
+  const common = { label: "Shared label.", name: "Name of the displayed item.", "#default": "Shared slot." };
+  const describe = (own, extra = {}) =>
+    describeApis({ common, components: { J3Sample: own, ...extra } }, [record], ["J3Planned"])[0];
+  const api = describe({ label: "Own label.", name: null, "v-model:open": "Bound state.", "focus()": "Focus it." });
+  assert.equal(api.props.label.description, "Own label.");
+  assert.equal("description" in api.props.name, false);
+  assert.equal("description" in api.props.size, false);
+  assert.equal(api.props.open.description, "Bound state.");
+  assert.equal(api.slots.default.description, "Shared slot.");
+  assert.equal(api.methods.focus.description, "Focus it.");
+  assert.doesNotThrow(() => describe({}, { J3Planned: { later: "Not shipped yet." } }));
+
+  // A bound prop's own note wins over the shared one under either name, and it cannot have two.
+  const shared = { ...common, "v-model:open": "Shared state." };
+  const open = (own) => describeApis({ common: shared, components: { J3Sample: own } }, [record])[0].props.open.description;
+  assert.equal(open({}), "Shared state.");
+  assert.equal(open({ open: "Own state." }), "Own state.");
+  assert.equal(open({ open: null }), undefined);
+  assert.throws(() => open({ open: "One.", "v-model:open": "Two." }), /J3Sample describes one prop twice: v-model:open, open/);
+
+  assert.throws(() => describe({ lable: "Typo." }), /J3Sample has notes for no API entry: lable/);
+  assert.throws(() => describe({ focus: "A method needs its brackets." }), /no API entry: focus/);
+  assert.throws(() => describe({}, { J3Smaple: { label: "Typo." } }), /unknown component: J3Smaple/);
+  assert.throws(() => describe({ label: "" }));
+  assert.throws(() => describeApis({ common, components: {}, extra: {} }, [record]));
 });

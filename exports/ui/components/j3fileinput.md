@@ -49,6 +49,12 @@ The model receives File objects. The caller owns upload progress and retry. This
 
 Tap Browse to open the device picker. Selected names wrap inside the list.
 
+### Anatomy
+
+1. **Drop area** accepts files by drop, paste or browse.
+2. **Rows** show each file’s name, size and transfer state.
+3. **Remove** acts on one file.
+
 ## States
 
 - Idle drop card
@@ -73,29 +79,29 @@ Give the input a label or place it alone in a J3Field for its label, description
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `J3FileInputFile[]` | No | — |
-| `label` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `accept` | `string` | No | — |
-| `maxBytes` | `number` | No | — |
-| `maxFiles` | `number` | No | — |
-| `hint` | `string` | No | — |
-| `dragging` | `boolean` | No | `false` |
-| `multiple` | `boolean` | No | `false` |
-| `progress` | `readonly number[]` | No | — |
-| `compact` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `J3FileInputFile[]` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `accept` | `string` | No | — | Allowed file extensions and MIME types. |
+| `maxBytes` | `number` | No | — | Maximum file size in bytes. |
+| `maxFiles` | `number` | No | — | Maximum number of files accepted. |
+| `hint` | `string` | No | — | Help text below the control. |
+| `dragging` | `boolean` | No | `false` | Show the active drop area. |
+| `multiple` | `boolean` | No | `false` | Allow more than one selection. |
+| `progress` | `readonly number[]` | No | — | Current completion value. |
+| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `files: J3FileInputFile[]` |
-| `reject` | `file: File` |
-| `remove` | `file: J3FileInputFile` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `files: J3FileInputFile[]` | Write the new value to modelValue. |
+| `reject` | `file: File` | — |
+| `remove` | `file: J3FileInputFile` | Fires when the user requests remove. |
 
 ## Tokens
 
@@ -128,6 +134,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
-- [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
-- [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

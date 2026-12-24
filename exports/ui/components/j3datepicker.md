@@ -31,11 +31,16 @@ The model uses YYYY-MM-DD. Check on blur or Enter. Arrow keys move between days 
 
 - Do: Keep the field compact; let the calendar open at its width.
 - Don't: Stretch the field or the calendar across the column.
-- Don't: The rejected large picker is not drawn.
 
 ### On phones
 
 Use the sheet calendar. The month controls and date grid stay inside the viewport.
+
+### Anatomy
+
+1. **Date field** keeps the trigger inside the frame.
+2. **Calendar** marks the chosen day and disables dates outside the range.
+3. **Time** can be set separately.
 
 ## States
 
@@ -64,29 +69,29 @@ Composes a 230 px J3TextField (at least 34 px box height, placeholder defaulting
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `min` | `string` | No | — |
-| `max` | `string` | No | — |
-| `time` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `min` | `string` | No | — | Lower bound of the control. |
+| `max` | `string` | No | — | Upper bound of the control. |
+| `time` | `string` | No | — | Optional v-model:time in HH:mm opens a companion J3TimePicker. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `update:time` | `value: string` |
-| `validity` | `valid: boolean` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `update:time` | `value: string` | Write the new value to time. |
+| `validity` | `valid: boolean` | Emits the validation result. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -117,6 +122,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
-- [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
-- [J3Range](https://j3w1.github.io/theme/components/j3range/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

@@ -33,12 +33,17 @@ Focus the time to see its short local time. The display updates in whole minutes
 
 ### Do and don't
 
-- Do: Show short local time on hover and never print raw ISO-8601 strings in UI prose.
-- Don't: Don’t display raw ISO-8601 UTC timestamps directly to users.
+- Do: Expose the exact local time on focus.
+- Don't: Avoid raw timestamps in reading text.
 
 ### On phones
 
 Focus or tap the time to reveal its full value.
+
+### Anatomy
+
+1. **Short label** gives the time in context.
+2. **Full timestamp** appears on focus or hover.
 
 ## States
 
@@ -61,10 +66,10 @@ Renders a time element whose datetime attribute holds the exact instant in ISO 8
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `time` | `string \| number \| Date` | Yes | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `time` | `string \| number \| Date` | Yes | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -78,3 +83,6 @@ Import from `@j3w1/ui`.
 - [J3Text](https://j3w1.github.io/theme/components/j3text/)
 - [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
 - [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)
+- [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)

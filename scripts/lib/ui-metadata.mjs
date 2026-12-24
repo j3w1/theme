@@ -971,8 +971,52 @@ const readUiStylesheet = async (rel = "packages/ui/src/styles/index.css") => {
   return parts.join("\n");
 };
 
+// v1.38's API descriptions: a component's own wording first, then the wording shared by its name.
+const apiNotesSchema = z.object({
+  common: z.record(z.string(), z.string().min(1)),
+  components: z.record(z.string(), z.record(z.string(), z.string().min(1).nullable())),
+}).strict();
+
+/**
+ * Add each API entry's description from api-notes.json: the component's own wording, else the shared
+ * wording for that name. `null` says the shared wording does not fit, so the entry stays blank.
+ * A bound prop can be named with or without `v-model`, but not both ways.
+ * A note that names no entry of a shipped component, or no component at all, is refused.
+ */
+export const describeApis = (rawNotes, records, plannedNames = []) => {
+  const notes = apiNotesSchema.parse(rawNotes);
+  const known = new Set([...records.map((record) => record.name), ...plannedNames]);
+  for (const name of Object.keys(notes.components)) {
+    if (!known.has(name)) throw new Error(`api-notes.json names an unknown component: ${name}`);
+  }
+  return records.map(({ name, props, slots, events, methods }) => {
+    const own = notes.components[name] ?? {};
+    const unused = new Set(Object.keys(own));
+    const add = (members, keys) => Object.fromEntries(Object.entries(members).map(([member, spec]) => {
+      const candidates = keys(member);
+      for (const key of candidates) unused.delete(key);
+      const ownKeys = candidates.filter((candidate) => Object.hasOwn(own, candidate));
+      if (ownKeys.length > 1) throw new Error(`api-notes.json ${name} describes one prop twice: ${ownKeys.join(", ")}`);
+      const description = ownKeys.length ? own[ownKeys[0]] : notes.common[candidates.find((key) => notes.common[key])];
+      return [member, description ? { ...spec, description } : spec];
+    }));
+    const model = (prop) => prop === "modelValue" ? "v-model" : `v-model:${prop}`;
+    const described = {
+      props: add(props, (prop) => Object.hasOwn(events, `update:${prop}`) ? [model(prop), prop] : [prop]),
+      slots: add(slots, (slot) => [`#${slot}`]),
+      events: add(events, (event) => [`@${event}`]),
+      methods: add(methods, (method) => [`${method}()`]),
+    };
+    if (unused.size) throw new Error(`api-notes.json ${name} has notes for no API entry: ${[...unused].join(", ")}`);
+    return described;
+  });
+};
+
 const loadComponents = async (manifest, pageText) => {
   const navigation = await readJson("packages/ui/src/metadata/navigation.json");
+  const api = describeApis(await readJson("packages/ui/src/metadata/api-notes.json"), records,
+    Object.values(pageText.components).map((component) => component.name));
+  const described = new Map(records.map((record, index) => [record.name, api[index]]));
   const css = postcss.parse(await readUiStylesheet("packages/ui/src/styles/index.css"));
   const remaining = new Map(records.map((record) => [record.name.toLowerCase(), record]));
   if (remaining.size !== records.length) throw new Error("Duplicate UI metadata in navigation registry");
@@ -984,7 +1028,7 @@ const loadComponents = async (manifest, pageText) => {
     const { subpath, ...rest } = record;
     const text = getComponentPageText(pageText, id);
     const importPath = subpath ? `${ui.name}/${subpath}` : ui.name;
-    return { ...rest, ...text, id, group, import: importPath, tokens: tokensUsed(css, record.name),
+    return { ...rest, ...described.get(rest.name), ...text, id, group, import: importPath, tokens: tokensUsed(css, record.name),
       docsUrl, markdownUrl: docsUrl.slice(0, -1) + ".md" };
   });
   if (remaining.size) throw new Error(`Missing UI navigation: ${[...remaining.keys()].join(", ")}`);
@@ -1009,9 +1053,13 @@ const apiSection = (component) => {
   const table = (headers, members, cells) => {
     if (!Object.keys(members).length) return;
     const row = (values) => lines.push(`| ${values.join(" | ")} |`);
-    row(headers);
-    row(headers.map(() => "---"));
-    for (const [name, member] of Object.entries(members)) row([code(name), ...cells(member)]);
+    const described = Object.values(members).some((member) => member.description);
+    const head = described ? [...headers, "Description"] : headers;
+    row(head);
+    row(head.map(() => "---"));
+    for (const [name, member] of Object.entries(members)) {
+      row([code(name), ...cells(member), ...(described ? [(member.description ?? "—").replaceAll("|", "\\|")] : [])]);
+    }
     lines.push("");
   };
   table(["Prop", "Type", "Required", "Default"], component.props,

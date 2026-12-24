@@ -13,35 +13,42 @@
     "props": {
       "items": {
         "type": "readonly J3DocsOutlineItem[]",
-        "required": false
+        "required": false,
+        "description": "Headings with stable ids and text."
       },
       "active": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Current section id."
       },
       "marker": {
         "type": "J3DocsOutlineMarker",
-        "required": false
+        "required": false,
+        "description": "Position of the reference mark."
       },
       "prefix": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Host route before each section id."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "extra": {
-        "props": []
+        "props": [],
+        "description": "Supporting links below the outline."
       }
     },
     "events": {
       "navigate": {
         "payload": [
           "id: string"
-        ]
+        ],
+        "description": "Fires when the user requests navigate."
       }
     },
     "methods": {},
@@ -72,18 +79,36 @@
     "usage": "Use stable section ids and expose the active heading.",
     "onPhones": "The Contents menu lists article sections in a bottom sheet.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use stable section ids and expose the active heading."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Each link points to a section id. The active location follows the reading position."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Active section"
     ],
     "related": [
       "j3docslayout",
       "j3docssearch",
-      "j3versionswitch"
+      "j3versionswitch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab moves across the section links in document order. Enter follows the section anchor and emits navigate with the section id. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
     "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label=\"On this page\"> inside J3ScrollArea (label \"Section navigation\") with an \"On this page\" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus. The active link carries data-active=\"true\" and aria-current=\"location\" and looks like the others, so pass marker to show the active section. Every id links to a \"#\" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight and the underlines use LinkText. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3docsoutline/",

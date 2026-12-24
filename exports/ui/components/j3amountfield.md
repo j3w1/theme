@@ -33,9 +33,18 @@ const currency = ref("USD");
 
 Pasting formatted text such as "$12,500.00" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.
 
+### Do and don't
+
+- Do: Keep the currency visible when the value changes.
+- Don't: Avoid rounding while the user is still entering cents.
+
 ### On phones
 
 Enter a decimal amount using the numeric keyboard or tap a preset.
+
+### Anatomy
+
+The currency symbol and input share a baseline. The limit sits above the field and preset amounts sit below.
 
 ## States
 
@@ -63,30 +72,30 @@ Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precisi
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `number` | No | `0` |
-| `currency` | `string` | No | `"USD"` |
-| `currencies` | `readonly string[]` | No | — |
-| `label` | `string` | No | `"Amount"` |
-| `hint` | `string` | No | — |
-| `error` | `string` | No | — |
-| `max` | `number` | No | — |
-| `quickAmounts` | `readonly number[]` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | `0` | Parent value for modelValue. |
+| `currency` | `string` | No | `"USD"` | Selected currency code. |
+| `currencies` | `readonly string[]` | No | — | Codes available in the selector. |
+| `label` | `string` | No | `"Amount"` | Visible or accessible name of the control. |
+| `hint` | `string` | No | — | Help text below the control. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `max` | `number` | No | — | Upper limit and shortcut value. |
+| `quickAmounts` | `readonly number[]` | No | — | Preset amounts in major currency units. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: number` |
-| `update:currency` | `currency: string` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: number` | Write the new value to modelValue. |
+| `update:currency` | `currency: string` | Write the new value to currency. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -114,3 +123,8 @@ Import from `@j3w1/ui`.
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
 - [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
+- J3Watchlist

@@ -35,7 +35,7 @@ function apply({ id, value }: J3SettingsChange) {
 </script>
 
 <template>
-  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api-keys' }" @change="apply" />
+  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#main' }" @change="apply" />
 </template>
 ```
 
@@ -45,12 +45,18 @@ Pass sections for grouped navigation, cross-section search highlights, dependant
 
 ### Do and don't
 
-- Do: Keep each setting row scannable with one control on the right and concise help underneath.
-- Don't: Don’t mix instant-apply switches with Save-button fields in the same group without clear feedback.
+- Do: Keep related controls together and show which change was saved.
+- Don't: Avoid placing a second save action below instant settings.
 
 ### On phones
 
 Choose a section, adjust its controls and use Back to return to navigation.
+
+### Anatomy
+
+1. **Search** finds settings across sections.
+2. **Rows** pair each label with a control and indent dependent settings.
+3. **Saved** confirms a change in place.
 
 ## States
 
@@ -79,28 +85,28 @@ With sections, a group named by title (default "Settings") holds a navigation la
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `items` | `readonly J3SettingsItem[]` | No | — |
-| `sections` | `readonly J3SettingsSection[]` | No | — |
-| `activeSection` | `string` | No | — |
-| `footerLink` | `J3SettingsFooterLink` | No | — |
-| `unsaved` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `items` | `readonly J3SettingsItem[]` | No | — | Ordered entries to display. |
+| `sections` | `readonly J3SettingsSection[]` | No | — | Groups of settings and their controls. |
+| `activeSection` | `string` | No | — | Parent value for activeSection. |
+| `footerLink` | `J3SettingsFooterLink` | No | — | Destination placed below the navigation. |
+| `unsaved` | `number` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `control` | `scope: { item: J3SettingsRow \| J3SettingsItem }` | Provide custom control content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:activeSection` | `id: string` |
-| `change` | `change: J3SettingsChange` |
-| `action` | `row: J3SettingsAction` |
-| `save` | — |
-| `reset` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:activeSection` | `id: string` | Write the new value to activeSection. |
+| `change` | `change: J3SettingsChange` | Fires when the user requests change. |
+| `action` | `row: J3SettingsAction` | Fires when the user requests action. |
+| `save` | — | Fires when the user requests save. |
+| `reset` | — | — |
 
 ## Tokens
 
@@ -139,4 +145,12 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
 - [Components](https://j3w1.github.io/theme/components/)

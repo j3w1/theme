@@ -34,6 +34,12 @@ Pair every text field with a visible label and pass external validation messages
 
 The label stays above the field and the keyboard action follows the field type.
 
+### Anatomy
+
+1. **Label** identifies the input.
+2. **Frame** changes colour on focus without changing width.
+3. **Error** explains how to correct the value below the field.
+
 ## States
 
 - Default
@@ -61,36 +67,36 @@ Inside a J3Field the field's label names the input through its for and the id th
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `type` | `"text" \| "email" \| "url" \| "tel" \| "password" \| "search"` | No | `"text"` |
-| `placeholder` | `string` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `clearable` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
-| `autocomplete` | `string` | No | — |
-| `name` | `string` | No | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces. |
+| `label` | `string` | No | — | Identifies the input even when it has a value. |
+| `type` | `"text" \| "email" \| "url" \| "tel" \| "password" \| "search"` | No | `"text"` | — |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `readonly` | `boolean` | No | `false` | Allow focus and copying, with no edits. |
+| `disabled` | `boolean` | No | `false` | Skip the field while the action is unavailable. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `clearable` | `boolean` | No | `false` | Offer a clear action when the value can change. |
+| `loading` | `boolean` | No | `false` | Show a small arc while checking the input. |
+| `error` | `string` | No | — | Attach an explanation with aria-describedby and set aria-invalid. |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
+| `autocomplete` | `string` | No | — | — |
+| `name` | `string` | No | — | — |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 
-| Slot | Props |
-| --- | --- |
-| `prefix` | — |
-| `suffix` | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `prefix` | — | Add a unit or icon outside the editable value. |
+| `suffix` | — | Add a unit or icon outside the editable value. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -125,6 +131,13 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
 ## Change note

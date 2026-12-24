@@ -22,9 +22,19 @@ import { J3WaitState } from "@j3w1/ui";
 
 Name the missing condition. Do not offer a retry button when the user must wait for another person.
 
+### Do and don't
+
+- Do: Describe the task that is still running.
+- Don't: Do not rely on colour alone to explain a result.
+
 ### On phones
 
 The message stays centred inside the available panel.
+
+### Anatomy
+
+1. **Status** names the pending work.
+2. **Message** explains what needs to happen next.
 
 ## States
 
@@ -48,26 +58,26 @@ Exposed with role status (or alert when state resolves to a danger tone). Framed
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `message` | `string` | No | — |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` |
-| `inline` | `boolean` | No | `false` |
-| `closable` | `boolean` | No | `false` |
-| `details` | `string` | No | — |
-| `retry` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `message` | `string` | No | — | Message to show the reader. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | `"queued"` | Current interaction or workflow state. |
+| `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
+| `closable` | `boolean` | No | `false` | Provide a dismiss button. |
+| `details` | `string` | No | — | Additional context or error details. |
+| `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `close` | — |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `close` | — | Fires when the user requests close. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -101,5 +111,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
+- [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
+- [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
+- [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
+- [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
 - [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
-- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

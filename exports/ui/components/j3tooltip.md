@@ -45,6 +45,11 @@ Hover briefly or focus the child to reveal the hint. Escape dismisses it. Use a 
 
 Tap or focus the trigger to read the hint without hovering.
 
+### Anatomy
+
+1. **Trigger** exposes the hint on hover or focus.
+2. **Hint** stays within the visible area.
+
 ## States
 
 - Visible (#0d0707)
@@ -66,12 +71,12 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `shortcut` | `string` | No | — |
-| `open` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | No | — | Text to display. |
+| `shortcut` | `string` | No | — | — |
+| `open` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props |
 | --- | --- |
@@ -88,5 +93,9 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- J3ConfirmDialog
+- [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
 - [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)

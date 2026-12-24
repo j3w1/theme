@@ -407,7 +407,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["split inline <span>D-</span>042 (a2.3)", "introduction/index.html", "<p>Per <span>D-</span>042</p>"],
     ["img[alt*='Figma'] attribute (a2.3)", "introduction/index.html", '<img src="/theme/favicon.svg" alt="Open Figma preview">'],
     ["aria-label Without Vue attribute (a2.3)", "introduction/index.html", '<button aria-label="Without Vue mode">Go</button>'],
-    ["title 4.0.0 attribute (a2.3)", "introduction/index.html", '<a href="#principles-at-a-glance" title="Version 4.0.0">Link</a>'],
+    ["title 4.0.0 attribute (a2.3)", "introduction/index.html", '<a href="#principles" title="Version 4.0.0">Link</a>'],
     ["split inline <label>D-</label>042 (a4.3)", "introduction/index.html", "<p><label>D-</label>042</p>"],
     ["input placeholder containing Figma (a4.3)", "introduction/index.html", '<input type="text" placeholder="Search Figma tokens">'],
     ["visible submit input value containing Without Vue (a4.3)", "introduction/index.html", '<input type="submit" value="Without Vue">'],

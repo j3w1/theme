@@ -29,12 +29,18 @@ The model is an array. Each selection toggles membership. Press Escape to finish
 
 ### Do and don't
 
-- Do: Give each option a unique key and a short label so selected chips stay readable.
-- Don't: Use a native multiple select for a searchable list.
+- Do: Keep the choices visible while the reader selects more topics.
+- Don't: Avoid repeating the chosen topics below the field.
 
 ### On phones
 
 Search in the sheet and tap several rows before dismissing it.
+
+### Anatomy
+
+1. **Trigger** holds the selected values.
+2. **Remove** buttons act on individual chips.
+3. **List** stays open for the next choice.
 
 ## States
 
@@ -58,30 +64,30 @@ Use label or a J3Field. Bind v-model to an array of keys. Each option is a strin
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `options` | `readonly J3SelectItem[]` | No | — |
-| `modelValue` | `readonly J3SelectValue[]` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `placeholder` | `string` | No | — |
-| `error` | `string` | No | — |
-| `searchable` | `boolean` | No | `false` |
-| `icon` | `string` | No | — |
-| `variant` | `string` | No | — |
-| `open` | `boolean` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `options` | `readonly J3SelectItem[]` | No | — | Selectable choices in display order. |
+| `modelValue` | `readonly J3SelectValue[]` | No | — | Parent value for modelValue. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `searchable` | `boolean` | No | `false` | Allow filtering the available choices. |
+| `icon` | `string` | No | — | Registered icon name. |
+| `variant` | `string` | No | — | Choose a visual treatment. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `trigger` | `scope: { open: boolean; toggle: () => void }` |
-| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `trigger` | `scope: { open: boolean; toggle: () => void }` | Provide custom trigger content. |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` | Provide custom option content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: J3SelectValue[]` |
-| `select` | `option: J3SelectItem` |
-| `update:open` | `open: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: J3SelectValue[]` | Write the new value to modelValue. |
+| `select` | `option: J3SelectItem` | Emits the chosen entry. |
+| `update:open` | `open: boolean` | Write the new value to open. |
 
 ## Tokens
 
@@ -107,9 +113,14 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
-- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 
 ## Change note
 

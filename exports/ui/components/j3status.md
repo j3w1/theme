@@ -38,6 +38,11 @@ Change the state to compare the full mark set. Keep unknown separate from idle a
 
 The word and glyph stay together so colour is never the only indicator.
 
+### Anatomy
+
+1. **Glyph** identifies the state alongside its label. The same glyph pulses when live.
+2. **Count** follows the label in bold.
+
 ## States
 
 - Inline
@@ -60,22 +65,22 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — |
-| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — |
-| `live` | `boolean` | No | `false` |
-| `boxed` | `boolean` | No | `false` |
-| `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` |
-| `size` | `"sm"` | No | — |
-| `count` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Current interaction or workflow state. |
+| `tone` | `"ok" \| "warn" \| "danger" \| "info" \| "violet" \| "quiet" \| "bright"` | No | — | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `live` | `boolean` | No | `false` | Pulse the single status symbol. |
+| `boxed` | `boolean` | No | `false` | Use a framed status treatment. |
+| `variant` | `"plain" \| "tinted" \| "boxed" \| "solid"` | No | `"tinted"` | Choose tinted, plain, boxed or solid. |
+| `size` | `"sm"` | No | — | Use sm in dense tables. |
+| `count` | `number` | No | — | Use a number to add a bold count. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `glyph` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `glyph` | — | Provide custom glyph content. |
 
 ## Tokens
 
@@ -103,3 +108,8 @@ Import from `@j3w1/ui`.
 - [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
 - [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
 - [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

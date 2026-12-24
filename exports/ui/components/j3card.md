@@ -16,7 +16,7 @@ import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
 <template>
   <J3Grid :min="220">
     <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
-    <J3Card title="All shipments" href="#shipments">Open the shipment list.</J3Card>
+    <J3Card title="All shipments" href="#main">Open the shipment list.</J3Card>
     <J3Card title="Delivery" loading>
       <template #actions><J3Button>Show result</J3Button></template>
       Delivery window confirmed.
@@ -37,6 +37,12 @@ Use the raised card for a short summary. Static cards have no hover effect. Put 
 ### On phones
 
 Allow the title and actions to wrap before compressing the body.
+
+### Anatomy
+
+1. **Heading** identifies the record.
+2. **Body holds** its summary.
+3. **Footer groups** actions for this record.
 
 ## States
 
@@ -61,22 +67,22 @@ A section that frames one item: its header, the content and the footer slot, in 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `description` | `string` | No | — |
-| `count` | `string \| number` | No | — |
-| `compact` | `boolean` | No | `false` |
-| `href` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `description` | `string` | No | — | Explanation below the heading. |
+| `count` | `string \| number` | No | — | Number of associated items. |
+| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `href` | `string` | No | — | Destination opened on activation. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `header` | — |
-| `actions` | — |
-| `default` | — |
-| `footer` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `header` | — | Provide custom header content. |
+| `actions` | — | Provide custom actions content. |
+| `default` | — | Main content supplied by the caller. |
+| `footer` | — | Content below the main body. |
 
 ## Tokens
 
@@ -97,4 +103,12 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
 - [Components](https://j3w1.github.io/theme/components/)

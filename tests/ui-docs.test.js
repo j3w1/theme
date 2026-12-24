@@ -579,6 +579,7 @@ test("J3Graph encodes zoom as a non-callable readonly exposed property in its co
   assert.deepEqual(component.methods.zoom, {
     parameters: ["readonly property (not callable)"],
     returns: "number",
+    description: "Current zoom ratio. 1 means 100%.",
   });
   const twin = await readText("exports/ui/components/j3graph.md");
   assert.match(twin, /\| Exposed property \| Access \| Type \|/);

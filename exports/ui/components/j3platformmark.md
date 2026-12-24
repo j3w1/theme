@@ -35,9 +35,18 @@ registerMarks({
 
 Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.
 
+### Do and don't
+
+- Do: Reserve the brand colour for the symbol itself.
+- Don't: Keep missing content distinct from a connection failure.
+
 ### On phones
 
 The mark scales with its surrounding control and keeps the accessible name.
+
+### Anatomy
+
+1. The app registers a named SVG and colour. The mark uses that colour even inside an action or a toned chip.
 
 ## States
 
@@ -59,13 +68,13 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `platform` | `string` | No | — |
-| `name` | `string` | No | — |
-| `size` | `number` | No | `16` |
-| `brand` | `boolean` | No | `true` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `platform` | `string` | No | — | Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } }). |
+| `name` | `string` | No | — | Alternate registry key when platform is omitted. |
+| `size` | `number` | No | `16` | Size variant or display dimension. |
+| `brand` | `boolean` | No | `true` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -86,4 +95,9 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
 - [J3Icon](https://j3w1.github.io/theme/components/j3icon/)

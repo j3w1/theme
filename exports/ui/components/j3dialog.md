@@ -41,6 +41,12 @@ Explain the consequence clearly in the body, place the safe action first in the 
 
 Forms use the full viewport with a scrolling body and persistent action footer.
 
+### Anatomy
+
+1. **Backdrop** keeps the focus inside the dialog.
+2. **Header** separates the title from the body with an inset line.
+3. **Footer** keeps actions visible as the content scrolls.
+
 ## States
 
 - Standard (400 px)
@@ -63,31 +69,31 @@ Renders a native modal dialog opened with showModal() (role dialog, aria-modal t
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `label` | `string` | No | — |
-| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
-| `persistent` | `boolean` | No | `false` |
-| `busy` | `boolean` | No | `false` |
-| `fullscreenMobile` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Set the same model programmatically. |
+| `title` | `string` | No | — | Names the dialog through aria-labelledby. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Use 400, 560 or 720 px within the available viewport. |
+| `persistent` | `boolean` | No | `false` | — |
+| `busy` | `boolean` | No | `false` | — |
+| `fullscreenMobile` | `boolean` | No | `false` | Use the full visible viewport on phones, including for non-form content. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `header-actions` | `scope: { close: () => void }` |
-| `footer` | `scope: { close: () => void }` |
-
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `open` | — | `void` |
-| `close` | — | `void` |
+| `default` | — | Explain the effect on the current work. |
+| `header-actions` | `scope: { close: () => void }` | Provide custom header actions content. |
+| `footer` | `scope: { close: () => void }` | Put the safe action first and the consequential action last. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `open` | — | `void` | Set the same model programmatically. |
+| `close` | — | `void` | Set the same model programmatically. |
 
 ## Tokens
 
@@ -115,6 +121,12 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- J3ConfirmDialog
+- [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
+- [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
+- [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
+- [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)
 - [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
 
 ## Change note
