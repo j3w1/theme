@@ -136,6 +136,8 @@
     --j3-button-danger-hover-color: var(--color-v5-danger);
     justify-content: flex-end;
     flex-wrap: wrap;
+    /* Stacked buttons keep this space above and below (A262). One line of 24 px buttons stays 40 px tall. */
+    padding-block: var(--v5-size-space-8);
   }
 
   .j3-dialog .j3-dialog-header-actions {

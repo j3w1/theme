@@ -25,9 +25,18 @@ import { J3DosAndDonts } from "@j3w1/ui/docs";
 
 Use specific advice that a reader can apply immediately.
 
+### Do and don't
+
+- Do: Use specific advice that a reader can apply immediately.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 The pair becomes one column when both examples cannot fit side by side.
+
+### Anatomy
+
+A labelled pair gives a concrete action and explains what to avoid.
 
 ## States
 
@@ -49,11 +58,11 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `good` | `string` | No | — |
-| `bad` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `good` | `string` | No | — | Recommended practice. |
+| `bad` | `string` | No | — | Mistake to avoid. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -69,6 +78,11 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
 - [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
 - [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
 - [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)

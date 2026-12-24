@@ -38,6 +38,11 @@ Use one primary action per group. Choose a toolbar for arrow-key navigation betw
 
 Keep related commands together and swipe a long group to reach the rest.
 
+### Anatomy
+
+1. **Group** keeps related actions in a single frame.
+2. **Dividers** stop short of the top and bottom edges.
+
 ## States
 
 - Default group
@@ -60,14 +65,14 @@ Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -94,3 +99,6 @@ Import from `@j3w1/ui`.
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
 - [J3IconButton](https://j3w1.github.io/theme/components/j3iconbutton/)
 - [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
+- [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
+- [J3Link](https://j3w1.github.io/theme/components/j3link/)

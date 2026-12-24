@@ -30,9 +30,18 @@ const stops: J3MilestoneTrackItem[] = [
 
 Keep the planned date beside the actual date or ETA. Include the delay in days.
 
+### Do and don't
+
+- Do: Keep planned dates when an ETA changes.
+- Don't: Avoid calling an estimate an arrival.
+
 ### On phones
 
 Tap a stop to compare the planned date with arrival or delay.
+
+### Anatomy
+
+Each stop pairs its original date with a confirmed arrival or the latest estimate.
 
 ## States
 
@@ -57,18 +66,18 @@ Lists shipment stops with a plain J3Status glyph and word (Arrived when actual i
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `items` | `readonly J3MilestoneTrackItem[]` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3MilestoneTrackItem[]` | No | — | Stops with a planned date, an actual date or estimate, and a delay in days. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3MilestoneTrackItem, index: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3MilestoneTrackItem, index: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -101,4 +110,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
 - [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)

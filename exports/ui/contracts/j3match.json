@@ -13,15 +13,18 @@
     "props": {
       "text": {
         "type": "string | number",
-        "required": true
+        "required": true,
+        "description": "Text to display."
       },
       "query": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text used to filter or highlight matches."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -35,9 +38,18 @@
     "usage": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.",
     "onPhones": "The highlight follows the text when a search result wraps.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use the same query for the filter and its results."
+      ],
+      "dont": [
+        "Avoid splitting a label into separate controls."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Two words",
       "No match",
@@ -46,9 +58,20 @@
     "related": [
       "j3searchfield",
       "j3datatable",
-      "j3tree"
+      "j3tree",
+      "j3text",
+      "j3prose",
+      "j3kbd",
+      "j3relativetime",
+      "j3icon"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": [
+        "Screen readers hear the plain text once. The highlighted words stay in reading order and add no tab stops."
+      ]
+    },
     "keyboard": "The text adds no tab stop.",
     "accessibility": "Marks the characters of text that match the query words with a mark element, in the heading colour and bold with no fill, so the match does not rely on colour alone. Each word matches across accents and case, in any order; a word of 3 or more letters that does not occur whole matches its letters in order. Whole characters are marked, so an accent is never split from its letter and, where the browser provides Intl.Segmenter, an emoji sequence is never split; final sigma matches sigma. An empty query, or one that matches nothing, shows the plain text. The text stays in reading order, with each marked part exposed as a mark. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3match/",

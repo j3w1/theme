@@ -38,12 +38,18 @@ Use disclosure controls to expand each branch. Selecting a property emits its pa
 
 ### Do and don't
 
-- Do: Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately.
-- Don't: Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block.
+- Do: Start large documents with only the first level open.
+- Don't: Avoid expanding every branch on load.
 
 ### On phones
 
 Tap a disclosure control to open a branch. The copy action stays visible.
+
+### Anatomy
+
+1. **Keys** identify nested values.
+2. **Disclosure** reveals children.
+3. **Path action** copies the address of a value.
 
 ## States
 
@@ -67,17 +73,17 @@ Exposes role tree named by label (default "JSON") with role treeitem rows carryi
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `value` | `unknown` | No | — |
-| `label` | `string` | No | — |
-| `expandDepth` | `number` | No | `2` |
-| `copyable` | `boolean` | No | `true` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `unknown` | No | — | Current value to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `expandDepth` | `number` | No | `2` | Number of levels opened initially. |
+| `copyable` | `boolean` | No | `true` | Allow the reader to copy values. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `payload: J3JsonSelectPayload` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `payload: J3JsonSelectPayload` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -106,6 +112,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
 - [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
 - [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

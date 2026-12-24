@@ -46,6 +46,12 @@ Incoming funds use green and a plus sign. Outgoing funds use red and a minus sig
 
 Amounts stay unbroken on one line and scroll horizontally if narrower than the figure; the unit code or note wraps onto another line when space is tight.
 
+### Anatomy
+
+1. **Sign** comes before the symbol for incoming and outgoing funds.
+2. **Symbol and digits** share one size and colour. The smaller decimals stay on the same line.
+3. **Change** uses one arrow with an unsigned amount and percentage.
+
 ## States
 
 - Inflow (mint + sign)
@@ -69,23 +75,23 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `amount` | `number` | No | — |
-| `currency` | `string` | No | `"USD"` |
-| `locale` | `string` | No | — |
-| `kind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — |
-| `size` | `"row" \| "list" \| "card" \| "hero"` | No | `"list"` |
-| `note` | `string` | No | — |
-| `code` | `boolean` | No | `false` |
-| `masked` | `boolean` | No | — |
-| `tint` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `signed` | `boolean` | No | `false` |
-| `flash` | `boolean` | No | `false` |
-| `change` | `J3MoneyChange` | No | — |
-| `sparkline` | `readonly number[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `amount` | `number` | No | — | Numeric amount in major currency units. |
+| `currency` | `string` | No | `"USD"` | Currency code that sets the symbol and decimal precision. |
+| `locale` | `string` | No | — | Accepted for compatibility. Grouping and decimal marks stay consistent. |
+| `kind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — | Select the presentation for this content. |
+| `size` | `"row" \| "list" \| "card" \| "hero"` | No | `"list"` | Choose row, list, card or hero. |
+| `note` | `string` | No | — | Supporting note shown with the value. |
+| `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
+| `masked` | `boolean` | No | — | Hide the value while preserving its width. |
+| `tint` | `boolean` | No | `false` | — |
+| `disabled` | `boolean` | No | `false` | — |
+| `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
+| `flash` | `boolean` | No | `false` | — |
+| `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |
+| `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -116,3 +122,8 @@ Import from `@j3w1/ui`.
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
 - [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
 - [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

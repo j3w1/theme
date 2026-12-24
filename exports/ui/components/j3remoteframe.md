@@ -37,9 +37,18 @@ const state = ref<J3RemoteFrameState>("connected");
 
 The parent supplies the stream, quality and latency; the frame shows connected, connecting and lost clearly and sends no device commands itself.
 
+### Do and don't
+
+- Do: Offer a retry action when the connection is lost.
+- Don't: Keep missing content distinct from a connection failure.
+
 ### On phones
 
 The frame scales to the panel. Connection controls remain outside the image.
+
+### Anatomy
+
+1. The screen area has a connection status, optional reason and connection controls. The host supplies the actual media.
 
 ## States
 
@@ -69,33 +78,33 @@ With a label, the root is a role group named by it. The bar shows a J3Status wit
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `state` | `"connected" \| "connecting" \| "lost" \| "paused" \| "disconnected"` | No | `"disconnected"` |
-| `label` | `string` | No | — |
-| `device` | `"phone" \| "desktop" \| "none"` | No | `"none"` |
-| `src` | `string` | No | — |
-| `quality` | `"good" \| "fair" \| "poor"` | No | — |
-| `latency` | `number` | No | — |
-| `resolution` | `string` | No | — |
-| `step` | `string` | No | — |
-| `reason` | `string` | No | — |
-| `status` | `string \| readonly string[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `state` | `"connected" \| "connecting" \| "lost" \| "paused" \| "disconnected"` | No | `"disconnected"` | Current interaction or workflow state. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `device` | `"phone" \| "desktop" \| "none"` | No | `"none"` | none (no bezel), phone (rounded bezel and notch) or desktop. The bezel is opt-in. |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `quality` | `"good" \| "fair" \| "poor"` | No | — | Connection quality shown in the toolbar. |
+| `latency` | `number` | No | — | Round-trip time in milliseconds. |
+| `resolution` | `string` | No | — | Dimensions of the displayed screen. |
+| `step` | `string` | No | — | — |
+| `reason` | `string` | No | — | Explanation for the current state. |
+| `status` | `string \| readonly string[]` | No | — | The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `connect` | — |
-| `reconnect` | — |
-| `pause` | — |
-| `fullscreen` | — |
-| `rotate` | — |
-| `keyboard` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `connect` | — | Fires when the user requests connect. |
+| `reconnect` | — | Fires when the user requests reconnect. |
+| `pause` | — | Fires when the user requests pause. |
+| `fullscreen` | — | Fires when the user requests fullscreen. |
+| `rotate` | — | Fires when the user requests rotate. |
+| `keyboard` | — | Fires when the user requests keyboard. |
 
 ## Tokens
 
@@ -128,4 +137,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3BarcodeLabel](https://j3w1.github.io/theme/components/j3barcodelabel/)
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- J3DocumentViewer
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- J3SheetViewer

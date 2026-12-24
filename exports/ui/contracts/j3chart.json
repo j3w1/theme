@@ -13,32 +13,39 @@
     "props": {
       "items": {
         "type": "readonly J3ChartItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "type": {
         "type": "\"line\" | \"bar\" | \"area\" | \"forecast\" | \"sparkline\" | \"scatter\" | \"grouped\" | \"grouped-bar\" | \"donut\" | \"treemap\" | \"hbar\" | \"gauge\" | \"multi-line\" | \"combo\" | \"waterfall\" | \"stacked\" | \"histogram\" | \"candlestick\"",
         "required": false,
+        "description": "Line and forecast cover the entire plot width from first to last point.",
         "default": "line"
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Upper bound of the control."
       },
       "forecastFrom": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "First point drawn as a forecast."
       },
       "unit": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Unit printed beside the value."
       },
       "height": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets."
       },
       "compact": {
         "type": "boolean",
@@ -48,11 +55,13 @@
       "grouped": {
         "type": "boolean",
         "required": false,
+        "description": "Use grouped or type=\"grouped\" with bars or values per category.",
         "default": false
       },
       "series": {
         "type": "readonly J3ChartSeries[]",
-        "required": false
+        "required": false,
+        "description": "Give each series a readable label in column order."
       },
       "values": {
         "type": "\"all\" | \"none\"",
@@ -60,30 +69,36 @@
       },
       "showValues": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Label measured bars. A forecast above the current value draws a soft cap in the series colour."
       },
       "axis": {
         "type": "boolean",
         "required": false,
+        "description": "Draw numeric ticks and the category axis.",
         "default": false
       },
       "track": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a thin row with the item’s track percentage, from 0 to 100.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
@@ -99,10 +114,12 @@
           "item: J3ChartItem",
           "index: number",
           "seriesIndex: number"
-        ]
+        ],
+        "description": "Receive the item, category index and series index. The plot is one continuous pointer target."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -154,21 +171,54 @@
     "onPhones": "Tap a mark to inspect it. Switch to the table for exact values.",
     "doAndDont": {
       "do": [
-        "Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels."
+        "Label series directly and leave the plot frameless."
       ],
       "dont": [
-        "Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart."
+        "Avoid blue series and decorative borders."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Plot** shows the series against a quiet grid.",
+        "**Labels give** values directly.",
+        "**Crosshair** follows the active sample."
+      ],
+      "note": null
+    },
+    "examplesTitle": "12 chart examples",
     "states": [
       "Populated",
       "Loading (skeleton)",
       "Empty"
     ],
     "related": [
-      "j3sparkline"
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "← →",
+          "Move through data points or categories."
+        ],
+        [
+          "Home End",
+          "Inspect the first or last value."
+        ],
+        [
+          "Enter Space",
+          "Select the active value."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region shows the kit scrollbar, takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
     "accessibility": "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3chart/",

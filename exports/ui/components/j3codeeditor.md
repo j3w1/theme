@@ -54,6 +54,12 @@ Use Find to step through matches. Control or Command plus S emits save with the 
 
 Lines stay whole. Swipe sideways for long ones and scroll down for longer files.
 
+### Anatomy
+
+1. **Gutter** carries line numbers and markers.
+2. **Editor** preserves indentation.
+3. **Find** moves the selection between matches.
+
 ## States
 
 - Editable (#000)
@@ -78,31 +84,31 @@ Pairs an aria-hidden painted code overlay with a native spellcheck-off textarea 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `language` | `string` | No | — |
-| `label` | `string` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `rows` | `number` | No | `8` |
-| `markers` | `J3CodeEditorMarkers` | No | — |
-| `activeLine` | `number` | No | — |
-| `wrap` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `language` | `string` | No | — | — |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `rows` | `number` | No | `8` | Rows of content to show. |
+| `markers` | `J3CodeEditorMarkers` | No | — | — |
+| `activeLine` | `number` | No | — | Line to highlight in the editor. |
+| `wrap` | `boolean` | No | `false` | Continue long lines on the next row. Off by default: lines stay whole and scroll sideways. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `toolbar` | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `save` | `value: string` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `toolbar` | — | Provide custom toolbar content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `save` | `value: string` | Fires when the user requests save. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -152,3 +158,8 @@ Import from `@j3w1/ui`.
 - [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
 - [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)
