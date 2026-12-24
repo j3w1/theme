@@ -153,13 +153,16 @@
     user-select: text;
   }
   .j3-select .j3-select-search + [role="listbox"] > .j3-select-option { scroll-margin-top: 42px; }
+  /* The last row's hanging letters end with the list, so they never make it scroll. */
+  .j3-select .j3-popover-panel [role="listbox"] { overflow: clip; }
   .j3-select .j3-select-option {
     width: 100%;
     padding: var(--v5-size-space-4) var(--v5-size-space-8);
     gap: var(--v5-size-space-4);
     text-align: start;
     white-space: nowrap;
-    overflow: hidden;
+    /* Sideways only: large text hangs a pixel below its 24 px row, into the next one. */
+    overflow: clip visible;
     line-height: 0.9999998125rem;
   }
   .j3-select .j3-select-option[aria-selected="true"] {
@@ -177,4 +180,10 @@
   .j3-select .j3-select-option small { margin-inline-start: auto; color: var(--color-v5-muted); }
   .j3-select .j3-select-keys { display: flex; margin-inline-start: auto; gap: var(--v5-size-space-4); }
   .j3-select .j3-select-divider { border-top: var(--v5-size-hair) solid var(--color-v5-line); }
+
+  /* The system's disabled ink already marks the state, so it is not faded a second time. */
+  @media (forced-colors: active) {
+    .j3-select :is(.j3-select-trigger, .j3-select-option):disabled { opacity: 1; border-color: GrayText; color: GrayText; }
+    .j3-select .j3-select-trigger:disabled .j3-select-content > * { color: GrayText; }
+  }
 }

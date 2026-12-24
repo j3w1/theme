@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -76,6 +77,14 @@ test("the release job runs the release ledger check before it publishes", () => 
   assert.ok(check >= 0 && check < publish);
   assert.equal(steps[check].if, undefined);
   assert.equal(steps[check]["continue-on-error"], undefined);
+});
+
+test("a failed release check names the command that writes the full ledger", async () => {
+  const committed = Object.keys((await readJson(DIGESTS)).files);
+  const run = spawnSync(process.execPath, ["scripts/generate.mjs", "--check", "--release", "--only=digests"], { cwd: repoRoot, encoding: "utf8" });
+  if (committed.length > 1) return assert.equal(run.status, 0, run.stderr); // a release commit
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /run node scripts\/generate\.mjs --release$/m);
 });
 
 test("every export is compared with its source by the generator that writes it", async () => {

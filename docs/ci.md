@@ -82,7 +82,8 @@ None of these jobs contributes to the gate.
 
 - `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
   and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
-  packed `.tgz` digest from `release.json`, publishes that exact tarball to npm
+  packed `.tgz` digest from `release.json`, requires the full
+  `exports/digests.json` ledger and a clean parity allowances check, publishes that exact tarball to npm
   via trusted publishing (`id-token: write`, `--provenance --access public`),
   and creates the GitHub release with the same `.tgz` and `release.json`. Only
   this job has write access to `contents` and `id-token`. See `docs/release.md`.
@@ -95,6 +96,9 @@ None of these jobs contributes to the gate.
   The proposal is informational.
 
 ## Local inspection
+
+Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
+The check loop. The commands in this section are for another computer.
 
 ```sh
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
@@ -115,19 +119,16 @@ passes fail. The file partition test compares full coverage to the root glob.
 
 `pnpm run test:all` remains the defined whole-suite command in `package.json`
 for the active Linux suites, while hosted CI (PR selection and
-`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
-or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
-jobs require `windows-latest`. Local unit runs can skip platform-specific tests
+`workflow_dispatch`) runs those suites as separate jobs. The four native runner
+jobs require `windows-latest`. Unit runs outside CI can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
-`node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
+`tests/ci-visual.test.js` exercises the exact RGBA and geometry
 comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
-fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
-run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
-with the same Playwright Chromium installed by `ui-browser`. This exercises
-only the harness. Activate each ported check with its batch.
+fixtures run hosted in `ui-browser`. They exercise only the harness. Activate
+each ported check with its batch.
 
 The desktop and narrow projects each render a reference and an independent
 matching specimen. Deliberate one-pixel changes, shifted boxes, missing
@@ -147,6 +148,10 @@ version together when upgrading Playwright.
 
 ## v1.38 parity tool
 
+On the shared development host, run parity only through the hosted
+`.github/workflows/parity.yml`. The commands below are for CI or another
+computer.
+
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
 `84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. The repository does not hold that page;
@@ -159,9 +164,10 @@ without making `ui-parity` a required check.
 For `j3graph`, `j3documentgallery`, the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
 `j3milestonetrack`, `j3uptimebar`), `j3chatrow` and `j3composer` only, the parity browser uses
 `--disable-skia-runtime-opts` for both pages: the first two because their D-082 references were confirmed in runs that
-used it, the others because their pins come from such runs (A170, A236). `j3chatrow` and `j3composer` also use
-`--disable-partial-raster`, without which their round edges changed between runs (A251, A253). Every other component runs without it: the switch also changes
-text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
+used it, the others because their pins come from such runs (A170, A236). Every other component runs without it: the
+switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer` and
+`j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round edges of the first
+two between runs (A251, A253) and drew the search icon of the third in two forms (A256). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
@@ -241,7 +247,8 @@ A description may also use these options; without them a run is the same as befo
   unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
-  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
+  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field),
+  or one whose text wraps at its container's width (a radio group's help line);
   one that the States card sets to `justify-self: start` (a button, a kbd, a thumbnail) keeps the default holder, and
   under `container` it fails rather than pass. The specimen's own width is never given to the kit, because the kit's
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
@@ -254,14 +261,17 @@ A description may also use these options; without them a run is the same as befo
 
 `input` is not a part name: each side's input facts are recorded under it.
 
-Every run also does three things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
+Every run also does four things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
 the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so a capture never catches a
 mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest point that is a whole number of device pixels and that layout holds
 exactly, in steps of 1 CSS px at DPR 1, 4 at 1.25, 2 at 1.5 and 0.5 at 2 (so a move can reach 2 CSS px), by a
 relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
 paint, and the kit root is placed at the same point inside a scroller preserving `v1.38`'s `scrollWidth` and
 `scrollHeight` even when `scrollTop`/`scrollLeft` are 0 (A59b), so both crops share the same composited scroll layer
-and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
+and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. After the drive and before measuring,
+both sides move the visual viewport back over the layout viewport (#597), because a touch focus can scroll only the
+visual one and the crop would miss by that offset; `visualOffset` records an offset that was cleared, and one that
+stays fails the capture. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
 colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255. Value comparison skips
@@ -330,6 +340,14 @@ description is refused otherwise:
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  The box's right and bottom edges may be fractional (A237) when both sides have the same box to the last decimal;
+  otherwise the margin stays 4. The crop then ends at the device pixel the edge is drawn on. On both sides the last row
+  and column must be the card's own border and the next ones must not, or the capture fails. A row or column that is
+  part card, part page is left out on both sides, and `summary.md` and `summary.json` (`cropNote`) name the capture
+  with "1 mixed row below the crop left out" or "1 mixed column right of the crop left out".
+  Where the nearest whole position is outside the range the viewport allows the card, both sides are taken again at the
+  next whole position inside it (A237). `values.json` records `clamped` per axis: the position wanted, the limit and the
+  position used. If v1.38's own card stood outside that limit, or either side does not land there, the capture fails.
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
@@ -340,7 +358,7 @@ description is refused otherwise:
   or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
   fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
   they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
-  crop left out" (A215). `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  crop left out" (A215). `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader

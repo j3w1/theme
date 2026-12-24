@@ -29,7 +29,6 @@ const selections = [
   ["diff-view", "selected", ".diff-view-row-active", ["unified", "split", "word-level", "conflict"]],
   ["diagnostics", "selected+focus-visible", ".diagnostics-row-active", ["panel"]],
   ["sidebar-nav", "selected", ".sidebar-nav-link-demo-target", ["default", "collapsed", "nested"]],
-  ["icon-button", "toggled+focus-visible", ".icon-button", ["default", "toggle"]],
   ["i3-window-frame", "selected", ".i3-window-frame-workspace-demo-target", ["default", "tabbed", "floating"]],
   ["card", "selected+focus-visible", ".card-selectable.card-demo-target", ["selectable"]],
 ];

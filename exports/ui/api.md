@@ -778,6 +778,53 @@ Import from `@j3w1/ui`.
 | `select` | `option: J3SplitButtonOption` |
 | `update:open` | `open: boolean` |
 
+## J3IconButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | Yes | — |
+| `icon` | `string` | No | — |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
+
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3Link
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `href` | `string` | No | — |
+| `to` | `J3RouteLocation` | No | — |
+| `label` | `string` | No | — |
+| `external` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -870,6 +917,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — |
 | `open` | `boolean` | No | — |
 | `disabled` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
 | `count` | `string \| number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 
@@ -1030,6 +1078,27 @@ Import from `@j3w1/ui`.
 | `tabs` | — |
 | `agents` | — |
 | `route` | — |
+
+## J3WorkspaceSwitcher
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3WorkspaceSwitcherItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3SelectItem` |
 
 ## J3Disclosure
 
@@ -2450,6 +2519,38 @@ Import from `@j3w1/ui`.
 | `navigate` | `target: J3FileBrowserPathSegment` |
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
+
+## J3RemoteFrame
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `state` | `"connected" \| "connecting" \| "lost" \| "paused" \| "disconnected"` | No | `"disconnected"` |
+| `label` | `string` | No | — |
+| `device` | `"phone" \| "desktop" \| "none"` | No | `"none"` |
+| `src` | `string` | No | — |
+| `quality` | `"good" \| "fair" \| "poor"` | No | — |
+| `latency` | `number` | No | — |
+| `resolution` | `string` | No | — |
+| `step` | `string` | No | — |
+| `reason` | `string` | No | — |
+| `status` | `string \| readonly string[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `connect` | — |
+| `reconnect` | — |
+| `pause` | — |
+| `fullscreen` | — |
+| `rotate` | — |
+| `keyboard` | — |
 
 ## J3TextViewer
 

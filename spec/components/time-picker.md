@@ -16,7 +16,6 @@ variants:
     name: Time
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - hover
@@ -87,7 +86,7 @@ anatomy:
   - part: label
     description: Above the control; the accessible name.
   - part: root
-    description: The control box, 1px border.control on surface.input, height from the density mode.
+    description: The control box, 1px border.control on surface.input, height from the compact density.
   - part: input
     description: Themed text editor with HH:MM or HH:MM:SS hint and explicit increase/decrease buttons. The original native time input owns form values.
   - part: help

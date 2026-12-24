@@ -253,20 +253,16 @@ a metric of the reference implementation, not a rule.
 
 ## Spacing and density (D-009)
 
-Spacing steps: 0, 1, 2, 4, 8, 12, 16, 24, 32, 48 px. `compact` is the default
-density (D-038): it applies wherever no `data-density` is set, in components,
-the site and copied bundles. Set `data-density="comfortable"` on any subtree to
-opt in to the larger mode:
+Spacing steps: 0, 1, 2, 4, 8, 12, 16, 24, 32, 48 px. `compact` is the only
+density, in components, the site and copied bundles. Setting any other
+`data-density` value changes nothing:
 
 | Mode | Control | Row | Type | Horizontal padding | Gaps | Use |
 | --- | --- | --- | --- | --- | --- | --- |
 | `compact` | 24px | 28px | `ui-sm` | 8px | 2px | matches the workstation |
-| `comfortable` | 32px | 36px | `ui-md` | 12px | 4px | everyday applications |
 
-Both meet the 24×24 CSS-pixel target minimum; `compact` needs 4px between
-neighbouring targets. Table rows always use the comfortable row height (a data
-row is content, and compact rows are harder to scan); controls inside a row
-follow the page density. The site's 3px i3 gap, 14/−2 window gaps and 28px bar
+It meets the 24×24 CSS-pixel target minimum and needs 4px between
+neighbouring targets. The site's 3px i3 gap, 14/−2 window gaps and 28px bar
 are window-manager geometry, not theme tokens.
 
 ## Elevation and layering

@@ -18,7 +18,7 @@ variants:
     name: Drop zone
   - id: with-list
     name: With chosen files
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

@@ -1,5 +1,5 @@
 import { createApp, h, KeepAlive, ref, watch } from "vue";
-import UI, { J3ScrollArea } from "../../src/index";
+import UI, { J3Panel, J3ScrollArea } from "../../src/index";
 
 // Cases for scroll memory across key changes, traversal, KeepAlive, reorders,
 // tabs and views. Saved state lives in sessionStorage, so a reload mounts the same
@@ -49,5 +49,6 @@ createApp(() => [
   // Two areas with one scrollKey; the first can be removed.
   twin.value ? box("twin-first", { scrollKey: "twin" }) : null,
   box("twin-later", { scrollKey: "twin" }),
+  h(J3Panel, { id: "panel", title: "Panel", height: "200px", scrollKey: "panel" }, () => rows(60)),
   h("div", { style: "height: 1600px" }, "Page continues"),
 ]).use(UI).mount(target);

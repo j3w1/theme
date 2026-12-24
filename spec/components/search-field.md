@@ -17,7 +17,7 @@ variants:
   - id: with-shortcut
     name: With shortcut hint
     description: A kbd hint at the inline end showing the key that focuses the field.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover
@@ -68,7 +68,7 @@ anatomy:
   - part: label
     description: Above the control, or visually hidden when the magnifier and placeholder make the purpose obvious in a toolbar.
   - part: root
-    description: The control box, 1px border.control on surface.input, height from the density mode; a role="search" landmark wraps the component.
+    description: The control box, 1px border.control on surface.input, height from the compact density; a role="search" landmark wraps the component.
   - part: icon
     description: A 16px magnifier line icon in icon.default at the inline start; aria-hidden.
   - part: loading

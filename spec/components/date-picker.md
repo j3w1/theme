@@ -18,7 +18,6 @@ variants:
     name: From / to
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - hover
@@ -115,7 +114,7 @@ anatomy:
   - part: label
     description: Above the control; for the range, a legend names the pair and each input keeps its own label.
   - part: root
-    description: The control box, 1px border.control on surface.input, height from the density mode.
+    description: The control box, 1px border.control on surface.input, height from the compact density.
   - part: input
     description: Themed text editor with YYYY-MM-DD format hint; a calendar button opens theme-owned dates. The original native date input owns form values.
   - part: separator

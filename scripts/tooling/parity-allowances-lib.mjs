@@ -232,7 +232,7 @@ function deriveScope(spec, entry, kind) {
       touch: only ? touch.filter(t => t === (only === "touch")) : touch,
     };
   }).filter(scope => countScopeSlots(scope) > 0);
-  if (!states.some(state => spec.states[state]?.pointer) || !perState.length) return { component: spec.id, states, widths, dprs, scales, touch };
+  if (!states.some(state => spec.states[state]?.pointer)) return { component: spec.id, states, widths, dprs, scales, touch };
   return {
     component: spec.id,
     states: perState.flatMap(scope => scope.states),

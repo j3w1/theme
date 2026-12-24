@@ -20,7 +20,7 @@ variants:
   - id: outline
     name: Outline
     description: No fill; the status text colour and a 1px status border.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - empty
