@@ -191,6 +191,48 @@ test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallb
   await expect(moreBtn).toBeFocused();
 });
 
+test("J3AppBar with stamp off shows no version anywhere and still tightens and wraps", verification({
+  component: "j3appbar", category: "rendering",
+  states: ["default", "tight", "wrap"], variants: ["stamp-off"],
+  note: "Chromium: stamp=false draws no version text, tooltip, tab stop or More popover beside a bar that keeps its stamp; the bar still narrows its side padding and then wraps with every control inside its row.",
+}), async ({ page }) => {
+  const root = await openFixture(page);
+  await expect(root.locator('[data-id="overflow"] small.j3-app-bar-version')).toBeVisible();
+  const wrap = root.locator('[data-id="no-stamp"]');
+  const row = wrap.locator(".j3-app-bar-row");
+  const noStamp = async () => {
+    await expect(wrap.locator('small, .j3-app-bar-stamp-fallback, [role="tooltip"], [tabindex="0"], [aria-label="More"]')).toHaveCount(0);
+    await expect(wrap).not.toContainText(/theme|China/);
+  };
+  await expect(row).toHaveAttribute("data-fit", "full");
+  await noStamp();
+
+  // Tab goes from one action straight to the next.
+  await wrap.getByRole("button", { name: "Stop" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(wrap.getByRole("button", { name: "Agents 3" })).toBeFocused();
+
+  const content = await row.evaluate(el => {
+    const width = (selector) => el.querySelector(selector).getBoundingClientRect().width;
+    return Math.ceil(width(".j3-app-bar-brand") + width(":scope > .j3-button") + width(".j3-app-bar-end") + 16 + 22);
+  });
+  await page.evaluate(w => window.setNoStampWidth(w), content - 6);
+  await expect(row).toHaveAttribute("data-fit", "tight");
+  await expect(wrap.locator("header.j3-app-bar")).toHaveCSS("padding-left", "4px");
+  await noStamp();
+
+  await page.evaluate(() => window.setNoStampWidth(130));
+  await expect(row).toHaveAttribute("data-wrap", "true");
+  await noStamp();
+  expect(await row.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll(".j3-app-bar-brand, button")].every(node => {
+      const r = node.getBoundingClientRect();
+      return r.left >= box.left - 0.5 && r.right <= box.right + 0.5;
+    });
+  })).toBe(true);
+});
+
 test("J3AppBar More popover version note reflows inside the panel at 240 px fallback with long appVersion and 200 % text", verification({
   component: "j3appbar", category: "reflow",
   states: ["fallback", "open"], variants: ["240px-long-version-100%", "240px-long-version-200%"],

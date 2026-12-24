@@ -11,20 +11,25 @@ Pick several keys while the list remains open.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Multiselect } from "@j3w1/ui";
+import { J3Multiselect, J3Stack } from "@j3w1/ui";
 
 const topics = ref(["Releases", "Components"]);
-const options = ["Releases", "Components", "Guides", "App themes"];
 </script>
 
 <template>
-  <J3Multiselect v-model="topics" label="Topics" :options="options" searchable />
+  <J3Stack style="max-width: 300px">
+    <J3Multiselect v-model="topics" label="Topics" :options="['Releases', 'Components', 'Guides', 'App themes']" searchable />
+  </J3Stack>
 </template>
 ```
 
 ## Usage
 
-The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.
+The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.
+
+### Styling hooks
+
+It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.
 
 ### Do and don't
 

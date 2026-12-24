@@ -145,6 +145,11 @@ function windowRowAttrs(index: number, pinned: boolean): Record<string, unknown>
   };
 }
 
+function rowRenderKey(row: J3TableRow, index: number): PropertyKey {
+  const bridge = dataTableBridge?.value;
+  return (bridge && bridge.rows === props.rows ? bridge.renderKeys[index] : undefined) ?? rowId(row, index);
+}
+
 function isSelected(row: J3TableRow, index: number): boolean {
   if (!selectedSet.value.size) return false;
   return selectedSet.value.has(rowId(row, index));
@@ -231,7 +236,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
             </tr>
             <tr
               v-for="{ row, index: rowIdx, pinned } in bodyRows"
-              :key="rowId(row, rowIdx)"
+              :key="rowRenderKey(row, rowIdx)"
               v-bind="windowRowAttrs(rowIdx, pinned)"
               :aria-selected="isSelected(row, rowIdx) ? 'true' : undefined"
               :aria-disabled="row.disabled ? 'true' : undefined"

@@ -46,6 +46,10 @@ export async function loadMark() {
   const svg = await fs.readFile(MARK_FILE, "utf8");
   const [, width, height, fill] = /viewBox="0 0 (\d+) (\d+)" fill="(#[0-9a-f]{6})" fill-rule="evenodd"/.exec(svg) ?? [];
   const [, sx, sy, dx, dy] = /<g transform="scale\(([\d.]+) ([\d.]+)\) translate\((-?[\d.]+) (-?[\d.]+)\)">/.exec(svg)?.map(Number) ?? [];
+  // Anything the reader below would skip stops the build, instead of an icon that lacks it.
+  const unread = svg.replace(/<svg [^>]*>|<\/svg>|<title>[^<]*<\/title>|<\/g>|<path id="[\w-]+"(?: fill="#[0-9a-f]{6}")? d="[^"]+"\/>/g, "")
+    .replace(/<g transform="[^"]*">/, "").trim();
+  if (unread) throw new Error(`j3w1-mark.svg: cannot draw ${unread.slice(0, 80)}`);
   const shapes = [...svg.matchAll(/<path ([^>]*)\/>/g)].map(([, attributes]) => ({
     color: channels(/fill="([^"]+)"/.exec(attributes)?.[1] ?? fill),
     rings: outline(/\bd="([^"]+)"/.exec(attributes)[1]).map((ring) => ring.map(([x, y]) => [(x + dx) * sx, (y + dy) * sy])),

@@ -10,24 +10,28 @@ Compare quantities, track trends and explain changes in a total.
 
 ```vue
 <script setup lang="ts">
-import { J3Chart, J3Stack, type J3ChartItem } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Chart, type J3ChartItem } from "@j3w1/ui";
 
-const orders: J3ChartItem[] = [
-  { label: "Mon", value: 14 },
-  { label: "Tue", value: 27 },
-  { label: "Wed", value: null },
-  { label: "Thu", value: 33 },
-  { label: "Fri", value: 22 },
-  { label: "Sat", value: 36 },
+// A null value is a day without a reading; series picks the bar's colour.
+const shipped: J3ChartItem[] = [
+  { label: "Mon", value: 14, series: 0 },
+  { label: "Tue", value: 27, series: 0 },
+  { label: "Wed", value: null, series: 0 },
+  { label: "Thu", value: 33, series: 0 },
+  { label: "Fri", value: 22, series: 0 },
+  { label: "Sat", value: 36, series: 0 },
   { label: "Sun", value: 40, series: 1 },
 ];
+const picked = ref("");
+function pick(item: J3ChartItem): void {
+  picked.value = item !== null && typeof item === "object" && "label" in item ? (item.label ?? "") : "";
+}
 </script>
 
 <template>
-  <J3Stack>
-    <J3Chart label="Daily orders" type="bar" :items="orders" :height="130" />
-    <J3Chart label="Weekly trend" type="line" :items="[8, 13, 12, 24, 15, 17, 22]" axis />
-  </J3Stack>
+  <J3Chart label="Components shipped per batch" type="bar" :items="shipped" values="all" :height="125" @select="pick" />
+  <small v-if="picked" role="status">{{ picked }}</small>
 </template>
 ```
 
@@ -59,7 +63,7 @@ Tap a mark to inspect it. Switch to the table for exact values.
 
 ## Keyboard
 
-Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
+Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region shows the kit scrollbar, takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
 
 ## Accessibility
 
@@ -141,6 +145,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-regular`
 - `--radius-none`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`

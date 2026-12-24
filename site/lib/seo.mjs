@@ -92,6 +92,7 @@ const KIND_ACCENT_INDEX = Object.freeze({
   component: 3,
   "app-themes-index": 4,
   "app-theme": 5,
+  gallery: 2,
 });
 
 // Compact 5x7 uppercase/ASCII bitmap glyphs for deterministic social card labels.
@@ -359,7 +360,7 @@ function buildBreadcrumbs(route, byPath, siteUrl) {
     },
   ];
   if (route.kind !== "home") {
-    if (route.kind === "component") {
+    if (route.kind === "component" || route.kind === "gallery") {
       const compIndex = byPath.get("/components/");
       items.push({
         "@type": "ListItem",

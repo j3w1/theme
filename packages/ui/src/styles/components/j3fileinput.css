@@ -1,5 +1,5 @@
-/* J3FileInput (C1 row 25). A15: v1.38's own 448 px cap always puts Browse under the text
-   (the action card breaks at 479 px). Its "glow" is a frame change and icon lift, without a shadow. */
+/* J3FileInput (C1 row 25). A15: v1.38's own 448 px cap puts Browse under the text (the action card breaks at
+   479 px). Where a page lifts the cap, Browse ends the row from 480 px (A298, A300). Its "glow" is a frame change and icon lift, without a shadow. */
 @layer j3.components {
   .j3-file-input {
     display: grid;
@@ -34,6 +34,8 @@
     line-height: calc(1.384615rem * 0.8125);
     transition: border-color var(--v5-motion-motion-fast) ease-out;
   }
+  .j3-file-input--wide .j3-file-input-drop:not(.j3-file-input-drop--compact) { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .j3-file-input--wide .j3-file-input-drop:not(.j3-file-input-drop--compact) .j3-file-input-picker { grid-column: 3; justify-self: end; }
   .j3-file-input .j3-file-input-icon {
     align-self: start;
     color: var(--color-v5-rose);

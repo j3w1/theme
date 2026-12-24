@@ -946,7 +946,7 @@ export function formatPageCheckMarkdown(report) {
     `# Page check: ${report.route ?? "(map)"}`,
     "",
     `- Mode: \`${report.mode}\``,
-    `- Result: **${report.ok ? "PASS" : "FAIL"}**`,
+    `- Result: **${report.ok ? "PASS" : "FAIL"}**${report.leakNotRun ? " (page compare only; leak check not run)" : ""}`,
     ...(report.v138Hash !== undefined
       ? [`- v1.38 reference: ${report.v138Hash ? `\`docs-site-v1.38.html#${report.v138Hash}\`` : "none (A47.2)"}`]
       : []),
@@ -984,6 +984,7 @@ export function formatPageCheckMarkdown(report) {
     }
   }
 
+  if (report.leakNotRun) lines.push("## A61 docs-CSS leak check", "", `Status: **NOT RUN** (${report.leakNotRun})`, "");
   if (report.leakCheck) {
     lines.push("## A61 docs-CSS leak check", "");
     lines.push(

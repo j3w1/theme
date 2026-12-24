@@ -110,6 +110,7 @@
       "--j3-button-tertiary-border",
       "--j3-button-tertiary-icon-only-color",
       "--j3-button-tertiary-press-bg",
+      "--j3-page-actions-font-size",
       "--mono",
       "--radius-none",
       "--v5-motion-busy-turn",
@@ -185,9 +186,8 @@
         ]
       ],
       "notes": [
-        "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
-        "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
-        "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+        "Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+        "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
       ]
     },
     "keyboard": "Tab to the button. Enter activates it on press and Space on release. A disabled button is skipped. A busy (loading) button keeps its tab stop and its focus, but Enter, Space and clicks do nothing, and a busy submit button does not submit its form. The ring shows on keyboard focus only, never after a mouse press: 1 px solid v5 focus red 2 px outside the button, or 1 px outside a primary button, whose frame turns transparent while the ring shows; under forced colours it is Highlight.",

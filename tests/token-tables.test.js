@@ -152,7 +152,7 @@ test("write-mode preflight leaves every output untouched when a font is rejected
     cwd: repoRoot, encoding: "utf8",
   });
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /Unsafe token table value for font\.family\.mono/);
+  assert.match(result.stderr, /Unsafe token table value for v5\.type\.font-mono/);
   const { before, after, writes } = JSON.parse(result.stderr.trim().split("\n").at(-1));
   assert.equal(after, before);
   assert.equal(writes, 0);

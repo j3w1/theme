@@ -15,8 +15,8 @@ import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
 // The two middle levels collapse into one "…" button with a menu of them.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#usage" },
-  { hidden: [{ label: "Gallery", href: "#examples" }, { label: "Boards", href: "#api" }] },
+  { label: "Library", href: "#main" },
+  { hidden: [{ label: "Gallery", href: "#main" }, { label: "Boards", href: "#main" }] },
   { label: "Workboard" },
 ];
 const picked = ref("");

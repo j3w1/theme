@@ -71,7 +71,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3FileInput: 14 * 1024, // measured 12275 B
   J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   J3ToggleButton: 9 * 1024, // measured 8067 B
-  J3ButtonGroup: 3 * 1024, // measured 2054 B
+  J3ButtonGroup: 7 * 1024, // measured 5748 B with the kit scrollbar (#734) (+10 % = 6323 B, next KiB)
   J3Select: 26 * 1024, // measured 23880 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 26268.0 B, next KiB); before, 23 KiB: measured 21030 B including J3Popover and its scroll area
   J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
@@ -131,14 +131,14 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Alert: 10 * 1024, // measured 8867 B (+10 % = 9754 B, next KiB; composes J3Button and J3Icon)
   J3Banner: 10 * 1024, // measured 8870 B (+10 % = 9757 B, next KiB; composes J3Button and J3Icon)
   J3Toast: 13 * 1024, // measured 11210 B (+10 % = 12332 B, next KiB; composes J3Button, J3Icon, J3LoadingIndicator and J3Progress)
-  J3Chart: 32 * 1024, // measured 29783 B (+10 % = 32762 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
+  J3Chart: 38 * 1024, // measured 34541 B with the kit scrollbar (#734) (+10 % = 37996 B, next KiB; composes J3Button, J3Skeleton, J3EmptyState, J3ErrorState, plus normalized plot, overflow guards, legend swatches, badge collision avoidance, rotated/multi-pointer/per-pointer click isolation, RTL LTR direction lock, and wide-glyph axis bounds)
   J3List: 21 * 1024, // measured 19443 B (+10 % = 21388 B, next KiB = 21 KiB): composes J3ListRow, J3EmptyState, J3Button (grip), J3Badge, J3Status and useDrag
   J3ListRow: 16 * 1024, // measured 14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
   J3ActivityRow: 16 * 1024, // measured ~14820 B in hosted CI 50701074360 (+10 % = 16302 B, next KiB = 16 KiB): reuses RowCore, J3Status, J3Badge and J3Button (mobile actions toggle)
-  J3Sparkline: 33 * 1024, // measured 30041 B (+10 % = 33046 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
+  J3Sparkline: 38 * 1024, // measured 35083 B with the kit scrollbar (#734) (+10 % = 38592 B, next KiB; delegates to J3Chart in compact mode with approved v5 colour role filtering and loading/error/empty state delegation)
   J3StackBar: 11 * 1024, // measured 9710 B (+10 % = 10681 B, next KiB; composes J3Button and J3Skeleton)
   J3Gauge: 4 * 1024, // measured 2967 B (+10 % = 3264 B, next KiB)
-  J3Latency: 34 * 1024, // measured 30885 B (+10 % = 33974 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
+  J3Latency: 39 * 1024, // measured 35828 B with the kit scrollbar (#734) (+10 % = 39411 B, next KiB; composes J3Gauge and J3Chart compact sparkline)
   J3Heatmap: 28 * 1024, // measured 25890 B (+10 % = 28479 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Funnel: 28 * 1024, // measured 25313 B (+10 % = 27845 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3Gantt: 28 * 1024, // measured 25621 B (+10 % = 28184 B, next KiB; composes useOperationsPlot -> J3Table, J3ScrollArea, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
@@ -1896,7 +1896,7 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
     if (name === "J3TextField") {
       assert.doesNotMatch(
         codeText,
-        /M-0\.19 5\.78L3\.88|Preview unavailable|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
+        /M-0\.19 5\.78L3\.88|Preview unavailable|No items|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
         "J3TextField must not retain status glyphs, thumbnail, list or scroll settings, or numeric formatters (#536)",
       );
     }

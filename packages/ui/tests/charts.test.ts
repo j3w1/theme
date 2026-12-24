@@ -1650,6 +1650,42 @@ describe("J3Chart (C3-05)", () => {
     }
   });
 
+  it("A345: keeps the room enlarged axis numbers need, and never gives them more than 40 % of the width", async () => {
+    const starts = (w: ReturnType<typeof mount>) =>
+      new Set(w.find("svg.j3-point").findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0])));
+    const before = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const large = mount(J3Chart, { props: { items: [100, 200], type: "bar", axis: true, label: "Large text" } });
+      await large.vm.$nextTick();
+      // Three characters of 22 px text need 44 px; 12 + 7 x 3 would leave them 33 in all.
+      expect(starts(large)).toEqual(new Set([54]));
+      large.unmount();
+    } finally {
+      document.documentElement.style.fontSize = before;
+    }
+    const origRO = globalThis.ResizeObserver;
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(cb: ResizeObserverCallback) { callbacks.push(cb); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const narrow = mount(J3Chart, { props: { items: [4, 8], type: "bar", axis: true, label: "Narrow" } });
+      await narrow.vm.$nextTick();
+      const target = narrow.find("figure.j3-chart").element;
+      for (const cb of callbacks) cb([{ target, contentRect: { width: 44, height: 160 } } as unknown as ResizeObserverEntry], {} as ResizeObserver);
+      await narrow.vm.$nextTick();
+      // One character asks for 19 px, and 40 % of 44 px is 17.
+      expect(starts(narrow)).toEqual(new Set([17]));
+      narrow.unmount();
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
   it("A309: numbers series in palette colours only from the first repeat, and gives each a round legend dot", () => {
     const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
       const row = Array.from({ length: count }, (_, s) => 10 + s * 4);

@@ -14,20 +14,27 @@ import { ref } from "vue";
 import { J3DocsSearch } from "@j3w1/ui/docs";
 
 const open = ref(false);
+const last = ref("");
 const items = [
-  { label: "Tokens", group: "Foundations", details: "Colours, typography and spacing" },
-  { label: "J3Button", group: "Components", details: "Actions and forms" },
+  { id: "start", label: "Add a shipment", group: "Getting started", icon: "plus" },
+  { id: "export", label: "Export the manifest", group: "Guides", icon: "download" },
+  { id: "status", label: "Delivery states", group: "Reference", icon: "file" },
 ];
 </script>
 
 <template>
-  <J3DocsSearch v-model:open="open" :items="items" title="Search docs" />
+  <J3DocsSearch v-model:open="open" :items="items" title="Search Portlight" @select="last = typeof $event === 'object' ? $event.label ?? '' : String($event)" />
+  <small v-if="last" role="status">{{ last }}</small>
 </template>
 ```
 
 ## Usage
 
 Keep the current page open until the reader selects a result.
+
+### Styling hooks
+
+A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).
 
 ### Do and don't
 
@@ -80,6 +87,11 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
+- `--color-v5-icon`
+- `--j3-docs-search-height`
+- `--j3-docs-search-icon-color`
+- `--j3-docs-search-key-padding-x`
+- `--j3-docs-search-padding-x`
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 

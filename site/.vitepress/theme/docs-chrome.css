@@ -3,12 +3,15 @@
    @j3w1/ui component class, never uses literal colour values, and never
    overrides :root font-size. */
 
+html {
+  background: var(--color-v5-canvas);
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-family: var(--v5-type-mono);
 }
@@ -25,8 +28,13 @@ body {
   background: var(--color-v5-canvas);
 }
 
-/* Top bar: one 40 px row. */
+/* Top bar: one 40 px row with a line below it only. */
 .docs-bar {
+  --j3-app-bar-border-width: 0 0 var(--v5-size-hair);
+  --j3-app-bar-padding-x: var(--v5-size-space-12);
+  --j3-docs-search-key-padding-x: var(--v5-size-space-4);
+  --j3-docs-search-height: var(--v5-size-control-height);
+  --j3-docs-search-icon-color: var(--color-v5-bright);
   min-height: 40px;
 }
 
@@ -36,10 +44,14 @@ body {
   gap: var(--v5-size-space-4);
   font-size: var(--v5-type-font-reading);
   font-weight: 700;
-  color: var(--color-v5-heading);
+  color: var(--color-v5-rose);
   text-decoration: none;
   white-space: nowrap;
   min-width: 0;
+}
+
+.docs-brand:is(:hover, :focus-visible) {
+  color: var(--color-v5-heading);
 }
 
 .docs-brand:focus-visible {
@@ -62,13 +74,19 @@ body {
 }
 
 .docs-search {
+  /* J3Button colours a label in a row v5 text; v1.38's is bright here. */
+  --j3-button-secondary-row-color: var(--color-v5-bright);
   width: 200px;
   max-width: 28vw;
+  margin-inline-start: var(--v5-size-space-8);
 }
 
+/* The tabs fill the bar's 39 px above its line. The current tab has a line across its width and a shorter mark over it. */
 .docs-tabs {
   display: flex;
-  align-self: stretch;
+  height: 39px;
+  margin-block: -3px;
+  margin-inline-start: var(--v5-size-space-12);
   min-width: 0;
 }
 
@@ -77,6 +95,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 var(--v5-size-space-10);
+  border-bottom: 2px solid transparent;
   color: var(--color-v5-rose);
   font-size: calc(0.923077rem * 0.8125);
   text-decoration: none;
@@ -88,13 +107,14 @@ body {
 }
 
 .docs-tabs > a[aria-current="page"] {
+  border-color: var(--color-v5-accent);
   font-weight: 700;
 }
 
 .docs-tabs > a[aria-current="page"]::after {
   position: absolute;
   right: var(--v5-size-space-10);
-  bottom: 0;
+  bottom: -1px;
   left: var(--v5-size-space-10);
   height: 2px;
   background: var(--color-v5-active);
@@ -122,6 +142,12 @@ body {
   flex: none;
 }
 
+/* v1.38 draws the 12.25 px mark inside a 14 px box, so it starts between two pixels. */
+.docs-github-link svg {
+  box-sizing: border-box;
+  padding: 0.875px;
+}
+
 .docs-github-link:hover {
   color: var(--color-v5-heading);
 }
@@ -129,6 +155,16 @@ body {
 .docs-github-link:focus-visible {
   outline: 1px solid var(--color-v5-focus);
   outline-offset: var(--v5-size-space-2);
+}
+
+.docs-settings-toggle {
+  width: var(--v5-size-control-height);
+  height: var(--v5-size-control-height);
+}
+
+/* The button shares the bar with other controls, so the kit draws its label rose; v1.38's icon here is brighter. */
+.docs-settings-toggle svg {
+  color: var(--color-v5-heading);
 }
 
 .docs-settings-body {
@@ -146,16 +182,13 @@ body {
 .docs-side-foot {
   display: flex;
   align-items: center;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   height: 28px;
+  line-height: 18px;
   padding: 0 var(--v5-size-space-12);
   border-top: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-caption);
   color: var(--color-v5-rose);
-}
-
-.docs-side-foot span {
-  color: var(--color-v5-subtle);
 }
 
 /* Three columns, each scrolling on its own: 240, up to 760 of reading width, 200. */
@@ -185,7 +218,40 @@ body {
   border-left: 1px solid var(--color-v5-line);
 }
 
-/* The scrollbar gutter fills the rest of the 32 px (16 px on phones) on the right. */
+.docs-rail-link {
+  position: relative;
+  gap: var(--v5-size-link-icon-gap);
+  padding-inline-start: var(--v5-size-space-8);
+  line-height: 18px;
+}
+
+/* The same arrow the kit draws after a link that opens in a new tab. */
+.docs-link-out {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  translate: 0 -0.06em;
+  background-color: currentColor;
+  pointer-events: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+}
+
+@media (forced-colors: active) {
+  .docs-link-out {
+    background-color: LinkText;
+    forced-color-adjust: none;
+  }
+}
+
+.docs-link-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Holds the hidden labels inside each scrolling column; outside it they would stretch the window. */
 .docs-side-nav,
 .docs-main-wrap {
@@ -193,7 +259,9 @@ body {
 }
 
 .docs-main-wrap {
-  padding: var(--v5-size-space-20) var(--v5-size-space-12) 48px 32px;
+  /* 12 px on the right in all. J3ScrollArea keeps them itself while it draws its bar and is that much narrower then
+     (A336), so this adds only what is missing from the column: the window less both side columns. */
+  padding: var(--v5-size-space-20) max(0px, calc(100% - 100vw + 440px + var(--v5-size-space-12))) 48px 32px;
 }
 
 .docs-main {
@@ -220,6 +288,7 @@ body {
 /* The container name lets J3PageActions fold its extra actions into a menu when the column is narrow. */
 .docs-page-head {
   container: page-actions / inline-size;
+  --j3-page-actions-font-size: var(--v5-type-font-ui);
   margin: 0 0 32px;
 }
 
@@ -243,12 +312,17 @@ body {
   line-height: var(--v5-type-leading-reading);
   margin: var(--v5-size-space-4) 0 var(--v5-size-space-10);
   color: var(--color-v5-rose);
-  max-width: 68ch;
+  max-width: var(--v5-type-measure);
 }
 
 .docs-contents-menu {
   display: none;
   margin-top: var(--v5-size-space-10);
+}
+
+/* v1.38 draws this button's label rose while it is closed. */
+.docs-contents-menu button[aria-haspopup]:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--color-v5-rose);
 }
 
 /* Page body sections. */
@@ -297,15 +371,21 @@ body {
   margin: 0 0 calc(-1 * var(--v5-size-space-4));
 }
 
+/* A heading further down a component page's section stands 12 px lower than one directly under the section title. */
+.docs-component-body > .docs-section > :not(h2) + h3 {
+  margin-top: var(--v5-size-space-12);
+}
+
 .docs-anatomy {
   display: grid;
   gap: var(--v5-size-space-8);
   margin-top: var(--v5-size-space-12);
 }
 
+/* v1.38 lets this note use the whole column; only the text directly in a section keeps the reading width. */
 .docs-anatomy > p {
+  max-width: none;
   margin: 0;
-  max-width: var(--v5-type-measure);
 }
 
 .docs-anatomy-list {
@@ -316,8 +396,39 @@ body {
   padding-inline-start: var(--v5-size-space-24);
 }
 
+.docs-anatomy-drawn {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--v5-size-space-16);
+  align-items: start;
+}
+
+.docs-anatomy-figure {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+}
+
+.docs-anatomy-focus {
+  outline: var(--v5-size-hair) solid var(--color-v5-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .docs-anatomy-drawn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The article's prose spacing would add to the list's own gap. */
+.docs-anatomy-list > li {
+  margin: 0;
+}
+
 .docs-anatomy-list b {
-  color: var(--color-v5-heading);
+  color: var(--color-v5-rose);
 }
 
 /* Live content of the Examples and States sections. */
@@ -327,6 +438,31 @@ body {
   gap: var(--v5-size-space-12);
   padding: var(--v5-size-space-12);
   border: 1px solid var(--color-v5-primary);
+}
+
+/* The box's gap already spaces a small heading, and a button of its own keeps its width. The headings that kit
+   components draw themselves (with a class, or in a drawn document's section) keep their own spacing. */
+.docs-case h4:not([class], section > h4) {
+  margin: 0;
+}
+
+.docs-case > button {
+  justify-self: start;
+  max-width: 100%;
+}
+
+/* v1.38's tighter boxes on phones; its labelled States grid keeps 12 px. Touch screens keep the 12 px around the main
+   example. */
+@media (max-width: 580px) {
+  .docs-case--states:not(:has(.docs-state-grid)) {
+    padding: var(--v5-size-space-10);
+  }
+}
+
+@media (max-width: 600px) and (not (pointer: coarse)) {
+  div.docs-example-live {
+    padding: var(--v5-size-space-8);
+  }
 }
 
 .docs-states-list {
@@ -348,9 +484,16 @@ body {
 .docs-key-row {
   display: grid;
   grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
-  gap: var(--v5-size-space-8);
-  align-items: baseline;
-  padding: var(--v5-size-space-4) 0;
+  gap: var(--v5-size-space-12);
+  padding: 9px 0;
+  font-size: var(--v5-type-font-ui);
+}
+
+@media (max-width: 800px) {
+  .docs-key-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+  }
 }
 
 .docs-key-caps {
@@ -363,14 +506,208 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--v5-size-space-8) var(--v5-size-space-16);
+  line-height: 24px;
+}
+
+.docs-related-list > a {
+  font-size: 0.97em;
+}
+
+.docs-related-list > a,
+.docs-related-guides > a {
+  padding-block: 0;
 }
 
 .docs-related-guides {
   display: flex;
   flex-wrap: wrap;
   gap: var(--v5-size-space-12);
+}
+
+/* Lists of links with icons, such as the gallery pages on the components index. */
+.docs-icon-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0 24px;
+}
+
+.docs-icon-links > a {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: 7px var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-ui);
-  margin-top: var(--v5-size-space-8);
+  text-decoration: none;
+}
+
+.docs-icon-links > a > :last-child {
+  margin-left: auto;
+}
+
+/* Example gallery pages. */
+.docs-main--gallery {
+  max-width: 960px;
+}
+
+/* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
+.docs-gallery-body {
+  gap: 26px;
+  margin-top: calc(-1 * var(--v5-size-space-16));
+}
+
+/* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */
+.docs-gallery-body > .docs-section > h2 {
+  padding-bottom: var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
+}
+
+.docs-gallery-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--v5-size-space-8);
+}
+
+/* The link to the graph page's second view stands directly under the picker, and the first sample 18 px lower than on
+   other pages. The link's grid row is already 0 px high, so the last 8 px come off the sample's own margin. */
+.docs-gallery-second-view {
+  margin-top: -26px;
+  font-size: var(--v5-type-font-ui);
+  line-height: 18px;
+}
+
+.docs-gallery-second-view > p {
+  font: inherit;
+}
+
+.docs-gallery-second-view + .docs-section {
+  margin-top: calc(-1 * var(--v5-size-space-8));
+}
+
+.docs-gallery-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-8);
+  position: relative;
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-primary);
+  background: var(--color-v5-canvas);
+  font-size: var(--v5-type-font-panel);
+  line-height: 18px;
+}
+
+/* Room above the J3Tooltip sample, so that its tooltip does not cover the heading. */
+.docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene),
+.docs-example-live.docs-tip-room {
+  padding-top: 48px;
+}
+
+/* v1.38 keeps the stacked bar's frame narrow. */
+.docs-narrow-frame {
+  max-width: 560px;
+}
+
+/* A single control keeps its own width; panels, lists and tables fill the frame. */
+.docs-gallery-live > :is(a, button, kbd, span, svg) {
+  justify-self: start;
+}
+
+/* Each part of the combined scene draws its own frames. */
+.docs-gallery-live--scene {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.docs-gallery-api {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: var(--v5-size-space-6) var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+  border-top: 0;
+  background: var(--color-v5-surface);
+  font-size: var(--v5-type-font-caption);
+  line-height: 18px;
+}
+
+@media (pointer: coarse) {
+  .docs-gallery-api {
+    gap: var(--v5-size-space-12);
+  }
+}
+
+.docs-gallery-api > small {
+  color: var(--color-v5-muted);
+  font-size: inherit;
+  letter-spacing: 1px;
+}
+
+.docs-gallery-api > a {
+  color: var(--color-v5-bright);
+  text-decoration: none;
+}
+
+.docs-gallery-api > a:hover {
+  color: var(--color-v5-heading);
+}
+
+.docs-gallery-open {
+  margin-left: auto;
+}
+
+/* v1.38 sets the note 8 px under the API line, closer than the 12 px between other parts of a section. */
+.docs-section > .docs-gallery-note {
+  margin: calc(-1 * var(--v5-size-space-4)) 0 0;
+  color: var(--color-v5-muted);
+  font-size: calc(0.923077rem * 0.8125);
+  line-height: 18px;
+}
+
+/* The second view of the graph page takes the whole window width. */
+.docs-shell.docs-shell--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Without the empty column the article takes the one full-height row. */
+.docs-shell--wide > aside,
+.docs-shell--wide .docs-outline {
+  display: none;
+}
+
+.docs-shell--wide .docs-main {
+  max-width: 1420px;
+}
+
+@media screen {
+  .docs-shell--wide .docs-main-wrap {
+    padding-inline-end: max(0px, calc(100% - 100vw + var(--v5-size-space-12)));
+  }
+}
+
+/* With a mouse a page too short to scroll keeps v1.38's whole margin; Layout.vue decides which page is. */
+@media screen and (pointer: fine) {
+  .docs-main-wrap.docs-main-wrap--short {
+    padding-inline-end: 32px;
+  }
+}
+
+@media screen and (pointer: fine) and (max-width: 840px) {
+  .docs-main-wrap.docs-main-wrap--short {
+    padding-inline-end: var(--v5-size-space-16);
+  }
+}
+
+@media (max-width: 580px) {
+  .docs-gallery-live:not(.docs-gallery-live--scene) {
+    padding: var(--v5-size-space-10);
+  }
+
+  .docs-gallery-nav > * {
+    flex-basis: 100%;
+  }
 }
 
 /* Footer with J3Pager and metadata strip. */
@@ -379,6 +716,7 @@ body {
   border-top: 1px solid var(--color-v5-line);
   margin-top: 32px;
   padding-top: var(--v5-size-space-12);
+  line-height: 18px;
 }
 
 .docs-footer-meta {
@@ -419,7 +757,9 @@ body {
 
 .docs-not-found-nav a {
   color: var(--color-v5-bright);
-  text-decoration: underline 1px var(--color-v5-control);
+  text-decoration: underline;
+  text-decoration-color: var(--color-v5-control);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
@@ -432,10 +772,18 @@ body {
   display: none;
 }
 
+.docs-nav-toggle svg {
+  color: var(--color-v5-bright);
+}
+
 /* Below 1200 px the outline folds into the Contents menu; below 841 px the sidebar moves to a drawer. */
 @media (max-width: 1199px) {
   .docs-shell {
     grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .docs-main-wrap {
+    padding-inline-end: max(0px, calc(100% - 100vw + 240px + var(--v5-size-space-12)));
   }
 
   .docs-outline {
@@ -448,7 +796,8 @@ body {
 
   /* Only the search glyph fits beside the tabs; its button keeps its name and shortcut. */
   .docs-search {
-    width: 32px;
+    --j3-docs-search-padding-x: var(--v5-size-space-6);
+    width: 30px;
   }
 }
 
@@ -466,8 +815,24 @@ body {
     display: inline-flex;
   }
 
+  /* v1.38's phone order: menu, name, version, settings, GitHub, search. */
+  .docs-bar {
+    --j3-app-bar-padding-x: var(--v5-size-space-8);
+  }
+
+  .docs-search {
+    --j3-docs-search-padding-x: 7px;
+    order: 1;
+    width: 32px;
+    margin-inline-start: var(--v5-size-space-4);
+  }
+
+  .docs-github-link {
+    order: 1;
+  }
+
   .docs-main-wrap {
-    padding: var(--v5-size-space-16) var(--v5-size-space-12) var(--v5-size-space-16) var(--v5-size-space-16);
+    padding: var(--v5-size-space-16) max(0px, calc(100% - 100vw + var(--v5-size-space-12))) var(--v5-size-space-16) var(--v5-size-space-16);
   }
 }
 
@@ -492,5 +857,75 @@ body {
 
   .docs-nav-toggle {
     display: none;
+  }
+}
+
+/* Paper (ruling A322): the whole article, dark on white, without the site around it. The screen stays dark only. */
+@media print {
+  html,
+  .docs-app {
+    color-scheme: light;
+    background: Canvas;
+  }
+
+  html,
+  body,
+  .docs-app,
+  .docs-article,
+  .docs-article > [role="region"] {
+    height: auto;
+    overflow: visible;
+  }
+
+  .docs-app,
+  .docs-shell {
+    display: block;
+  }
+
+  .docs-bar,
+  .docs-side,
+  .docs-outline,
+  .docs-contents-menu,
+  .docs-footer {
+    display: none;
+  }
+
+  .docs-main-wrap {
+    padding: 0;
+  }
+
+  .docs-main {
+    max-width: none;
+  }
+
+  .docs-app *,
+  .docs-app *::before,
+  .docs-app *::after {
+    color: CanvasText !important;
+    background-color: transparent !important;
+    transition: none !important;
+  }
+
+  .docs-app svg text {
+    fill: CanvasText !important;
+  }
+
+  .docs-prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+  }
+
+  /* Paper cannot unfold or scroll long code. */
+  .docs-prose pre {
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  .docs-main :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+
+  .docs-prose #related {
+    break-inside: avoid;
   }
 }

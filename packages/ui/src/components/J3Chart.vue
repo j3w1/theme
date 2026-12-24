@@ -14,12 +14,14 @@ import {
   type SlotsType,
   type VNode,
   type VNodeChild,
+  withDirectives,
 } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
+import { vJ3Scroll } from "../scroll";
 import { moneyFill, numberText } from "../primitives/money";
 import {
   AXIS_CHAR_WIDTH_RATIO,
@@ -1887,7 +1889,7 @@ export default /* @__PURE__ */ defineComponent({
     function renderTableFallback(title: string, columns: readonly string[], rows: readonly (readonly unknown[])[]): VNode {
       const numericCols = columns.map((_, j) => rows.some((r) => typeof r[j] === "number"));
       // Private semantic table view matching v1.38 table.lines until J3Table lands in C3-10.
-      return h(
+      return withDirectives(h(
         "div",
         {
           class: "j3-plot-table-wrap",
@@ -1921,7 +1923,7 @@ export default /* @__PURE__ */ defineComponent({
             ),
           ]),
         ],
-      );
+      ), [[vJ3Scroll]]);
     }
 
     function renderView(): VNode {

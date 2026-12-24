@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, createTextVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
+import { computed, createTextVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type ComponentPublicInstance, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -7,7 +7,6 @@ import {
   DATA_TABLE_WINDOW,
   dataTableDefaults,
   isTableMoneyCell,
-  paginationTokens,
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
   TABLE_DATATABLE_CONTEXT_KEY,
@@ -38,6 +37,7 @@ import J3Button from "./J3Button.vue";
 import J3Checkbox from "./J3Checkbox.vue";
 import J3Match from "./J3Match.vue";
 import J3Money from "./J3Money.vue";
+import J3Pagination from "./J3Pagination.vue";
 import J3SearchField from "./J3SearchField.vue";
 import J3Select from "./J3Select.vue";
 import J3Switch from "./J3Switch.vue";
@@ -53,9 +53,15 @@ export type {
   J3DataTableSlots,
 } from "../metadata/tables";
 
+// What stays the same while a row without an ID moves: its object, or a token of its own for each further time that
+// the same object is listed.
+type RowOwner = object;
+
 interface IndexedTableRow {
   row: J3TableRow;
   key: J3TableRowKey;
+  owner: RowOwner;
+  renderKey: PropertyKey;
   sourceIndex: number;
 }
 
@@ -67,7 +73,7 @@ const attrs = useAttrs();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const rowKeyName = computed(() => props.rowKey ?? tableDefaults.rowKey);
 const rootEl = ref<HTMLElement | null>(null);
-const paginationNavEl = ref<HTMLElement | null>(null);
+const pager = ref<ComponentPublicInstance | null>(null);
 
 // Coarse-pointer layout switches only after mount so SSR and initial hydration markup match identically.
 const isPhone = ref(false);
@@ -130,228 +136,353 @@ const columnRenderKeys = computed(() => trackColumns(sourceColumns.value));
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
-// Resolve one stable unique key per source row before filtering, sorting or paging. Explicit row keys are reserved
-// first, surviving cached fallback owners are reserved before allocating new fallback keys, and displaced selection
-// ownership is tracked by owning row across both prop replacements and in-place mutations (reviews a3.1, a4.1, a5.1-a5.3).
-const fallbackKeyByRow = new WeakMap<J3TableRow, J3TableRowKey>();
-const fallbackOwnerByKey = new Map<J3TableRowKey, J3TableRow>();
+// A row with an ID is known by that ID. A row without one is known by its object, and by its place among the copies when
+// the object is listed more than once; it gets a number as its key. For every key in the selection, and in a report that
+// the parent has not answered yet, the table remembers which row was meant. So a key can go to another row without
+// taking the tick along, and a number is free again only when nobody means its old row.
+type RowRef = RowOwner | J3TableRowKey;
 
 interface RowIdentityState {
   entries: IndexedTableRow[];
-  currentKeyByRow: Map<J3TableRow, J3TableRowKey>;
-  pendingDisplacements: Map<J3TableRowKey, J3TableRow>;
-  remap: Map<J3TableRowKey, J3TableRowKey>;
+  /** The listed row behind each key: its ID, or the owner of a row without one. */
+  refByKey: ReadonlyMap<J3TableRowKey, RowRef>;
+  keyByOwner: ReadonlyMap<RowOwner, J3TableRowKey>;
+  /** The row that each selected key means. A key that no row has had yet is not in here. */
+  meaning: ReadonlyMap<J3TableRowKey, RowRef>;
+  /** NaN and infinite IDs in an older selection, and the one row that can claim each. */
+  nonFinite: ReadonlyMap<number, J3TableRowKey | undefined>;
 }
+
+interface SelectionReport {
+  keys: readonly J3TableRowKey[];
+  meaning: ReadonlyMap<J3TableRowKey, RowRef>;
+}
+
+const repeatedRow = new WeakMap<RowOwner, J3TableRow>();
+const renderKeyByOwner = new WeakMap<RowOwner, symbol>();
+const numberByOwner = new Map<RowOwner, number>();
 
 const rowIdentity = shallowRef<RowIdentityState>({
   entries: [],
-  currentKeyByRow: new Map(),
-  pendingDisplacements: new Map(),
-  remap: new Map(),
+  refByKey: new Map(),
+  keyByOwner: new Map(),
+  meaning: new Map(),
+  nonFinite: new Map(),
 });
 
-let lastChooseAck: { addedKeys: Set<J3TableRowKey>; emitted: readonly J3TableRowKey[] } | null = null;
+// Reports the parent has not answered, oldest first.
+let reports: SelectionReport[] = [];
+const REPORT_LIMIT = 20;
+// The selection as of the last update, and the rows' keys it stood for.
+let knownSelected: readonly J3TableRowKey[] = [];
+let shownSelected: readonly J3TableRowKey[] = [];
 
-function sameKeyArray(a: readonly J3TableRowKey[], b: readonly J3TableRowKey[]): boolean {
+function sameItems(a: readonly unknown[], b: readonly unknown[]): boolean {
+  return a.length === b.length && a.every((item, i) => Object.is(item, b[i]));
+}
+
+function sameKeySet(a: readonly J3TableRowKey[], b: readonly J3TableRowKey[]): boolean {
   if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    if (!Object.is(a[i], b[i])) return false;
-  }
-  return true;
+  const keys = new Set(a);
+  return b.every((id) => keys.has(id));
 }
 
-function buildDisplacementRemap(
-  pendingDisplacements: ReadonlyMap<J3TableRowKey, J3TableRow>,
-  currentKeyByRow: ReadonlyMap<J3TableRow, J3TableRowKey>,
-): Map<J3TableRowKey, J3TableRowKey> {
-  const remap = new Map<J3TableRowKey, J3TableRowKey>();
-  for (const [staleKey, ownerRaw] of pendingDisplacements) {
-    const ownerKey = currentKeyByRow.get(ownerRaw);
-    if (ownerKey !== undefined) remap.set(staleKey, ownerKey);
-  }
-  return remap;
+function isOwner(ref: RowRef | undefined): ref is RowOwner {
+  return typeof ref === "object";
 }
 
-function recomputeRowIdentity(): void {
-  // Empty entries in the list are skipped.
+function isRowKey(value: unknown): value is J3TableRowKey {
+  return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+}
+
+// Pair up two lists in order, so that as many equal items as possible match (longest common subsequence).
+function alignRows(before: readonly unknown[], after: readonly unknown[]): Map<number, number> {
+  const pairs = new Map<number, number>();
+  let start = 0;
+  let a = before.length;
+  let b = after.length;
+  while (start < a && start < b && before[start] === after[start]) { pairs.set(start, start); start += 1; }
+  while (a > start && b > start && before[a - 1] === after[b - 1]) { a -= 1; b -= 1; pairs.set(b, a); }
+  const width = b - start + 1;
+  // A very long changed stretch is not worth the time: its repeats then keep their order.
+  if ((a - start) * width > 1_000_000) return pairs;
+  const best = new Uint32Array((a - start + 1) * width);
+  for (let i = a - 1; i >= start; i -= 1) {
+    for (let j = b - 1; j >= start; j -= 1) {
+      const at = (i - start) * width + j - start;
+      best[at] = before[i] === after[j] ? best[at + width + 1]! + 1 : Math.max(best[at + width]!, best[at + 1]!);
+    }
+  }
+  for (let i = start, j = start; i < a && j < b;) {
+    const at = (i - start) * width + j - start;
+    if (before[i] === after[j]) { pairs.set(j, i); i += 1; j += 1; }
+    else if (best[at + width]! >= best[at + 1]!) i += 1;
+    else j += 1;
+  }
+  return pairs;
+}
+
+// One owner per listed row. Only an object listed more than once needs work: each of its copies keeps its own owner.
+function rowOwners(rows: readonly J3TableRow[], rowKeyProp: string): RowOwner[] {
+  const owners: RowOwner[] = rows.map((row) => toRaw(row));
+  const previous = rowIdentity.value.entries;
+  const now = new Map<J3TableRow, number[]>();
+  // Copies that were told apart stay apart when their object gets an ID.
+  const apart = new Set(previous.filter(({ row, owner }) => owner !== toRaw(row)).map(({ row }) => toRaw(row)));
+  owners.forEach((raw, i) => {
+    if (isRowKey(rows[i]![rowKeyProp]) && !apart.has(raw as J3TableRow)) return;
+    const at = now.get(raw as J3TableRow);
+    if (at) at.push(i);
+    else now.set(raw as J3TableRow, [i]);
+  });
+  const before = new Map<J3TableRow, number[]>();
+  previous.forEach(({ row, owner }, i) => {
+    const raw = toRaw(row);
+    if (owner === raw && !now.has(raw)) return;
+    const was = before.get(raw);
+    if (was) was.push(i);
+    else before.set(raw, [i]);
+  });
+  let pairs: Map<number, number> | undefined;
+  let absent: Map<J3TableRow, RowOwner[]> | undefined;
+  for (const [raw, at] of now) {
+    const was = (before.get(raw) ?? []).map((i) => previous[i]!.owner);
+    if (at.length === 1 && was.every((owner) => owner === raw)) continue;
+    if (at.length === was.length && new Set(was).size === was.length) {
+      at.forEach((i, nth) => { owners[i] = was[nth]!; });
+      continue;
+    }
+    const token = (row: J3TableRow) => (isRowKey(row[rowKeyProp]) ? row[rowKeyProp] : toRaw(row));
+    pairs ??= alignRows(previous.map(({ row }) => token(row)), rows.map(token));
+    const taken = new Set<RowOwner>();
+    const matched = at.map((i) => {
+      const from = pairs!.get(i);
+      const owner = from === undefined ? undefined : previous[from]!.owner;
+      if (!owner || taken.has(owner)) return undefined;
+      taken.add(owner);
+      return owner;
+    });
+    // A copy that returns takes back the owner that is still selected; otherwise it gets a new one.
+    if (!absent) {
+      absent = new Map();
+      const meanings = [rowIdentity.value.meaning, ...reports.map((report) => report.meaning)];
+      for (const owner of new Set(meanings.flatMap((meaning) => [...meaning.values()]).filter(isOwner))) {
+        const row = repeatedRow.get(owner) ?? (owner as J3TableRow);
+        const list = absent.get(row);
+        if (list) list.push(owner);
+        else absent.set(row, [owner]);
+      }
+    }
+    const spare = [...new Set([...was, ...(absent.get(raw) ?? [])])].filter((owner) => !taken.has(owner));
+    at.forEach((i, nth) => {
+      const owner = matched[nth] ?? spare.shift() ?? (taken.has(raw) ? {} : raw);
+      if (owner !== raw) repeatedRow.set(owner, raw);
+      taken.add(owner);
+      owners[i] = owner;
+    });
+  }
+  return owners;
+}
+
+function renderKeyFor(owner: RowOwner): symbol {
+  let key = renderKeyByOwner.get(owner);
+  if (!key) renderKeyByOwner.set(owner, key = Symbol("row"));
+  return key;
+}
+
+// The key that the row behind a selected key has now, or undefined when that row is gone.
+function resolveSelected(id: J3TableRowKey): J3TableRowKey | undefined {
+  const { meaning, keyByOwner, nonFinite } = rowIdentity.value;
+  if (typeof id === "number" && !Number.isFinite(id)) return nonFinite.get(id);
+  const ref = meaning.get(id);
+  if (ref === undefined) return id;
+  return isOwner(ref) ? keyByOwner.get(ref) : ref;
+}
+
+function resolveSelection(keys: readonly J3TableRowKey[]): J3TableRowKey[] {
+  const resolved = new Set<J3TableRowKey>();
+  for (const id of keys) {
+    const key = resolveSelected(id);
+    if (key !== undefined) resolved.add(key);
+  }
+  return [...resolved];
+}
+
+function reportSelection(keys: readonly J3TableRowKey[]): void {
+  const { refByKey, meaning } = rowIdentity.value;
+  const means = new Map<J3TableRowKey, RowRef>();
+  for (const id of keys) {
+    const ref = refByKey.get(id) ?? meaning.get(id);
+    if (ref !== undefined) means.set(id, ref);
+  }
+  reports.push({ keys, meaning: means });
+  if (reports.length > REPORT_LIMIT) reports.shift();
+  emit("update:selected", keys as J3TableRowKey[]);
+}
+
+// `together`: the parent set a new selection in the same update, so its keys mean the new rows first.
+function recomputeRowIdentity(together = false): void {
   const sourceIndexes: number[] = [];
   const rows = sourceRows.value.filter((row, i) => row && sourceIndexes.push(i));
   const rowKeyProp = rowKeyName.value;
-  const currentSelected = props.selected ?? [];
-  const prevState = rowIdentity.value;
+  const previous = rowIdentity.value;
+  const owners = rowOwners(rows, rowKeyProp);
+  const listed = new Set(owners);
 
-  // Pass 1: reserve all explicit row[rowKey] IDs first.
-  const explicitByKey = new Map<J3TableRowKey, J3TableRow>();
-  const usedKeys = new Set<J3TableRowKey>();
-  for (const row of rows) {
-    const raw = toRaw(row);
-    const explicit = row[rowKeyProp];
-    if (typeof explicit === "string" || typeof explicit === "number") {
-      usedKeys.add(explicit);
-      if (!explicitByKey.has(explicit)) explicitByKey.set(explicit, raw);
-      const prevFallback = fallbackKeyByRow.get(raw);
-      if (prevFallback !== undefined) {
-        fallbackKeyByRow.delete(raw);
-        if (fallbackOwnerByKey.get(prevFallback) === raw) {
-          fallbackOwnerByKey.delete(prevFallback);
-        }
-      }
+  // The keys and owners that somebody still means. New rows get none of these.
+  const reserved = new Set<J3TableRowKey>();
+  const meant = new Set<RowOwner>();
+  for (const meaning of [...(together ? [] : [previous.meaning]), ...reports.map((report) => report.meaning)]) {
+    for (const [id, ref] of meaning) {
+      reserved.add(id);
+      if (isOwner(ref)) meant.add(ref);
     }
   }
 
-  // Detect fallback keys newly claimed by a different explicit-ID row.
-  const newlyDisplaced = new Map<J3TableRowKey, J3TableRow>();
-  for (const [key, prevOwner] of [...fallbackOwnerByKey.entries()]) {
-    const explicitOwner = explicitByKey.get(key);
-    if (explicitOwner && explicitOwner !== prevOwner) {
-      newlyDisplaced.set(key, prevOwner);
-      fallbackOwnerByKey.delete(key);
-      if (fallbackKeyByRow.get(prevOwner) === key) {
-        fallbackKeyByRow.delete(prevOwner);
-      }
-    }
-  }
+  // The first rows are the ones that the selection was made for, so the next free number may be a selected one. It may
+  // not while an earlier row still holds a key: that shifts the numbers, and a row would get another one's tick.
+  // Nobody means a number from before then, so every row is numbered by its place, also one that returns.
+  const firstRows = !previous.entries.length && !reserved.size;
+  if (firstRows) numberByOwner.clear();
 
-  // Carry forward pending stale-key -> owning-row displacements while the stale key remains in props.selected.
-  const nextPendingDisplacements = new Map<J3TableRowKey, J3TableRow>();
-  for (const [staleKey, ownerRaw] of prevState.pendingDisplacements) {
-    if (currentSelected.includes(staleKey)) {
-      nextPendingDisplacements.set(staleKey, ownerRaw);
-    }
+  // IDs come first. A row without an ID keeps its number unless an ID claims it.
+  const taken = new Set<J3TableRowKey>();
+  const withId = new Set<RowOwner>();
+  rows.forEach((row, i) => {
+    const id = row[rowKeyProp];
+    if (!isRowKey(id)) return;
+    taken.add(id);
+    withId.add(owners[i]!);
+  });
+  for (const [owner, number] of numberByOwner) {
+    if (withId.has(owner) || taken.has(number) || !(listed.has(owner) || meant.has(owner))) numberByOwner.delete(owner);
   }
-  for (const [key, prevOwner] of newlyDisplaced) {
-    if (currentSelected.includes(key) && !nextPendingDisplacements.has(key)) {
-      nextPendingDisplacements.set(key, prevOwner);
-    }
-  }
+  for (const number of numberByOwner.values()) taken.add(number);
 
-  // Pass 2: reserve surviving cached fallback assignments before allocating any new fallback keys (review a5.2).
-  const assignedKeyByRow = new Map<J3TableRow, J3TableRowKey>();
-  for (const row of rows) {
-    const raw = toRaw(row);
-    const explicit = row[rowKeyProp];
-    if (typeof explicit === "string" || typeof explicit === "number") continue;
-    const cached = fallbackKeyByRow.get(raw);
-    if (cached !== undefined && !usedKeys.has(cached) && !nextPendingDisplacements.has(cached)) {
-      usedKeys.add(cached);
-      assignedKeyByRow.set(raw, cached);
-      fallbackOwnerByKey.set(cached, raw);
-    }
-  }
-
-  // Pass 3: allocate non-colliding fallback keys for remaining keyless rows (new or displaced).
-  let nextFallback = 0;
-  const currentKeyByRow = new Map<J3TableRow, J3TableRowKey>();
+  const selectedKeys = new Set(knownSelected);
+  const refByKey = new Map<J3TableRowKey, RowRef>();
+  const keyByOwner = new Map<RowOwner, J3TableRowKey>();
+  const nonFinite = new Map<number, J3TableRowKey | undefined>();
+  let free = 0;
   const entries: IndexedTableRow[] = rows.map((row, i) => {
     const sourceIndex = sourceIndexes[i]!;
-    const raw = toRaw(row);
-    const explicit = row[rowKeyProp];
-    if (typeof explicit === "string" || typeof explicit === "number") {
-      currentKeyByRow.set(raw, explicit);
-      return { row, key: explicit, sourceIndex };
+    const owner = owners[i]!;
+    const id = row[rowKeyProp];
+    if (isRowKey(id)) {
+      refByKey.set(id, id);
+      keyByOwner.set(owner, id);
+      return { row, key: id, sourceIndex, owner, renderKey: id };
     }
-    let candidate = assignedKeyByRow.get(raw);
-    if (candidate === undefined) {
-      let numeric = sourceIndex;
-      if (usedKeys.has(numeric) || nextPendingDisplacements.has(numeric)) {
-        while (usedKeys.has(nextFallback) || nextPendingDisplacements.has(nextFallback)) nextFallback += 1;
-        numeric = nextFallback;
+    let number = numberByOwner.get(owner);
+    if (number === undefined) {
+      number = sourceIndex;
+      if (taken.has(number) || reserved.has(number)) {
+        while (taken.has(free) || reserved.has(free) || (!firstRows && selectedKeys.has(free))) free += 1;
+        number = free;
       }
-      candidate = numeric;
-      usedKeys.add(candidate);
-      assignedKeyByRow.set(raw, candidate);
-      fallbackKeyByRow.set(raw, candidate);
-      fallbackOwnerByKey.set(candidate, raw);
+      taken.add(number);
+      numberByOwner.set(owner, number);
     }
-    currentKeyByRow.set(raw, candidate);
-    return { row, key: candidate, sourceIndex };
+    refByKey.set(number, owner);
+    keyByOwner.set(owner, number);
+    if (typeof id === "number") nonFinite.set(id, nonFinite.has(id) ? undefined : number);
+    return { row, key: number, sourceIndex, owner, renderKey: renderKeyFor(owner) };
   });
 
-  // Drop pending displacements once the owning row returns to its original key or is already selected directly.
-  for (const [staleKey, ownerRaw] of [...nextPendingDisplacements.entries()]) {
-    const ownerKey = currentKeyByRow.get(ownerRaw);
-    if (ownerKey === staleKey || (ownerKey !== undefined && currentSelected.includes(ownerKey))) {
-      nextPendingDisplacements.delete(staleKey);
-    }
+  // A listed row that lost its ID is still the row that the ID meant.
+  const lostIds = new Map<J3TableRowKey, RowOwner>();
+  for (const { key, owner, renderKey } of previous.entries) {
+    if (typeof renderKey === "symbol" || refByKey.get(key) === key || lostIds.has(key)) continue;
+    if (listed.has(owner) && !withId.has(owner)) lostIds.set(key, owner);
   }
-
-  // Prune fallbackOwnerByKey entries that are neither active rows nor currently referenced by props.selected.
-  for (const [key, ownerRaw] of [...fallbackOwnerByKey.entries()]) {
-    if (!currentKeyByRow.has(ownerRaw) && !currentSelected.includes(key)) {
-      fallbackOwnerByKey.delete(key);
-    }
-  }
-
-  const nextRemap = buildDisplacementRemap(nextPendingDisplacements, currentKeyByRow);
-
-  // Determine whether any key in currentSelected changed its resolved target (initial displacement or chained move).
-  let resolvedSelectionChanged = false;
-  for (const id of currentSelected) {
-    const prevResolved = prevState.pendingDisplacements.has(id) ? prevState.remap.get(id) : id;
-    const nextResolved = nextPendingDisplacements.has(id) ? nextRemap.get(id) : id;
-    if (!Object.is(prevResolved, nextResolved)) {
-      resolvedSelectionChanged = true;
-      break;
-    }
-  }
-
-  rowIdentity.value = {
-    entries,
-    currentKeyByRow,
-    pendingDisplacements: nextPendingDisplacements,
-    remap: nextRemap,
+  const current = (ref: RowRef): RowRef => {
+    if (isOwner(ref)) return withId.has(ref) ? keyByOwner.get(ref)! : ref;
+    return lostIds.get(ref) ?? ref;
   };
 
-  if (resolvedSelectionChanged) {
-    const remapped: J3TableRowKey[] = [];
-    const seen = new Set<J3TableRowKey>();
-    for (const id of currentSelected) {
-      const target = nextPendingDisplacements.has(id) ? nextRemap.get(id) : id;
-      if (target === undefined || seen.has(target)) continue;
-      seen.add(target);
-      remapped.push(target);
-    }
-    emit("update:selected", remapped);
+  const meaning = new Map<J3TableRowKey, RowRef>();
+  for (const id of knownSelected) {
+    const before = previous.meaning.get(id);
+    // A new selection for an empty list means the rows that come next, not the ones that left.
+    const ref = together ? refByKey.get(id) ?? (rows.length ? before : undefined) : before ?? refByKey.get(id);
+    if (ref !== undefined) meaning.set(id, current(ref));
   }
+  reports = reports.map((report) => ({
+    keys: report.keys,
+    meaning: new Map([...report.meaning].map(([id, ref]) => [id, current(ref)])),
+  }));
+
+  rowIdentity.value = { entries, refByKey, keyByOwner, meaning, nonFinite };
 }
 
-watch(
-  () => [rowKeyName.value, ...(props.rows ?? []).flatMap((row) => [row, row?.[rowKeyName.value]])],
-  recomputeRowIdentity,
-  { immediate: true, flush: "sync" },
-);
+// The parent changed only the selection, on its own account.
+function readSelection(next: readonly J3TableRowKey[]): Map<J3TableRowKey, RowRef> {
+  const { entries, meaning, refByKey } = rowIdentity.value;
+  const keys = new Set(next);
+  const means = new Map<J3TableRowKey, RowRef>();
+  // With no rows listed, the keys mean the rows that come next.
+  if (!entries.length) return means;
+  for (const id of next) {
+    // A key that was there before still means its row, unless that row is now also selected under its new key.
+    const key = meaning.has(id) ? resolveSelected(id) : id;
+    const kept = key === undefined || Object.is(key, id) || !keys.has(key);
+    const ref = (kept ? meaning.get(id) : undefined) ?? refByKey.get(id);
+    if (ref !== undefined) means.set(id, ref);
+  }
+  return means;
+}
 
+// Once per update, not per write: halfway through an in-place sort or swap the same row is listed twice.
 watch(
-  () => [props.selected, ...(props.selected ?? [])],
-  () => {
-    const next = props.selected ?? [];
-    const { pendingDisplacements, currentKeyByRow, entries } = rowIdentity.value;
-    if (!pendingDisplacements.size) {
-      lastChooseAck = null;
+  [
+    () => [rowKeyName.value, ...(props.rows ?? []).flatMap((row) => [row, row?.[rowKeyName.value]])] as unknown[],
+    () => [props.selected, ...(props.selected ?? [])] as unknown[],
+  ],
+  ([rows, selection], [rowsBefore, selectionBefore]) => {
+    const next = [...(props.selected ?? [])];
+    if (!rowsBefore || !selectionBefore) {
+      knownSelected = next;
+      recomputeRowIdentity();
+      shownSelected = resolveSelection(next);
       return;
     }
-    let changed = false;
-    const nextPending = new Map(pendingDisplacements);
-    for (const [staleKey, ownerRaw] of pendingDisplacements) {
-      const ownerKey = currentKeyByRow.get(ownerRaw);
-      const ownerSelectedDirectly = ownerKey !== undefined && next.includes(ownerKey);
-      const removedOwnerAck =
-        ownerKey === undefined &&
-        lastChooseAck !== null &&
-        lastChooseAck.addedKeys.has(staleKey) &&
-        sameKeyArray(next, lastChooseAck.emitted);
-      if (!next.includes(staleKey) || ownerSelectedDirectly || removedOwnerAck) {
-        nextPending.delete(staleKey);
-        changed = true;
-      }
+    const rowsChanged = !sameItems(rows, rowsBefore);
+    const keysChanged = !sameItems(next, knownSelected);
+    // Many apps pass a fresh copy of the same selection on every render. A copy says nothing new, unless it answers the
+    // last report, which can have the same keys.
+    const copied = !keysChanged && !sameItems(selection, selectionBefore);
+    const last = reports.length - 1;
+    let answered = -1;
+    if (keysChanged) {
+      for (let i = last; i >= 0 && answered < 0; i -= 1) if (sameKeySet(next, reports[i]!.keys)) answered = i;
+    } else if (copied && last >= 0 && sameKeySet(next, reports[last]!.keys)) answered = last;
+    const isAnswer = answered >= 0;
+    const together = rowsChanged && keysChanged && !isAnswer;
+    if (isAnswer) {
+      // An answer means the rows of its report, whatever happened to the rows since.
+      rowIdentity.value = { ...rowIdentity.value, meaning: reports[answered]!.meaning };
+      reports = reports.slice(answered + 1);
+    } else if (keysChanged) {
+      if (!together) rowIdentity.value = { ...rowIdentity.value, meaning: readSelection(next) };
+      reports = [];
     }
-    lastChooseAck = null;
-    if (changed) {
-      const nextRemap = buildDisplacementRemap(nextPending, currentKeyByRow);
-      rowIdentity.value = { entries, currentKeyByRow, pendingDisplacements: nextPending, remap: nextRemap };
+    knownSelected = next;
+    if (rowsChanged) recomputeRowIdentity(together);
+
+    const resolved = resolveSelection(next);
+    const moved = rowsChanged && !sameItems(resolved, shownSelected);
+    // An empty list is often one that is loading: it says nothing about the ticked rows yet.
+    if (!rowIdentity.value.entries.length) {
+      if (keysChanged || isAnswer) shownSelected = next;
+      return;
     }
+    shownSelected = resolved;
+    if (!isAnswer && !moved) return;
+    // Say nothing when the parent already has these keys, or when it still has a newer report to answer.
+    if (sameItems(resolved, next) ? isAnswer || !reports.length : isAnswer && reports.length) return;
+    reportSelection(resolved);
   },
-  { flush: "sync" },
+  { immediate: true },
 );
 
 const indexedSourceRows = computed<IndexedTableRow[]>(() => rowIdentity.value.entries);
@@ -367,11 +498,10 @@ const disabledRowKeySet = computed<ReadonlySet<J3TableRowKey>>(() => {
 // Active selection excludes rows currently marked disabled and resolves displaced fallback keys to their owning row's
 // current key while preserving enabled selections hidden by filters (reviews a2.5, a4.1, a5.1-a5.3).
 const activeSelectedList = computed<J3TableRowKey[]>(() => {
-  const { pendingDisplacements, remap } = rowIdentity.value;
   const out: J3TableRowKey[] = [];
   const seen = new Set<J3TableRowKey>();
   for (const id of selectedList.value) {
-    const resolved = pendingDisplacements.has(id) ? remap.get(id) : id;
+    const resolved = resolveSelected(id);
     if (resolved === undefined || disabledRowKeySet.value.has(resolved) || seen.has(resolved)) continue;
     seen.add(resolved);
     out.push(resolved);
@@ -559,6 +689,7 @@ watch(rowWindow, checkEditing);
 const tableBridge = computed<J3DataTableBridge>(() => ({
   rows: visibleRows.value,
   rowKeys: visibleRowKeys.value,
+  renderKeys: visibleEntries.value.map((entry) => entry.renderKey),
   windowFor: (rows) => (ownRows.has(rows) ? rowWindow.value : undefined),
 }));
 
@@ -775,9 +906,7 @@ const someSelected = computed(
 
 const bulkCountLabel = computed(() => tableCountText(activeSelectedList.value.length, "selected item"));
 
-// Private internal pagination tokens (v1.38 navigation.js:331-340; removal trigger: C2-09 #389 J3Pagination).
 const showPagination = computed(() => !props.loading && !props.error && totalPages.value > 1);
-const pageItems = computed(() => paginationTokens(page.value, totalPages.value));
 
 function entryKeyAt(row: J3TableRow, localIndex: number): J3TableRowKey {
   return visibleEntries.value[localIndex]?.key ?? tableRowId(row, rowKeyName.value, localIndex);
@@ -814,11 +943,14 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
   const next = checked
     ? [...new Set([...activeSelectedList.value, ...usableKeys])]
     : activeSelectedList.value.filter((item) => !targets.has(item));
-  lastChooseAck = checked ? { addedKeys: new Set(usableKeys), emitted: next } : null;
-  emit("update:selected", next);
+  reportSelection(next);
 }
 
-function setPage(next: number, source?: "prev" | "next"): void {
+function clearSelection(): void {
+  reportSelection([]);
+}
+
+function setPage(next: number): void {
   const clamped = Math.min(totalPages.value, Math.max(1, next));
   const shown = visibleRows.value.length;
   const wasWindowed = windowed.value;
@@ -831,12 +963,10 @@ function setPage(next: number, source?: "prev" | "next"): void {
       scrollView()?.scrollIntoView?.({ block: "center" });
     });
   }
-  if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
+  // Previous and Next go disabled on the first and last page, so focus moves to the current page's button.
+  if (clamped <= 1 || clamped >= totalPages.value) {
     void nextTick(() => {
-      const currentBtn = paginationNavEl.value?.querySelector<HTMLElement>(
-        '.j3-data-table-page-btn[aria-current="page"]',
-      );
-      currentBtn?.focus();
+      (pager.value?.$el as HTMLElement | undefined)?.querySelector<HTMLElement>('.j3-pagination-page[aria-current="page"]')?.focus();
     });
   }
 }
@@ -959,7 +1089,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
         variant="tertiary"
         class="j3-data-table-bulk-clear"
         :selectable="resolvedSelectable"
-        @click="emit('update:selected', [])"
+        @click="clearSelection"
       >Clear selection</J3Button>
     </div>
 
@@ -1077,54 +1207,13 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
       </template>
     </J3Table>
 
-    <!-- Private internal pagination matching v1.38 navigation.js:331-340; removal trigger: C2-09 (#389) J3Pagination. -->
-    <nav
-      v-if="showPagination && isPhone"
-      class="j3-data-table-pagination j3-data-table-pagination--more"
-      aria-label="Pagination"
-    >
-      <J3Button
-        variant="secondary"
-        class="j3-data-table-page-more"
-        :disabled="page >= totalPages"
-        :selectable="resolvedSelectable"
-        @click="setPage(page + 1)"
-      >Load more</J3Button>
-    </nav>
-    <nav
-      v-else-if="showPagination"
-      ref="paginationNavEl"
-      class="j3-data-table-pagination"
-      aria-label="Pagination"
-    >
-      <J3Button
-        variant="secondary"
-        class="j3-data-table-page-prev"
-        :disabled="page <= 1"
-        :selectable="resolvedSelectable"
-        @click="setPage(page - 1, 'prev')"
-      >Previous</J3Button>
-      <span class="j3-data-table-page-numbers">
-        <template v-for="(token, tokenIdx) in pageItems" :key="token === '…' ? `gap-${tokenIdx}` : `page-${token}`">
-          <span v-if="token === '…'" class="j3-data-table-page-gap" aria-hidden="true">…</span>
-          <J3Button
-            v-else
-            variant="tertiary"
-            class="j3-data-table-page-btn"
-            :aria-label="`Page ${token}`"
-            :aria-current="token === page ? 'page' : undefined"
-            :selectable="resolvedSelectable"
-            @click="setPage(token)"
-          >{{ token }}</J3Button>
-        </template>
-      </span>
-      <J3Button
-        variant="secondary"
-        class="j3-data-table-page-next"
-        :disabled="page >= totalPages"
-        :selectable="resolvedSelectable"
-        @click="setPage(page + 1, 'next')"
-      >Next</J3Button>
-    </nav>
+    <J3Pagination
+      v-if="showPagination"
+      ref="pager"
+      :model-value="page"
+      :pages="totalPages"
+      :selectable="resolvedSelectable"
+      @update:model-value="setPage"
+    />
   </div>
 </template>

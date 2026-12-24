@@ -16,6 +16,7 @@ import {
   type J3MenuItem,
 } from "../primitives/docs-menu";
 import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
+import { trimLinkIcon } from "../primitives/link-icon";
 import J3Button from "./J3Button.vue";
 import J3CopyButton from "./J3CopyButton.vue";
 import J3Icon from "./J3Icon.vue";
@@ -111,12 +112,13 @@ function onCopy(copied: string): void {
     >{{ toggleLabel }}</J3Button>
     <a
       v-if="safeEdit"
+      :ref="trimLinkIcon"
       class="j3-page-actions-chip j3-page-actions-link j3-page-actions-edit j3-page-actions-extra"
       :href="safeEdit.href"
       :target="safeEdit.external ? '_blank' : undefined"
       :rel="safeEdit.external ? 'noopener noreferrer' : undefined"
     >
-      <J3Icon name="edit" :size="12" />
+      <J3Icon name="edit" />
       <span class="j3-page-actions-external-label">Edit on GitHub<span
         v-if="safeEdit.external"
         class="j3-page-actions-link-out"
@@ -126,12 +128,13 @@ function onCopy(copied: string): void {
     </a>
     <a
       v-if="safePlayground"
+      :ref="trimLinkIcon"
       class="j3-page-actions-chip j3-page-actions-link j3-page-actions-playground j3-page-actions-extra"
       :href="safePlayground.href"
       :target="safePlayground.external ? '_blank' : undefined"
       :rel="safePlayground.external ? 'noopener noreferrer' : undefined"
     >
-      <J3Icon name="play" :size="12" />
+      <J3Icon name="play" />
       <span v-if="safePlayground.external" class="j3-page-actions-external-label">{{ playgroundLabel }}<span
         class="j3-page-actions-link-out"
         aria-hidden="true"
@@ -165,12 +168,10 @@ function onCopy(copied: string): void {
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              stroke-width="1.35"
               aria-hidden="true"
               focusable="false"
-            ><path d="M3 8h.1M8 8h.1M13 8h.1" /></svg>
+            ><circle cx="3.5" cy="8" r="1.1" /><circle cx="8" cy="8" r="1.1" /><circle cx="12.5" cy="8" r="1.1" /></svg>
           </template>
         </J3Button>
       </template>

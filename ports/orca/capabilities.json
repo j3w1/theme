@@ -812,11 +812,6 @@
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
-    "color.v5.key-lit-edge": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
-    },
     "color.v5.keyword": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

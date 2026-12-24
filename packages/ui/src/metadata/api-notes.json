@@ -161,6 +161,7 @@
       "#tabs": "Destinations shown in the tab strip.",
       "appVersion": "The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix.",
       "bottomTabs": "Place slotted tabs above the bottom safe area on phones.",
+      "stamp": "Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself.",
       "brand": null,
       "version": null
     },

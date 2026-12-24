@@ -804,11 +804,6 @@
       "surface": "interface-colours",
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
-    "color.v5.key-lit-edge": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
-    },
     "color.v5.keyword": {
       "state": "unsupported",
       "surface": "interface-colours",
