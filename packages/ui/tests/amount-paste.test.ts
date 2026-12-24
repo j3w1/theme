@@ -9,13 +9,13 @@ afterEach(() => {
 });
 
 // D-088: both fields read pasted and dropped text with the same rules.
-describe.each<{ name: string; component: Component; model: string; currency: string; message: string }>([
+describe.each<{ name: string; component: Component; model: string; currency: string; message: string; extra?: Record<string, unknown> }>([
   { name: "J3AmountField", component: J3AmountField, model: "modelValue", currency: "currency", message: '[role="alert"]' },
-  { name: "J3FxConverter", component: J3FxConverter, model: "amount", currency: "from", message: ".j3-fxc-unavailable" },
-])("$name pasted amounts (D-088)", ({ component, model, currency, message }) => {
-  const field = (pasteLocale?: string, code = "EUR") => mount(component, {
+  { name: "J3FxConverter", component: J3FxConverter, model: "amount", currency: "from", message: ".j3-fxc-unavailable", extra: { to: "EUR" } },
+])("$name pasted amounts (D-088)", ({ component, model, currency, message, extra }) => {
+  const field = (pasteLocale?: string) => mount(component, {
     attachTo: document.body,
-    props: { [model]: 45, [currency]: code, ...(pasteLocale === undefined ? {} : { pasteLocale }) },
+    props: { ...extra, [model]: 45, [currency]: "EUR", ...(pasteLocale === undefined ? {} : { pasteLocale }) },
   });
   const paste = (host: ReturnType<typeof field>, text: string) =>
     host.get("input").trigger("paste", { clipboardData: { getData: () => text } });

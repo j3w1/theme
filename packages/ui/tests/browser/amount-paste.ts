@@ -20,7 +20,7 @@ createApp(() => h(J3Provider, null, () => h("div", { style: "display: grid; gap:
   h("div", { id: "paste-converter" }, [h(J3FxConverter, {
     amount: converted.value,
     from: "EUR",
-    to: "USD",
+    to: "EUR",
     pasteLocale: "de-DE",
     "onUpdate:amount": (value: number) => { converted.value = value; },
   })]),
