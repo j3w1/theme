@@ -10928,7 +10928,7 @@
           "id": "requirements",
           "title": "Requirements",
           "paragraphs": [
-            "Vue 3.5 or later and a current Chromium, Firefox or Safari. The package is `@j3w1/ui`; it needs no other dependency."
+            "Vue 3.5 or later and a current Chromium, Firefox or Safari. The package is `@j3w1/ui`; it has no other runtime dependency."
           ],
           "bullets": []
         },
@@ -11036,8 +11036,8 @@
             "`locale`: the locale amounts are formatted in.",
             "`timeZone`: the time zone dates are shown in. Set it when the server and the browser differ.",
             "`motion`: `reduce` turns motion off for the subtree.",
-            "`icons`: your own icons by name, for artwork the package does not ship.",
-            "`dev`: development messages in the console, off by default. Leave it off in production."
+            "`icons`: your own icons by name, for platform artwork the package does not ship.",
+            "`dev`: development messages in the console, off by default. J3Graph reports when it adjusts a region for contrast. Leave it off in production."
           ]
         },
         {

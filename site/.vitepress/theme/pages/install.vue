@@ -21,20 +21,20 @@ const manager = ref("pnpm");
 const tag = ref("v5.0.0");
 const saved = ref(false);
 
-const entry = `import { createApp } from "vue";
-import J3w1UI from "@j3w1/ui";
-import "@j3w1/ui/styles.css";
-import App from "./App.vue";
+const entry = `import { createApp } from 'vue'
+import J3w1UI from '@j3w1/ui'
+import '@j3w1/ui/styles.css'
+import App from './App.vue'
 
-createApp(App).use(J3w1UI).mount("#app");`;
+createApp(App).use(J3w1UI).mount('#app')`;
 
-const component = `<script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3TextField } from "@j3w1/ui";
+const component = `<script setup>
+import { ref } from 'vue'
+import { J3Button, J3TextField } from '@j3w1/ui'
 
-const tag = ref("v5.0.0");
+const tag = ref('v5.0.0')
 function save() {
-  console.log("Saved", tag.value);
+  console.log('Saved', tag.value)
 }
 </${"script"}>
 
@@ -51,22 +51,23 @@ const single = `<link rel="stylesheet" href="${dist}/styles.css">
 </${"script"}>
 <div id="app"></div>
 <script type="module">
-import { createApp, ref, h } from "vue";
-import J3w1UI, { J3Button } from "${dist}/index.js";
+import { createApp, ref, h } from 'vue'
+import J3w1UI, { J3Button } from '${dist}/index.js'
 
 createApp({
   setup() {
-    const saved = ref(false);
-    return () => h(J3Button, { variant: "primary", onClick: () => { saved.value = true; } },
-      () => saved.value ? "Saved" : "Save changes");
-  },
-}).use(J3w1UI).mount("#app");
+    const saved = ref(false)
+    return () => h(J3Button, { variant: 'primary', onClick: () => saved.value = true },
+      () => saved.value ? 'Saved' : 'Save changes')
+  }
+}).use(J3w1UI).mount('#app')
 </${"script"}>`;
 
-const provider = `<script setup lang="ts">
-import { J3Provider } from "@j3w1/ui";
+// A Vue template can't read import.meta, so the script passes it on.
+const provider = `<script setup>
+import { J3Provider } from '@j3w1/ui'
 
-const dev = import.meta.env.DEV;
+const dev = import.meta.env.DEV
 </${"script"}>
 
 <template>
@@ -77,7 +78,7 @@ const dev = import.meta.env.DEV;
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="none">
+  <DocPageTemplate :model="model" class="docs-install" related="none">
     <template #body-install-the-package>
       <J3Tabs v-model="manager" class="docs-managers" label="Package manager" :items="managers" />
       <J3Code lang="sh" :label="`sh · ${manager}`" :text="commands[manager].add" />
@@ -129,6 +130,14 @@ const dev = import.meta.env.DEV;
 </template>
 
 <style scoped>
+.docs-install :deep(:is(#configuration, #licences) > ul) {
+  padding-inline-start: 18px;
+}
+
+.docs-install :deep(:is(#configuration, #licences) > ul > li + li) {
+  margin-top: var(--v5-size-space-10);
+}
+
 .docs-managers {
   margin-bottom: var(--v5-size-space-4);
 }
