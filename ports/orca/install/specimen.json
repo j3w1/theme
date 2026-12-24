@@ -464,7 +464,7 @@
         [
           {
             "text": "❯ 1. Yes",
-            "fgToken": "color.interaction.selection.text"
+            "fgToken": "color.v5.accent"
           },
           {
             "text": "    2. No",

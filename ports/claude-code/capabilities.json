@@ -631,9 +631,9 @@
       "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.interaction.selection.text": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's suggestion key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Interface colour role that no Claude Code theme key takes."
     },
     "color.interaction.text-selection.bg": {
       "state": "out-of-scope",
@@ -2011,9 +2011,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.accent": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
+      "state": "mapped",
+      "surface": "theme-roles",
+      "reason": "Written to the theme's suggestion key."
     },
     "color.v5.active": {
       "state": "out-of-scope",
