@@ -156,7 +156,9 @@ Windows has one accent colour (`native.accent`, `SystemAccentColor` and
 text, so it stays `color.v5.active`. Title bar text on it reaches 3.69:1 in the
 heading colour or 4.23:1 in pure white, below 4.5:1. This is a limit of the
 host, not a general waiver; which text colour Windows uses there is not checked.
-Every other red fill under text is `color.v5.red-solid`.
+Every other key that carries text or a glyph uses a fill that passes with it:
+`color.v5.red-solid`, `color.v5.primary`, `color.v5.primary-hover`,
+`color.v5.select` or `color.v5.selection`, never `color.v5.active`.
 
 Color and geometry values resolve from
 roles. Non-token presentation declarations are limited to removing borders,
@@ -839,7 +841,7 @@ ToolTipBackground in the Settings application dictionary. The Settings
 styler now adds its own resource overrides after the shared resource set.
 Native primary/outer focus uses the focus role and the inner
 separator uses the black canvas. Tooltip background, foreground and border
-use the raised surface, ordinary rose text and overlay-border roles.
+use the black canvas, ordinary rose text and overlay-border roles.
 The other four shell stylers retain their existing resource payloads.
 
 Native focus visibility, geometry, keyboard behavior and tooltip timing

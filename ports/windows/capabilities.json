@@ -157,7 +157,7 @@
     "color.border.active": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.active and color.v5.primary: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.active, color.v5.red-solid and color.v5.primary: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.control": {
       "state": "out-of-scope",
@@ -172,7 +172,7 @@
     "color.border.disabled": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.line: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.disabled-border and color.v5.line: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.divider": {
       "state": "out-of-scope",
@@ -567,7 +567,7 @@
     "color.interaction.disabled.bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.strip: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.canvas and color.v5.strip: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.drop-target": {
       "state": "out-of-scope",
@@ -602,7 +602,7 @@
     "color.interaction.pressed.bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.select: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.select and color.v5.track: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.scrollbar.thumb": {
       "state": "out-of-scope",
@@ -642,7 +642,7 @@
     "color.interaction.text-selection.bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.selection: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.select and color.v5.selection: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.text-selection.text": {
       "state": "out-of-scope",
@@ -1922,7 +1922,7 @@
     "color.text.bright": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.bright: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.bright and color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.default": {
       "state": "out-of-scope",
