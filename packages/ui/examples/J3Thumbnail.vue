@@ -41,6 +41,7 @@ figure {
 }
 
 figcaption {
+  margin-top: 4px;
   padding: 4px;
   font-size: 11px;
   line-height: 16px;
