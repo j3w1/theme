@@ -3,7 +3,8 @@ import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mount } from "@vue/test-utils";
-import { computed, defineComponent, h, ref, withDirectives } from "vue";
+import { renderToString } from "@vue/server-renderer";
+import { computed, createSSRApp, defineComponent, h, nextTick, ref, withDirectives } from "vue";
 import { expect, it } from "vitest";
 import UI, { J3Icon, J3Provider, useJ3Config, useSelectable, vJ3Selectable } from "../src/index";
 import { STATUS_GLYPHS } from "../src/metadata/display";
@@ -145,7 +146,7 @@ it("draws every icon name of v1.38's second table", () => {
 
 it("draws each v1.38 family in its own box and paint", () => {
   const svg = (name: string) => {
-    const wrapper = mount(J3Icon, { props: { name } });
+    const wrapper = mount(J3Icon, { props: { name }, ...withMarks });
     const node = wrapper.get("svg");
     expect(wrapper.classes()).toEqual(["j3-icon"]);
     // .j3-icon-glyph sets the kit's 1.8 stroke, which would replace these icons' own.
@@ -168,7 +169,7 @@ it("draws each v1.38 family in its own box and paint", () => {
 });
 
 it("keeps the kit's drawing for a name in both tables, and an app's own icon before either", () => {
-  const kit = mount(J3Icon, { props: { name: "close" } });
+  const kit = mount(J3Icon, { props: { name: "close" }, ...withMarks });
   expect(kit.get("svg").attributes("viewBox")).toBe("0 0 24 24");
   const own = mount(J3Icon, {
     props: { name: "globe" },
@@ -176,7 +177,7 @@ it("keeps the kit's drawing for a name in both tables, and an app's own icon bef
   });
   expect(own.get("svg").attributes("data-source")).toBe("app");
   for (const name of ["rm-", "sg-", "rm-constructor", "sg-toString", "sg-nothing"]) {
-    expect(mount(J3Icon, { props: { name } }).find(".j3-icon").exists(), name).toBe(false);
+    expect(mount(J3Icon, { props: { name }, ...withMarks }).find(".j3-icon").exists(), name).toBe(false);
   }
 });
 
@@ -191,4 +192,33 @@ it("draws every icon name written in the kit's components, examples, demos and p
     .map(match => ({ file, name: (match[1] ?? match[2] ?? match[3])! })));
   expect(used.length).toBeGreaterThan(50);
   expect(used.filter(({ name }) => !draws(name))).toEqual([]);
+  // A component imported alone has no full set: it may not name one of these icons to J3Icon (A278).
+  const alone = (name: string) => mount(J3Icon, { props: { name }, global: { config: { warnHandler() {} } } }).find("svg, img").exists();
+  expect(used.filter(({ file, name }) => /src\/(components|primitives)\//.test(file) && !alone(name))).toEqual([]);
+});
+
+it("draws the full set only in an app that uses the kit, the same on server and client, and warns once per name otherwise", async () => {
+  const App = defineComponent({ render: () => h("div", [h(J3Icon, { name: "inbox" }), h(J3Icon, { name: "inbox" })]) });
+  const app = (kit: boolean, warnings: string[]) => {
+    const created = createSSRApp(App);
+    created.config.warnHandler = message => warnings.push(message);
+    return kit ? created.use(UI) : created;
+  };
+  const expected = 'J3Icon: nothing to draw for "inbox". The full icon set needs app.use(UI); your own icons go in its icons option.';
+  // With, without, with again: neither app changes the other.
+  for (const kit of [true, false, true]) {
+    const server: string[] = [];
+    const client: string[] = [];
+    const html = await renderToString(app(kit, server));
+    expect(html.includes("<svg")).toBe(kit);
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    const mounted = app(kit, client);
+    mounted.mount(host);
+    await nextTick();
+    expect(host.innerHTML).toBe(html);
+    expect(client).toEqual(kit ? [] : [expected]);
+    expect(server.filter(message => message !== expected)).toEqual([]);
+    mounted.unmount();
+  }
 });

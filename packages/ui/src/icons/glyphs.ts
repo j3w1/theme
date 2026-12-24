@@ -5,6 +5,8 @@ import data from "./glyphs.json";
 // v1.38's second icon table (ui.js art), for the names paths.json does not have (#656, A270). Each family keeps its own
 // box: line icons are 16 units with a 1.35 stroke, role marks (rm-) and status glyphs (sg-) are filled with the text
 // colour. The ten status glyphs J3Status draws come from STATUS_GLYPHS; glyphs.json holds only the other three.
+// Only install() imports this file: J3Icon gets it through brand-registry.ts, so a component imported alone stays small.
+// A kit component that needs one of these icons draws it itself instead of naming it to J3Icon (A278).
 
 /** A path's d, or a tag with its attributes and children. */
 type Shape = string | [tag: string, attrs: Record<string, string>, children?: Shape[]];

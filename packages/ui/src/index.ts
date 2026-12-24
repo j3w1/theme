@@ -148,6 +148,8 @@ import J3PnLCalendar from "./components/J3PnLCalendar.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
+import { registerAppGlyphs } from "./icons/brand-registry";
+import { glyphOf } from "./icons/glyphs";
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
@@ -982,7 +984,9 @@ export const components: {
 };
 
 export function install(app: App, options?: J3Config): void {
-  ensureBrandRenderer((app as App & { _context?: object })._context);
+  const context = (app as App & { _context?: object })._context;
+  ensureBrandRenderer(context);
+  registerAppGlyphs(context, glyphOf);
   installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);

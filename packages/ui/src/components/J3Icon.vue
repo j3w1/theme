@@ -4,8 +4,7 @@ import mark from "../icons/j3w1-mark.svg?raw";
 import { useSelectable } from "../config";
 import { useIcon } from "../primitives/interaction";
 import { iconDefaults, type J3IconProps } from "../metadata/icon";
-import { getAppBrandRenderer, isKnownBrandName, warnUnregisteredBrand } from "../icons/brand-registry";
-import { glyphOf } from "../icons/glyphs";
+import { getAppBrandRenderer, getAppGlyphs, isKnownBrandName, warnNothingToDraw, warnUnregisteredBrand } from "../icons/brand-registry";
 import paths from "../icons/paths.json";
 
 export type { J3IconProps } from "../metadata/icon";
@@ -27,13 +26,14 @@ const brandNode = computed(() => {
     ? renderer(props.name, validSize.value || 14, Boolean(props.brand), `j3-icon-${props.name.toLowerCase().replace(/[^a-z0-9-]/g, "_") || "m"}-${uid}-`)
     : null;
 });
-const glyph = computed(() => props.name === "j3w1" || custom.value || path.value || brandNode.value ? null : glyphOf(props.name));
+const glyph = computed(() => props.name === "j3w1" || custom.value || path.value || brandNode.value ? null : getAppGlyphs(appContext)?.(props.name) ?? null);
 const fallbackGrid = computed(() => {
   if (props.name === "j3w1" || custom.value || path.value || brandNode.value || glyph.value) return false;
   return isKnownBrandName(props.name);
 });
 watchEffect(() => {
   if (fallbackGrid.value) warnUnregisteredBrand(props.name, appContext);
+  else if (props.name && props.name !== "j3w1" && !custom.value && !path.value && !brandNode.value && !glyph.value) warnNothingToDraw(props.name, appContext);
 });
 </script>
 
