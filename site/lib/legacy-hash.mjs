@@ -129,6 +129,21 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "contrast-targets": anchorFor.siteSection("exceptions"),
     "approved-exceptions": anchorFor.siteSection("exceptions"),
   }),
+  "/forms/": Object.freeze({
+    "validation-and-recovery": anchorFor.siteSection("field-layout"),
+  }),
+  "/tables-and-filters/": Object.freeze({
+    "filtering-and-selection": anchorFor.siteSection("sorting-and-filtering"),
+  }),
+  "/chat/": Object.freeze({
+    "conversation-flow": anchorFor.siteSection("messages"),
+  }),
+  "/dashboards/": Object.freeze({
+    "panel-isolation": anchorFor.siteSection("trade"),
+  }),
+  "/finance-patterns/": Object.freeze({
+    "finance-composition": anchorFor.siteSection("balance-and-privacy"),
+  }),
 });
 
 export const HISTORICAL_TOC_TARGETS = Object.freeze({

@@ -815,3 +815,49 @@ test(
     await arrived(page, `${origin}gallery-messages/`, "Chat and composer");
   },
 );
+
+test(
+  "the forms page keeps a draft through a failed save and moves focus to each result",
+  scope(["pattern-forms"], "Invalid tag, failed save, retry and confirmation on the simulated release form."),
+  async ({ page }) => {
+    await page.goto(`${origin}forms/`, { waitUntil: "networkidle" });
+    const tag = page.getByRole("textbox", { name: "Release tag" });
+    const saveDraft = page.getByRole("button", { name: "Save draft" });
+    await tag.fill("5.1");
+    await saveDraft.click();
+    await expect(tag).toBeFocused();
+    await expect(page.getByText("Enter a version such as v5.0.0.")).toBeVisible();
+
+    await tag.fill("v5.1.0");
+    await saveDraft.click();
+    const retry = page.getByRole("button", { name: "Retry" });
+    await expect(retry).toBeFocused();
+    await expect(tag).toHaveValue("v5.1.0");
+    await retry.click();
+    const saved = page.getByRole("status").filter({ hasText: "Draft v5.1.0 saved with 4 workers." });
+    await expect(saved).toBeFocused();
+  },
+);
+
+test(
+  "the tables page keeps checked rows through a filter, and the chat page filters its list",
+  scope(["pattern-tables", "pattern-chat"], "Selected count after filtering, and the pressed chat filter with an empty search."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}tables-and-filters/`, { waitUntil: "networkidle" });
+    const queue = page.locator("#sorting-and-filtering");
+    await queue.getByRole("row", { name: /Shelf markers/ }).getByRole("checkbox").click();
+    await expect(queue.getByText("1 selected item", { exact: true })).toBeVisible();
+    await queue.getByRole("tab", { name: "Failed" }).click();
+    await expect(queue.getByRole("row", { name: /Shelf markers/ })).toHaveCount(0);
+    await expect(queue.getByText("1 selected item", { exact: true })).toBeVisible();
+
+    await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
+    const list = page.getByRole("group", { name: "Chat list" });
+    await list.getByRole("button", { name: /^Groups/ }).click();
+    await expect(list.getByText("Quality checks")).toBeVisible();
+    await expect(list.getByText("Mei Chen")).toHaveCount(0);
+    await list.getByRole("textbox", { name: "Search chats" }).fill("no such chat");
+    await expect(list.getByText("No chats match.")).toBeVisible();
+  },
+);

@@ -1,0 +1,293 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import {
+  J3Avatar, J3ChatRow, J3Chip, J3Composer, J3IconButton, J3MessageList, J3ScrollArea, J3SearchField, J3Status,
+  type J3ChatRowProps, type J3MessageItem,
+} from "@j3w1/ui";
+
+/* A chat app on one screen (list beside thread) or on two phone screens. Both views share the caller's search. */
+defineProps<{ view: "desktop" | "phones" }>();
+const query = defineModel<string>("query", { required: true });
+
+interface Chat {
+  id: string;
+  row: J3ChatRowProps & { name: string };
+  favorite?: boolean;
+  group?: boolean;
+}
+const chats: Chat[] = [
+  { id: "orders", favorite: true, group: true, row: { name: "Pedidos Arequipa", time: "10:42", sender: "Rosa", media: "photo", unread: true, count: 12, muted: true, pinned: true } },
+  { id: "lin", favorite: true, row: { name: "Lin · Yiwu supplier", time: "10:31", preview: "今天可以发货。", unread: true, count: 2, pinned: true } },
+  { id: "store", row: { name: "Tienda Cayma", time: "09:58", own: true, delivery: "read", preview: "Llegan el lunes." } },
+  { id: "customs", row: { name: "Customs broker", time: "09:40", typing: true } },
+  { id: "team", group: true, row: { name: "Warehouse team", time: "09:12", sender: "Luis", media: "sticker", muted: true, unread: true, count: 5 } },
+  { id: "freight", row: { name: "Freight forwarder", time: "Yesterday", own: true, delivery: "delivered", media: "document", preview: "Packing list v3.pdf" } },
+  { id: "pay", group: true, row: { name: "Pagos y cambio", time: "Yesterday", sender: "Ana", preview: "Tipo de cambio 7.18 ¥ / USD", muted: true } },
+  { id: "mei", row: { name: "Mei Chen", time: "Wed", preview: "The revised labels are ready." } },
+  { id: "qa", group: true, row: { name: "Quality checks", time: "Tue", preview: "All 18 cartons passed." } },
+];
+const FILTERS: { label: string; counted?: boolean; test: (chat: Chat) => boolean }[] = [
+  { label: "All", test: () => true },
+  { label: "Unread", counted: true, test: (chat) => Boolean(chat.row.unread) },
+  { label: "Favorites", test: (chat) => Boolean(chat.favorite) },
+  { label: "Groups", counted: true, test: (chat) => Boolean(chat.group) },
+];
+const filters = FILTERS.map(({ label, counted, test }) => ({ label, test, count: counted ? chats.filter(test).length : 0 }));
+const filter = ref(filters[0]);
+const open = ref(chats[0]);
+const searching = computed(() => query.value.trim() !== "");
+const shown = computed(() => {
+  const words = query.value.trim().toLowerCase().split(/\s+/);
+  return chats.filter((chat) => filter.value.test(chat)
+    && words.every((word) => [chat.row.name, chat.row.sender, chat.row.preview].join(" ").toLowerCase().includes(word)));
+});
+
+const photo = (path: string) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><path d="${path}" fill="none" stroke="white" stroke-width="4"/></svg>`)}`;
+const cup = photo("M55 70h75v45a30 30 0 0 1-30 30H85a30 30 0 0 1-30-30zM130 80h15v35h-15");
+const plate = photo("M30 105a70 30 0 1 0 140 0a70 30 0 1 0-140 0M65 102a35 14 0 1 0 70 0a35 14 0 1 0-70 0");
+const carton = photo("M45 75h110v75H45zM45 75l20-25h70l20 25M100 50v55");
+const glass = photo("M65 50h70l-12 100H77zM69 85h62");
+const bowl = photo("M40 90h120a60 55 0 0 1-120 0zM80 145h40");
+
+// An app loads one thread for each chat. This sample keeps one thread for all of them.
+const thread = ref<J3MessageItem[]>([
+  { id: 1, system: true, text: "Rosa added Luis" },
+  { id: 2, day: "Yesterday", sender: "Rosa", text: "Llegó la muestra de tazas. ¿Confirmamos el color?", translation: "杯子样品到了。可以确认颜色吗？", lang: "es", time: "18:02" },
+  { id: 3, day: "Yesterday", sender: "Rosa", images: [cup, plate, carton, glass, bowl], time: "18:03", forward: true },
+  { id: 4, day: "Yesterday", sender: "+51 900 000 123", senderNote: "~ Cliente nuevo", text: "¿Tienen el set de 6 en stock?", lang: "es", time: "18:20" },
+  { id: 5, day: "Today", own: true, text: "Sí, 18 cajas listas para el lunes.", lang: "es", time: "09:02", state: "read", quote: { sender: "+51 900 000 123", text: "¿Tienen el set de 6 en stock?" } },
+  { id: 6, day: "Today", own: true, text: "Catálogo actualizado:", lang: "es", link: { url: "https://example.com/catalogo", title: "Catálogo de cerámica", description: "Tazas, platos y juegos de mesa · precios en soles", image: plate }, time: "09:03", state: "delivered" },
+  { id: 7, day: "Today", sender: "Luis", text: "Perfecto 👍", lang: "es", time: "09:10", reactions: ["❤️ 2"] },
+  { id: 8, day: "Today", sender: "Luis", state: "deleted", time: "09:11" },
+  { id: 9, day: "Today", sender: "Rosa", image: carton, text: "Las cajas ya están rotuladas.", lang: "es", time: "10:42", forward: true },
+]);
+const draft = ref("");
+function send(text: string) {
+  thread.value.push({ id: thread.value.length + 1, day: "Today", own: true, text, time: "10:45", state: "sent" });
+  draft.value = "";
+}
+</script>
+
+<template>
+  <div :class="view === 'desktop' ? 'docs-chat-desktop' : 'docs-chat-phones'">
+    <div v-if="view === 'desktop'" class="docs-chat-rail" role="group" aria-label="Sections">
+      <span class="docs-chat-place is-open"><J3IconButton icon="chat" label="Chats, 3 unread" aria-current="true" /><b aria-hidden="true">3</b></span>
+      <span class="docs-chat-place"><J3IconButton icon="phone" label="Calls" /></span>
+      <span class="docs-chat-place"><J3IconButton icon="archive" label="Archived, 6 chats" /><b aria-hidden="true">6</b></span>
+    </div>
+
+    <div class="docs-chat-screen is-list" role="group" :aria-label="view === 'desktop' ? 'Chat list' : 'Phone chat list'">
+      <div class="docs-chat-head">
+        <h3>Chats</h3>
+        <J3IconButton v-if="view === 'desktop'" icon="plus" label="New chat" />
+        <J3IconButton v-else icon="camera" label="Camera" />
+        <J3IconButton icon="more" label="More" />
+      </div>
+      <div class="docs-chat-find">
+        <J3SearchField v-model="query" aria-label="Search chats" :placeholder="view === 'desktop' ? 'Search or start a new chat' : 'Search'" />
+      </div>
+      <div class="docs-chat-filters" role="group" aria-label="Filter chats">
+        <J3Chip v-for="item in filters" :key="item.label" :pressed="filter.label === item.label" @click="filter = item">
+          {{ item.label }}<template v-if="item.count"> {{ item.count }}</template>
+        </J3Chip>
+      </div>
+      <J3ScrollArea class="docs-chat-rows" label="Chats">
+        <J3ChatRow v-if="!searching" archived name="Archived" :count="6" />
+        <J3ChatRow
+          v-for="chat in shown"
+          :key="chat.id"
+          v-bind="chat.row"
+          :query="query"
+          :selected="view === 'desktop' && open.id === chat.id"
+          @select="open = chat"
+        />
+        <p v-if="!shown.length" class="docs-chat-none">No chats match.</p>
+        <div v-if="view === 'phones'" class="docs-chat-clear"></div>
+      </J3ScrollArea>
+      <span v-if="view === 'phones'" class="docs-chat-new"><J3IconButton icon="plus" variant="primary" label="New chat" /></span>
+    </div>
+
+    <div class="docs-chat-screen is-thread" role="group" :aria-label="view === 'desktop' ? open.row.name : 'Phone thread'">
+      <div class="docs-chat-head">
+        <J3IconButton v-if="view === 'phones'" icon="back" label="Back" />
+        <J3Avatar :name="open.row.name" :size="36" />
+        <span class="docs-chat-who">
+          <strong>{{ open.row.name }}</strong>
+          <J3Status variant="plain" state="online" size="sm" />
+        </span>
+        <J3IconButton icon="video" label="Video call" />
+        <J3IconButton v-if="view === 'desktop'" icon="search" label="Search in chat" />
+        <J3IconButton icon="more" label="More" />
+      </div>
+      <div class="docs-chat-messages">
+        <J3MessageList :messages="thread" :height="view === 'desktop' ? 400 : 560" :unread-count="2" :label="open.row.name" :scroll-key="`docs-chat-${view}`" />
+      </div>
+      <div class="docs-chat-reply">
+        <J3Composer v-model="draft" label="Message" placeholder="Type a message" emoji attach camera voice @send="send" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.docs-chat-desktop {
+  display: grid;
+  grid-template-columns: 56px minmax(260px, 340px) minmax(0, 1fr);
+  height: 560px;
+  border: 1px solid var(--color-v5-line);
+  background: var(--color-v5-canvas);
+}
+
+.docs-chat-phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-16);
+}
+
+.docs-chat-rail {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--v5-size-space-8);
+  padding-block: var(--v5-size-space-8);
+  border-inline-end: 1px solid var(--color-v5-line);
+}
+
+.docs-chat-place {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.docs-chat-place.is-open {
+  background: var(--color-v5-track);
+}
+
+.docs-chat-place > b {
+  position: absolute;
+  inset: 2px 0 auto auto;
+  min-width: 16px;
+  padding: 0 var(--v5-size-space-4);
+  border-radius: 8px;
+  background: var(--color-v5-primary);
+  color: var(--color-v5-heading);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.docs-chat-screen {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.docs-chat-screen.is-list {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.docs-chat-screen.is-thread {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.docs-chat-desktop > .is-list {
+  border-inline-end: 1px solid var(--color-v5-line);
+}
+
+.docs-chat-phones > .docs-chat-screen {
+  width: 360px;
+  max-width: 100%;
+  height: 700px;
+  overflow: hidden;
+  border: 1px solid var(--color-v5-line);
+  border-radius: 16px;
+  background: var(--color-v5-canvas);
+}
+
+.docs-chat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-4);
+  min-height: 48px;
+  padding: var(--v5-size-space-4) var(--v5-size-space-8) var(--v5-size-space-4) var(--v5-size-space-12);
+}
+
+.docs-chat-head > h3 {
+  flex: 1;
+  margin: 0;
+}
+
+.is-thread > .docs-chat-head {
+  gap: var(--v5-size-space-8);
+  min-height: 52px;
+  border-bottom: 1px solid var(--color-v5-line);
+}
+
+.docs-chat-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.docs-chat-who > strong {
+  overflow: hidden;
+  color: var(--color-v5-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docs-chat-find {
+  padding: 0 var(--v5-size-space-12) var(--v5-size-space-8);
+}
+
+.docs-chat-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-8);
+  padding: var(--v5-size-space-4) var(--v5-size-space-8);
+}
+
+.docs-chat-none {
+  margin: 0;
+  padding: var(--v5-size-space-16);
+  color: var(--color-v5-muted);
+}
+
+/* The last row scrolls clear of the floating button. */
+.docs-chat-clear {
+  height: 52px;
+}
+
+.docs-chat-new {
+  position: absolute;
+  inset: auto var(--v5-size-space-16) var(--v5-size-space-16) auto;
+}
+
+.docs-chat-messages {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: var(--v5-size-space-12);
+}
+
+.docs-chat-reply {
+  padding: var(--v5-size-space-8);
+  border-top: 1px solid var(--color-v5-line);
+}
+
+@media (max-width: 900px) {
+  .docs-chat-desktop {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .docs-chat-desktop > .is-thread {
+    display: none;
+  }
+}
+</style>

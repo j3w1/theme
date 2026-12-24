@@ -7832,11 +7832,59 @@
       "description": "Compose bilingual message threads with stable chronology and retry recovery.",
       "sections": [
         {
-          "id": "conversation-flow",
-          "title": "Conversation flow",
+          "id": "messages",
+          "title": "Messages",
           "paragraphs": [
-            "The conversation owns chronology and delivery state. The composer emits the draft. Retry the same message so its id and position stay stable.",
             "Use Inter for messages and Hack for names, times and code."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "rules",
+          "title": "Type by role",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Type by role",
+              "columns": [
+                "Content",
+                "Family"
+              ],
+              "rows": [
+                [
+                  "Message, quote and preview",
+                  "Inter"
+                ],
+                [
+                  "Names, times and controls",
+                  "Hack Nerd Font"
+                ],
+                [
+                  "Code and identifiers",
+                  "Hack Nerd Font"
+                ],
+                [
+                  "收货地址",
+                  "System Chinese"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "desktop-layout",
+          "title": "Desktop layout",
+          "paragraphs": [
+            "Keep the chat list beside the open thread. Search and the filters narrow the list without closing the thread."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "phone-layout",
+          "title": "Phone layout",
+          "paragraphs": [
+            "Show the list and the thread as separate screens. The New chat button floats over the list, and the last row scrolls clear of it."
           ],
           "bullets": []
         }
@@ -8678,12 +8726,26 @@
       "description": "Keep unrelated metrics readable while individual panels update or retry.",
       "sections": [
         {
-          "id": "panel-isolation",
-          "title": "Panel isolation",
+          "id": "trade",
+          "title": "Trade operations",
           "paragraphs": [
-            "Only the affected panel changes state. Keep the last successful total visible while an update is pending. Retry refreshes this simulated panel.",
-            "Trace costs and shipments, then inspect service health and move a task through the release board.",
             "Follow an order from quote to delivery. Compare receivables with the cash bridge and inspect how freight and duty change landed cost."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "shipping",
+          "title": "Shipping",
+          "paragraphs": [
+            "Check the vessel ETA against the original plan. The container schedule shows where loading overlaps inspection."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "developer",
+          "title": "Developer workboard",
+          "paragraphs": [
+            "Locate a failed check, compare request times and inspect deploy activity. Move a review task before pulling another task into a full stage."
           ],
           "bullets": []
         }
@@ -8829,12 +8891,34 @@
       "description": "Balance heroes, privacy masking, watchlists, ledgers, budgets and P&L calendars.",
       "sections": [
         {
-          "id": "finance-composition",
-          "title": "Finance composition",
+          "id": "balance-and-privacy",
+          "title": "Balance hero, quick actions & session privacy",
           "paragraphs": [
-            "Every amount uses tabular numerals, comma grouping and money-in/out colours with zero blue in charts. Toggling the privacy eye masks every amount for the session.",
-            "Compose balance heroes, session privacy mode, watchlists, price charts, day-grouped ledgers, budgets and P&L calendars in the dark j3w1 style.",
             "Use a sign for a movement such as −$318.50. Use one arrow for the change over time. The eye hides account values for this session."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "markets-and-curves",
+          "title": "Price chart, time range & watchlist",
+          "paragraphs": [
+            "Move along the curve to see the price at each date. The starting value separates gains from losses."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "ledger-and-reconciliation",
+          "title": "Day-grouped ledger & reconciliation",
+          "paragraphs": [
+            "Check the daily net, then compare a wire with its receipt to trace the difference."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "planning-and-scores",
+          "title": "Budget, cash flow, P&L calendar & score",
+          "paragraphs": [
+            "Compare spending with the monthly limit. Select a period or day to inspect its figures."
           ],
           "bullets": []
         }
@@ -8898,17 +8982,44 @@
       "description": "Validate fields, handle failed submissions and recover without losing edits.",
       "sections": [
         {
-          "id": "validation-and-recovery",
-          "title": "Validation and recovery",
+          "id": "field-layout",
+          "title": "Release settings",
           "paragraphs": [
-            "Validate fields, handle a failed save and retry without losing edits.",
-            "Keep a draft intact when a save fails. Check the tag and worker count, then retry the same request.",
-            "Enter a release tag and worker count. Keep both fields intact through validation and retry."
+            "Keep a draft intact when a save fails. Check the tag and worker count, then retry the same request."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "keep-on-failure",
+          "title": "What to keep on failure",
+          "paragraphs": [
+            "Hold the tag and worker count in the form. Reject an invalid draft before making the request. Keep the submit button in place while saving and block a second submission.",
+            "Focus Retry after a network error. Once the save succeeds, announce the saved values and move focus to the confirmation."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "repeating-fields",
+          "title": "Repeating fields",
+          "paragraphs": [
+            "Give every row a stable id. Removing a middle row should leave its neighbours’ values intact."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "settings-forms",
+          "title": "Admin and settings forms",
+          "paragraphs": [
+            "Use a settings panel when each row has its own control. Keep the label and help together and let the value determine its width."
           ],
           "bullets": []
         }
       ],
-      "related": []
+      "related": [
+        "j3textfield",
+        "j3numberfield",
+        "j3button"
+      ]
     },
     "gallery-actions": {
       "id": "gallery-actions",
@@ -10711,12 +10822,18 @@
       "description": "Filter rows, preserve selection across pages and recover from empty queries.",
       "sections": [
         {
-          "id": "filtering-and-selection",
-          "title": "Filtering and selection",
+          "id": "sorting-and-filtering",
+          "title": "Sorting, filter bar and row selection",
           "paragraphs": [
-            "Treat sorting as a view change. Preserve ids across pages, show the selected count before a bulk action and let the reader clear a failed filter.",
-            "Find a shipment, select its rows and keep the selection while changing the filter.",
             "Filter a shipment list and click Items to reverse the order. Checked record ids survive a sort or filter."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "empty-and-loading",
+          "title": "Empty, loading, skeleton and error states",
+          "paragraphs": [
+            "Clear a filter to recover an empty table. Retry a failed request without clearing the selection. Both outcomes here are simulated."
           ],
           "bullets": []
         }
