@@ -1,18 +1,14 @@
-<script lang="ts">
-import type { J3LogViewerItem } from "@j3w1/ui";
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3LogViewer, J3Segmented, J3Stack, type J3LogViewerItem, type J3ChoiceValue } from "@j3w1/ui";
 
 const levels = ["info", "ok", "warning", "error"] as const;
 const events = ["Read design tokens", "Finished rendering", "Source unavailable", "Missing metadata"];
-export const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
+const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
   id: index + 1,
   level: levels[index % 4],
   text: `19:01:${12 + index}  ${events[index % 4]}`,
 }));
-</script>
-
-<script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3LogViewer, J3Segmented, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
 
 const choice = ref<J3ChoiceValue>("All");
 const follow = ref(true);
