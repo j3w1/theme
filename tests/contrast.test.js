@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { composite, contrastHex, evaluatePair, luminance, ratio, round2 } from "../scripts/lib/contrast.mjs";
-import { readJson } from "../scripts/lib/fs.mjs";
+import { readJson, readText } from "../scripts/lib/fs.mjs";
 import { hexToColor } from "../scripts/lib/tokens.mjs";
 import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/lib/validators.mjs";
 import { assertInventory, legacyPairs, readInventoryManifest } from "./helpers/inventory.mjs";
@@ -273,5 +273,21 @@ test("the D-059 v5 waiver covers only the time underline on the canvas", () => {
   ];
   for (const pair of rejected) {
     assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
+  }
+});
+
+test("every code colour J3Code keeps in a selection reaches 4.5:1 on both selection fills", async () => {
+  const { tokens } = (await readJson("exports/tokens.resolved.json")).profiles.default;
+  const css = await readText("packages/ui/src/styles/components/j3code.css");
+  const bound = [...css.matchAll(/--j3-code-(foreground|token-[a-z-]+): var\(--color-v5-([a-z0-9-]+)\);/g)].map(([, name, role]) => [name, `color.v5.${role}`]);
+  assert.ok(bound.length >= 18, `${bound.length} bound colours`);
+  const turned = new Set([...css.matchAll(/\[style\*="--j3-code-(token-[a-z-]+)"\]/g)].map(([, name]) => name));
+  assert.deepEqual([...turned].sort(), ["token-bracket", "token-comment"]);
+  for (const fill of ["color.v5.selection", "color.v5.selection-inactive"]) {
+    for (const [name, role] of bound) {
+      const kept = turned.has(name) ? "color.v5.heading" : role;
+      const value = contrastHex(tokens[kept].css, tokens[fill].css);
+      assert.ok(value >= 4.5, `${name} (${kept}) on ${fill}: ${value.toFixed(2)}`);
+    }
   }
 });

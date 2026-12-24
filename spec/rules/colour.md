@@ -136,7 +136,8 @@ second frame.
 
 **Rule:** Text selection never uses browser colours: inside J3Provider it is wine #5a1512 with #f4eeee text
 (inputs, Inter, CJK), and #420f0c when the app marks its window inactive with `data-window-inactive`. Selected
-code in J3Code keeps its syntax colours on the wine fill; the input of J3CodeEditor selects in #420f0c.
+code in J3Code keeps its syntax colours on the wine fill, except comments and brackets, which turn #f4eeee because
+they would fall below 4.5:1; the input of J3CodeEditor selects in #420f0c.
 
 **Why:** native blue selection is the most visible foreign colour on a black page.
 
