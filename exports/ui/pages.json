@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 148,
+    "shippedComponents": 150,
     "pages": 59,
     "total": 212
   },
@@ -1102,9 +1102,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3chatrow/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3chatrow.md"
     },
     {
       "id": "j3checkbox",
@@ -1513,9 +1513,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3composer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3composer.md"
     },
     {
       "id": "j3confirmdialog",
@@ -4549,7 +4549,7 @@
       "name": "J3PageActions",
       "group": "Docs kit > Page content",
       "purpose": "Copy a page, read its Markdown or propose an edit.",
-      "usage": "Offer edit and playground links only when they have a destination.",
+      "usage": "Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).",
       "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
       "doAndDont": {
         "do": [
