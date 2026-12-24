@@ -244,17 +244,10 @@ export function buildReadingOrder(detailed) {
 }
 
 /**
- * Build Previous / Next destination objects for J3Pager.
+ * Build Previous / Next destination objects for J3Pager. Home is outside the reading order and has neither, as in v1.38.
  */
 export function buildPagerNeighbors(route, detailed, readingOrder = buildReadingOrder(detailed)) {
-  if (!route || route.id === "home") {
-    const first = detailed.orderedRoutes.find((r) => r.id === readingOrder[0]);
-    return {
-      previous: null,
-      next: first ? { id: first.id, label: first.title, href: first.fullPath } : null,
-    };
-  }
-  const index = readingOrder.indexOf(route.id);
+  const index = readingOrder.indexOf(route?.id);
   if (index < 0) return { previous: null, next: null };
   const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
   const prev = index > 0 ? byId.get(readingOrder[index - 1]) : null;
@@ -276,10 +269,11 @@ function firstLeaf(items, id) {
 
 /**
  * Build J3Breadcrumbs items (ancestors with href + current page as plain label).
- * Home renders an empty trail.
+ * Home's trail is its own title, as in v1.38.
  */
 export function buildBreadcrumbs(route, detailed) {
-  if (!route || route.id === "home") return [];
+  if (!route) return [];
+  if (route.id === "home") return [{ label: route.title }];
   const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
   const crumbs = [];
 
