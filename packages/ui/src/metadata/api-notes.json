@@ -96,6 +96,7 @@
     "note": "Supporting note shown with the value.",
     "options": "Selectable choices in display order.",
     "padding": "Inner spacing in pixels.",
+    "pasteLocale": "BCP 47 tag of the format pasted and dropped text is written in, for example \"de-DE\" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change.",
     "persistent": "Keep the dialog open on outside taps.",
     "pinned": "Pin the item for quick access.",
     "placeholder": "Hint shown while the input is empty.",

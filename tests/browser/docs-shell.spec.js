@@ -1504,6 +1504,38 @@ test(
 );
 
 test(
+  "the fixed agents maps are larger on touch, and a stat's trend line keeps clear of its value",
+  scope(["default", "gallery-crown"], "Map sizes at 412 px with a mouse and as a touch phone; J3Stat's example at 360 and 412 px as a touch phone."),
+  async ({ browser }) => {
+    for (const [touch, size] of [[false, [1260, 550]], [true, [1500, 720]]]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        for (const [path, label] of [["gallery-graph/", "Agents map, scrolls sideways"], ["gallery-graph/#crown", "Crown layout, scrolls sideways"]]) {
+          await page.goto(origin + path, { waitUntil: "networkidle" });
+          const map = page.getByRole("region", { name: label }).locator(".j3-graph");
+          await expect(map).toBeVisible();
+          expect(await map.evaluate((el) => [el.offsetWidth, el.offsetHeight]), `${path} ${touch ? "touch" : "mouse"}`).toEqual(size);
+        }
+        if (!touch) continue;
+        for (const width of [360, 412]) {
+          await page.setViewportSize({ width, height: 915 });
+          await page.goto(`${origin}components/j3stat/`, { waitUntil: "networkidle" });
+          const room = await page.locator("#example .j3-stat").first().evaluate((stat) => {
+            const range = document.createRange();
+            range.selectNodeContents(stat.querySelector(".j3-stat-value"));
+            return stat.querySelector(".j3-sparkline svg").getBoundingClientRect().left - range.getBoundingClientRect().right;
+          });
+          expect(room, `${width} px`).toBeGreaterThan(4);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
   "a section address typed in the graph page's full-width view opens that section",
   scope(["gallery-crown"], "The address changes as it does when typed, without a click, at 1440 px. No screen reader."),
   async ({ page }) => {
