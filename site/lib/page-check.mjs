@@ -775,7 +775,12 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
         fail(`"${id}" ${name} rect must lie inside the top bar`);
       }
       if (!Number.isInteger(changed) || changed < 1 || changed > width * height) fail(`"${id}" ${name} changed does not fit its rect`);
-      if (!SHA256_RE.test(String(v138Sha256)) || !SHA256_RE.test(String(kitSha256))) {
+      // A424: the browser may draw ours in exactly two forms, both with the one count.
+      if (Array.isArray(kitSha256)) {
+        if (kitSha256.length !== 2 || kitSha256[0] === kitSha256[1]) fail(`"${id}" ${name} kitSha256 list must hold exactly two different checksums`);
+        if (removalTrigger !== "permanent") fail(`"${id}" ${name} kitSha256 list needs removalTrigger "permanent"`);
+      }
+      if (![v138Sha256, ...[kitSha256].flat()].every((form) => typeof form === "string" && SHA256_RE.test(form))) {
         fail(`"${id}" ${name} requires 64-hex v138Sha256 and kitSha256`);
       }
       const others = taken.get(name) ?? [];
@@ -812,7 +817,8 @@ export function takeOffFrame(v138Png, sitePng, frame, profile) {
     let changed = 0;
     for (let at = 0; at < a.data.length; at += 4) if (a.data.readUInt32BE(at) !== b.data.readUInt32BE(at)) changed += 1;
     const found = { changed, v138Sha256: pixelSha(a), kitSha256: pixelSha(b) };
-    return { id, rect, removed: isDeepStrictEqual(found, { ...pin }), found };
+    const kitSha256 = [pin.kitSha256].flat().includes(found.kitSha256) ? found.kitSha256 : pin.kitSha256;
+    return { id, rect, removed: isDeepStrictEqual(found, { ...pin, kitSha256 }), found };
   });
   const removed = checks.filter((check) => check.removed);
   for (const { rect: [x, y, width, height] } of removed) {
