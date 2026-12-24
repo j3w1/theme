@@ -277,9 +277,9 @@ const KIT_PARTS = {
   "A475: the gallery's own sample box, not a kit part; it shares the class docs-tip-room with the component pages": [
     `site/.vitepress/theme/docs-chrome.css: .docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene) { padding-top: 48px }`,
   ],
-  "A475 (html:5731-5732, there 140 ms): the sample that shows a Vue transition fades its toasts, and not with reduced motion": [
-    `${PAGES}/use-in-vue.vue: .docs-fade-enter-active { transition: opacity var(--v5-motion-motion-fast) }`,
-    `${PAGES}/use-in-vue.vue: .docs-fade-leave-active { transition: opacity var(--v5-motion-motion-fast) }`,
+  "A475 (html:5731-5732): the sample that shows a Vue transition fades its toasts, and not with reduced motion": [
+    `${PAGES}/use-in-vue.vue: .docs-fade-enter-active { transition: opacity var(--v5-motion-motion-regular) }`,
+    `${PAGES}/use-in-vue.vue: .docs-fade-leave-active { transition: opacity var(--v5-motion-motion-regular) }`,
     `${PAGES}/use-in-vue.vue: .docs-fade-enter-from { opacity: 0 }`,
     `${PAGES}/use-in-vue.vue: .docs-fade-leave-to { opacity: 0 }`,
     `${PAGES}/use-in-vue.vue: .docs-fade-enter-active { transition: none }`,
