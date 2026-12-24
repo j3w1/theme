@@ -608,6 +608,14 @@ body {
   max-width: 560px;
 }
 
+/* The line around the J3SidebarNav sample on its component page. */
+.docs-nav-box {
+  width: max-content;
+  max-width: 100%;
+  padding: var(--v5-size-space-6);
+  border: 1px solid var(--color-v5-line);
+}
+
 /* A single control keeps its own width; panels, lists and tables fill the frame. */
 .docs-gallery-live > :is(a, button, kbd, span, svg) {
   justify-self: start;
