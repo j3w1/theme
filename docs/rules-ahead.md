@@ -36,7 +36,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the contents of the `documents` subpath, which is an empty placeholder | #291, #293 |
 | finance.kit, finance.arrows-coins, colour.red-jobs | J3PriceChart | #539 |
 | component.vue-api, component.behaviours | the approved helpers `useToast`, `useConfirm`, `useClipboard`, `useHotkeys`, `useScrollArea`, `useBreakpoint`, `useTokens` and `v-j3-tooltip`; that PR adds their names to the rules | #697 (PR #706) |
-| pattern.action-card | the wide form of J3FileInput from 480 px | #684 (PR #688) |
 
 ## B. Small gaps
 
