@@ -1243,6 +1243,7 @@
         "--color-v5-danger",
         "--color-v5-disabled-border",
         "--color-v5-focus",
+        "--color-v5-heading",
         "--color-v5-primary",
         "--color-v5-text",
         "--color-v5-track",
@@ -11916,7 +11917,7 @@
         }
       },
       "methods": {},
-      "keyboard": "Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button). When error is set, the J3ErrorState Retry button is reachable by Tab.",
+      "keyboard": "Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button, a checked checkbox and a switch that is on). When error is set, the J3ErrorState Retry button is reachable by Tab.",
       "accessibility": "Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (default \"Table\" on the scroll region, \"Data\" on the table) with caption-tone 11 px headers (scope col) over a 1 px v5 structure rule and one-device-pixel v5 header-separator hairlines centred between header cells (brightening to v5 structure on sortable hover). Short tables (under 6 body rows) separate rows with a 1 px v5 hairline (none after the last row); tables with 6 or more body rows switch to v5 zebra stripes on even rows. Static J3Table rows never take a hover fill. Numeric columns align right with tabular figures; money columns (money true or key \"amount\" with finite numbers) render through J3Money, keeping neutral kinds (bill, credit, fee, charge, loan, refund) neutral even when a row also sets direction. One designated flexible column (explicit fill, else the last non-numeric, non-money, un-widthed text column) absorbs remaining space, and columnSet renders an aria-hidden inert collapsed sizing tbody so column widths stay steady across tabs and filters. The first column pins sticky on horizontal scroll, and stack switches coarse-pointer views to stacked label/value cards via data-column labels. loading renders a role status synchronized two-row skeleton grid (static under reduced motion), error renders J3ErrorState with Retry, and empty rows render a spanning empty cell. Selected rows expose aria-selected=\"true\" on v5 selected fill and disabled rows expose aria-disabled=\"true\" at 38 % opacity. Selection follows the provider and defaults to on for content.",
       "purpose": "Present compact data in a stable reading order.",
       "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",

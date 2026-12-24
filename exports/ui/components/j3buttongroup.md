@@ -59,7 +59,7 @@ Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton 
 
 ## Focus ring
 
-- Each enabled button, including a busy button or toggle: 1 px solid v5 focus red, 3 px inside its edge.
+- Each enabled button, including a busy button or toggle (v5 heading on a primary button and a pressed primary or danger toggle): 1 px solid v5 focus red, 3 px inside its edge.
 
 ## API
 

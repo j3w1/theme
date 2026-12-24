@@ -1152,7 +1152,7 @@ const ringText = (ring) => ring === null ? "no ring, as a programmatic focus tar
   : typeof ring === "string" ? `${ring}'s ring`
   : "frame" in ring ? "no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer"
   : "border" in ring ? ring.border
-  : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`;
+  : `1 px solid v5 ${ring.ink === "heading" ? "heading" : "focus red"}, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`;
 
 // The focus-ring table (spec focus.ring), from packages/ui/src/metadata/focus.ts.
 const focusSection = (name) => {
@@ -1165,7 +1165,7 @@ const focusSection = (name) => {
 
 const focusTable = (version) => [
   `# ${ui.name} ${ui.version} — focus rings`, "", `Theme ${version}`, "",
-  "A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.", "",
+  "A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits on a red fill, shown on keyboard focus only, never after a mouse click; a part built from another component draws that component's ring. Offsets are v1.38's exact values, outside or inside the part's edge. The check is packages/ui/tests/browser/focus.spec.mjs.", "",
   "| Component | Part | Ring |", "| --- | --- | --- |",
   ...Object.entries(focusRings).flatMap(([name, parts]) => parts.length
     ? parts.map(({ part, ring }) => `| ${name} | ${part} | ${ringText(ring)} |`)

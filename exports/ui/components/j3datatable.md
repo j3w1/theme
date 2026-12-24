@@ -85,9 +85,9 @@ Composes J3Table with client-side searching, inline per-column filtering (J3Sele
 - The Show numbers switch: 1 px solid v5 focus red, 2 px outside its edge.
 - The bulk apply button (when rows are selected): J3Button's ring.
 - The Clear selection button (when rows are selected): J3Button's ring.
-- The select-all header checkbox (when selectRows is enabled): 1 px solid v5 focus red, 3 px inside its edge.
+- The select-all header checkbox (when selectRows is enabled; focus red while no row is selected): 1 px solid v5 heading, 3 px inside its edge.
 - Each sortable column header button: 1 px solid v5 focus red, 3 px inside its edge.
-- Each enabled row selection checkbox (when selectRows is enabled): 1 px solid v5 focus red, 3 px inside its edge.
+- Each enabled row selection checkbox (when selectRows is enabled; focus red while unchecked): 1 px solid v5 heading, 3 px inside its edge.
 - The Next page button (when paginated): 1 px solid v5 focus red, 1 px inside its edge.
 - The current page button (when paginated): 1 px solid v5 focus red, 1 px inside its edge.
 - An inactive page button (when paginated): 1 px solid v5 focus red, 1 px inside its edge.

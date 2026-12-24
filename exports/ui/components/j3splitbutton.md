@@ -82,8 +82,8 @@ Joins a primary action J3Button and a 26 px J3Menu trigger button inside one sha
 
 ## Focus ring
 
-- The main action button: 1 px solid v5 focus red, 1 px inside its edge.
-- The menu trigger button: 1 px solid v5 focus red, 1 px inside its edge.
+- The main action button (focus red on the outline variant): 1 px solid v5 heading, 1 px inside its edge.
+- The menu trigger button (focus red on the outline variant): 1 px solid v5 heading, 1 px inside its edge.
 
 ## API
 
