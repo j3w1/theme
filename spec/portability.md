@@ -20,8 +20,9 @@ rollback.
 
 ## What every port must reproduce
 
-1. The surface ladder: canvas, default, raised, overlay, input.
-2. The text ladder: rose default, bright, prose, muted, subtle and disabled; white document headings and exceptional highlights; bold inherits color. Ordinary UI labels remain rose.
+1. The surface ladder: canvas, raised, hover, selected.
+2. The text ladder: heading, text, bright, muted, subtle and hint. Headings and
+   selected items are light, body text is rose, and bold inherits its colour.
 3. Focus as a ring distinct from selection as a fill, with the ring recoloured
    on fills.
 4. Selection, inactive selection and hover as three distinguishable fills.
@@ -38,11 +39,10 @@ percentage means something only with its denominator.
 
 | Host capability | Fallback |
 | --- | --- |
-| No dashed outlines (many native toolkits) | solid 1px ring in `focus.ring`; record the deviation |
-| No separate inactive selection | selection fill everywhere; record it |
-| No read-only styling hook | treat as default text with a dotted bottom edge if borders are available, else as default |
+| No separate inactive selection | `color.v5.selection` everywhere; record it |
+| No read-only styling hook | show the value in `color.v5.muted` where the text can be coloured, else as normal text |
 | No pattern fills (charts) | keep the glyph or label channel; never colour alone |
-| Sixteen-colour terminal | `default` (the semantic sixteen, D-089); `heritage-ansi` only for historical fidelity; `extended` remains proposed; document bold-as-bright and whether 256/24-bit colours bypass the slots |
+| Sixteen-colour terminal | the sixteen `color.terminal.ansi.*` slots (D-089); document bold-as-bright and whether 256/24-bit colours bypass the slots |
 | Fixed radii in the host | document; do not fight the toolkit |
 | Host forbids removing its focus indicator | keep the host's indicator; never draw two |
 
@@ -63,21 +63,14 @@ exports.
 ## Web consumers
 
 `exports/tokens.css` exposes every role as a custom property. Consume roles
-(`--color-text-default`), never primitives. A framework integration maps roles
+(`--color-v5-text`), never primitives. A framework integration maps roles
 onto the framework's theme keys and lists what it cannot express.
 `agents/consume.md` gives the reading order and the deviation report format;
 `theme.lock.json` pins the revision.
 
-Hover helpers (tooltips, previews, inspectors) follow one algorithm
-(`spec/foundations.md`, Elevation and layering; D-042): 12px right of and
-below the pointer and following it, flipping inside an 8px viewport gutter,
-anchored to the trigger without a pointer, closing as soon as the pointer
-leaves the trigger, capped at 40vh by 24rem with the wheel over the trigger
-scrolling an overflowing helper, and pinned as a popover by a click, tap or
-Enter when it overflows or holds a link or control. Use
-`@j3w1/ui/enhance/hover-helper`, or reproduce it exactly and record any
-difference as a deviation. A native toolkit's own tooltip keeps the host's
-placement; record whether it follows the pointer and how a long one is read.
+Popups are anchored to their trigger and never follow the pointer (D-054). A
+native toolkit's own tooltip keeps the host's placement; record how a long one
+is read.
 
 ## Native ports
 

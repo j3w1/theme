@@ -101,7 +101,10 @@ export function retiredIn(file, buffer, list) {
   /* Telegram for Android: key=-14938096 is a signed 32-bit ARGB number. */
   for (const [, n] of text.matchAll(/^\w+=(-?\d{5,10})\s*$/gm)) add((Number(n) >>> 0).toString(16).padStart(8, "0").slice(-6));
 
-  for (const entry of list.names ?? []) if (namePattern(entry).test(text)) found.add(entry);
+  /* The plain search first: the list is long, and most files hold none of it. */
+  for (const entry of list.names ?? []) {
+    if (text.includes(entry.replace(/\*$/, "").toLowerCase()) && namePattern(entry).test(text)) found.add(entry);
+  }
   return found;
 }
 

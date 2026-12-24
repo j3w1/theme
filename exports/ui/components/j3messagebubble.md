@@ -89,7 +89,7 @@ Import from `@j3w1/ui`.
 | `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — | Current interaction or workflow state. |
 | `image` | `string` | No | — | Source of the displayed image. |
 | `images` | `readonly string[]` | No | — | Image sources in display order. |
-| `media` | `readonly string[]` | No | — | — |
+| `media` | `readonly string[]` | No | — | Another name for images, read when images is empty. |
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `translation` | `string` | No | — | Translated message below the original. |
 | `lang` | `string` | No | — | Language of the supplied content. |
@@ -99,7 +99,7 @@ Import from `@j3w1/ui`.
 | `quote` | `J3MessageQuote` | No | — | Earlier message shown above the reply. |
 | `reactions` | `readonly J3MessageReaction[]` | No | — | Reactions attached to the message. |
 | `file` | `string` | No | — | Attached file name or record. |
-| `size` | `string` | No | — | — |
+| `size` | `string` | No | — | File size shown beside the attached file, as text. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `link` | `J3MessageLink` | No | — | Destination or preview attached to this item. |
 | `forward` | `boolean` | No | `false` | Allow forwarding the message. |
@@ -147,6 +147,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-bubble`
 - `--v5-size-chip-height`
 - `--v5-size-control-height`
+- `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-joined`
 - `--v5-size-link-icon-gap`

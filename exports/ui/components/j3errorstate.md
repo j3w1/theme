@@ -17,7 +17,7 @@ const details = "GET /releases/v5.0.0 → 504 Gateway Timeout\nhost: registry.ex
 const message = ref("");
 const opened = useTemplateRef<HTMLElement>("opened");
 
-// The second card starts with its details open, to show both views side by side.
+// The second card starts with its details open, to show both views.
 onMounted(() => opened.value?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click());
 </script>
 
@@ -97,7 +97,7 @@ Import from `@j3w1/ui`.
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
-| `boundary` | `boolean` | No | `false` | — |
+| `boundary` | `boolean` | No | `false` | Render the default slot and show the error state only after something inside it throws. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -110,9 +110,9 @@ Import from `@j3w1/ui`.
 | `retry` | — | Emits the request to retry the operation. |
 | `error` | `err: unknown` | Emits the error returned by the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `reset` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `reset` | — | `void` | Clear the caught error and render the default slot again. |
 
 ## Tokens
 
