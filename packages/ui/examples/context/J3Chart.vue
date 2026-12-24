@@ -159,7 +159,8 @@ const node = ref<string | number>("");
   border: 0;
 }
 
-.cell :deep(.j3-chart > figcaption) {
+/* A gauge keeps its reading in the caption, so that one stays. */
+.cell :deep(.j3-chart > figcaption:not(.j3-chart-gauge-meta)) {
   position: absolute;
   clip-path: inset(50%);
   white-space: nowrap;

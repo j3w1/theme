@@ -904,6 +904,32 @@ test(
 );
 
 test(
+  "J3Chart page: the gauge in the numbered charts shows its reading, the other captions stay hidden (#378)",
+  scope(["default"], "J3Chart page, numbered charts, at 1440 and 412 px: what is painted at the middle of the text."),
+  async ({ page }) => {
+    // toBeVisible ignores clip-path, so ask the browser what it paints at the middle of the text.
+    const painted = (locator) =>
+      locator.evaluate((el) => {
+        el.scrollIntoView({ block: "center" });
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit !== null && el.contains(hit);
+      });
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3chart/`, { waitUntil: "networkidle" });
+      const cells = page.locator("#examples .cell");
+      const detail = cells.locator(".j3-chart-gauge-detail");
+      await expect(detail).toHaveText("41.2 / 60 KB gzip");
+      await expect.poll(() => painted(detail), `gauge reading at ${width}`).toBe(true);
+      const caption = cells.locator(".j3-chart > figcaption:not(.j3-chart-gauge-meta)").first();
+      await expect(caption).toBeAttached();
+      expect(await painted(caption), `other captions at ${width}`).toBe(false);
+    }
+  },
+);
+
+test(
   "turning Motion off in Settings reaches the whole page",
   scope(["default"], "Settings popover switch and the provider's motion mark."),
   async ({ page }) => {
