@@ -13,7 +13,7 @@ import {
   watch,
   type Component,
 } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import {
   tabsDefaults,
   type J3TabsEvents,
@@ -22,6 +22,7 @@ import {
   type J3TabsProps,
   type J3TabsSlots,
 } from "../metadata/tabs";
+import { numberText } from "../primitives/number";
 import { optionDisabled, optionText, optionValue, useChoiceFocus } from "../primitives/options";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import J3Icon from "./J3Icon.vue";
@@ -35,7 +36,6 @@ const emit = defineEmits<J3TabsEvents>();
 defineSlots<J3TabsSlots>();
 
 const selectable = useSelectable("chrome", () => props.selectable);
-const config = useJ3Config();
 const attrs = useAttrs();
 const appContext = getCurrentInstance()?.appContext;
 // The scroll viewport is embedded: the active tab is the single tab stop, never the viewport.
@@ -61,14 +61,6 @@ const platformMarkComponent = computed<Component | null>(() => {
   const registered = appContext?.components?.J3PlatformMark;
   return (registered as Component | undefined) ?? null;
 });
-
-function formatCount(value: number): string {
-  if (!Number.isFinite(value)) return String(value);
-  return new Intl.NumberFormat(config.value.locale, { maximumFractionDigits: 15 })
-    .format(value || 0)
-    .replace(/^-(?=0(?:\.0+)?$)/, "")
-    .replace(/^-/, "\u2212");
-}
 
 const rootAttrs = computed(() => {
   const { "aria-label": _ariaLabel, "aria-labelledby": _ariaLabelledby, ...rest } = attrs;
@@ -256,7 +248,7 @@ watch(
           <J3Icon v-if="iconOf(item)" :name="iconOf(item)!" :size="14" />
           {{ optionText(item) }}
         </slot>
-        <small v-if="countOf(item) !== undefined" class="j3-tabs-count">{{ formatCount(countOf(item)!) }}</small>
+        <small v-if="countOf(item) !== undefined" class="j3-tabs-count">{{ numberText(countOf(item)) }}</small>
       </button>
       <span
         :class="['j3-tabs-ink', { 'j3-tabs-ink--ready': inkReady }]"

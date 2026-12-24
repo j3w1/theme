@@ -157,9 +157,9 @@ export function progressDoneCount(items: readonly J3ProgressItem[]): number {
 }
 
 /** Formats a determinate readout with unit (v1.38 numbers.js withUnit). */
-export function progressWithUnit(value: number, unit: string, locale: string): string {
+export function progressWithUnit(value: number, unit: string): string {
   const suffix = unit.trim();
-  return textOf(value, locale) + (suffix && suffix !== "%" ? " " : "") + suffix;
+  return textOf(value) + (suffix && suffix !== "%" ? " " : "") + suffix;
 }
 
 /** Clamps a number to [min, max] (v1.38 parts.js bounded). */

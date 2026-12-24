@@ -131,7 +131,7 @@ it("renders the page header as a header row with a heading, its description, lea
   plain.unmount();
 });
 
-it("renders J3PageHeader count through J3Badge between the title and actions, formats numbers in the provider locale, and forwards it from J3Page", async () => {
+it("renders J3PageHeader count through J3Badge between the title and actions, writes numbers as 1,200 in every provider locale, and forwards it from J3Page", async () => {
   const header = mount(J3PageHeader, {
     props: { title: "Shipments", level: 2, count: 8 },
     slots: { actions: () => h(J3Button, null, () => "Refresh") },
@@ -157,7 +157,7 @@ it("renders J3PageHeader count through J3Badge between the title and actions, fo
     props: { locale: "de-DE" },
     slots: { default: () => h(J3PageHeader, { title: "Shipments", count: 1200 }) },
   });
-  expect(localized.getComponent(J3Badge).text()).toBe("1.200");
+  expect(localized.getComponent(J3Badge).text()).toBe("1,200");
   localized.unmount();
 
   const pageWithCount = mount(J3Page, { props: { title: "Batch review", count: 5 } });

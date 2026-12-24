@@ -8,6 +8,7 @@ import {
 } from "../metadata/sidebar-nav";
 import { externalLinkChildren } from "../primitives/external-link";
 import { useScrollMemory } from "../primitives/memory";
+import { plainNumber } from "../primitives/number";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
 import { vJ3Scroll } from "../scroll";
@@ -251,9 +252,7 @@ function choose(item: J3SidebarNavItem) {
   emit("select", item);
 }
 
-const counts = new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
-const countText = (n: number) => (Number.isFinite(n) ? counts.format(n || 0).replace(/^-/, "−") : String(n));
-const badge = (count: number | undefined) => count == null ? null : h("small", { class: "j3-sidebar-nav-count" }, countText(count));
+const badge = (count: number | undefined) => count == null ? null : h("small", { class: "j3-sidebar-nav-count" }, plainNumber(count));
 const meta = (count: number | undefined) => count == null ? null : h("span", { class: "j3-sidebar-nav-meta" }, [badge(count)]);
 
 const resolveHrefUrl = (href?: string): string | null => {

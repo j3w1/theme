@@ -1,6 +1,7 @@
 // Shared messaging helpers ported from v1.38 url.js, count.js and chat-i6.js.
 // Tree-shakeable pure functions with zero side effects.
 import { toRaw, type InjectionKey } from "vue";
+import { numberText } from "./number";
 
 /** Internal injection key so J3MessageList owns role="listitem" without nested listitems on J3MessageBubble. */
 export const MESSAGE_LIST_ITEM_KEY: InjectionKey<boolean> = Symbol("j3-message-list-item");
@@ -258,18 +259,18 @@ export function senderColour(name: string | undefined): string {
 
 let pluralEn: Intl.PluralRules | undefined;
 
-/** Formats a counted noun with Intl.PluralRules and Intl.NumberFormat (v1.38 count.js countText). */
-export function countText(value: number | undefined, one: string, many = `${one}s`, locale = "en"): string {
+/** Formats a counted noun with Intl.PluralRules and the kit's one number format (v1.38 count.js countText). */
+export function countText(value: number | undefined, one: string, many = `${one}s`): string {
   const n = Number(value);
-  const formatted = Number.isFinite(n) ? new Intl.NumberFormat(locale).format(n) : String(value);
+  const formatted = Number.isFinite(n) ? numberText(n) : String(value);
   if (!pluralEn) pluralEn = new Intl.PluralRules("en");
   return `${formatted} ${pluralEn.select(n) === "one" ? one : many}`;
 }
 
-/** Formats an unread message count with Intl.PluralRules and Intl.NumberFormat. */
-export function unreadText(count: number | undefined, locale = "en"): string {
+/** Formats an unread message count as countText does. */
+export function unreadText(count: number | undefined): string {
   if (!count) return "Unread messages";
-  return countText(count, "unread message", "unread messages", locale);
+  return countText(count, "unread message", "unread messages");
 }
 
 /** Extracts up to two uppercase initials for a chat avatar fallback (v1.38 chat-i6.js:18). */
