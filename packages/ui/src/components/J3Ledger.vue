@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onMounted, onUpdated, ref, type VNode } from "vue";
+import { computed, h, onMounted, onUpdated, ref, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   groupLedgerItems,
@@ -76,6 +76,8 @@ function cropEvidenceIcons(): void {
 
 onMounted(cropEvidenceIcons);
 onUpdated(cropEvidenceIcons);
+// With a height the rows render in J3ScrollArea's slot, so a listener added or removed does not update this component.
+watch(hasEvidence, cropEvidenceIcons, { flush: "post" });
 
 function rowSelectLabel(row: J3LedgerItem): string {
   return [row.title, row.counterparty].filter(Boolean).join(" — ") || "Inspect movement";
@@ -98,10 +100,10 @@ function renderEvidence(row: J3LedgerItem): VNode | null {
   const link = linkAttrs(row.evidenceHref);
   const listens = hasEvidence.value;
   // The label is the flex item, so the ink stays inline and a wrapped label is underlined on each line (as in J3Link).
-  const ink = h("span", { class: "j3-link-ink" }, row.evidence);
+  const label = h("span", { class: "j3-ledger-ev-label" }, [h("span", { class: "j3-link-ink" }, row.evidence)]);
   const children = [
     h(J3Icon, { name: "file", class: "j3-ledger-ev-icon" }),
-    h("span", { class: "j3-ledger-ev-label" }, externalLinkChildren(ink, !listens && Boolean(link?.external), EXTERNAL_CLASSES)),
+    ...externalLinkChildren(label, !listens && Boolean(link?.external), EXTERNAL_CLASSES),
   ];
   if (!link && !listens) return h("span", { class: "j3-ledger-ev" }, children);
   const onClick = listens

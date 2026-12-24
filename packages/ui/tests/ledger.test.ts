@@ -303,6 +303,12 @@ it("J3Ledger evidence without a listener is an ordinary link, or plain text with
   expect(click(evidence()[0]!.element)).toBe(true);
   expect(wrapper.emitted("evidence")).toEqual([[items[0]]]);
   expect(wrapper.emitted("select")).toBeUndefined();
+
+  // Removed again, the rows go back; a listener for one event (@evidence.once) counts too.
+  await wrapper.setProps({ onEvidence: undefined } as Record<string, unknown>);
+  expect(evidence().map((ev) => ev.element.tagName)).toEqual(["A", "A", "SPAN", "SPAN"]);
+  await wrapper.setProps({ onEvidenceOnce: () => {} } as Record<string, unknown>);
+  expect(evidence().map((ev) => ev.element.tagName)).toEqual(["A", "A", "BUTTON", "BUTTON"]);
   wrapper.unmount();
 });
 

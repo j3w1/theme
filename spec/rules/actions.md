@@ -18,13 +18,14 @@ links underline each line. A wrapped line holding a link keeps the paragraph's l
 
 ## link.icons
 
-**Rule:** External text links and menu rows (J3Link, J3Prose, J3Menu, J3SidebarNav, J3Ledger evidence, breadcrumbs
+**Rule:** External text links and menu rows (J3Link, J3Prose, J3Menu, J3SidebarNav, breadcrumbs
 and page actions; they leave the site or open a new tab) get a plain thin ↗ (no box) drawn at 70 % inside a 1em box,
 slightly raised in J3Link and page actions, in the label's colour and state, never underlined, added
-automatically. J3Link, J3Menu, J3SidebarNav and J3Ledger always tell screen readers that the link opens in a new tab.
+automatically. J3Link, J3Menu and J3SidebarNav always tell screen readers that the link opens in a new tab.
 J3Prose does the same for Markdown links, for slotted links that hold only text and for links with an
 `aria-label`; its other links, and links named by `aria-labelledby`, are read as written, so put the words in
-the name you give them. "Open in Playground" on the example frame ends in →, which nudges 2 px on hover with
+the name you give them. A J3Ledger evidence link gets the ↗ and the spoken text only when the app does not listen to `evidence`; with a
+listener a plain click stays on the page. "Open in Playground" on the example frame ends in →, which nudges 2 px on hover with
 `--motion-fast`. Icon gap in links (`--link-icon-gap`): 0.25em from the last letter to the icon's visible ink,
 icon box 1em trimmed to its ink, current colour, centred; the underline stops at the text. Links side by side
 in a row of a page sit 16 px apart.
@@ -35,7 +36,7 @@ in a row of a page sit 16 px apart.
 
 **Check:** `browser/link.spec.mjs`, `ui/link.test.ts`, `browser/prose.spec.mjs`,
 `browser/example-frame.spec.mjs`, `browser/menu.spec.mjs`,
-`browser/sidebar-nav.spec.mjs`.
+`browser/sidebar-nav.spec.mjs`, `browser/ledger-reconcile.spec.mjs`, `ui/ledger.test.ts`.
 
 ## button.levels
 

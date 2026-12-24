@@ -477,7 +477,13 @@ test(
     expect(arrow.x).toBeGreaterThan(ink.x + ink.width);
     expect(arrow.x - ink.x - ink.width).toBeLessThan(6);
     expect(await text.evaluate((el) => [el.tagName, el.tabIndex, getComputedStyle(el).color === getComputedStyle(el.parentElement).color])).toEqual(["SPAN", -1, true]);
-    await text.click();
+    expect(await text.evaluate((el) => getComputedStyle(el, "::after").content)).toBe("none");
+    const look = () => text.locator(".j3-link-ink").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundImage]);
+    const rest = await look();
+    await text.hover();
+    await page.mouse.down();
+    expect(await look()).toEqual(rest);
+    await page.mouse.up();
     expect(await events()).toEqual(["evidence:mv-both"]);
 
     const box = (id) => root.locator(`${id} .j3-ledger-ev`).evaluate((el) => {

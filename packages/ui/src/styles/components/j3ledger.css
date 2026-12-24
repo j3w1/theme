@@ -173,13 +173,11 @@
     flex: none;
     vertical-align: middle;
   }
-  /* The arrow of a link that opens a new tab, drawn as in J3Link, straight after the label's last word. */
+  /* The arrow of a link that opens a new tab, drawn as in J3Link, a flex item after the label, so it never wraps alone. */
   .j3-ledger .j3-ledger-ev-out {
-    display: inline-block;
+    flex: none;
     width: 1em;
     height: 1em;
-    margin-inline-start: var(--v5-size-link-icon-gap);
-    vertical-align: 0.03em;
     pointer-events: none;
   }
   @media (forced-colors: none) {

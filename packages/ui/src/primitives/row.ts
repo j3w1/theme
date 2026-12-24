@@ -116,12 +116,15 @@ export function useRowActions(): J3RowActionsController {
 }
 
 function hasListener(vnode: VNode | null | undefined, prop: string): boolean {
-  const handler = vnode?.props?.[prop];
-  return Array.isArray(handler) ? handler.length > 0 : typeof handler === "function";
+  return [prop, `${prop}Once`].some((key) => {
+    const handler = vnode?.props?.[key];
+    return Array.isArray(handler) ? handler.length > 0 : typeof handler === "function";
+  });
 }
 
 /**
- * Reactively tracks whether a listener (`activate` unless `prop` names another, as "onEvidence") is bound on the current component instance,
+ * Reactively tracks whether a listener (`activate` unless `prop` names another, as "onEvidence"; `.once` counts) is
+ * bound on the current component instance,
  * including transitions between `undefined` and a function under a stable prop key set where
  * Vue's `shouldUpdateComponent` skips re-rendering and only reassigns `instance.vnode`.
  */
