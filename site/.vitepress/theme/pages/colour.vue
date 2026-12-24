@@ -136,18 +136,29 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
 }
 
 .docs-ramp button {
+  position: relative;
   flex: 1;
   height: 28px;
   min-width: 0;
   padding: 0;
   border: 0;
   border-radius: 2px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-v5-line) 28%, transparent);
   cursor: pointer;
 }
 
-.docs-ramp button:is(:hover, [aria-pressed="true"]) {
+/* A faint edge, so the darkest steps still show on black. */
+.docs-ramp button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-v5-line);
+  opacity: 0.28;
+}
+
+.docs-ramp button:is(:hover, [aria-pressed="true"])::after {
   box-shadow: inset 0 0 0 1px var(--color-v5-heading);
+  opacity: 1;
 }
 
 .docs-ramp button:focus-visible {
