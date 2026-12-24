@@ -215,11 +215,14 @@ gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit
 ```
 
 `pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
-412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
-on it. Component pages also get the leak check, except the 11
-components without a parity file (`NO_PARITY_FILE` in `page-check.mjs`): theirs is reported as not run. If a page's States block does not mark the component for
-it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
-state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`.
+412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect on
+it. Component pages also get the leak check, except the 11 components without a parity file (`NO_PARITY_FILE` in
+`page-check.mjs`): theirs is reported as not run. Guide pages are reported as not run too: they are covered by the leak
+checks of the component pages, by the source test that page styles change no kit part except the listed ones, and by
+the page comparison itself, where live components must equal v1.38 except for differences with an entry. If a page's
+States block does not mark the component for it, `tests/page-leak/<id>.json` names the parity `state` and a `selector`
+that finds the one live component in that state. A page's declared differences live in `tests/page-allow/<id>.json`, in
+the allow format of `page-check.mjs`.
 Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
 ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
 rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is
