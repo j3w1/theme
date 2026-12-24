@@ -108,24 +108,18 @@ export function virtualWindow({ count, itemHeight, overscan, offset, viewport }:
   return { start, end: Math.max(start, end) };
 }
 
-/**
- * The scroll offset that shows row `index` with the given alignment, clamped to the list. With `tops` (`count + 1` long,
- * ending in the total height) every row has its own height.
- */
-export function indexOffset(
-  index: number, align: J3VirtualListAlign, input: Omit<VirtualWindowInput, "overscan"> & { tops?: ArrayLike<number> },
-): number {
-  const { count, offset, viewport, tops } = input;
+/** The scroll offset that shows row `index` with the given alignment, clamped to the list. */
+export function indexOffset(index: number, align: J3VirtualListAlign, input: Omit<VirtualWindowInput, "overscan">): number {
+  const { count, itemHeight, offset, viewport } = input;
   if (!(count > 0)) return 0;
   const row = Math.min(count - 1, Math.max(0, Number.isFinite(index) ? Math.trunc(index) : 0));
-  const top = tops ? tops[row]! : row * input.itemHeight;
-  const itemHeight = tops ? tops[row + 1]! - top : input.itemHeight;
-  const max = Math.max(0, (tops ? tops[count]! : count * itemHeight) - viewport);
+  const max = Math.max(0, count * itemHeight - viewport);
+  const top = row * itemHeight;
   const bottom = top + itemHeight - viewport;
   let to: number;
   if (align === "center") to = top - (viewport - itemHeight) / 2;
   else if (align === "end") to = bottom;
-  else if (align === "nearest") to = top < offset ? top : bottom > offset ? Math.min(top, bottom) : offset;
+  else if (align === "nearest") to = top < offset ? top : bottom > offset ? bottom : offset;
   else to = top;
   return Math.min(max, Math.max(0, to));
 }

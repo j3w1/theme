@@ -1845,6 +1845,7 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     expect(tableRowPage(0, 100, base)).toBe(3);
     expect(tableRowPage(7, 100, base)).toBe(8);
     expect(tableRowPage(7, -100, base)).toBe(4);
+    // Rows of one height: a page is the whole rows that fit.
     expect(tableRowPage(5, 100, { count: 10, rowHeight: 30 })).toBe(8);
     expect(tableRowPage(5, -20, { count: 10, rowHeight: 30 })).toBe(4);
   });
