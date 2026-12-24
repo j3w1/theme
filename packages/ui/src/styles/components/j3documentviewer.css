@@ -176,9 +176,6 @@
     place-items: start center;
     min-height: 100%;
     padding: var(--v5-size-space-16);
-    /* v1.38 has 16 px here too. Its page of the usual length then stands 1.6 px too high for the 400 px view, a range too
-       small to use, at whose end the wheel sometimes stopped. */
-    padding-bottom: 14px;
     box-sizing: border-box;
     touch-action: none;
   }

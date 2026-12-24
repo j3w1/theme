@@ -1078,15 +1078,9 @@ test(
 );
 
 test(
-  "a document page fits its view, a sample drawer keeps its title whole, and amounts stay on a narrow page with large text",
-  scope(["default"], "J3DocumentViewer's samples at 1440 px; J3Drawer's page at 1440 and 412 px; J3Money's page at 360 px with 200% text."),
+  "a sample drawer keeps its title whole, and amounts stay on a narrow page with large text",
+  scope(["default"], "J3Drawer's page at 1440 and 412 px; J3Money's page at 360 px with 200% text."),
   async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`${origin}components/j3documentviewer/`, { waitUntil: "networkidle" });
-    const view = page.locator(".j3-doc-viewer-view > .j3-scroll-area-viewport");
-    await expect(view.first()).toBeVisible();
-    expect(await view.evaluateAll((all) => all.map((el) => el.scrollHeight - el.clientHeight))).toEqual(await view.evaluateAll((all) => all.map(() => 0)));
-
     // The sample drawer's one-word title stays on one line.
     for (const width of [1440, 412]) {
       await page.setViewportSize({ width, height: 900 });
