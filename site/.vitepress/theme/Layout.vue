@@ -103,11 +103,11 @@ const pagePath = (href: string) => {
 
 const showsCrown = () => chrome.value?.routeId === "gallery-graph" && window.location.hash === "#crown";
 
-function hasSection(hash: string) {
+function findSection(hash: string) {
   try {
-    return document.getElementById(decodeURIComponent(hash).slice(1)) !== null;
+    return document.getElementById(decodeURIComponent(hash).slice(1));
   } catch {
-    return false; // Not a valid escape, so no section has that name.
+    return null; // Not a valid escape, so no section has that name.
   }
 }
 
@@ -133,7 +133,7 @@ function settle(to: string) {
     // A new page without the #section in the address opens at its title, like one without a #section. An old
     // section name has been replaced in the address by now, so it is read again.
     const section = window.location.hash;
-    const atTop = !section || (!samePage && !hasSection(section));
+    const atTop = !section || (!samePage && !findSection(section));
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
@@ -146,8 +146,13 @@ function settle(to: string) {
       restoring = false;
       if (view && atTop) view.scrollTop = 0;
     }
-    // VitePress itself moves the focus to a #section. Leaving the full-width view removes the link that had it.
-    if ((!samePage && atTop) || (leftCrown && !hasSection(section))) focusTitle();
+    // VitePress itself moves the focus to a #section, but not for an address typed by hand. Leaving the full-width
+    // view removes the link that had the focus and makes the page narrower, so the section is found again here.
+    const target = leftCrown ? findSection(section) : null;
+    if (target) {
+      if (saved === undefined) target.scrollIntoView();
+      target.focus({ preventScroll: true });
+    } else if ((!samePage && atTop) || leftCrown) focusTitle();
     follow();
   });
 }
