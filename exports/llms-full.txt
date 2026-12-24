@@ -2761,7 +2761,7 @@ Keep related commands together and swipe a long group to reach the rest.
 
 ## Keyboard
 
-Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.
+Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press. It is v5 focus red, and v5 heading on a primary button and on a pressed primary or danger toggle.
 
 ## Accessibility
 
@@ -2788,6 +2788,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-select`
 - `--color-v5-selected`
@@ -4087,7 +4088,7 @@ Use the main action directly or open its alternatives in a sheet.
 
 ## Keyboard
 
-Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the J3Menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives in J3Menu and focus the first or last enabled item. Inside the open menu, ArrowDown, ArrowUp, ArrowRight, ArrowLeft, Home and End move roving focus across enabled items (skipping disabled items and dividers), Enter or Space chooses an option (emitting select with the original option, closing the menu and returning focus to the trigger), Escape closes the menu and returns focus to the trigger, and Tab, outside press, or moving focus to the main half closes the menu. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press.
+Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the J3Menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives in J3Menu and focus the first or last enabled item. Inside the open menu, ArrowDown, ArrowUp, ArrowRight, ArrowLeft, Home and End move roving focus across enabled items (skipping disabled items and dividers), Enter or Space chooses an option (emitting select with the original option, closing the menu and returning focus to the trigger), Escape closes the menu and returns focus to the trigger, and Tab, outside press, or moving focus to the main half closes the menu. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press. On the primary and danger fills the ring is v5 heading, so it stands out from the red.
 
 ## Accessibility
 
@@ -10852,7 +10853,7 @@ Choose stacked rows for short records or scroll a wide table with the first colu
 
 ## Keyboard
 
-Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge. When error is set, the J3ErrorState Retry button is reachable by Tab.
+Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button). When error is set, the J3ErrorState Retry button is reachable by Tab.
 
 ## Accessibility
 

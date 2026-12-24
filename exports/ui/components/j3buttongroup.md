@@ -51,7 +51,7 @@ Keep related commands together and swipe a long group to reach the rest.
 
 ## Keyboard
 
-Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press.
+Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press. It is v5 focus red, and v5 heading on a primary button and on a pressed primary or danger toggle.
 
 ## Accessibility
 
@@ -78,6 +78,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-bright`
 - `--color-v5-canvas`
+- `--color-v5-heading`
 - `--color-v5-hover`
 - `--color-v5-select`
 - `--color-v5-selected`

@@ -73,6 +73,12 @@
 
   /* A14: the more specific v1.38 group rule wins at -3 px, including on a toggle. */
   .j3-button-group > .j3-button:focus-visible { z-index: 4; outline-offset: -3px; }
+  /* On a primary button, or a pressed primary or danger toggle, that ring sits on a red fill: heading white keeps it visible. */
+  @media (forced-colors: none) {
+    .j3-button-group > :is(.j3-button--primary:not([aria-pressed="false"]), .j3-toggle-button.j3-button--danger[aria-pressed="true"]):focus-visible {
+      outline-color: var(--color-v5-heading);
+    }
+  }
 
   .j3-button-group > .j3-button + .j3-button::before {
     content: "";

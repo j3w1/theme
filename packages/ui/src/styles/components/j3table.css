@@ -220,6 +220,14 @@
     outline-offset: -3px;
   }
 
+  /* On a filled button, toggle or split button in a cell the ring sits on a red fill: heading white keeps it visible. */
+  @media (forced-colors: none) {
+    .j3-table .j3-button:is(.j3-button--primary:not([aria-pressed="false"]), .j3-toggle-button.j3-button--danger[aria-pressed="true"]):focus-visible,
+    .j3-table .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible {
+      outline-color: var(--color-v5-heading);
+    }
+  }
+
   .j3-table-sr {
     position: absolute;
     width: 1px;
