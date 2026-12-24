@@ -1,16 +1,11 @@
 <script setup lang="ts">
-import { J3QuickActions, type J3QuickActionItem } from "@j3w1/ui";
+import { J3QuickActions } from "@j3w1/ui";
 import ExampleGroup from "../parts/ExampleGroup.vue";
-
-const actions: readonly J3QuickActionItem[] = [
-  { id: "add", label: "Add", icon: "add", tone: "in" },
-  { id: "send", label: "Send", icon: "send", tone: "out" },
-  { id: "request", label: "Request", icon: "request", tone: "in" },
-];
+import { quickActions } from "../parts/finance-samples";
 </script>
 
 <template>
   <ExampleGroup caption="Three common actions">
-    <J3QuickActions :items="actions" />
+    <J3QuickActions :items="quickActions" />
   </ExampleGroup>
 </template>
