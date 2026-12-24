@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — pagination
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-tEgxWgnc6gmEvMTHjF+4fUuiwNn/R6l2yTTWErB2JE8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-56v+DeK0B/P4+9yhXgIXLRCt9VeYZfO/QgY+y2S7BIg=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/pagination.json
 spec: spec/components/pagination.md  site: https://j3w1.github.io/theme/reference/#c-pagination
 maturity: stable  priority: R1
