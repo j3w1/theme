@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
+import { computed, createTextVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -14,6 +14,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
+  tableColumnTracker,
   tableDefaults,
   tableRowId,
   tableRowIndexOffset,
@@ -124,6 +125,8 @@ watch(
 );
 
 const sourceColumns = computed<readonly J3TableColumn[]>(() => props.columns ?? []);
+const trackColumns = tableColumnTracker();
+const columnRenderKeys = computed(() => trackColumns(sourceColumns.value));
 const sourceRows = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 const selectedList = computed<readonly J3TableRowKey[]>(() => props.selected ?? []);
 
@@ -460,6 +463,10 @@ const ownTable = () => rootEl.value?.querySelector<HTMLTableElement>(":scope > .
 
 // Custom cells, or anything that is or might be editable here. Once seen, the table keeps all its rows for good.
 const mayHoldEdits = ref(false);
+// Plain cells then get the guarded renderer (CellText), unless it was typing that gave the table away: changing the
+// renderer at that point would itself redraw the edited cell.
+const guardCells = ref(false);
+let typing = false;
 function checkEditing(): void {
   if (mayHoldEdits.value) return;
   const body = ownTable()?.tBodies[0] ?? rootEl.value;
@@ -471,6 +478,7 @@ function checkEditing(): void {
       body.querySelector("tr[contenteditable], tr:not(.j3-table-empty-row) > td :is([contenteditable], input, textarea, select), td[contenteditable]")
     )),
   );
+  guardCells.value = mayHoldEdits.value && !typing;
 }
 checkEditing();
 onBeforeUpdate(checkEditing);
@@ -480,7 +488,11 @@ function onDocumentInput(event: Event): void {
   const body = ownTable()?.tBodies[0];
   const target = event.target as Node;
   if (body?.contains(target)) mayHoldEdits.value ||= !(target as Element).closest?.(".j3-table-empty-row");
-  else if (body && target.contains(body)) checkEditing();
+  else if (body && target.contains(body)) {
+    typing = true;
+    checkEditing();
+    typing = false;
+  }
 }
 
 const canWindow = computed(() =>
@@ -627,17 +639,37 @@ function onFocusout(): void {
   });
 }
 
-// Keep focus on the same row while it stays displayed, and in view after a sort or when windowing starts.
-let focused: HTMLElement | null = null;
-const sortOrder = computed(() => `${sortState.value?.direction} ${sortState.value?.key}`);
-watch(visibleRows, () => {
-  focused = canWindow.value && pinnedIndexes.value.length ? (document.activeElement as HTMLElement | null) : null;
+// An update can move the focused control, which drops its focus, or remove it. Give focus back to a moved control with
+// its text selection; when a row or its action is gone, hand focus to the toolbar. Focus that went elsewhere stays there.
+let focused: { el: HTMLElement; inBody: boolean; caret: Parameters<HTMLInputElement["setSelectionRange"]> | null } | null = null;
+onBeforeUpdate(() => {
+  const el = document.activeElement as HTMLElement | null;
+  const table = ownTable();
+  if (!el || !table?.contains(el)) { focused = null; return; }
+  const { selectionStart: start, selectionEnd: end, selectionDirection: direction } = el as HTMLInputElement;
+  focused = {
+    el,
+    inBody: Boolean(table.tBodies[0]?.contains(el)),
+    caret: typeof start === "number" ? [start, end, direction ?? undefined] : null,
+  };
 });
-watch([visibleRows, windowed, sortOrder], ([, isWindowed, order], [, wasWindowed, previousOrder]) => {
-  const el = focused;
+function restoreFocus(): void {
+  const last = focused;
   focused = null;
-  if (!el || !canWindow.value) return;
-  if (el.isConnected && document.activeElement === document.body) el.focus({ preventScroll: true });
+  if (!last || document.activeElement !== document.body) return;
+  if (last.el.isConnected) {
+    last.el.focus({ preventScroll: true });
+    if (last.caret) (last.el as HTMLInputElement).setSelectionRange(...last.caret);
+  } else if (last.inBody) {
+    rootEl.value?.querySelector<HTMLElement>(":scope > .j3-data-table-toolbar > .j3-switch")?.focus({ preventScroll: true });
+  }
+}
+onUpdated(restoreFocus);
+
+// Keep the focused row in view after a sort or when windowing starts.
+const sortOrder = computed(() => `${sortState.value?.direction} ${sortState.value?.key}`);
+watch([visibleRows, windowed, sortOrder], ([, isWindowed, order], [, wasWindowed, previousOrder]) => {
+  restoreFocus();
   const index = rowIndexOf(document.activeElement);
   if (index >= 0 && isWindowed && (!wasWindowed || order !== previousOrder)) scrollToIndex(index, "nearest");
 }, { flush: "post" });
@@ -838,6 +870,33 @@ function createHighlight(query: string): (value: unknown) => VNode {
   };
 }
 
+// In an editable table, a cell that someone edited in place stays exactly as they left it, whatever the search does next.
+const CellText = defineComponent({
+  props: { text: { type: String, required: true }, query: { type: String, required: true } },
+  setup(cell) {
+    const self = getCurrentInstance()!;
+    let td: HTMLElement | null = null;
+    let drawn = "";
+    let shown = { text: cell.text, query: cell.query };
+    let edited = false;
+    const remember = () => {
+      if (edited) return;
+      td = (self.subTree.el as Node | null)?.parentElement ?? null;
+      drawn = td?.innerHTML ?? "";
+    };
+    onMounted(remember);
+    onUpdated(remember);
+    return () => {
+      const next = { text: cell.text, query: cell.query };
+      edited = mayHoldEdits.value && td !== null && td.innerHTML !== drawn;
+      if (!edited) shown = next;
+      return shown.query
+        ? h(J3Match, { ...shown, selectable: resolvedSelectable.value })
+        : createTextVNode(shown.text);
+    };
+  },
+});
+
 function resolveCurrency(col: J3TableColumn, row: J3TableRow): string {
   if (typeof row.currency === "string" && row.currency) return row.currency;
   return tableColumnObject(col)?.currency || "USD";
@@ -914,7 +973,7 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
         <tr class="j3-data-table-filters" :aria-rowindex="windowed ? 2 : undefined">
           <th v-if="numbersState" />
           <th v-if="selectRows" />
-          <th v-for="(col, colIdx) in sourceColumns" :key="`filter-${tableColumnKey(col)}-${colIdx}`">
+          <th v-for="(col, colIdx) in sourceColumns" :key="columnRenderKeys[colIdx]">
             <J3Select
               v-if="isColumnFilterOptions(col)"
               :model-value="filtersState[tableColumnKey(col)] ?? ''"
@@ -994,11 +1053,10 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
           :kind="resolveTableMoneyKind(column, row)"
           :selectable="resolvedSelectable"
         />
-        <J3Match
-          v-else-if="cellQuery(column)"
+        <CellText
+          v-else-if="cellQuery(column) || guardCells"
           :text="formatTableCellText(value)"
           :query="cellQuery(column)"
-          :selectable="resolvedSelectable"
         />
         <template v-else>{{ formatTableCellText(value) }}</template>
       </template>
