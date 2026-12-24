@@ -22,7 +22,7 @@ const message = ref("");
 </script>
 
 <template>
-  <J3Stack>
+  <J3Stack class="composers">
     <J3Composer
       v-for="state in states"
       :key="state"
@@ -39,6 +39,13 @@ const message = ref("");
     {{ message }}
   </J3Stack>
 </template>
+
+<style scoped>
+.composers {
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+</style>
 ```
 
 ## Usage
