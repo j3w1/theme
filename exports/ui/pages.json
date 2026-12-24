@@ -10595,24 +10595,30 @@
     {
       "id": "icons",
       "title": "Icons",
-      "description": "Icon symbols, strokes, sizing and accessible labelling.",
+      "description": "Find the symbol name for a task and preview its size before using it in a control.",
       "sections": [
         {
-          "id": "icon-set",
-          "title": "Icon set",
+          "id": "the-set",
+          "title": "The set",
           "paragraphs": [
-            "Choose a familiar glyph. Provide an accessible label on the button. The small rose chevron belongs to dropdowns. The solid triangle marks a disclosure or tree branch.",
-            "Find the symbol name for a task and preview its size before using it in a control.",
-            "Search in English, Spanish or Chinese: box, caja or 纸箱 all find the carton. Turn on Brand colour to compare platform marks.",
+            "Search in English, Spanish or Chinese: `box`, `caja` or `纸箱` all find the carton. Turn on Brand colour to compare platform marks.",
             "Marks belong to their respective owners. These examples imply no affiliation, endorsement or payment acceptance. Check the owner’s guidelines before use. The Android robot is adapted from work by Google under CC BY 3.0."
           ],
           "bullets": []
         },
         {
-          "id": "sizing-and-stroke",
-          "title": "Sizing and stroke",
+          "id": "sizes",
+          "title": "Sizes",
           "paragraphs": [
             "The size control previews interface icons from 12 to 24 px."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "glyphs-vs-icons",
+          "title": "Status glyphs vs icons",
+          "paragraphs": [
+            "Choose a familiar glyph. Provide an accessible label on the button. The small rose chevron belongs to dropdowns. The solid triangle marks a disclosure or tree branch."
           ],
           "bullets": []
         }

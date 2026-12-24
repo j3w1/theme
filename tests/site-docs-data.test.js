@@ -335,3 +335,29 @@ test("one component list sets the order everywhere: complete, without duplicates
   assert.deepEqual(only(buildSearchItems(detailed).map(({ value }) => value)), ids, "search");
   assert.deepEqual(only(detailed.orderedRoutes.map(({ id }) => id)), ids, "llms.txt and the Markdown twins");
 });
+
+test("the Icons page lists each icon the kit draws once, with search words in three languages for every tagged one", async () => {
+  const read = async (path) => JSON.parse(await readText(path));
+  const [listed, paths, glyphs, brands, display] = await Promise.all([
+    read("site/.vitepress/theme/pages/icons.json"),
+    read("packages/ui/src/icons/paths.json"),
+    read("packages/ui/src/icons/glyphs.json"),
+    readText("packages/ui/src/icons/brand-registry.ts"),
+    import("../packages/ui/src/metadata/display.ts"),
+  ]);
+  const drawn = new Set([
+    "j3w1",
+    ...Object.keys(paths),
+    ...Object.keys(glyphs.line),
+    ...Object.keys(glyphs.role).map((name) => `rm-${name}`),
+    ...[...Object.keys(glyphs.status), ...Object.keys(display.STATUS_GLYPHS)].map((name) => `sg-${name}`),
+    ...brands.match(/KNOWN_BRANDS =\s*"([^"]+)"/)[1].split("|").filter(Boolean),
+  ]);
+  assert.deepEqual(listed.map(({ name }) => name).sort(), [...drawn].sort());
+  for (const { name, set, en, es, zh } of listed) {
+    assert.match(set, /^(?:platform|work|interface)$/, name);
+    assert.ok([en, es, zh].every(Boolean) || ![en, es, zh].some(Boolean), `${name} has words in all three languages or none`);
+  }
+  const carton = listed.find(({ name }) => name === "carton");
+  for (const word of ["box", "caja", "纸箱"]) assert.ok(`${carton.en} ${carton.es} ${carton.zh}`.includes(word), word);
+});

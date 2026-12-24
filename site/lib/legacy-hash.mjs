@@ -93,6 +93,10 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "cat-developer": anchorFor.siteCategory("Developer tools"),
     "cat-files": anchorFor.siteCategory("Documents and media"),
   }),
+  "/icons/": Object.freeze({
+    "icon-set": anchorFor.siteSection("the-set"),
+    "sizing-and-stroke": anchorFor.siteSection("sizes"),
+  }),
   "/scrollbar/": Object.freeze({
     "indicator-behaviour": anchorFor.siteSection("frozen-states"),
     "scroll-memory": anchorFor.siteSection("state-table"),

@@ -461,6 +461,8 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/colour/", "#status-colours", "", "/theme/colour/#statuses", "statuses"],
     ["/theme/spacing-and-density/", "#scale", "", "/theme/spacing-and-density/#spacing-steps", "spacing-steps"],
     ["/theme/motion/", "#durations", "", "/theme/motion/#tokens", "tokens"],
+    ["/theme/icons/", "#icon-set", "", "/theme/icons/#the-set", "the-set"],
+    ["/theme/icons/", "#sizing-and-stroke", "", "/theme/icons/#sizes", "sizes"],
     ["/theme/scrollbar/", "#indicator-behaviour", "", "/theme/scrollbar/#frozen-states", "frozen-states"],
     ["/theme/scrollbar/", "#scroll-memory", "", "/theme/scrollbar/#state-table", "state-table"],
     ["/theme/tokens/", "#token-groups", "", "/theme/tokens/#all-tokens", "all-tokens"],
