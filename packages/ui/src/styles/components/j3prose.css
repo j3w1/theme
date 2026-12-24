@@ -61,7 +61,8 @@
     line-height: calc(1.384615rem * 0.8125);
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
-     in the prose is never styled by it, neither its root margin nor its internals. A kit component root carries
+     in the prose is never styled by it, neither its root margin nor its internals, except the outer margin of J3Code
+     and J3Callout (A294, below). A kit component root carries
      data-j3-cmp; J3Button and J3CopyButton carry none, so they are named by their classes. The prose's own Markdown
      tables (.j3-prose-table) and Markdown fenced code blocks (.j3-prose-code) join the 12 px prose flow rhythm; the
      @scope below still stops at J3Code to preserve slotted J3Code styles. The v-j3-selectable directive marks plain

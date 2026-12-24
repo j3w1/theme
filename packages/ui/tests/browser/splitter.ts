@@ -16,8 +16,8 @@ const example = bound("split-example", 38, { min: 10, max: 80 });
 const stacked = bound("split-stack", 45, { min: 25, max: 70, label: "Resize order list", stack: true });
 const plain = bound("split-plain", 42);
 
-// A294: long names in a narrow pane, alone and in a J3Stack, beside a table and a code block with their own wrapping.
-const NAME = "a-very-long-file-name-without-any-space.vue";
+// A294: long names in a narrow pane (no hyphen or space, so only overflow-wrap can break them), alone and in a J3Stack, beside a table and a code block with their own wrapping.
+const NAME = "a_very_long_file_name_without_any_space.vue";
 const narrow = () => h(J3Splitter, { id: "split-names", modelValue: 38, label: "Resize names" }, {
   first: () => [
     h("span", { class: "long-name" }, NAME),
