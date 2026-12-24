@@ -736,6 +736,22 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     } finally { table.unmount(); }
   });
 
+  it.each([
+    { how: "with the empty list", steps: [{ rows: [], selected: [0, 2] }, { rows: "back" }] },
+    { how: "after the empty list", steps: [{ rows: [] }, { selected: [0, 2] }, { rows: "back" }] },
+    { how: "with the returning rows", steps: [{ rows: [] }, { rows: "back", selected: [0, 2] }] },
+  ])("reads a selection set $how by place when the same rows return in another order", async ({ steps }) => {
+    const rows: J3TableRow[] = [{ name: "A" }, { name: "B" }, { name: "C" }];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows, selectRows: true, selected: [0] as number[] } });
+    try {
+      for (const step of steps) {
+        await table.setProps({ ...step, ...(step.rows ? { rows: step.rows === "back" ? [...rows].reverse() : [] } : {}) } as { rows?: J3TableRow[]; selected?: number[] });
+      }
+      expect(ticks(table)).toEqual(["true", undefined, "true"]);
+      expect(table.emitted("update:selected")).toBeUndefined();
+    } finally { table.unmount(); }
+  });
+
   it("ticks no new row when an old selection holds a number through an empty list", async () => {
     const table = mount(J3DataTable, {
       props: { columns: ["name"], rows: [{ name: "A" }] as J3TableRow[], selectRows: true, selected: [0, 2] },

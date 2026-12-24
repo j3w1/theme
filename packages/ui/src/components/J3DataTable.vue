@@ -339,6 +339,12 @@ function recomputeRowIdentity(together = false): void {
     }
   }
 
+  // The first rows are the ones that the selection was made for, so the next free number may be a selected one. It may
+  // not while an earlier row still holds a key: that shifts the numbers, and a row would get another one's tick.
+  // Nobody means a number from before then, so every row is numbered by its place, also one that returns.
+  const firstRows = !previous.entries.length && !reserved.size;
+  if (firstRows) numberByOwner.clear();
+
   // IDs come first. A row without an ID keeps its number unless an ID claims it.
   const taken = new Set<J3TableRowKey>();
   const withId = new Set<RowOwner>();
@@ -353,9 +359,6 @@ function recomputeRowIdentity(together = false): void {
   }
   for (const number of numberByOwner.values()) taken.add(number);
 
-  // The first rows are the ones that the selection was made for, so the next free number may be a selected one. It may
-  // not while an earlier row still holds a key: that shifts the numbers, and a row would get another one's tick.
-  const firstRows = !previous.entries.length && !reserved.size;
   const selectedKeys = new Set(knownSelected);
   const refByKey = new Map<J3TableRowKey, RowRef>();
   const keyByOwner = new Map<RowOwner, J3TableRowKey>();
