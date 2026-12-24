@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
-  gridPoint, groupDraft, numberFieldDefaults, numberText,
+  gridPoint, groupDraft, numberFieldDefaults, numberText, ungroup,
   type J3NumberFieldEvents, type J3NumberFieldProps, type J3NumberFieldSlots,
 } from "../metadata/number-field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -20,10 +20,15 @@ const selectable = useSelectable("content", () => props.selectable);
 const attrs = useControlAttrs();
 const box = useTemplateRef<HTMLDivElement>("box");
 const input = useTemplateRef<HTMLInputElement>("input");
+const plainInput = useTemplateRef<HTMLInputElement>("plainInput");
+// A form gets the plain number from a hidden input under the app's name; the visible one shows 1,234 and −5.
+const formName = computed(() => attrs.control.value.name as string | undefined);
+const formId = computed(() => attrs.control.value.form as string | undefined);
 
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
 const model = useModel(props, "modelValue");
 const value = computed(() => model.value ?? props.min);
+const initial = value.value;
 const configurationError = computed(() => {
   if (!Number.isFinite(props.min) || !Number.isFinite(props.max)) return "Bounds must be finite.";
   if (props.min > props.max) return "Minimum must not exceed maximum.";
@@ -35,6 +40,7 @@ const draft = ref(numberText(value.value));
 const problem = ref(false);
 const read = computed(() => point(draft.value));
 const valid = computed(() => read.value !== undefined);
+const plain = computed(() => String(read.value ?? ungroup(draft.value)));
 const decimal = computed(() => !Number.isInteger(props.min) || !Number.isInteger(props.step));
 const digits = computed(() => {
   const places = Math.max(...[props.min, props.step].map(n => numberText(n).split(".")[1]?.length ?? 0));
@@ -54,6 +60,7 @@ function syncNative(el: HTMLInputElement | null = input.value) {
   if (!el) return;
   if (el.value !== draft.value) el.value = draft.value;
   el.setCustomValidity(configurationError.value ?? (valid.value ? "" : rangeMessage.value));
+  if (plainInput.value) plainInput.value.value = plain.value;
 }
 watch(input, el => syncNative(el), { flush: "sync" });
 watch(box, (el, _, onCleanup) => {
@@ -98,6 +105,23 @@ function set(next: number | undefined) {
   syncNative();
   model.value = next;
 }
+// The browser would only empty the visible text. Its reset follows this event and writes defaultValue.
+function reset(event: Event) {
+  const el = input.value;
+  if (!el || event.defaultPrevented || event.target !== el.form) return;
+  const next = point(numberText(initial)) ?? value.value;
+  draft.value = el.defaultValue = numberText(next);
+  problem.value = false;
+  syncNative();
+  model.value = next;
+}
+// Listening at the root finds the form also when a form attribute names it, and after the app's own reset listeners.
+let root: Node | undefined;
+onMounted(() => {
+  root = input.value?.getRootNode();
+  root?.addEventListener("reset", reset);
+});
+onUnmounted(() => root?.removeEventListener("reset", reset));
 // A stepper is available exactly when one step in its direction changes the value that way.
 function canStep(direction: number) {
   const next = point(numberText(value.value), direction);
@@ -198,6 +222,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
         class="j3-number-field-input"
         v-bind="attrs.control.value"
         :id="wiring.id"
+        :name="undefined"
         type="text"
         :inputmode="decimal ? 'decimal' : 'numeric'"
         enterkeyhint="done"
@@ -234,6 +259,7 @@ defineExpose({ focus: () => input.value?.focus(), increment: () => adjust(1), de
       </button>
       <span v-if="slots.suffix" class="j3-number-field-addon"><slot name="suffix" /></span>
     </div>
+    <input v-if="formName" ref="plainInput" type="hidden" :name="formName" :form="formId" :value="plain" :disabled="wiring.disabled" />
     <span v-if="message" :id="wiring.errorId" class="j3-number-field-error" role="alert"><span aria-hidden="true">× </span>{{ message }}</span>
   </div>
 </template>

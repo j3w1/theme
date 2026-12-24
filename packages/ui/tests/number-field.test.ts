@@ -845,3 +845,95 @@ it("delivers raw same-tick input events when a host attaches onInput/onInputOnce
     vi.restoreAllMocks();
   }
 });
+
+// #904: a server cannot read "1,234" or "−5" (U+2212).
+it("gives a native form the plain number once under its name, and nothing while disabled (#904)", async () => {
+  const props = ref<{ modelValue: number; disabled?: boolean }>({ modelValue: 1234 });
+  const off = ref(false);
+  const wrapper = mount(defineComponent(() => () => h("form", [
+    h(J3Fieldset, { legend: "Limits", disabled: off.value }, () =>
+      h(J3NumberField, { name: "limit", label: "Limit", min: -5000, max: 5000, step: 0.5, ...props.value })),
+  ])), { attachTo: document.body });
+  const sent = () => new FormData(wrapper.get("form").element as HTMLFormElement).getAll("limit");
+  const input = wrapper.get<HTMLInputElement>("input.j3-number-field-input");
+  expect(input.element.value).toBe("1,234");
+  expect(sent()).toEqual(["1234"]);
+  for (const [modelValue, shown, plain] of [[-5, "−5", "-5"], [-1234.5, "−1,234.5", "-1234.5"], [0, "0", "0"]] as const) {
+    props.value = { modelValue };
+    await nextTick();
+    expect(input.element.value).toBe(shown);
+    expect(sent()).toEqual([plain]);
+  }
+  await input.setValue("2345");
+  expect(input.element.value).toBe("2,345");
+  expect(sent()).toEqual(["2345"]);
+  // A refused draft blocks the submit and is sent as typed; so is an empty one.
+  await input.setValue("9999");
+  expect(input.element.validity.customError).toBe(true);
+  expect(sent()).toEqual(["9999"]);
+  await input.setValue("");
+  expect(sent()).toEqual([""]);
+  await input.setValue("7");
+  expect(sent()).toEqual(["7"]);
+
+  props.value = { modelValue: 7, disabled: true };
+  await nextTick();
+  expect(sent()).toEqual([]);
+  props.value = { modelValue: 7 };
+  off.value = true;
+  await nextTick();
+  expect(sent()).toEqual([]);
+  off.value = false;
+  await nextTick();
+  expect(sent()).toEqual(["7"]);
+  wrapper.unmount();
+});
+
+it("adds no hidden input without a name and passes the form attribute to both inputs (#904)", () => {
+  const plain = field();
+  expect(plain.findAll("input")).toHaveLength(1);
+  const wrapper = mount(J3NumberField, {
+    props: { label: "Limit", min: 0, max: 5000, modelValue: 1234 }, attrs: { name: "limit", form: "order" },
+  });
+  const [shown, hidden] = wrapper.findAll("input");
+  expect(shown!.attributes("form")).toBe("order");
+  expect(shown!.attributes("name")).toBeUndefined();
+  expect(hidden!.attributes()).toMatchObject({ type: "hidden", name: "limit", form: "order", value: "1234" });
+  wrapper.unmount();
+});
+
+it("goes back to its first value when the form is reset, unless the app cancels the reset (#904)", async () => {
+  const model = ref(1234);
+  const cancel = ref(true);
+  const wrapper = mount(defineComponent(() => () => h("form", {
+    onReset(event: Event) { if (cancel.value) event.preventDefault(); },
+  }, [
+    h(J3NumberField, {
+      name: "limit", label: "Limit", min: 0, max: 5000, modelValue: model.value,
+      "onUpdate:modelValue": (next: number) => { model.value = next; },
+    }),
+    h(J3NumberField, { name: "free", label: "Free", min: 2, max: 9 }),
+  ])), { attachTo: document.body });
+  const form = wrapper.get("form").element as HTMLFormElement;
+  const [limit, free] = wrapper.findAll<HTMLInputElement>("input.j3-number-field-input");
+  const sent = () => [...new FormData(form).entries()];
+  await limit!.setValue("2345");
+  await free!.setValue("7");
+  form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }));
+  await nextTick();
+  expect(model.value).toBe(2345);
+  expect(sent()).toEqual([["limit", "2345"], ["free", "7"]]);
+
+  await limit!.setValue("9999");
+  await limit!.trigger("blur");
+  expect(wrapper.find("[role=alert]").exists()).toBe(true);
+  cancel.value = false;
+  form.reset();
+  await nextTick();
+  expect(model.value).toBe(1234);
+  expect([limit!.element.value, free!.element.value]).toEqual(["1,234", "2"]);
+  expect(sent()).toEqual([["limit", "1234"], ["free", "2"]]);
+  expect(limit!.element.validity.customError).toBe(false);
+  expect(wrapper.find("[role=alert]").exists()).toBe(false);
+  wrapper.unmount();
+});
