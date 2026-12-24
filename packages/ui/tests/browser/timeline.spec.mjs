@@ -105,7 +105,7 @@ test("J3Timeline reflows without horizontal overflow at 1440, 412 and 320 px and
   category: "reflow",
   states: ["done", "current", "pending"],
   variants: ["progress", "meta", "stepper", "day"],
-  note: "Chromium viewport reflow at 1440, 412 and 320 px plus 200% root text scale confirming zero horizontal overflow.",
+  note: "Chromium viewport reflow at 1440, 412 and 320 px plus 200% root text scale confirming zero horizontal overflow, and the row gap of a stepper that wraps.",
 }), async ({ page }) => {
   await fixture(page);
   for (const width of [1440, 412, 320]) {
@@ -113,6 +113,14 @@ test("J3Timeline reflows without horizontal overflow at 1440, 412 and 320 px and
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `overflow at ${width}px`).toBeLessThanOrEqual(0);
   }
+  // A stepper that wraps keeps its own 8 px between the rows (A377).
+  await page.setViewportSize({ width: 412, height: 900 });
+  const rows = await page.locator("#tl-wrap > li").evaluateAll((items) => items.map((item) => {
+    const box = item.getBoundingClientRect();
+    return { top: box.top, bottom: box.bottom };
+  }));
+  expect(rows.map((row) => row.top > rows[0].top)).toEqual([false, false, false, true]);
+  expect(rows[3].top - rows[0].bottom).toBeCloseTo(8, 1);
   await page.setViewportSize({ width: 320, height: 900 });
   await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
   const scaledOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
