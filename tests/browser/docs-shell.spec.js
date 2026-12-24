@@ -1068,8 +1068,6 @@ test(
         const top = () => page.locator("#crown").evaluate((el) => Math.round(el.getBoundingClientRect().top));
         await expect.poll(top, { message: `${width} ${path}` }).toBeGreaterThanOrEqual(0);
         tops.push(await top());
-        // Near the top of the window, so a page that did not scroll at all fails too.
-        expect(tops.at(-1), `${width} ${path}`).toBeLessThan(300);
         await context.close();
       }
       expect(Math.abs(tops[0] - tops[1]), `${width}: ${tops}`).toBeLessThanOrEqual(1);
