@@ -115,3 +115,26 @@ export const watchlistSummary = [
   { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
   { label: "EUR / USD", value: "1.0842", changePct: 0.15 },
 ];
+
+export const priceSeries = [
+  { label: "Nov 15", value: 118200 },
+  { label: "Nov 19", value: 119450 },
+  { label: "Nov 23", value: 117100 },
+  { label: "Nov 27", value: 116400 },
+  { label: "Dec 01", value: 118900 },
+  { label: "Dec 04", value: 121300 },
+  { label: "Dec 07", value: 120600 },
+  { label: "Dec 10", value: 123100 },
+  { label: "Dec 12", value: 124250 },
+  { label: "Dec 14", value: 126480 },
+];
+
+export const dailyCandles = [
+  { label: "Mon", open: 7.2412, high: 7.2524, low: 7.2398, close: 7.2491 },
+  { label: "Tue", open: 7.2491, high: 7.2558, low: 7.2437, close: 7.2462 },
+  { label: "Wed", open: 7.2462, high: 7.2512, low: 7.2415, close: 7.2502 },
+  { label: "Thu", open: 7.2502, high: 7.2632, low: 7.2468, close: 7.2616 },
+  { label: "Fri", open: 7.2616, high: 7.2681, low: 7.2523, close: 7.2564 },
+  { label: "Mon 8", open: 7.2564, high: 7.2603, low: 7.2482, close: 7.2519 },
+  { label: "Tue 9", open: 7.2519, high: 7.2584, low: 7.2498, close: 7.2572 },
+];
