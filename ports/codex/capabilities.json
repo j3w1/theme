@@ -242,7 +242,7 @@
     "color.code.bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.bracket-match": {
       "state": "unsupported",
@@ -252,17 +252,17 @@
     "color.code.caret": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.current-line": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.gutter-bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.gutter-rule": {
       "state": "unsupported",
@@ -322,7 +322,7 @@
     "color.code.line-number": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.line-number-active": {
       "state": "unsupported",
@@ -342,12 +342,12 @@
     "color.code.search-match-bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.selection-bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.attribute": {
       "state": "out-of-scope",
@@ -382,12 +382,12 @@
     "color.code.syntax.heading": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.invalid": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.keyword": {
       "state": "out-of-scope",
@@ -437,7 +437,7 @@
     "color.code.whitespace": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diagnostic.error.bg": {
       "state": "out-of-scope",
@@ -497,7 +497,7 @@
     "color.diff.added.bg": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.added.emphasis": {
       "state": "unsupported",
@@ -527,17 +527,17 @@
     "color.diff.modified.bg": {
       "state": "unsupported",
       "surface": "editor-surfaces",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.modified.gutter": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.removed.bg": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.removed.emphasis": {
       "state": "unsupported",
@@ -1912,12 +1912,12 @@
     "color.text.accent": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.accent-strong": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.bright": {
       "state": "out-of-scope",
@@ -1952,7 +1952,7 @@
     "color.text.link": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.link-hover": {
       "state": "out-of-scope",
