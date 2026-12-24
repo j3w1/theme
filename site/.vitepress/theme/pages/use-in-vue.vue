@@ -136,7 +136,7 @@ ${END}
 const open = defineModel<boolean>("open", { required: true })`,
   typed: `type Project = { id: string, label: string, count: number }
 const selected = ref<Project["id"]>("draft")`,
-  slots: `<script setup lang="ts">
+  slots: `<script setup>
 import { J3Badge, J3Table, J3Text } from '@j3w1/ui'
 
 const projects = [{ id: 'draft', label: 'Draft', count: 5 }, { id: 'review', label: 'Review', count: 2 }]

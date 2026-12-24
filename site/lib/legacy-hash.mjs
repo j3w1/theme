@@ -43,6 +43,18 @@ export const COMPONENT_SECTION_ALIASES = Object.freeze({
 });
 
 export const PAGE_SECTION_ALIASES = Object.freeze({
+  "/": Object.freeze({
+    start: anchorFor.siteSection("start-here"),
+  }),
+  "/changelog/": Object.freeze({
+    releases: anchorFor.siteSection("v5-0-0"),
+  }),
+  "/playground/": Object.freeze({
+    "interactive-playground": anchorFor.siteSection("component"),
+  }),
+  "/app-themes/": Object.freeze({
+    "supported-apps": anchorFor.siteSection("all-apps"),
+  }),
   "/introduction/": Object.freeze({
     "principles-at-a-glance": anchorFor.siteSection("principles"),
   }),

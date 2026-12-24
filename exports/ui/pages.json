@@ -8884,18 +8884,7 @@
           "paragraphs": [
             "10 components across Page, Arrange, Surface."
           ],
-          "bullets": [
-            "J3Card: Separate a small, self-contained summary from its surroundings.",
-            "J3Cluster: Group short labels or actions in a row that can wrap.",
-            "J3Grid: Lay out equally important summaries in columns.",
-            "J3Page: Frame a complete view with a single primary title.",
-            "J3PageHeader: Align a title, count and action without adding a panel.",
-            "J3Panel: Keep a scannable group of records and its actions together.",
-            "J3Provider: Set shared defaults for a subtree without changing every child.",
-            "J3ScrollArea: Bound a scrolling region and keep the same scrollbar as the page.",
-            "J3Splitter: Let the reader resize a list beside its detail view.",
-            "J3Stack: Space a vertical sequence of controls or messages."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-text-and-content",
@@ -8903,15 +8892,7 @@
           "paragraphs": [
             "7 components across Text, Icons and marks."
           ],
-          "bullets": [
-            "J3Icon: Use a familiar symbol at a consistent optical size.",
-            "J3Kbd: Show a single physical key inside a shortcut.",
-            "J3Match: Highlight search words inside a result while keeping its original spelling.",
-            "J3PlatformMark: Identify the source platform while keeping its approved brand colour.",
-            "J3Prose: Render reading text in the j3w1 document style: guides, notes, changelogs and Markdown.",
-            "J3RelativeTime: Show an elapsed interval while keeping the original instant available.",
-            "J3Text: Give a short line the right typography and semantic weight."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-actions",
@@ -8919,15 +8900,7 @@
           "paragraphs": [
             "7 components across Buttons, Links."
           ],
-          "bullets": [
-            "J3Button: Use a button to change something on this page. Use a link to take the reader somewhere else.",
-            "J3ButtonGroup: Keep related actions together while each retains its own focus stop.",
-            "J3CopyButton: Copy a value with one action.",
-            "J3IconButton: Put a frequent action in a tight toolbar when the symbol is familiar.",
-            "J3Link: Take the reader to a destination with a descriptive label.",
-            "J3SplitButton: Keep a common command one click away and place its alternatives in a menu.",
-            "J3ToggleButton: Latch a two-state action such as checking an order."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-forms",
@@ -8935,29 +8908,7 @@
           "paragraphs": [
             "21 components across Text entry, Choices, Pickers and ranges, Form structure."
           ],
-          "bullets": [
-            "J3Checkbox: Record one independent choice, or indicate a partial group selection.",
-            "J3ColorField: Choose a swatch, type a hex colour or use the colour picker.",
-            "J3DatePicker: Choose a day or type a date within a permitted window.",
-            "J3Field: Attach a visible label and help text to a custom control.",
-            "J3Fieldset: Group related inputs under one shared legend.",
-            "J3FileInput: Choose, drop or paste local files and reject unsupported types before transfer.",
-            "J3InlineEdit: Edit a single value in place while preserving its origin.",
-            "J3Multiselect: Pick several keys while the list remains open.",
-            "J3NumberField: Choose a number field for an exact count with useful limits. Keep invalid input visible so the reader can correct it.",
-            "J3RadioGroup: Show all mutually exclusive choices together.",
-            "J3Range: Choose an approximate value with one handle.",
-            "J3RangeSlider: Set both ends of an interval without letting the handles cross.",
-            "J3SearchField: Filter content as the query changes and keep a clear action nearby.",
-            "J3Segmented: Switch between a small set of mutually exclusive views.",
-            "J3Select: Choose one option from a named list.",
-            "J3Switch: Apply a binary setting as soon as it changes.",
-            "J3TagInput: Collect a short list of unique labels in one input.",
-            "J3Textarea: Collect a multi-line note with a bounded reading area.",
-            "J3TextField: Use a text field for a single line. Keep leading zeros in identifiers and use a number field for quantities.",
-            "J3TimePicker: Choose a 24-hour time, duration, or quiet-hours range with day chips.",
-            "J3Wizard: Break a sequential task into a small number of named steps."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-navigation",
@@ -8965,20 +8916,7 @@
           "paragraphs": [
             "12 components across App shell, In the page, Commands."
           ],
-          "bullets": [
-            "J3AppBar: Keep identity, workspace context and global actions in one header.",
-            "J3Breadcrumbs: Show the path to the current page and let people return to a parent.",
-            "J3CommandPalette: Search a command list from a single keyboard entry point.",
-            "J3Disclosure: Reveal secondary details in a full-width row or a compact summary line.",
-            "J3Menu: Offer commands from a trigger that has a clear action name.",
-            "J3Pagination: Move through numbered pages or append the next set of rows.",
-            "J3SidebarNav: Navigate a set of destinations with one current item.",
-            "J3SkipLink: Let keyboard users bypass repeated navigation.",
-            "J3Tabs: Switch between sibling views and keep live counts visible.",
-            "J3Toolbar: Collect related tools in one keyboard group.",
-            "J3Tree: Navigate nested folders and select a file.",
-            "J3WorkspaceSwitcher: Change the active workspace without mixing its commands into the page tabs."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-data-display",
@@ -8986,24 +8924,7 @@
           "paragraphs": [
             "16 components across Labels and status, Values, Lists, Tables."
           ],
-          "bullets": [
-            "J3ActivityRow: Explain what changed, when it happened and how to recover.",
-            "J3Avatar: Identify a person or conversation in a small round slot.",
-            "J3Badge: Emphasise a short count or state in a header.",
-            "J3Board: Move tasks across work stages with a limit on each queue.",
-            "J3Chip: Keep a version, identifier or removable label compact.",
-            "J3DataTable: Sort, filter and select multiple records before applying an action.",
-            "J3DescriptionList: Pair stable labels with facts about one record.",
-            "J3FilterBar: Combine a query with a quick filter without losing either.",
-            "J3List: Render a short collection with one empty state.",
-            "J3ListRow: Align a record name with metadata and a trailing value.",
-            "J3Stat: Give one high-priority number a label and a short qualifier.",
-            "J3StatList: Show a vertical list of key-value figures with inset dividers between groups only.",
-            "J3Status: Describe a live state with both a glyph and a word.",
-            "J3Table: Present compact data in a stable reading order.",
-            "J3Timeline: Show a sequence of decisions or a day of scheduled work.",
-            "J3VirtualList: Render only the visible slice of a large fixed-height list."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-charts",
@@ -9011,20 +8932,7 @@
           "paragraphs": [
             "12 components across Trends, Comparisons, Flows and pipelines, Schedules, Status."
           ],
-          "bullets": [
-            "J3Chart: Compare quantities, track trends and explain changes in a total.",
-            "J3Funnel: Follow a cohort through successive order stages.",
-            "J3Gantt: Compare production, loading and shipping windows.",
-            "J3Gauge: Compare current usage against a cap or expected pace with a near-white limit marker.",
-            "J3Graph: Inspect relationships between labelled nodes and directed links.",
-            "J3Heatmap: Compare activity by hour and weekday.",
-            "J3Latency: Combine a current response time with recent samples.",
-            "J3MilestoneTrack: Trace a shipment from supplier pickup to delivery.",
-            "J3NodeChip: Identify one role, its model and its current state.",
-            "J3Sparkline: Add a short trend beside a summary.",
-            "J3StackBar: Compare parts against one known total in a narrow space.",
-            "J3UptimeBar: Scan recent service checks for interruptions."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-feedback",
@@ -9032,18 +8940,7 @@
           "paragraphs": [
             "10 components across Messages, Progress, States."
           ],
-          "bullets": [
-            "J3Alert: Explain a local problem or success beside the affected task.",
-            "J3Banner: Keep a workspace-wide condition visible above affected controls.",
-            "J3EmptyState: Explain what belongs in a collection that has no records.",
-            "J3ErrorState: Keep a failure, its cause and the next action in one compact block.",
-            "J3LoadingIndicator: Explain a short wait when a percentage would be misleading.",
-            "J3Progress: Show a measured fraction or an indeterminate wait in a thin track.",
-            "J3RouteProgress: Signal that a page transition is pending with a solid line at the top.",
-            "J3Skeleton: Reserve space for content while its first data arrives.",
-            "J3Toast: Acknowledge a completed action without moving keyboard focus.",
-            "J3WaitState: Describe an external dependency that prevents the next step."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-overlays",
@@ -9051,15 +8948,7 @@
           "paragraphs": [
             "7 components across Dialogs, Floating."
           ],
-          "bullets": [
-            "J3ConfirmDialog: Ask for confirmation before discarding work.",
-            "J3Dialog: Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-            "J3Drawer: Inspect one record without leaving the list.",
-            "J3HoverCard: Show a token, component or icon card when the reader pauses on its name.",
-            "J3Popover: Reveal short contextual details beside a trigger.",
-            "J3ShortcutsDialog: List keyboard bindings in a single discoverable surface.",
-            "J3Tooltip: Provide an extra hint for a control whose name already makes sense."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-finance",
@@ -9067,25 +8956,7 @@
           "paragraphs": [
             "17 components across Amounts, Markets, Ledger, Planning."
           ],
-          "bullets": [
-            "J3AllocationSplit: Break one total amount into proportional segments paired with a right-aligned tabular breakdown list.",
-            "J3AmountField: Enter an amount, choose a currency or pick a preset.",
-            "J3AssetRow: Display one account or instrument with a circular coin or initials, mini sparkline and value over change.",
-            "J3BalanceHero: Lead a treasury screen with the primary balance, an approximate conversion, today’s change and a session privacy eye.",
-            "J3Budget: Track spending against a limit as a progress bar and ring with On track, Near limit and Over budget states.",
-            "J3CashFlow: Compare incoming and outgoing totals per period using green and red bars on quiet dark tracks.",
-            "J3CurrencyCoin: Mark a currency in a circular badge, or overlap two coins for an FX pair.",
-            "J3FxConverter: Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.",
-            "J3FxRate: Quote a currency pair with bid/ask spread, change pill, sparkline, 600 ms flash and stale freshness warning.",
-            "J3Ledger: Group financial movements by day with sticky day totals, circular kind icons, evidence links and J3Status pills.",
-            "J3Money: Show a balance or movement in four sizes with tabular digits and smaller decimals.",
-            "J3PnLCalendar: Map daily profit and loss across a month with green gain cells, red loss cells and neutral flat days.",
-            "J3PriceChart: Track portfolio values or inspect exchange rates with open, high, low and close candles.",
-            "J3QuickActions: Place three or four circular finance actions with short labels under them, pinned to the bottom on phones.",
-            "J3Reconcile: Compare an outgoing wire and counterpart receipt side by side with a link line and explicit status glyph.",
-            "J3TimeRange: Switch a chart or ledger window across standard finance periods in one compact segmented row.",
-            "J3Watchlist: Filter tracked instruments across Watchlist, Gainers, Losers and All tabs beneath three market summary tiles."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-documents-and-media",
@@ -9093,19 +8964,7 @@
           "paragraphs": [
             "11 components across Files, Viewers, Media."
           ],
-          "bullets": [
-            "J3BarcodeLabel: Print a product barcode or carton mark with the carton label layout.",
-            "J3DocumentCard: Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.",
-            "J3DocumentGallery: Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-            "J3DocumentViewer: Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
-            "J3FileBrowser: Browse nested files beside a detail pane.",
-            "J3ImageViewer: Inspect photos and receipts with wheel, pinch and double-tap zoom, drag pan with inertia, a zoomed minimap, rotate, swipe navigation and an info panel.",
-            "J3Lightbox: Inspect an image at a larger size without losing the current page.",
-            "J3RemoteFrame: Show a remote phone or desktop in a device frame with its connection state, quality and lag.",
-            "J3SheetViewer: Select cells or entire rows and columns in a read-only workbook.",
-            "J3TextViewer: Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-            "J3Thumbnail: Give an attachment a compact preview and an explicit fallback."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-messaging",
@@ -9113,12 +8972,7 @@
           "paragraphs": [
             "4 components across Conversations."
           ],
-          "bullets": [
-            "J3ChatRow: Show the sender, latest message and unread count in a conversation list.",
-            "J3Composer: Review and send a multi-line reply without losing a local draft.",
-            "J3MessageBubble: Represent one message, its translation and its delivery state.",
-            "J3MessageList: Group a chronological conversation by day and sender."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-docs-kit",
@@ -9126,18 +8980,7 @@
           "paragraphs": [
             "10 components across Navigation, Page content."
           ],
-          "bullets": [
-            "J3ApiTable: Describe properties, defaults and emitted events.",
-            "J3Callout: Give a note, tip, warning or error its own glyph and tone.",
-            "J3DocsLayout: Keep navigation, the current article and its outline together.",
-            "J3DocsOutline: Link to sections in a long article.",
-            "J3DocsSearch: Find an app guide by its name or task.",
-            "J3DosAndDonts: Show one useful practice and one common mistake.",
-            "J3ExampleFrame: Pair a live result with its source and a playground link.",
-            "J3PageActions: Copy a page, read its Markdown or propose an edit.",
-            "J3Pager: Move between neighbouring pages in the reading order.",
-            "J3VersionSwitch: Choose a documentation release from a compact menu."
-          ]
+          "bullets": []
         },
         {
           "id": "cat-developer-tools",
@@ -9145,17 +8988,7 @@
           "paragraphs": [
             "9 components across Code, Runtime, Settings."
           ],
-          "bullets": [
-            "J3Code: Present a readable, copyable source example in the Ember palette.",
-            "J3CodeEditor: Edit a small source file while keeping search and copy nearby.",
-            "J3Diagnostics: Collect actionable issues and jump to a location when selected.",
-            "J3DiffView: Make additions, removals and changes distinguishable on a black canvas.",
-            "J3EditorSearch: Move between matches without replacing the current document.",
-            "J3JsonViewer: Inspect a nested record and copy an exact property path or value.",
-            "J3LogViewer: Inspect a stream of timestamped events without mounting every line.",
-            "J3SettingsPanel: Organise settings into a two-pane searchable panel or a compact list of rows.",
-            "J3Terminal: Display recorded command output with restrained severity colours."
-          ]
+          "bullets": []
         },
         {
           "id": "live-specimens",

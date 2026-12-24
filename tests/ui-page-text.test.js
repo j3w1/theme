@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
+import navigation from "../packages/ui/src/metadata/navigation.json" with { type: "json" };
 import {
   buildPagesExport,
   getComponentPageText,
@@ -86,10 +87,21 @@ test("the Components overview counts the shipped components and carries every in
   const { components } = await readJson("exports/ui/components.json");
   const section = (id) => pageText.pages.components.sections.find((entry) => entry.id === id);
   assert.match(section("all-apis").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
+  assert.match(section("overview").paragraphs[0], new RegExp(`^${components.length} Vue 3\\.5 components `));
+  const groups = Map.groupBy(navigation, ({ group }) => group.split(" > ")[0]);
+  for (const { title, paragraphs } of pageText.pages.components.sections.filter(({ id }) => id.startsWith("cat-"))) {
+    assert.ok(paragraphs[0].startsWith(`${groups.get(title).length} components across `), `${title}: ${paragraphs[0]}`);
+  }
   const { rows } = section("interaction-rules").tables[0];
   assert.deepEqual(rows.map(([name]) => name), ["Selection", "Disabled", "Focus", "Busy", "Scroll", "Motion", "Shape", "Print"]);
   const route = { id: "components", kind: "components-index", title: "Components", sections: pageText.pages.components.sections };
   const twin = renderRouteMarkdown(route, { pageText });
+  const listed = pageText.pages.components.sections
+    .filter(({ id }) => id.startsWith("cat-"))
+    .map(({ id, title }) => ({ id, title }));
+  const full = renderRouteMarkdown({ ...route, sections: listed }, { pageText });
+  for (const { id } of components) assert.equal(full.split(`(/components/${id}/)`).length, 2, `${id} is not listed once`);
+  assert.equal(full.match(/^- /gm).length, components.length);
   for (const [name] of rows) assert.ok(twin.includes(`| ${name} | `), `${name} is missing from the Markdown twin`);
 });
 

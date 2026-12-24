@@ -60,6 +60,12 @@ test("the Playground writes changed props into the component's first tag only", 
   assert.match(code, /      :cursor="false"\n/);
   assert.match(code, /pick\(item\)"\n      size="sm"\n    \/>/);
   assert.match(code, /<J3Sample label="Second" \/>/);
+  // A new value may hold the text of the next attribute.
+  const field = '\n<template>\n  <J3Sample label="Postcode" required />\n</template>';
+  assert.match(
+    writeProps(field, "J3Sample", { label: "Postcode required", required: false }),
+    /<J3Sample label="Postcode required" :required="false" \/>/,
+  );
   assert.equal(writeProps(SOURCE, "J3Sample", {}), SOURCE);
   assert.match(writeProps("\n<template>\n  <J3Sample />\n</template>", "J3Sample", { cursor: true }), /<J3Sample cursor \/>/);
   assert.ok(templateOf(SOURCE).startsWith("<J3Stack>\n  <J3Sample\n"));
