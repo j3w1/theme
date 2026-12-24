@@ -888,7 +888,7 @@ test(
 
 test(
   "the main example has v1.38's small heading and 12 px around every sample",
-  scope(["default"], "J3Button (a heading), J3Badge (none) and J3Fieldset (a kit component as the sample's root) at 1280 px."),
+  scope(["default"], "J3Button (a heading), J3Badge (none), J3Fieldset (a kit component as the sample's root) and J3Ledger (a card) at 1280 px."),
   async ({ page }) => {
     const heading = page.locator("#example > h3");
     await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
@@ -905,6 +905,19 @@ test(
     });
     expect(room.left).toBeCloseTo(12, 1);
     expect(room.right).toBeCloseTo(12, 1);
+
+    // The sample's own text setting (13 px on 18 px), not the article's.
+    const sample = page.locator("#example .docs-example-live");
+    await expect(sample).toHaveCSS("font-size", "13px");
+    await expect(sample).toHaveCSS("line-height", "18px");
+
+    // A sample that is a card itself: no second box, and the bar under it keeps its line.
+    await page.goto(`${origin}components/j3ledger/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#example .docs-example")).toHaveCSS("border-top-width", "0px");
+    await expect(sample).toHaveCSS("padding", "0px");
+    const bar = page.locator("#example .docs-example-live + div");
+    await expect(bar).toHaveCSS("padding-left", "0px");
+    await expect(bar).toHaveCSS("border-top-width", "1px");
   },
 );
 
