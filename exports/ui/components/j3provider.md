@@ -83,8 +83,8 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
-- `--color-surface-canvas`
-- `--color-text-default`
+- `--color-v5-canvas`
+- `--color-v5-text`
 - `--heading`
 - `--mono`
 - `--selection`

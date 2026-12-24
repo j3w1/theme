@@ -1,7 +1,6 @@
 /* One control language (docs/ui-architecture.md, "Site chrome"; button.md):
    only component stylesheets give a button its look, and the chrome takes
-   its spacing and type from tokens. The browser half of this guard is
-   tests/browser/chrome-controls.spec.js. */
+   its spacing and type from tokens. */
 
 import assert from "node:assert/strict";
 import test from "node:test";

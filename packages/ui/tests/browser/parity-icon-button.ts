@@ -4,18 +4,12 @@ import UI, { J3Cluster, J3IconButton, J3Provider, J3Tooltip, type J3IconButtonPr
 // The kit side of J3IconButton's v1.38 parity description (tests/parity/j3iconbutton.mjs); no spec imports it. It
 // rebuilds the v1.38 j3iconbutton page's own specimens in their own contexts (A15): the States card's standalone
 // Default, Busy and Disabled buttons, the Examples' standalone toggle in its tooltip, and the Example's cluster with
-// 8 px gaps, where every button is in a row (A18 B1). Labels and icons are the specimens' own; the refresh glyph
-// (16-unit box, stroke 1.35) is not in the kit's set, so it is registered as a custom icon, as parity-button.ts
-// does. Geometry follows tests/browser/parity-button.ts.
+// 8 px gaps, where every button is in a row (A18 B1). Labels and icons are the specimens' own.
+// Geometry follows tests/browser/parity-button.ts.
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = { component: string; at: { x: number; y: number }; scroller: Box | null };
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3IconButton") throw new Error(`parity-icon-button.ts renders J3IconButton, not ${input.component}`);
-
-const refresh = () => h("svg", {
-  viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round",
-  "stroke-linecap": "round", "aria-hidden": "true", focusable: "false",
-}, [h("path", { d: "M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3" })]);
 
 const button = (id: string, props: J3IconButtonProps & Record<string, unknown>) => h(J3IconButton, { id: `pib-${id}`, ...props });
 
@@ -46,7 +40,7 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
       h("div", { id: "parity-at" }, [h("div", { style: "display: grid; gap: 64px; justify-items: start; width: max-content" }, groups())]),
     ]),
   ]),
-])).use(UI, { icons: { refresh } }).mount(target);
+])).use(UI).mount(target);
 
 void nextTick(() => {
   const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };

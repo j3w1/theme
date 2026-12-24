@@ -106,6 +106,7 @@
 @import "./components/j3timerange.css";
 @import "./components/j3assetrow.css";
 @import "./components/j3watchlist.css";
+@import "./components/j3pricechart.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
 @import "./components/j3balancehero.css";
@@ -125,6 +126,7 @@
 @import "./components/j3barcodelabel.css";
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
+@import "./components/j3documentviewer.css";
 @import "./components/j3filebrowser.css";
 @import "./components/j3imageviewer.css";
 @import "./components/j3lightbox.css";

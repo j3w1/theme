@@ -3,8 +3,8 @@ import type { J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3SegmentedItem } from "./segmented";
 
-// J3FxRate, J3FxConverter, J3AssetRow, J3Watchlist, and J3TimeRange metadata
-// (C3 rows 42-46; Finance > Markets; promoted from frozen v1.38 finance.js).
+// J3FxRate, J3FxConverter, J3AssetRow, J3Watchlist, J3TimeRange, and J3PriceChart metadata
+// (C3 rows 42-47; Finance > Markets; promoted from frozen v1.38 finance.js).
 
 export const DEFAULT_FX_RATES: Readonly<Record<string, number>> = {
   "USD/CNY": 7.2485,
@@ -30,6 +30,17 @@ export const DEFAULT_TIME_RANGE_OPTIONS: readonly string[] = [
   "1Y",
   "All",
   "Custom",
+];
+
+export const DEFAULT_PRICE_CHART_RANGES: readonly string[] = [
+  "1D",
+  "7D",
+  "1M",
+  "3M",
+  "6M",
+  "YTD",
+  "1Y",
+  "All",
 ];
 
 export const DEFAULT_WATCHLIST_TABS = ["Watchlist", "Gainers", "Losers", "All"] as const;
@@ -129,6 +140,8 @@ export interface J3FxConverterProps {
   ageMinutes?: number;
   /** Explicitly mark the quote as stale regardless of ageMinutes. */
   stale?: boolean;
+  /** BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. */
+  pasteLocale?: string;
   /** Renders a J3Skeleton card placeholder while the quote is loading. */
   loading?: boolean;
   /** Error message; renders J3ErrorState with Retry that emits retry. */
@@ -157,6 +170,7 @@ export const fxConverterMetadata = {
     source: { required: false, type: "string", default: "Desk quote" },
     ageMinutes: { required: false, type: "number", default: 3 },
     stale: { required: false, type: "boolean", default: false },
+    pasteLocale: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
@@ -336,3 +350,87 @@ export const watchlistMetadata = {
   },
   methods: {},
 } satisfies ComponentMetadata<J3WatchlistProps, J3WatchlistSlots, J3WatchlistEvents>;
+
+export type J3PriceChartMode = "area" | "candlestick";
+
+export interface J3PriceChartPointObject {
+  readonly label?: string;
+  readonly value?: number;
+  readonly open?: number;
+  readonly high?: number;
+  readonly low?: number;
+  readonly close?: number;
+}
+
+export type J3PriceChartPoint = number | J3PriceChartPointObject;
+
+export interface J3PriceChartSelectPoint {
+  readonly label: string;
+  readonly value: number;
+}
+
+export type J3PriceChartSelectPayload = J3PriceChartSelectPoint | J3PriceChartPoint;
+
+export interface J3PriceChartProps {
+  /** Chart title shown in the plot header and used as the accessible slider/table name. */
+  title?: string;
+  /** Visualisation mode: "area" (green/red baseline-split line + area fade) or "candlestick" (OHLC range candles). */
+  mode?: J3PriceChartMode;
+  /** ISO 4217 currency code used for the live J3Money header, change pill, and table column. */
+  currency?: string;
+  /** Ordered price observations (numbers or { label, value, open?, high?, low?, close? } objects); fewer than 2 finite points render the centred empty state. */
+  points?: readonly J3PriceChartPoint[];
+  /** Reference level for the dashed baseline and green/red split; defaults to the first plotted value. */
+  baseline?: number;
+  /** Active time-range option bound to the embedded J3TimeRange (v-model:range). */
+  range?: J3ChoiceValue;
+  /** Period options passed to J3TimeRange; defaults to ["1D","7D","1M","3M","6M","YTD","1Y","All"]. Pass [] to hide the range selector. */
+  ranges?: readonly J3SegmentedItem[];
+  /** Quote timestamp label shown in the freshness strip (e.g. "14:02"). */
+  asOf?: string;
+  /** Optional feed or desk source appended after asOf. */
+  source?: string;
+  /** Marks the price feed stale with gold warning styling. */
+  stale?: boolean;
+  /** Plot SVG height in pixels (minimum 120 in area mode, 144 in candlestick mode). */
+  height?: number;
+  /** Renders a 3-line J3Skeleton card placeholder while history loads. */
+  loading?: boolean;
+  /** Error message; delegates to J3ErrorState with Retry that emits retry. */
+  error?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3PriceChartEvents {
+  "update:range": [value: J3ChoiceValue];
+  select: [point: J3PriceChartSelectPayload];
+  retry: [];
+}
+
+export type J3PriceChartSlots = Record<never, never>;
+
+export const priceChartMetadata = {
+  props: {
+    title: { required: false, type: "string", default: "Portfolio value" },
+    mode: { required: false, type: '"area" | "candlestick"', default: "area" },
+    currency: { required: false, type: "string", default: "USD" },
+    points: { required: false, type: "readonly J3PriceChartPoint[]" },
+    baseline: { required: false, type: "number" },
+    range: { required: false, type: "string | number", default: "1M" },
+    ranges: { required: false, type: "readonly J3SegmentedItem[]" },
+    asOf: { required: false, type: "string", default: "14:02" },
+    source: { required: false, type: "string" },
+    stale: { required: false, type: "boolean", default: false },
+    height: { required: false, type: "number", default: 180 },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    "update:range": { payload: ["value: string | number"] },
+    select: { payload: ["point: J3PriceChartSelectPayload"] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3PriceChartProps, J3PriceChartSlots, J3PriceChartEvents>;

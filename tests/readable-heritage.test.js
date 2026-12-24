@@ -18,18 +18,19 @@ const HERITAGE_SYNTAX = { keyword: "#f73f35", tag: "#f73f35", property: "#e53935
 
 test("heritage-ansi keeps every terminal slot and the lifted syntax reds at their historical values", () => {
   for (let i = 0; i < 16; i += 1) assert.equal(hexOf("heritage-ansi", `color.terminal.ansi.${i}`), HERITAGE_ANSI[i], `slot ${i}`);
+  for (const role of ["fg", "cursor"]) assert.equal(hexOf("heritage-ansi", `color.terminal.${role}`), "#ffa2a7", `terminal ${role}`);
   for (const [role, hex] of Object.entries(HERITAGE_SYNTAX)) assert.equal(hexOf("heritage-ansi", `color.code.syntax.${role}`), hex, role);
 });
 
-test("D-041 terminal slots are exact semantic colours, all readable except background", () => {
-  const expected = ["#000000", "#f07178", "#82d9a0", "#e5c07b", "#82b4ff", "#c7a0e8", "#78d4d4", "#ffa2a7", "#bd787d", "#ff9095", "#a2edb8", "#f2d49b", "#a4caff", "#dec0f4", "#a0e7e7", "#ffa2a7"];
+test("D-089 terminal slots are exact semantic colours, all readable except background", () => {
+  const expected = ["#000000", "#ff6e75", "#7ee3a8", "#f2c672", "#8ac4ff", "#d9a6ff", "#7de0d6", "#f2d6d8", "#bd7178", "#ff999e", "#a4f0c4", "#fae0a2", "#b3d9ff", "#e8c7ff", "#a8efe8", "#f4eeee"];
   const bg = hexOf("default", "color.terminal.bg");
   assert.equal(bg, "#000000");
   for (const [i, hex] of expected.entries()) {
     assert.equal(hexOf("default", `color.terminal.ansi.${i}`), hex, `slot ${i}`);
     if (i > 0) assert.ok(contrast(hex, bg) >= 4.5, `slot ${i} reaches the text floor`);
   }
-  assert.equal(expected[7], expected[15], "both neutral slots use bright rose under D-041");
+  assert.notEqual(expected[7], expected[15], "white and bright white stay distinct under D-089");
   for (const normal of [1, 2, 3, 4, 5, 6]) {
     assert.ok(contrast(expected[normal + 8], bg) > contrast(expected[normal], bg), `bright slot ${normal + 8} is brighter than ${normal}`);
   }
