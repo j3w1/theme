@@ -59,6 +59,7 @@ createApp(() => h(J3Provider, null, () => [
     "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
   }), "width: 240px"),
   cell("new-tab-flat", h(J3SidebarNav, { label: "New tab flat", items: newTab })),
+  cell("new-tab-ring", h(J3SidebarNav, { label: "New tab ring", items: newTab, modelValue: "Guide" })),
   cell("new-tab-groups", h(J3SidebarNav, { label: "New tab groups", groups: newTabGroups }), "width: 216px"),
   cell("new-tab-slot", h(J3SidebarNav, { label: "New tab slot", groups: newTabGroups }, slot), "width: 416px"),
   h("div", { id: "journey", style: "padding: 8px; width: 240px" }, [

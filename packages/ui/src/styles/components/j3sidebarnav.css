@@ -65,9 +65,9 @@
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: 2px;
   }
-  /* An item that opens a new tab: v1.38's arrow right after the label. The row holds its visually hidden text, so that
-     text cannot lengthen a scrolling nav. */
-  .j3-sidebar-nav .j3-sidebar-nav-item--external { position: relative; }
+  /* An item that opens a new tab: v1.38's arrow right after the label. The nav holds its visually hidden text, so that
+     text scrolls with the rows; a positioned row would paint over the ring of the row beside it. */
+  .j3-sidebar-nav { position: relative; }
   .j3-sidebar-nav .j3-sidebar-nav-out {
     flex: none;
     width: 1em;

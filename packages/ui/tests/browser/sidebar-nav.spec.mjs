@@ -476,8 +476,34 @@ for (const [id, gap, size] of [["new-tab-flat", 0, 12], ["new-tab-groups", 8, 11
       expect(long.count.right).toBeCloseTo(here.count.right, 1);
       expect(long.out.right).toBeLessThanOrEqual(long.count.left);
     }
+    // The nav holds the hidden text, so it moves and is clipped with the rows of a scrolling nav.
+    expect(await rows.nth(0).locator(".j3-sidebar-nav-sr").evaluate(el => el.offsetParent?.matches("nav.j3-sidebar-nav"))).toBe(true);
     await rows.nth(0).hover();
     const [hovered] = await read();
     expect([hovered.colour, hovered.ink]).toEqual([V138.heading, V138.heading]);
   });
 }
+
+test("a current item that opens a new tab leaves the focus ring of the next flat item whole (#799)", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["focus-visible", "current"], variants: ["external-link", "flat"],
+  note: "Chromium desktop, read from pixels: flat rows touch and their ring is drawn 2 px outside, so its upper line lies on the filled current row above. The line must be painted there.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const rows = root.locator("#new-tab-ring .j3-sidebar-nav-item");
+  await expect(rows.nth(0)).toHaveAttribute("aria-current", "page");
+  await rows.nth(1).scrollIntoViewIfNeeded();
+  await rows.nth(0).focus();
+  await page.keyboard.press("Tab");
+  await expect(rows.nth(1)).toBeFocused();
+  const box = await rows.nth(1).boundingBox();
+  const shot = await page.screenshot({ clip: { x: Math.round(box.x) + 10, y: Math.round(box.y) - 5, width: 4, height: 5 } });
+  const red = await page.evaluate(async data => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    canvas.drawImage(image, 0, 0);
+    const { data: bytes } = canvas.getImageData(0, 0, 1, image.height);
+    return Array.from({ length: image.height }, (_, y) => bytes[y * 4] > 200 && bytes[y * 4 + 1] < 100);
+  }, shot.toString("base64"));
+  expect(red.filter(Boolean)).toHaveLength(1);
+});

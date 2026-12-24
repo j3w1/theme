@@ -270,12 +270,14 @@ it("renders the same markup on the server and hydrates without mismatch warnings
   const tree = () => h("div", [
     h(J3SidebarNav, { label: "Workspace", groups, modelValue: "y2024", scrollKey: "ssr/sidebar" }),
     h(J3SidebarNav, { label: "Views", items: ["Overview", { label: "Tasks", disabled: true }], modelValue: "Overview" }),
+    h(J3SidebarNav, { label: "Sites", items: [{ label: "Site", href: "https://example.com/x" }] }),
   ]);
   vi.stubGlobal("window", undefined);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(await renderToString(createSSRApp(tree).use(UI))).toBe(html);
   vi.unstubAllGlobals();
   expect(html).toContain('aria-current="page"');
+  expect(html).toContain('<span class="j3-sidebar-nav-sr"> (opens in a new tab)</span>');
   const controls = Array.from(html.matchAll(/aria-controls="([^"]+)"/g), (match) => match[1]);
   expect(controls).toHaveLength(3);
   for (const id of controls) expect(html).toContain(`id="${id}"`);
