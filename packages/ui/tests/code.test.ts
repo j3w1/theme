@@ -52,6 +52,33 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(vueRes.html).not.toContain("--j3-code-token-punctuation");
   });
 
+  it.each([
+    ["json", '{ "a": [1, { "b": 2 }] }'],
+    ["html", "<p><b>x</b></p>"],
+    ["ts", "const { a, b: [c] } = f(x[0]);\nconst s = `n ${a} m`;\nfunction g({ d }: T) { return [d]; }"],
+    ["tsx", "const v = <A b={c}>{d}</A>;"],
+    ["vue", "<template>\n  <p>{{ total }}</p>\n</template>"],
+    ["css", "a[href] { color: rgb(1 2 3); }\n@media (min-width: 1px) { b { margin: calc(1px + 2px); } }"],
+    ["go", "package main\n\nfunc f(a []int) map[string]int { return g(a[0]) }"],
+    ["rust", "fn f(a: [u8; 2]) -> u8 { g(a[0]) }"],
+    ["c", "int f(int a[2]) { if (a[0]) { return g(a[1]); } return 0; }"],
+    ["csharp", "class A { int F(int[] a) { return G(a[0]); } }"],
+    ["sql", "SELECT id FROM t WHERE (a = 1) AND b IN (2, 3);"],
+    ["java", "class A { int f(int[] a) { int[] b = { 1 }; return g(a[0]); } }"],
+    ["python", 'def f(a, b=[1]):\n    return {"k": (a[0], g(b))}\nclass A(B):\n    h = lambda x: (x)'],
+    ["bash", "f() { echo ${HOME} $(date); }\nif [[ -n $1 ]]; then a=(1 2); fi"],
+    ["yaml", "a: [1, { b: 2 }]"],
+  ])("colours every bracket in %s as a bracket, and nothing else (code.punctuation)", async (lang, source) => {
+    const lines = source.split("\n");
+    const tokens = parseShikiHtmlLines((await highlightCode(source, lang)).html, lines)!.flat();
+    expect(tokens.map((token) => token.text).join("").replace(/\s/g, "")).toBe(source.replace(/\s/g, ""));
+    const red = (token: { color?: string }) => token.color === "var(--j3-code-token-bracket)";
+    expect(tokens.filter((token) => /[()[\]{}]/.test(token.text) && !red(token)).map((token) => token.text)).toEqual([]);
+    // Tag brackets and the $ that opens an expression belong to their bracket.
+    expect(tokens.filter((token) => red(token) && !/^[\s()[\]{}<>/$]*$/.test(token.text)).map((token) => token.text)).toEqual([]);
+    expect(tokens.some(red)).toBe(true);
+  });
+
   it("highlights supported languages with Shiki when installed", async () => {
     expect(await isShikiAvailable()).toBe(true);
     const result = await highlightCode("const count: number = 1;", "ts");
