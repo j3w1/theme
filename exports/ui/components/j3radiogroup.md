@@ -56,6 +56,12 @@ Arrow keys move and select. Tab leaves the whole group. Provide a short name for
 
 Options wrap between labels so each choice stays together.
 
+### Anatomy
+
+1. **Legend** names the group.
+2. **Dot** identifies the selected option.
+3. **Focus** surrounds the active row.
+
 ## States
 
 - Focus and error states
@@ -78,28 +84,28 @@ A fieldset named by its legend (legend, else label) around a radiogroup of butto
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | — |
-| `items` | `readonly J3ChoiceItem[]` | No | — |
-| `options` | `readonly J3ChoiceItem[]` | No | — |
-| `label` | `string` | No | — |
-| `legend` | `string` | No | — |
-| `hint` | `string` | No | — |
-| `error` | `string` | No | — |
-| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `items` | `readonly J3ChoiceItem[]` | No | — | Ordered entries to display. |
+| `options` | `readonly J3ChoiceItem[]` | No | — | Selectable choices in display order. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `legend` | `string` | No | — | — |
+| `hint` | `string` | No | — | One line of guidance below the options. Error replaces it. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` | Vertical by default. Choose horizontal for a few short options. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3ChoiceItem; active: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3ChoiceItem; active: boolean }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3ChoiceItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3ChoiceItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -127,6 +133,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
-- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

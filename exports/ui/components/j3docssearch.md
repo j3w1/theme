@@ -29,9 +29,18 @@ const items = [
 
 Keep the current page open until the reader selects a result.
 
+### Do and don't
+
+- Do: Keep the current page open until the reader selects a result.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 The search palette fills the screen with the query above scrollable results.
+
+### Anatomy
+
+The search trigger opens the shared command palette. Group captions separate matches.
 
 ## States
 
@@ -53,21 +62,21 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3CommandPaletteItem[]` | No | — |
-| `open` | `boolean` | No | — |
-| `title` | `string` | No | `"Search docs"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — | Page names, groups, details and ids. |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `title` | `string` | No | `"Search docs"` | Heading for the content. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3CommandPaletteItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-| `select` | `item: J3CommandPaletteItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `select` | `item: J3CommandPaletteItem` | Returns the chosen page. |
 
 ## Tokens
 
@@ -79,3 +88,8 @@ Import from `@j3w1/ui/docs`.
 - [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
 - [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

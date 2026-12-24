@@ -61,6 +61,12 @@ Code and version variants have a raised surface. Give removable chips a useful l
 
 Swipe long filter strips to see more chips and tap a label to change the filter.
 
+### Anatomy
+
+1. **Label** identifies a short value.
+2. **Pressed state** uses a wine fill.
+3. **Remove** is a separate action when available.
+
 ## States
 
 - Default
@@ -85,24 +91,24 @@ Renders a 22 px tall square tag, filter button, removable chip, or non-interacti
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string \| number` | No | — |
-| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` |
-| `variant` | `"code" \| "version" \| "unit"` | No | — |
-| `removable` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `pressed` | `boolean` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string \| number` | No | — | Visible or accessible name of the control. |
+| `tone` | `"quiet" \| "ok" \| "warn" \| "danger" \| "info" \| "violet" \| "bright" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"quiet"` | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `variant` | `"code" \| "version" \| "unit"` | No | — | Use unit for a non-interactive currency code beside an amount. |
+| `removable` | `boolean` | No | `false` | Show a remove action. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `pressed` | `boolean` | No | — | Current toggle state. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
-| `remove` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+| `remove` | — | Fires when the user requests remove. |
 
 ## Tokens
 
@@ -144,3 +150,8 @@ Import from `@j3w1/ui`.
 - [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
 - [J3Status](https://j3w1.github.io/theme/components/j3status/)
 - [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
