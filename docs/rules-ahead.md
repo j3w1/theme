@@ -20,9 +20,8 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
 | component.tree | 150 of the 153 components are on v5; the three above are missing | #291, #293, #539 |
 | content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
-| docs.pages, docs.foundation-pages, docs.agents | the Introduction's identity screen, live component pages, Playground, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
+| docs.pages, docs.foundation-pages, docs.agents | live component pages, Playground, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
 | docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
-| docs.speed-seo | the web fonts on the site | #375 |
 | shell.sidebar-tree, text.keycaps | the count pill in a flat sidebar, and the full lit key | #683 (own kit PR) |
 | chart.style | the treemap without a frame, and series without hatches or dashes outside forced colours | #755 (PR #758) |
 | focus.ring, app themes | the solid ring in the Obsidian and Windows app themes; they still draw the dashed one | #746 |
@@ -46,7 +45,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | code.punctuation | brackets are red in JSON, tags and most TypeScript. Destructuring brackets, `${ }` in template strings, Vue's `{{ }}`, and CSS, Go, Rust, C, C# and SQL have none in red; Java, Python and Bash only some (j3w1: "why not use red for brackets parentheses and other symbols of the sort") | #718 (PR #737); code.ts, theme scopes |
 | code.diff-terminal, platform.terminals | 15 of the 16 terminal colours are still the 4.x ones (ANSI 15 is #ffa2a7, the same as ANSI 7; approved is #f4eeee). j3w1 chose the new set | #719 (PR #745); exports/tokens.css:387 |
 | type.files, platform.app-themes | Obsidian and Orca still set SauceCodePro. Job E | #720 (PR #743); ports/obsidian/dist/theme.css:143, ports/orca/dist/config.ghostty:26 |
-| icon.j3w1 | favicon.svg is a placeholder; ICO, PNG, Apple icon and the mark in the social image, the top bar and the home hero are missing. Likely part of #381 or Job E | #721 (PR #739); site/public/, site/lib/seo.mjs |
 | field.look | an invalid J3TimePicker looks like a valid one: it sets the class and `aria-invalid`, but no style uses them | #722; J3TimePicker.vue:459, 514, 540 |
 | link.text | two links still use `text-decoration`: the pressed evidence link in J3Ledger, and a plain link in the text of J3MessageBubble (the browser's own underline) | #723; j3ledger.css:162, j3messagebubble.css:378 |
 | link.icons | one wording: J3Link says "(opens in a new tab)", J3Prose "(opens in new tab)" | #724; J3Prose.vue:64, prose-render.ts:49 |
@@ -59,5 +57,4 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
 | field.colour-file-tag | a single J3FileInput takes the first valid file and drops the others without a message | #733 (PR #736); J3FileInput.vue:96 |
 | scroll.bar | J3JsonViewer, J3ButtonGroup and the table view of J3Chart still show the browser's own bar, and J3Money shows it in grey instead of thin and red | #734 (PR #741); j3jsonviewer.css:17, j3buttongroup.css:8, j3chart.css:553, j3money.css:71 |
-| component.tree | the order "most used first" in the sidebar, overview, search groups, llms.txt and Markdown twins | #674 does the sidebar, the rest #375 |
 | code.diff-terminal | comments and brackets on diff lines still use the editor colours (3.94 and 4.19 on added); a kit fix beside #746 | #746; j3diffview.css:13, :20 |
