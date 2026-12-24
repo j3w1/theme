@@ -188,7 +188,7 @@ export function useBreakpoint(query: string) {
   <li v-for="order in orders" :key="order.id">{{ order.title }}</li>
 </ul>
 <code v-j3-selectable="'all'">release/R14</code>
-<button v-j3-tooltip="'Copy the release name'" type="button">Copy</button>`,
+<J3Button v-j3-tooltip="'Copy the release name'">Copy</J3Button>`,
   router: `router.beforeEach(() => { loading.value = true })
 router.afterEach(() => { loading.value = false })
 router.onError(() => { loading.value = false })`,
@@ -271,7 +271,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
     <template #body-composables="{ section }">
       <p>{{ section.paragraphs[0] }}</p>
-      <J3Select v-model="helper" label="Helper" :options="Object.keys(helpers)" class="docs-start" />
+      <J3Select v-model="helper" label="Helper" :options="Object.keys(helpers)" />
       <p>{{ helpers[helper] }}</p>
     </template>
     <template #section-composables>
