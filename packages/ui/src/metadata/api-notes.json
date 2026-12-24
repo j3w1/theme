@@ -542,12 +542,12 @@
     "J3FxRate": {
       "ageMinutes": "Age of the quote in minutes. Without it only stale marks the quote as old.",
       "asOf": "Time of the quote. Without it the “As of” part is left out.",
-      "ask": "Current price to buy the base currency.",
-      "base": "First currency in the pair.",
-      "bid": "Current price to sell the base currency.",
+      "ask": "Current price to buy the base currency. The line shows only when bid and ask are both set.",
+      "base": "First currency in the pair. The pair shows only when base and quote are both set.",
+      "bid": "Current price to sell the base currency. The line shows only when bid and ask are both set.",
       "decimals": "Number of decimal places shown in the rate.",
       "empty": "Show the “No rate quoted” block instead of the rate.",
-      "quote": "Currency used to price one unit of the base.",
+      "quote": "Currency used to price one unit of the base. The pair shows only when base and quote are both set.",
       "rate": "Exchange rate between the selected currencies. Without it the card shows “No rate quoted”.",
       "source": "Origin of the quote. Without it the card names no source."
     },

@@ -21,9 +21,9 @@ import { J3_PRIVACY_KEY } from "../src/primitives/money";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// The text a reader gets from the server, for a component mounted without props (#903).
-async function serverText(component: Component): Promise<string> {
-  return (await renderToString(createSSRApp(component))).replace(/<[^>]*>/g, " ");
+// The text a reader gets from the server (#903).
+async function serverText(component: Component, props?: Record<string, unknown>): Promise<string> {
+  return (await renderToString(createSSRApp(component, props))).replace(/<[^>]*>/g, " ");
 }
 
 afterEach(() => {
@@ -57,6 +57,24 @@ describe("J3FxRate", () => {
     await bare.setProps({ stale: false, asOf: "09:15" });
     expect(bare.get(".j3-fx-fresh").text()).toBe("As of 09:15");
     bare.unmount();
+  });
+
+  it("names a pair only when base and quote are both given (A461)", async () => {
+    for (const props of [{}, { base: "USD" }, { quote: "CNY" }, { base: "USD", quote: " " }]) {
+      const wrapper = mount(J3FxRate, { props: { ...props, rate: 3.7 } });
+      expect(wrapper.attributes("data-pair")).toBeUndefined();
+      expect(wrapper.find(".j3-fx-head").exists()).toBe(false);
+      expect(wrapper.text()).toBe("3.7000");
+      expect(wrapper.get(".j3-fx-quote").attributes("aria-label")).toBe("Rate 3.7000");
+      expect(await serverText(J3FxRate, { ...props, rate: 3.7 })).not.toMatch(/USD|CNY|\//);
+      await wrapper.setProps({ rate: 3.8 });
+      await nextTick();
+      expect(wrapper.get(".j3-fx-sr").text()).toBe("Rate up to 3.8000");
+      await wrapper.setProps({ asOf: "14:02", source: "Desk quote" });
+      expect(wrapper.get(".j3-fx-head").text()).toBe("As of 14:02 · Desk quote");
+      expect(wrapper.find(".j3-fx-code").exists()).toBe(false);
+      wrapper.unmount();
+    }
   });
 
   it("renders live currency pair, fixed-pixel coins, tabular rate, bid/ask spread, change pill, and sparkline", () => {
@@ -124,7 +142,7 @@ describe("J3FxRate", () => {
 
   it("flashes for 600 ms and announces rate changes politely, suppressing flash under reduced motion", async () => {
     vi.useFakeTimers();
-    const wrapper = mount(J3FxRate, { props: { rate: 7.2485 } });
+    const wrapper = mount(J3FxRate, { props: { base: "USD", quote: "CNY", rate: 7.2485 } });
     await wrapper.setProps({ rate: 7.251 });
     await nextTick();
     expect(wrapper.classes()).toContain("j3-fx-rate--flash-up");
@@ -150,7 +168,7 @@ describe("J3FxRate", () => {
       {
         props: { rate: Number },
         setup(p: { rate: number }) {
-          return () => h(J3Provider, { motion: "reduce" }, () => h(J3FxRate, { rate: p.rate }));
+          return () => h(J3Provider, { motion: "reduce" }, () => h(J3FxRate, { base: "USD", quote: "CNY", rate: p.rate }));
         },
       },
       { props: { rate: 7.2485 } },
@@ -240,7 +258,7 @@ describe("J3FxRate", () => {
     }
 
     // Transitioning to or from <= 0 must never announce a bogus rate update, flash, or replay stale liveMsg (a4.1)
-    const zeroCheck = mount(J3FxRate, { props: { rate: 7 } });
+    const zeroCheck = mount(J3FxRate, { props: { base: "USD", quote: "CNY", rate: 7 } });
     await zeroCheck.setProps({ rate: 8 });
     await nextTick();
     expect(zeroCheck.find(".j3-fx-sr").text()).toBe("USD/CNY up to 8.0000");

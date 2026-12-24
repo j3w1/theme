@@ -79,6 +79,12 @@ describe("J3Code block mode", () => {
     wrapper.unmount();
   });
 
+  it("writes the line count of a long block with a comma", () => {
+    const wrapper = mount(J3Code, { props: { label: "log.txt", lang: "text", text: Array(1200).fill("ok").join("\n") } });
+    expect(wrapper.find(".j3-code-fold").text()).toBe("Show all 1,200 lines");
+    wrapper.unmount();
+  });
+
   it("folds blocks over 20 lines and expands/collapses via header and footer toggles", async () => {
     const text = Array.from({ length: 25 }, (_, i) => `const line${i + 1} = ${i + 1};`).join("\n");
     const wrapper = mount(J3Code, {

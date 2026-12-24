@@ -164,6 +164,11 @@ it("enforces and describes a zero file count", async () => {
   expect(w.get('[role="alert"]').text()).toContain("0 files");
 });
 
+it("writes a size below one KB with the comma of every other number", () => {
+  const w = mount(J3FileInput, { props: { label: "Files", maxBytes: 1000 } });
+  expect(w.get("small").text()).toContain("1,000 B");
+});
+
 it("accepts only empty files at a zero byte limit", async () => {
   const w = mount(J3FileInput, { props: { label: "Files", maxBytes: 0, multiple: true } });
   const empty = file("empty", "text/plain", 0);

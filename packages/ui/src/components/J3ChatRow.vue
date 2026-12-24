@@ -10,6 +10,7 @@ import {
 import { matchRuns } from "../metadata/display";
 import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { CHAT_MEDIA_MAP, chatInitials, countText, senderColour, unreadText } from "../primitives/messages";
+import { numberText } from "../primitives/number";
 import { useRowActions } from "../primitives/row";
 import { linkAttrs } from "../primitives/row-url";
 import J3Button from "./J3Button.vue";
@@ -181,7 +182,7 @@ function onTouchcancel(): void {
         <J3Icon name="archive" :size="18" :selectable="selectable" />
       </span>
       <strong class="j3-chat-row-name">{{ displayName || "Archived" }}</strong>
-      <small v-if="numericCount" class="j3-chat-row-archived-count">{{ String(numericCount) }}</small>
+      <small v-if="numericCount" class="j3-chat-row-archived-count">{{ numberText(numericCount) }}</small>
     </component>
   </div>
   <div

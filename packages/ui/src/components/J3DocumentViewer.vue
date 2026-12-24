@@ -11,6 +11,7 @@ import {
 } from "../metadata/document-viewer";
 import { documentPages, documentPdf, pageLines } from "../primitives/document-pages";
 import { useDocumentMemory, type DocumentPlace } from "../primitives/memory";
+import { numberText } from "../primitives/number";
 import { useAreaKey } from "../primitives/scroll-keys";
 import { useViewerFullscreen } from "../primitives/viewer";
 import { useViewerMotion } from "../primitives/viewer-motion";
@@ -279,7 +280,7 @@ const stage: Record<string, unknown> = { "data-j3-viewer-stage": "" };
         <div class="j3-doc-viewer-name">
           <J3Icon name="pdf" :size="14" />
           <strong class="j3-doc-viewer-title">{{ title }}</strong>
-          <span class="j3-doc-viewer-count" role="status">Page {{ page }} of {{ pages.length }}</span>
+          <span class="j3-doc-viewer-count" role="status">Page {{ numberText(page) }} of {{ numberText(pages.length) }}</span>
         </div>
         <div class="j3-doc-viewer-tools" role="group" aria-label="Document controls" @pointerenter="refreshLink" @focusin="refreshLink">
           <J3Button class="j3-doc-viewer-prev" variant="tertiary" icon="left" aria-label="Previous page" :disabled="page <= 1" @click="turn(-1)" />

@@ -77,7 +77,7 @@ function vFitUpload(holder: HTMLElement) {
 }
 
 function size(bytes: number) {
-  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024) return numberText(bytes) + " B";
   if (bytes >= 1048576) return numberText(Math.round(bytes / 104857.6) / 10) + " MB";
   return numberText(bytes < 10240 ? Math.round(bytes / 102.4) / 10 : Math.ceil(bytes / 1024)) + " KB";
 }

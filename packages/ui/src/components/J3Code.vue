@@ -18,6 +18,7 @@ import {
 import { beginCopy, copyHold } from "../primitives/copy";
 import { pushOverlayLayer } from "../primitives/interaction";
 import { useLiveStatus } from "../primitives/live-status";
+import { numberText } from "../primitives/number";
 import {
   anchorInlineCopy,
   isInlineCopyBlocked,
@@ -74,7 +75,7 @@ const activeHighlights = computed(() => current.value?.highlights ?? props.highl
 const rawLines = computed(() => splitCodeLines(source.value));
 const long = computed(() => rawLines.value.length > 20);
 const folded = computed(() => long.value && !expanded.value && !full.value);
-const foldText = computed(() => (folded.value ? `Show all ${rawLines.value.length} lines` : "Show less"));
+const foldText = computed(() => (folded.value ? `Show all ${numberText(rawLines.value.length)} lines` : "Show less"));
 
 interface CachedHighlight {
   text: string;

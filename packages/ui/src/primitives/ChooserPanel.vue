@@ -67,7 +67,7 @@ function onKey(event: KeyboardEvent, row: Row) {
         aria-label="Filter options" :aria-controls="listId"
         autocomplete="off" @keydown="filterKey($event, pick)"
       />
-      <span v-if="!multiple" role="status">{{ rows.length }}</span>
+      <span v-if="!multiple" role="status">{{ numberText(rows.length) }}</span>
       <button v-if="query" type="button" aria-label="Clear filter" @click="query = ''; filter?.focus()">
         <J3Icon name="close" :size="18" />
       </button>

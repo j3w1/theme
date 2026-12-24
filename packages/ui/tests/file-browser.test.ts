@@ -118,6 +118,8 @@ describe("J3FileBrowser explorer mode", () => {
     expect(wrapper.get(".j3-ex-status").text()).toContain("546 items");
     expect(wrapper.get(".j3-ex-status").text()).toContain("1 item selected");
     expect(wrapper.get(".j3-ex-status").text()).toContain("341 KB");
+    await wrapper.setProps({ total: 1200 });
+    expect(wrapper.get(".j3-ex-status").text()).toContain("1,200 items");
 
     // Paste disabled when clipboard is false, Cut/Copy enabled when selected row exists.
     expect(wrapper.get('button[aria-label="Paste"]').attributes("disabled")).toBeDefined();

@@ -36,9 +36,9 @@ export const DEFAULT_WATCHLIST_TABS = ["Watchlist", "Gainers", "Losers", "All"] 
 export type J3WatchlistTab = (typeof DEFAULT_WATCHLIST_TABS)[number];
 
 export interface J3FxRateProps {
-  /** Base ISO 4217 currency code (e.g. "USD"). */
+  /** Base ISO 4217 currency code (e.g. "USD"). The pair shows only when base and quote are both set. */
   base?: string;
-  /** Quote ISO 4217 currency code (e.g. "CNY"). */
+  /** Quote ISO 4217 currency code (e.g. "CNY"). The pair shows only when base and quote are both set. */
   quote?: string;
   /** Exchange rate of 1 base currency in quote currency. Without it, or with a non-finite or non-positive value, the card shows the empty state ("No rate quoted"). */
   rate?: number;

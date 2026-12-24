@@ -14,6 +14,7 @@ import {
 } from "../metadata/file-browser";
 import type { J3TreeItem } from "../metadata/tree";
 import { J3Menu, toExplorerMenuItems, type J3MenuItem } from "../primitives/file-browser-menu";
+import { numberText } from "../primitives/number";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3Splitter from "./J3Splitter.vue";
@@ -149,7 +150,7 @@ function rowKindGlyph(kind: J3FileBrowserRow["kind"]): string {
 }
 
 function countText(count: number, noun: string): string {
-  return `${count} ${count === 1 ? noun : `${noun}s`}`;
+  return `${numberText(count)} ${count === 1 ? noun : `${noun}s`}`;
 }
 
 const rowsList = computed(() => props.rows ?? []);

@@ -157,6 +157,8 @@ describe("J3ChatRow", () => {
     expect(archived.find(".j3-chat-row-name").text()).toBe("Archived");
     expect(archived.find(".j3-chat-row-archived-count").text()).toBe("6");
     expect(archived.find(".j3-chat-row-hit").attributes("aria-label")).toBe("Archived · 6 chats");
+    await archived.setProps({ count: 1200 });
+    expect(archived.find(".j3-chat-row-archived-count").text()).toBe("1,200");
 
     const archivedSingle = mount(J3ChatRow, { props: { archived: true, count: 1 } });
     expect(archivedSingle.find(".j3-chat-row-name").text()).toBe("Archived");
