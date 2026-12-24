@@ -28,7 +28,7 @@ const shown = ref<J3VirtualListRange>({ start: 0, end: 0 });
 
 ## Usage
 
-Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.
+Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.
 
 ### Do and don't
 
