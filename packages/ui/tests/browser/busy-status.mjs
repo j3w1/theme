@@ -1,7 +1,7 @@
 import { expect } from "../../../../tests/browser/evidence-fixture.mjs";
 
 /** Chromium's own accessibility node for the status and the text it holds, through CDP. */
-async function accessible(page, selector) {
+export async function accessible(page, selector) {
   const cdp = await page.context().newCDPSession(page);
   try {
     const { root } = await cdp.send("DOM.getDocument", { depth: 0 });

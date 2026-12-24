@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, useId, useModel } from "vue";
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, useId, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import { switchDefaults, type J3SwitchEvents, type J3SwitchProps } from "../metadata/choice";
 import { useField, useFieldsetDisabled } from "../primitives/field";
+import { useLiveStatus } from "../primitives/live-status";
 
 export type { J3SwitchProps } from "../metadata/choice";
 
 // The switch button is the one root, so v-show, Transition and a template ref reach it. Every attribute goes to it; a
 // consumer's aria-invalid and aria-required stand unless the field sets them, and its aria-describedby joins the field's.
-// While loading, aria-busy is set and the thumb turns (a spoken busy word is #236).
+// While loading, aria-busy is set, the thumb turns and the app's shared polite status says Saving (#236).
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3SwitchProps>(), switchDefaults);
 defineEmits<J3SwitchEvents>();
@@ -25,10 +26,24 @@ const model = useModel(props, "modelValue");
 function toggle(): void {
   if (!props.loading && !disabled.value) model.value = !model.value;
 }
+
+const button = useTemplateRef<HTMLButtonElement>("button");
+const { announce, clear } = useLiveStatus();
+function say(): void {
+  // A switch nobody can see, by v-show or in a closed panel, says nothing.
+  if (!props.loading || !button.value || button.value.checkVisibility?.({ visibilityProperty: true }) === false) return;
+  announce(button.value, props.label ? `Saving: ${props.label}` : "Saving", 2);
+}
+onMounted(say);
+onActivated(say);
+watch(() => props.loading, loading => { if (loading) say(); else clear(); }, { flush: "post" });
+onDeactivated(clear);
+onBeforeUnmount(clear);
 </script>
 
 <template>
   <button
+    ref="button"
     v-bind="$attrs"
     :id="field?.id ?? ($attrs.id as string | undefined)"
     type="button"

@@ -18,6 +18,18 @@
 }
 
 @layer j3.base {
+  /* The one polite status an app's controls share (primitives/live-status.ts): for the accessibility tree only. */
+  .j3-live-status {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    contain: strict;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+  }
   :where(.j3-provider) {
     --_j3-selection: var(--selection);
     color-scheme: dark;
