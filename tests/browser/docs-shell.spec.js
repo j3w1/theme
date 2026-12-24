@@ -829,8 +829,9 @@ test(
     await expect(still.locator(".j3-popover-panel")).toBeVisible();
     await expect(page.locator(":popover-open")).toHaveCount(0);
 
+    // The scrim behind the panel is a popover as well, so only panels are counted.
     await frame.locator(".docs-example-live button").first().click();
-    await expect(page.locator(":popover-open")).toHaveCount(1);
+    await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(page.locator(":popover-open")).toHaveCount(0);
 
@@ -843,6 +844,8 @@ test(
 
 // The part of a component that a held cell paints, and the element that takes the focus when that is another one.
 const HELD_PARTS = [
+  // Before the checkbox: a table with row selection holds checkboxes too.
+  [".j3-data-table tbody td"],
   [".j3-split-button-main"],
   [".j3-text-field-box", "input"],
   [".j3-textarea-box", "textarea"],
@@ -853,7 +856,6 @@ const HELD_PARTS = [
   [".j3-breadcrumbs-link"],
   [".j3-tree-option"],
   [".j3-sidebar-nav-item"],
-  [".j3-data-table tbody td"],
   [".j3-list-row.j3-row-has-action", ".j3-row-action"],
   ["a.j3-card"],
   ["button.j3-thumbnail"],
@@ -877,7 +879,10 @@ const look = (part) => part.evaluate((el) => {
   const sides = ["top", "right", "bottom", "left"].map((side) =>
     ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
   const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
-  return { color: css.color, fill: css.backgroundColor, border: sides, outline };
+  // J3Link draws its underline as the background of an inner span, and dims while pressed.
+  const ink = el.querySelector(".j3-link-ink");
+  const underline = ink ? getComputedStyle(ink).backgroundImage : "none";
+  return { color: css.color, fill: css.backgroundColor, border: sides, outline, opacity: css.opacity, underline };
 });
 
 async function compareHeld(page, cell, label) {
@@ -916,7 +921,7 @@ async function compareHeld(page, cell, label) {
 for (const name of HELD_PAGES) {
   test(
     `the held looks in ${name}'s States equal the real hover, keyboard focus and press`,
-    scope(["default"], "Text colour, fill, border and outline of every held cell at 1280 px with a mouse (ruling A286)."),
+    scope(["default"], "Text colour, fill, border, outline, opacity and link underline of every held cell at 1280 px with a mouse (ruling A286)."),
     async ({ page }) => {
       page.setDefaultTimeout(10_000);
       await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
