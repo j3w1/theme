@@ -154,6 +154,23 @@ describe("J3ListRow", () => {
     expect(viaHandler.emitted("select")).toHaveLength(1);
   });
 
+  it.each([["J3ListRow", J3ListRow], ["J3ActivityRow", J3ActivityRow]])("%s gives aria-expanded and aria-controls to its button or link alone (#368)", (_name, Row) => {
+    const attrs = { "aria-expanded": "true", "aria-controls": "allocation", id: "row", class: "mine", "data-x": "1" };
+    for (const [action, more] of [["button", { interactive: true }], ["a", { href: "#allocation" }]] as const) {
+      const row = mount(Row, { props: { title: "Transfer", ...more }, attrs });
+      expect(row.get(`${action}.j3-row-action`).attributes()).toMatchObject({ "aria-expanded": "true", "aria-controls": "allocation" });
+      expect(row.attributes()).toMatchObject({ id: "row", "data-x": "1" });
+      expect(row.classes()).toEqual(expect.arrayContaining(["j3-data-row", "mine"]));
+      expect(row.attributes("aria-expanded")).toBeUndefined();
+      expect(row.attributes("aria-controls")).toBeUndefined();
+      row.unmount();
+    }
+    // Without an action nothing else can carry them, so they stay where the app put them.
+    const plain = mount(Row, { props: { title: "Transfer" }, attrs });
+    expect(plain.attributes("aria-controls")).toBe("allocation");
+    plain.unmount();
+  });
+
   it("renders safe href as anchor (external gets target/rel), and refuses unsafe href", () => {
     const internal = mount(J3ListRow, {
       props: { title: "Order R14", href: "/orders/14" },
