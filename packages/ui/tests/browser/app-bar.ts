@@ -190,5 +190,15 @@ createApp(() =>
         },
       ),
     ]),
+    h("div", { "data-id": "narrow-stamp", style: "width: 240px; max-width: 100%" }, [
+      h(
+        J3AppBar,
+        { brand: "Workspace", appVersion: "China v21.1" },
+        {
+          actions: () => h(J3Button, { variant: "danger" }, () => "Stop"),
+          agents: () => h(J3Button, { variant: "secondary" }, () => "Agents 3"),
+        },
+      ),
+    ]),
   ]),
 ).use(UI).mount(target);

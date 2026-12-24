@@ -272,9 +272,9 @@ export function formatStylesSizeReport(bytes, previousBytes = null) {
   if (typeof previousBytes === "number" && Number.isFinite(previousBytes)) {
     const diff = bytes - previousBytes;
     const sign = diff >= 0 ? "+" : "";
-    return `Styles dist/styles.css size (report-only, A51): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)${flag}`;
+    return `Styles dist/styles.css size (A51): ${bytes} B gzip (delta ${sign}${diff} B vs previous ${previousBytes} B)${flag}`;
   }
-  return `Styles dist/styles.css size (report-only, A51): ${bytes} B gzip (delta n/a, first run)${flag}`;
+  return `Styles dist/styles.css size (A51): ${bytes} B gzip (delta n/a, first run)${flag}`;
 }
 
 export function reportStylesGzipSize(

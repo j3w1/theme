@@ -5,7 +5,8 @@ changeset in this directory. The theme specification (`theme.json`) and
 `@j3w1/ui` (`packages/ui/package.json`) share one release version; when
 `pnpm exec changeset version` bumps `packages/ui/package.json`, set the same
 version in `theme.json`, the root `package.json`, `VERSION` in
-`packages/ui/src/index.ts` and `themeVersion` in every `ports/*/port.json`, and run `pnpm run generate`.
+`packages/ui/src/index.ts` and `themeVersion` in every `ports/*/port.json`, and
+run `node scripts/generate.mjs --release`.
 
 ## Commands
 

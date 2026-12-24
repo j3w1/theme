@@ -3,8 +3,9 @@
 The theme specification (`theme.json`) and `@j3w1/ui` (`packages/ui/package.json`)
 share one version number (for example, `5.0.0` for tag `v5.0.0`). Every public
 change carries a changeset under `.changeset/`. Because Changesets versions
-`packages/ui/package.json` only, the release PR must also synchronize
-`theme.json`'s `version` and run `node scripts/generate.mjs --release`, which
+`packages/ui/package.json` only, the release PR must also set the same version in
+`theme.json`, the root `package.json`, `VERSION` in `packages/ui/src/index.ts` and
+`themeVersion` in every `ports/*/port.json`, and run `node scripts/generate.mjs --release`, which
 also writes every export into `exports/digests.json` (other commits list only
 `exports/tokens.resolved.json`, so branches do not conflict on it); the
 `release` job refuses a tag without that full ledger. After the release PR
@@ -131,6 +132,38 @@ workflow repeats the allowances and ledger checks before publication:
   (`#368`, core mockup suite + page compare vs v1.38) has passed on the
   release-candidate build.
 
+## Release day, step by step
+
+Written for 5.0.0; later releases change the number. Every step needs the one before it.
+
+1. **Merge the release PR** into `v5` after its review and a green `release-gate`. The date in `CHANGELOG.md` is the day
+   of the tag. #368 has passed, the README pictures (#566) are in, and no exception
+   waits for an open issue.
+2. **Merge `v5` into `main`** with a pull request and a merge commit, not a squash, so `main` holds the reviewed commits.
+   Wait for the green CI of that merge commit on `main`.
+3. **Tag that commit.** Only the tag publishes:
+
+   ```sh
+   git fetch origin main
+   git log -1 --format='%H %s' origin/main   # must be the merge commit of step 2
+   git tag v5.0.0 <that commit>
+   git push origin v5.0.0
+   ```
+
+4. **Watch the tag's CI run:** `gh run list --branch v5.0.0 --limit 1`. The whole suite runs first, then `release`, then
+   `deploy`. `npm` is skipped while `NPM_PUBLISH` is not `enabled`, and `release` says so in a warning. When a job fails for
+   an outside reason, rerun it with `gh run rerun <run> --failed`. A fault in the code needs a new patch version, because
+   a tag never moves.
+5. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
+   <https://j3w1.github.io/theme/>, <https://j3w1.github.io/theme/v/5.0.0/>, <https://j3w1.github.io/theme/versions.json>,
+   <https://j3w1.github.io/theme/llms.txt> and one old address. If the site is broken, see "Rolling back".
+6. **Record the release in a pull request:** set `release` in `theme.json` to the tag and its commit, change the same two
+   values in `tests/obsidian-port.test.js`, and run `pnpm run generate`. The install commands in the app theme guides then
+   point to 5.0.0.
+7. **Set the About texts** of the next section.
+8. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
+   `gh workflow run ci.yml --ref v5.0.0 -f npm=true`. Then delete the token.
+
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
 - **Description:** `Compact black-and-red UI kit for Vue 3.5: @j3w1/ui components, design tokens and app themes, with docs built for AI agents.`
@@ -146,8 +179,9 @@ site takes the root, and npm's `latest` moves to it. While that is made:
 
 - **The site, when an earlier release has a site file:** hide the bad release with
   `gh release edit v<bad> --draft`, then run the `deploy` job of the earlier tag again:
-  `gh run rerun --job <id>`, with the id from
-  `gh run view <run> --json jobs -q '.jobs[]|select(.name=="deploy").databaseId'`.
+  `gh run list --workflow ci.yml --branch v<earlier> --limit 1` shows its run,
+  `gh run view <run> --json jobs -q '.jobs[]|select(.name=="deploy").databaseId'`
+  the id of the job, and `gh run rerun --job <id>` starts it.
   `deploy` leaves drafts out, so the earlier release is at the root again. The bad
   release's `.tgz` address stops working too. Do not run the bad tag's own CI again:
   it would publish the draft.
@@ -161,7 +195,11 @@ site takes the root, and npm's `latest` moves to it. While that is made:
   gh run rerun 50641990783
   ```
 
-  Check that its `deploy` job ran: a run that skips it is green too.
+  Check that its `deploy` job ran, because a run that skips it is green too:
+  `gh run view 50641990783 --json jobs -q '.jobs[]|select(.name=="deploy").conclusion'`
+  must say `success`. If only that job failed, rerun it alone with
+  `gh run rerun 50641990783 --failed`. A second full run on the same day finds two
+  site files and stops.
 - **npm:** do not unpublish. Run
   `npm deprecate @j3w1/ui@<bad> "<what is wrong>"` and name the good version in it once
   there is one. If an earlier version is there, also run

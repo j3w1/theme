@@ -6,15 +6,15 @@
 
 5.0 is a new kit. `@j3w1/ui` is now a Vue 3.5 component library, the tokens have
 new names, and the docs site is rebuilt. The last tagged release is `v3.0.0`;
-4.0.0 was never tagged. Changes between the 5.0 alpha and 5.0.0 are listed one by
-one in `packages/ui/CHANGELOG.md`.
+4.0.0 was never tagged. The smaller changes between the 5.0 alpha and 5.0.0 are
+listed one by one in `packages/ui/CHANGELOG.md`.
 
 ### Changed: you need to act
 
 - **Vue components instead of Custom Elements.** `@j3w1/ui` 4.x registered
   `<j3w1-…>` elements. 5.0 exports 153 Vue components, such as `J3Button`, and
-  needs `vue` 3.5. Migration: import the component from `@j3w1/ui` and
-  `@j3w1/ui/styles.css` once. The entries `register`, `components/*`,
+  needs `vue` 3.5. Migration: import the component from `@j3w1/ui` (the ten for
+  docs pages from `@j3w1/ui/docs`) and `@j3w1/ui/styles.css` once. The entries `register`, `components/*`,
   `styles/*`, `enhance/*`, `frameworks/*`, `examples/*` and `contracts/*` are
   gone, and so is copying component source into an app.
 - **The 4.x tokens are gone** (D-095). Every 4.x role and primitive is removed,
@@ -25,6 +25,12 @@ one in `packages/ui/CHANGELOG.md`.
 - **Compact is the only density** (D-038, D-087). The larger mode and its
   `--density-comfortable-*` tokens are removed. The `data-density` attribute can
   be deleted.
+- **`J3MessageList`'s empty thread** (since the alpha). The `empty` slot is drawn
+  as it is; the list no longer puts padding, centring and a muted colour around
+  it. Migration: slot text is now start-aligned, in the normal text colour and at
+  the reading size; an app that wants the old look sets it on its own content.
+  Without the slot the list now shows a `J3EmptyState` titled "No messages"
+  instead of a plain line.
 
 ### Added
 
