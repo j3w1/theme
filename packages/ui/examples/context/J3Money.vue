@@ -52,6 +52,9 @@ const movements: Movement[] = [
   { icon: "refund", tone: "neutral", kind: "refund", title: "Sample refund", meta: "Nov 6", currency: "CNY", amount: 800.4, state: "Unknown", verified: false },
 ];
 const allocationOpen = ref(true);
+const toggleAllocation = () => {
+  allocationOpen.value = !allocationOpen.value;
+};
 
 const flows = [
   { label: "In", money: "in", value: 96400 },
@@ -103,7 +106,7 @@ const source = movements
         :interactive="item.icon === 'transfer'"
         :aria-expanded="item.icon === 'transfer' ? allocationOpen : undefined"
         :aria-controls="item.icon === 'transfer' ? 'movement-allocation' : undefined"
-        @activate="allocationOpen = !allocationOpen"
+        v-on="item.icon === 'transfer' ? { activate: toggleAllocation } : {}"
       >
         <template #leading><MovementIcon :kind="item.icon" :tone="item.tone" /></template>
         <template #trailing>

@@ -6,6 +6,6 @@ import { pnlDays } from "../parts/finance-samples";
 
 <template>
   <ExampleGroup caption="Daily profit &amp; loss heat map · select any day to inspect">
-    <J3PnLCalendar month="Dec 2026" currency="USD" :days="pnlDays" />
+    <J3PnLCalendar month="Dec 2026" currency="USD" :days="pnlDays" :start-offset="2" />
   </ExampleGroup>
 </template>

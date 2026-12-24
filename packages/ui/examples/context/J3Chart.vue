@@ -88,7 +88,7 @@ const links: J3GraphLink[] = [
   { from: "plan", to: "docs", label: "Draft" },
   { from: "review", to: "docs", label: "Check" },
 ];
-const node = ref<string | number>("plan");
+const node = ref<string | number>("");
 </script>
 
 <template>
