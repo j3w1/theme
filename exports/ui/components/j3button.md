@@ -96,7 +96,6 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
-- `--color-action-primary-bg`
 - `--color-v5-active`
 - `--color-v5-bright`
 - `--color-v5-canvas`
