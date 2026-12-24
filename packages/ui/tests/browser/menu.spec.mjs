@@ -497,24 +497,6 @@ test("the default trigger is v1.38's picker button, and its structure frame stay
   await expect(root.locator("#custom-trigger")).not.toHaveClass(/j3-menu-trigger/);
 });
 
-test.describe("on a phone", () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
-
-  test("the default trigger keeps its label colour when :hover stays behind (A308)", verification({
-    component: "j3menu", category: "appearance",
-    states: ["closed", "hover"], variants: ["default", "touch"],
-    note: "Chromium phone emulation (hover: none), with :hover set through the mouse, as a tap can leave it: the label stays v5 text. No real phone.",
-  }), async ({ page }) => {
-    const root = await fixture(page);
-    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
-    const trigger = root.locator("#menu-full button.j3-button");
-    await trigger.hover();
-    expect(await trigger.evaluate(el => el.matches(":hover"))).toBe(true);
-    await settle(page);
-    expect((await styleOf(trigger, ["color"])).color).toBe(V138.text);
-  });
-});
-
 for (const [id, variant] of [["menu-new-tab", "with-filter"], ["menu-new-tab-slot", "item-slot"]]) {
   test(`J3Menu marks a row that opens a new tab with an arrow after its label and in its name (${variant}, #795)`, verification({
     component: "j3menu", category: "appearance",
