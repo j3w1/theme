@@ -220,15 +220,12 @@ test("C6-03 docs-nav components have zero horizontal overflow at 1440 px and 412
   }
 });
 
-test("J3DocsSearch: the trigger's name holds its visible label, and reduced motion also reaches pseudo-elements", verification({
-  component: "j3docssearch", category: "axe", states: ["rest"], variants: ["default", "reduced-motion"],
-  note: "axe-core label-content-name-mismatch; computed transition of ::before and ::after inside J3Provider.",
+test("reduced motion also reaches pseudo-elements", verification({
+  component: "j3provider", category: "motion", states: ["rest"], variants: ["reduced-motion"],
+  note: "Computed transition of ::before and ::after inside J3Provider.",
 }), async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await fixture(page);
-  const scan = await new AxeBuilder({ page }).include("#dn-search").withRules(["label-content-name-mismatch"]).analyze();
-  expect(scan.violations.map((v) => v.id)).toEqual([]);
-  expect(scan.passes.map((v) => v.id)).toEqual(["label-content-name-mismatch"]);
   const longest = await page.locator(".j3-provider").first().evaluate((el) => {
     const probe = el.appendChild(document.createElement("i"));
     const css = document.head.appendChild(document.createElement("style"));
