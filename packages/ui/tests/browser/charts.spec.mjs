@@ -209,7 +209,7 @@ test(
     const own = [];
     for (const i of [2, 3]) own.push((await styleOf(bar(i), ["background-color"]))["background-color"]);
     expect(own[0]).toBe("rgb(242, 198, 114)");
-    expect(own[1]).not.toBe(V138.rose);
+    expect(own[1]).toBe("rgb(229, 57, 53)");
 
     for (const i of [0, 1]) {
       await rows.nth(i).hover();
