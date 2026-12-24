@@ -32,6 +32,7 @@ import AgentLayout from "./AgentLayout.vue";
 <style scoped>
 h3 {
   margin: 0;
+  color: var(--color-v5-heading);
   font-size: var(--v5-type-font-h3);
   line-height: var(--v5-type-leading-heading);
 }
