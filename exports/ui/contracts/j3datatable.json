@@ -246,7 +246,7 @@
     },
     "examplesTitle": "Loading refresh (3 px solid red track) & error row",
     "states": [
-      "Selected row (checked, #0d0707 lift)",
+      "Selected row (checked, lift)",
       "Clickable hover (#0d0707 lift)"
     ],
     "related": [

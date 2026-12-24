@@ -77,7 +77,7 @@ Use stacked rows to compare fields within one record. The table view supports ho
 
 ## States
 
-- Selected row (checked, #0d0707 lift)
+- Selected row (checked, lift)
 - Clickable hover (#0d0707 lift)
 
 ## Keyboard

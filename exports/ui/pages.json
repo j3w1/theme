@@ -1745,7 +1745,7 @@
       },
       "examplesTitle": "Loading refresh (3 px solid red track) & error row",
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (checked, lift)",
         "Clickable hover (#0d0707 lift)"
       ],
       "related": [
@@ -3883,7 +3883,7 @@
       "examplesTitle": "Inline in prose",
       "states": [
         "Default",
-        "Hover (#f4eeee)",
+        "Hover",
         "Focus-visible",
         "External",
         "Disabled (38%)"
@@ -4232,7 +4232,7 @@
       "exampleTitle": "Replies and attachments",
       "examplesTitle": "Square bubble holding interactive actions",
       "states": [
-        "Incoming (#0d0707)",
+        "Incoming",
         "Sent and read",
         "Square (controls)"
       ],
@@ -7373,7 +7373,7 @@
       "exampleTitle": "Focus or hover the control",
       "examplesTitle": "Icon button label & shortcut hint",
       "states": [
-        "Visible (#0d0707)",
+        "Visible",
         "With shortcut"
       ],
       "related": [

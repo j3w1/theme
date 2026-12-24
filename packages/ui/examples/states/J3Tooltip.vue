@@ -7,7 +7,7 @@ import StateGrid from "../parts/StateGrid.vue";
   <!-- A tooltip shows only over its control, so each state is a picture of its bubble. -->
   <StateGrid>
     <div class="docs-state-unit">
-      <small>Visible (#0d0707)</small>
+      <small>Visible</small>
       <div class="docs-state-render docs-state-render--hug"><span class="hint">Copy path</span></div>
     </div>
     <div class="docs-state-unit">

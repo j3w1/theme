@@ -43,7 +43,7 @@ Follow links by tapping their labels. Long destinations wrap inside the page.
 ## States
 
 - Default
-- Hover (#f4eeee)
+- Hover
 - Focus-visible
 - External
 - Disabled (38%)

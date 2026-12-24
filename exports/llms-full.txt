@@ -2591,7 +2591,7 @@ Follow links by tapping their labels. Long destinations wrap inside the page.
 ## States
 
 - Default
-- Hover (#f4eeee)
+- Hover
 - Focus-visible
 - External
 - Disabled (38%)
@@ -8671,7 +8671,7 @@ Use stacked rows to compare fields within one record. The table view supports ho
 
 ## States
 
-- Selected row (checked, #0d0707 lift)
+- Selected row (checked, lift)
 - Clickable hover (#0d0707 lift)
 
 ## Keyboard
@@ -12304,7 +12304,7 @@ Tap or focus the trigger to read the hint without hovering.
 
 ## States
 
-- Visible (#0d0707)
+- Visible
 - With shortcut
 
 ## Keyboard
@@ -16999,7 +16999,7 @@ Time and delivery state stay inside the bubble and sender notes wrap.
 
 ## States
 
-- Incoming (#0d0707)
+- Incoming
 - Sent and read
 - Square (controls)
 
