@@ -16,6 +16,7 @@ defineProps<{ model: DocPageModel }>();
 const amount = ref(10000);
 const from = ref("USD");
 const to = ref("CNY");
+const rates: Record<string, number> = { "USD/CNY": 7.2485, "CNY/USD": 0.13796, "USD/PEN": 3.742, "PEN/USD": 0.26724, "EUR/USD": 1.0842, "USD/EUR": 0.9223, "CNY/PEN": 0.5162, "PEN/CNY": 1.9371 };
 const liquidity: J3StatListItem[] = [
   { label: "Available cash", amount: 84240.5, currency: "USD", kind: "balance", code: true, group: "liquidity" },
   { label: "Pending inbound", amount: 12950, currency: "USD", kind: "in", signed: true, group: "liquidity" },
@@ -92,7 +93,7 @@ const days = [
         </J3BalanceHero>
         <div class="docs-pair">
           <J3StatList title="Account liquidity" :items="liquidity" />
-          <J3FxConverter v-model:amount="amount" v-model:from="from" v-model:to="to" as-of="14:02" source="Desk quote" />
+          <J3FxConverter v-model:amount="amount" v-model:from="from" v-model:to="to" :rates="rates" :fee-pct="0.25" as-of="14:02" source="Desk quote" :age-minutes="3" />
         </div>
       </div>
     </template>
@@ -114,12 +115,12 @@ const days = [
     <template #section-planning-and-scores>
       <div class="docs-panels">
         <div class="docs-pair">
-          <J3Budget label="Monthly freight budget" :spent="18400" :limit="26000" currency="USD" :pace-pct="55" />
+          <J3Budget label="Monthly freight budget" period="Dec 2026 · day 14 of 31" :spent="18400" :limit="26000" currency="USD" :pace-pct="55" />
           <J3AllocationSplit title="December settlement split" currency="USD" :items="split" />
         </div>
         <div class="docs-pair">
           <J3CashFlow title="6-month cash flow" currency="USD" :periods="periods" />
-          <J3PnLCalendar month="Dec 2026" currency="USD" :days="days" />
+          <J3PnLCalendar month="Dec 2026" :start-offset="2" currency="USD" :days="days" />
         </div>
         <J3Gauge label="Treasury readiness score" :value="78" :max="100" unit="%" :marker="70" marker-label="Target" />
       </div>

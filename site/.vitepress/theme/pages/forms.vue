@@ -23,24 +23,32 @@ const tagInput = useTemplateRef<{ focus: () => void }>("tagInput");
 const workersInput = useTemplateRef<{ focus: () => void }>("workersInput");
 const retry = useTemplateRef<ComponentPublicInstance>("retry");
 const saved = useTemplateRef<HTMLElement>("saved");
+const submit = useTemplateRef<ComponentPublicInstance>("submit");
+const focusOn = (part: ComponentPublicInstance | null) => (part?.$el as HTMLElement | undefined)?.focus();
 let timer: ReturnType<typeof setTimeout> | undefined;
 onUnmounted(() => clearTimeout(timer));
 
-function save() {
+async function save() {
   if (locked.value) return;
   checked.value = true;
   if (tagInvalid.value || !workersValid.value) {
     (tagInvalid.value ? tagInput : workersInput).value?.focus();
     return;
   }
+  const retrying = phase.value === "error";
   phase.value = "saving";
   timer = setTimeout(async () => {
     phase.value = failedOnce.value ? "saved" : "error";
     failedOnce.value = true;
     await nextTick();
     if (phase.value === "saved") saved.value?.focus();
-    else (retry.value?.$el as HTMLElement | undefined)?.focus();
+    else focusOn(retry.value);
   }, 1100);
+  // Retry leaves the page while the save runs, so its focus moves to the button that shows the progress.
+  if (retrying) {
+    await nextTick();
+    focusOn(submit.value);
+  }
 }
 
 async function edit() {
@@ -49,17 +57,28 @@ async function edit() {
   tagInput.value?.focus();
 }
 
+// A new Workers field on each reset also drops text that never became a number.
+const resets = ref(0);
 function reset() {
   clearTimeout(timer);
   failedOnce.value = checked.value = false;
   tag.value = "v5.0.0";
   workers.value = 4;
   workersValid.value = true;
+  resets.value += 1;
   void edit();
 }
 
 let nextCheck = 2;
 const checks = ref([{ id: 1, name: "Review label" }]);
+const checkList = useTemplateRef<ComponentPublicInstance>("checkList");
+// The removed row takes its focused button along. Focus goes to the row that follows, or the last one, or Add check.
+async function removeCheck(index: number) {
+  checks.value.splice(index, 1);
+  await nextTick();
+  const buttons = (checkList.value?.$el as HTMLElement | undefined)?.querySelectorAll<HTMLElement>("[data-check-button]");
+  buttons?.[Math.min(index, Math.max(0, checks.value.length - 1))]?.focus();
+}
 
 const settings = ref({ gaps: true, wallpaper: "Black", workspaces: 14, scheme: "Ember", layout: "Short", folder: "~/.config/j3w1-theme" });
 const settingRows = [
@@ -109,7 +128,7 @@ const error = ref('')
               :readonly="locked"
               :error="checked && tagInvalid ? 'Enter a version such as v5.0.0.' : ''"
             />
-            <J3NumberField ref="workersInput" v-model="workers" label="Workers" :min="1" :max="12" :readonly="locked" @validity="workersValid = $event" />
+            <J3NumberField :key="resets" ref="workersInput" v-model="workers" label="Workers" :min="1" :max="12" :readonly="locked" @validity="workersValid = $event" />
           </div>
           <J3ErrorState
             v-if="phase === 'error'"
@@ -125,7 +144,7 @@ const error = ref('')
             <J3Button icon="edit" @click="edit">Edit again</J3Button>
           </div>
           <J3Cluster v-else>
-            <J3Button type="submit" variant="primary" icon="save" :loading="phase === 'saving'">Save draft</J3Button>
+            <J3Button ref="submit" type="submit" variant="primary" icon="save" :loading="phase === 'saving'">Save draft</J3Button>
             <span role="status">{{ phase === "saving" ? "Saving draft" : failedOnce ? "Changes stay in this preview." : "The first save fails. Retry to finish." }}</span>
           </J3Cluster>
         </form>
@@ -138,12 +157,12 @@ const error = ref('')
     </template>
 
     <template #section-repeating-fields>
-      <J3Stack>
-        <J3Cluster v-for="check in checks" :key="check.id" align="end">
+      <J3Stack ref="checkList">
+        <J3Cluster v-for="(check, index) in checks" :key="check.id" align="end">
           <J3TextField v-model="check.name" :label="`Check ${check.id}`" />
-          <J3Button variant="tertiary" :aria-label="`Remove check ${check.id}`" @click="checks = checks.filter((other) => other.id !== check.id)">Remove</J3Button>
+          <J3Button variant="tertiary" data-check-button :aria-label="`Remove check ${check.id}`" @click="removeCheck(index)">Remove</J3Button>
         </J3Cluster>
-        <J3Button class="docs-start" icon="plus" @click="checks.push({ id: nextCheck++, name: '' })">Add check</J3Button>
+        <J3Button class="docs-start" icon="plus" data-check-button @click="checks.push({ id: nextCheck++, name: '' })">Add check</J3Button>
       </J3Stack>
     </template>
 
