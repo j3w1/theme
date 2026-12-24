@@ -150,7 +150,8 @@ const reachesKit = (selector, props) => {
   const parts = compounds(path);
   const target = parts.at(-1);
   if (GUARD.test(target) || PAGE_OWN.test(target)) return false;
-  const whole = parts.length === 1 || PAGE_OWN.test(parts.at(-2));
+  // A bare element such as span or label is a part of a component; a component as a whole is named by an attribute or class.
+  const whole = (parts.length === 1 && !/^[a-z]/.test(target)) || PAGE_OWN.test(parts.at(-2) ?? "");
   return !(whole && props.every((prop) => PLACEMENT.test(prop)));
 };
 const PAGES = "site/.vitepress/theme/pages";
@@ -203,9 +204,10 @@ test("the kit part guard recognises what reaches into a component", () => {
   for (const [selector, prop] of [
     [".x :deep(button)", "color"], [".x > :deep(small)", "line-height"], [".x :deep([data-j3-cmp=\"J3Stat\"] strong)", "width"],
     [".docs-x .j3-button", "color"], [".x :deep([data-j3-cmp=\"J3Panel\"])", "padding-bottom"], [".docs-section > :deep(p)", "margin-top\ncolor"],
+    [".x :deep(label)", "margin-bottom"], [".x > :last-child > :deep(span:first-child)", "margin-bottom"],
   ]) assert.equal(reachesKit(selector, prop.split("\n")), true, selector);
   for (const [selector, prop] of [
     [".x > :deep(small:where(:not([data-j3-cmp])))", "line-height"], [".x :deep(.docs-section)", "gap"], [".x :deep(#a)", "position"],
-    [".x > :deep([data-j3-cmp=\"J3Panel\"])", "margin-top"], [".x :deep(#a > *)", "min-width"], [".docs-section > p", "color"],
+    [".x > :deep([data-j3-cmp=\"J3Panel\"])", "margin-top"], [".x > :deep([role=\"radiogroup\"])", "margin-block"], [".x :deep(#a > *)", "min-width"], [".docs-section > p", "color"],
   ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 });
