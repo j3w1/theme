@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { anchorFor } from "./anchors.mjs";
 import { readJson } from "./fs.mjs";
+import navigation from "../../packages/ui/src/metadata/navigation.json" with { type: "json" };
 
 export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
 
@@ -396,6 +397,13 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
     } else if (route.id === "app-themes" && entry.id === "supported-apps") {
       for (const portRoute of portEntries) {
         lines.push(`- [${portRoute.title}](${portRoute.path})`);
+      }
+      lines.push("");
+    } else if (route.id === "components" && navigation.some(({ group }) => group.startsWith(`${entry.title} > `))) {
+      for (const { id, group, route: path } of navigation) {
+        if (!group.startsWith(`${entry.title} > `)) continue;
+        const { name, purpose } = pageText.components[id];
+        lines.push(`- [${name}](${path}) · ${escapeVitePressProse(purpose)}`);
       }
       lines.push("");
     } else if (route.id === "components" && entry.id === "live-specimens") {

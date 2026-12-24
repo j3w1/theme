@@ -18,7 +18,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | finance.kit | the Finance patterns page | #382 |
 | code.editor-pages | the six pages have short text but no specimens | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
-| component.tree | the Components overview | #375 |
 | component.tree | 150 of the 153 components are on v5; the three above are missing | #291, #293, #539 |
 | content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | the Introduction's identity screen, live component pages, Playground, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |

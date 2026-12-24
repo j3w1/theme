@@ -6,6 +6,7 @@ import {
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
+import { matchesAll, searchWords } from "../search";
 import { data as tokens } from "./tokens.data";
 
 /* Every token with a filter. A token's name opens a card with its contrast, its source and the components that use
@@ -18,10 +19,10 @@ const group = ref("All");
 const all = computed(() => (source.value === "Bundle" ? tokens.bundle : tokens.reference));
 const groups = computed(() => ["All", ...new Set(all.value.map((token) => token.group))]);
 const shown = computed(() => {
-  const term = query.value.trim().toLowerCase();
+  const words = searchWords(query.value);
   return all.value.filter((token) =>
     (group.value === "All" || token.group === group.value)
-    && `${token.name} ${token.value} ${token.group}`.toLowerCase().includes(term));
+    && matchesAll(`${token.name} ${token.value} ${token.group}`, words));
 });
 
 // Both lists share their column widths, so switching between them moves nothing.

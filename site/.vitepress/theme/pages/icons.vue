@@ -5,6 +5,7 @@ import {
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
+import { matchesAll, matchesAny, searchWords } from "../search";
 import icons from "./icons.json";
 
 /* Every icon with a search in three languages, a size preview, and the status glyphs beside them. */
@@ -20,19 +21,16 @@ const set = ref("All");
 const brand = ref(false);
 const size = ref(16);
 
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const terms = computed(() => plain(query.value).split(/\s+/).filter(Boolean));
+const terms = computed(() => searchWords(query.value));
 const words = ({ zh, es, en }: IconEntry) => [zh, es, en].filter(Boolean).join(" ").split(" ").filter(Boolean);
-const shown = computed(() => (icons as IconEntry[]).filter((icon) => {
-  const text = plain([icon.name, ...words(icon)].join(" "));
-  return (set.value === "All" || SETS[icon.set] === set.value) && terms.value.every((term) => text.includes(term));
-}));
+const shown = computed(() => (icons as IconEntry[]).filter((icon) =>
+  (set.value === "All" || SETS[icon.set] === set.value) && matchesAll([icon.name, ...words(icon)].join(" "), terms.value)));
 
 const usage = (name: string) => `<J3Icon name="${name}" />`;
 
 /** The words that match the search, or the first Chinese word. */
 const tags = (icon: IconEntry) => {
-  const matching = terms.value.length ? words(icon).filter((word) => terms.value.some((term) => plain(word).includes(term))) : [];
+  const matching = terms.value.length ? words(icon).filter((word) => matchesAny(word, terms.value)) : [];
   return matching.join(" ") || icon.zh?.split(" ")[0] || "";
 };
 </script>
