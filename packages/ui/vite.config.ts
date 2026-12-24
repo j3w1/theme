@@ -44,6 +44,8 @@ const emitPackageStyles = (): Plugin => ({
         emptyOutDir: false,
         sourcemap: false,
         cssCodeSplit: true,
+        // Lightning CSS rounds the v5 text sizes (0.7187496875rem becomes 0.71875rem).
+        cssMinify: "esbuild",
         rollupOptions: {
           input: {
             styles: path.resolve(pkgRoot, "src/styles/index.css"),
