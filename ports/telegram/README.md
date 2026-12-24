@@ -46,7 +46,7 @@ For the theme owner. No Telegram API application is needed.
 5. Check the install link on Android and on Telegram Desktop, as [Publishing](PUBLISHING.md#check-the-install-link) describes.
 <!-- install:end -->
 
-**Experimental:** the 4.0.0 files await a new import check on both clients ([Verification](IMPLEMENTATION.md#verification)). Telegram for iOS, Telegram for macOS (App Store), Telegram Web and Telegram X read neither file.
+**Experimental:** the files with the 5.0 colours await a new import check on both clients ([Verification](IMPLEMENTATION.md#verification)). Telegram for iOS, Telegram for macOS (App Store), Telegram Web and Telegram X read neither file.
 
 To stop using j3w1, choose another theme in Telegram's chat or appearance settings.
 

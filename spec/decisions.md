@@ -91,6 +91,7 @@ ordered by topic.
 | D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa) |
 | D-091 | color.v5.diff-word-add-shared, diff-word-remove-shared | accepted | 2026-12-24 | owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310) |
 | D-093 | color.v5.message-own-app | accepted | 2026-12-24 | owner (j3w1, D-035; renamed only, Analyst A317) |
+| D-094 | color.v5.quote-bar-app and color.v5.peer-name-app | accepted | 2026-12-24 | owner (j3w1, D-043 and D-044; renamed only, Analyst A327) |
 
 ### Typography and density
 
@@ -606,7 +607,7 @@ and chose `#6e4448` (fill ~`#211212` on incoming bubbles, Telegram card
 
 **Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Bar #6e4448
 (darkest)" on Telegram card 250260077 after "Still not dark enough" on
-250260076.
+250260076. In 5.0 `color.v5.quote-bar-app` carries this value (D-094).
 
 ## D-044 Dim rose peer-name role for Telegram Desktop received quotes
 
@@ -638,7 +639,8 @@ dark. Rejected: `#bd787d` (fill ~`#2a1819`, 5.66:1) and keeping `text.bright`
 (`#ffa2a7`, fill ~`#321d1e`).
 
 **Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Names #a3676b
-(darker)" on Telegram card 250260093.
+(darker)" on Telegram card 250260093. In 5.0
+`color.v5.peer-name-app` carries this value (D-094).
 
 ## D-045 Diff markers and diff counts use status green/red and muted zero
 
@@ -1772,3 +1774,11 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** The 4.x role is being removed (#746), and j3w1 chose this value by eye in D-035, after two weaker fills looked too much like other messages. `color.v5.message-own` (`#1a0908`) stays the fill of the kit's J3MessageBubble, which also has its own frame, tail and side; in these two apps only the fill sets your message apart.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, D-035; renamed only, Analyst A317).
+
+## D-094 color.v5.quote-bar-app and color.v5.peer-name-app
+
+**Decision.** `color.v5.quote-bar-app` = `#6e4448` (was `color.border.quote-bar`): the decorative quote and reply bar of the Telegram port, on the four keys of D-043. `color.v5.peer-name-app` = `#a3676b` (was `color.text.peer-name`): Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive, on the eight Desktop keys of D-044. Android sender names and the selected sender-name keys stay as D-044 says. No other key or port takes either role.
+
+**Why.** The 4.x roles are being removed (#746). j3w1 asked for "a really dark background to the quotes" and chose both values by eye in the real app. Telegram makes the quote fill from 12% of this colour, so `color.v5.muted` for the names would make the received fill visibly lighter (colour difference 8.7 from the bubble instead of 5.9). Sender names now reach 4.60:1 on the incoming bubble (`color.v5.raised`), which is a pass. The accepted limits stay for names on your own bubble (3.75:1) and for the bars (2.52:1 on `color.v5.raised`, 2.06:1 on `color.v5.message-own-app`), where the quote text carries the meaning. This corrects A310, which gave the bars `color.v5.primary` and the names `color.v5.muted`.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-043 and D-044; renamed only, Analyst A327).

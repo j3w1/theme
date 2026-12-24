@@ -750,6 +750,8 @@
     "color.v5.diff-word-add-shared": "color.v5.diff-word-add-shared: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.diff-word-remove-shared": "color.v5.diff-word-remove-shared: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.message-own-app": "color.v5.message-own-app: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
+    "color.v5.quote-bar-app": "Telegram-only decorative quote-bar role (D-094); Obsidian blockquotes keep their existing border role.",
+    "color.v5.peer-name-app": "Telegram-only Desktop sender-name role (D-094); Obsidian has no peer-name colour role.",
     "color.v5.document-page": "color.v5.document-page: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.sky": "color.v5.sky: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
