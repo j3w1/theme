@@ -309,6 +309,30 @@ test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread
   expect(after.setsize).toBe("1001");
 });
 
+test("J3MessageList without messages shows J3EmptyState, or the empty slot with nothing around it", verification({
+  component: "j3messagelist",
+  category: "structure",
+  states: ["empty"],
+  variants: ["default", "empty-slot"],
+  note: "Chromium geometry at the default desktop size (Analyst A376): the slot's box starts at the log's top edge and reaches both sides, with no padding there; without the slot the list draws J3EmptyState titled 'No messages'. No screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+
+  const fallback = root.locator("#ml-empty .j3-message-list-log [data-j3-cmp='J3EmptyState']");
+  await expect(fallback).toBeVisible();
+  await expect(fallback.locator(".j3-empty-state-title")).toHaveText("No messages");
+
+  const own = root.locator("#ml-empty-slot");
+  await expect(own.locator("[data-j3-cmp='J3EmptyState']")).toHaveCount(0);
+  const edges = await own.locator("#ml-own-empty").evaluate((el) => {
+    const slot = el.getBoundingClientRect();
+    const log = el.closest(".j3-message-list-log").getBoundingClientRect();
+    return { top: slot.top - log.top, left: slot.left - log.left, right: log.right - slot.right, height: slot.height };
+  });
+  expect(edges.height).toBe(40);
+  for (const side of ["top", "left", "right"]) expect(Math.abs(edges[side]), side).toBeLessThan(0.02);
+});
+
 test("J3MessageBubble and J3MessageList hydrate from SSR with zero warnings and zero overflow at 1440 px and 412 px", verification({
   component: "j3messagelist",
   category: "rendering",

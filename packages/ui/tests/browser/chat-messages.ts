@@ -211,6 +211,10 @@ createApp({
             typing: "Lin",
             height: 320,
           }),
+          h(J3MessageList, { id: "ml-empty", messages: [], height: 200 }),
+          h(J3MessageList, { id: "ml-empty-slot", messages: [], height: 200 }, {
+            empty: () => h("div", { id: "ml-own-empty", style: "height: 40px" }, "Start the thread below."),
+          }),
         ]),
       ]);
   },
