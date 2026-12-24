@@ -176,10 +176,10 @@ For `j3graph`, `j3documentgallery`, the five operations charts (`j3heatmap`, `j3
 `j3milestonetrack`, `j3uptimebar`), `j3chatrow` and `j3composer` only, the parity browser uses
 `--disable-skia-runtime-opts` for both pages: the first two because their D-082 references were confirmed in runs that
 used it, the others because their pins come from such runs (A170, A236). Every other component runs without it: the
-switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer`,
-`j3sheetviewer` and `j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round
-edges of the first two (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
-viewer's search icon in two forms (A256). The arguments are recorded in
+switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chart`, `j3chatrow`,
+`j3composer`, `j3sheetviewer` and `j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round
+edges of the chat pair (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
+viewer's search icon in two forms (A256); the chart draws its donut ring in full (A478). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
