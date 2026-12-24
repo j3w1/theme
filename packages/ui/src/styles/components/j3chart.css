@@ -185,6 +185,12 @@
     text-decoration-line: none;
   }
 
+  /* v1.38 draws the storage tiles without a chart frame (A309). */
+  .j3-chart-treemap:not(.j3-chart--compact) {
+    padding: 0;
+    border: 0;
+  }
+
   .j3-chart--compact {
     width: min(170px, 100%);
     display: grid;
@@ -388,7 +394,7 @@
     flex-basis: 0;
     min-width: 0;
     min-height: 0;
-    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    padding: var(--v5-size-space-6) var(--v5-size-space-8);
     border: 0;
     border-radius: var(--radius-none);
     text-align: start;
@@ -556,9 +562,11 @@
     outline: 0;
   }
 
-  /* Room for the kit bar beside the numbers, only while it is drawn. The cells wrap anywhere, so it only scrolls down. */
+  /* Room for the kit bars beside and below the numbers, only while each is drawn. A long table scrolls down; one with
+     many series also scrolls sideways. The bar beside them is on the right in both text directions. */
   @media (forced-colors: none) {
-    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) { padding-inline-end: var(--v5-size-gutter); }
+    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) { padding-right: var(--v5-size-gutter); }
+    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) { padding-bottom: var(--v5-size-gutter); }
   }
 
   .j3-plot-table-wrap:focus-visible {

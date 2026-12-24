@@ -24,4 +24,10 @@ createApp(() => h(J3Provider, null, () => [
   h("div", { id: "chart", style: "width: 220px; margin: 24px" }, [
     h(J3Chart, { label: "Orders", type: "bar", height: 130, items: Array.from({ length: 24 }, (_, i) => ({ label: `UnbrokenWarehouseName${i + 1}`, value: 1000000 + i })) }),
   ]),
+  h("div", { id: "chart-wide", style: "width: 220px; margin: 24px" }, [
+    h(J3Chart, {
+      label: "Stages", type: "multi-line", height: 130, series: Array.from({ length: 12 }, (_, i) => `S${i + 1}`),
+      items: Array.from({ length: 3 }, (_, i) => ({ label: `P${i + 1}`, bars: Array.from({ length: 12 }, (_, j) => 100 * i + j) })),
+    }),
+  ]),
 ])).use(UI).mount(target);

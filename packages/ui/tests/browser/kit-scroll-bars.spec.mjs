@@ -2,7 +2,7 @@ import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
 const ACROSS = { gutter: ".j3-scroll-area-gutter--across", scroll: "scrollLeft", pad: "paddingBottom", start: "y", end: "bottom" };
-// The chart's cells wrap anywhere, so its table only ever scrolls down.
+// A long table scrolls down; the test of a table with many series covers the sideways bar.
 const DOWN = { gutter: ".j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)", scroll: "scrollTop", pad: "paddingRight", start: "x", end: "right" };
 const PLACES = {
   j3buttongroup: { scroller: "#group-long .j3-button-group", last: ".j3-button", axis: ACROSS },
@@ -79,6 +79,27 @@ test("the table view's vertical bar stands beside the numbers, and its keys scro
   await expect.poll(() => view.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
   await view.evaluate(el => { el.scrollLeft = el.scrollWidth; });
   await expect.poll(async () => (await rect(gutter)).x - (await rect(view.locator("table"))).right).toBeGreaterThanOrEqual(-0.5);
+});
+
+test("a chart table with many series keeps its last row clear of the sideways bar", verification({
+  component: "j3chart", category: "structure", states: ["overflow", "hover", "forced-colors"], variants: ["v-j3-scroll", "multi-line"],
+  note: "Chromium with a real mouse: twelve series in 220 px scroll sideways; the bar is drawn below the last row, and its room goes with forced colours.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await root.locator("#chart-wide button.j3-plot-toggle").click();
+  const view = root.locator("#chart-wide .j3-plot-table-wrap");
+  const gutter = root.locator("#chart-wide .j3-plot-table-wrap + .j3-scroll-overlay > .j3-scroll-area-gutter--across");
+  await expect(gutter).toHaveCount(1);
+  await view.scrollIntoViewIfNeeded();
+  const box = await rect(view);
+  await page.mouse.move(box.x + 30, box.y + 10);
+  await expect(gutter).toHaveClass(/j3-scroll-area-gutter--shown/);
+  await view.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect.poll(async () => (await rect(gutter)).y - (await rect(view.locator("tbody tr").last())).bottom).toBeGreaterThanOrEqual(-0.5);
+  await view.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  expect(await view.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect.poll(() => view.evaluate(el => getComputedStyle(el).paddingBottom)).toBe("0px");
 });
 
 test("a long button group shows the bar on Tab, and a press low on a button reaches the button", verification({
