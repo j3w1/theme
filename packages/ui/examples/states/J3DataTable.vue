@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { J3Checkbox, J3DataTable, J3Table, type J3TableColumn } from "@j3w1/ui";
+import { J3Checkbox, J3DataTable, J3Table, type J3TableColumnObject } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
 
-const columns: J3TableColumn[] = [
+const columns: J3TableColumnObject[] = [
   { key: "pick", label: "" },
   { key: "label", label: "Order" },
   { key: "count", label: "Items", numeric: true },
