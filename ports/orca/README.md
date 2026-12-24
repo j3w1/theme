@@ -80,12 +80,13 @@ installer, not the new data plugin.
 ## Host limits in Orca 1.4.246
 
 Application panels, menus, resource manager and browser chrome use black fills;
-rose carries ordinary text and red carries boundaries. Input backgrounds are
-black, including the address field. Orca shares its input token with idle input
+rose carries ordinary text, a quiet rose-brown (`color.v5.line`) carries
+borders, and red carries the split divider, active markers and focus rings.
+Input backgrounds are black, including the address field. Orca shares its input token with idle input
 borders, so those borders also become black; focus rings and the browser address
 field's separate outer red border remain.
 
-Selected segmented controls and active menu rows use dark red `action.primary.bg` with
+Selected segmented controls and active menu rows use dark red `color.v5.primary` with
 bright rose labels (5.57:1). Unselected controls and surrounding panels stay
 black with rose text. Orca also forces focused agent rows to 70% of this same
 accent while retaining ordinary rose foreground: full-opacity labels reach
@@ -319,15 +320,15 @@ color tokens nor a documented custom-CSS field in its strict app-theme schema.
 A black tooltip with rose text therefore requires an Orca-side theme hook;
 changing the global foreground to black would make the rest of the app unreadable.
 The status bar uses the shared card surface and border tokens, not an independent
-status-bar token. The plugin maps these to black and canonical red respectively;
+status-bar token. The plugin maps these to black and `color.v5.line` respectively;
 other cards and separators share those colors.
 
 Ordinary app-text selection has no public theme token or global selection override.
 Orca leaves it to Chromium/system Highlight colors. Some workspace detail inputs
 explicitly request Highlight/HighlightText; the shared input component instead
 uses the primary/primary-foreground roles for selection. The plugin maps this
-shared pair to a visible dark-red selection fill and bright rose text, which also
-colors primary buttons. Terminal selection is
+shared pair to a readable red fill with black text, which also colors primary
+buttons. Terminal selection is
 independently mapped by the terminal theme.
 
 ## Limits

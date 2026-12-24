@@ -45,7 +45,7 @@
     },
     "geometry": {
       "state": "unsupported",
-      "reason": "ChatGPT keeps its own rounded corners and focus ring; j3w1's zero radius and dashed focus ring cannot be set."
+      "reason": "ChatGPT keeps its own rounded corners and focus ring; j3w1's zero radius and solid 1px focus ring cannot be set."
     }
   },
   "roles": {
@@ -1937,7 +1937,7 @@
     "color.text.accent-strong": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.bright": {
       "state": "unsupported",
@@ -1952,7 +1952,7 @@
     "color.text.disabled": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.heading": {
       "state": "unsupported",
@@ -1967,47 +1967,47 @@
     "color.text.inverse": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.link": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.link-hover": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.link-underline": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.muted": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-action": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-danger": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-light": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-selection": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.peer-name": {
       "state": "out-of-scope",
@@ -2017,17 +2017,17 @@
     "color.text.placeholder": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.prose": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.subtle": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.v5.1688-brand": {
       "state": "unsupported",

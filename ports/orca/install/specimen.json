@@ -369,7 +369,7 @@
           },
           {
             "text": "// comment",
-            "fgToken": "color.v5.syntax-comment"
+            "fgToken": "color.v5.subtle"
           }
         ],
         [
