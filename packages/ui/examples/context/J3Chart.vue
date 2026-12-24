@@ -88,7 +88,7 @@ const links: J3GraphLink[] = [
   { from: "plan", to: "docs", label: "Draft" },
   { from: "review", to: "docs", label: "Check" },
 ];
-const node = ref<string | number>("plan");
+const node = ref<string | number>("");
 </script>
 
 <template>
@@ -101,7 +101,7 @@ const node = ref<string | number>("plan");
       <header><strong>{{ index + 1 }}. {{ cell.title }}</strong><small>{{ cell.note }}</small></header>
       <J3Chart v-if="cell.chart" v-bind="cell.chart" />
       <J3Stat v-else-if="cell.title === 'Sparkline in stat tile'" framed class="beside" label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
-        <J3Sparkline class="trend" type="area" label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
+        <J3Sparkline class="trend" label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
       </J3Stat>
       <J3Heatmap v-else-if="cell.title === 'Calendar heatmap'" label="Commit activity" :items="commits" :columns="14" />
       <J3Gantt v-else label="Rollout phases" :items="phases" :max="100" />

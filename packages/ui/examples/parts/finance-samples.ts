@@ -9,6 +9,18 @@ import type {
   J3StatListItem,
 } from "@j3w1/ui";
 
+/* Sample rates, as in J3FxConverter's main example. */
+export const fxRates = {
+  "USD/CNY": 7.2485,
+  "CNY/USD": 0.13796,
+  "USD/PEN": 3.742,
+  "PEN/USD": 0.26724,
+  "EUR/USD": 1.0842,
+  "USD/EUR": 0.9223,
+  "CNY/PEN": 0.5162,
+  "PEN/CNY": 1.9371,
+};
+
 export const freshRate = {
   base: "USD", quote: "CNY", rate: 7.2485, bid: 7.2473, ask: 7.2497, changePct: 0.42, asOf: "14:02",
   source: "Interbank mid", ageMinutes: 2, sparkline: [7.21, 7.22, 7.218, 7.232, 7.241, 7.239, 7.2485],

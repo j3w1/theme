@@ -13,7 +13,9 @@ import { assets } from "../parts/finance-samples";
 </template>
 
 <style scoped>
+/* The rows drop their sparkline by the width of their container, which v1.38's page sets here (html:6841). */
 .assets {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }

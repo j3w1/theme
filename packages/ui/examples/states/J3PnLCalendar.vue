@@ -9,7 +9,7 @@ import { pnlDays } from "../parts/finance-samples";
     <div class="docs-state-unit">
       <small>Monthly heat map</small>
       <div class="docs-state-render">
-        <J3PnLCalendar month="Dec 2026" currency="USD" :days="pnlDays" data-j3-component="J3PnLCalendar" data-j3-state="monthly" />
+        <J3PnLCalendar month="Dec 2026" currency="USD" :days="pnlDays" :start-offset="2" data-j3-component="J3PnLCalendar" data-j3-state="monthly" />
       </div>
     </div>
     <div class="docs-state-unit">

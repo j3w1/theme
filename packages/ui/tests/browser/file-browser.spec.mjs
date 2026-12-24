@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -278,4 +279,23 @@ test("J3FileBrowser explorer keeps v1.38's date and size widths on phones and ro
     expect(scaled.overflow, `${width} px row overflow at 200%`).toBeLessThanOrEqual(0);
     expect(scaled.past, `${width} px cells past the row at 200%`).toBeLessThanOrEqual(0);
   }
+});
+
+test("J3FileBrowser: the tablist owns only tabs and the grid only rows, and arrow keys still move between tabs", verification({
+  component: "j3filebrowser", category: "axe", states: ["explorer"], variants: ["explorer"],
+  note: "axe-core rules for owned roles on the explorer, its rows forced to scroll.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const explorer = root.locator("#fb-explorer");
+  const rows = explorer.locator(".j3-ex-rows > .j3-scroll-area-viewport");
+  await expect(rows).toHaveAttribute("role", "rowgroup");
+  await rows.evaluate((el) => { el.closest(".j3-ex-rows").style.height = "60px"; });
+  await expect(rows).toHaveAttribute("tabindex", "0");
+  const scan = await new AxeBuilder({ page }).include("#fb-explorer")
+    .withRules(["aria-required-children", "aria-required-parent", "aria-valid-attr-value"]).analyze();
+  expect(scan.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join()}`)).toEqual([]);
+  const tabs = explorer.getByRole("tab");
+  await tabs.first().focus();
+  await page.keyboard.press("End");
+  await expect(tabs.last()).toBeFocused();
 });

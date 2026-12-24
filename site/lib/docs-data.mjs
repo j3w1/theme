@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
+  docPageLead,
   A11Y_FALLBACK_NOTE,
   componentForGallerySection,
   formatComponentMetaDescription,
@@ -511,6 +512,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
     id: route.id,
     title: doc.title,
     description: doc.description,
+    lead: docPageLead(doc),
     sections,
     related,
   };
