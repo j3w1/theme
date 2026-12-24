@@ -886,19 +886,29 @@ test(
 );
 
 test(
-  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead below the mark",
-  scope(["default"], "Positions of the page head only, at 1440 and 412 px. The page's own content is not checked."),
-  async ({ page }) => {
+  "Home starts where v1.38 has it: 12 px of room, the mark level with the title, the lead beside it or on touch below it",
+  scope(["default"], "Positions of the page head only: a mouse at 1440 and 412 px, a touch phone at 412 px. Not the page's own content."),
+  async ({ page, browser }) => {
+    const head = (target) => target.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const start = box("#main").top;
+      const mark = box(".docs-hero-mark");
+      const [title, top, bottom, lead] = [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
+      return { title, top, bottom, lead };
+    });
     for (const width of [1440, 412]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(origin, { waitUntil: "networkidle" });
-      const top = await page.evaluate(() => {
-        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-        const start = box("#main").top;
-        const mark = box(".docs-hero-mark");
-        return [box(".docs-page-head h1").top, mark.top, mark.bottom, box(".docs-lead").top].map((y) => Math.round(y - start));
-      });
-      expect(top, `${width} px`).toEqual([36, 36, 92, 92]);
+      expect(await head(page), `${width} px`).toEqual({ title: 36, top: 36, bottom: 92, lead: 69 });
+    }
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(origin, { waitUntil: "networkidle" });
+      const { bottom, lead } = await head(touch);
+      expect(lead).toBe(bottom);
+    } finally {
+      await phone.close();
     }
   },
 );

@@ -66,8 +66,8 @@ body {
   flex: none;
 }
 
-/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
-/* Home: v1.38 keeps 12 px above the breadcrumb, starts the mark level with the title and sets the lead below both. */
+/* Home: v1.38 keeps 12 px above the breadcrumb. Its mark, 51 x 56 px, starts level with the title and has the title and
+   lead beside it; on touch screens the lead goes below it. */
 .docs-main--home {
   padding-top: var(--v5-size-space-12);
 }
@@ -79,8 +79,10 @@ body {
   margin-inline-end: var(--v5-size-space-16);
 }
 
-.docs-main--home .docs-lead {
-  clear: both;
+@media (pointer: coarse) {
+  .docs-main--home .docs-lead {
+    clear: both;
+  }
 }
 
 .docs-search {
