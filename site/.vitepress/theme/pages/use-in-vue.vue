@@ -10,11 +10,6 @@ import MarkedText from "../components/MarkedText.vue";
 
 /* A first Vue app, then one small running example for each Vue feature the kit works with. */
 const props = defineProps<{ model: DocPageModel }>();
-// The Forms page is named here by the example it opens with.
-const page = computed(() => ({
-  ...props.model,
-  related: props.model.related.map((link) => link.id === "forms" ? { ...link, label: "Save a release draft" } : link),
-}));
 
 const JOBS = 24;
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -199,7 +194,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 </script>
 
 <template>
-  <DocPageTemplate :model="page" related="links" class="docs-vue">
+  <DocPageTemplate :model="model" related="links" class="docs-vue">
     <template #intro>
       <p class="docs-intro"><MarkedText :text="model.sections[0].paragraphs[0]" /></p>
     </template>

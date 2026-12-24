@@ -80,7 +80,7 @@ watch(file, show);
 
     <template #body-agent-files="{ section }">
       <p><MarkedText :text="section.paragraphs[0]" /></p>
-      <ul>
+      <ul class="docs-files">
         <li v-for="bullet in section.bullets" :key="bullet">
           <a :href="withBase(`/${bullet.split('`')[1]}`)"><code>/{{ bullet.split("`")[1] }}</code></a>{{ bullet.split("`")[2] }}
         </li>
@@ -94,6 +94,10 @@ watch(file, show);
 </template>
 
 <style scoped>
+.docs-files {
+  padding-inline-start: 18px;
+}
+
 .docs-contract {
   justify-self: start;
   width: min(320px, 100%);
