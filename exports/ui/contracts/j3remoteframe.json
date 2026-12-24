@@ -50,8 +50,7 @@
       },
       "step": {
         "type": "string",
-        "required": false,
-        "description": "Increment between allowed values."
+        "required": false
       },
       "reason": {
         "type": "string",

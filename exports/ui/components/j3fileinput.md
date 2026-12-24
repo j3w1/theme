@@ -81,7 +81,7 @@ Import from `@j3w1/ui`.
 | `dragging` | `boolean` | No | `false` | Show the active drop area. |
 | `multiple` | `boolean` | No | `false` | Allow more than one selection. |
 | `progress` | `readonly number[]` | No | — | Current completion value. |
-| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `compact` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

@@ -80,7 +80,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Copy"` | Visible or accessible name of the control. |
 | `showLabel` | `boolean` | No | `false` | Keep the label visible while the icon shows the result. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `state` | `"copied" \| "error"` | No | — | Current interaction or workflow state. |
+| `state` | `"copied" \| "error"` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -111,7 +111,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
-- `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`

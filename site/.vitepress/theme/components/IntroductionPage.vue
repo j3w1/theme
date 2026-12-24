@@ -93,9 +93,13 @@ onBeforeUnmount(() => clearTimeout(timer));
           <div :class="explained('compact')">
             <J3Table :columns="columns" :rows="rows" label="Orders">
               <template #cell="{ column, value }">
-                <span v-if="typeof column === 'object' && column.key === 'state'" :class="['docs-dispatch-state', explained('glyphs')]">
-                  <J3Status size="sm" :state="value as OrderState" :label="STATE_LABELS[value as OrderState]" />
-                </span>
+                <J3Status
+                  v-if="typeof column === 'object' && column.key === 'state'"
+                  :class="explained('glyphs')"
+                  size="sm"
+                  :state="value as OrderState"
+                  :label="STATE_LABELS[value as OrderState]"
+                />
                 <template v-else>{{ value }}</template>
               </template>
             </J3Table>
@@ -107,7 +111,7 @@ onBeforeUnmount(() => clearTimeout(timer));
             <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 }" />
           </div>
           <div :class="['docs-dispatch-actions', explained('nothing-jumps')]">
-            <span class="docs-dispatch-link"><J3Link href="https://github.com/j3w1/theme/releases" label="Releases" /></span>
+            <J3Link class="docs-dispatch-link" href="https://github.com/j3w1/theme/releases" label="Releases" />
             <J3Button :disabled="working" @click="reset">Reset</J3Button>
             <span :class="explained('red-with-restraint')">
               <J3Button variant="primary" :loading="working" :disabled="sent" @click="send">Send R22</J3Button>
@@ -171,6 +175,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 /* The list fits its 124 px column, and becomes a row on phones. */
 .docs-dispatch-sections {
+  --j3-sidebar-nav-icon-gap: var(--v5-size-space-8);
   width: auto;
   min-width: 0;
 }
@@ -181,10 +186,6 @@ onBeforeUnmount(() => clearTimeout(timer));
   gap: var(--v5-size-space-12);
   padding: var(--v5-size-space-12);
   background: var(--color-v5-canvas);
-}
-
-.docs-dispatch-state {
-  display: inline-flex;
 }
 
 /* v1.38's margin around a code block, kept inside the outline. */

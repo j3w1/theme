@@ -13,8 +13,7 @@
     "props": {
       "markdown": {
         "type": "string",
-        "required": false,
-        "description": "Markdown content or active reading mode."
+        "required": false
       },
       "copyable": {
         "type": "boolean",

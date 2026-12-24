@@ -17,7 +17,7 @@ const code = '<J3Status state="ok" label="Delivered" />';
 </script>
 
 <template>
-  <J3ExampleFrame :code="code" playground="#usage">
+  <J3ExampleFrame :code="code" playground="#main">
     <J3Status state="ok" label="Delivered" />
   </J3ExampleFrame>
 </template>
@@ -65,7 +65,7 @@ Import from `@j3w1/ui/docs`.
 | --- | --- | --- | --- | --- |
 | `playground` | `string` | No | — | Local route to the interactive example. |
 | `code` | `string` | No | — | Plain Vue source. |
-| `lang` | `string` | No | `"vue"` | Language of the supplied content. |
+| `lang` | `string` | No | `"vue"` | — |
 | `tabs` | `readonly J3CodeTab[]` | No | — | — |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |

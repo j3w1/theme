@@ -78,7 +78,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | Keep the dialog open on outside taps. |
+| `persistent` | `boolean` | No | `false` | — |
 | `busy` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -109,7 +109,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
-- J3ConfirmDialog
+- [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
 - [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
 - [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)

@@ -83,7 +83,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `zoom` | `src: string` | Emits the image or zoom request. |
-| `error` | — | Emits the error returned by the operation. |
+| `error` | — | — |
 
 ## Tokens
 
