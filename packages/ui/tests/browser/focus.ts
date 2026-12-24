@@ -84,6 +84,7 @@ import {
 } from "../../src/docs";
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
+import { J3ChatRow, J3Composer } from "../../src/index";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -731,6 +732,21 @@ createApp(() => [
       text: Array.from({ length: 8 }, (_, index) => `Line ${index + 1} of the scrollable thread message.`).join("\n"),
       time: "09:01",
     }],
+  })),
+  box("J3ChatRow", h(J3ChatRow, {
+    name: "Lin · Yiwu supplier",
+    time: "10:31",
+    preview: "今天可以发货。",
+    unread: true,
+    count: 2,
+    pinned: true,
+  }, { actions: () => h("span", "Archive") })),
+  box("J3Composer", h(J3Composer, {
+    modelValue: "",
+    emoji: true,
+    attach: true,
+    camera: true,
+    voice: true,
   })),
 ]).use(UI).mount(target);
 
