@@ -556,7 +556,8 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
   return {
     routeId: route.id,
     kind: route.kind,
-    title: route.title,
+    // Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes".
+    title: ["components", "app-themes"].includes(route.id) ? "Overview" : route.title,
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),

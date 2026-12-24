@@ -561,6 +561,21 @@ test.describe("without JavaScript", () => {
   );
 
   test(
+    "the Components overview links to what it draws by script",
+    scope(["default"], "Both long tables give way to a link, and the rules follow without an empty gap."),
+    async ({ page }) => {
+      await page.goto(`${origin}components/`);
+      const late = page.locator(".docs-late");
+      await expect(late).toHaveCount(2);
+      await expect(late.nth(0).getByRole("link", { name: "J3Button" })).toHaveAttribute("href", /components\/j3button\/#api$/);
+      await expect(late.nth(1).getByRole("link", { name: "Token reference" })).toHaveAttribute("href", /\/tokens\/$/);
+      for (const block of await late.all()) expect((await block.boundingBox()).height).toBeLessThan(80);
+      await expect(page.locator("#interaction-rules dt").first()).toHaveText("Selection");
+      expect(await page.locator(".docs-overview-card").count()).toBeGreaterThanOrEqual(153);
+    },
+  );
+
+  test(
     "a guide page and a component page can be read",
     scope(["default"], "Title, text and tables with JavaScript disabled at 1440 px."),
     async ({ page }) => {
@@ -912,6 +927,33 @@ test(
 );
 
 test(
+  "the Components overview draws its two long tables before they are reached and moves nothing",
+  scope(["default"], "The API table and the token rows are absent until they come near. A link to the interaction rules lands on them, and the layout shift stays within the limit."),
+  async ({ page }) => {
+    await page.addInitScript(() => {
+      window.shift = 0;
+      new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.shift += entry.value; })
+        .observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto(`${origin}components/`, { waitUntil: "networkidle" });
+    await expect(page.locator("[data-docs-late]")).toHaveCount(2);
+    await page.locator("#all-apis").scrollIntoViewIfNeeded();
+    await expect(page.getByRole("table", { name: "J3Button API", exact: true })).toBeVisible();
+    await page.locator("#theme-tokens").scrollIntoViewIfNeeded();
+    await expect(page.locator(".docs-overview-tokens [role=row]:not(.is-head)").first()).toBeVisible();
+    await expect(page.locator("[data-docs-late]")).toHaveCount(0);
+
+    await page.goto(`${origin}introduction/`);
+    await page.goto(`${origin}components/#interaction-rules`, { waitUntil: "networkidle" });
+    const heading = page.locator("#interaction-rules h2");
+    await expect(heading).toBeInViewport();
+    await expect(page.locator(".docs-overview-tokens")).toBeVisible();
+    await expect(heading).toBeInViewport();
+    expect(await page.evaluate(() => window.shift)).toBeLessThanOrEqual(0.05);
+  },
+);
+
+test(
   "Token reference holds every token in the page, and each row works once it is reached",
   scope(["default", "filtered"], "Every row is in the served HTML. The last row opens its card on keyboard focus, before anything scrolled to it, and the filter works on rows that were never seen."),
   async ({ page }) => {
@@ -924,7 +966,9 @@ test(
 
     const last = rows.last().locator(".docs-token-name");
     const name = (await last.textContent()).trim();
-    await rows.nth(served - 2).getByRole("button").last().focus();
+    const before = rows.nth(served - 2);
+    await before.locator(".docs-token-name").focus();
+    await before.getByRole("button", { name: /^Copy / }).focus();
     await page.keyboard.press("Tab");
     await expect(last).toBeFocused();
     await expect(page.getByRole("dialog", { name: `Token ${name}` })).toBeVisible();
@@ -934,7 +978,7 @@ test(
     await page.getByLabel("Filter tokens").fill(name);
     await expect(rows.first().locator("mark").first()).toBeVisible();
     await expect(rows.filter({ hasText: name }).first()).toBeVisible();
-    await page.getByLabel("Filter tokens").fill("");
+    await page.getByRole("textbox", { name: "Filter tokens" }).fill("");
     await expect(rows).toHaveCount(served);
   },
 );

@@ -45,7 +45,7 @@ export function buildControls(contract, source) {
     const literals = parts.filter((part) => /^"[^"]*"$/.test(part)).map((part) => part.slice(1, -1));
     const initial = attribute?.value ?? (["string", "number", "boolean"].includes(typeof fallback) ? fallback : undefined);
     if (type === "boolean") controls.push({ name, kind: "switch", options: [], initial: initial ?? false });
-    else if (type === "string") controls.push({ name, kind: "text", options: [], initial });
+    else if (parts.includes("string") && parts.every((part) => part === "string" || part === "number")) controls.push({ name, kind: "text", options: [], initial });
     // A number field always holds a number, so a prop without one has no control.
     else if (type === "number" && initial !== undefined) controls.push({ name, kind: "number", options: [], initial });
     else if (literals.length && parts.every((part) => part === "boolean" || /^"[^"]*"$/.test(part))) {
