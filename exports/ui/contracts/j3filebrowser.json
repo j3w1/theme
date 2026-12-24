@@ -33,7 +33,8 @@
       },
       "treeLabel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading above the tree in the classic layout."
       },
       "footer": {
         "type": "string",
@@ -68,7 +69,8 @@
       },
       "pinned": {
         "type": "readonly J3FileBrowserPlace[]",
-        "required": false
+        "required": false,
+        "description": "Pinned folders listed in the Explorer navigation pane."
       },
       "total": {
         "type": "number",
@@ -78,29 +80,35 @@
       "clipboard": {
         "type": "boolean",
         "required": false,
+        "description": "Enable the Explorer Paste command.",
         "default": false
       },
       "canBack": {
         "type": "boolean",
         "required": false,
+        "description": "Enable the Explorer Back button. The default is true.",
         "default": true
       },
       "canForward": {
         "type": "boolean",
         "required": false,
+        "description": "Enable the Explorer Forward button. The default is false.",
         "default": false
       },
       "canUp": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Enable Up and Backspace to the parent folder. By default this follows the path length."
       },
       "currentPlace": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Label or id of the place marked as current in the Explorer navigation pane."
       },
       "stack": {
         "type": "boolean",
         "required": false,
+        "description": "Stack the classic tree and detail panes on narrow screens. The default is true.",
         "default": true
       },
       "selectable": {
@@ -113,7 +121,8 @@
       "detail": {
         "props": [
           "scope: { id: string | number | undefined }"
-        ]
+        ],
+        "description": "Detail pane beside the classic tree. Receives the selected id."
       },
       "bar": {
         "props": [],
@@ -172,7 +181,8 @@
       "close-tab": {
         "payload": [
           "tab: J3FileBrowserTab"
-        ]
+        ],
+        "description": "Emits the Explorer tab whose Close button was pressed."
       }
     },
     "methods": {},

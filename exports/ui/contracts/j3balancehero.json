@@ -69,6 +69,7 @@
       "empty": {
         "type": "boolean",
         "required": false,
+        "description": "Show the “No balance yet” block instead of the amount.",
         "default": false
       },
       "error": {

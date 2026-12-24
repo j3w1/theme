@@ -24,12 +24,11 @@ const EXPECTED_SAMPLED_ROUTES = [
 ];
 
 const REQUIRED_TOKEN_ROLES = [
-  "color.surface.canvas",
-  "color.surface.chrome",
-  "color.border.control",
-  "color.text.heading",
-  "color.text.default",
-  "color.border.active",
+  "color.v5.canvas",
+  "color.v5.control",
+  "color.v5.heading",
+  "color.v5.text",
+  "color.v5.active",
 ];
 
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
@@ -1166,4 +1165,51 @@ test("scripts/ci/select.mjs routes D2-04 SEO/speed files to core-only proofs", a
   });
   assert.deepEqual(result.ports, []);
   assert.equal(result.windows, false);
+});
+
+test("the j3w1 mark is every icon of the built site, and each page links the files", async () => {
+  const distDir = await ensureBuiltSite();
+  const linked = async (page) => {
+    const links = [];
+    walkMarkup(parse(await fs.readFile(path.join(distDir, page), "utf8")), (node) => {
+      if (node.tagName === "link" && /icon/.test(attribute(node, "rel") ?? "")) links.push([attribute(node, "href"), attribute(node, "sizes")]);
+    });
+    return links;
+  };
+  const files = {
+    "favicon.ico": [16, 24, 32, 48, 64, 128, 256].map((size) => `${size}x${size}`).join(" "),
+    "favicon.svg": "any",
+    "icon-32.png": "32x32",
+    "icon-192.png": "192x192",
+    "icon-512.png": "512x512",
+    "apple-touch-icon.png": "180x180",
+  };
+  for (const page of ["index.html", "components/j3badge/index.html"]) {
+    assert.deepEqual(Object.fromEntries(await linked(page)), Object.fromEntries(Object.entries(files).map(([name, sizes]) => [`/theme/${name}`, sizes])), page);
+  }
+
+  const mark = await fs.readFile(path.join(repoRoot, "packages/ui/src/icons/j3w1-mark.svg"));
+  assert.ok(mark.equals(await fs.readFile(path.join(distDir, "favicon.svg"))), "favicon.svg is the kit's mark");
+
+  // The mark touches the top and bottom edge and has no margin beyond its own shape.
+  const check = (bytes, size, opaque) => {
+    const png = PNG.sync.read(bytes);
+    assert.deepEqual([png.width, png.height], [size, size]);
+    const row = (y) => Array.from({ length: size }, (_, x) => png.data.subarray((y * size + x) * 4, (y * size + x) * 4 + 4));
+    const ink = ([r, , , a]) => a > 0 && r > 0;
+    assert.ok(row(0).some(ink) && row(size - 1).some(ink), `${size} px: the mark fills the height`);
+    const alphas = new Set(png.data.filter((_, i) => i % 4 === 3));
+    if (opaque) assert.deepEqual([...alphas], [255], "the Apple icon is opaque");
+    else assert.equal(png.data[3], 0, `${size} px: the background is transparent`);
+  };
+  const read = (name) => fs.readFile(path.join(distDir, name));
+  for (const size of [32, 192, 512]) check(await read(`icon-${size}.png`), size, false);
+  check(await read("apple-touch-icon.png"), 180, true);
+  const ico = await read("favicon.ico");
+  assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)], [0, 1, 7]);
+  [16, 24, 32, 48, 64, 128, 256].forEach((size, i) => {
+    const at = 6 + 16 * i;
+    assert.equal(ico[at] || 256, size);
+    check(ico.subarray(ico.readUInt32LE(at + 12), ico.readUInt32LE(at + 12) + ico.readUInt32LE(at + 8)), size, false);
+  });
 });

@@ -4,7 +4,7 @@
   "displayName": "ChatGPT desktop app (Appearance)",
   "status": "experimental",
   "themeVersion": "4.0.0",
-  "tokenDigest": "sha256-g58szVqmKBqm50Di8uzLirN7RMpOHixfl2QL+DoECzA=",
+  "tokenDigest": "sha256-D5BbhM7Zm2qq0iTJ6L1nyBhqyZ+4nMC/I4i4MNyblxw=",
   "profile": "default",
   "format": "chatgpt-appearance",
   "targetVersions": [

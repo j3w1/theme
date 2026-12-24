@@ -103,7 +103,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `close` | — | — |
+| `close` | — | Fires when Dismiss is pressed or the duration ends. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
