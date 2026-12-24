@@ -13,11 +13,11 @@ Compare production, loading and shipping windows.
 import { J3Gantt, type J3GanttItem } from "@j3w1/ui";
 
 const tasks: J3GanttItem[] = [
-  { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
-  { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
-  { label: "QC inspection", start: 13, end: 16, progress: 0.4, range: "Apr 14–16" },
-  { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
-  { label: "Customs + port", start: 26, end: 30, progress: 0, range: "Apr 27–30" },
+  { label: "Production", start: 0, end: 8, range: "Apr 1–8", progress: 1 },
+  { label: "Inspection", start: 7, end: 11, range: "Apr 8–11", progress: 1 },
+  { label: "Load container", start: 10, end: 15, range: "Apr 11–15", progress: 0.6 },
+  { label: "Port transfer", start: 15, end: 20, range: "Apr 16–20", progress: 0 },
+  { label: "Ocean transit", start: 19, end: 30, range: "Apr 20–30", progress: 0 },
 ];
 </script>
 

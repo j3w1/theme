@@ -11,19 +11,14 @@ Choose one option from a named list.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Select, type J3SelectOption } from "@j3w1/ui";
+import { J3Select } from "@j3w1/ui";
 
-const supplier = ref(1);
-const open = ref(false);
-const options: J3SelectOption<number>[] = [
-  { label: "Lin", value: 1 },
-  { label: "Chen", value: 2, disabled: true },
-  { label: "Yu", value: 3 },
-];
+const workspace = ref("1: terminal");
 </script>
 
 <template>
-  <J3Select v-model="supplier" v-model:open="open" label="Supplier" :options="options" searchable />
+  <!-- Without a visible label, aria-label names the control. -->
+  <J3Select v-model="workspace" aria-label="Workspace" :options="['1: terminal', '2: editor', '3: browser']" searchable />
 </template>
 ```
 

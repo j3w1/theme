@@ -11,24 +11,20 @@ Show a measured fraction or an indeterminate wait in a thin track.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Progress, J3Stack, type J3ProgressItem } from "@j3w1/ui";
+import { J3Progress, J3RouteProgress, J3Stack, J3Switch } from "@j3w1/ui";
 
-const items = ref<J3ProgressItem[]>([
-  { id: "a", label: "index.js", state: "sent" },
-  { id: "b", label: "styles.css", state: "sending" },
-  { id: "c", label: "tokens.css", state: "failed" },
-]);
-
-function retryItem(target: J3ProgressItem) {
-  items.value = items.value.map(item => (item.id === target.id ? { ...item, state: "sending" } : item));
-}
+const routing = ref(false);
 </script>
 
 <template>
   <J3Stack :gap="16">
-    <J3Progress caption="Packing @j3w1/ui tarball" label="Packing release" :value="68" />
-    <J3Progress caption="Indeterminate" label="Working" />
-    <J3Progress label="uploaded" :items="items" @retry="retryItem" />
+    <J3Progress caption="Packing @j3w1/ui tarball (3 px solid red · 100 ms)" label="Packing release" :value="68" />
+    <J3Progress caption="Complete" :value="100" />
+    <!-- Without a value the bar slides until the work ends. -->
+    <J3Progress caption="Indeterminate (30% solid red segment · 1.1 s per loop)" label="Working" />
+    <J3Progress caption="Route progress bar (2 px solid #f73f35)" label="Route progress" :value="54" style="--v5-size-progress-height: 2px" />
+    <div style="position: relative"><J3RouteProgress inline :loading="routing" /></div>
+    <J3Switch v-model="routing" label="Show route bar" />
   </J3Stack>
 </template>
 ```
