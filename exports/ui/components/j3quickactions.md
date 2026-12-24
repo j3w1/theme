@@ -22,9 +22,18 @@ import { J3QuickActions } from "@j3w1/ui";
 
 Use circular 1:1 icons with one-word verbs. Set stickyMobile when the actions belong to a mobile treasury screen.
 
+### Do and don't
+
+- Do: Use one verb for each action. Keep the same order on phones.
+- Don't: Avoid two actions with the same icon or a label that repeats the account name.
+
 ### On phones
 
 Sticky actions stay above the keyboard and the device safe area.
+
+### Anatomy
+
+Each button combines a circular icon and a verb. The entire button is one target.
 
 ## States
 
@@ -47,17 +56,17 @@ Renders a role group container named by label (default "Quick actions") centred 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3QuickActionItem[]` | No | — |
-| `stickyMobile` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `label` | `string` | No | `"Quick actions"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3QuickActionItem[]` | No | — | Actions with an id, label and icon. Each can be disabled independently. |
+| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `label` | `string` | No | `"Quick actions"` | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3QuickActionItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3QuickActionItem` | Emits the chosen action. |
 
 ## Tokens
 
@@ -78,3 +87,8 @@ Import from `@j3w1/ui`.
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
 - [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

@@ -34,7 +34,7 @@ export const COMPONENT_SECTION_ALIASES = Object.freeze({
   keyboard: anchorFor.componentSection("accessibility"),
   "do-and-dont": anchorFor.componentSection("usage"),
   purpose: anchorFor.componentSection("usage"),
-  anatomy: anchorFor.componentSection("example"),
+  anatomy: anchorFor.componentSection("usage"),
   "non-examples": anchorFor.componentSection("usage"),
   portability: anchorFor.componentSection("usage"),
   "public-api": anchorFor.componentSection("api"),

@@ -14,27 +14,33 @@
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for open.",
         "default": false
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "message": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message to show the reader."
       },
       "confirm": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Label for the confirmation action."
       },
       "cancel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text for the cancellation action."
       },
       "danger": {
         "type": "boolean",
         "required": false,
+        "description": "Use the destructive action treatment.",
         "default": false
       },
       "loading": {
@@ -45,6 +51,7 @@
       "width": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Width or size preset.",
         "default": "sm"
       },
       "persistent": {
@@ -54,25 +61,30 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       },
       "confirm": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests confirm."
       },
       "cancel": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests cancel."
       }
     },
     "methods": {
@@ -97,12 +109,21 @@
     "onPhones": "The decision stays compact and the action footer remains reachable.",
     "doAndDont": {
       "do": [
-        "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
+        "Name the action and explain its consequence."
       ],
       "dont": [
-        "Don’t rely on native window.confirm() or mismatch title and body copy."
+        "Avoid a vague confirmation such as OK."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Question** names the decision.",
+        "**Cancel** leaves the current state intact.",
+        "**Confirm** describes the action that follows."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Standard primary confirm vs destructive filled danger confirm",
     "states": [
       "Standard confirm",
       "Danger filled confirm",
@@ -111,7 +132,10 @@
     "related": [
       "j3dialog",
       "j3drawer",
-      "j3shortcutsdialog"
+      "j3shortcutsdialog",
+      "j3tooltip",
+      "j3popover",
+      "j3hovercard"
     ],
     "change": null,
     "a11y": {

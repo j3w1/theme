@@ -14,82 +14,100 @@
       "kind": {
         "type": "\"barcode\" | \"mark\"",
         "required": false,
+        "description": "barcode (product label, 40 × 20 mm) or mark (carton mark, 148.5 × 105 mm). Sets the default size and layout.",
         "default": "barcode"
       },
       "code": {
         "type": "string",
         "required": false,
+        "description": "Nonempty CODE128 text. Case, punctuation and spaces are preserved.",
         "default": "NP00012345"
       },
       "pattern": {
         "type": "string | RegExp",
-        "required": false
+        "required": false,
+        "description": "Optional application rule. Pass a full-match pattern string or a regular expression."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Spanish product name on the barcode label; printed in capitals and wrapped to two lines."
       },
       "category": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Chinese category on the carton mark."
       },
       "website": {
         "type": "string",
         "required": false,
+        "description": "Top-left line of the barcode label.",
         "default": "northpier.example"
       },
       "destination": {
         "type": "string",
         "required": false,
+        "description": "Top-right line of the barcode label.",
         "default": "LIM, PE"
       },
       "symbology": {
         "type": "\"CODE128\"",
         "required": false,
+        "description": "CODE128 only (carton label layout encoder).",
         "default": "CODE128"
       },
       "widthMm": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Physical width; defaults to the kind’s preset."
       },
       "heightMm": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Physical height; defaults to the kind’s preset."
       },
       "textScale": {
         "type": "number",
         "required": false,
+        "description": "Multiplies every text size, as the exporter’s setting does.",
         "default": 1
       },
       "language": {
         "type": "\"zh\" | \"es\" | \"en\"",
         "required": false,
+        "description": "Caption language on the carton mark: zh, es or en.",
         "default": "zh"
       },
       "dpi": {
         "type": "number",
         "required": false,
+        "description": "Print resolution of the canvas and SVG pixel grid.",
         "default": 300
       },
       "logo": {
         "type": "string | Blob | ImageBitmap",
-        "required": false
+        "required": false,
+        "description": "Logo as a data: URL (data:image/…), a Blob or File of an image type, or an ImageBitmap. Never a URL: the label never fetches, so any other value shows an error. Cropped to its artwork bounds for the carton label layout; toSVG() embeds it, so the SVG is self-contained."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Accessible name of the label image."
       },
       "displayWidth": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "On-screen width in CSS px; print size is unaffected."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       },
       "src": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Earlier 5.0 API: show a supplied print image instead of drawing."
       }
     },
     "slots": {},
@@ -97,26 +115,31 @@
       "error": {
         "payload": [
           "message: string"
-        ]
+        ],
+        "description": "Emitted with the exporter’s message when the label cannot be drawn."
       },
       "render": {
         "payload": [
           "result: J3BarcodeRenderResult"
-        ]
+        ],
+        "description": "Emitted after each draw with { width, height, geometry, model }."
       }
     },
     "methods": {
       "render": {
         "parameters": [],
-        "returns": "Promise<void>"
+        "returns": "Promise<void>",
+        "description": "Redraw now, e.g. after a font loads."
       },
       "toBlob": {
         "parameters": [],
-        "returns": "Promise<Blob | null>"
+        "returns": "Promise<Blob | null>",
+        "description": "Resolve a PNG blob at print resolution."
       },
       "toSVG": {
         "parameters": [],
-        "returns": "string"
+        "returns": "string",
+        "description": "Return the print-ready SVG string for this label (physical size in mm)."
       }
     },
     "tokens": [
@@ -139,9 +162,20 @@
     "usage": "Use any CODE128 text that fits the label. Pass pattern to restrict the code format. The printer uses the fixed exporter geometry and label fonts.",
     "onPhones": "The preview scales to the column while print dimensions remain unchanged.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use the exporter’s print dimensions."
+      ],
+      "dont": [
+        "Avoid scaling a rendered label."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "A canvas at print resolution holds the whole white label: website top-left, destination top-right, CODE128 bars at 17.5%–46.5% height, the black code band and the uppercase Spanish name; the carton mark has the first two code characters, the code band, three caption lines and the Chinese category."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Product barcode and carton mark",
     "states": [
       "Product barcode · Chinese category",
       "Product barcode · Spanish",
@@ -149,7 +183,14 @@
       "Pattern mismatch · restricted to digits"
     ],
     "related": [
-      "j3remoteframe"
+      "j3filebrowser",
+      "j3documentgallery",
+      "j3documentcard",
+      "j3thumbnail",
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox",
+      "j3sheetviewer"
     ],
     "change": null,
     "a11y": {

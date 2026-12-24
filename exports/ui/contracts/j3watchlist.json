@@ -13,44 +13,53 @@
     "props": {
       "items": {
         "type": "readonly J3WatchlistItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "summary": {
         "type": "readonly J3WatchlistSummaryTile[]",
-        "required": false
+        "required": false,
+        "description": "Summary displayed before the details."
       },
       "tab": {
         "type": "string",
         "required": false,
+        "description": "Parent value for tab.",
         "default": "Watchlist"
       },
       "asOf": {
         "type": "string",
         "required": false,
+        "description": "Time of the latest update.",
         "default": "14:02"
       },
       "source": {
         "type": "string",
         "required": false,
+        "description": "Origin of the displayed data.",
         "default": "Delayed 10 min"
       },
       "stale": {
         "type": "boolean",
         "required": false,
+        "description": "Warn that the data may be out of date.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -58,15 +67,18 @@
       "update:tab": {
         "payload": [
           "value: J3WatchlistTab"
-        ]
+        ],
+        "description": "Write the new value to tab."
       },
       "select": {
         "payload": [
           "payload: J3AssetRowSelectPayload"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -94,9 +106,18 @@
     "usage": "Always show the freshness note beside the tabs so readers know when quotes updated.",
     "onPhones": "Swipe the market tabs to change filters without compressing asset values.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Always show the freshness note beside the tabs so readers know when quotes updated."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Market summaries sit above the filter tabs. Each row pairs an asset with its balance and change."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Watchlist tab",
       "Stale feed",
@@ -104,6 +125,11 @@
       "Error"
     ],
     "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
       "j3fxrate",
       "j3fxconverter",
       "j3assetrow"

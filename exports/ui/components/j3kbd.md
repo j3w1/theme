@@ -25,12 +25,17 @@ Render each key separately. Use the default black cap in a shortcut. Choose the 
 
 ### Do and don't
 
-- Do: Use J3Kbd consistently in command palettes, menus, search bars, and keyboard tables.
-- Don't: Don’t fall back to raised grey keycaps or remove the dark #050303 cap contrast.
+- Do: Use a separate cap for each key.
+- Don't: Avoid a single cap for an entire shortcut.
 
 ### On phones
 
 Key names remain readable hints. The nearby control performs the action on touch.
+
+### Anatomy
+
+1. **Face** is black with a quiet frame.
+2. **Legend** lights on press without shifting the key.
 
 ## States
 
@@ -53,15 +58,15 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `variant` | `"quiet" \| "lit"` | No | `"quiet"` |
-| `pressed` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `variant` | `"quiet" \| "lit"` | No | `"quiet"` | The default and quiet keys have black faces. Set lit to opt into the backlit treatment. |
+| `pressed` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -88,3 +93,6 @@ Import from `@j3w1/ui`.
 - [J3Text](https://j3w1.github.io/theme/components/j3text/)
 - [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
 - [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)
+- [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)

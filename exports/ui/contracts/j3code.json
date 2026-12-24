@@ -13,52 +13,63 @@
     "props": {
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text to display."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Explicit grammar. Use text for prose or md for Markdown. Each tab can override lang."
       },
       "language": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display language and fallback for lang. Labels never choose a grammar."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Example"
       },
       "lineNumbers": {
         "type": "boolean",
         "required": false,
+        "description": "Show line numbers beside the content.",
         "default": false
       },
       "highlights": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "List the line numbers to highlight."
       },
       "tabs": {
         "type": "readonly J3CodeTab[]",
-        "required": false
+        "required": false,
+        "description": "Provide a label and text for each section."
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Render a short literal in a sentence.",
         "default": false
       },
       "copyable": {
         "type": "boolean",
         "required": false,
+        "description": "Set false to turn off copying.",
         "default": true
       },
       "wrap": {
         "type": "boolean",
         "required": false,
+        "description": "Allow content to continue on another line.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
@@ -75,7 +86,8 @@
       "error": {
         "payload": [
           "error: unknown"
-        ]
+        ],
+        "description": "Emits the error returned by the operation."
       }
     },
     "methods": {},
@@ -136,16 +148,34 @@
     "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
     "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source."
+      ],
+      "dont": [
+        "Keep the current state and keyboard focus visible."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Header** groups the file name, tabs and actions.",
+        "**Body** highlights syntax and marks selected lines with a wine tint.",
+        "**Line numbers** stay outside the copied text."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3codeeditor",
       "j3editorsearch",
-      "j3diffview"
+      "j3diffview",
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer",
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

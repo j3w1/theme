@@ -13,24 +13,29 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "items": {
         "type": "readonly J3FunnelItem[]",
-        "required": false
+        "required": false,
+        "description": "Stages in process order, each with a label and a count."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -39,10 +44,12 @@
         "payload": [
           "item: J3FunnelItem",
           "index: number"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -78,17 +85,32 @@
     "usage": "Use the same starting group for every stage. Each percentage compares with the first count.",
     "onPhones": "Tap a stage for its count and share. The label remains beside the bar.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Start with a clearly defined cohort."
+      ],
+      "dont": [
+        "Avoid mixing counts from different cohorts."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Each bar compares a stage count with the first stage. The right column shows the share that remains."
+    },
+    "examplesTitle": "From quote to delivery",
     "states": [
       "Loading",
       "Empty",
       "Error"
     ],
     "related": [
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
       "j3graph",
-      "j3nodechip"
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
     "a11y": {

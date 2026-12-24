@@ -27,9 +27,18 @@ const code = '<J3Status state="ok" label="Delivered" />';
 
 Start with the working component. Keep its code close to the result.
 
+### Do and don't
+
+- Do: Start with the working component. Keep its code close to the result.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 Toggle the code below the live preview. Long lines scroll in the code frame.
+
+### Anatomy
+
+The result comes first. A source toggle and optional playground link remain in one action bar.
 
 ## States
 
@@ -52,28 +61,28 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `playground` | `string` | No | — |
-| `code` | `string` | No | — |
-| `lang` | `string` | No | `"vue"` |
-| `tabs` | `readonly J3CodeTab[]` | No | — |
-| `label` | `string` | No | — |
-| `lineNumbers` | `boolean` | No | `false` |
-| `highlights` | `readonly number[]` | No | — |
-| `copyable` | `boolean` | No | `true` |
-| `wrap` | `boolean` | No | `false` |
-| `expanded` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `playground` | `string` | No | — | Local route to the interactive example. |
+| `code` | `string` | No | — | Plain Vue source. |
+| `lang` | `string` | No | `"vue"` | — |
+| `tabs` | `readonly J3CodeTab[]` | No | — | — |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |
+| `highlights` | `readonly number[]` | No | — | — |
+| `copyable` | `boolean` | No | `true` | — |
+| `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
+| `expanded` | `boolean` | No | `false` | Show the code initially. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `source` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Live component. |
+| `source` | — | Optional custom source tabs. |
 
-| Event | Payload |
-| --- | --- |
-| `toggle` | `shown: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `toggle` | `shown: boolean` | Fires when the user requests toggle. |
 
 ## Tokens
 
@@ -98,6 +107,11 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
 - [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
 - [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
 - [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

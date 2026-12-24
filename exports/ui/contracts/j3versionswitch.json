@@ -13,43 +13,51 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Active release."
       },
       "options": {
         "type": "readonly J3VersionOption[]",
-        "required": false
+        "required": false,
+        "description": "Menu entries with release labels and ids."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "option": {
         "props": [
           "scope: { option: J3VersionOptionObject; disabled: boolean }"
-        ]
+        ],
+        "description": "Provide custom option content."
       }
     },
     "events": {
       "select": {
         "payload": [
           "option: J3VersionOptionObject"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -66,16 +74,30 @@
     "usage": "Show the current version in the trigger and label archived releases.",
     "onPhones": "Choose another release from the bottom sheet.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Show the current version in the trigger and label archived releases."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The trigger names the release. Each menu entry identifies an available destination."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Archive"
     ],
     "related": [
       "j3docslayout",
       "j3docsoutline",
-      "j3docssearch"
+      "j3docssearch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
     ],
     "change": null,
     "a11y": {

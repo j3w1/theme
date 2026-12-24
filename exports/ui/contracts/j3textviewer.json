@@ -14,40 +14,48 @@
       "title": {
         "type": "string",
         "required": false,
+        "description": "Heading for the content.",
         "default": "Text file"
       },
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text to display."
       },
       "lineNumbers": {
         "type": "boolean",
         "required": false,
+        "description": "Show line numbers beside the content.",
         "default": true
       },
       "wrap": {
         "type": "boolean",
         "required": false,
+        "description": "Allow content to continue on another line.",
         "default": true
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
     "events": {
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -76,9 +84,18 @@
     "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
     "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts."
+      ],
+      "dont": [
+        "Avoid hiding essential information behind a hover action."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Search and wrapping sit above the text. Line numbers keep their place when a line wraps."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Wrapped with line numbers",
       "Loading",
@@ -86,9 +103,14 @@
       "Error"
     ],
     "related": [
+      "j3filebrowser",
+      "j3documentgallery",
+      "j3documentcard",
+      "j3thumbnail",
       "j3documentviewer",
       "j3imageviewer",
-      "j3lightbox"
+      "j3lightbox",
+      "j3sheetviewer"
     ],
     "change": null,
     "a11y": {

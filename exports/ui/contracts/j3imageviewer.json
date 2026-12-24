@@ -13,25 +13,30 @@
     "props": {
       "items": {
         "type": "readonly J3ImageViewerItem[]",
-        "required": false
+        "required": false,
+        "description": "Images with a local source, title and alternative text."
       },
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Zero-based index of the displayed image.",
         "default": 0
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -39,10 +44,12 @@
       "update:modelValue": {
         "payload": [
           "index: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -74,18 +81,32 @@
     "usage": "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.",
     "onPhones": "Swipe between images at fit. Double-tap or pinch to zoom into a detail.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help."
+      ],
+      "dont": [
+        "Avoid hiding essential information behind a hover action."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The toolbar controls scale and rotation. Thumbnails select an image and the info panel describes it."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Gallery · fit mode",
       "Loading",
       "Error"
     ],
     "related": [
+      "j3filebrowser",
+      "j3documentgallery",
+      "j3documentcard",
+      "j3thumbnail",
       "j3documentviewer",
       "j3lightbox",
-      "j3sheetviewer"
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
     "a11y": {

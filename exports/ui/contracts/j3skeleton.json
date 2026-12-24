@@ -14,21 +14,25 @@
       "lines": {
         "type": "number",
         "required": false,
+        "description": "Lines to display.",
         "default": 3
       },
       "avatar": {
         "type": "boolean",
         "required": false,
+        "description": "Profile image or avatar placeholder.",
         "default": false
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Loading"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -50,14 +54,27 @@
         "Don’t stack a spinner on top of a skeleton in the same panel."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Placeholders** reserve the space of the incoming content.",
+        "**Motion** stops when reduced motion is active."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Card & list fallback for Vue Suspense",
     "states": [
       "Text lines",
       "Avatar + pill"
     ],
     "related": [
+      "j3alert",
+      "j3banner",
+      "j3toast",
       "j3progress",
       "j3routeprogress",
-      "j3loadingindicator"
+      "j3loadingindicator",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
     "a11y": {

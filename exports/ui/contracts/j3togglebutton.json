@@ -14,50 +14,60 @@
       "modelValue": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": false
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Registered icon name."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "variant": {
         "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"danger\"",
-        "required": false
+        "required": false,
+        "description": "Choose a visual treatment."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: boolean"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       }
     },
     "methods": {},
@@ -84,16 +94,31 @@
     "usage": "Keep the label stable. The aria-pressed value changes each time the action is toggled.",
     "onPhones": "Tap once to toggle. The selected fill remains visible after release.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the same word in both states."
+      ],
+      "dont": [
+        "Avoid a second check mark inside the selected button."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** names a persistent option.",
+        "**Pressed state** stays visible after the pointer leaves."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3button",
       "j3iconbutton",
-      "j3splitbutton"
+      "j3splitbutton",
+      "j3buttongroup",
+      "j3copybutton",
+      "j3link"
     ],
     "change": null,
     "a11y": {

@@ -13,40 +13,49 @@
     "props": {
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text to display."
       },
       "own": {
         "type": "boolean",
         "required": false,
+        "description": "Mark this message as outgoing.",
         "default": false
       },
       "sender": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the person who sent the message."
       },
       "senderNote": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context beside the sender."
       },
       "senderColor": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Colour used for the sender name."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed with the entry."
       },
       "state": {
         "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\" | \"edited\" | \"deleted\" | \"held\" | \"failed\" | \"unclear\" | \"marked\" | \"draft\" | \"stopped\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "image": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Source of the displayed image."
       },
       "images": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Image sources in display order."
       },
       "media": {
         "type": "readonly string[]",
@@ -54,39 +63,48 @@
       },
       "alt": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text alternative for the image."
       },
       "translation": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Translated message below the original."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "position": {
         "type": "\"single\" | \"first\" | \"middle\" | \"last\"",
-        "required": false
+        "required": false,
+        "description": "Placement within the surrounding group."
       },
       "group": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Group label or grouping key."
       },
       "reply": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Earlier message being answered."
       },
       "quote": {
         "type": "J3MessageQuote",
-        "required": false
+        "required": false,
+        "description": "Earlier message shown above the reply."
       },
       "reactions": {
         "type": "readonly J3MessageReaction[]",
-        "required": false
+        "required": false,
+        "description": "Reactions attached to the message."
       },
       "file": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Attached file name or record."
       },
       "size": {
         "type": "string",
@@ -94,59 +112,72 @@
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "link": {
         "type": "J3MessageLink",
-        "required": false
+        "required": false,
+        "description": "Destination or preview attached to this item."
       },
       "forward": {
         "type": "boolean",
         "required": false,
+        "description": "Allow forwarding the message.",
         "default": false
       },
       "system": {
         "type": "boolean",
         "required": false,
+        "description": "Present this as a system message.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "meta": {
-        "props": []
+        "props": [],
+        "description": "Supporting information for the entry."
       }
     },
     "events": {
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       },
       "zoom": {
         "payload": [
           "src: string"
-        ]
+        ],
+        "description": "Emits the image or zoom request."
       },
       "react": {
         "payload": [
           "reaction: J3MessageReaction"
-        ]
+        ],
+        "description": "Fires when the user requests react."
       },
       "forward": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests forward."
       },
       "quote": {
         "payload": [
           "quote: J3MessageQuote"
-        ]
+        ],
+        "description": "Fires when the user requests quote."
       }
     },
     "methods": {},
@@ -198,14 +229,21 @@
     "onPhones": "Time and delivery state stay inside the bubble and sender notes wrap.",
     "doAndDont": {
       "do": [
-        "Use",
-        "square",
-        "whenever a bubble embeds buttons, fields, or cards."
+        "Keep a reply beside the message it quotes."
       ],
       "dont": [
-        "Don’t repeat sender avatar and name on every consecutive bubble in the same group."
+        "Avoid repeating the sender on consecutive messages."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Sender** identifies the first message in a group.",
+        "**Body** and quoted replies use Inter. Code stays in Hack.",
+        "**Time** and delivery marks follow the last line when space allows."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Square bubble holding interactive actions",
     "states": [
       "Incoming (#0d0707)",
       "Sent and read",

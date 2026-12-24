@@ -13,23 +13,27 @@
     "props": {
       "items": {
         "type": "readonly J3DescriptionListItem[] | Readonly<Record<string, unknown>>",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "value": {
         "props": [
           "item: J3DescriptionListNormalizedItem"
-        ]
+        ],
+        "description": "Current value to display."
       }
     },
     "events": {},
@@ -56,14 +60,27 @@
         "Don’t use a multi-column table for a single record’s key-value fields."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Term** identifies each value.",
+        "**Description aligns** with its term and can contain a component."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With inline copy button",
     "states": [
       "Default (selectable=\"all\" on hashes)",
       "Loading skeleton"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3activityrow"
+      "j3listrow"
     ],
     "change": null,
     "a11y": {

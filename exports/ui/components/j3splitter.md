@@ -38,6 +38,11 @@ Use Left and Right on the separator. The model is a percentage. Enable stack whe
 
 Drag the divider horizontally. A vertical swipe still scrolls the page.
 
+### Anatomy
+
+1. **Grip** moves the boundary between panes.
+2. **Arrow** keys adjust the split without dragging.
+
 ## States
 
 - Rest handle (6 px)
@@ -59,23 +64,23 @@ The divider is a vertical separator named by label (default "Resize panels") wit
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `number` | No | `42` |
-| `min` | `number` | No | `15` |
-| `max` | `number` | No | `85` |
-| `label` | `string` | No | — |
-| `stack` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | `42` | Parent value for modelValue. |
+| `min` | `number` | No | `15` | Lower bound of the control. |
+| `max` | `number` | No | `85` | Upper bound of the control. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `stack` | `boolean` | No | `false` | Stack content on narrow screens. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `first` | — |
-| `second` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `first` | — | Provide custom first content. |
+| `second` | — | Provide custom second content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: number` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: number` | Write the new value to modelValue. |
 
 ## Tokens
 
@@ -95,3 +100,8 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

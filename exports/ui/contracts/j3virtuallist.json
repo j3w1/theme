@@ -13,25 +13,30 @@
     "props": {
       "items": {
         "type": "readonly unknown[]",
-        "required": true
+        "required": true,
+        "description": "Ordered entries to display."
       },
       "itemHeight": {
         "type": "number",
         "required": false,
+        "description": "Height of each virtual row in pixels.",
         "default": 26
       },
       "overscan": {
         "type": "number",
         "required": false,
+        "description": "Extra rows to mount outside the viewport.",
         "default": 4
       },
       "height": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Height of the visible area in pixels."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Rows"
       },
       "itemKey": {
@@ -40,24 +45,28 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: unknown; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       }
     },
     "events": {
       "range": {
         "payload": [
           "range: { start: number; end: number }"
-        ]
+        ],
+        "description": "Emits the range of visible rows."
       }
     },
     "methods": {
@@ -70,7 +79,8 @@
           "index: number",
           "align?: \"start\" | \"center\" | \"end\" | \"nearest\""
         ],
-        "returns": "void"
+        "returns": "void",
+        "description": "Bring the requested row into view."
       }
     },
     "tokens": [
@@ -91,14 +101,27 @@
         "Don’t mount 5,000 unvirtualised DOM rows inside a settings or log pane."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Viewport** renders the visible rows and a buffer.",
+        "**Row height** determines the offset for a requested index."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Windowed rows in J3LogViewer",
     "states": [
       "Windowed rows",
       "Empty list"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3activityrow"
+      "j3listrow"
     ],
     "change": null,
     "a11y": {

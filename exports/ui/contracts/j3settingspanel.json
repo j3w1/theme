@@ -13,23 +13,28 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "items": {
         "type": "readonly J3SettingsItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "sections": {
         "type": "readonly J3SettingsSection[]",
-        "required": false
+        "required": false,
+        "description": "Groups of settings and their controls."
       },
       "activeSection": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for activeSection."
       },
       "footerLink": {
         "type": "J3SettingsFooterLink",
-        "required": false
+        "required": false,
+        "description": "Destination placed below the navigation."
       },
       "unsaved": {
         "type": "number",
@@ -37,37 +42,44 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "control": {
         "props": [
           "scope: { item: J3SettingsRow | J3SettingsItem }"
-        ]
+        ],
+        "description": "Provide custom control content."
       }
     },
     "events": {
       "update:activeSection": {
         "payload": [
           "id: string"
-        ]
+        ],
+        "description": "Write the new value to activeSection."
       },
       "change": {
         "payload": [
           "change: J3SettingsChange"
-        ]
+        ],
+        "description": "Fires when the user requests change."
       },
       "action": {
         "payload": [
           "row: J3SettingsAction"
-        ]
+        ],
+        "description": "Fires when the user requests action."
       },
       "save": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests save."
       },
       "reset": {
         "payload": []
@@ -113,17 +125,34 @@
     "onPhones": "Choose a section, adjust its controls and use Back to return to navigation.",
     "doAndDont": {
       "do": [
-        "Keep each setting row scannable with one control on the right and concise help underneath."
+        "Keep related controls together and show which change was saved."
       ],
       "dont": [
-        "Don’t mix instant-apply switches with Save-button fields in the same group without clear feedback."
+        "Avoid placing a second save action below instant settings."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Search** finds settings across sections.",
+        "**Rows** pair each label with a control and indent dependent settings.",
+        "**Saved** confirms a change in place."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Preferences and extensions",
     "states": [
       "Clean",
       "Dirty (unsaved)"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer",
+      "j3diagnostics",
       "components"
     ],
     "change": null,

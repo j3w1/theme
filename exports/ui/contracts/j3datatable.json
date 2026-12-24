@@ -14,79 +14,97 @@
       "stack": {
         "type": "boolean",
         "required": false,
+        "description": "Switch to labelled records on phones and retain sorting and filters.",
         "default": false
       },
       "columns": {
         "type": "readonly J3TableColumn[]",
-        "required": false
+        "required": false,
+        "description": "Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column."
       },
       "columnSet": {
         "type": "readonly J3TableRow[]",
-        "required": false
+        "required": false,
+        "description": "Pass the full set of rows to share widths across alternate views."
       },
       "rows": {
         "type": "readonly J3TableRow[]",
-        "required": false
+        "required": false,
+        "description": "Rows of content to show."
       },
       "rowKey": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Property that uniquely identifies each row."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "showNumbers": {
         "type": "boolean",
         "required": false,
+        "description": "Show row numbers.",
         "default": false
       },
       "sort": {
         "type": "J3TableSort",
-        "required": false
+        "required": false,
+        "description": "Parent value for sort."
       },
       "selected": {
         "type": "readonly J3TableRowKey[]",
-        "required": false
+        "required": false,
+        "description": "Current selection."
       },
       "selectRows": {
         "type": "boolean",
         "required": false,
+        "description": "Allow the user to select records.",
         "default": false
       },
       "filterable": {
         "type": "boolean",
         "required": false,
+        "description": "Offer filters above the records.",
         "default": false
       },
       "filters": {
         "type": "Readonly<Record<string, J3ChoiceValue>>",
-        "required": false
+        "required": false,
+        "description": "Available filters or current filter values."
       },
       "query": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text used to filter or highlight matches."
       },
       "pageSize": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Rows to load at a time."
       },
       "bulkLabel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Label for the command applied to selected rows."
       },
       "virtual": {
         "type": "boolean",
@@ -94,7 +112,8 @@
       },
       "height": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Height of the visible area in pixels."
       },
       "rowHeight": {
         "type": "number",
@@ -106,55 +125,66 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "cell": {
         "props": [
           "scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }"
-        ]
+        ],
+        "description": "Provide custom cell content."
       },
       "bulk": {
         "props": [
           "scope: { selected: readonly J3TableRowKey[] }"
-        ]
+        ],
+        "description": "Provide custom bulk content."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "update:sort": {
         "payload": [
           "sort: J3TableSort"
-        ]
+        ],
+        "description": "Write the new value to sort."
       },
       "update:selected": {
         "payload": [
           "selected: J3TableRowKey[]"
-        ]
+        ],
+        "description": "Write the new value to selected."
       },
       "update:query": {
         "payload": [
           "query: string"
-        ]
+        ],
+        "description": "Write the new value to query."
       },
       "update:filters": {
         "payload": [
           "filters: Record<string, J3ChoiceValue>"
-        ]
+        ],
+        "description": "Write the new value to filters."
       },
       "bulk": {
         "payload": [
           "selected: J3TableRowKey[]"
-        ]
+        ],
+        "description": "Emits the selected row identifiers."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {
@@ -200,19 +230,35 @@
     "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
     "doAndDont": {
       "do": [
-        "Use J3DataTable whenever rows can be sorted, filtered or selected."
+        "Keep every candidate row in columnSet when filtering outside the table."
       ],
       "dont": [
+        "Avoid sizing a column from the current page alone.",
         "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Header** holds sort controls above the records.",
+        "**Filters** narrow the results.",
+        "**Selection enables** actions on the chosen rows."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Loading refresh (3 px solid red track) & error row",
     "states": [
       "Selected row (checked, #0d0707 lift)",
       "Clickable hover (#0d0707 lift)"
     ],
     "related": [
-      "j3table",
-      "j3filterbar"
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow"
     ],
     "change": null,
     "a11y": {

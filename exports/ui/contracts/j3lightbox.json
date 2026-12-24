@@ -14,28 +14,34 @@
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for open.",
         "default": false
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "src": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local or application-supplied media source."
       },
       "alt": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text alternative for the image."
       },
       "index": {
         "type": "number",
         "required": false,
+        "description": "Zero-based position in the collection.",
         "default": 0
       },
       "total": {
         "type": "number",
         "required": false,
+        "description": "Total number of items or units.",
         "default": 0
       },
       "zoomed": {
@@ -50,6 +56,7 @@
       "width": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Width or size preset.",
         "default": "sm"
       },
       "persistent": {
@@ -59,19 +66,22 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       },
       "update:zoomed": {
         "payload": [
@@ -79,10 +89,12 @@
         ]
       },
       "previous": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests previous."
       },
       "next": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests next."
       }
     },
     "methods": {},
@@ -115,14 +127,27 @@
         "Don’t auto-advance images like a marketing carousel."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Viewer** displays the selected media.",
+        "**Controls** move through the collection and close the viewer."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Thumbnail strip launching full-screen viewer",
     "states": [
       "Fit view (100%)",
       "Zoomed (200%)"
     ],
     "related": [
+      "j3filebrowser",
+      "j3documentgallery",
+      "j3documentcard",
+      "j3thumbnail",
       "j3documentviewer",
       "j3imageviewer",
-      "j3sheetviewer"
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
     "a11y": {

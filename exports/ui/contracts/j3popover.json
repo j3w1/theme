@@ -13,47 +13,56 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Registered icon name."
       },
       "count": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "trigger": {
         "props": [
           "scope: { toggle: () => void; open: boolean }"
-        ]
+        ],
+        "description": "Provide custom trigger content."
       },
       "default": {
         "props": [
           "scope: { close: () => void }"
-        ]
+        ],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -85,11 +94,24 @@
         "Don’t nest popovers inside popovers or use a popover for destructive confirmations (use J3Dialog)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** opens a compact panel.",
+        "**Panel** moves to fit the available space.",
+        "**Escape returns** focus to the trigger."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Filter popover with footer actions",
     "states": [
       "Closed trigger",
       "Open trigger"
     ],
     "related": [
+      "j3dialog",
+      "j3confirmdialog",
+      "j3drawer",
+      "j3shortcutsdialog",
       "j3tooltip",
       "j3hovercard"
     ],

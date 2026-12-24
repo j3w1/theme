@@ -14,30 +14,36 @@
       "month": {
         "type": "string",
         "required": false,
+        "description": "Month shown in the calendar.",
         "default": "Dec 2026"
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code used for monetary values.",
         "default": "USD"
       },
       "days": {
         "type": "readonly J3PnLDay[]",
-        "required": false
+        "required": false,
+        "description": "Days included in the view."
       },
       "startOffset": {
         "type": "number",
         "required": false,
+        "description": "Number of empty cells before the first day.",
         "default": 2
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -45,7 +51,8 @@
       "select": {
         "payload": [
           "day: J3PnLDay"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -83,16 +90,32 @@
     "usage": "Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.",
     "onPhones": "Tap a day to inspect the exact result or switch to the list of values.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The grid groups daily results by weekday. Select a day to inspect the exact amount."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Monthly heat map",
       "Loading",
       "Empty"
     ],
     "related": [
-      "j3budget"
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow"
     ],
     "change": null,
     "a11y": {

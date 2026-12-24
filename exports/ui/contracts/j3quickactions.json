@@ -13,26 +13,31 @@
     "props": {
       "items": {
         "type": "readonly J3QuickActionItem[]",
-        "required": false
+        "required": false,
+        "description": "Actions with an id, label and icon. Each can be disabled independently."
       },
       "stickyMobile": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the row within reach at the bottom of a phone view.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Quick actions"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -40,7 +45,8 @@
       "select": {
         "payload": [
           "item: J3QuickActionItem"
-        ]
+        ],
+        "description": "Emits the chosen action."
       }
     },
     "methods": {},
@@ -61,9 +67,18 @@
     "usage": "Use circular 1:1 icons with one-word verbs. Set stickyMobile when the actions belong to a mobile treasury screen.",
     "onPhones": "Sticky actions stay above the keyboard and the device safe area.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use one verb for each action. Keep the same order on phones."
+      ],
+      "dont": [
+        "Avoid two actions with the same icon or a label that repeats the account name."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Each button combines a circular icon and a verb. The entire button is one target."
+    },
+    "examplesTitle": "Actions for a transfer",
     "states": [
       "Default row",
       "Disabled (38%)"
@@ -71,7 +86,12 @@
     "related": [
       "j3money",
       "j3currencycoin",
-      "j3balancehero"
+      "j3balancehero",
+      "j3amountfield",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
     "a11y": {

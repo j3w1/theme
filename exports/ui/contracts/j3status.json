@@ -13,50 +13,61 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "tone": {
         "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\"",
-        "required": false
+        "required": false,
+        "description": "Choose violet or bright for emphasis, or use a semantic status tone."
       },
       "live": {
         "type": "boolean",
         "required": false,
+        "description": "Pulse the single status symbol.",
         "default": false
       },
       "boxed": {
         "type": "boolean",
         "required": false,
+        "description": "Use a framed status treatment.",
         "default": false
       },
       "variant": {
         "type": "\"plain\" | \"tinted\" | \"boxed\" | \"solid\"",
         "required": false,
+        "description": "Choose tinted, plain, boxed or solid.",
         "default": "tinted"
       },
       "size": {
         "type": "\"sm\"",
-        "required": false
+        "required": false,
+        "description": "Use sm in dense tables."
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Use a number to add a bold count."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "glyph": {
-        "props": []
+        "props": [],
+        "description": "Provide custom glyph content."
       }
     },
     "events": {},
@@ -92,6 +103,14 @@
         "Never use colour alone to communicate state."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Glyph** identifies the state alongside its label. The same glyph pulses when live.",
+        "**Count** follows the label in bold."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Boxed card-headline variant",
     "states": [
       "Inline",
       "Live pulse",
@@ -100,7 +119,12 @@
     "related": [
       "j3badge",
       "j3chip",
-      "j3avatar"
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
     "a11y": {

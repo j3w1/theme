@@ -14,38 +14,45 @@
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for open.",
         "default": false
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "items": {
         "type": "readonly J3CommandPaletteItem[]",
-        "required": false
+        "required": false,
+        "description": "Commands with a label or title, details, group, icon, tags and optional shortcut."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3CommandPaletteItem }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       },
       "select": {
         "payload": [
           "item: J3CommandPaletteItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -101,12 +108,28 @@
         "Don’t use command palette for long multi-field forms (use J3Dialog or J3Drawer)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Search** filters commands by name and purpose.",
+        "**Results** keep the command name visible. Long descriptions end with an ellipsis.",
+        "**Shortcuts** use one keycap per key. Set `shortcut` on the command item."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Grouped commands with backlit J3Kbd hints",
     "states": [
       "Active match",
       "Empty results"
     ],
     "related": [
-      "j3menu"
+      "j3appbar",
+      "j3workspaceswitcher",
+      "j3sidebarnav",
+      "j3skiplink",
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination",
+      "j3toolbar"
     ],
     "change": null,
     "a11y": {

@@ -13,90 +13,109 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "role": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Role shown with this item."
       },
       "state": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed with the entry."
       },
       "model": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Model identifier shown in supporting text."
       },
       "meta": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting information for the entry."
       },
       "counts": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Summary counts below the title."
       },
       "selected": {
         "type": "boolean",
         "required": false,
+        "description": "Current selection.",
         "default": false
       },
       "density": {
         "type": "\"default\" | \"compact\"",
         "required": false,
+        "description": "Compact puts the title and state together, then metadata and a single count line.",
         "default": "default"
       },
       "color": {
         "type": "J3GraphColorRole | string",
-        "required": false
+        "required": false,
+        "description": "Colour assigned to this item."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "glyph": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Provide custom glyph content."
       },
       "label": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Visible or accessible name of the control."
       },
       "title": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Heading for the content."
       },
       "state": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Current interaction or workflow state."
       },
       "time": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Short time displayed with the entry."
       },
       "meta": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Supporting information for the entry."
       },
       "counts": {
         "props": [
           "props: J3NodeChipSlotProps"
-        ]
+        ],
+        "description": "Summary counts below the title."
       }
     },
     "events": {
@@ -129,15 +148,32 @@
     "usage": "Use a stable label. Enter selects a node. The separate state glyph remains visible on a selected node.",
     "onPhones": "Tap the node to select it. The accessible label retains the full text.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use the role as a short secondary label."
+      ],
+      "dont": [
+        "Do not treat a missing sample as a measured zero."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "The glyph, title, state, short time, metadata and count slots wrap inside the node. Pan and zoom belong to the containing graph."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
       "j3funnel",
-      "j3graph"
+      "j3graph",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
     "a11y": {

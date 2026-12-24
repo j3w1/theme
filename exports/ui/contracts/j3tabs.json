@@ -13,43 +13,51 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "items": {
         "type": "readonly J3TabsItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3TabsItem; active: boolean }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "item: J3TabsItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -90,14 +98,28 @@
         "Don’t wrap tabs onto 3 rows; scroll horizontally in one compact strip."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Labels** identify the views.",
+        "**Underline** marks the active view.",
+        "**Strip** scrolls horizontally when the tabs need more room."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Scrollable horizontal strip (J3ScrollArea)",
     "states": [
       "Active & idle",
       "Disabled tab (38%)"
     ],
     "related": [
+      "j3appbar",
+      "j3workspaceswitcher",
+      "j3sidebarnav",
+      "j3skiplink",
       "j3breadcrumbs",
       "j3pagination",
-      "j3toolbar"
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

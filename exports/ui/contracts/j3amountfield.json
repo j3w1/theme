@@ -14,61 +14,74 @@
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 0
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Selected currency code.",
         "default": "USD"
       },
       "currencies": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Codes available in the selector."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Amount"
       },
       "hint": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Help text below the control."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Upper limit and shortcut value."
       },
       "quickAmounts": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Preset amounts in major currency units."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -76,18 +89,21 @@
       "update:modelValue": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:currency": {
         "payload": [
           "currency: string"
-        ]
+        ],
+        "description": "Write the new value to currency."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -114,9 +130,18 @@
     "usage": "Pasting formatted text such as \"$12,500.00\" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.",
     "onPhones": "Enter a decimal amount using the numeric keyboard or tap a preset.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the currency visible when the value changes."
+      ],
+      "dont": [
+        "Avoid rounding while the user is still entering cents."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The currency symbol and input share a baseline. The limit sits above the field and preset amounts sit below."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Editable · quick chips",
       "Invalid",
@@ -126,7 +151,12 @@
     "related": [
       "j3money",
       "j3currencycoin",
-      "j3balancehero"
+      "j3balancehero",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
     "a11y": {

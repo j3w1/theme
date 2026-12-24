@@ -13,11 +13,13 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Identifies the input even when it has a value."
       },
       "type": {
         "type": "\"text\" | \"email\" | \"url\" | \"tel\" | \"password\" | \"search\"",
@@ -26,36 +28,43 @@
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow focus and copying, with no edits.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Skip the field while the action is unavailable.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "clearable": {
         "type": "boolean",
         "required": false,
+        "description": "Offer a clear action when the value can change.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a small arc while checking the input.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Attach an explanation with aria-describedby and set aria-invalid."
       },
       "modelModifiers": {
         "type": "{ trim?: boolean; lazy?: boolean }",
@@ -75,28 +84,33 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Controls the label. Input values stay selectable."
       }
     },
     "slots": {
       "prefix": {
-        "props": []
+        "props": [],
+        "description": "Add a unit or icon outside the editable value."
       },
       "suffix": {
-        "props": []
+        "props": [],
+        "description": "Add a unit or icon outside the editable value."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -139,6 +153,15 @@
         "Never fill text inputs on hover or rely on placeholder alone."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** identifies the input.",
+        "**Frame** changes colour on focus without changing width.",
+        "**Error** explains how to correct the value below the field."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Prefix, suffix & busy validation",
     "states": [
       "Default",
       "Hover (border only)",
@@ -150,6 +173,13 @@
     ],
     "related": [
       "j3numberfield",
+      "j3textarea",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch",
       "forms"
     ],
     "change": "Use one labelled input. Pass external validation through error.",

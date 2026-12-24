@@ -14,11 +14,13 @@
       "amount": {
         "type": "number",
         "required": false,
+        "description": "Numeric amount in the selected currency.",
         "default": 10000
       },
       "from": {
         "type": "string",
         "required": false,
+        "description": "Parent value for from.",
         "default": "USD"
       },
       "to": {
@@ -28,45 +30,54 @@
       },
       "rates": {
         "type": "Readonly<Record<string, number>>",
-        "required": false
+        "required": false,
+        "description": "Exchange rates indexed by currency pair."
       },
       "feePct": {
         "type": "number",
         "required": false,
+        "description": "Fee charged as a percentage of the source amount.",
         "default": 0.25
       },
       "asOf": {
         "type": "string",
         "required": false,
+        "description": "Time of the latest update.",
         "default": "14:02"
       },
       "source": {
         "type": "string",
         "required": false,
+        "description": "Origin of the displayed data.",
         "default": "Desk quote"
       },
       "ageMinutes": {
         "type": "number",
         "required": false,
+        "description": "Age of the latest quote in minutes.",
         "default": 3
       },
       "stale": {
         "type": "boolean",
         "required": false,
+        "description": "Warn that the data may be out of date.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -74,25 +85,30 @@
       "convert": {
         "payload": [
           "payload: J3FxConvertPayload"
-        ]
+        ],
+        "description": "Fires when the user requests convert."
       },
       "update:amount": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to amount."
       },
       "update:from": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to from."
       },
       "update:to": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to to."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -125,9 +141,18 @@
     "usage": "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.",
     "onPhones": "Currency choices open in sheets. Swap keeps both amounts in the same column.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The swap button reverses the pair. The result shows what the recipient gets after fees."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Ready",
       "Stale quote",
@@ -135,6 +160,11 @@
       "Error"
     ],
     "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
       "j3fxrate",
       "j3assetrow",
       "j3watchlist"

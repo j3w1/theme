@@ -14,46 +14,56 @@
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Total balance"
       },
       "amount": {
         "type": "number",
         "required": false,
+        "description": "Available balance in major currency units.",
         "default": 0
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code used for monetary values.",
         "default": "USD"
       },
       "approxAmount": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Estimated value after conversion."
       },
       "approxCurrency": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Currency of the estimated value."
       },
       "change": {
         "type": "J3MoneyChange",
-        "required": false
+        "required": false,
+        "description": "Today’s amount and percentage change."
       },
       "sparkline": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Ordered values for the small trend line."
       },
       "asOf": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Time of the most recent update."
       },
       "stale": {
         "type": "boolean",
         "required": false,
+        "description": "Warn that the data may be out of date.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "empty": {
@@ -63,26 +73,31 @@
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Actions below the balance."
       }
     },
     "events": {
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       },
       "privacy": {
         "payload": [
           "masked: boolean"
-        ]
+        ],
+        "description": "Emits the new session masking state."
       }
     },
     "methods": {},
@@ -108,9 +123,18 @@
     "usage": "Toggling the eye masks every J3Money amount on screen to width-preserving dots for the session. Keep the \"as of\" time beside the label.",
     "onPhones": "The amount adapts to the card width. Tap the eye to mask the session.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Show the balance first and make the last update easy to find."
+      ],
+      "dont": [
+        "Avoid presenting an approximate conversion as a second available balance."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The header pairs the account with its update time. The balance sits above today’s change and the approximate conversion."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Live · with change & sparkline",
       "Stale",
@@ -121,7 +145,12 @@
     "related": [
       "j3money",
       "j3currencycoin",
-      "j3amountfield"
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
     "a11y": {

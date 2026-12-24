@@ -32,6 +32,12 @@ export const componentPageTextFieldsSchema = (zod = z) => {
       do: zod.array(text),
       dont: zod.array(text),
     }).strict(),
+    // Numbered parts, or one note instead of them. Parts may mark **words** and `code`.
+    anatomy: zod.object({
+      parts: zod.array(text),
+      note: text.nullable(),
+    }).strict(),
+    examplesTitle: text,
     states: zod.array(text).min(1),
     related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
     change: text.nullable(),
@@ -114,6 +120,9 @@ export function validatePageText(raw) {
     if (comp.name.toLowerCase() !== key) {
       throw new Error(`page-text.json component ${key} mismatches name ${comp.name}`);
     }
+    if ((comp.anatomy.parts.length > 0) === (comp.anatomy.note !== null)) {
+      throw new Error(`page-text.json component ${key} needs either anatomy parts or an anatomy note`);
+    }
     for (const rel of comp.related) {
       if (!allIds.has(rel)) {
         throw new Error(`page-text.json component ${key} references unknown related id ${rel}`);
@@ -142,8 +151,8 @@ export function getComponentPageText(pageText, id) {
   if (!Object.hasOwn(pageText.components, key)) {
     throw new Error(`Missing page-text.json entry for component ${id}`);
   }
-  const { purpose, usage, onPhones, doAndDont, states, related, change, a11y } = pageText.components[key];
-  return { purpose, usage, onPhones, doAndDont, states, related, change, a11y };
+  const { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y } = pageText.components[key];
+  return { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y };
 }
 
 export const A11Y_FALLBACK_NOTE = "Interactive children keep their keyboard controls and focus indicators.";
@@ -207,6 +216,9 @@ export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } 
     usageLines.push("");
   }
   usageLines.push("### On phones", "", item.onPhones, "");
+  usageLines.push("### Anatomy", "");
+  if (item.anatomy.note) usageLines.push(item.anatomy.note, "");
+  else usageLines.push(...item.anatomy.parts.map((part, i) => `${i + 1}. ${part}`), "");
 
   const statesLines = [
     "## States",

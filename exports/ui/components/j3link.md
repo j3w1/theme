@@ -37,6 +37,12 @@ Use Enter to follow the link. Use a button for a change that stays on the curren
 
 Follow links by tapping their labels. Long destinations wrap inside the page.
 
+### Anatomy
+
+1. **Label** describes the destination.
+2. **Underline** gains colour on hover and keyboard focus.
+3. **External arrow** follows the label when another tab opens.
+
 ## States
 
 - Default
@@ -61,22 +67,22 @@ A native link named by its text (the default slot, else label). The look is v1.3
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `href` | `string` | No | — |
-| `to` | `J3RouteLocation` | No | — |
-| `label` | `string` | No | — |
-| `external` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `href` | `string` | No | — | Destination opened on activation. |
+| `to` | `J3RouteLocation` | No | — | Destination of the action. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `external` | `boolean` | No | `false` | Open the destination in a new tab. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
 
 ## Tokens
 
@@ -92,4 +98,10 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- [J3IconButton](https://j3w1.github.io/theme/components/j3iconbutton/)
+- [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
+- [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
 - [Components](https://j3w1.github.io/theme/components/)

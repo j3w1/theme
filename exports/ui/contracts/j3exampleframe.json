@@ -13,11 +13,13 @@
     "props": {
       "playground": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local route to the interactive example."
       },
       "code": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Plain Vue source."
       },
       "lang": {
         "type": "string",
@@ -30,11 +32,13 @@
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "lineNumbers": {
         "type": "boolean",
         "required": false,
+        "description": "Show line numbers beside the content.",
         "default": false
       },
       "highlights": {
@@ -49,31 +53,37 @@
       "wrap": {
         "type": "boolean",
         "required": false,
+        "description": "Allow content to continue on another line.",
         "default": false
       },
       "expanded": {
         "type": "boolean",
         "required": false,
+        "description": "Show the code initially.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Live component."
       },
       "source": {
-        "props": []
+        "props": [],
+        "description": "Optional custom source tabs."
       }
     },
     "events": {
       "toggle": {
         "payload": [
           "shown: boolean"
-        ]
+        ],
+        "description": "Fires when the user requests toggle."
       }
     },
     "methods": {},
@@ -101,13 +111,27 @@
     "usage": "Start with the working component. Keep its code close to the result.",
     "onPhones": "Toggle the code below the live preview. Long lines scroll in the code frame.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Start with the working component. Keep its code close to the result."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The result comes first. A source toggle and optional playground link remain in one action bar."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Source open"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3pageactions",
       "j3apitable",
       "j3dosanddonts"

@@ -14,16 +14,19 @@
       "href": {
         "type": "string",
         "required": false,
+        "description": "Destination opened on activation.",
         "default": "#main"
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Skip to content"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -31,7 +34,8 @@
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       }
     },
     "methods": {},
@@ -56,16 +60,20 @@
     "onPhones": "The shortcut stays available for hardware keyboards and switch navigation.",
     "doAndDont": {
       "do": [
-        "Place J3SkipLink as the very first child of your app shell before the top bar."
+        "Put the link first in the keyboard order."
       ],
       "dont": [
-        "Don’t hide J3SkipLink with",
-        "display: none",
-        "or",
-        "visibility: hidden",
-        "(keyboard users could never focus it)."
+        "Keep it available when the reader uses Tab."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Target** names a main region.",
+        "**Keyboard focus** reveals the link above the content."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Multiple landmarks on a dense workspace",
     "states": [
       "At rest",
       "Focused (first Tab)"
@@ -73,7 +81,12 @@
     "related": [
       "j3appbar",
       "j3workspaceswitcher",
-      "j3sidebarnav"
+      "j3sidebarnav",
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination",
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

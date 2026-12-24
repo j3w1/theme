@@ -14,29 +14,35 @@
       "title": {
         "type": "string",
         "required": false,
+        "description": "Heading for the content.",
         "default": "Allocation"
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code used for monetary values.",
         "default": "USD"
       },
       "items": {
         "type": "readonly J3AllocationSplitItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -44,10 +50,12 @@
       "select": {
         "payload": [
           "item: J3AllocationSplitItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -90,9 +98,18 @@
     "usage": "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.",
     "onPhones": "Tap a category row to inspect a segment or read the complete table.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Each row connects a segment to its share and amount."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Populated",
       "Loading",
@@ -100,9 +117,14 @@
       "Error"
     ],
     "related": [
-      "j3ledger",
-      "j3reconcile",
-      "j3cashflow"
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow"
     ],
     "change": null,
     "a11y": {

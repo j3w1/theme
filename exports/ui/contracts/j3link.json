@@ -13,41 +13,49 @@
     "props": {
       "href": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Destination opened on activation."
       },
       "to": {
         "type": "J3RouteLocation",
-        "required": false
+        "required": false,
+        "description": "Destination of the action."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "external": {
         "type": "boolean",
         "required": false,
+        "description": "Open the destination in a new tab.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       }
     },
     "methods": {},
@@ -73,6 +81,15 @@
         "Don’t link bare verbs like “click here”."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** describes the destination.",
+        "**Underline** gains colour on hover and keyboard focus.",
+        "**External arrow** follows the label when another tab opens."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline in prose",
     "states": [
       "Default",
       "Hover (#f4eeee)",
@@ -81,6 +98,12 @@
       "Disabled (38%)"
     ],
     "related": [
+      "j3button",
+      "j3iconbutton",
+      "j3splitbutton",
+      "j3togglebutton",
+      "j3buttongroup",
+      "j3copybutton",
       "components"
     ],
     "change": null,

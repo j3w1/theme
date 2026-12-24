@@ -17,11 +17,13 @@
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Alternate registry key when platform is omitted."
       },
       "size": {
         "type": "number",
         "required": false,
+        "description": "Size variant or display dimension.",
         "default": 16
       },
       "brand": {
@@ -31,7 +33,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -54,16 +57,32 @@
       "--v5-type-mono"
     ],
     "purpose": "Identify the source platform while keeping its approved brand colour.",
-    "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.",
+    "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
     "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Reserve the brand colour for the symbol itself."
+      ],
+      "dont": [
+        "Keep missing content distinct from a connection failure."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "The app registers a named SVG and colour. The mark uses that colour even inside an action or a toned chip."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3text",
+      "j3prose",
+      "j3kbd",
+      "j3match",
+      "j3relativetime",
       "j3icon"
     ],
     "change": null,

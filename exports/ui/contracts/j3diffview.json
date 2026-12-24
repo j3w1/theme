@@ -13,11 +13,13 @@
     "props": {
       "lines": {
         "type": "readonly J3DiffLine[]",
-        "required": false
+        "required": false,
+        "description": "Lines to display."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Difference"
       },
       "language": {
@@ -27,18 +29,21 @@
       "split": {
         "type": "boolean",
         "required": false,
+        "description": "Show separate before and after columns with numbered rows. Narrow layouts stack the panes.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "line": {
         "props": [
           "scope: { line: J3DiffLine }"
-        ]
+        ],
+        "description": "Provide custom line content."
       }
     },
     "events": {},
@@ -87,12 +92,21 @@
     "onPhones": "The comparison stacks on narrow screens and preserves the line markers.",
     "doAndDont": {
       "do": [
-        "Use the stronger 5.0 diff tints (#0f2a17 / #3a1110 / #2a2210) with word highlights enabled."
+        "Highlight changed words within each edited line."
       ],
       "dont": [
-        "Don’t collapse split panes into cramped < 200 px columns on mobile (switch to unified)."
+        "Keep the signs that distinguish additions from removals."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Line** numbers identify the source positions.",
+        "**Signs distinguish** additions and deletions.",
+        "**Tints** highlight the changed text."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Unified diff with word-level highlights",
     "states": [
       "Added (#0f2a17)",
       "Removed (#3a1110)",
@@ -101,7 +115,12 @@
     "related": [
       "j3code",
       "j3codeeditor",
-      "j3editorsearch"
+      "j3editorsearch",
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer",
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

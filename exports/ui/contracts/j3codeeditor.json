@@ -13,7 +13,8 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "language": {
         "type": "string",
@@ -21,21 +22,25 @@
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "rows": {
         "type": "number",
         "required": false,
+        "description": "Rows of content to show.",
         "default": 8
       },
       "markers": {
@@ -44,39 +49,46 @@
       },
       "activeLine": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Line to highlight in the editor."
       },
       "wrap": {
         "type": "boolean",
         "required": false,
+        "description": "Continue long lines on the next row. Off by default: lines stay whole and scroll sideways.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "toolbar": {
-        "props": []
+        "props": [],
+        "description": "Provide custom toolbar content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "save": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Fires when the user requests save."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -132,6 +144,15 @@
         "Don’t inject light editor themes or dim grey comments below 4.50:1 contrast."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Gutter** carries line numbers and markers.",
+        "**Editor** preserves indentation.",
+        "**Find** moves the selection between matches."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Read-only snippet with active line highlight",
     "states": [
       "Editable (#000)",
       "Read-only"
@@ -139,7 +160,12 @@
     "related": [
       "j3code",
       "j3editorsearch",
-      "j3diffview"
+      "j3diffview",
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer",
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

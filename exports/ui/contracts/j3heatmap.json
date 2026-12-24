@@ -13,47 +13,57 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "items": {
         "type": "readonly J3HeatmapItem[]",
-        "required": false
+        "required": false,
+        "description": "Labelled measurements in column order."
       },
       "columns": {
         "type": "number",
         "required": false,
+        "description": "Number of intervals across the grid.",
         "default": 24
       },
       "rowNames": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Labels for successive rows."
       },
       "offset": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Blank cells before the first day."
       },
       "calendar": {
         "type": "boolean",
         "required": false,
+        "description": "Lay out dated results by weekday.",
         "default": false
       },
       "masked": {
         "type": "boolean",
         "required": false,
+        "description": "Hide currency values.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -62,10 +72,12 @@
         "payload": [
           "item: J3HeatmapItem",
           "index: number"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -103,16 +115,32 @@
     "usage": "Read the time on the top axis. Inspect a square for its exact count.",
     "onPhones": "Tap a cell for its count, or read the same data in the table.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Label days and hours and offer a table."
+      ],
+      "dont": [
+        "Avoid treating missing activity as a confirmed zero."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Weekdays form rows and hours form columns. Inspect a cell for its exact count."
+    },
+    "examplesTitle": "Weekly activity",
     "states": [
       "Loading",
       "Empty",
       "Error"
     ],
     "related": [
-      "j3stackbar"
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
     "a11y": {

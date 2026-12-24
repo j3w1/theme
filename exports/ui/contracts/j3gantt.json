@@ -13,32 +13,39 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "items": {
         "type": "readonly J3GanttItem[]",
-        "required": false
+        "required": false,
+        "description": "Tasks with a label, start, end and optional progress from zero to one."
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "End of the shared time scale."
       },
       "today": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current position in schedule units."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -47,10 +54,12 @@
         "payload": [
           "item: J3GanttItem",
           "index: number"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -86,15 +95,31 @@
     "usage": "Use one scale for every task and mark today once.",
     "onPhones": "Swipe the schedule horizontally. Sticky task labels keep each bar identifiable.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Compare overlapping windows on a single time scale."
+      ],
+      "dont": [
+        "Avoid using different start dates for each row."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Task names align with scheduled windows. Green shows completed work and the vertical marker locates today."
+    },
+    "examplesTitle": "Production windows",
     "states": [
       "Loading",
       "Empty",
       "Error"
     ],
     "related": [
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
       "j3milestonetrack"
     ],
     "change": null,

@@ -13,15 +13,18 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "origin": {
         "type": "string",
@@ -30,29 +33,35 @@
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "maxLength": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Maximum length of the entered text."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "editing": {
         "type": "boolean",
@@ -68,7 +77,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -76,7 +86,8 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:editing": {
         "payload": [
@@ -86,16 +97,19 @@
       "save": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Fires when the user requests save."
       },
       "cancel": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests cancel."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -121,6 +135,14 @@
         "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Value** opens a single field in place.",
+        "**Save** commits the draft. Cancel restores the value."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inside a settings table row",
     "states": [
       "Read (click to edit)",
       "Editing (Enter / Esc)",
@@ -129,7 +151,12 @@
     "related": [
       "j3textfield",
       "j3textarea",
-      "j3numberfield"
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
     "a11y": {

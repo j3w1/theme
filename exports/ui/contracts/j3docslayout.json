@@ -18,18 +18,22 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "navigation": {
-        "props": []
+        "props": [],
+        "description": "Left navigation rail."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Article or scrolling reading pane."
       },
       "outline": {
-        "props": []
+        "props": [],
+        "description": "Right section navigation."
       }
     },
     "events": {},
@@ -48,16 +52,30 @@
     "usage": "Place the article first in reading order on small screens. Give each rail a name.",
     "onPhones": "Open the sidebar as a drawer. Contents replaces the right-hand outline.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Place the article first in reading order on small screens. Give each rail a name."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Navigation, article and outline occupy named regions. Their source order survives a narrow layout."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Reading area"
     ],
     "related": [
       "j3docsoutline",
       "j3docssearch",
-      "j3versionswitch"
+      "j3versionswitch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
     ],
     "change": null,
     "a11y": {

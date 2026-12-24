@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { J3Code, J3Kbd } from "@j3w1/ui";
 import { J3ApiTable, J3DosAndDonts, J3ExampleFrame } from "@j3w1/ui/docs";
-import { examplePropsFor, resolveExampleComponent } from "../examples";
+import { examplePropsFor, resolveExampleComponent, resolveSectionExample } from "../examples";
 import type { ComponentPageModel } from "../types";
 
 const props = defineProps<{
@@ -11,6 +11,8 @@ const props = defineProps<{
 }>();
 
 const liveExample = computed(() => resolveExampleComponent(props.model.name));
+const context = computed(() => resolveSectionExample(props.model.name, "context"));
+const states = computed(() => resolveSectionExample(props.model.name, "states"));
 const liveProps = computed(() =>
   examplePropsFor(props.model.name, { markdown: props.markdownText }),
 );
@@ -44,19 +46,36 @@ const liveProps = computed(() =>
         <strong>On phones</strong>
         <p>{{ model.usage.onPhones }}</p>
       </div>
+      <div class="docs-anatomy">
+        <h3>Anatomy</h3>
+        <p v-if="model.usage.anatomy.note">{{ model.usage.anatomy.note }}</p>
+        <ol v-else class="docs-anatomy-list">
+          <li v-for="(line, index) in model.usage.anatomy.parts" :key="index">
+            <template v-for="(part, at) in line" :key="at">
+              <component :is="part.tag" v-if="part.tag">{{ part.text }}</component>
+              <template v-else>{{ part.text }}</template>
+            </template>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <section id="examples" class="docs-section" tabindex="-1">
       <h2>Examples</h2>
       <slot name="examples">
-        <p>Use {{ model.name }} with the props documented in the API reference below.</p>
+        <template v-if="context">
+          <h3>{{ model.examplesTitle }}</h3>
+          <div class="docs-case"><component :is="context" /></div>
+        </template>
+        <p v-else>Use {{ model.name }} with the props documented in the API reference below.</p>
       </slot>
     </section>
 
     <section id="states" class="docs-section" tabindex="-1">
       <h2>States</h2>
       <slot name="states">
-        <ul class="docs-states-list">
+        <div v-if="states" class="docs-case"><component :is="states" /></div>
+        <ul v-else class="docs-states-list">
           <li v-for="state in model.states" :key="state" class="docs-state-item">{{ state }}</li>
         </ul>
       </slot>

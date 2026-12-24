@@ -28,9 +28,18 @@ const items = [
 
 Use stable section ids and expose the active heading.
 
+### Do and don't
+
+- Do: Use stable section ids and expose the active heading.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 The Contents menu lists article sections in a bottom sheet.
+
+### Anatomy
+
+Each link points to a section id. The active location follows the reading position.
 
 ## States
 
@@ -53,21 +62,21 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3DocsOutlineItem[]` | No | — |
-| `active` | `string` | No | — |
-| `marker` | `J3DocsOutlineMarker` | No | — |
-| `prefix` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3DocsOutlineItem[]` | No | — | Headings with stable ids and text. |
+| `active` | `string` | No | — | Current section id. |
+| `marker` | `J3DocsOutlineMarker` | No | — | Position of the reference mark. |
+| `prefix` | `string` | No | — | Host route before each section id. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `extra` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `extra` | — | Supporting links below the outline. |
 
-| Event | Payload |
-| --- | --- |
-| `navigate` | `id: string` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `navigate` | `id: string` | Fires when the user requests navigate. |
 
 ## Tokens
 
@@ -96,3 +105,8 @@ Import from `@j3w1/ui/docs`.
 - [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
 - [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

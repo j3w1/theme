@@ -13,76 +13,94 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "meta": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting information for the entry."
       },
       "value": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "detail": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Secondary text for this record."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed with the entry."
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "unread": {
         "type": "boolean",
         "required": false,
+        "description": "First unread entry or unread state.",
         "default": false
       },
       "active": {
         "type": "boolean",
         "required": false,
+        "description": "Current item or active state.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "interactive": {
         "type": "boolean",
         "required": false,
+        "description": "Enable selection and keyboard interaction.",
         "default": false
       },
       "href": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Make the row a link. Nested controls remain separate."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "leading": {
-        "props": []
+        "props": [],
+        "description": "Provide custom leading content."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "meta": {
-        "props": []
+        "props": [],
+        "description": "Supporting information for the entry."
       },
       "trailing": {
-        "props": []
+        "props": [],
+        "description": "Provide custom trailing content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
@@ -122,16 +140,33 @@
     "usage": "A failed row should offer a relevant retry action. Keep the time short and preserve the original record.",
     "onPhones": "Open row actions from the visible control when swiping is inconvenient.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Put the event first and its time at the end."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Actor** and action describe the event.",
+        "**Time** places the event in context."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3virtuallist"
+      "j3listrow"
     ],
     "change": null,
     "a11y": {

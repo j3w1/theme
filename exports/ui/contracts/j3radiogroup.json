@@ -13,19 +13,23 @@
     "props": {
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "items": {
         "type": "readonly J3ChoiceItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "options": {
         "type": "readonly J3ChoiceItem[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "legend": {
         "type": "string",
@@ -33,49 +37,58 @@
       },
       "hint": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "One line of guidance below the options. Error replaces it."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "orientation": {
         "type": "\"vertical\" | \"horizontal\"",
         "required": false,
+        "description": "Vertical by default. Choose horizontal for a few short options.",
         "default": "vertical"
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3ChoiceItem; active: boolean }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "item: J3ChoiceItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -113,15 +126,29 @@
         "Don’t use a horizontal row when labels wrap onto two lines or exceed four choices."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Legend** names the group.",
+        "**Dot** identifies the selected option.",
+        "**Focus** surrounds the active row."
+      ],
+      "note": null
+    },
+    "examplesTitle": "One-row layout",
     "states": [
       "Focus and error states",
       "Focus outline around the row",
       "Error state"
     ],
     "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
       "j3checkbox",
-      "j3switch",
-      "j3segmented"
+      "j3switch"
     ],
     "change": null,
     "a11y": {

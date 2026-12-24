@@ -14,19 +14,23 @@
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Set the same model programmatically.",
         "default": false
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Names the dialog through aria-labelledby."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "width": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Use 400, 560 or 720 px within the available viewport.",
         "default": "sm"
       },
       "persistent": {
@@ -42,43 +46,51 @@
       "fullscreenMobile": {
         "type": "boolean",
         "required": false,
+        "description": "Use the full visible viewport on phones, including for non-form content.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Explain the effect on the current work."
       },
       "header-actions": {
         "props": [
           "scope: { close: () => void }"
-        ]
+        ],
+        "description": "Provide custom header actions content."
       },
       "footer": {
         "props": [
           "scope: { close: () => void }"
-        ]
+        ],
+        "description": "Put the safe action first and the consequential action last."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {
       "open": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Set the same model programmatically."
       },
       "close": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Set the same model programmatically."
       }
     },
     "tokens": [
@@ -117,12 +129,27 @@
         "Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Backdrop** keeps the focus inside the dialog.",
+        "**Header** separates the title from the body with an inset line.",
+        "**Footer** keeps actions visible as the content scrolls."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Destructive confirmation dialog",
     "states": [
       "Standard (400 px)",
       "Submitting (busy)"
     ],
     "related": [
       "j3button",
+      "j3confirmdialog",
+      "j3drawer",
+      "j3shortcutsdialog",
+      "j3tooltip",
+      "j3popover",
+      "j3hovercard",
       "scrollbar"
     ],
     "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",

@@ -13,48 +13,59 @@
     "props": {
       "left": {
         "type": "J3ReconcileRecord | null",
-        "required": false
+        "required": false,
+        "description": "Source record to reconcile."
       },
       "right": {
         "type": "J3ReconcileRecord | null",
-        "required": false
+        "required": false,
+        "description": "Counterpart record to reconcile."
       },
       "state": {
         "type": "\"matched\" | \"partial\" | \"awaiting\" | \"unmatched\"",
         "required": false,
+        "description": "Current interaction or workflow state.",
         "default": "matched"
       },
       "note": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting note shown with the value."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
     "events": {
       "confirm": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests confirm."
       },
       "unlink": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests unlink."
       },
       "resolve": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests resolve."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -90,9 +101,18 @@
     "usage": "Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures.",
     "onPhones": "The two records stack around their match state and variance.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The centre shows the match state and any difference between the wire and receipt."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Matched ✓",
       "Partial ◐",
@@ -102,9 +122,14 @@
       "Error"
     ],
     "related": [
-      "j3ledger",
-      "j3allocationsplit",
-      "j3cashflow"
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow"
     ],
     "change": null,
     "a11y": {

@@ -13,15 +13,18 @@
     "props": {
       "text": {
         "type": "string | number",
-        "required": true
+        "required": true,
+        "description": "Text to display."
       },
       "query": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text used to filter or highlight matches."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -35,9 +38,18 @@
     "usage": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.",
     "onPhones": "The highlight follows the text when a search result wraps.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use the same query for the filter and its results."
+      ],
+      "dont": [
+        "Avoid splitting a label into separate controls."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Two words",
       "No match",
@@ -46,7 +58,12 @@
     "related": [
       "j3searchfield",
       "j3datatable",
-      "j3tree"
+      "j3tree",
+      "j3text",
+      "j3prose",
+      "j3kbd",
+      "j3relativetime",
+      "j3icon"
     ],
     "change": null,
     "a11y": {

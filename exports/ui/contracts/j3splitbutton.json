@@ -13,29 +13,35 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "options": {
         "type": "readonly J3SplitButtonOption[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the primary symbol."
       },
       "iconOnly": {
         "type": "boolean",
         "required": false,
+        "description": "Show only the primary icon. Keep label for assistive technology.",
         "default": false
       },
       "variant": {
@@ -45,11 +51,13 @@
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
@@ -61,17 +69,20 @@
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       },
       "select": {
         "payload": [
           "option: J3SplitButtonOption"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -106,9 +117,20 @@
     "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
     "onPhones": "Use the main action directly or open its alternatives in a sheet.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Put the usual action on the main button and alternatives in the menu."
+      ],
+      "dont": [
+        "Do not leave an icon-only action unnamed."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "The primary half runs a command. A separate menu trigger opens the alternatives. The primary can use an icon with an accessible label."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
       "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
@@ -121,7 +143,10 @@
     "related": [
       "j3button",
       "j3iconbutton",
-      "j3togglebutton"
+      "j3togglebutton",
+      "j3buttongroup",
+      "j3copybutton",
+      "j3link"
     ],
     "change": null,
     "a11y": {

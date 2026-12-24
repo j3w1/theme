@@ -14,45 +14,54 @@
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Monthly logistics budget"
       },
       "spent": {
         "type": "number",
         "required": false,
+        "description": "Amount already used.",
         "default": 0
       },
       "limit": {
         "type": "number",
         "required": false,
+        "description": "Maximum allowed amount.",
         "default": 1000
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code used for monetary values.",
         "default": "USD"
       },
       "variant": {
         "type": "\"bar\" | \"ring\" | \"both\"",
         "required": false,
+        "description": "Choose a visual treatment.",
         "default": "both"
       },
       "period": {
         "type": "string",
         "required": false,
+        "description": "Reporting interval.",
         "default": "Dec 2026 · day 14 of 31"
       },
       "pacePct": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Expected usage by this point in the period."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -91,9 +100,18 @@
     "usage": "Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red.",
     "onPhones": "The ring and spending bar stack when space is tight.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The ring shows the share spent. The marker on the bar compares spending with the expected pace."
+    },
+    "examplesTitle": "In context",
     "states": [
       "On track · bar + ring",
       "Near limit · bar",
@@ -101,7 +119,14 @@
       "Loading"
     ],
     "related": [
-      "j3pnlcalendar"
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow"
     ],
     "change": null,
     "a11y": {

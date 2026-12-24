@@ -210,8 +210,17 @@ body {
 }
 
 /* Page header region. */
+/* The container name lets J3PageActions fold its extra actions into a menu when the column is narrow. */
 .docs-page-head {
+  container: page-actions / inline-size;
   margin: 0 0 32px;
+}
+
+/* Touch screens have no room for the picker; the sidebar's foot names the version. */
+@media (pointer: coarse) {
+  .docs-version {
+    display: none;
+  }
 }
 
 .docs-page-head h1 {
@@ -263,10 +272,54 @@ body {
   scroll-margin-top: var(--v5-size-space-12);
 }
 
+.docs-phone-note {
+  display: grid;
+  gap: var(--v5-size-space-6);
+  margin-top: var(--v5-size-space-4);
+}
+
 .docs-phone-note strong {
-  display: block;
   color: var(--color-v5-heading);
-  margin-bottom: var(--v5-size-space-4);
+}
+
+.docs-anatomy > h3 {
+  margin: 0;
+}
+
+.docs-section > h3 {
+  margin: 0 0 calc(-1 * var(--v5-size-space-4));
+}
+
+.docs-anatomy {
+  display: grid;
+  gap: var(--v5-size-space-8);
+  margin-top: var(--v5-size-space-12);
+}
+
+.docs-anatomy > p {
+  margin: 0;
+  max-width: var(--v5-type-measure);
+}
+
+.docs-anatomy-list {
+  display: grid;
+  gap: var(--v5-size-space-6);
+  max-width: var(--v5-type-measure);
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.docs-anatomy-list b {
+  color: var(--color-v5-heading);
+}
+
+/* Live content of the Examples and States sections. */
+.docs-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-primary);
 }
 
 .docs-states-list {
@@ -302,7 +355,7 @@ body {
 .docs-related-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--v5-size-space-8);
+  gap: var(--v5-size-space-8) var(--v5-size-space-16);
 }
 
 .docs-related-guides {
@@ -311,25 +364,6 @@ body {
   gap: var(--v5-size-space-12);
   font-size: var(--v5-type-font-ui);
   margin-top: var(--v5-size-space-8);
-}
-
-.docs-related-guides a,
-.docs-related-list a {
-  color: var(--color-v5-bright);
-  text-decoration: underline 1px var(--color-v5-control);
-  text-underline-offset: 3px;
-}
-
-.docs-related-guides a:hover,
-.docs-related-list a:hover {
-  color: var(--color-v5-heading);
-  text-decoration-color: var(--color-v5-active);
-}
-
-.docs-related-guides a:focus-visible,
-.docs-related-list a:focus-visible {
-  outline: 1px solid var(--color-v5-focus);
-  outline-offset: var(--v5-size-space-2);
 }
 
 /* Footer with J3Pager and metadata strip. */

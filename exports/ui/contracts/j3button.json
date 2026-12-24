@@ -14,53 +14,63 @@
       "variant": {
         "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"danger\"",
         "required": false,
+        "description": "Choose primary, secondary, tertiary or danger. Reserve primary for the main action.",
         "default": "secondary"
       },
       "type": {
         "type": "\"button\" | \"submit\" | \"reset\"",
         "required": false,
+        "description": "Use submit inside a form. Reset restores native form defaults.",
         "default": "button"
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Remove the action from the tab order. Explain the prerequisite nearby.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the label width, set aria-busy and suppress clicks.",
         "default": false
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Place a named icon before the label. The #icon slot takes priority."
       },
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,
+        "description": "Inherit selection or choose true, false or all.",
         "inherits": true,
         "fallback": true
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Name the action with a verb."
       },
       "icon": {
-        "props": []
+        "props": [],
+        "description": "Place a named icon before the label. The #icon slot takes priority."
       }
     },
     "events": {
       "click": {
         "payload": [
           "event: MouseEvent"
-        ]
+        ],
+        "description": "Fires when the user requests click."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -134,6 +144,15 @@
         "Two primaries side by side, or a label like “Click here”."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** names the action with a verb.",
+        "**Busy state** keeps the button width and replaces its label with a spinner.",
+        "**Focus ring** surrounds the button when reached by keyboard."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Variants",
     "states": [
       "default",
       "hover",
@@ -144,6 +163,12 @@
     ],
     "related": [
       "j3dialog",
+      "j3iconbutton",
+      "j3splitbutton",
+      "j3togglebutton",
+      "j3buttongroup",
+      "j3copybutton",
+      "j3link",
       "forms"
     ],
     "change": "J3Button is 24 px tall. Labels use 12 px text.",

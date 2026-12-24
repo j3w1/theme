@@ -13,15 +13,18 @@
     "props": {
       "good": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Recommended practice."
       },
       "bad": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Mistake to avoid."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -42,13 +45,27 @@
     "usage": "Use specific advice that a reader can apply immediately.",
     "onPhones": "The pair becomes one column when both examples cannot fit side by side.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use specific advice that a reader can apply immediately."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "A labelled pair gives a concrete action and explains what to avoid."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Paired guidance"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3pageactions",
       "j3exampleframe",
       "j3apitable"

@@ -14,25 +14,30 @@
       "modelValue": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": false
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -40,7 +45,8 @@
       "update:modelValue": {
         "payload": [
           "value: boolean"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {},
@@ -83,6 +89,14 @@
         "Don’t put switches inside forms that wait for a Submit button (use J3Checkbox instead)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Track** holds the moving handle.",
+        "**Position** indicates the setting even without colour."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Settings rows with immediate persistence",
     "states": [
       "On",
       "Off",
@@ -90,9 +104,14 @@
       "Busy"
     ],
     "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
       "j3checkbox",
-      "j3radiogroup",
-      "j3segmented"
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

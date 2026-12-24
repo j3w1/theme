@@ -14,57 +14,69 @@
       "base": {
         "type": "string",
         "required": false,
+        "description": "First currency in the pair.",
         "default": "USD"
       },
       "quote": {
         "type": "string",
         "required": false,
+        "description": "Currency used to price one unit of the base.",
         "default": "CNY"
       },
       "rate": {
         "type": "number",
         "required": false,
+        "description": "Exchange rate between the selected currencies.",
         "default": 7.2485
       },
       "bid": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current price to sell the base currency."
       },
       "ask": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current price to buy the base currency."
       },
       "changePct": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Percentage change since the previous reading."
       },
       "sparkline": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Ordered values for the small trend line."
       },
       "asOf": {
         "type": "string",
         "required": false,
+        "description": "Time of the latest update.",
         "default": "14:02"
       },
       "source": {
         "type": "string",
         "required": false,
+        "description": "Origin of the displayed data.",
         "default": "Interbank mid"
       },
       "ageMinutes": {
         "type": "number",
         "required": false,
+        "description": "Age of the latest quote in minutes.",
         "default": 2
       },
       "stale": {
         "type": "boolean",
         "required": false,
+        "description": "Warn that the data may be out of date.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "empty": {
@@ -74,22 +86,26 @@
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "decimals": {
         "type": "number",
         "required": false,
+        "description": "Number of decimal places shown in the rate.",
         "default": 4
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
     "events": {
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -123,9 +139,18 @@
     "usage": "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.",
     "onPhones": "The change stays beside the pair. The source and time wrap below the pair name.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Read the base and quote first, then the rate, bid, ask and spread."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Live · fresh",
       "Stale (> 15 min)",
@@ -134,6 +159,11 @@
       "Error"
     ],
     "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
       "j3fxconverter",
       "j3assetrow",
       "j3watchlist"

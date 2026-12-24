@@ -13,55 +13,67 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "message": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message to show the reader."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\" | \"danger\"",
         "required": false,
+        "description": "Current interaction or workflow state.",
         "default": "info"
       },
       "closable": {
         "type": "boolean",
         "required": false,
+        "description": "Provide a dismiss button.",
         "default": false
       },
       "details": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context or error details."
       },
       "retry": {
         "type": "boolean",
         "required": false,
+        "description": "Offer another attempt after an error.",
         "default": false
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Use the compact inline presentation.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       },
       "duration": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Duration in milliseconds."
       },
       "progress": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current completion value."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
@@ -69,7 +81,8 @@
         "payload": []
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -115,6 +128,14 @@
         "Never auto-dismiss critical errors before the user can read or retry them."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Status** marks the outcome.",
+        "**Message** describes the result without interrupting the current task."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Toast stack with TransitionGroup",
     "states": [
       "Success",
       "Busy (3 px solid red)",
@@ -122,7 +143,13 @@
     ],
     "related": [
       "j3alert",
-      "j3banner"
+      "j3banner",
+      "j3progress",
+      "j3routeprogress",
+      "j3loadingindicator",
+      "j3skeleton",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
     "a11y": {

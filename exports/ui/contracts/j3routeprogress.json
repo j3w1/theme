@@ -14,29 +14,35 @@
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "state": {
         "type": "\"idle\" | \"loading\" | \"finish\" | \"error\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Page loading"
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Use the compact inline presentation.",
         "default": false
       },
       "progress": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current completion value."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -61,15 +67,28 @@
         "Don’t add white leading-edge glows or drop shadows to the 2 px route bar."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Thin bar** sits along the top of the view.",
+        "**Progress** follows navigation and clears when loading finishes."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Proposed router wiring and simulated navigation",
     "states": [
       "In progress (2 px solid #f73f35)",
       "Indeterminate (30% red)",
       "Idle (hidden)"
     ],
     "related": [
+      "j3alert",
+      "j3banner",
+      "j3toast",
       "j3progress",
       "j3loadingindicator",
-      "j3skeleton"
+      "j3skeleton",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
     "a11y": {

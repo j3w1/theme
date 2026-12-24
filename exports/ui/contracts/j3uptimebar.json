@@ -13,24 +13,29 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "items": {
         "type": "readonly J3UptimeBarItem[]",
-        "required": false
+        "required": false,
+        "description": "Checks in chronological order with state, response time and label."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -39,10 +44,12 @@
         "payload": [
           "item: J3UptimeBarItem",
           "index: number"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -81,17 +88,32 @@
     "usage": "Keep checks in time order and use View as table for exact response times.",
     "onPhones": "Tap a check for status and response time. The table gives a larger reading surface.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep consecutive checks in chronological order."
+      ],
+      "dont": [
+        "Avoid hiding a failed check in the average."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Checks run from oldest to newest. Height and colour identify disruptions."
+    },
+    "examplesTitle": "Service availability",
     "states": [
       "Loading",
       "Empty",
       "Error"
     ],
     "related": [
-      "j3gauge",
-      "j3latency"
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt"
     ],
     "change": null,
     "a11y": {

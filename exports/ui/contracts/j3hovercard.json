@@ -13,21 +13,25 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "delay": {
         "type": "number",
         "required": false,
+        "description": "Delay before the detail appears, in milliseconds.",
         "default": 300
       },
       "width": {
         "type": "number",
         "required": false,
+        "description": "Width or size preset.",
         "default": 300
       },
       "maxWidth": {
         "type": "number",
         "required": false,
+        "description": "Maximum width in pixels.",
         "default": 420
       },
       "disabled": {
@@ -37,11 +41,13 @@
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
@@ -51,24 +57,28 @@
       "card": {
         "props": [
           "scope: { close: () => void }"
-        ]
+        ],
+        "description": "Provide custom card content."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {
       "show": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Open the detail panel."
       },
       "hide": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Close the detail panel."
       }
     },
     "tokens": [
@@ -97,13 +107,26 @@
     "usage": "Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.",
     "onPhones": "Tap the trigger to open the detail sheet. It stays open until you close it, tap outside or follow its link.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the trigger and the details reachable by keyboard."
+      ],
+      "dont": [
+        "Keep the current state and keyboard focus visible."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet."
+    },
+    "examplesTitle": "Token, component and icon cards",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3dialog",
+      "j3confirmdialog",
+      "j3drawer",
+      "j3shortcutsdialog",
       "j3tooltip",
       "j3popover"
     ],

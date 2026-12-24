@@ -13,25 +13,30 @@
     "props": {
       "value": {
         "type": "unknown",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "expandDepth": {
         "type": "number",
         "required": false,
+        "description": "Number of levels opened initially.",
         "default": 2
       },
       "copyable": {
         "type": "boolean",
         "required": false,
+        "description": "Allow the reader to copy values.",
         "default": true
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -39,7 +44,8 @@
       "select": {
         "payload": [
           "payload: J3JsonSelectPayload"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -71,20 +77,34 @@
     "onPhones": "Tap a disclosure control to open a branch. The copy action stays visible.",
     "doAndDont": {
       "do": [
-        "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
+        "Start large documents with only the first level open."
       ],
       "dont": [
-        "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
+        "Avoid expanding every branch on load."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Keys** identify nested values.",
+        "**Disclosure** reveals children.",
+        "**Path action** copies the address of a value."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Collapsed summary & path copying",
     "states": [
       "Expanded branch",
       "Collapsed object"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
       "j3terminal",
       "j3logviewer",
-      "j3diagnostics"
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

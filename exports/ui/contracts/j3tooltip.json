@@ -13,7 +13,8 @@
     "props": {
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text to display."
       },
       "shortcut": {
         "type": "string",
@@ -26,7 +27,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
@@ -55,11 +57,23 @@
         "Don’t put links, buttons, or critical error messages inside a tooltip."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** exposes the hint on hover or focus.",
+        "**Hint** stays within the visible area."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Icon button label & shortcut hint",
     "states": [
       "Visible (#0d0707)",
       "With shortcut"
     ],
     "related": [
+      "j3dialog",
+      "j3confirmdialog",
+      "j3drawer",
+      "j3shortcutsdialog",
       "j3popover",
       "j3hovercard"
     ],

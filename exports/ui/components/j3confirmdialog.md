@@ -44,12 +44,18 @@ Put the safe action first. The parent owns completion and closes the model once 
 
 ### Do and don't
 
-- Do: Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title.
-- Don't: Don’t rely on native window.confirm() or mismatch title and body copy.
+- Do: Name the action and explain its consequence.
+- Don't: Avoid a vague confirmation such as OK.
 
 ### On phones
 
 The decision stays compact and the action footer remains reachable.
+
+### Anatomy
+
+1. **Question** names the decision.
+2. **Cancel** leaves the current state intact.
+3. **Confirm** describes the action that follows.
 
 ## States
 
@@ -76,28 +82,28 @@ J3Dialog's native modal dialog (role dialog, aria-modal true) named by title, wh
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `message` | `string` | No | — |
-| `confirm` | `string` | No | — |
-| `cancel` | `string` | No | — |
-| `danger` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
-| `persistent` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `message` | `string` | No | — | Message to show the reader. |
+| `confirm` | `string` | No | — | Label for the confirmation action. |
+| `cancel` | `string` | No | — | Text for the cancellation action. |
+| `danger` | `boolean` | No | `false` | Use the destructive action treatment. |
+| `loading` | `boolean` | No | `false` | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-| `confirm` | — |
-| `cancel` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `confirm` | — | Fires when the user requests confirm. |
+| `cancel` | — | Fires when the user requests cancel. |
 
 | Method | Parameters | Returns |
 | --- | --- | --- |
@@ -117,3 +123,6 @@ Import from `@j3w1/ui`.
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
 - [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
 - [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
+- [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
+- [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
+- [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)

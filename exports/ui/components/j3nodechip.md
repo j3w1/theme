@@ -31,9 +31,18 @@ const selected = ref(false);
 
 Use a stable label. Enter selects a node. The separate state glyph remains visible on a selected node.
 
+### Do and don't
+
+- Do: Use the role as a short secondary label.
+- Don't: Do not treat a missing sample as a measured zero.
+
 ### On phones
 
 Tap the node to select it. The accessible label retains the full text.
+
+### Anatomy
+
+1. The glyph, title, state, short time, metadata and count slots wrap inside the node. Pan and zoom belong to the containing graph.
 
 ## States
 
@@ -55,30 +64,30 @@ Renders a native button with aria-pressed reflecting selected and a 1 px v5 line
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `title` | `string` | No | — |
-| `role` | `string` | No | — |
-| `state` | `string` | No | — |
-| `time` | `string` | No | — |
-| `model` | `string` | No | — |
-| `meta` | `string` | No | — |
-| `counts` | `string \| number` | No | — |
-| `selected` | `boolean` | No | `false` |
-| `density` | `"default" \| "compact"` | No | `"default"` |
-| `color` | `J3GraphColorRole \| string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `title` | `string` | No | — | Heading for the content. |
+| `role` | `string` | No | — | Role shown with this item. |
+| `state` | `string` | No | — | Current interaction or workflow state. |
+| `time` | `string` | No | — | Short time displayed with the entry. |
+| `model` | `string` | No | — | Model identifier shown in supporting text. |
+| `meta` | `string` | No | — | Supporting information for the entry. |
+| `counts` | `string \| number` | No | — | Summary counts below the title. |
+| `selected` | `boolean` | No | `false` | Current selection. |
+| `density` | `"default" \| "compact"` | No | `"default"` | Compact puts the title and state together, then metadata and a single count line. |
+| `color` | `J3GraphColorRole \| string` | No | — | Colour assigned to this item. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `glyph` | `props: J3NodeChipSlotProps` |
-| `label` | `props: J3NodeChipSlotProps` |
-| `title` | `props: J3NodeChipSlotProps` |
-| `state` | `props: J3NodeChipSlotProps` |
-| `time` | `props: J3NodeChipSlotProps` |
-| `meta` | `props: J3NodeChipSlotProps` |
-| `counts` | `props: J3NodeChipSlotProps` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `glyph` | `props: J3NodeChipSlotProps` | Provide custom glyph content. |
+| `label` | `props: J3NodeChipSlotProps` | Visible or accessible name of the control. |
+| `title` | `props: J3NodeChipSlotProps` | Heading for the content. |
+| `state` | `props: J3NodeChipSlotProps` | Current interaction or workflow state. |
+| `time` | `props: J3NodeChipSlotProps` | Short time displayed with the entry. |
+| `meta` | `props: J3NodeChipSlotProps` | Supporting information for the entry. |
+| `counts` | `props: J3NodeChipSlotProps` | Summary counts below the title. |
 
 | Event | Payload |
 | --- | --- |
@@ -107,5 +116,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
 - [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

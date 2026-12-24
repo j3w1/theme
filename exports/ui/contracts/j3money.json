@@ -13,38 +13,46 @@
     "props": {
       "amount": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Numeric amount in major currency units."
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code that sets the symbol and decimal precision.",
         "default": "USD"
       },
       "locale": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Accepted for compatibility. Grouping and decimal marks stay consistent."
       },
       "kind": {
         "type": "\"in\" | \"out\" | \"neutral\" | \"balance\" | \"total\" | \"own\" | \"bill\" | \"credit\" | \"fee\" | \"charge\" | \"loan\" | \"refund\"",
-        "required": false
+        "required": false,
+        "description": "Select the presentation for this content."
       },
       "size": {
         "type": "\"row\" | \"list\" | \"card\" | \"hero\"",
         "required": false,
+        "description": "Choose row, list, card or hero.",
         "default": "list"
       },
       "note": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting note shown with the value."
       },
       "code": {
         "type": "boolean",
         "required": false,
+        "description": "Show the currency code beside the amount.",
         "default": false
       },
       "masked": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Hide the value while preserving its width."
       },
       "tint": {
         "type": "boolean",
@@ -59,6 +67,7 @@
       "signed": {
         "type": "boolean",
         "required": false,
+        "description": "Compatibility flag. Movements always show a sign before the symbol.",
         "default": false
       },
       "flash": {
@@ -68,15 +77,18 @@
       },
       "change": {
         "type": "J3MoneyChange",
-        "required": false
+        "required": false,
+        "description": "A signed change amount or percentage, displayed as unsigned figures with one arrow."
       },
       "sparkline": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Ordered values for the small trend line."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -115,6 +127,15 @@
         "Never add an arrow to a signed amount or use colour alone."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Sign** comes before the symbol for incoming and outgoing funds.",
+        "**Symbol and digits** share one size and colour. The smaller decimals stay on the same line.",
+        "**Change** uses one arrow with an unsigned amount and percentage."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Amounts and balances",
     "states": [
       "Inflow (mint + sign)",
       "Outflow (danger + sign)",
@@ -124,7 +145,12 @@
     "related": [
       "j3currencycoin",
       "j3balancehero",
-      "j3amountfield"
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
     "a11y": {

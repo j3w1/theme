@@ -13,47 +13,57 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -61,18 +71,21 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "search": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Fires when the user requests search."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -93,12 +106,21 @@
     "onPhones": "Use the search key to submit or the adjacent clear control to reset.",
     "doAndDont": {
       "do": [
-        "Show the ✕ clear button only when text is present and wire Esc to clear."
+        "Show the × clear button only when text is present and wire Esc to clear."
       ],
       "dont": [
         "Don’t use ellipsis placeholders or leave duplicate native browser clear buttons visible."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Lens** sits inside the leading edge.",
+        "**Count reports** matches when available.",
+        "**Clear** appears when the field has text."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Async filter with inline 12 px loading ring",
     "states": [
       "Empty",
       "With query",
@@ -108,7 +130,12 @@
     "related": [
       "j3textfield",
       "j3textarea",
-      "j3numberfield"
+      "j3numberfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
     "a11y": {

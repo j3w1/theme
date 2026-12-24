@@ -13,38 +13,46 @@
     "props": {
       "items": {
         "type": "readonly (string | J3MenuItem | J3MenuDivider)[]",
-        "required": true
+        "required": true,
+        "description": "Ordered entries to display."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "variant": {
         "type": "\"primary\" | \"secondary\" | \"tertiary\" | \"danger\"",
         "required": false,
+        "description": "Choose a visual treatment.",
         "default": "secondary"
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Registered icon name."
       },
       "searchable": {
         "type": "boolean",
         "required": false,
+        "description": "Allow filtering the available choices.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
@@ -56,19 +64,22 @@
       "item": {
         "props": [
           "scope: { item: J3MenuItem; disabled: boolean }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: J3MenuItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -114,12 +125,27 @@
         "Don’t use J3Menu for form selection; use J3Select."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** shows a rose chevron that turns red when the menu opens.",
+        "**Rows** pair each action with an optional icon or shortcut."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Menu with checked preference items",
     "states": [
       "Hover (#0d0707 lift)",
       "Disabled (38%)"
     ],
     "related": [
-      "j3commandpalette"
+      "j3appbar",
+      "j3workspaceswitcher",
+      "j3sidebarnav",
+      "j3skiplink",
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination",
+      "j3toolbar"
     ],
     "change": null,
     "a11y": {

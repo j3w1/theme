@@ -30,9 +30,18 @@ import { J3HoverCard, J3Stack, J3Text } from "@j3w1/ui";
 
 Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.
 
+### Do and don't
+
+- Do: Keep the trigger and the details reachable by keyboard.
+- Don't: Keep the current state and keyboard focus visible.
+
 ### On phones
 
 Tap the trigger to open the detail sheet. It stays open until you close it, tap outside or follow its link.
+
+### Anatomy
+
+Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.
 
 ## States
 
@@ -55,29 +64,29 @@ Renders a manual popover with role dialog named by label (default "Details") wra
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `delay` | `number` | No | `300` |
-| `width` | `number` | No | `300` |
-| `maxWidth` | `number` | No | `420` |
-| `disabled` | `boolean` | No | `false` |
-| `open` | `boolean` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `delay` | `number` | No | `300` | Delay before the detail appears, in milliseconds. |
+| `width` | `number` | No | `300` | Width or size preset. |
+| `maxWidth` | `number` | No | `420` | Maximum width in pixels. |
+| `disabled` | `boolean` | No | `false` | — |
+| `open` | `boolean` | No | — | Parent value for open. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `card` | `scope: { close: () => void }` |
-
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `show` | — | `void` |
-| `hide` | — | `void` |
+| `default` | — | — |
+| `card` | `scope: { close: () => void }` | Provide custom card content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `show` | — | `void` | Open the detail panel. |
+| `hide` | — | `void` | Close the detail panel. |
 
 ## Tokens
 
@@ -104,5 +113,9 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
+- [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
+- [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
 - [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)

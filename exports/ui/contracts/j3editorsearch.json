@@ -13,34 +13,41 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "count": {
         "type": "number",
         "required": false,
+        "description": "Number of associated items.",
         "default": 0
       },
       "index": {
         "type": "number",
         "required": false,
+        "description": "Zero-based position in the collection.",
         "default": 0
       },
       "replaceText": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for replaceText."
       },
       "replaceOpen": {
         "type": "boolean",
         "required": false,
+        "description": "Parent value for replaceOpen.",
         "default": false
       },
       "modes": {
         "type": "readonly J3EditorSearchMode[]",
-        "required": false
+        "required": false,
+        "description": "Active search options."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "incomplete": {
@@ -50,7 +57,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -58,47 +66,57 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:replaceText": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to replaceText."
       },
       "update:replaceOpen": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to replaceOpen."
       },
       "next": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests next."
       },
       "previous": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests previous."
       },
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests close."
       },
       "options": {
         "payload": [
           "modes: J3EditorSearchMode[]"
-        ]
+        ],
+        "description": "Emits the enabled case, word and expression modes."
       },
       "replace": {
         "payload": [
           "text: string"
-        ]
+        ],
+        "description": "Fires when the user requests replace."
       },
       "replace-all": {
         "payload": [
           "text: string"
-        ]
+        ],
+        "description": "Fires when the user requests replace all."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -125,14 +143,21 @@
     "onPhones": "Match and replace actions wrap below the query when the row is full.",
     "doAndDont": {
       "do": [
-        "Dock J3EditorSearch at the top-right of the editor without shifting document line numbers."
+        "Keep the active match visible as the reader moves through results."
       ],
       "dont": [
-        "Don’t use browser",
-        "window.find()",
-        "chrome when editing inside J3CodeEditor."
+        "Avoid shifting line numbers when the search panel opens."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Query** matches text in the editor.",
+        "**Counter** identifies the current match.",
+        "**Arrows** step through the results."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Find & Replace expanded with match counter",
     "states": [
       "Matches found",
       "Zero matches"
@@ -140,7 +165,12 @@
     "related": [
       "j3code",
       "j3codeeditor",
-      "j3diffview"
+      "j3diffview",
+      "j3terminal",
+      "j3logviewer",
+      "j3jsonviewer",
+      "j3diagnostics",
+      "j3settingspanel"
     ],
     "change": null,
     "a11y": {

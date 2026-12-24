@@ -13,20 +13,24 @@
     "props": {
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Public component name."
       },
       "rows": {
         "type": "readonly J3ApiTableRow[]",
-        "required": false
+        "required": false,
+        "description": "Rows of name, type and description."
       },
       "contract": {
         "type": "boolean",
         "required": false,
+        "description": "Use a contract heading without a default value.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -61,13 +65,27 @@
     "usage": "List each public option once and explain what its value controls.",
     "onPhones": "Read stacked name, type and description fields on narrow screens.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "List each public option once and explain what its value controls."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Each row aligns the public name, type and description. The header repeats that order."
+    },
+    "examplesTitle": "In context",
     "states": [
       "One event"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3pageactions",
       "j3exampleframe",
       "j3dosanddonts"

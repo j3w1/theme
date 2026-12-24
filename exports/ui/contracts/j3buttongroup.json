@@ -13,16 +13,19 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -56,6 +59,14 @@
         "Don’t mix unrelated destructive and navigation actions in one joined strip."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Group** keeps related actions in a single frame.",
+        "**Dividers** stop short of the top and bottom edges."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Icon-only action strip",
     "states": [
       "Default group",
       "Disabled member (38%)",
@@ -64,7 +75,10 @@
     "related": [
       "j3button",
       "j3iconbutton",
-      "j3splitbutton"
+      "j3splitbutton",
+      "j3togglebutton",
+      "j3copybutton",
+      "j3link"
     ],
     "change": null,
     "a11y": {

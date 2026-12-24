@@ -45,6 +45,11 @@ Use the arrow keys to change views. Keep each label short.
 
 Keep options together and wrap between choices when space runs out.
 
+### Anatomy
+
+1. **Group** uses a soft red frame and inset dividers.
+2. **Selection** moves a wine fill under the active label and sets it in bold.
+
 ## States
 
 - Default
@@ -67,17 +72,17 @@ A radiogroup named by label, aria-label or aria-labelledby. Each button has role
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | — |
-| `label` | `string` | No | — |
-| `items` | `readonly J3SegmentedItem[]` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3SegmentedItem[]` | No | — | Ordered entries to display. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
 
 ## Tokens
 
@@ -107,6 +112,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
-- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

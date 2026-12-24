@@ -13,43 +13,51 @@
     "props": {
       "items": {
         "type": "readonly J3WorkspaceSwitcherItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "option": {
         "props": [
           "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
-        ]
+        ],
+        "description": "Provide custom option content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "item: J3SelectItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -58,16 +66,32 @@
     "usage": "The selected key belongs to the parent. Use select for routing and keep the current workspace visible.",
     "onPhones": "Search the workspace sheet and tap the destination to switch.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Show the current workspace before the list opens."
+      ],
+      "dont": [
+        "Do not use a navigation label for an unrelated command."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "A labelled list uses stable workspace keys. Supply the current key and update it when the choice changes."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3appbar",
       "j3sidebarnav",
-      "j3skiplink"
+      "j3skiplink",
+      "j3tabs",
+      "j3breadcrumbs",
+      "j3pagination",
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
     "a11y": {

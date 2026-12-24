@@ -13,24 +13,29 @@
     "props": {
       "label": {
         "type": "string",
-        "required": true
+        "required": true,
+        "description": "Visible or accessible name of the control."
       },
       "hint": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Help text below the control."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "count": {
@@ -43,14 +48,16 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
         "props": [
           "scope: { id: string; labelId: string; describedBy: string | undefined; invalid: boolean; required: boolean; disabled: boolean }"
-        ]
+        ],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -77,14 +84,28 @@
         "Don’t hide errors in tooltips or use generic “Invalid”."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** connects to the control by id.",
+        "**Hint** gives way to a validation message when the value is invalid."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With error replacing help",
     "states": [
       "With help",
       "Invalid",
       "Disabled (38%)"
     ],
     "related": [
-      "j3fieldset",
-      "j3wizard"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
     "a11y": {

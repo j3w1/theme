@@ -13,53 +13,65 @@
     "props": {
       "value": {
         "type": "number | null",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "max": {
         "type": "number",
         "required": false,
+        "description": "Upper bound of the control.",
         "default": 100
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "caption": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short supporting text."
       },
       "unit": {
         "type": "string",
         "required": false,
+        "description": "Unit printed beside the value.",
         "default": "%"
       },
       "valueText": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text shown instead of the automatic reading."
       },
       "forecast": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Expected future reading."
       },
       "marker": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Position of the reference mark."
       },
       "markerLabel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Caption describing the reference mark."
       },
       "paceWarning": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Warning shown when usage exceeds the expected pace."
       },
       "items": {
         "type": "readonly J3GaugeItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -91,9 +103,22 @@
     "usage": "Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.",
     "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Label the reset time and the expected pace."
+      ],
+      "dont": [
+        "Avoid using the same mark for a target and the current reading."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Bar** measures usage against the limit.",
+        "**Marker** shows the target or expected pace.",
+        "**Value** gives the exact reading."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Compare usage and pace",
     "states": [
       "Under pace",
       "At pace",
@@ -101,8 +126,14 @@
       "100% · danger ✕"
     ],
     "related": [
-      "j3latency",
-      "j3uptimebar"
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt"
     ],
     "change": null,
     "a11y": {

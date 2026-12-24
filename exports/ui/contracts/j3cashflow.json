@@ -14,29 +14,35 @@
       "title": {
         "type": "string",
         "required": false,
+        "description": "Heading for the content.",
         "default": "Cash flow"
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code used for monetary values.",
         "default": "USD"
       },
       "periods": {
         "type": "readonly J3CashFlowPeriod[]",
-        "required": false
+        "required": false,
+        "description": "Time intervals and their amounts."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -44,10 +50,12 @@
       "select": {
         "payload": [
           "period: J3CashFlowPeriod"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -88,9 +96,18 @@
     "usage": "Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow.",
     "onPhones": "Tap a period for inflow and outflow. The table shows exact totals.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Each pair compares receipts and payments for one period. The summary shows the net movement."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Six periods",
       "Loading",
@@ -98,9 +115,14 @@
       "Error"
     ],
     "related": [
-      "j3ledger",
-      "j3reconcile",
-      "j3allocationsplit"
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow"
     ],
     "change": null,
     "a11y": {

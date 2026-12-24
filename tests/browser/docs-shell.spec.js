@@ -213,6 +213,172 @@ test(
   },
 );
 
+// Holds the full script of a page back until the test lets it go. Pages fetch it on the first Back after landing.
+const holdScript = async (page, id) => {
+  const script = new RegExp(`components_${id}_index\\.md\\.[^/]*(?<!\\.lean)\\.js$`);
+  let gate = Promise.resolve();
+  let open = () => {};
+  let held = 0;
+  await page.route(script, async (route) => {
+    held += 1;
+    await gate;
+    await route.continue();
+  });
+  return {
+    close() {
+      held = 0;
+      gate = new Promise((resolve) => { open = resolve; });
+    },
+    waiting: () => expect.poll(() => held, `the full ${id} script is waiting`).toBeGreaterThan(0),
+    async release() {
+      const loaded = page.waitForResponse(script);
+      open();
+      await (await loaded).finished();
+      // Past the late jump to a #section and the two frames in which a saved place is put back.
+      await page.waitForTimeout(300);
+    },
+  };
+};
+const scrollTo = async (page, top) => {
+  await article(page).evaluate((el, value) => { el.scrollTop = value; }, top);
+  await page.waitForTimeout(100);
+};
+
+test(
+  "a #section typed on an index.html address keeps the place before it",
+  scope(["default"], "location.hash stands in for typing, on a landing address ending in index.html."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/index.html`, { waitUntil: "networkidle" });
+    await scrollTo(page, 120);
+    await page.evaluate(() => { window.location.hash = "states"; });
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await scrollTo(page, 300);
+    await page.goBack();
+    await expect.poll(() => articleTop(page)).toBe(120);
+  },
+);
+
+test(
+  "a Back that loads late does not move a reader who has used a newer section link",
+  scope(["default"], "Landing page whose full script is held until after the newer link, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const script = await holdScript(page, "j3button");
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const section = (name) => page.locator(".docs-outline").getByRole("link", { name, exact: true }).click();
+    await section("Example");
+    await page.waitForTimeout(100);
+    const example = await articleTop(page);
+    await section("API");
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(example);
+    await section("States");
+    script.close();
+    await page.goBack();
+    await expect(page).toHaveURL(/#api$/);
+    await script.waiting();
+    await section("Example");
+    await expect.poll(() => articleTop(page)).toBe(example);
+    await script.release();
+    await expect(page).toHaveURL(/#example$/);
+    expect(await articleTop(page)).toBe(example);
+  },
+);
+
+test(
+  "a page keeps its place while a newer page is still loading",
+  scope(["default"], "Back on the landing page, then a link to another page; both scripts are held."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const first = await holdScript(page, "j3button");
+    const second = await holdScript(page, "j3buttongroup");
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-outline").getByRole("link", { name: "API", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    first.close();
+    second.close();
+    await page.goBack();
+    await expect(page).toHaveURL(/j3button\/$/);
+    await first.waiting();
+    const before = await articleTop(page);
+    expect(before).toBeGreaterThan(200);
+    await page.locator(".docs-footer a").last().dispatchEvent("click");
+    await expect(page).toHaveURL(/j3buttongroup\/$/);
+    await second.waiting();
+    await first.release();
+    await expect(page.locator(".docs-page-head h1")).toHaveText("J3Button");
+    expect(await articleTop(page)).toBe(before);
+    await second.release();
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await expect.poll(() => articleTop(page)).toBe(0);
+  },
+);
+
+test(
+  "a link to a #section the new page does not have opens that page at its title",
+  scope(["default", "focus"], "In-site link with an unknown #section, at 1440 px. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await scrollTo(page, 300);
+    await page.locator(".docs-footer a").last().evaluate((el) => {
+      el.setAttribute("href", `${el.getAttribute("href")}#no-such-section`);
+      el.click();
+    });
+    await arrived(page, /j3buttongroup\/#no-such-section$/, "J3ButtonGroup");
+    await expect.poll(() => articleTop(page)).toBe(0);
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+  },
+);
+
+test(
+  "a narrow page head folds the extra page actions, and a touch screen has no version picker",
+  scope(["default"], "J3Badge at 1440 and 412 px with a mouse, then at 412 px as a touch phone."),
+  async ({ page, browser }) => {
+    const url = `${origin}components/j3badge/`;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(url, { waitUntil: "networkidle" });
+    const head = page.locator(".docs-page-head");
+    await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeVisible();
+    await expect(head.locator(".j3-page-actions-more")).toBeHidden();
+    await expect(page.locator(".docs-version")).toBeVisible();
+    await page.setViewportSize({ width: 412, height: 915 });
+    await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeHidden();
+    await expect(head.locator(".j3-page-actions-more")).toBeVisible();
+
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(url, { waitUntil: "networkidle" });
+      await expect(touch.locator(".docs-page-head h1")).toBeVisible();
+      await expect(touch.locator(".docs-version")).toBeHidden();
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
+  "a component page shows its anatomy, live examples and states, and API descriptions beside long types",
+  scope(["default"], "J3Badge at 1440 px; its tone prop lists more values than fit on one line."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3badge/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#usage").getByRole("heading", { name: "Anatomy" })).toBeVisible();
+    await expect(page.locator("#usage .docs-anatomy-list li")).toHaveCount(1);
+    for (const id of ["example", "examples", "states"]) {
+      await expect(page.locator(`#${id} [data-j3-cmp="J3Badge"]`), id).toHaveText(["ok", "warning", "error", "info"]);
+    }
+    const table = page.getByRole("table", { name: "J3Badge API" });
+    await expect(table.getByText("Semantic colour treatment.")).toBeVisible();
+    // The table fits its column, so no description is scrolled out of view.
+    expect(await table.evaluate((el) => {
+      const rail = el.closest(".j3-scroll-area-viewport");
+      return rail.scrollWidth - rail.clientWidth;
+    })).toBeLessThanOrEqual(0);
+  },
+);
+
 test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
@@ -225,6 +391,20 @@ test(
     await page.getByRole("button", { name: "Back to top" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".docs-page-head h1")).toBeFocused();
+  },
+);
+
+test(
+  "an in-site link with an old section name opens the section that replaced it",
+  scope(["default"], "The pager link of J3Button, pointed at the old #public-api name of the next page."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-footer a").last().evaluate((el) => { el.setAttribute("href", `${el.getAttribute("href")}#public-api`); el.click(); });
+    await arrived(page, /j3buttongroup\/#api$/, "J3ButtonGroup");
+    await page.waitForTimeout(300);
+    expect(await articleTop(page)).toBeGreaterThan(200);
+    await expect(page.locator("#api")).toBeInViewport();
   },
 );
 
