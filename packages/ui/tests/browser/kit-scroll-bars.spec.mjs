@@ -1,10 +1,13 @@
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
+const ACROSS = { gutter: ".j3-scroll-area-gutter--across", scroll: "scrollLeft", pad: "paddingBottom", start: "y", end: "bottom" };
+// The chart's cells wrap anywhere, so its table only ever scrolls down.
+const DOWN = { gutter: ".j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)", scroll: "scrollTop", pad: "paddingRight", start: "x", end: "right" };
 const PLACES = {
-  j3buttongroup: { scroller: "#group-long .j3-button-group", last: ".j3-button" },
-  j3jsonviewer: { scroller: "#json-long .j3-json-viewer", last: ".j3-json-line" },
-  j3chart: { scroller: "#chart .j3-plot-table-wrap", last: "tbody tr" },
+  j3buttongroup: { scroller: "#group-long .j3-button-group", last: ".j3-button", axis: ACROSS },
+  j3jsonviewer: { scroller: "#json-long .j3-json-viewer", last: ".j3-json-line", axis: ACROSS },
+  j3chart: { scroller: "#chart .j3-plot-table-wrap", last: "tbody tr", axis: DOWN },
 };
 const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
@@ -16,28 +19,30 @@ const fixture = async page => {
 };
 const rect = locator => locator.evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom, right: r.right }; });
 
-for (const [component, { scroller, last }] of Object.entries(PLACES)) {
-  test(`${component} scrolls sideways with the kit bar, which covers no content`, verification({
+for (const [component, { scroller, last, axis }] of Object.entries(PLACES)) {
+  test(`${component} scrolls with the kit bar, which covers no content`, verification({
     component, category: "structure", states: ["overflow", "hover", "dragging"], variants: ["v-j3-scroll"],
-    note: "Chromium with a real mouse: the native bar is hidden, the horizontal gutter lies below the last row, and dragging its thumb scrolls the element.",
+    note: "Chromium with a real mouse: the native bar is hidden, the gutter lies beside the content and not on it, and dragging its thumb scrolls the element.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const view = root.locator(scroller);
-    const gutter = root.locator(`${scroller} + .j3-scroll-overlay > .j3-scroll-area-gutter--across`);
+    const gutter = root.locator(`${scroller} + .j3-scroll-overlay > ${axis.gutter}`);
     await expect(gutter).toHaveCount(1);
     expect(await view.evaluate(el => getComputedStyle(el).scrollbarWidth)).toBe("none");
     await view.scrollIntoViewIfNeeded();
     const box = await rect(view);
     await page.mouse.move(box.x + 30, box.y + 10);
     await expect(gutter).toHaveClass(/j3-scroll-area-gutter--shown/);
-    await view.evaluate(el => { el.scrollTop = el.scrollHeight; });
-    await expect.poll(async () => (await rect(gutter)).y - (await rect(view.locator(last).last())).bottom).toBeGreaterThanOrEqual(-0.5);
+    const cross = axis === ACROSS ? "scrollTop" : "scrollLeft";
+    await view.evaluate((el, key) => { el[key] = 10_000; }, cross);
+    await expect.poll(async () => (await rect(gutter))[axis.start] - (await rect(view.locator(last).last()))[axis.end]).toBeGreaterThanOrEqual(-0.5);
     const thumb = await rect(gutter.locator(".j3-scroll-area-thumb"));
-    await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + thumb.height / 2);
+    const [x, y] = [thumb.x + thumb.width / 2, thumb.y + thumb.height / 2];
+    await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(thumb.x + thumb.width / 2 + 30, thumb.y + thumb.height / 2, { steps: 4 });
+    await page.mouse.move(axis === ACROSS ? x + 30 : x, axis === ACROSS ? y : y + 30, { steps: 4 });
     await page.mouse.up();
-    expect(await view.evaluate(el => el.scrollLeft)).toBeGreaterThan(10);
+    expect(await view.evaluate((el, key) => el[key], axis.scroll)).toBeGreaterThan(10);
   });
 
   test(`${component} keeps the system bar and no extra room in forced colours`, verification({
@@ -46,12 +51,12 @@ for (const [component, { scroller, last }] of Object.entries(PLACES)) {
   }), async ({ page }) => {
     const root = await fixture(page);
     const view = root.locator(scroller);
-    const pad = () => view.evaluate(el => parseFloat(getComputedStyle(el).paddingBottom));
+    const pad = () => view.evaluate((el, key) => parseFloat(getComputedStyle(el)[key]), axis.pad);
     await expect.poll(pad).toBeGreaterThanOrEqual(12);
     const before = await pad();
     await page.emulateMedia({ forcedColors: "active" });
     expect(await view.evaluate(el => getComputedStyle(el).scrollbarWidth)).toBe("auto");
-    await expect(root.locator(`${scroller} + .j3-scroll-overlay > .j3-scroll-area-gutter--across`)).toBeHidden();
+    await expect(root.locator(`${scroller} + .j3-scroll-overlay > ${axis.gutter}`)).toBeHidden();
     expect(before - await pad()).toBe(12);
   });
 }
@@ -84,6 +89,7 @@ test("a long button group shows the bar on Tab, and a press low on a button reac
   const view = root.locator(PLACES.j3buttongroup.scroller);
   const gutter = root.locator(`${PLACES.j3buttongroup.scroller} + .j3-scroll-overlay > .j3-scroll-area-gutter--across`);
   await expect(gutter).toHaveCount(1);
+  await view.scrollIntoViewIfNeeded();
   const button = await rect(view.locator(".j3-button").first());
   await page.mouse.move(button.x + 10, button.y + 4);
   await expect(gutter).toHaveClass(/j3-scroll-area-gutter--shown/);
@@ -98,9 +104,9 @@ test("a long button group shows the bar on Tab, and a press low on a button reac
   await expect(root.locator("#group-short .j3-scroll-area-gutter")).toHaveCount(0);
 });
 
-test("the JSON viewer shows the bar on keyboard focus and scrolls to its Copy button", verification({
+test("the JSON viewer shows the bar on keyboard focus and scrolls to a long line's Copy button", verification({
   component: "j3jsonviewer", category: "keyboard", states: ["overflow", "focus-visible"], variants: ["v-j3-scroll"],
-  note: "Chromium: Tab to the tree shows the bar; the next Tab reaches Copy $ and scrolls it into view; a short tree has no bar and no extra room.",
+  note: "Chromium: Tab to the tree shows the bar; Enter picks a long line and the next Tab reaches its Copy path button and scrolls it into view; a short tree has no bar and no extra room.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const view = root.locator(PLACES.j3jsonviewer.scroller);
@@ -108,8 +114,11 @@ test("the JSON viewer shows the bar on keyboard focus and scrolls to its Copy bu
   await page.keyboard.press("Tab");
   await expect(view.locator('[role="treeitem"]').first()).toBeFocused();
   await expect(root.locator(`${PLACES.j3jsonviewer.scroller} + .j3-scroll-overlay > .j3-scroll-area-gutter--across`)).toHaveClass(/j3-scroll-area-gutter--shown/);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(view.locator(".j3-json-all button")).toBeFocused();
+  await expect(view.locator(".j3-json-actions:not(.j3-json-all) button")).toBeFocused();
   await expect.poll(() => view.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await expect(root.locator("#json-short .j3-scroll-area-gutter")).toHaveCount(0);
   expect(await root.locator("#json-short .j3-json-viewer").evaluate(el => getComputedStyle(el).paddingBottom)).toBe("8px");
@@ -164,22 +173,24 @@ test.describe("touch", () => {
 
   test("the JSON viewer's arrows have a 24 px touch target in unchanged 22 px rows", verification({
     component: "j3jsonviewer", category: "structure", states: ["rest", "collapsed"], variants: ["coarse-pointer"],
-    note: "Chromium touch emulation: the target is 24 by 24 px, covers the row's indent and no text, a tap in the indent closes the branch, and row and arrow keep their size.",
+    note: "Chromium touch emulation: the target is 24 by 24 px, covers the row's indent and no text, a tap in the indent closes the branch without picking the row, and row and text keep their place.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const row = root.locator('#json-short [role="treeitem"][aria-level="2"]').first();
     const toggle = row.locator(".j3-json-toggle");
     await row.scrollIntoViewIfNeeded();
-    expect(await toggle.evaluate(el => { const s = getComputedStyle(el, "::before"); return [parseFloat(s.width), parseFloat(s.height)]; })).toEqual([24, 24]);
     const [line, arrow, key] = [await rect(row), await rect(toggle), await rect(row.locator(".j3-json-key"))];
-    expect([line.height, arrow.width]).toEqual([22, 16]);
+    expect([arrow.width, arrow.height]).toEqual([24, 24]);
+    // Level 2: a 16 px indent and the arrow's 16 px place, as without touch.
+    expect([line.height, key.x - line.x]).toEqual([22, 32]);
     const hit = (x, y) => page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.className ?? "", [x, y]);
     const middle = arrow.y + arrow.height / 2;
-    expect(await hit(arrow.x - 7, middle)).toContain("j3-json-toggle");
+    expect(await hit(arrow.x + 1, middle)).toContain("j3-json-toggle");
     expect(await hit(key.x + 1, middle)).toContain("j3-json-key");
     await expect(row).toHaveAttribute("aria-expanded", "true");
-    await page.touchscreen.tap(arrow.x - 6, middle);
+    await page.touchscreen.tap(arrow.x + 2, middle);
     await expect(row).toHaveAttribute("aria-expanded", "false");
+    await expect(row).toHaveAttribute("aria-selected", "false");
   });
 
   test("a long button group keeps its height on touch", verification({

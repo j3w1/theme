@@ -99,15 +99,17 @@
     touch-action: manipulation;
   }
 
-  /* A 24 px target (issue 729, rule mobile reach). It grows into the row's own indent, so it covers no text, and 1 px over the
-     rows above and below. */
+  /* A 24 px target (issue 729, rule mobile reach). The button's own box grows, because a browser moves a finger's tap to
+     the nearest element box and ignores a pseudo element, which gave the tap to the row. It grows into the row's own
+     indent and 1 px over the rows above and below; the margins keep its 16 px place, so nothing moves. */
   @media (pointer: coarse) {
-    .j3-json-viewer .j3-json-toggle { position: relative; }
-    .j3-json-viewer .j3-json-toggle::before {
-      content: "";
-      position: absolute;
-      inset-block: min(0px, calc((100% - 24px) / 2));
-      inset-inline: calc(var(--v5-size-space-16) - 24px) 0;
+    .j3-json-viewer .j3-json-toggle {
+      box-sizing: border-box;
+      width: 24px;
+      min-height: 24px;
+      margin-block: -2px;
+      margin-inline-start: calc(var(--v5-size-space-16) - 24px);
+      padding-inline-start: calc(24px - var(--v5-size-space-16));
     }
   }
 

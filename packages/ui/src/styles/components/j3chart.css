@@ -556,10 +556,9 @@
     outline: 0;
   }
 
-  /* Room for the kit bars beside the numbers and below the last row, only while they are drawn. */
+  /* Room for the kit bar beside the numbers, only while it is drawn. The cells wrap anywhere, so it only scrolls down. */
   @media (forced-colors: none) {
     .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) { padding-inline-end: var(--v5-size-gutter); }
-    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) { padding-block-end: var(--v5-size-gutter); }
   }
 
   .j3-plot-table-wrap:focus-visible {
