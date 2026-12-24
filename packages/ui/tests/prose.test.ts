@@ -77,7 +77,7 @@ it("renders markdown in place of the slot, as Vue nodes in the v1.38 structure",
   expect(external!.getAttribute("href")).toBe("https://www.1688.com/");
   expect(external!.getAttribute("target")).toBe("_blank");
   expect(external!.getAttribute("rel")).toBe("noopener noreferrer");
-  expect(external!.getAttribute("aria-label")).toBe("1688 seller page (opens in new tab)");
+  expect(external!.getAttribute("aria-label")).toBe("1688 seller page (opens in a new tab)");
   expect(external!.querySelector("svg.j3-prose-out")!.getAttribute("aria-hidden")).toBe("true");
   const inlineCode = el.querySelector("li code")!;
   expect(inlineCode.textContent).toBe("40 × 20 mm");
@@ -837,7 +837,7 @@ it("preserves v1.38 link styling, external arrow rule, and new-tab accessible su
   expect(matched.some((r) => r.body.includes("background-image: linear-gradient"))).toBe(true);
   expect(matchingProseRules(ext, rules, { pseudos: ["focus-visible"] }).some((r) => r.body.includes("outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus)"))).toBe(true);
   expect(rules.some((r) => r.selector.includes('[target="_blank"]') && r.selector.includes("::after") && r.body.includes("mask:"))).toBe(true);
-  expect(ext.getAttribute("aria-label")).toBe("Reference (opens in new tab)");
+  expect(ext.getAttribute("aria-label")).toBe("Reference (opens in a new tab)");
   // A23 boundary: anchors inside nested kit components are not styled or labeled by J3Prose.
   expect(matchingProseRules(nestedExt, rules)).toEqual([]);
   expect(nestedExt.getAttribute("aria-label")).toBeNull();
@@ -897,10 +897,10 @@ it("keeps new-tab names current and restores the author's labels", async () => {
   try {
     const [plain, named, referenced] = view.findAll("a");
     text.value = "New guide";
-    await vi.waitFor(() => expect(plain.attributes("aria-label")).toBe("New guide (opens in new tab)"));
-    expect(named.attributes("aria-label")).toBe("Guide (opens in new tab)");
+    await vi.waitFor(() => expect(plain.attributes("aria-label")).toBe("New guide (opens in a new tab)"));
+    expect(named.attributes("aria-label")).toBe("Guide (opens in a new tab)");
     expect(referenced.attributes("aria-labelledby")).toBe("guide-name");
-    expect(referenced.html()).not.toContain("(opens in new tab)");
+    expect(referenced.html()).not.toContain("(opens in a new tab)");
     target.value = undefined;
     await vi.waitFor(() => expect(plain.attributes("aria-label")).toBeUndefined());
     expect(named.attributes("aria-label")).toBe("Guide");
@@ -1042,7 +1042,7 @@ it("withdraws the generated name when a text label gains an image", async () => 
     "Guide", image.value ? h("img", { alt: "diagram" }) : null,
   ])), { attachTo: document.body });
   try {
-    expect(view.get("a").attributes("aria-label")).toBe("Guide (opens in new tab)");
+    expect(view.get("a").attributes("aria-label")).toBe("Guide (opens in a new tab)");
     image.value = true;
     await vi.waitFor(() => expect(view.get("a").attributes("aria-label")).toBeUndefined());
   } finally { view.unmount(); }
@@ -1116,7 +1116,7 @@ it("leaves a link named by a label outside the prose as written", async () => {
 });
 
 describe("rich slotted links (#548)", () => {
-  const cue = "(opens in new tab)";
+  const cue = "(opens in a new tab)";
   const blank = { href: "/guide", target: "_blank" };
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   /** Mounts links in a prose and returns them once Prose has settled. */
@@ -1196,7 +1196,7 @@ describe("copy ownership of slotted code (#548)", () => {
       expect(away.contains(code)).toBe(value);
       expect(code.getAttribute("role")).toBe(value ? null : "button");
       expect(code.getAttribute("tabindex")).toBe(value ? null : "0");
-      expect(plain.getAttribute("aria-label")).toBe(value ? null : "Guide (opens in new tab)");
+      expect(plain.getAttribute("aria-label")).toBe(value ? null : "Guide (opens in a new tab)");
       expect(rich.outerHTML).toBe('<a href="/y" target="_blank"><b>Rich</b></a>');
     }
     view.unmount();
@@ -1222,7 +1222,7 @@ describe("copy ownership of slotted code (#548)", () => {
 });
 
 describe("review a1 of #548", () => {
-  const cue = "(opens in new tab)";
+  const cue = "(opens in a new tab)";
   const blank = { href: "/guide", target: "_blank" };
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
   const star = () => h("span", { "aria-hidden": "true" }, "★");
@@ -1328,7 +1328,7 @@ describe("review a2 of #548", () => {
     ])), { attachTo: document.body });
     await settle();
     const [plain, rich] = view.findAll("a");
-    expect(plain.attributes("aria-label")).toBe("Guide (opens in new tab)");
+    expect(plain.attributes("aria-label")).toBe("Guide (opens in a new tab)");
     expect(rich.html()).toBe('<a href="/guide" target="_blank">Read the <b>guide</b></a>');
     expect(error).not.toHaveBeenCalled();
     view.unmount();
@@ -1344,7 +1344,7 @@ describe("review a2 of #548", () => {
   it("adds the cue to an author's label on a link that holds elements", async () => {
     const view = mount(() => h(J3Prose, null, () => h("a", { ...blank, "aria-label": "Label" }, [h("b", "Guide")])), { attachTo: document.body });
     await settle();
-    expect(view.get("a").attributes("aria-label")).toBe("Label (opens in new tab)");
+    expect(view.get("a").attributes("aria-label")).toBe("Label (opens in a new tab)");
     expect(view.find("[hidden]").exists()).toBe(false);
     view.unmount();
   });
@@ -1361,7 +1361,7 @@ describe("review a2 of #548", () => {
 });
 
 describe("the new-tab cue is for links of plain text only (A187)", () => {
-  const cue = "(opens in new tab)";
+  const cue = "(opens in a new tab)";
   const cases = async (bodies: string[]) => {
     const view = mount(() => h(J3Prose, null, () => h("div", { innerHTML: bodies.map(body => `<a href="#x" target="_blank">${body}</a>`).join("") })), { attachTo: document.body });
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -1406,4 +1406,15 @@ describe("the new-tab cue is for links of plain text only (A187)", () => {
     }
     view.unmount();
   });
+});
+
+it("adds the new-tab cue once, also to a label that already has it in either wording", async () => {
+  const labels = ["Guide", "Guide (opens in a new tab)", "Guide (opens in new tab)"];
+  const wrapper = mount(J3Prose, {
+    slots: { default: () => labels.map(label => h("a", { href: "https://example.com/", target: "_blank", "aria-label": label }, "x")) },
+  });
+  await vi.waitFor(() => expect(wrapper.findAll("a").map(link => link.attributes("aria-label"))).toEqual([
+    "Guide (opens in a new tab)", "Guide (opens in a new tab)", "Guide (opens in new tab)",
+  ]));
+  wrapper.unmount();
 });

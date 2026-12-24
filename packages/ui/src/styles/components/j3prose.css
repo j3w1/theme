@@ -225,7 +225,10 @@
       text-decoration: none;
       outline: 0;
     }
-    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
+    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):focus { --_j3-prose-ink: var(--_j3-prose-link); }
+    @media (hover: hover) {
+      :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):hover { --_j3-prose-ink: var(--_j3-prose-link); }
+    }
     :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
     :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):focus-visible {
       outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);

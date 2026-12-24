@@ -384,3 +384,35 @@ test(
     }
   },
 );
+
+test(
+  "J3Ledger evidence link draws the shared painted underline only while pressed",
+  verification({
+    component: "j3ledger", category: "appearance",
+    states: ["rest", "hover", "pressed", "forced-colors"], variants: ["evidence"],
+    note: "Chromium computed style (#723): no line at rest or on hover, as in v1.38; pressed, a one-pixel painted line in the link colour without text decoration or layout shift; a real underline in forced colours.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const evidence = root.locator("#lg-grouped .j3-ledger-ev").first(), ink = evidence.locator(".j3-link-ink");
+    const row = root.locator("#lg-grouped .j3-ledger-row").first();
+    const look = () => styleOf(ink, ["text-decoration-line", "background-image"]);
+    const none = { "text-decoration-line": "none", "background-image": "none" };
+    const height = () => row.evaluate((el) => el.getBoundingClientRect().height);
+    const width = () => evidence.evaluate((el) => el.getBoundingClientRect().width);
+    const size = [await height(), await width()];
+    expect(await look()).toEqual(none);
+    await evidence.hover();
+    expect(await look()).toEqual(none);
+    await page.mouse.down();
+    await expect(evidence).toHaveCSS("text-decoration-line", "none");
+    expect(await look()).toEqual({
+      "text-decoration-line": "none",
+      "background-image": `linear-gradient(${V5.accent} 0px, ${V5.accent} 1px, rgba(0, 0, 0, 0) 1px)`,
+    });
+    expect([await height(), await width()]).toEqual(size);
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await look()).toEqual({ "text-decoration-line": "underline", "background-image": "none" });
+    await page.mouse.up();
+  },
+);
