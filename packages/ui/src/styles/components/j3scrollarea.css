@@ -15,7 +15,8 @@
     .j3-scroll { scrollbar-width: none; }
     .j3-scroll::-webkit-scrollbar { display: none; }
   }
-  .j3-scroll-overlay { position: absolute; top: 0; left: 0; pointer-events: none; }
+  /* No transition: reduced motion gives every element a 0.01 ms one, and a placement read before it ends would add up. */
+  .j3-scroll-overlay { position: absolute; top: 0; left: 0; pointer-events: none; transition-property: none; }
   /* A viewport that scrolls takes keyboard focus; its ring sits 3 px inside, as in v1.38, so the viewport's own
      clipping never cuts it off. */
   .j3-scroll-area > .j3-scroll-area-viewport:focus:not(:focus-visible) { outline: 0; }

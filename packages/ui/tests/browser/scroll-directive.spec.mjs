@@ -171,6 +171,25 @@ test("the overlay follows its element through a layout shift and a keyed reorder
   expect(errors).toEqual([]);
 });
 
+test("under reduced motion the overlay stays on its element and never makes the page taller", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["layout-shift", "reduced-motion"], variants: ["v-j3-scroll"],
+  note: "Chromium with prefers-reduced-motion inside .j3-provider, where the base layer gives every element a 0.01 ms transition: the overlay is over its element after mounting and after an 80 px block is inserted above it, and hiding all overlays leaves the page as tall as before.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => document.body.classList.add("j3-provider")));
+  const { root, set, errors } = await cases(page);
+  expect(await root.locator("#shift").evaluate(el => getComputedStyle(el).transitionDuration)).toBe("1e-05s");
+  for (const id of ["branch", "shift", "item-a", "item-c"]) expect(await aligned(root, id)).toEqual({ top: 0, right: 0 });
+  await set("shifted", true);
+  await expect(root.locator("#spacer")).toBeVisible();
+  expect(await aligned(root, "shift")).toEqual({ top: 0, right: 0 });
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  await page.addStyleTag({ content: ".j3-scroll-overlay { display: none; }" });
+  expect(await height()).toBe(before);
+  expect(errors).toEqual([]);
+});
 test("inside a scrolling pane that is not positioned, the overlay follows the pane's scroll and is clipped to it", verification({
   component: "j3scrollarea", category: "reflow",
   states: ["nested-scroll"], variants: ["v-j3-scroll"],
