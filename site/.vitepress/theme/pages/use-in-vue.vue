@@ -341,7 +341,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-intro {
   max-width: var(--measure);
-  margin: calc(-1 * var(--v5-size-space-16)) 0 0;
+  margin: calc(var(--v5-size-space-16) - var(--docs-head-gap)) 0 0;
 }
 
 .docs-vue > :deep(.docs-next-links) {

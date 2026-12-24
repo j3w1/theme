@@ -109,6 +109,16 @@ const cellClass = (column: string, index: number) => ({
   line-height: 1rem;
 }
 
+/* On touch J3Prose lets the first column of its own tables wrap. A reference table keeps it on one line, as with a mouse. */
+@media (pointer: coarse) {
+  .is-reference:not(.is-stacked) :is(th, td):first-child:not(.is-wide) {
+    width: 1px;
+    min-width: 0;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
 /* On phones the rows of a reference table stand further apart. */
 @media (max-width: 700px) {
   .is-reference td {

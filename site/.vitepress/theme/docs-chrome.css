@@ -284,7 +284,7 @@
 /* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
 .docs-gallery-body {
   gap: 26px;
-  margin-top: calc(-1 * var(--v5-size-space-16));
+  margin-top: calc(var(--v5-size-space-16) - var(--docs-head-gap));
 }
 
 /* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */
