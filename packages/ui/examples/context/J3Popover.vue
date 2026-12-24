@@ -14,7 +14,7 @@ function reset(): void {
 
 <template>
   <Stage>
-    <J3Popover label="Filters">
+    <J3Popover label="Filters" open>
       <J3Stack>
         <strong>Filter components</strong>
         <J3Checkbox :model-value="true" label="With examples" />

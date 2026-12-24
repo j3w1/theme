@@ -10,3 +10,9 @@ const tags = ref(["tokens", "ember", "scrollbar"]);
   <J3TagInput :model-value="tags" label="Project tags" @update:model-value="tags = $event.slice(0, 3)" />
   <small>{{ tags.length }} of 3 tags</small>
 </template>
+
+<style scoped>
+small {
+  line-height: 16px;
+}
+</style>

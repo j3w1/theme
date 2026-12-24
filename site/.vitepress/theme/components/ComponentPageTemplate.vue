@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { J3Button, J3Code, J3Kbd } from "@j3w1/ui";
 import { J3ApiTable, J3DosAndDonts, J3ExampleFrame } from "@j3w1/ui/docs";
-import { examplePropsFor, resolveExampleComponent, resolveSectionExample } from "../examples";
+import { examplePropsFor, resolveExampleComponent, resolveSectionExample, resolveStillExample } from "../examples";
 import type { ComponentPageModel } from "../types";
 
 const props = defineProps<{
@@ -11,6 +11,7 @@ const props = defineProps<{
 }>();
 
 const liveExample = computed(() => resolveExampleComponent(props.model.name));
+const still = computed(() => resolveStillExample(props.model.name));
 const context = computed(() => resolveSectionExample(props.model.name, "context"));
 const states = computed(() => resolveSectionExample(props.model.name, "states"));
 // v1.38 shows the summary only where the Do card says something else.
@@ -41,6 +42,7 @@ const liveProps = computed(() =>
           v-bind="liveProps"
         />
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
+        <component :is="still" v-if="still" />
       </J3ExampleFrame>
     </section>
 

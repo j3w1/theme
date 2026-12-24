@@ -25,7 +25,10 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const V138_PAGE = "/__parity/v138/index.html";
 const V138_FONTS = "/__parity/v138/dist/theme-5.0.0-v1.38/fonts/";
 const KIT_FONTS = "/__parity/fonts/";
-const MAX_FULL_PAGE_CSS_HEIGHT = 16_000;
+// A page in its own scroller is captured one screen at a time, so only memory limits it: v1.38's Components overview is
+// 23,237 px high at 412. A scrolling document is one browser screenshot, which stops near 16,384 px.
+const MAX_FULL_PAGE_CSS_HEIGHT = 32_000;
+const MAX_DOCUMENT_CSS_HEIGHT = 16_000;
 
 const PROPERTIES = [
   "padding-top", "padding-right", "padding-bottom", "padding-left",
@@ -800,9 +803,9 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
   }
 
   // Document-level scrolling: Playwright's fullPage screenshot captures exact full content;
-  // if truncated above MAX_FULL_PAGE_CSS_HEIGHT, report coverage failure cleanly (a2.3).
+  // if truncated above MAX_DOCUMENT_CSS_HEIGHT, report coverage failure cleanly (a2.3).
   if (scrollInfo.isDocument) {
-    if (scrollInfo.truncated) {
+    if (scrollInfo.scrollHeight > MAX_DOCUMENT_CSS_HEIGHT) {
       const png = await withDeadline(
         page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
         remaining(),
@@ -813,7 +816,7 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
         fullHeight: scrollInfo.scrollHeight,
         tilesCaptured: 1,
         belowFoldCovered: false,
-        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_FULL_PAGE_CSS_HEIGHT}px`,
+        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_DOCUMENT_CSS_HEIGHT}px`,
         truncated: true,
         scrollLayerRect: null,
       };

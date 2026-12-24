@@ -1,0 +1,4 @@
+{
+  "state": "icon-rest",
+  "selector": "#states .docs-state-unit:nth-child(1) [data-j3-component=\"J3CopyButton\"] > button"
+}

@@ -290,6 +290,11 @@ body {
   margin-top: var(--v5-size-space-10);
 }
 
+/* v1.38 draws this button's label rose while it is closed. */
+.docs-contents-menu button[aria-haspopup]:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--color-v5-rose);
+}
+
 /* Page body sections. */
 .docs-component-body,
 .docs-page-body {
@@ -336,15 +341,20 @@ body {
   margin: 0 0 calc(-1 * var(--v5-size-space-4));
 }
 
+/* A heading further down a component page's section stands 12 px lower than one directly under the section title. */
+.docs-component-body > .docs-section > :not(h2) + h3 {
+  margin-top: var(--v5-size-space-12);
+}
+
 .docs-anatomy {
   display: grid;
   gap: var(--v5-size-space-8);
   margin-top: var(--v5-size-space-12);
 }
 
+/* v1.38 lets this note use the whole column; only the text directly in a section keeps the reading width. */
 .docs-anatomy > p {
   margin: 0;
-  max-width: var(--v5-type-measure);
 }
 
 .docs-anatomy-list {
@@ -695,6 +705,10 @@ body {
 
 .docs-nav-toggle {
   display: none;
+}
+
+.docs-nav-toggle svg {
+  color: var(--color-v5-bright);
 }
 
 /* Below 1200 px the outline folds into the Contents menu; below 841 px the sidebar moves to a drawer. */
