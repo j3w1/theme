@@ -396,7 +396,10 @@ function pick(value: string, close?: () => void): void {
 
 function onFilterInput(event: Event): void {
   query.value = (event.target as HTMLInputElement).value;
-  hi.value = filteredOpts.value.length ? 0 : -1;
+  const filtering = query.value.trim() !== "";
+  hi.value = filtering && filteredOpts.value.length ? 0 : -1;
+  // An erased filter brings the list back as it opened, at the selected time.
+  if (!filtering) void nextTick(scrollSelected);
 }
 
 function onFilterKeydown(event: KeyboardEvent, close: () => void): void {
