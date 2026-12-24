@@ -4,6 +4,7 @@ import { selectionKey, useJ3Config, useSelectable } from "../config";
 import { provideField } from "../primitives/field";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import { headOf, popupAnchorKey, popupPlacementAnchorKey } from "../primitives/popup";
+import { EXTERNAL_LINK_SUFFIX, externalLinkArrow } from "../primitives/external-link";
 import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
@@ -527,6 +528,9 @@ function onFilterKeydown(event: KeyboardEvent) {
   }
 }
 
+// One component for the life of the menu, so a redraw patches the arrow instead of replacing it.
+const ExternalArrow = () => externalLinkArrow("j3-menu-out");
+
 const menuLabel = computed(() => props.label || "Commands");
 // Vue's strict HTML attribute types predate arbitrary data-* keys in templates.
 const currentAttr: Record<string, string> = { "data-current": "true" };
@@ -554,6 +558,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
         </TriggerSlotScope>
         <J3Button
           v-else
+          class="j3-menu-trigger"
           :variant="variant"
           :icon="icon"
           :disabled="disabled"
@@ -611,11 +616,11 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                   role="menuitem"
                   :disabled="row.item.disabled"
                   :aria-disabled="row.item.disabled ? 'true' : undefined"
-                  :aria-label="hasQuery && !slots.item ? row.item.label : undefined"
+                  :aria-label="hasQuery && !slots.item ? row.item.label + (row.link?.external ? EXTERNAL_LINK_SUFFIX : '') : undefined"
                   v-bind="row.item.checked ? currentAttr : undefined"
                   :aria-haspopup="row.item.submenu ? 'menu' : undefined"
                   :tabindex="row.enabledIndex === cursor ? 0 : -1"
-                  :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
+                  :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger, 'j3-menu-item--external': row.link?.external }]"
                   @click="onItemClick($event, row, close)"
                   @focus="onItemFocus(row)"
                   @keydown="onItemKeydown($event, row.enabledIndex, Boolean(row.link))"
@@ -630,6 +635,10 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
                       <template v-else>{{ row.item.label }}</template>
                     </slot>
                   </span>
+                  <template v-if="row.link?.external">
+                    <ExternalArrow />
+                    <span class="j3-menu-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
+                  </template>
                   <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
                   <span v-if="row.item.keys?.length" class="j3-menu-keys">
                     <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>

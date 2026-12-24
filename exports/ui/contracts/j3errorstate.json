@@ -58,6 +58,7 @@
       "boundary": {
         "type": "boolean",
         "required": false,
+        "description": "Render the default slot and show the error state only after something inside it throws.",
         "default": false
       }
     },
@@ -90,7 +91,8 @@
     "methods": {
       "reset": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Clear the caught error and render the default slot again."
       }
     },
     "tokens": [

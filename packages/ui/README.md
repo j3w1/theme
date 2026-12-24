@@ -44,6 +44,43 @@ app.use(J3w1UI, {
 });
 ```
 
+## Vue helpers
+
+Call these in `setup`. Each one uses the behaviour the components already have.
+
+| Helper | What it gives |
+| --- | --- |
+| `useToast()` | `ok`, `busy` and `error` add to `items`, which the app draws with `J3Toast`; each call returns its close function |
+| `useConfirm()` | `await confirm({ title, danger })` resolves true or false through the one `J3ConfirmDialog` bound to `dialog` |
+| `useClipboard({ fallback })` | `copy(text)` resolves whether it worked, announces the result and holds it in `state`; a failure selects the `fallback` text |
+| `useHotkeys(list)` | registers `{ keys, label, run }` while mounted; `items` and `open` feed `J3ShortcutsDialog`, which "?" opens |
+| `useScrollArea(target, { horizontal })` | `offset`, `size`, `total`, `atStart`, `atEnd`, `toTop` and `measure` for an element |
+| `useBreakpoint(query)` | a ref that follows a media query |
+| `useTokens()` | `token("color.v5.active")` reads the value from the loaded stylesheet; after mount in a server-rendered page |
+
+`v-j3-tooltip="'Save'"` shows a `J3Tooltip` hint on an element without a wrapper. It also takes `{ text, shortcut, open }`.
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3ConfirmDialog, J3ShortcutsDialog, J3Toast, useConfirm, useHotkeys, useToast, vJ3Tooltip } from "@j3w1/ui";
+
+const { items: toasts, ok } = useToast();
+const { confirm, dialog } = useConfirm();
+const { items: shortcuts, open } = useHotkeys([{ keys: "Ctrl+S", label: "Save", run: () => ok("Saved.") }]);
+
+async function remove() {
+  if (await confirm({ title: "Delete the draft?", confirm: "Delete draft", danger: true })) ok("Draft deleted.");
+}
+</script>
+
+<template>
+  <J3Button v-j3-tooltip="'Cannot be undone'" @click="remove">Delete</J3Button>
+  <J3Toast v-for="toast in toasts" :key="toast.id" v-bind="toast.props" />
+  <J3ConfirmDialog v-bind="dialog" />
+  <J3ShortcutsDialog v-model:open="open" :items="shortcuts" />
+</template>
+```
+
 ## Session privacy before hydration
 
 When browser session privacy is active, set `data-j3-privacy="1"` on the

@@ -11,20 +11,22 @@ Choose a number field for an exact count with useful limits. Keep invalid input 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3NumberField } from "@j3w1/ui";
+import { J3Cluster, J3NumberField } from "@j3w1/ui";
 
-const workers = ref(5);
-const retries = ref(10);
-const valid = ref(true);
+const workspaces = ref(10);
+const lowest = ref(1);
+const highest = ref(20);
+const share = ref(50);
 </script>
 
 <template>
-  <!-- Alone, the number field draws its own label; the − fades at min and the + at max. -->
-  <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" />
-  <!-- Inside a J3Field the field's label and help name and describe the input; a bad draft shows the range message. -->
-  <J3Field label="Retries" hint="Steps of 5; Shift steps by 50." required>
-    <J3NumberField v-model="retries" :min="0" :max="100" :step="5" @validity="(ok: boolean) => (valid = ok)" />
-  </J3Field>
+  <!-- The minus button fades at the minimum and the plus button at the maximum. -->
+  <J3Cluster :gap="16" align="start">
+    <J3NumberField v-model="workspaces" label="Workspaces (1–20)" :min="1" :max="20" />
+    <J3NumberField v-model="lowest" label="At minimum (1)" :min="1" :max="20" />
+    <J3NumberField v-model="highest" label="At maximum (20)" :min="1" :max="20" />
+    <J3NumberField v-model="share" label="Step 5 · Shift ×10 (0–100)" :min="0" :max="100" :step="5" />
+  </J3Cluster>
 </template>
 ```
 

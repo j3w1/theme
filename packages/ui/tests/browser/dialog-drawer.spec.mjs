@@ -1023,3 +1023,15 @@ test("J3Dialog and J3Drawer keep Tab and Shift+Tab in a loop that includes tab s
     await expect(surface).toBeHidden();
   }
 });
+
+for (const [component, id] of [["j3dialog", "dialog"], ["j3drawer", "drawer"], ["j3commandpalette", "palette"]]) {
+  test(`A closed inline ${id} specimen draws nothing`, verification({
+    component, category: "structure",
+    states: ["closed"], variants: ["inline-specimen"],
+    note: "Chromium: the docs' inline specimen keeps its element while closed, without the empty bordered frame.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await expect(root.locator(`#specimen-${id}-closed`)).toBeAttached();
+    await expect(root.locator(`#specimen-${id}-closed`)).toBeHidden();
+  });
+}

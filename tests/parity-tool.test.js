@@ -314,6 +314,35 @@ test("A255: a pin may name exactly two v1.38 checksums; everything else stays on
   assert.throws(() => validate({ "w1440-dpr1-s1": { byRunnerClass: { aws: pin() } } }), /must be one checksum here/);
 });
 
+test("A264: a two-form pin may hold two counts, and each v1.38 checksum takes only its own (#293)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: [775, 777], ...extra });
+  const entry = pixels => [{
+    id: "a264-two-counts", ruling: "A264", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest", pixels,
+  }];
+  const passes = (v138Sha256, changed, sha = kit) => {
+    const taken = shot("rest", changed, { sha });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 775), true);
+  assert.equal(passes(b, 777), true);
+  assert.equal(passes(a, 777), false, "the other form's count");
+  assert.equal(passes(b, 775), false, "the other form's count");
+  assert.equal(passes(a, 776), false, "a third count");
+  for (const changed of [775, 777]) assert.equal(passes(c, changed), false, "a third v1.38 picture");
+  assert.equal(passes(a, 775, c), false, "another kit picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = extra => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": pin(extra) }) }, "j3thumbnail");
+  validate();
+  for (const changed of [[], [775], [775, 775], [775, 776, 777]]) {
+    assert.throws(() => validate({ changed }), /exactly two different counts/, JSON.stringify(changed));
+  }
+  for (const changed of [[775, 0], [775, "777"], [775, 1.5]]) assert.throws(() => validate({ changed }), /positive whole number/);
+  assert.throws(() => validate({ v138Sha256: a }), /changed list needs a v138Sha256 list/);
+});
+
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   const refused = allow => {
@@ -2948,6 +2977,18 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
 });
 
+test("v138Hash names a v1.38 page, or the component is refused (#683)", () => {
+  const withHash = v138Hash => {
+    const spec = field();
+    spec.states = { help: { ...spec.states.help, v138Hash } };
+    return spec;
+  };
+  assert.doesNotThrow(() => validateComponent(withHash("gallery-shell"), "j3field"));
+  for (const bad of [null, undefined, 3, "", "#gallery-shell", "Gallery", "a/b", " a"]) {
+    assert.throws(() => validateComponent(withHash(bad), "j3field"), /v138Hash must name a v1\.38 page/, String(bad));
+  }
+});
+
 test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {
   const { notComparableFor, NOT_COMPARABLE_PREFIX } = parityLib;
   const baseSpec = () => {
@@ -3836,8 +3877,9 @@ test("A132/A170/A236/A251: only the listed components launch with --disable-skia
     assert.deepEqual(parityLib.parityBrowserArgs(id), fullRaster.includes(id) ? [flag, "--disable-partial-raster"] : [flag], id);
   }
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
-    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && id !== "j3textviewer");
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && !["j3sheetviewer", "j3textviewer"].includes(id));
   assert.deepEqual(parityLib.parityBrowserArgs("j3textviewer"), ["--disable-partial-raster"], "A256");
+  assert.deepEqual(parityLib.parityBrowserArgs("j3sheetviewer"), ["--disable-partial-raster"], "A264");
   for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
   for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
@@ -3871,6 +3913,66 @@ test("A152 records each Markdown fence, line and title rule before and after the
   assert.equal(after.rules[0].y, 0);
   assert.equal(before.fences[0].bars[0].height, 29);
   assert.equal(after.fences[0].bars[0].height, 28);
+});
+
+test("A245: v138Remeasure sizes v1.38's thumb from the final table width, and only where a state asks", async () => {
+  const { remeasureScrollAreas } = await import("../scripts/tooling/parity.mjs");
+  // v1.38's ScrollArea: it sizes the thumb when its own box changes, not when the table widens inside it.
+  const length = (client, total) => Number(((client - 32) * client / total).toPrecision(6));
+  const scrollArea = ({ client = 374, first = 1460, final = 1462, style = null, observes = true, restores = true } = {}) => {
+    let width = client;
+    let seen = client;
+    let css = style;
+    const thumb = { style: { width: `${length(client, first)}px` }, parentElement: { classList: { contains: name => name === "across" } } };
+    const restore = value => { css = value; if (restores) width = client; };
+    return {
+      thumb, css: () => css,
+      frame() { if (observes && width !== seen) { seen = width; thumb.style.width = `${length(width, final)}px`; } },
+      view: {
+        get clientWidth() { return width; }, scrollWidth: final, clientHeight: 240, scrollHeight: 240, scrollLeft: 0, scrollTop: 0,
+        getBoundingClientRect: () => ({ width }), getAttribute: () => css,
+        setAttribute: (name, value) => restore(value), removeAttribute: () => restore(null),
+        style: { setProperty: (name, value) => { width = parseFloat(value); } },
+        parentElement: { querySelectorAll: () => [thumb] },
+      },
+    };
+  };
+  const areas = [];
+  const run = (...list) => {
+    areas.splice(0, areas.length, ...list);
+    return remeasureScrollAreas({ querySelectorAll: () => list.map(area => area.view) }, ".viewport");
+  };
+  const before = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = next => { queueMicrotask(() => { for (const area of areas) area.frame(); next(); }); };
+  try {
+    const late = scrollArea();
+    late.frame();
+    assert.equal(late.thumb.style.width, "87.6082px", "without it, the late table leaves the old length");
+    const styled = scrollArea({ style: "height: 9px", first: 1462 });
+    assert.deepEqual(await run(late, styled), [
+      { axis: "x", before: 87.6082, after: 87.4884, formula: 342 * 374 / 1462 },
+      { axis: "x", before: 87.4884, after: 87.4884, formula: 342 * 374 / 1462 },
+    ]);
+    assert.equal(late.thumb.style.width, "87.4884px");
+    assert.deepEqual([late.css(), styled.css()], [null, "height: 9px"], "the style comes back as it was");
+    await assert.rejects(run(scrollArea({ observes: false })), /left the x thumb at 87\.6082 px/);
+    await assert.rejects(run(scrollArea({ restores: false })), /changed the scroll area/);
+    await assert.rejects(run(), /v138Remeasure \.viewport matched nothing/);
+  } finally {
+    globalThis.requestAnimationFrame = before;
+  }
+
+  const spec = await parityLib.loadComponent("j3sheetviewer");
+  for (const v138Remeasure of ["", " ", 1, null]) {
+    const broken = { ...spec, states: { ...spec.states, loading: { ...spec.states.loading, v138Remeasure } } };
+    assert.throws(() => validateComponent(broken, "j3sheetviewer"), /state loading v138Remeasure must be a non-empty CSS selector/);
+  }
+  const asking = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity")).filter(name => name.endsWith(".mjs") &&
+    readFileSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity", name), "utf8").includes("v138Remeasure"));
+  assert.deepEqual(asking, ["j3sheetviewer.mjs"]);
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /if \(state\.v138Remeasure\) \{\s*const scrollThumbs = await page\.\$eval\(v138Selector, remeasureScrollAreas,/);
+  assert.equal(src.match(/remeasureScrollAreas/g).length, 2, "defined once and used once, on v1.38's side only");
 });
 
 test("a visual viewport offset is cleared before a capture is measured, and one that stays is an error (#597)", () => {

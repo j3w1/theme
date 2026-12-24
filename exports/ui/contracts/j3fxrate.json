@@ -82,6 +82,7 @@
       "empty": {
         "type": "boolean",
         "required": false,
+        "description": "Show the “No rate quoted” block instead of the rate.",
         "default": false
       },
       "error": {

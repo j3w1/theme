@@ -244,14 +244,6 @@ body {
   white-space: nowrap;
 }
 
-/* The rows end beside the scrollbar, where one is drawn, not under it. */
-@media (pointer: fine) and (forced-colors: none) {
-  .docs-side-nav {
-    margin-inline-end: var(--v5-size-gutter);
-  }
-}
-
-/* The scrollbar gutter fills the rest of the 32 px (16 px on phones) on the right. */
 /* Holds the hidden labels inside each scrolling column; outside it they would stretch the window. */
 .docs-side-nav,
 .docs-main-wrap {
@@ -259,7 +251,9 @@ body {
 }
 
 .docs-main-wrap {
-  padding: var(--v5-size-space-20) var(--v5-size-space-12) 48px 32px;
+  /* 12 px on the right in all. J3ScrollArea keeps them itself while it draws its bar and is that much narrower then
+     (A336), so this adds only what is missing from the column: the window less both side columns. */
+  padding: var(--v5-size-space-20) max(0px, calc(100% - 100vw + 440px + var(--v5-size-space-12))) 48px 32px;
 }
 
 .docs-main {
@@ -391,7 +385,7 @@ body {
   gap: var(--v5-size-space-6);
   max-width: var(--v5-type-measure);
   margin: 0;
-  padding-inline-start: 24px;
+  padding-inline-start: var(--v5-size-space-24);
 }
 
 .docs-anatomy-drawn {
@@ -436,6 +430,17 @@ body {
   gap: var(--v5-size-space-12);
   padding: var(--v5-size-space-12);
   border: 1px solid var(--color-v5-primary);
+}
+
+/* The box's gap already spaces a small heading, and a button of its own keeps its width. The headings that kit
+   components draw themselves (with a class, or in a drawn document's section) keep their own spacing. */
+.docs-case h4:not([class], section > h4) {
+  margin: 0;
+}
+
+.docs-case > button {
+  justify-self: start;
+  max-width: 100%;
 }
 
 /* v1.38's tighter boxes on phones; its labelled States grid keeps 12 px. Touch screens keep the 12 px around the main
@@ -658,12 +663,20 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.docs-shell--wide :is(.docs-side, .docs-outline) {
+/* Without the empty column the article takes the one full-height row. */
+.docs-shell--wide > aside,
+.docs-shell--wide .docs-outline {
   display: none;
 }
 
 .docs-shell--wide .docs-main {
   max-width: 1420px;
+}
+
+@media screen {
+  .docs-shell--wide .docs-main-wrap {
+    padding-inline-end: max(0px, calc(100% - 100vw + var(--v5-size-space-12)));
+  }
 }
 
 @media (max-width: 580px) {
@@ -723,7 +736,9 @@ body {
 
 .docs-not-found-nav a {
   color: var(--color-v5-bright);
-  text-decoration: underline 1px var(--color-v5-control);
+  text-decoration: underline;
+  text-decoration-color: var(--color-v5-control);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
@@ -744,6 +759,10 @@ body {
 @media (max-width: 1199px) {
   .docs-shell {
     grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .docs-main-wrap {
+    padding-inline-end: max(0px, calc(100% - 100vw + 240px + var(--v5-size-space-12)));
   }
 
   .docs-outline {
@@ -790,7 +809,7 @@ body {
   }
 
   .docs-main-wrap {
-    padding: var(--v5-size-space-16) var(--v5-size-space-12) var(--v5-size-space-16) var(--v5-size-space-16);
+    padding: var(--v5-size-space-16) max(0px, calc(100% - 100vw + var(--v5-size-space-12))) var(--v5-size-space-16) var(--v5-size-space-16);
   }
 }
 

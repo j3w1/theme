@@ -112,12 +112,6 @@
     }
   }
 
-  @media (pointer: fine) and (forced-colors: none) {
-    .j3-docs-outline:has(> .j3-scroll-area-gutter) .j3-docs-outline-nav {
-      margin-inline-end: var(--v5-size-gutter);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .j3-docs-outline .j3-docs-outline-marker {
       transition: none;
