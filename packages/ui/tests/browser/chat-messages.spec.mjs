@@ -336,7 +336,7 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
 
 test("J3MessageList selection keeps a 24 px column and shows an unchecked box on hover, on focus and on touch (A510)", verification({
   component: "j3messagelist",
-  category: "interaction",
+  category: "appearance",
   states: ["selection-rest", "selection-hover", "selection-focus", "selection-checked", "selection-touch"],
   variants: ["default", "coarse-pointer"],
   note: "Chromium: the row's 24 px checkbox column and 8 px gap, and the opacity of an unchecked and a checked box at rest, under the pointer, with keyboard focus and on a touch screen.",
