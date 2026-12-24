@@ -212,6 +212,15 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
   assert.ok(index.links.every((link) => link.icon));
 });
 
+test("a documentation page's headings are the ones in the page text", async () => {
+  const data = await loadDocsData();
+  const { pages } = await readJson("packages/ui/src/metadata/page-text.json");
+  for (const [id, page] of Object.entries(pages)) {
+    const shown = data.pages[id].sections.map((section) => [section.id, section.title]);
+    assert.deepEqual(shown, page.sections.map((section) => [section.id, section.title]), id);
+  }
+});
+
 test("component page models load live example source, API rows, and all seven canonical sections", async () => {
   const detailed = await buildDetailedRoutes();
   const data = await loadDocsData({ detailed });
