@@ -2865,6 +2865,52 @@ Import from `@j3w1/ui`.
 | `toBlob` | — | `Promise<Blob \| null>` | Resolve a PNG blob at print resolution. |
 | `toSVG` | — | `string` | Return the print-ready SVG string for this label (physical size in mm). |
 
+## J3ChatRow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `query` | `string` | No | — | Text used to filter or highlight matches. |
+| `name` | `string` | No | — | Name of the conversation or contact. |
+| `title` | `string` | No | — | Fallback name when name is absent. |
+| `avatar` | `string` | No | — | Profile image or avatar placeholder. |
+| `time` | `string` | No | — | Short time displayed at the end of the row. |
+| `preview` | `string` | No | — | First line of the latest message. |
+| `detail` | `string` | No | — | Fallback preview when preview is absent. |
+| `meta` | `string` | No | — | Supporting information for the entry. |
+| `sender` | `string` | No | — | Name of the person who sent the message. |
+| `media` | `"photo" \| "video" \| "sticker" \| "voice" \| "document" \| "link"` | No | — | Type of attachment shown in the preview. |
+| `own` | `boolean` | No | `false` | The latest message came from the current user. |
+| `delivery` | `"sending" \| "sent" \| "delivered" \| "read"` | No | — | Delivery state of the latest outgoing message. |
+| `unread` | `boolean` | No | `false` | First unread entry or unread state. |
+| `count` | `number` | No | — | Number of associated items. |
+| `muted` | `boolean` | No | `false` | Show the conversation as muted. |
+| `pinned` | `boolean` | No | `false` | Pin the item for quick access. |
+| `typing` | `boolean` | No | `false` | Person composing the next reply. |
+| `selected` | `boolean` | No | `false` | Current selection. |
+| `active` | `boolean` | No | `false` | Current item or active state. |
+| `href` | `string` | No | — | Make the row a link. Nested controls remain separate. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `archived` | `boolean` | No | `false` | Show the archive shortcut and count. |
+| `value` | `string \| number` | No | — | Current value to display. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
+| `interactive` | `boolean` | No | `false` | Enable selection and keyboard interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `leading` | — | Provide custom leading content. |
+| `default` | — | Main content supplied by the caller. |
+| `meta` | — | Supporting information for the entry. |
+| `trailing` | — | Provide custom trailing content. |
+| `actions` | — | Provide custom actions content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Emits the chosen entry. |
+| `activate` | — | Make the full row a single keyboard action. A disabled row cannot activate. |
+
 ## J3MessageList
 
 Import from `@j3w1/ui`.
@@ -2945,6 +2991,44 @@ Import from `@j3w1/ui`.
 | `react` | `reaction: J3MessageReaction` | Fires when the user requests react. |
 | `forward` | — | Fires when the user requests forward. |
 | `quote` | `quote: J3MessageQuote` | Fires when the user requests quote. |
+
+## J3Composer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | — |
+| `label` | `string` | No | — | Accessible name of the reply field. |
+| `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
+| `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `loading` | `boolean` | No | `false` | Keep the draft visible while the reply is sending. |
+| `attach` | `boolean` | No | `true` | Offer a file attachment action. |
+| `camera` | `boolean` | No | `true` | Offer the camera beside an empty draft. |
+| `emoji` | `boolean` | No | `true` | Offer the emoji picker. |
+| `voice` | `boolean` | No | `true` | Show a microphone while there is no draft. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `actions` | — | Provide custom actions content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `send` | `value: string` | Emits the draft text after the user taps Send or presses Enter. |
+| `attach` | — | Requests an attachment from the device. |
+| `camera` | — | Requests the device camera. |
+| `emoji` | — | Requests the emoji chooser. |
+| `record` | — | Requests a voice recording when the draft is empty. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## J3DocsLayout
 

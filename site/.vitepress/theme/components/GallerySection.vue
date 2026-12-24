@@ -17,10 +17,10 @@ const pageOf = (name: string) => withBase(`/components/${name.toLowerCase()}/`);
   <section :id="id" class="docs-section" tabindex="-1">
     <h2>{{ title }}</h2>
     <div>
-      <div :class="['docs-gallery-live', { 'docs-gallery-live--scene': note, 'docs-tip-room': !note && parts[0] === 'J3Tooltip' }]"><slot /></div>
+      <div :class="['docs-gallery-live', { 'docs-gallery-live--scene': note, 'docs-tip-room': !note && parts[0] === 'J3Tooltip', 'docs-narrow-frame': !note && parts[0] === 'J3StackBar' }]"><slot /></div>
       <div class="docs-gallery-api">
         <small>API</small>
-        <a v-for="part in parts" :key="part" :href="`${pageOf(part)}#api`">{{ part }}</a>
+        <a v-for="part in parts" :key="part" class="docs-gallery-part" :href="`${pageOf(part)}#api`">{{ part }}</a>
         <a v-if="!note" class="docs-gallery-open" :href="pageOf(parts[0])" :aria-label="`Open the ${parts[0]} page`">Open page</a>
       </div>
     </div>
