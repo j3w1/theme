@@ -192,9 +192,68 @@ it("draws every icon name written in the kit's components, examples, demos and p
     .map(match => ({ file, name: (match[1] ?? match[2] ?? match[3])! })));
   expect(used.length).toBeGreaterThan(50);
   expect(used.filter(({ name }) => !draws(name))).toEqual([]);
-  // A component imported alone has no full set: it may not name one of these icons to J3Icon (A278).
+});
+
+/** The source from start to the end of one expression: its closing quote, or a comma, semicolon or bracket outside it. */
+function expressionAt(source: string, start: number): string {
+  const first = source[start]!;
+  let depth = 0;
+  let quote = "";
+  for (let i = start; i < source.length; i += 1) {
+    const char = source[i]!;
+    if (quote) {
+      if (char === "\\") i += 1;
+      else if (char === quote) {
+        quote = "";
+        if (first === char && !depth) return source.slice(start, i + 1);
+      }
+    } else if (/["'`]/.test(char)) quote = char;
+    else if (/[([{]/.test(char)) depth += 1;
+    else if (/[)\]}]/.test(char) && --depth < 0) return source.slice(start, i);
+    else if (/[,;]/.test(char) && !depth) return source.slice(start, i);
+  }
+  return source.slice(start);
+}
+/** Every string an expression for an icon can give: bindings, ternaries, fallbacks, maps, defaults and functions. */
+function iconStrings(source: string): string[] {
+  const starts = [
+    // A space before the colon is a ternary (a ? icon : b) or the next bound attribute, which has its own match.
+    ...source.matchAll(/(?:(["'])[\w$]*icon[\w$]*\1|(?<![\w$.-])[\w$]*icon[\w$]*(?!["']))(?:\??:|\s*=(?![=>]))\s*/gi),
+    ...source.matchAll(/\bfunction\s+[\w$]*icon[\w$]*\s*\([^)]*\)[^{]*(?=\{)/gi),
+    ...source.matchAll(/<J3Icon\b(?:"[^"]*"|'[^']*'|[^"'>])*?\s(?::|v-bind:)?name=/g),
+    ...source.matchAll(/\bh\(J3Icon,\s*(?=\{)/g),
+  ];
+  return starts.flatMap((match) => {
+    const expression = expressionAt(source, match.index + match[0].length)
+      // What an expression only compares with is no icon.
+      .replace(/[!=]==?\s*(["'`])[^"'`]*\1/g, "").replace(/(["'`])[^"'`]*\1\s*[!=]==?/g, "");
+    return [...expression.matchAll(/(?<=["'`])[\w-]+(?=["'`])/g)].map(([name]) => name);
+  });
+}
+
+it("names no icon of the full set inside the kit, because a component imported alone does not carry it (A278)", () => {
   const alone = (name: string) => mount(J3Icon, { props: { name }, global: { config: { warnHandler() {} } } }).find("svg, img").exists();
-  expect(used.filter(({ file, name }) => /src\/(components|primitives)\//.test(file) && !alone(name))).toEqual([]);
+  const full = (name: string) => draws(name) && !alone(name);
+  for (const source of [
+    '<J3Button icon="inbox" />',
+    `<J3Button :icon="open ? 'inbox' : undefined" />`,
+    `<J3Button :icon="icon || 'inbox'" />`,
+    '<J3Icon v-if="n > 0" name="inbox" :size="14" />',
+    `<J3Icon v-bind:name="name ?? 'inbox'" />`,
+    'h(J3Icon, { size: 14, name: open ? "close" : "inbox" })',
+    'h(J3Button, { icon: open\n  ? "close"\n  : "inbox" })',
+    'icon: { required: false, default: "inbox" },',
+    'const ICONS = { ok: "check", mail: "inbox" };',
+    'const icon = computed(() => (props.open ? "close" : "inbox"));',
+    'function iconOf(open: boolean): string {\n  return open ? "close" : "inbox";\n}',
+  ]) expect(iconStrings(source).filter(full), source).toEqual(["inbox"]);
+  expect(iconStrings(`<J3Button :icon="kind === 'inbox' ? 'close' : 'check'" label="inbox" />`).filter(full)).toEqual([]);
+
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src");
+  const named = globSync("**/*.{vue,ts}", { cwd: root }).filter(file => !/^icons[\\/]/.test(file))
+    .flatMap(file => iconStrings(readFileSync(path.join(root, file), "utf8")).map(name => ({ file, name })));
+  expect(named.length).toBeGreaterThan(50);
+  expect(named.filter(({ name }) => full(name))).toEqual([]);
 });
 
 it("draws the full set only in an app that uses the kit, the same on server and client, and warns once per name otherwise", async () => {
