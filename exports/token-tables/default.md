@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-i2kfD5dMekaVy19ZWt719U61xQXB9JIYLoEdiZRJwU4=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-Jt8gM5FcxsDKp3gzAgOZIz4H116GB04zWt5ieDq6Xt4=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -166,6 +166,8 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.terminal.bg` | `--color-terminal-bg` | `#000000` | approved | use |
 | `color.terminal.fg` | `--color-terminal-fg` | `#f2d6d8` | approved | use |
 | `color.terminal.cursor` | `--color-terminal-cursor` | `#e53935` | approved | use |
+| `color.terminal.selection-bg` | `--color-terminal-selection-bg` | `#420f0c` | observed | use |
+| `color.terminal.selection-text` | `--color-terminal-selection-text` | `#f4eeee` | observed | use |
 | `color.terminal.prompt-bg` | `--color-terminal-prompt-bg` | `#000000` | approved | use |
 | `color.terminal.prompt-text` | `--color-terminal-prompt-text` | `#ffa2a7` | approved | use |
 | `color.terminal.ansi.0` | `--color-terminal-ansi-0` | `#000000` | approved | use |
@@ -184,6 +186,29 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.terminal.ansi.13` | `--color-terminal-ansi-13` | `#e8c7ff` | approved | use |
 | `color.terminal.ansi.14` | `--color-terminal-ansi-14` | `#a8efe8` | approved | use |
 | `color.terminal.ansi.15` | `--color-terminal-ansi-15` | `#f4eeee` | approved | use |
+
+## radius
+
+| Role | CSS variable | Default value | Status | Eligibility |
+| --- | --- | --- | --- | --- |
+| `radius.none` | `--radius-none` | `0px` | observed | use |
+
+## font
+
+| Role | CSS variable | Default value | Status | Eligibility |
+| --- | --- | --- | --- | --- |
+| `font.weight.regular` | `--font-weight-regular` | `400` | observed | use |
+| `font.weight.bold` | `--font-weight-bold` | `700` | observed | use |
+
+## density
+
+| Role | CSS variable | Default value | Status | Eligibility |
+| --- | --- | --- | --- | --- |
+| `density.compact.control-height` | `--density-compact-control-height` | `24px` | observed | use |
+| `density.compact.row-height` | `--density-compact-row-height` | `28px` | observed | use |
+| `density.compact.control-padding-x` | `--density-compact-control-padding-x` | `8px` | observed | use |
+| `density.compact.icon` | `--density-compact-icon` | `12px` | observed | use |
+| `density.compact.gap` | `--density-compact-gap` | `2px` | observed | use |
 
 ## v5
 

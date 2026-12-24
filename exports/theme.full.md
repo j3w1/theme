@@ -319,9 +319,9 @@ a selection or a fill must be measured against its actual background.
 | `color.v5.active` | `#e53935` | `{color.primitive.ramp.red-200}` | Theme 5.0 colour role active aliasing ramp step red-200 (D-048).; use |
 | `color.terminal.cursor` | `#e53935` | `{color.v5.active}` | D-089 terminal cursor: brand red.; use |
 | `color.v5.select` | `#420f0c` | `{color.primitive.ramp.wine-400}` | Theme 5.0 colour role select aliasing ramp step wine-400 (D-048).; use |
-| `color.terminal.selection-bg` | `#420f0c` | `{color.v5.select}` | Terminal selection.; blocked |
+| `color.terminal.selection-bg` | `#420f0c` | `{color.v5.select}` | Terminal selection.; use |
 | `color.v5.heading` | `#f4eeee` | `{color.primitive.ramp.rose-600}` | Theme 5.0 colour role heading aliasing ramp step rose-600 (D-048).; use |
-| `color.terminal.selection-text` | `#f4eeee` | `{color.v5.heading}` | Terminal selection text.; blocked |
+| `color.terminal.selection-text` | `#f4eeee` | `{color.v5.heading}` | Terminal selection text.; use |
 | `color.terminal.prompt-bg` | `#000000` | `{color.v5.canvas}` | D-041 prompt background: true black.; use |
 | `color.v5.bright` | `#ffa2a7` | `{color.primitive.ramp.rose-500}` | Theme 5.0 colour role bright aliasing ramp step rose-500 (D-048).; use |
 | `color.terminal.prompt-text` | `#ffa2a7` | `{color.v5.bright}` | D-041: bright rose terminal text for readable black-background shells.; use |

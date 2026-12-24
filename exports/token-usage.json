@@ -4840,8 +4840,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -4880,8 +4880,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15657,8 +15657,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15692,8 +15692,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15729,8 +15729,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15764,8 +15764,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15799,8 +15799,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15835,8 +15835,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15871,8 +15871,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
@@ -15907,8 +15907,8 @@
           "status": "observed",
           "deprecated": false,
           "eligibility": {
-            "action": "blocked",
-            "reason": "A role or dependency has a status this policy does not know.",
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
             "decisionIds": []
           },
           "source": {
