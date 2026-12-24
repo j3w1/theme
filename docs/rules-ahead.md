@@ -2,8 +2,6 @@
 
 `spec/rules/` holds the approved 5.0 rules. This file lists the approved rules that the code does not follow yet, with the issue that closes each gap. A pull request that closes a gap deletes its row here. The file goes away with its last row.
 
-Source: the theme Analyst's list SPEC-RULES-AHEAD, copied with #700. The row for #766 is longer here.
-
 These approved rules stay as written. The code is not there yet. Every row is closed before Job F, or dropped by j3w1's card. Checked against v5 at cae7a33f (Dec 24).
 
 Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceChart. Every sentence about one of them, in any rule, belongs to its row in A.
@@ -31,11 +29,11 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | shell.sidebar-tree, text.keycaps | the count pill in a flat sidebar, and the full lit key | #683 (own kit PR) |
 | chart.style | the treemap without a frame, and series without hatches or dashes outside forced colours | #755 (PR #758) |
 | focus.ring, app themes | the solid ring in the Obsidian and Windows app themes; they still draw the dashed one | #746 |
-| focus.ring | the light ring on filled halves of J3SplitButton, and on a primary button and a pressed danger J3ToggleButton in J3ButtonGroup; theirs is still red and hard to see (1.37 to 2.52) | #766 |
+| focus.ring | the light ring wherever a ring is drawn inside a primary or danger fill. It is still red and hard to see (2.52 or less): filled halves of J3SplitButton, and a primary button or a pressed danger J3ToggleButton inside J3ButtonGroup, J3Table or J3DataTable | #766 |
 | colour.contrast, app themes | the disabled look with `color.v5.hint` and `color.v5.disabled-border` (`spec/foundations.md`, Interaction states, rule 5) | #746 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
-| doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the `documents` subpath | #291, #293 |
+| doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the contents of the `documents` subpath, which is an empty placeholder | #291, #293 |
 | finance.kit, finance.arrows-coins, colour.red-jobs | J3PriceChart | #539 |
 | component.vue-api, component.behaviours | the approved helpers `useToast`, `useConfirm`, `useClipboard`, `useHotkeys`, `useScrollArea`, `useBreakpoint`, `useTokens` and `v-j3-tooltip`; that PR adds their names to the rules | #697 (PR #706) |
 | pattern.action-card | the wide form of J3FileInput from 480 px | #684 (PR #688) |
