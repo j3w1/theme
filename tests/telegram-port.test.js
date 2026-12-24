@@ -399,7 +399,10 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
   assert.equal(effective("desktop", "historyFileThumbRadialFg").role, "color.v5.heading", "the thumbnail radial control inherits the same contrast-critical highlight");
   // D-041 keeps ordinary interface reading rose; near-white is reserved
   // for the reviewed on-fill ledger.
-  const readingRoles = ["color.v5.text", "color.v5.bright", "color.v5.syntax-operator"];
+  // Two 5.0 code colours are lighter than the 0.6 near-white limit. Only these three code keys may use them.
+  const codeRoles = { "color.v5.syntax-string": ["android:code_string"], "color.v5.syntax-number": ["android:code_constant", "android:code_number"] };
+  for (const [role, keys] of Object.entries(codeRoles)) assert.deepEqual([...mapping.mappings[role]].sort(), keys, `${role} colours only code`);
+  const readingRoles = ["color.v5.text", "color.v5.bright", "color.v5.syntax-operator", ...Object.keys(codeRoles)];
   const neutralRoles = new Set([
     "color.v5.raised", "color.v5.strip", "color.v5.line", "color.v5.control", "color.v5.hover",
     "color.v5.thumb-indicator", "color.v5.thumb-expanded",

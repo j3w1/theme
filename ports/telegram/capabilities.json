@@ -658,12 +658,12 @@
     "color.interaction.text-selection.bg": {
       "state": "unsupported",
       "surface": "controls",
-      "reason": "Android cannot recolour text inside a selection, so Android text selection takes the translucent text-selection.tint (D-036); Desktop selection takes selection.bg with near-white selected text."
+      "reason": "Android cannot recolour text inside a selection, so its text selection takes color.v5.primary-hover at 50% (D-036). Desktop selection takes color.v5.selection with near-white selected text."
     },
     "color.interaction.text-selection.text": {
       "state": "unsupported",
       "surface": "controls",
-      "reason": "Android keeps the text colour inside a selection; Desktop's selected-text keys take interaction.selection.text. No native key takes this role."
+      "reason": "Android keeps the text colour inside a selection; Desktop's selected-text keys take color.v5.heading."
     },
     "color.interaction.text-selection.tint": {
       "state": "out-of-scope",

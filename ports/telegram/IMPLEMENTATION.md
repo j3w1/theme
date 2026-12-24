@@ -88,7 +88,7 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 - The wallpaper is darker than incoming bubbles, and incoming bubbles are darker than outgoing ones.
 - Message text, timestamps, replies and links pass 4.5:1 on both bubbles and on the main panels.
 - The reviewed `onFill` table in `src/coverage.json` records every on-fill foreground/background pair, inherited keys included; near-white appears only within it. Each entry names the backgrounds its glyph is drawn on, and the test checks every one is a selection, action or danger fill (or the media scrim behind loader and thumbnail icons) at 4.5:1 or more. Translucent scrims are measured composited over both white and black. Bold never selects white.
-- Interface keys stay in the red/rose hue range: no blue, cyan, orange or purple.
+- Interface keys stay in the red/rose hue range: no blue, cyan, orange or purple. The one exception is Desktop's search matches, which take the gold `color.v5.search-hit`.
 
 ## Cloud theme
 
@@ -175,4 +175,4 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
   - a selection in a rich-editor table or caption, if Telegram offers the rich editor.
 - **Wallpaper:** the chat wallpaper.
 
-**Expected:** black to red-black surfaces, rose text, muted rose metadata and Desktop sender names, bright rose titles and Android names, red and rose accents, near-white only on red fills and call-button icons, and no Telegram blue or cyan.
+**Expected:** black to red-black surfaces, rose text, muted rose metadata and Desktop sender names, bright rose titles and Android names, red and rose accents, near-white only on red fills, call-button icons, icons over photos and Desktop's gold search matches, and no Telegram blue or cyan.
