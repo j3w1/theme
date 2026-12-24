@@ -502,34 +502,25 @@ body {
     padding: env(safe-area-inset-top) max(var(--v5-size-space-8), env(safe-area-inset-right)) 0 max(var(--v5-size-space-8), env(safe-area-inset-left));
   }
 
-  .docs-bar .j3-app-bar-row {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) repeat(2, minmax(44px, auto));
-    column-gap: var(--v5-size-space-4);
-    justify-items: center;
-  }
-
-  .docs-bar .j3-app-bar-row > * {
-    grid-row: 1;
-  }
-
+  /* Each button is centred in its 44 px place, 4 px from the next one; the bar's own gap is 8 px. */
   .docs-nav-toggle {
-    grid-column: 1;
+    margin-inline: var(--v5-size-space-6) var(--v5-size-space-2);
   }
 
-  .docs-brand {
-    grid-column: 2;
-    justify-self: start;
-  }
-
+  /* It takes the free room, so its button and the settings stay at the end of the bar. */
   .docs-search {
-    grid-column: 3;
-    margin: 0;
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: 32px;
+    justify-content: end;
+    order: 0;
+    width: auto;
+    max-width: none;
+    margin-inline: 0 var(--v5-size-space-6);
   }
 
-  .docs-bar .j3-app-bar-end {
-    grid-column: 4;
-    margin: 0;
+  .docs-settings-toggle {
+    margin-inline: var(--v5-size-space-6) var(--v5-size-space-10);
   }
 
   .docs-github-link,
