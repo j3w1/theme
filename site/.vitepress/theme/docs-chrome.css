@@ -67,7 +67,7 @@ body {
   margin-inline-start: var(--v5-size-space-8);
 }
 
-/* The tabs fill the bar's 39 px above its line, and the current tab's mark covers the line. */
+/* The tabs fill the bar's 39 px above its line. The current tab has a line across its width and a shorter mark over it. */
 .docs-tabs {
   display: flex;
   height: 39px;
@@ -81,6 +81,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 var(--v5-size-space-10);
+  border-bottom: 2px solid transparent;
   color: var(--color-v5-rose);
   font-size: calc(0.923077rem * 0.8125);
   text-decoration: none;
@@ -92,6 +93,7 @@ body {
 }
 
 .docs-tabs > a[aria-current="page"] {
+  border-color: var(--color-v5-accent);
   font-weight: 700;
 }
 

@@ -492,18 +492,19 @@ test.describe("without JavaScript", () => {
     scope(["default"], "Title, text and tables with JavaScript disabled at 1440 px."),
     async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      for (const [route, title, text] of [
-        ["introduction/", "Introduction", "#principles"],
-        ["components/j3button/", "J3Button", "#usage"],
+      for (const [route, title, text, tableName] of [
+        ["introduction/", "Introduction", "#principles", "Orders"],
+        ["components/j3button/", "J3Button", "#usage", "J3Button API"],
       ]) {
         await page.goto(`${origin}${route}`);
         await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
         await expect(page.locator(".docs-lead")).toBeVisible();
         await expect(page.locator(`${text} h2`)).toBeVisible();
-        const table = page.locator(".docs-prose table").first();
-        await table.scrollIntoViewIfNeeded();
+        const table = page.getByRole("table", { name: tableName, exact: true });
         await expect(table).toBeVisible();
-        for (const cell of await table.locator("tbody tr").first().locator("th, td").all()) await expect(cell).toBeVisible();
+        const cells = table.getByRole("row").nth(1).getByRole("cell");
+        await expect(cells.nth(2)).toBeVisible();
+        for (const cell of await cells.all()) await expect(cell).toBeVisible();
       }
     },
   );
