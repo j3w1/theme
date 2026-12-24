@@ -1677,7 +1677,7 @@ A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Anal
 
 ## D-079 color.v5.explorer-selected
 
-**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The sidebar place uses `color.v5.select`, and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
+**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The current sidebar place uses a `color.v5.hover` fill with bold heading text (Analyst A336, v1.38 html:5001), and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A93).
 

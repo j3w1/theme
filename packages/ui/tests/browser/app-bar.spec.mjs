@@ -786,3 +786,131 @@ test("J3AppBar's dense step leaves a filled multiselect's frame and an opened po
   })).toEqual({ selectLabel: "static", triggerMin: "112px", triggerMax: "100%", switchLabel: "static", switchMin: "0px", tab: "8px" });
   expect(await size()).toEqual(closed);
 });
+
+test("a button that is a picker's own trigger is in the app bar's row (A18 B1, #579)", verification({
+  component: "j3appbar", category: "appearance",
+  states: ["default"], variants: ["picker-button"],
+  note: "The row state and the computed icon colour in Chromium. As in v1.38 the whole bar is one row, so the icon takes the button's own colour.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  const button = root.locator('[data-id="picker-button"] button[aria-label="Workspace"]');
+  await expect(button).toHaveAttribute("data-j3-in-row", "");
+  const [icon, own] = await button.evaluate(el => [getComputedStyle(el.querySelector('[data-j3-cmp="J3Icon"]')).color, getComputedStyle(el).color]);
+  expect(icon).toBe(own);
+});
+
+/** The bar at a width: its step, how many lines the end group's controls take, and how far anything leaves the frame. */
+const readWrapped = (page, id, px) => page.evaluate(async ([id, px]) => {
+  const frame = () => new Promise(done => requestAnimationFrame(done));
+  window.setDenseWidth(px);
+  for (let i = 0; i < 4; i += 1) await frame();
+  const root = document.querySelector(`[data-id="${id}"] .j3-app-bar`);
+  const row = root.querySelector(".j3-app-bar-row");
+  const boxes = selector => [...root.querySelectorAll(selector)]
+    .filter(el => !el.closest(".j3-popover-panel")).map(el => el.getBoundingClientRect()).filter(box => box.width);
+  const lines = [];
+  for (const box of boxes(".j3-app-bar-end > :not(.j3-cluster), .j3-app-bar-end .j3-cluster > *").sort((a, b) => a.top - b.top)) {
+    const line = lines.at(-1);
+    if (line && box.top < line.bottom) line.bottom = Math.min(line.bottom, box.bottom);
+    else lines.push({ bottom: box.bottom });
+  }
+  const bounds = root.getBoundingClientRect();
+  const out = boxes(".j3-app-bar-row > *, .j3-app-bar-end > *, .j3-app-bar-end .j3-cluster > *")
+    .map(box => Math.max(bounds.left - box.left, box.right - bounds.right));
+  return { wrap: row.dataset.wrap === "true", fit: row.dataset.fit, endLines: lines.length, outside: Math.max(0, ...out), height: bounds.height };
+}, [id, px]);
+
+test("a wrapped app bar keeps its end group on one line while any step can (A274)", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["wrap"], variants: ["gallery-360", "tabs", "narrower-than-dense"],
+  note: "Chromium, fine pointer, LTR. 310 px is the bar's width on v1.38's 360 px gallery page, where v1.38 itself leaves its frame. The kit's own rule, not a parity capture.",
+}), async ({ page }) => {
+  await openDense(page);
+  for (const id of ["gallery", "wrapped-tabs"]) {
+    const bar = await readWrapped(page, id, 310);
+    expect(bar, `${id}: ${JSON.stringify(bar)}`).toMatchObject({ wrap: true, endLines: 1, outside: 0 });
+  }
+  expect((await readWrapped(page, "gallery", 310)).height).toBeLessThanOrEqual(72);
+  // Not even dense holds the end group here: it breaks, at dense, inside the frame.
+  expect(await readWrapped(page, "gallery", 200)).toMatchObject({ wrap: true, fit: "dense", outside: 0 });
+  expect((await readWrapped(page, "gallery", 200)).endLines).toBeGreaterThan(1);
+});
+
+test("the app bar picks the same steps with reduced motion as without (#579)", verification({
+  component: "j3appbar", category: "motion",
+  states: ["dense", "fallback-dense"], variants: ["gallery-384", "reduced-motion"],
+  note: "Chromium, fine pointer. 334 px is the bar's width on v1.38's gallery page at 384 px, where its dense step fits on one row. Reduced motion gives every element a 0.01 ms transition, which must not reach the sizes the bar reads.",
+}), async ({ page }) => {
+  const seen = [];
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await openDense(page);
+    expect(await readWrapped(page, "gallery", 334), reducedMotion).toMatchObject({ wrap: false, fit: "dense", endLines: 1, outside: 0, height: 36 });
+    seen.push([await narrowTo(page, "dense", "dense"), await narrowTo(page, "fallback-dense", "fallback-dense")]);
+  }
+  expect(seen[0]).not.toContain(null);
+  expect(seen[1]).toEqual(seen[0]);
+});
+
+test("the app bar reads its version stamp's size at once with reduced motion (#579)", verification({
+  component: "j3appbar", category: "motion",
+  states: ["full", "compact"], variants: ["narrowing", "widening", "reduced-motion"],
+  note: "Chromium, fine pointer. The stamp is smaller from the compact step down; the bar is narrowed and widened through both, with and without reduced motion.",
+}), async ({ page }) => {
+  const seen = [];
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await openDense(page);
+    seen.push(await page.evaluate(async () => {
+      const row = document.querySelector('[data-id="fallback-dense"] .j3-app-bar-row');
+      const frame = () => new Promise(done => requestAnimationFrame(done));
+      const steps = [];
+      const at = async px => {
+        window.setDenseWidth(px);
+        await frame();
+        await frame();
+        steps.push(`${px} ${row.dataset.fit}`);
+      };
+      for (let px = 800; px >= 400; px -= 4) await at(px);
+      for (let px = 400; px <= 800; px += 4) await at(px);
+      return steps;
+    }));
+  }
+  expect(seen[0].some(step => step.endsWith(" full"))).toBe(true);
+  expect(seen[0].some(step => step.endsWith(" compact"))).toBe(true);
+  expect(seen[1]).toEqual(seen[0]);
+});
+
+test("a dialog opened from an app bar is not part of its row (#579)", verification({
+  component: "j3appbar", category: "structure",
+  states: ["open"], variants: ["dialog-in-slot"],
+  note: "Chromium, fine pointer. A dialog renders in place, so it stays a descendant of the bar: its lone button keeps the standalone look, it is no neighbour for the bar's only button, and it does not change the step of a wrapped bar.",
+}), async ({ page }) => {
+  const root = await openDense(page);
+  const only = root.locator('[data-id="one-button"] [data-id="only"]');
+  await expect(only).toBeVisible();
+  await expect(only).not.toHaveAttribute("data-j3-in-row");
+  await page.evaluate(() => window.setBarDialog("one-button"));
+  const dialog = root.locator('[data-id="one-button"] dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-id="paired"]')).toHaveAttribute("data-j3-in-row", "");
+  await expect(dialog.locator('[data-id="alone"]')).not.toHaveAttribute("data-j3-in-row");
+  await expect(only).not.toHaveAttribute("data-j3-in-row");
+  await page.evaluate(() => window.setBarDialog(""));
+  await expect(dialog).toBeHidden();
+
+  // The widest wrapped bar whose step is not the last one: an open dialog must not push it there.
+  let width = 700;
+  let step;
+  for (; width >= 310; width -= 10) {
+    step = await readWrapped(page, "wrapped-tabs", width);
+    if (step.wrap && step.fit !== "dense") break;
+  }
+  const closed = await readWrapped(page, "wrapped-tabs", width - 1);
+  expect(closed.wrap && closed.fit !== "dense", JSON.stringify([width, step, closed])).toBe(true);
+  await readWrapped(page, "wrapped-tabs", width);
+  await page.evaluate(() => window.setBarDialog("wrapped-tabs"));
+  await expect(root.locator('[data-id="wrapped-tabs"] dialog')).toBeVisible();
+  // A new width makes the bar measure again.
+  expect(await readWrapped(page, "wrapped-tabs", width - 1)).toMatchObject({ wrap: true, fit: closed.fit });
+});
