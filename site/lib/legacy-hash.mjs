@@ -150,7 +150,7 @@ export const DOC_HUB_TARGETS = Object.freeze({
 });
 
 export const DOC_DEFAULT_HASHES = Object.freeze({
-  decisions: `#${anchorFor.siteSection("releases")}`,
+  decisions: `#${anchorFor.siteSection("v5-0-0")}`,
   "figma-bridge": `#${anchorFor.siteSection("all-tokens")}`,
 });
 
@@ -204,7 +204,7 @@ export const FAMILY_HUB_TARGETS = Object.freeze({
   composed: Object.freeze({ path: "/components/", hash: "" }),
 });
 
-const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("releases")}`;
+const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("v5-0-0")}`;
 const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("all-tokens")}`;
 const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("gates")}`;
 const STATES_TARGET_HASH = `#${anchorFor.componentSection("states")}`;

@@ -133,7 +133,7 @@ function conditionalJobsFor(registry, event, ref) {
   for (const [name, meta] of entries) {
     if (!Array.isArray(meta.events) || !meta.events.includes(event)) continue;
     if (event === "push" && ref) {
-      if (name === "release" && !ref.startsWith("refs/tags/v")) continue;
+      if ((name === "release" || name === "deploy") && !ref.startsWith("refs/tags/v")) continue;
       if ((name === "telegram-gate" || name === "telegram") && ref !== "refs/heads/main") continue;
     }
     jobs.push(name);

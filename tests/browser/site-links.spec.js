@@ -26,9 +26,9 @@ test("legacy reference and port redirect pages land on canonical routes with que
   await expect(page.locator("main#main h1")).toHaveText("Windows");
 
   await page.goto("reference/decisions/?ref=old#d-decisions--d-024");
-  await expect(page).toHaveURL(/\/theme\/changelog\/\?ref=old#releases$/);
+  await expect(page).toHaveURL(/\/theme\/changelog\/\?ref=old#v5-0-0$/);
   await expect(page.locator("main#main h1")).toHaveText("Changelog");
-  await expect(page.locator("#releases")).toBeVisible();
+  await expect(page.locator("#v5-0-0")).toBeVisible();
 
   await page.goto("reference/?profile=default#t-color-text-default");
   await expect(page).toHaveURL(/\/theme\/tokens\/\?profile=default#all-tokens$/);

@@ -369,19 +369,19 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
   assert.equal(resolveLegacyHash("/theme/", "#d-identity", "?q=1", routeIndex)?.url, "/theme/introduction/?q=1");
   assert.equal(resolveLegacyHash("/theme/", "#d-foundations", "", routeIndex)?.url, "/theme/colour/");
   assert.equal(resolveLegacyHash("/theme/", "#d-accessibility", "", routeIndex)?.url, "/theme/checklist/");
-  assert.equal(resolveLegacyHash("/theme/", "#d-decisions", "", routeIndex)?.url, "/theme/changelog/#releases");
+  assert.equal(resolveLegacyHash("/theme/", "#d-decisions", "", routeIndex)?.url, "/theme/changelog/#v5-0-0");
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#d-decisions--d-024", "?ref=old", routeIndex)?.url,
-    "/theme/changelog/?ref=old#releases",
+    "/theme/changelog/?ref=old#v5-0-0",
   );
   assert.equal(
     resolveLegacyHash("/theme/changelog/", "#d-decisions--d-024", "", routeIndex)?.url,
-    "/theme/changelog/#releases",
+    "/theme/changelog/#v5-0-0",
   );
   assert.equal(
-    resolveLegacyHash("/theme/changelog/", "#releases", "", routeIndex),
+    resolveLegacyHash("/theme/changelog/", "#v5-0-0", "", routeIndex),
     null,
-    "canonical #releases on /changelog/ must no-op to avoid redirect loops",
+    "canonical #v5-0-0 on /changelog/ must no-op to avoid redirect loops",
   );
   assert.equal(
     resolveLegacyHash("/theme/", "#t-color-text-default", "?profile=default", routeIndex)?.url,
@@ -988,8 +988,8 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
   for (const [hash, search, expected] of [
     ["", "?q=1", "/theme/introduction/?q=1"],
     ["#c-button--keyboard-and-accessibility", "?q=1", "/theme/components/j3button/?q=1#accessibility"],
-    ["#d-decisions", "?q=1", "/theme/changelog/?q=1#releases"],
-    ["#d-decisions--d-024", "?q=1", "/theme/changelog/?q=1#releases"],
+    ["#d-decisions", "?q=1", "/theme/changelog/?q=1#v5-0-0"],
+    ["#d-decisions--d-024", "?q=1", "/theme/changelog/?q=1#v5-0-0"],
     ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#all-tokens"],
     ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#all-tokens"],
     ["#s-stress", "?q=1", "/theme/checklist/?q=1#gates"],
