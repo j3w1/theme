@@ -10,12 +10,19 @@ const sections = [
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid single>
     <div class="docs-state-unit">
       <small>Active section</small>
       <div class="docs-state-render">
-        <J3DocsOutline :items="sections" active="api" data-j3-component="J3DocsOutline" data-j3-state="active-section" />
+        <J3DocsOutline class="outline" :items="sections" active="api" data-j3-component="J3DocsOutline" data-j3-state="active-section" />
       </div>
     </div>
   </StateGrid>
 </template>
+
+<style scoped>
+.outline {
+  max-width: 220px;
+  height: 152px;
+}
+</style>
