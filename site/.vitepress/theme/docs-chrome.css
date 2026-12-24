@@ -382,6 +382,7 @@ body {
 
 /* v1.38 lets this note use the whole column; only the text directly in a section keeps the reading width. */
 .docs-anatomy > p {
+  max-width: none;
   margin: 0;
 }
 
