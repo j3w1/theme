@@ -38,6 +38,6 @@ const workers = computed<J3GraphNode[]>(() => Array.from({ length: 300 }, (_, in
 .maps :deep(p) {
   max-width: none;
   margin: 0;
-  line-height: 1.6;
+  line-height: calc(1.538462rem * 0.8125);
 }
 </style>

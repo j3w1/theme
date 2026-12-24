@@ -1,4 +1,4 @@
 {
   "state": "default",
-  "selector": ".docs-example-live [data-j3-cmp=\"J3Graph\"]"
+  "selector": "#states [data-j3-cmp=\"J3Graph\"]"
 }
