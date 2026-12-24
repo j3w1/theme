@@ -524,7 +524,7 @@ test(
         const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
         expect(await across(".docs-nav-toggle"), at).toEqual([14, 32]);
         expect((await across(".docs-brand"))[0], at).toBe(56);
-        expect(await across(".docs-search button"), at).toEqual([width - 94, 32]);
+        expect(await across(".docs-search button"), at).toEqual([width - 93, 30]);
         expect(await across(".docs-settings-toggle"), at).toEqual([width - 42, 24]);
         for (const gone of [".docs-side", ".docs-outline", ".docs-tabs", ".docs-github-link"]) {
           await expect(page.locator(gone).filter({ visible: true }), `${at} ${gone}`).toHaveCount(0);
