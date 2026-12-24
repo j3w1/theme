@@ -17,6 +17,7 @@ import {
   J3Watchlist,
   usePrivacyMode,
 } from "../src/index";
+import { J3_PRIVACY_KEY } from "../src/primitives/money";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -1855,6 +1856,47 @@ describe("J3PriceChart", () => {
     const rangeButtons = wrapper.findAll('.j3-time-range button[role="radio"]');
     await rangeButtons.find((b) => b.text() === "1Y")!.trigger("click");
     expect(wrapper.emitted("update:range")).toEqual([["1Y"]]);
+  });
+
+  it("masks every amount in a privacy scope, in the page and in the server HTML", async () => {
+    const privacy = ref(true);
+    const area = { title: "Treasury", currency: "USD", points: [{ label: "D1", value: 118200 }, { label: "D2", value: 119450 }] };
+    const candles = { title: "Rate", mode: "candlestick", points: [
+      { label: "D1", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+      { label: "D2", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+    ] } as const;
+    const global = { provide: { [J3_PRIVACY_KEY as symbol]: privacy } };
+    for (const [props, amount] of [[area, /118[,.]?\d|119[,.]?\d/], [candles, /7\.\d/]] as const) {
+      const app = createSSRApp({ render: () => h(J3PriceChart, props) });
+      app.provide(J3_PRIVACY_KEY, privacy);
+      const served = document.createElement("div");
+      served.innerHTML = await renderToString(app);
+      expect(served.textContent).toContain(props.title);
+      expect(served.textContent).not.toMatch(amount);
+      expect(served.querySelector('[role="slider"]')?.getAttribute("aria-valuetext")).not.toMatch(amount);
+
+      const wrapper = mount(J3PriceChart, { props, global });
+      expect(wrapper.find('[role="slider"]').attributes("aria-valuetext")).not.toMatch(amount);
+      expect(wrapper.find(".j3-change-pill").exists()).toBe(false);
+      for (const text of wrapper.findAll(".j3-price-chart-axis-txt")) expect(text.text()).not.toMatch(amount);
+      await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+      for (const cell of wrapper.findAll("td.j3-price-chart-num")) expect(cell.text()).toBe("••••");
+      wrapper.unmount();
+    }
+  });
+
+  it("hides its amounts on a server-rendered page until it knows the session's privacy mode", async () => {
+    const props = { title: "Treasury", currency: "USD", points: [{ label: "D1", value: 118200 }, { label: "D2", value: 119450 }] };
+    const parts = [".j3-price-chart-live", ".j3-price-chart-slider"];
+    const served = document.createElement("div");
+    served.innerHTML = await renderToString(createSSRApp({ render: () => h(J3PriceChart, props) }));
+    const wrapper = mount(J3PriceChart, { props });
+    await nextTick();
+    for (const part of parts) {
+      expect(served.querySelector(`${part}.j3-private-until-hydrated`)?.hasAttribute("data-j3-hydrated")).toBe(false);
+      expect(wrapper.find(part).attributes("data-j3-hydrated")).toBe("1");
+    }
+    wrapper.unmount();
   });
 
   it("supports candlestick mode, loading, empty/single-point, error delegation, sparse/extreme arrays, and O(n) huge series", async () => {

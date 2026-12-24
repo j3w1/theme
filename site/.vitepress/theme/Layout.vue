@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
-import { useData, useRoute, withBase } from "vitepress";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useData, useRoute, useRouter, withBase } from "vitepress";
 import { J3Icon } from "@j3w1/ui";
-import { Layout as DocsLayout, type J3DocsPage } from "@j3w1/ui/docs/vitepress";
+import { Layout as DocsLayout, type J3DocsPage, type J3DocsThemeConfig } from "@j3w1/ui/docs/vitepress";
 import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
 import DocPageTemplate from "./components/DocPageTemplate.vue";
 import GalleryPage from "./components/GalleryPage.vue";
 import IntroductionPage from "./components/IntroductionPage.vue";
 import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
+import { leavesRelease, versionOptions, versionsRoot } from "../../lib/version-links.mjs";
 
 interface DocsPage {
   chrome: DocsChromeModel;
@@ -44,6 +45,24 @@ const mainClass = computed(() => {
 });
 const frame = useTemplateRef<{ updateWide(): void }>("frame");
 
+const versions = ref<J3DocsThemeConfig["versions"]>();
+// Read when the menu first opens. A site that was not put together from releases has no such file and keeps its own list.
+async function loadVersions() {
+  if (versions.value) return;
+  try {
+    const res = await fetch(`${versionsRoot(withBase("/"))}versions.json`);
+    if (res.ok) versions.value = versionOptions(await res.json(), theme.value.versions);
+  } catch { /* offline: the menu keeps this release's own list */ }
+}
+// The frame calls this hook with its own. VitePress would look for another release's page in this one and show its 404.
+if (typeof window !== "undefined") {
+  useRouter().onBeforeRouteChange = (to) => {
+    if (!leavesRelease(withBase("/"), to)) return;
+    window.location.assign(to);
+    return false;
+  };
+}
+
 // The graph gallery page has a second view that takes the whole width. Its address is #crown.
 const showsCrown = () => docs.value?.chrome.routeId === "gallery-graph" && window.location.hash === "#crown";
 
@@ -77,6 +96,8 @@ watch(
     :page="framed"
     :wide="showsCrown"
     :main-class="mainClass"
+    :versions="versions"
+    @open-versions="loadVersions"
   >
     <template #mark="{ page: { id } }">
       <J3Icon v-if="id === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />

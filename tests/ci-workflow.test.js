@@ -148,6 +148,7 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (name === "release") continue;
     assert.notEqual(job.permissions?.contents, "write", `${name} must not grant contents: write`);
+    if (name === "deploy") continue; // GitHub Pages takes a deployment only with an id token.
     assert.notEqual(job.permissions?.["id-token"], "write", `${name} must not grant id-token: write`);
   }
 });

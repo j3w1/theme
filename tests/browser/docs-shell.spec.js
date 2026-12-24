@@ -1128,3 +1128,28 @@ test(
     expect(messages.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
   },
 );
+
+test(
+  "the version menu lists the releases of the deployed site and opens another one as its own page",
+  scope(["expanded"], "Menu items from a stubbed versions.json, then a full page load of a stubbed 5.0.0, at 1440 px."),
+  async ({ page }) => {
+    await page.route("**/theme/versions.json", (route) => route.fulfill({
+      json: {
+        current: "5.1.0",
+        base: "/theme/",
+        versions: [
+          { version: "5.1.0", path: "/theme/v/5.1.0/", isCurrent: true },
+          { version: "5.0.0", path: "/theme/v/5.0.0/", isCurrent: false },
+        ],
+      },
+    }));
+    await page.route("**/theme/v/5.0.0/", (route) => route.fulfill({ contentType: "text/html", body: "<title>Older release</title>" }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-version").getByRole("button").click();
+    await expect(page.getByRole("menuitem")).toHaveText(["5.1.0 · current", "5.0.0", "Changelog"]);
+    await page.getByRole("menuitem", { name: "5.0.0", exact: true }).click();
+    await expect(page).toHaveTitle("Older release");
+    await expect(page).toHaveURL(/\/theme\/v\/5\.0\.0\/$/);
+  },
+);
