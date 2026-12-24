@@ -142,7 +142,7 @@
         }
       },
       "keyboard": "When the content overflows, the viewport is one tab stop; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The custom bar is pointer-only and hidden from assistive technology.",
-      "accessibility": "Give a label to expose the viewport as a named region. Without one it has no role. On keyboard focus the scrolling viewport draws a 1 px focus-red ring 3 px inside its edge, never after a mouse press. The 12 px gutter shows a 4 px indicator while the pointer or keyboard focus is inside and while scrolling, then fades after 1 s idle; using the gutter widens it to 8 px with arrows (none under 160 px). On touch the indicator shows only while scrolling and the thumb target is at least 44 px. Forced colours use the system scrollbar. Only an area with a scrollKey remembers its position: it is kept per history entry under exactly that key and restored on Back, Forward and reload, also when content arrives up to 1.5 s later (restore, default on). A label never makes an area remember, so give every area that should keep its place (a sidebar, a table of contents, a code block) its own scrollKey. Each scrollKey must be unique among mounted areas, and a kept-alive inactive area counts as mounted: while one area holds a key, a later area with the same key waits and remembers nothing until the first unmounts or changes its scrollKey, then takes the key; development builds warn about an area still waiting once an update is done. Keys may move between areas in one update, as in a list rendered by index: each area then shows the position stored for its new key. Changing scrollKey shows the position stored for the new key. An area kept alive shows its position again when reactivated, and an area that stays mounted across a navigation shows on Back and Forward what it showed in each entry. History writes share one budget of at most 80 in any 30 s, below the strictest browser limit, so the app's own navigation always has room; a position still waiting for the budget is written as the page is left, which may add one write per leave. Page areas never contain overscroll, so the page keeps scrolling at their edges; on touch, a swipe that latches to an area resting on its edge is handed on to the page after 24 px. It is deliberately not handed on where the touch-action forbids panning, the app cancels the swipe, the swipe starts on a nested scroller, or it is mostly sideways, and never on a page locked with overflow hidden or clip on html or body, which includes app shells whose body scrolls. For an element that scrolls itself (a code block, a table wrapper, a list), use v-j3-scroll instead of wrapping it: the directive draws the same bar over the element's padding box from an overlay placed as its next sibling, with no wrapper and no layout change, follows the element's own overflow for its axes, and hides the native bar only once it has mounted, so a page without JavaScript keeps the browser's bar. On platforms with classic scrollbars, hiding the native bar gives its width back to the content. The overlay is a sibling, so :last-child and + selectors on that parent see it; it is placed again after every patch of the element itself, before it shows and on every frame while shown, so it follows layout shifts, moves and ancestor scrolling, clipped to the ancestors between the element and its own containing block; while hidden it takes no pointer events, so an overlay left behind by a move that patches no element (a component whose root carries the directive, or a TransitionGroup leave) is inert until it shows. The overlay takes the element's kind of positioning, fixed for a fixed element, so an ancestor clips both or neither. It adds no tab stop or role; the browser makes a scroller keyboard-focusable on its own. Not for html or body: the page bar comes with the docs shell.",
+      "accessibility": "Give a label to expose the viewport as a named region. Without one it has no role. On keyboard focus the scrolling viewport draws a 1 px focus-red ring 3 px inside its edge, never after a mouse press. The 12 px gutter shows a 4 px indicator while the pointer or keyboard focus is inside and while scrolling, then fades after 1 s idle; using the gutter widens it to 8 px with arrows (none under 160 px). On touch the indicator shows only while scrolling and the thumb target is at least 44 px. Forced colours use the system scrollbar. Only an area with a scrollKey remembers its position: it is kept per history entry under exactly that key and restored on Back, Forward and reload, also when content arrives up to 1.5 s later (restore, default on). Content that arrives more than 1.5 seconds after opening does not move the area. The saved place is kept for the next visit, unless the reader scrolls; then the new place is saved. A label never makes an area remember, so give every area that should keep its place (a sidebar, a table of contents, a code block) its own scrollKey. Each scrollKey must be unique among mounted areas, and a kept-alive inactive area counts as mounted: while one area holds a key, a later area with the same key waits and remembers nothing until the first unmounts or changes its scrollKey, then takes the key; development builds warn about an area still waiting once an update is done. Keys may move between areas in one update, as in a list rendered by index: each area then shows the position stored for its new key. Changing scrollKey shows the position stored for the new key. An area kept alive shows its position again when reactivated, and an area that stays mounted across a navigation shows on Back and Forward what it showed in each entry. History writes share one budget of at most 80 in any 30 s, below the strictest browser limit, so the app's own navigation always has room; a position still waiting for the budget is written as the page is left, which may add one write per leave. Page areas never contain overscroll, so the page keeps scrolling at their edges; on touch, a swipe that latches to an area resting on its edge is handed on to the page after 24 px. It is deliberately not handed on where the touch-action forbids panning, the app cancels the swipe, the swipe starts on a nested scroller, or it is mostly sideways, and never on a page locked with overflow hidden or clip on html or body, which includes app shells whose body scrolls. For an element that scrolls itself (a code block, a table wrapper, a list), use v-j3-scroll instead of wrapping it: the directive draws the same bar over the element's padding box from an overlay placed as its next sibling, with no wrapper and no layout change, follows the element's own overflow for its axes, and hides the native bar only once it has mounted, so a page without JavaScript keeps the browser's bar. On platforms with classic scrollbars, hiding the native bar gives its width back to the content. The overlay is a sibling, so :last-child and + selectors on that parent see it; it is placed again after every patch of the element itself, before it shows and on every frame while shown, so it follows layout shifts, moves and ancestor scrolling, clipped to the ancestors between the element and its own containing block; while hidden it takes no pointer events, so an overlay left behind by a move that patches no element (a component whose root carries the directive, or a TransitionGroup leave) is inert until it shows. The overlay takes the element's kind of positioning, fixed for a fixed element, so an ancestor clips both or neither. It adds no tab stop or role; the browser makes a scroller keyboard-focusable on its own. Not for html or body: the page bar comes with the docs shell.",
       "purpose": "Bound a scrolling region and keep the same scrollbar as the page.",
       "usage": "Give the scrolling region a name. Back, Forward and reload restore the reading position.",
       "onPhones": "Swipe inside the panel. A visible indicator marks content beyond its edge.",
@@ -971,7 +971,7 @@
       },
       "methods": {},
       "keyboard": "The switch is one tab stop. Space or Enter toggles it, emitting update:modelValue with the opposite of its value, except while busy; bound with v-model the parent's value decides, and unbound the switch keeps its own state, as defineModel does. A disabled switch is skipped.",
-      "accessibility": "A button with role switch: aria-checked is true or false and it is named by its label; there is no On or Off word, the switch alone shows its state. loading (v1.38's name, as on J3Button and J3TextField) sets aria-busy and ignores presses until the parent clears it; it speaks no busy word yet (#236). Every attribute goes to the switch button. Inside a J3Field the switch takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 2 px side padding; a 30 x 16 px pill in a 1 px v5 control frame with 2 px padding, the v5 canvas with a 10 px v5 text thumb when off, v5 primary with a v5 bright thumb moved 14 px when on, both over v5.motion-regular; the label 8 px after it in v5 text at 11.5 / 18 px. Busy keeps the state and turns the thumb into a ring, v5 busy-ring with a v5 heading top, that turns every v5.motion.busy-turn and stands still under the system reduced-motion setting or a provider's motion reduce. Disabled fades the row to v5.state.disabled-opacity with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the row, never after a mouse press. Under forced colours the track and the thumb draw in system colours: off a CanvasText thumb at the start of a Canvas track in a CanvasText frame, on a HighlightText thumb at the end of a Highlight track; disabled draws in GrayText at full strength, and busy rings the thumb in its own colour. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "A button with role switch: aria-checked is true or false and it is named by its label; there is no On or Off word, the switch alone shows its state. loading (v1.38's name, as on J3Button and J3TextField) sets aria-busy and ignores presses until the parent clears it. While it lasts, the status an app's controls share says Saving, followed by the label prop when there is one; with two switches busy it says the last one, and a hidden switch says nothing. The busy word is in a polite status message. Checked in the browser's accessibility tree, not with a screen reader. Every attribute goes to the switch button. Inside a J3Field the switch takes the field's id (so the field label names it), its help or error line as the description, and its invalid, required and disabled state; with its own label too, it is named by the field label and then its own. Inside a disabled J3Fieldset it is disabled. The look is v1.38's final computed cascade, measured in Chromium: a 24 px row with 2 px side padding; a 30 x 16 px pill in a 1 px v5 control frame with 2 px padding, the v5 canvas with a 10 px v5 text thumb when off, v5 primary with a v5 bright thumb moved 14 px when on, both over v5.motion-regular; the label 8 px after it in v5 text at 11.5 / 18 px. Busy keeps the state and turns the thumb into a ring, v5 busy-ring with a v5 heading top, that turns every v5.motion.busy-turn and stands still under the system reduced-motion setting or a provider's motion reduce. Disabled fades the row to v5.state.disabled-opacity with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 2 px outside the row, never after a mouse press. Under forced colours the track and the thumb draw in system colours: off a CanvasText thumb at the start of a Canvas track in a CanvasText frame, on a HighlightText thumb at the end of a Highlight track; disabled draws in GrayText at full strength, and busy rings the thumb in its own colour. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Apply a binary setting as soon as it changes.",
       "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.",
       "onPhones": "Keep the label next to the switch on the same row.",
@@ -1121,7 +1121,7 @@
         }
       },
       "keyboard": "Tab reaches the input unless it is disabled. A read-only input still takes focus. By default, the control emits update:modelValue on input. Use v-model.lazy to wait for change, v-model.trim to remove surrounding whitespace, or v-model.trim.lazy for both. For reactive modifiers, use v-model with :model-modifiers=\"{ trim: true, lazy: defer }\". The model is a string, so omit .number. With either modifier, blur shows the committed model value, even if the parent declined the edit. With clearable and editable text, the next Tab stop is the clear ×. Enter, Space or a press clears the draft and model immediately and returns focus to the input. Escape leaves the draft intact so an enclosing dialog can still close.",
-      "accessibility": "Inside a J3Field the field's label names the input through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach the input; the text field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props go to the native input, along with attributes such as maxlength and a standalone id. The input keeps native typing, selection and autofill. Its type is text, email, url, tel, password or search. loading sets aria-busy on the box and shows the 12 px arc, a status named Checking; under reduced motion it stops turning. The clear × is named Clear and the label: alone its own label, inside a J3Field the field's label (aria-labelledby). One control per J3Field is the supported use; every field control inside a J3Field takes its wiring. The look is v1.38's final computed cascade measured in Chromium (field.look): a grid with 4 px between the label and the box, the label in v5 muted at 11.5 px (v5.type.font-ui) / 18 px; the box 24 px tall (v5.size.control-height), a 1 px v5 edge frame on the v5 canvas, 8 px before the value and 6 px after, the value in v5 heading at 11.5 px in tabular figures, the placeholder in v5 muted. Hover turns the frame v5 control red, never a fill, except while read-only, invalid or disabled; any focus, keyboard or pointer, turns it v5 active red and draws no outline; invalid keeps it v5 active. Read-only shows the value in v5 muted. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. With clearable the box is at least 34 px and the clear × fills the 32 px trailing cell, a v5 icon glyph of 18 px with the v5 hover fill on hover, the v5 select fill while pressed, and a 1 px v5 focus ring 1 px inside on keyboard focus. Prefix and suffix sit outside the editable text, 8 px either side. Not ported here: v1.38's search and count props, which belong to J3SearchField. Selection follows the provider and defaults to on for content; the value stays selectable.",
+      "accessibility": "Inside a J3Field the field's label names the input through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach the input; the text field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props go to the native input, along with attributes such as maxlength and a standalone id. The input keeps native typing, selection and autofill. Its type is text, email, url, tel, password or search. loading sets aria-busy on the box and shows the 12 px arc; under reduced motion it stops turning. The busy word is in a polite status message. Checked in the browser's accessibility tree, not with a screen reader. The clear × is named Clear and the label: alone its own label, inside a J3Field the field's label (aria-labelledby). One control per J3Field is the supported use; every field control inside a J3Field takes its wiring. The look is v1.38's final computed cascade measured in Chromium (field.look): a grid with 4 px between the label and the box, the label in v5 muted at 11.5 px (v5.type.font-ui) / 18 px; the box 24 px tall (v5.size.control-height), a 1 px v5 edge frame on the v5 canvas, 8 px before the value and 6 px after, the value in v5 heading at 11.5 px in tabular figures, the placeholder in v5 muted. Hover turns the frame v5 control red, never a fill, except while read-only, invalid or disabled; any focus, keyboard or pointer, turns it v5 active red and draws no outline; invalid keeps it v5 active. Read-only shows the value in v5 muted. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. With clearable the box is at least 34 px and the clear × fills the 32 px trailing cell, a v5 icon glyph of 18 px with the v5 hover fill on hover, the v5 select fill while pressed, and a 1 px v5 focus ring 1 px inside on keyboard focus. Prefix and suffix sit outside the editable text, 8 px either side. Not ported here: v1.38's search and count props, which belong to J3SearchField. Selection follows the provider and defaults to on for content; the value stays selectable.",
       "purpose": "Use a text field for a single line. Keep leading zeros in identifiers and use a number field for quantities.",
       "usage": "Pair every text field with a visible label and pass external validation messages through error. Enable clearable when the user is likely to replace the value.",
       "onPhones": "The label stays above the field and the keyboard action follows the field type.",
@@ -4932,6 +4932,7 @@
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
       "tokens": [
+        "--color-v5-bright",
         "--color-v5-canvas",
         "--color-v5-focus",
         "--color-v5-heading",
@@ -10039,6 +10040,115 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3assetrow.md"
     },
     {
+      "name": "J3Watchlist",
+      "props": {
+        "items": {
+          "required": false,
+          "type": "readonly J3WatchlistItem[]"
+        },
+        "summary": {
+          "required": false,
+          "type": "readonly J3WatchlistSummaryTile[]"
+        },
+        "tab": {
+          "required": false,
+          "type": "string",
+          "default": "Watchlist"
+        },
+        "asOf": {
+          "required": false,
+          "type": "string",
+          "default": "14:02"
+        },
+        "source": {
+          "required": false,
+          "type": "string",
+          "default": "Delayed 10 min"
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:tab": {
+          "payload": [
+            "value: J3WatchlistTab"
+          ]
+        },
+        "select": {
+          "payload": [
+            "payload: J3AssetRowSelectPayload"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves from the active J3Tabs market filter tab (ArrowLeft, ArrowRight, Home and End switch between Watchlist, Gainers, Losers and All with roving tabindex and a 1 px focus ring inset by 3 px) to each interactive J3AssetRow button in displayed order (Enter or Space emits select with a 1 px focus ring offset 2 px outward). In the error state, the J3ErrorState Retry button is reachable by Tab.",
+      "accessibility": "Framed market watchlist card on v5 canvas with a 1 px v5 control border and container-type inline-size. Summary tiles display public quotes without privacy masking. Omit private values or mask them before passing them to the watchlist. Displays up to three market summary tiles (3 columns above 300 px container width, collapsing to single-column rows at or below 300 px) with tabular figures and optional J3Status change pills, a filter bar pairing J3Tabs (named \"Market filter\") with a tabular freshness timestamp (color.v5.gold warning when stale), and filtered J3AssetRow items (Watchlist filters watched !== false, Gainers sorts positive changePct descending, Losers sorts negative changePct ascending, All shows every valid item). When the active tab has no matching items, renders the centred finance zero-state; loading delegates to a 3-line J3Skeleton with aria-busy and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Filter tracked instruments across Watchlist, Gainers, Losers and All tabs beneath three market summary tiles.",
+      "usage": "Always show the freshness note beside the tabs so readers know when quotes updated.",
+      "onPhones": "Swipe the market tabs to change filters without compressing asset values.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Watchlist tab",
+        "Stale feed",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
+      ],
+      "change": null,
+      "id": "j3watchlist",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-gold",
+        "--color-v5-heading",
+        "--color-v5-money-label",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-12",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3watchlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3watchlist.md"
+    },
+    {
       "name": "J3TimeRange",
       "props": {
         "modelValue": {
@@ -13458,7 +13568,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the version trigger button. Enter, Space, ArrowDown or ArrowUp opens the J3Menu popover (or bottom sheet on coarse pointers), Arrow keys move across releases, Enter or Space selects a release, and Escape closes the menu and restores focus to the trigger. The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and menu items draw J3Menu's 1 px inset ring, on keyboard focus only.",
-      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text) showing the active release label (falling back to \"Version\" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden \" (current version)\" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps J3Menu in a compact version-chip shell (min-height 18 px, 0 6 px padding, 1 px v5 line frame, v5 bright caption text; inside J3AppBar the shell has no frame, minimum height or padding, and the button is the only border) showing the active release label (falling back to \"Version\" when label is omitted so the trigger always has an accessible name) and listing available releases with optional id, href, disabled and checked flags. Unsafe href schemes, network-path URLs and raw C0/C1 control characters are stripped at the wrapper boundary before menu rendering or option-slot exposure, and checked releases append visually hidden \" (current version)\" text so current-release state is exposed independently of label text. select emits the normalized release option with its preserved id; open supports controlled v-model:open or uncontrolled state. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Choose a documentation release from a compact menu.",
       "usage": "Show the current version in the trigger and label archived releases.",
       "onPhones": "Choose another release from the bottom sheet.",
@@ -13671,7 +13781,7 @@
       },
       "methods": {},
       "keyboard": "Tab moves across the section links in document order. Enter follows the section anchor and emits navigate with the section id. Each link draws a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
-      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label=\"On this page\"> inside J3ScrollArea (label \"Section navigation\") with an \"On this page\" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus. The active link carries data-active=\"true\" and aria-current=\"location\" and looks like the others, so pass marker to show the active section. Every id links to a \"#\" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight and the underlines use LinkText. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label=\"On this page\"> inside J3ScrollArea (label \"Section navigation\") with an \"On this page\" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are plain v5 rose text that fills the 24 px row, never underlined, and turn v5 heading white when active, hovered or pressed. The active link carries data-active=\"true\" and aria-current=\"location\"; under forced colours it has no colour of its own, so pass marker to show the active section there too. Every id links to a \"#\" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight. Selection follows the provider and defaults to on for content.",
       "purpose": "Link to sections in a long article.",
       "usage": "Use stable section ids and expose the active heading.",
       "onPhones": "The Contents menu lists article sections in a bottom sheet.",
@@ -13696,9 +13806,7 @@
         "--color-v5-focus",
         "--color-v5-heading",
         "--color-v5-line",
-        "--color-v5-link",
         "--color-v5-rose",
-        "--link-underline-width",
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-size-gutter",
