@@ -19,12 +19,12 @@ const sections: J3SidebarNavGroup[] = [
   {
     id: "workspace", label: "Workspace", icon: "folder", items: [
       { caption: "Reports" },
-      { label: "Overview", value: "overview", href: "#overview" },
-      { label: "Releases", value: "releases", href: "#releases", count: 3 },
+      { label: "Overview", value: "overview", href: "#usage" },
+      { label: "Releases", value: "releases", href: "#examples", count: 3 },
       { label: "Billing", value: "billing", disabled: true },
     ],
   },
-  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#profile" }] },
+  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#api" }] },
 ];
 </script>
 

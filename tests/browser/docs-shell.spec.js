@@ -1,0 +1,334 @@
+import fs from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { test, expect } from "./evidence-fixture.mjs";
+import { verification } from "./verification.mjs";
+import { repoRoot } from "../../scripts/lib/fs.mjs";
+import { serveTree } from "../../scripts/tooling/static-server.mjs";
+
+let scratchDir = "";
+let server;
+let origin = "";
+
+test.describe.configure({ mode: "serial" });
+
+test.beforeAll(async () => {
+  test.setTimeout(180_000);
+  const { withVitePressBuildLock } = await import("../../site/lib/build-lock.mjs");
+  scratchDir = await fs.mkdtemp(path.join(tmpdir(), "docs-shell-browser-"));
+  const dist = path.join(scratchDir, "dist");
+  const res = await withVitePressBuildLock(() =>
+    spawnSync(
+      "pnpm",
+      ["exec", "vitepress", "build", "site", "--outDir", dist, "--cacheDir", path.join(scratchDir, "cache")],
+      { cwd: repoRoot, encoding: "utf8" },
+    ),
+  );
+  expect(res.status, `vitepress build failed:\n${res.stdout}\n${res.stderr}`).toBe(0);
+  server = serveTree({ root: dist, base: "/theme/" });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  origin = `http://127.0.0.1:${server.address().port}/theme/`;
+});
+
+test.afterAll(async () => {
+  if (server) await new Promise((resolve) => server.close(resolve));
+  if (scratchDir) await fs.rm(scratchDir, { recursive: true, force: true });
+});
+
+const scope = (states, note) =>
+  verification({ component: "page", category: "enhancements", states, variants: ["docs-shell"], note });
+const article = (page) => page.locator(".docs-article .j3-scroll-area-viewport").first();
+const articleTop = (page) => article(page).evaluate((el) => Math.round(el.scrollTop));
+// The address changes before the new page is drawn, so a step on the new page waits for its title too.
+const arrived = async (page, url, title) => {
+  await expect(page).toHaveURL(url);
+  await expect(page.locator(".docs-page-head h1")).toHaveText(title);
+};
+const windowOverflow = (page) =>
+  page.evaluate(() => {
+    const root = document.documentElement;
+    return [root.scrollHeight - window.innerHeight, root.scrollWidth - window.innerWidth, window.scrollY];
+  });
+
+test(
+  "the article column scrolls, the outline follows it and the window stays still",
+  scope(["default"], "Outline link, active section and marker at 1440 px. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const active = page.locator('.docs-outline a[data-active="true"]');
+    await expect(active).toHaveText("Example");
+    await page.locator(".docs-outline").getByRole("link", { name: "API", exact: true }).click();
+    await expect(active).toHaveText("API");
+    expect(await articleTop(page)).toBeGreaterThan(200);
+    expect(await windowOverflow(page)).toEqual([0, 0, 0]);
+    await page.getByRole("button", { name: "Back to top" }).click();
+    await expect.poll(() => articleTop(page)).toBe(0);
+  },
+);
+
+test(
+  "a new page opens at its top and Back returns to the same place, also after a section link",
+  scope(["default"], "Pager link then browser Back from an address with a #section, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/#api`, { waitUntil: "networkidle" });
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    // A place that is not the section itself, so the browser's own jump to #api cannot pass for a restore.
+    await article(page).evaluate((el) => { el.scrollTop = 150; });
+    await expect.poll(() => articleTop(page)).toBe(150);
+    await page.locator(".docs-footer a").last().dispatchEvent("click");
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await expect.poll(() => articleTop(page)).toBe(0);
+    await page.goBack();
+    await arrived(page, /j3button\/#api$/, "J3Button");
+    await expect.poll(() => articleTop(page)).toBe(150);
+  },
+);
+
+test(
+  "Back returns to the last place even when a link is followed before the scroll event",
+  scope(["default"], "A scroll and a pager link in one task, so no frame passes between them."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/#api`, { waitUntil: "networkidle" });
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await article(page).evaluate((el) => {
+      el.scrollTop = 150;
+      [...document.querySelectorAll(".docs-footer a")].at(-1).click();
+    });
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await page.goBack();
+    await arrived(page, /j3button\/#api$/, "J3Button");
+    await expect.poll(() => articleTop(page)).toBe(150);
+  },
+);
+
+test(
+  "Back within one page returns to its place, and a later link to that page still opens at the top",
+  scope(["default"], "Two history entries of one page, then an ordinary link to a page visited before."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3buttongroup/`, { waitUntil: "networkidle" });
+    // Leave and return first: only then do both history entries share one loaded page.
+    await page.locator(".docs-footer a").first().dispatchEvent("click");
+    await arrived(page, /j3button\/$/, "J3Button");
+    await expect.poll(() => articleTop(page)).toBe(0);
+    await article(page).evaluate((el) => { el.scrollTop = 120; });
+    await page.waitForTimeout(100);
+    await page.locator(".docs-outline").getByRole("link", { name: "API", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await page.goBack();
+    await arrived(page, /j3button\/$/, "J3Button");
+    await expect.poll(() => articleTop(page)).toBe(120);
+    await page.locator(".docs-footer a").last().dispatchEvent("click");
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await page.locator(".docs-footer a").first().dispatchEvent("click");
+    await arrived(page, /j3button\/$/, "J3Button");
+    await page.waitForTimeout(200);
+    expect(await articleTop(page)).toBe(0);
+  },
+);
+
+test(
+  "Back returns to the place on the page the reader landed on, however late its data arrives",
+  scope(["default"], "Landing page with only its small first script, whose full script is held back 300 ms."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    let held = 0;
+    await page.route(/components_j3button_index\.md\.[^/]*(?<!\.lean)\.js$/, async (route) => {
+      held += 1;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.continue();
+    });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    held = 0;
+    const outline = page.locator(".docs-outline");
+    await outline.getByRole("link", { name: "API", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await article(page).evaluate((el) => { el.scrollTop = 120; });
+    await page.waitForTimeout(100);
+    await outline.getByRole("link", { name: "States", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    const states = await articleTop(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/#api$/);
+    // Long enough for the held script, the late jump to #api and the restore after it.
+    await page.waitForTimeout(700);
+    expect(held, "the full page script was fetched on Back").toBeGreaterThan(0);
+    expect(await articleTop(page)).toBe(120);
+    await page.goForward();
+    await expect(page).toHaveURL(/#states$/);
+    await expect.poll(() => articleTop(page)).toBe(states);
+  },
+);
+
+test(
+  "a link to the section already in the address goes there again",
+  scope(["default"], "The same outline link used twice with a scroll between, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const link = page.locator(".docs-outline").getByRole("link", { name: "API", exact: true });
+    await link.click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    const section = await articleTop(page);
+    await article(page).evaluate((el) => { el.scrollTop = 120; });
+    await page.waitForTimeout(100);
+    await link.click();
+    // Past the two frames in which a saved place would be put back.
+    await page.waitForTimeout(300);
+    expect(await articleTop(page)).toBe(section);
+  },
+);
+
+test(
+  "a #section typed in the address bar and an index.html address keep their places too",
+  scope(["default"], "location.hash stands in for typing. Then Back to a landing address ending in index.html."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const scrollArticle = async (top) => {
+      await article(page).evaluate((el, value) => { el.scrollTop = value; }, top);
+      await page.waitForTimeout(100);
+    };
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await scrollArticle(120);
+    await page.evaluate(() => { window.location.hash = "states"; });
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await scrollArticle(300);
+    await page.goBack();
+    await expect.poll(() => articleTop(page)).toBe(120);
+    await page.goForward();
+    await expect.poll(() => articleTop(page)).toBe(300);
+
+    await page.goto(`${origin}components/j3button/index.html`, { waitUntil: "networkidle" });
+    await scrollArticle(120);
+    await page.locator(".docs-footer a").last().dispatchEvent("click");
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await scrollArticle(200);
+    await page.goBack();
+    await expect(page.locator(".docs-page-head h1")).toHaveText("J3Button");
+    await expect.poll(() => articleTop(page)).toBe(120);
+  },
+);
+
+test(
+  "the focus follows a page change and Back to top to the page title",
+  scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-footer a").last().focus();
+    await page.keyboard.press("Enter");
+    await arrived(page, /j3buttongroup\/$/, "J3ButtonGroup");
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+    await page.getByRole("button", { name: "Back to top" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
+  },
+);
+
+test(
+  "the outline still follows the article after a 404 page, and ignores an outline inside an example",
+  scope(["default"], "In-site link from the 404 page, then the J3DocsOutline page's own live example."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    // An in-site link to a missing page shows the 404 layout without a reload, which removes the article.
+    await page.locator(".docs-footer a").last().evaluate((el) => { el.setAttribute("href", "/theme/no-such-page/"); el.click(); });
+    await expect(page.locator("#not-found-title")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator(".docs-page-head h1")).toHaveText("J3Button");
+    const active = page.locator('.docs-outline a[data-active="true"]');
+    await article(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(active).toHaveText("Related");
+
+    await page.goto(`${origin}components/j3docsoutline/`, { waitUntil: "networkidle" });
+    await article(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await expect(active).toHaveText("Related");
+    const offsets = () => page.locator(".docs-outline").evaluate((outline) => {
+      const marker = outline.querySelector(".j3-docs-outline-marker").getBoundingClientRect();
+      const link = outline.querySelector('a[data-active="true"]').getBoundingClientRect();
+      return Math.round(Math.abs(marker.top - link.top));
+    });
+    await expect.poll(offsets).toBeLessThanOrEqual(1);
+  },
+);
+
+test(
+  "the folded search button shows its whole focus ring",
+  scope(["focus-visible"], "Every ancestor inside the bar leaves room for the ring at 1024 and 412 px."),
+  async ({ page }) => {
+    for (const width of [1024, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+      const search = page.getByRole("button", { name: "Search docs" });
+      await page.locator(".docs-brand").focus();
+      await page.keyboard.press("Tab");
+      await expect(search).toBeFocused();
+      const clippers = await search.evaluate((button) => {
+        const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(button);
+        const reach = outlineStyle === "none" ? NaN : parseFloat(outlineWidth) + parseFloat(outlineOffset);
+        const ring = button.getBoundingClientRect();
+        const found = Number.isFinite(reach) && reach > 0 ? [] : ["no ring"];
+        for (let el = button.parentElement; el && el !== document.body; el = el.parentElement) {
+          const box = el.getBoundingClientRect();
+          const clips = getComputedStyle(el).overflowX !== "visible";
+          if (clips && (box.left > ring.left - reach || box.right < ring.right + reach)) found.push(el.className);
+        }
+        return found;
+      });
+      expect(clippers, `${width} px`).toEqual([]);
+    }
+  },
+);
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test(
+    "the primary sections are plain links and a phone keeps the sidebar",
+    scope(["default"], "JavaScript disabled at 1440 and 412 px."),
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${origin}components/j3button/`);
+      const sections = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
+      await expect(sections.filter({ hasText: "Components" })).toHaveAttribute("aria-current", "page");
+      await sections.filter({ hasText: "Tokens" }).click();
+      await expect(page).toHaveURL(/tokens\/$/);
+      await page.setViewportSize({ width: 412, height: 900 });
+      await expect(page.locator(".docs-side")).toBeVisible();
+      await expect(page.locator(".docs-nav-toggle")).toBeHidden();
+      await expect(page.locator(".docs-contents-menu")).toBeHidden();
+    },
+  );
+});
+
+test(
+  "phones browse the docs in a drawer and jump through the Contents menu",
+  scope(["default", "expanded"], "Drawer and Contents menu at 412 px with a fine pointer."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    expect(await windowOverflow(page)).toEqual([0, 0, 0]);
+    await page.getByRole("button", { name: "Contents" }).click();
+    await page.getByRole("menuitem", { name: "API", exact: true }).click();
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(200);
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    const drawer = page.locator("dialog[open]");
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("link", { name: "Principles", exact: true }).click();
+    await expect(page).toHaveURL(/principles\/$/);
+    await expect(drawer).toHaveCount(0);
+  },
+);
+
+test(
+  "turning Motion off in Settings reaches the whole page",
+  scope(["default"], "Settings popover switch and the provider's motion mark."),
+  async ({ page }) => {
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("switch", { name: "Motion" }).click();
+    await expect(page.locator(".docs-app")).toHaveAttribute("data-j3-motion", "reduce");
+  },
+);

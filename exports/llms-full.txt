@@ -3900,12 +3900,12 @@ import { J3Cluster, J3Link } from "@j3w1/ui";
 
 <template>
   <J3Cluster :gap="16">
-    <J3Link href="#changelog" label="Read the changelog" />
-    <J3Link to="/docs/tokens" label="Tokens route" />
+    <J3Link href="#usage" label="Read the changelog" />
+    <J3Link to="#api" label="Tokens route" />
     <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
     <J3Link href="/archive/2025" disabled>Archived link</J3Link>
   </J3Cluster>
-  <p>Check the <J3Link href="#contrast">colour contrast table</J3Link> before changing the palette.</p>
+  <p>Check the <J3Link href="#accessibility">colour contrast table</J3Link> before changing the palette.</p>
 </template>
 ```
 
@@ -10967,10 +10967,10 @@ Group financial movements by day with sticky day totals, circular kind icons, ev
 import { J3Ledger, type J3LedgerItem } from "@j3w1/ui";
 
 const items: readonly J3LedgerItem[] = [
-  { id: "mv-1", day: "Today · Dec 14", title: "Container deposit settlement", counterparty: "Bramblequay Freight Ltd", time: "14:08", kind: "out", amount: 18400, currency: "USD", status: "matched", statusLabel: "Matched · R12", evidence: "Wire #W12", showCode: false },
-  { id: "mv-2", day: "Today · Dec 14", title: "Inbound retail sweep", counterparty: "Larkspur Port Clearing", time: "11:42", kind: "in", amount: 26500, currency: "USD", status: "settled", statusLabel: "Settled", evidence: "Receipt #R09", showCode: false },
+  { id: "mv-1", day: "Today · Dec 14", title: "Container deposit settlement", counterparty: "Bramblequay Freight Ltd", time: "14:08", kind: "out", amount: 18400, currency: "USD", status: "matched", statusLabel: "Matched · R12", evidence: "Wire #W12", evidenceHref: "#usage", showCode: false },
+  { id: "mv-2", day: "Today · Dec 14", title: "Inbound retail sweep", counterparty: "Larkspur Port Clearing", time: "11:42", kind: "in", amount: 26500, currency: "USD", status: "settled", statusLabel: "Settled", evidence: "Receipt #R09", evidenceHref: "#usage", showCode: false },
   { id: "mv-3", day: "Today · Dec 14", title: "FX conversion USD → CNY", counterparty: "Alderstone Treasury Desk", time: "09:15", kind: "exchange", amount: 10000, currency: "USD", status: "pending", statusLabel: "Pending", initials: "MT", showCode: true },
-  { id: "mv-4", day: "Yesterday · Dec 13", title: "Carton printing balance", counterparty: "Tallowbox Packaging Co", time: "17:20", kind: "out", amount: 4320.5, currency: "USD", status: "matched", statusLabel: "Matched", evidence: "Inv #SP-441", showCode: false },
+  { id: "mv-4", day: "Yesterday · Dec 13", title: "Carton printing balance", counterparty: "Tallowbox Packaging Co", time: "17:20", kind: "out", amount: 4320.5, currency: "USD", status: "matched", statusLabel: "Matched", evidence: "Inv #SP-441", evidenceHref: "#usage", showCode: false },
   { id: "mv-5", day: "Yesterday · Dec 13", title: "Customs brokerage hold", counterparty: "Pacific Basin Agency", time: "15:05", kind: "fee", amount: 640, currency: "USD", status: "declined", statusLabel: "Declined", initials: "PB", showCode: false },
   { id: "mv-6", day: "Yesterday · Dec 13", title: "Distributor invoice settle", counterparty: "L. Morales · West Coast", time: "10:30", kind: "in", amount: 12950, currency: "USD", status: "settled", statusLabel: "Settled", initials: "LM", showCode: false },
 ];
@@ -14178,7 +14178,7 @@ function apply({ id, value }: J3SettingsChange) {
 </script>
 
 <template>
-  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api-keys' }" @change="apply" />
+  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#api' }" @change="apply" />
 </template>
 ```
 
@@ -14303,7 +14303,7 @@ const code = '<J3Status state="ok" label="Delivered" />';
 </script>
 
 <template>
-  <J3ExampleFrame :code="code" playground="playground-j3status">
+  <J3ExampleFrame :code="code" playground="#usage">
     <J3Status state="ok" label="Delivered" />
   </J3ExampleFrame>
 </template>
@@ -14591,7 +14591,7 @@ const text = "# Welcome\n\nCopy or read this page as Markdown.";
     :text="text"
     :markdown="markdown"
     edit-href="https://github.com/j3w1/theme/edit/v5/README.md"
-    playground="playground-j3status"
+    playground="#usage"
     @toggle="(next) => { markdown = next; }"
   />
 </template>
@@ -14774,7 +14774,7 @@ const items = [
 </script>
 
 <template>
-  <J3DocsOutline :items="items" active="usage" prefix="j3docsoutline-" />
+  <J3DocsOutline :items="items" active="usage" />
 </template>
 ```
 
@@ -14868,8 +14868,8 @@ import { J3Pager } from "@j3w1/ui/docs";
 
 <template>
   <J3Pager
-    :previous="{ label: 'Getting started', id: 'build-docs-getting-started' }"
-    :next="{ label: 'Reference', id: 'build-docs-reference' }"
+    :previous="{ label: 'Getting started', id: 'usage' }"
+    :next="{ label: 'Reference', id: 'api' }"
   />
 </template>
 ```
@@ -15203,11 +15203,11 @@ import { J3SkipLink } from "@j3w1/ui";
 
 <template>
   <!-- First in the page, before the app bar. Press Tab to reveal it. -->
-  <J3SkipLink href="#main" label="Skip to content" />
+  <J3SkipLink href="#workboard" label="Skip to content" />
   <header>App bar</header>
-  <main id="main">
-    <h1>Workboard</h1>
-  </main>
+  <section id="workboard">
+    <strong>Workboard</strong>
+  </section>
 </template>
 ```
 
@@ -15297,10 +15297,10 @@ Show the path to the current page and let people return to a parent.
 import { ref } from "vue";
 import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
-// Collapsed middle levels are held and arrive with J3Menu (C2-12); until then the full trail renders.
+// The full trail renders: every level stays visible.
 const trail: J3BreadcrumbItem[] = [
-  { label: "Library", href: "#library" },
-  { label: "Gallery", href: "#gallery" },
+  { label: "Library", href: "#usage" },
+  { label: "Gallery", href: "#examples" },
   { label: "Workboard" },
 ];
 const picked = ref("");
@@ -15492,7 +15492,7 @@ import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
 <template>
   <J3Grid :min="220">
     <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
-    <J3Card title="All shipments" href="#shipments">Open the shipment list.</J3Card>
+    <J3Card title="All shipments" href="#usage">Open the shipment list.</J3Card>
     <J3Card title="Delivery" loading>
       <template #actions><J3Button>Show result</J3Button></template>
       Delivery window confirmed.
@@ -15596,12 +15596,12 @@ const sections: J3SidebarNavGroup[] = [
   {
     id: "workspace", label: "Workspace", icon: "folder", items: [
       { caption: "Reports" },
-      { label: "Overview", value: "overview", href: "#overview" },
-      { label: "Releases", value: "releases", href: "#releases", count: 3 },
+      { label: "Overview", value: "overview", href: "#usage" },
+      { label: "Releases", value: "releases", href: "#examples", count: 3 },
       { label: "Billing", value: "billing", disabled: true },
     ],
   },
-  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#profile" }] },
+  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#api" }] },
 ];
 </script>
 
@@ -15720,7 +15720,7 @@ import { J3Prose } from "@j3w1/ui";
 
 const notes = `## Packing notes
 
-Every carton gets **one label** and *one mark*. Read [the label guide](#j3barcodelabel) or the [1688 seller page](https://www.1688.com/).
+Every carton gets **one label** and *one mark*. Read [the label guide](#usage) or the [1688 seller page](https://www.1688.com/).
 
 - Print at \`40 × 20 mm\`
 - Check the code band
@@ -16066,7 +16066,7 @@ import { J3HoverCard, J3Stack, J3Text } from "@j3w1/ui";
 
 <template>
   <J3HoverCard label="Token accent">
-    <a href="#tokens">--accent</a>
+    <a href="#usage">--accent</a>
     <template #card>
       <J3Stack :gap="4">
         <J3Text kind="strong" text="--accent" />

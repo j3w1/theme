@@ -77,6 +77,10 @@
         "j3panel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3provider",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -159,6 +163,10 @@
         "j3pageheader"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3scrollarea",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -227,6 +235,10 @@
         "j3grid"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3stack",
       "group": "Layout > Arrange",
       "import": "@j3w1/ui",
@@ -284,6 +296,10 @@
         "j3grid"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3cluster",
       "group": "Layout > Arrange",
       "import": "@j3w1/ui",
@@ -350,6 +366,10 @@
         "j3cluster"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3grid",
       "group": "Layout > Arrange",
       "import": "@j3w1/ui",
@@ -399,6 +419,10 @@
         "j3platformmark"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3icon",
       "group": "Text and content > Icons and marks",
       "import": "@j3w1/ui",
@@ -458,6 +482,10 @@
         "j3match"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3kbd",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -522,6 +550,12 @@
         "j3tree"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers hear the plain text once. The highlighted words stay in reading order and add no tab stops."
+        ]
+      },
       "id": "j3match",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -613,6 +647,27 @@
         "forms"
       ],
       "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move focus to the button (skipped when disabled)."
+          ],
+          [
+            "Enter",
+            "Activate the focused button."
+          ],
+          [
+            "Space",
+            "Press and activate the focused button on key release."
+          ]
+        ],
+        "notes": [
+          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
+          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+        ]
+      },
       "id": "j3button",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -749,6 +804,10 @@
         "j3wizard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3field",
       "group": "Forms > Form structure",
       "import": "@j3w1/ui",
@@ -812,6 +871,10 @@
         "j3wizard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3fieldset",
       "group": "Forms > Form structure",
       "import": "@j3w1/ui",
@@ -911,6 +974,15 @@
         "j3segmented"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the current value. A partial group becomes checked."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3checkbox",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -1000,6 +1072,15 @@
         "j3segmented"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the setting. An unavailable switch is skipped."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3switch",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -1152,6 +1233,19 @@
         "forms"
       ],
       "change": "Use one labelled input. Pass external validation through error.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus the input, then its clear action when present."
+          ],
+          [
+            "Escape",
+            "Leave the draft intact. An enclosing dialog can still close."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3textfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -1300,6 +1394,10 @@
         "j3searchfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3textarea",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -1431,6 +1529,19 @@
         "forms"
       ],
       "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Adjust one step."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last allowed step."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3numberfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -1553,6 +1664,10 @@
         "j3numberfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3searchfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -1658,6 +1773,10 @@
         "j3fieldset"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3wizard",
       "group": "Forms > Form structure",
       "import": "@j3w1/ui",
@@ -1778,6 +1897,19 @@
         "j3segmented"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓ ← →",
+            "Move to the next enabled option and select it."
+          ],
+          [
+            "Tab",
+            "Enter or leave the group as one stop."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3radiogroup",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -1865,6 +1997,19 @@
         "j3switch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3segmented",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -2009,6 +2154,10 @@
         "j3colorfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3fileinput",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -2125,6 +2274,10 @@
         "j3splitbutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3copybutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2229,6 +2382,10 @@
         "j3splitbutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3togglebutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2297,6 +2454,19 @@
         "j3splitbutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Reach each action independently."
+          ],
+          [
+            "Enter Space",
+            "Activate the focused action."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3buttongroup",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2425,6 +2595,23 @@
         "j3switch"
       ],
       "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3select",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -2586,6 +2773,23 @@
         "j3range"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move between available times."
+          ],
+          [
+            "Enter",
+            "Choose a time."
+          ],
+          [
+            "Escape",
+            "Close the list."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3timepicker",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -2725,6 +2929,23 @@
         "j3colorfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3range",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -2846,6 +3067,23 @@
         "j3colorfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3rangeslider",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -2979,6 +3217,23 @@
         "j3switch"
       ],
       "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3multiselect",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -3095,6 +3350,19 @@
         "j3numberfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter ,",
+            "Add a unique label."
+          ],
+          [
+            "Backspace",
+            "Remove the last chip if the input is empty."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3taginput",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3243,6 +3511,19 @@
         "j3numberfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Commit the current value when it passes validation."
+          ],
+          [
+            "Escape",
+            "Discard the edit and restore trigger focus."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3inlineedit",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3364,6 +3645,10 @@
         "j3range"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3datepicker",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -3491,6 +3776,10 @@
         "j3range"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3colorfield",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -3610,6 +3899,10 @@
         "j3togglebutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3splitbutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -3726,6 +4019,10 @@
         "j3togglebutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3iconbutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -3804,6 +4101,10 @@
         "components"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3link",
       "group": "Actions > Links",
       "import": "@j3w1/ui",
@@ -3909,6 +4210,10 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3virtuallist",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -3999,6 +4304,10 @@
         "j3avatar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3status",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -4095,6 +4404,10 @@
         "j3documentcard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3thumbnail",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -4167,6 +4480,10 @@
         "j3hovercard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3tooltip",
       "group": "Overlays > Floating",
       "import": "@j3w1/ui",
@@ -4252,6 +4569,10 @@
         "j3hovercard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3popover",
       "group": "Overlays > Floating",
       "import": "@j3w1/ui",
@@ -4331,6 +4652,10 @@
         "j3match"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3text",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -4392,6 +4717,10 @@
         "j3kbd"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3relativetime",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -4475,6 +4804,19 @@
         "j3pageheader"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move the divider two percentage points."
+          ],
+          [
+            "Home End",
+            "Use the minimum or maximum split."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3splitter",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -4556,6 +4898,10 @@
         "j3panel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3page",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -4626,6 +4972,10 @@
         "j3panel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3pageheader",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -4713,6 +5063,23 @@
         "j3menu"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3commandpalette",
       "group": "Navigation > Commands",
       "import": "@j3w1/ui",
@@ -4828,6 +5195,19 @@
         "j3toolbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3tabs",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -4933,6 +5313,10 @@
         "j3skiplink"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3appbar",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -5019,6 +5403,23 @@
         "j3skiplink"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3workspaceswitcher",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -5107,6 +5508,15 @@
         "j3pagination"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Expand or collapse the focused row."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3disclosure",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -5217,6 +5627,23 @@
         "j3pagination"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through visible rows."
+          ],
+          [
+            "→ ←",
+            "Expand a folder, enter it or return to the parent."
+          ],
+          [
+            "Home End",
+            "Move to the first or last visible row."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3tree",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -5328,6 +5755,23 @@
         "j3commandpalette"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3menu",
       "group": "Navigation > Commands",
       "import": "@j3w1/ui",
@@ -5460,6 +5904,19 @@
         "scrollbar"
       ],
       "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3dialog",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -5583,6 +6040,19 @@
         "j3shortcutsdialog"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3drawer",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -5780,6 +6250,10 @@
         "j3avatar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3badge",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -5880,6 +6354,10 @@
         "j3avatar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3chip",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -5974,6 +6452,10 @@
         "j3status"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3avatar",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -6040,6 +6522,10 @@
         "j3loadingindicator"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3skeleton",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -6096,6 +6582,10 @@
         "j3skeleton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3loadingindicator",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -6189,6 +6679,10 @@
         "j3skeleton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3progress",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -6271,6 +6765,10 @@
         "j3skeleton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3routeprogress",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -6384,6 +6882,12 @@
         "j3amountfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce the direction, full amount and currency. Hidden amounts are announced as masked."
+        ]
+      },
       "id": "j3money",
       "group": "Finance > Amounts",
       "import": "@j3w1/ui",
@@ -6462,6 +6966,12 @@
         "j3amountfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The accessible name gives the base and quote codes in order."
+        ]
+      },
       "id": "j3currencycoin",
       "group": "Finance > Amounts",
       "import": "@j3w1/ui",
@@ -6559,6 +7069,10 @@
         "j3waitstate"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3emptystate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -6686,6 +7200,10 @@
         "j3waitstate"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3errorstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -6792,6 +7310,10 @@
         "j3errorstate"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3waitstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -6906,6 +7428,10 @@
         "j3statlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3stat",
       "group": "Data display > Values",
       "import": "@j3w1/ui",
@@ -6977,6 +7503,12 @@
         "j3stat"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Each figure follows its label in reading order."
+        ]
+      },
       "id": "j3statlist",
       "group": "Data display > Values",
       "import": "@j3w1/ui",
@@ -7053,6 +7585,10 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3descriptionlist",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -7134,6 +7670,10 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3timeline",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -7220,6 +7760,23 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus a task."
+          ],
+          [
+            "← →",
+            "Move it to an adjacent stage if capacity allows."
+          ],
+          [
+            "Escape",
+            "Cancel the current drag."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3board",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -7325,6 +7882,10 @@
         "j3toast"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3alert",
       "group": "Feedback > Messages",
       "import": "@j3w1/ui",
@@ -7433,6 +7994,10 @@
         "j3toast"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3banner",
       "group": "Feedback > Messages",
       "import": "@j3w1/ui",
@@ -7556,6 +8121,10 @@
         "j3banner"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3toast",
       "group": "Feedback > Messages",
       "import": "@j3w1/ui",
@@ -7713,6 +8282,23 @@
         "j3sparkline"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through data points or categories."
+          ],
+          [
+            "Home End",
+            "Inspect the first or last value."
+          ],
+          [
+            "Enter Space",
+            "Select the active value."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3chart",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -7837,6 +8423,19 @@
         "j3virtuallist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move an item using its reorder handle."
+          ],
+          [
+            "Escape",
+            "Cancel a drag."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3list",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -7963,6 +8562,10 @@
         "j3virtuallist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3listrow",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -8102,6 +8705,10 @@
         "j3virtuallist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3activityrow",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -8198,6 +8805,10 @@
         "j3chart"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3sparkline",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -8292,6 +8903,10 @@
         "j3heatmap"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3stackbar",
       "group": "Charts > Comparisons",
       "import": "@j3w1/ui",
@@ -8405,6 +9020,10 @@
         "j3uptimebar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3gauge",
       "group": "Charts > Status",
       "import": "@j3w1/ui",
@@ -8478,6 +9097,10 @@
         "j3uptimebar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3latency",
       "group": "Charts > Status",
       "import": "@j3w1/ui",
@@ -8570,6 +9193,23 @@
         "j3stackbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3heatmap",
       "group": "Charts > Comparisons",
       "import": "@j3w1/ui",
@@ -8663,6 +9303,23 @@
         "j3nodechip"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3funnel",
       "group": "Charts > Flows and pipelines",
       "import": "@j3w1/ui",
@@ -8761,6 +9418,23 @@
         "j3milestonetrack"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3gantt",
       "group": "Charts > Schedules",
       "import": "@j3w1/ui",
@@ -8851,6 +9525,23 @@
         "j3gantt"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3milestonetrack",
       "group": "Charts > Schedules",
       "import": "@j3w1/ui",
@@ -8941,6 +9632,23 @@
         "j3latency"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3uptimebar",
       "group": "Charts > Status",
       "import": "@j3w1/ui",
@@ -9087,6 +9795,10 @@
         "j3filterbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3table",
       "group": "Data display > Tables",
       "import": "@j3w1/ui",
@@ -9307,6 +10019,10 @@
         "j3filterbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3datatable",
       "group": "Data display > Tables",
       "import": "@j3w1/ui",
@@ -9407,6 +10123,10 @@
         "j3datatable"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3filterbar",
       "group": "Data display > Tables",
       "import": "@j3w1/ui",
@@ -9591,6 +10311,23 @@
         "j3nodechip"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through nodes in data order."
+          ],
+          [
+            "Enter Space",
+            "Select the focused node."
+          ],
+          [
+            "Tab",
+            "Reach zoom and fit controls independently."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3graph",
       "group": "Charts > Flows and pipelines",
       "import": "@j3w1/ui",
@@ -9739,6 +10476,10 @@
         "j3graph"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3nodechip",
       "group": "Charts > Flows and pipelines",
       "import": "@j3w1/ui",
@@ -9872,6 +10613,12 @@
         "j3watchlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce each rate change and its direction. Reduced motion disables the flash."
+        ]
+      },
       "id": "j3fxrate",
       "group": "Finance > Markets",
       "import": "@j3w1/ui",
@@ -10013,6 +10760,19 @@
         "j3watchlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Follow the fields from source to destination."
+          ],
+          [
+            "Enter Space",
+            "Swap currencies or confirm the conversion."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3fxconverter",
       "group": "Finance > Markets",
       "import": "@j3w1/ui",
@@ -10133,6 +10893,15 @@
         "j3watchlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3assetrow",
       "group": "Finance > Markets",
       "import": "@j3w1/ui",
@@ -10329,6 +11098,19 @@
         "j3assetrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3timerange",
       "group": "Finance > Markets",
       "import": "@j3w1/ui",
@@ -10439,6 +11221,15 @@
         "j3cashflow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Inspect the focused movement."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3ledger",
       "group": "Finance > Ledger",
       "import": "@j3w1/ui",
@@ -10551,6 +11342,15 @@
         "j3cashflow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3reconcile",
       "group": "Finance > Ledger",
       "import": "@j3w1/ui",
@@ -10685,6 +11485,17 @@
         "j3amountfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Use the eye button to hide or show amounts for the session."
+          ]
+        ],
+        "notes": [
+          "The eye button announces its state. Hidden values keep their space."
+        ]
+      },
       "id": "j3balancehero",
       "group": "Finance > Amounts",
       "import": "@j3w1/ui",
@@ -10812,6 +11623,19 @@
         "j3balancehero"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move between the limit, amount, currency and presets."
+          ],
+          [
+            "Ctrl V",
+            "Paste a value with a currency symbol or grouping commas."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3amountfield",
       "group": "Finance > Amounts",
       "import": "@j3w1/ui",
@@ -10893,6 +11717,19 @@
         "j3balancehero"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move to the next available action."
+          ],
+          [
+            "Enter Space",
+            "Run the focused action."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3quickactions",
       "group": "Finance > Amounts",
       "import": "@j3w1/ui",
@@ -10976,6 +11813,15 @@
         "j3cashflow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3allocationsplit",
       "group": "Finance > Ledger",
       "import": "@j3w1/ui",
@@ -11081,6 +11927,15 @@
         "j3allocationsplit"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3cashflow",
       "group": "Finance > Ledger",
       "import": "@j3w1/ui",
@@ -11189,6 +12044,12 @@
         "j3pnlcalendar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The meter announces the proportion used and the budget state."
+        ]
+      },
       "id": "j3budget",
       "group": "Finance > Planning",
       "import": "@j3w1/ui",
@@ -11283,6 +12144,15 @@
         "j3budget"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3pnlcalendar",
       "group": "Finance > Planning",
       "import": "@j3w1/ui",
@@ -11364,6 +12234,10 @@
         "j3icon"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3platformmark",
       "group": "Text and content > Icons and marks",
       "import": "@j3w1/ui",
@@ -11516,6 +12390,10 @@
         "j3remoteframe"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3barcodelabel",
       "group": "Documents and media > Media",
       "import": "@j3w1/ui",
@@ -11626,6 +12504,23 @@
         "j3thumbnail"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← → ↑ ↓",
+            "Move between documents."
+          ],
+          [
+            "Enter",
+            "Open the focused document."
+          ],
+          [
+            "Space",
+            "Toggle selection."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3documentgallery",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -11770,6 +12665,19 @@
         "j3thumbnail"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the document."
+          ],
+          [
+            "Space",
+            "Select the card. Hold the eye button to reveal the preview."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3documentcard",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -11964,6 +12872,10 @@
         "j3thumbnail"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3filebrowser",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -12058,6 +12970,39 @@
         "j3sheetviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between images."
+          ],
+          [
+            "I",
+            "Show or hide image details."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3imageviewer",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
@@ -12189,6 +13134,19 @@
         "j3sheetviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3lightbox",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
@@ -12312,6 +13270,10 @@
         "j3barcodelabel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3remoteframe",
       "group": "Documents and media > Media",
       "import": "@j3w1/ui",
@@ -12410,6 +13372,23 @@
         "j3lightbox"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3textviewer",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
@@ -12526,6 +13505,10 @@
         "j3diffview"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3code",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -12644,6 +13627,10 @@
         "j3editorsearch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3diffview",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -12753,6 +13740,10 @@
         "j3diagnostics"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3terminal",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",
@@ -12883,6 +13874,19 @@
         "j3diffview"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Ctrl S",
+            "Request a save from the owner of the model."
+          ],
+          [
+            "Tab",
+            "Move focus through Find, Copy and the edit surface."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3codeeditor",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -13049,6 +14053,23 @@
         "j3diffview"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Request the next match."
+          ],
+          [
+            "Shift Enter",
+            "Request the previous match."
+          ],
+          [
+            "Escape",
+            "Request dismissal."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3editorsearch",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -13134,6 +14155,10 @@
         "j3diagnostics"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3logviewer",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",
@@ -13218,6 +14243,10 @@
         "j3diagnostics"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3jsonviewer",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",
@@ -13298,6 +14327,10 @@
         "j3jsonviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3diagnostics",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",
@@ -13422,6 +14455,10 @@
         "components"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3settingspanel",
       "group": "Developer tools > Settings",
       "import": "@j3w1/ui",
@@ -13549,6 +14586,15 @@
         "j3dosanddonts"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Show or hide the source."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3exampleframe",
       "group": "Docs kit > Page content",
       "import": "@j3w1/ui/docs",
@@ -13634,6 +14680,23 @@
         "j3versionswitch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the search or follow a result."
+          ],
+          [
+            "↑ ↓",
+            "Change the active result."
+          ],
+          [
+            "Escape",
+            "Close the search."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3docssearch",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -13707,6 +14770,23 @@
         "j3docssearch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3versionswitch",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -13780,6 +14860,10 @@
         "j3dosanddonts"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3pageactions",
       "group": "Docs kit > Page content",
       "import": "@j3w1/ui/docs",
@@ -13849,6 +14933,10 @@
         "j3versionswitch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3docslayout",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -13920,6 +15008,10 @@
         "j3versionswitch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3docsoutline",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -13985,6 +15077,10 @@
         "j3docssearch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3pager",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -14051,6 +15147,10 @@
         "j3dosanddonts"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3apitable",
       "group": "Docs kit > Page content",
       "import": "@j3w1/ui/docs",
@@ -14119,6 +15219,10 @@
         "j3apitable"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3dosanddonts",
       "group": "Docs kit > Page content",
       "import": "@j3w1/ui/docs",
@@ -14183,6 +15287,10 @@
         "j3apitable"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3callout",
       "group": "Docs kit > Page content",
       "import": "@j3w1/ui/docs",
@@ -14259,6 +15367,10 @@
         "j3sidebarnav"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3skiplink",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -14331,6 +15443,10 @@
         "j3toolbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3breadcrumbs",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -14426,6 +15542,10 @@
         "j3pageheader"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3panel",
       "group": "Layout > Page",
       "import": "@j3w1/ui",
@@ -14518,6 +15638,10 @@
         "components"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3card",
       "group": "Layout > Surface",
       "import": "@j3w1/ui",
@@ -14613,6 +15737,23 @@
         "j3skiplink"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Toggle a group or select a button. Enter follows a link."
+          ],
+          [
+            "Tab",
+            "Move through visible controls."
+          ],
+          [
+            "Escape",
+            "Collapse the nearest group and return focus to its button."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3sidebarnav",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -14703,6 +15844,10 @@
         "j3match"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3prose",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -14813,6 +15958,10 @@
         "j3toolbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3pagination",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -14908,6 +16057,10 @@
         "j3pagination"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3toolbar",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -15020,6 +16173,10 @@
         "j3popover"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3hovercard",
       "group": "Overlays > Floating",
       "import": "@j3w1/ui",
@@ -15111,6 +16268,19 @@
         "j3drawer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3shortcutsdialog",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -15254,6 +16424,10 @@
         "j3composer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3messagelist",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -15457,6 +16631,10 @@
         "j3composer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3messagebubble",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",

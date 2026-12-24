@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 150,
+    "shippedComponents": 146,
     "pages": 41,
     "total": 194
   },
@@ -32,6 +32,10 @@
         "j3virtuallist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3activityrow/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3activityrow.md"
@@ -62,6 +66,10 @@
         "j3toast"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3alert/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3alert.md"
@@ -89,6 +97,15 @@
         "j3cashflow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3allocationsplit/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3allocationsplit.md"
@@ -116,6 +133,19 @@
         "j3balancehero"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move between the limit, amount, currency and presets."
+          ],
+          [
+            "Ctrl V",
+            "Paste a value with a currency symbol or grouping commas."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3amountfield/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3amountfield.md"
@@ -140,6 +170,10 @@
         "j3dosanddonts"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3apitable/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3apitable.md"
@@ -169,6 +203,10 @@
         "j3skiplink"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3appbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
@@ -196,6 +234,15 @@
         "j3watchlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3assetrow/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3assetrow.md"
@@ -228,6 +275,10 @@
         "j3status"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3avatar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3avatar.md"
@@ -252,6 +303,10 @@
         "j3avatar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3badge/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3badge.md"
@@ -280,6 +335,17 @@
         "j3amountfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Use the eye button to hide or show amounts for the session."
+          ]
+        ],
+        "notes": [
+          "The eye button announces its state. Hidden values keep their space."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3balancehero/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3balancehero.md"
@@ -303,6 +369,10 @@
         "j3toast"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3banner/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3banner.md"
@@ -328,6 +398,10 @@
         "j3remoteframe"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3barcodelabel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
@@ -353,6 +427,23 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus a task."
+          ],
+          [
+            "← →",
+            "Move it to an adjacent stage if capacity allows."
+          ],
+          [
+            "Escape",
+            "Cancel the current drag."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3board/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3board.md"
@@ -382,6 +473,10 @@
         "j3toolbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3breadcrumbs.md"
@@ -407,6 +502,12 @@
         "j3pnlcalendar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The meter announces the proportion used and the budget state."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3budget/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3budget.md"
@@ -439,6 +540,27 @@
         "forms"
       ],
       "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move focus to the button (skipped when disabled)."
+          ],
+          [
+            "Enter",
+            "Activate the focused button."
+          ],
+          [
+            "Space",
+            "Press and activate the focused button on key release."
+          ]
+        ],
+        "notes": [
+          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
+          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3button/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3button.md"
@@ -469,6 +591,19 @@
         "j3splitbutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Reach each action independently."
+          ],
+          [
+            "Enter Space",
+            "Activate the focused action."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3buttongroup/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3buttongroup.md"
@@ -494,6 +629,10 @@
         "j3apitable"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3callout.md"
@@ -523,6 +662,10 @@
         "components"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3card/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3card.md"
@@ -550,6 +693,15 @@
         "j3allocationsplit"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3cashflow/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3cashflow.md"
@@ -578,6 +730,23 @@
         "j3sparkline"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through data points or categories."
+          ],
+          [
+            "Home End",
+            "Inspect the first or last value."
+          ],
+          [
+            "Enter Space",
+            "Select the active value."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3chart/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3chart.md"
@@ -608,9 +777,13 @@
         "j3composer"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3chatrow/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3chatrow.md"
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3checkbox",
@@ -640,6 +813,15 @@
         "j3segmented"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the current value. A partial group becomes checked."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3checkbox/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3checkbox.md"
@@ -671,6 +853,10 @@
         "j3avatar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3chip/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3chip.md"
@@ -694,6 +880,10 @@
         "j3grid"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3cluster/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3cluster.md"
@@ -718,6 +908,10 @@
         "j3diffview"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3code/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3code.md"
@@ -747,6 +941,19 @@
         "j3diffview"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Ctrl S",
+            "Request a save from the owner of the model."
+          ],
+          [
+            "Tab",
+            "Move focus through Find, Copy and the edit surface."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3codeeditor/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3codeeditor.md"
@@ -777,6 +984,10 @@
         "j3range"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3colorfield/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3colorfield.md"
@@ -804,6 +1015,23 @@
         "j3menu"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3commandpalette/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3commandpalette.md"
@@ -835,9 +1063,22 @@
         "j3messagebubble"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3composer/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3composer.md"
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Send a nonempty reply."
+          ],
+          [
+            "Shift Enter",
+            "Insert a new line."
+          ]
+        ],
+        "notes": []
+      },
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3confirmdialog",
@@ -851,7 +1092,9 @@
           "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
         ],
         "dont": [
-          "Don’t rely on native window.confirm() or mismatch title and body copy."
+          "Don’t rely on native",
+          "window.confirm()",
+          "or mismatch title and body copy."
         ]
       },
       "states": [
@@ -865,9 +1108,22 @@
         "j3shortcutsdialog"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3confirmdialog/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3confirmdialog.md"
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3copybutton",
@@ -904,6 +1160,10 @@
         "j3splitbutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3copybutton/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3copybutton.md"
@@ -930,6 +1190,12 @@
         "j3amountfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The accessible name gives the base and quote codes in order."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3currencycoin/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3currencycoin.md"
@@ -958,6 +1224,10 @@
         "j3filterbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3datatable/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3datatable.md"
@@ -992,6 +1262,10 @@
         "j3range"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3datepicker/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3datepicker.md"
@@ -1021,6 +1295,10 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3descriptionlist/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3descriptionlist.md"
@@ -1051,6 +1329,10 @@
         "j3jsonviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3diagnostics/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3diagnostics.md"
@@ -1079,6 +1361,19 @@
         "scrollbar"
       ],
       "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3dialog/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3dialog.md"
@@ -1109,6 +1404,10 @@
         "j3editorsearch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3diffview/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3diffview.md"
@@ -1139,6 +1438,15 @@
         "j3pagination"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Expand or collapse the focused row."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3disclosure/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3disclosure.md"
@@ -1163,6 +1471,10 @@
         "j3versionswitch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3docslayout/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3docslayout.md"
@@ -1187,6 +1499,10 @@
         "j3versionswitch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3docsoutline/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3docsoutline.md"
@@ -1211,6 +1527,23 @@
         "j3versionswitch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the search or follow a result."
+          ],
+          [
+            "↑ ↓",
+            "Change the active result."
+          ],
+          [
+            "Escape",
+            "Close the search."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
@@ -1239,6 +1572,19 @@
         "j3thumbnail"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the document."
+          ],
+          [
+            "Space",
+            "Select the card. Hold the eye button to reveal the preview."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3documentcard/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3documentcard.md"
@@ -1266,6 +1612,23 @@
         "j3thumbnail"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← → ↑ ↓",
+            "Move between documents."
+          ],
+          [
+            "Enter",
+            "Open the focused document."
+          ],
+          [
+            "Space",
+            "Toggle selection."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3documentgallery/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3documentgallery.md"
@@ -1292,6 +1655,35 @@
         "j3sheetviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between pages."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": false,
       "docsUrl": null,
       "markdownUrl": null
@@ -1316,6 +1708,10 @@
         "j3apitable"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3dosanddonts/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3dosanddonts.md"
@@ -1345,6 +1741,19 @@
         "j3shortcutsdialog"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3drawer/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3drawer.md"
@@ -1376,6 +1785,23 @@
         "j3diffview"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Request the next match."
+          ],
+          [
+            "Shift Enter",
+            "Request the previous match."
+          ],
+          [
+            "Escape",
+            "Request dismissal."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3editorsearch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3editorsearch.md"
@@ -1404,6 +1830,10 @@
         "j3waitstate"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3emptystate/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3emptystate.md"
@@ -1432,6 +1862,10 @@
         "j3waitstate"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3errorstate/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3errorstate.md"
@@ -1456,6 +1890,15 @@
         "j3dosanddonts"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Show or hide the source."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3exampleframe/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3exampleframe.md"
@@ -1485,6 +1928,10 @@
         "j3wizard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3field/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3field.md"
@@ -1513,6 +1960,10 @@
         "j3wizard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3fieldset/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3fieldset.md"
@@ -1542,6 +1993,10 @@
         "j3thumbnail"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3filebrowser/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filebrowser.md"
@@ -1572,6 +2027,10 @@
         "j3colorfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3fileinput/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3fileinput.md"
@@ -1595,6 +2054,10 @@
         "j3datatable"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3filterbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filterbar.md"
@@ -1620,6 +2083,23 @@
         "j3nodechip"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3funnel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3funnel.md"
@@ -1647,6 +2127,19 @@
         "j3watchlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Follow the fields from source to destination."
+          ],
+          [
+            "Enter Space",
+            "Swap currencies or confirm the conversion."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3fxconverter/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3fxconverter.md"
@@ -1675,6 +2168,12 @@
         "j3watchlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce each rate change and its direction. Reduced motion disables the flash."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3fxrate/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3fxrate.md"
@@ -1699,6 +2198,23 @@
         "j3milestonetrack"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3gantt.md"
@@ -1725,6 +2241,10 @@
         "j3uptimebar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3gauge/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3gauge.md"
@@ -1748,6 +2268,23 @@
         "j3nodechip"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through nodes in data order."
+          ],
+          [
+            "Enter Space",
+            "Select the focused node."
+          ],
+          [
+            "Tab",
+            "Reach zoom and fit controls independently."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3graph/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3graph.md"
@@ -1771,6 +2308,10 @@
         "j3cluster"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3grid/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3grid.md"
@@ -1795,6 +2336,23 @@
         "j3stackbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3heatmap/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3heatmap.md"
@@ -1818,6 +2376,10 @@
         "j3popover"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3hovercard/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3hovercard.md"
@@ -1840,6 +2402,10 @@
         "j3platformmark"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
@@ -1873,6 +2439,10 @@
         "j3togglebutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3iconbutton/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3iconbutton.md"
@@ -1899,6 +2469,39 @@
         "j3sheetviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between images."
+          ],
+          [
+            "I",
+            "Show or hide image details."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3imageviewer/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3imageviewer.md"
@@ -1929,6 +2532,19 @@
         "j3numberfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Commit the current value when it passes validation."
+          ],
+          [
+            "Escape",
+            "Discard the edit and restore trigger focus."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3inlineedit.md"
@@ -1958,6 +2574,10 @@
         "j3diagnostics"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3jsonviewer/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3jsonviewer.md"
@@ -1987,6 +2607,10 @@
         "j3match"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3kbd/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3kbd.md"
@@ -2010,6 +2634,10 @@
         "j3uptimebar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3latency/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3latency.md"
@@ -2037,6 +2665,15 @@
         "j3cashflow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Inspect the focused movement."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3ledger/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3ledger.md"
@@ -2066,6 +2703,19 @@
         "j3sheetviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3lightbox/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3lightbox.md"
@@ -2096,6 +2746,10 @@
         "components"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3link/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3link.md"
@@ -2126,6 +2780,19 @@
         "j3virtuallist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move an item using its reorder handle."
+          ],
+          [
+            "Escape",
+            "Cancel a drag."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3list/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3list.md"
@@ -2150,6 +2817,10 @@
         "j3virtuallist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3listrow/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3listrow.md"
@@ -2180,6 +2851,10 @@
         "j3skeleton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3loadingindicator/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3loadingindicator.md"
@@ -2209,6 +2884,10 @@
         "j3diagnostics"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3logviewer/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3logviewer.md"
@@ -2235,6 +2914,12 @@
         "j3tree"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers hear the plain text once. The highlighted words stay in reading order and add no tab stops."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3match/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3match.md"
@@ -2262,6 +2947,23 @@
         "j3commandpalette"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3menu/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3menu.md"
@@ -2294,6 +2996,10 @@
         "j3composer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3messagebubble/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3messagebubble.md"
@@ -2323,6 +3029,10 @@
         "j3composer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3messagelist/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3messagelist.md"
@@ -2347,6 +3057,23 @@
         "j3gantt"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3milestonetrack/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3milestonetrack.md"
@@ -2378,6 +3105,12 @@
         "j3amountfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce the direction, full amount and currency. Hidden amounts are announced as masked."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3money/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3money.md"
@@ -2408,6 +3141,23 @@
         "j3switch"
       ],
       "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3multiselect/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3multiselect.md"
@@ -2431,6 +3181,10 @@
         "j3graph"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3nodechip/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3nodechip.md"
@@ -2460,6 +3214,19 @@
         "forms"
       ],
       "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Adjust one step."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last allowed step."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3numberfield/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3numberfield.md"
@@ -2484,6 +3251,10 @@
         "j3panel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3page/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3page.md"
@@ -2509,6 +3280,10 @@
         "j3dosanddonts"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pageactions/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pageactions.md"
@@ -2533,6 +3308,10 @@
         "j3panel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pageheader/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pageheader.md"
@@ -2558,6 +3337,10 @@
         "j3docssearch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pager.md"
@@ -2587,6 +3370,10 @@
         "j3toolbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pagination/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pagination.md"
@@ -2611,6 +3398,10 @@
         "j3pageheader"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3panel.md"
@@ -2633,6 +3424,10 @@
         "j3icon"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3platformmark/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3platformmark.md"
@@ -2657,6 +3452,15 @@
         "j3budget"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pnlcalendar.md"
@@ -2685,6 +3489,10 @@
         "j3hovercard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3popover/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3popover.md"
@@ -2713,6 +3521,21 @@
         "j3assetrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next price."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last price."
+          ]
+        ],
+        "notes": [
+          "The chart label includes the price and currency. The current value also appears above the plot."
+        ]
+      },
       "shipped": false,
       "docsUrl": null,
       "markdownUrl": null
@@ -2743,6 +3566,10 @@
         "j3skeleton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3progress/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3progress.md"
@@ -2772,6 +3599,10 @@
         "j3match"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3prose/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3prose.md"
@@ -2806,6 +3637,10 @@
         "j3panel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3provider.md"
@@ -2831,6 +3666,19 @@
         "j3balancehero"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move to the next available action."
+          ],
+          [
+            "Enter Space",
+            "Run the focused action."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3quickactions/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3quickactions.md"
@@ -2861,6 +3709,19 @@
         "j3segmented"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓ ← →",
+            "Move to the next enabled option and select it."
+          ],
+          [
+            "Tab",
+            "Enter or leave the group as one stop."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3radiogroup/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3radiogroup.md"
@@ -2891,6 +3752,23 @@
         "j3colorfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3range/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3range.md"
@@ -2919,6 +3797,23 @@
         "j3colorfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3rangeslider/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3rangeslider.md"
@@ -2948,6 +3843,15 @@
         "j3cashflow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3reconcile/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3reconcile.md"
@@ -2977,6 +3881,10 @@
         "j3kbd"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3relativetime/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3relativetime.md"
@@ -3003,6 +3911,10 @@
         "j3barcodelabel"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3remoteframe/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3remoteframe.md"
@@ -3033,6 +3945,10 @@
         "j3skeleton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3routeprogress/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3routeprogress.md"
@@ -3057,6 +3973,10 @@
         "j3pageheader"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3scrollarea/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3scrollarea.md"
@@ -3088,6 +4008,10 @@
         "j3numberfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3searchfield/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3searchfield.md"
@@ -3118,6 +4042,19 @@
         "j3switch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3segmented/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3segmented.md"
@@ -3148,6 +4085,23 @@
         "j3switch"
       ],
       "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
@@ -3175,6 +4129,10 @@
         "components"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3settingspanel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3settingspanel.md"
@@ -3201,6 +4159,47 @@
         "j3lightbox"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "← → ↑ ↓",
+            "Move the selected cell."
+          ],
+          [
+            "Shift →",
+            "Extend the range. Hold Control or Command while selecting to add a range."
+          ],
+          [
+            "Ctrl A",
+            "Select the full sheet."
+          ],
+          [
+            "Tab Enter",
+            "Move across or down. Shift reverses direction."
+          ],
+          [
+            "Home End",
+            "Move to the first or last column. Control or Command with an arrow jumps to the edge."
+          ],
+          [
+            "Ctrl C",
+            "Copy the selection as tab-separated values."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": false,
       "docsUrl": null,
       "markdownUrl": null
@@ -3230,6 +4229,19 @@
         "j3drawer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3shortcutsdialog.md"
@@ -3260,6 +4272,23 @@
         "j3skiplink"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Toggle a group or select a button. Enter follows a link."
+          ],
+          [
+            "Tab",
+            "Move through visible controls."
+          ],
+          [
+            "Escape",
+            "Collapse the nearest group and return focus to its button."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
@@ -3289,6 +4318,10 @@
         "j3loadingindicator"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3skeleton/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3skeleton.md"
@@ -3322,6 +4355,10 @@
         "j3sidebarnav"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3skiplink/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3skiplink.md"
@@ -3348,6 +4385,10 @@
         "j3chart"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3sparkline/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3sparkline.md"
@@ -3378,6 +4419,10 @@
         "j3togglebutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3splitbutton/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3splitbutton.md"
@@ -3407,6 +4452,19 @@
         "j3pageheader"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move the divider two percentage points."
+          ],
+          [
+            "Home End",
+            "Use the minimum or maximum split."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3splitter/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3splitter.md"
@@ -3430,6 +4488,10 @@
         "j3grid"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3stack/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3stack.md"
@@ -3457,6 +4519,10 @@
         "j3heatmap"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3stackbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3stackbar.md"
@@ -3485,6 +4551,10 @@
         "j3statlist"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3stat.md"
@@ -3509,6 +4579,12 @@
         "j3stat"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Each figure follows its label in reading order."
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3statlist/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3statlist.md"
@@ -3539,6 +4615,10 @@
         "j3avatar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3status/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3status.md"
@@ -3570,6 +4650,15 @@
         "j3segmented"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the setting. An unavailable switch is skipped."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3switch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3switch.md"
@@ -3597,6 +4686,10 @@
         "j3filterbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3table/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3table.md"
@@ -3626,6 +4719,19 @@
         "j3toolbar"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3tabs/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tabs.md"
@@ -3656,6 +4762,19 @@
         "j3numberfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter ,",
+            "Add a unique label."
+          ],
+          [
+            "Backspace",
+            "Remove the last chip if the input is empty."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3taginput/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3taginput.md"
@@ -3686,6 +4805,10 @@
         "j3diagnostics"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3terminal/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3terminal.md"
@@ -3710,6 +4833,10 @@
         "j3match"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3text/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3text.md"
@@ -3742,6 +4869,10 @@
         "j3searchfield"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3textarea/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3textarea.md"
@@ -3775,6 +4906,19 @@
         "forms"
       ],
       "change": "Use one labelled input. Pass external validation through error.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus the input, then its clear action when present."
+          ],
+          [
+            "Escape",
+            "Leave the draft intact. An enclosing dialog can still close."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3textfield/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3textfield.md"
@@ -3802,6 +4946,23 @@
         "j3lightbox"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3textviewer/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3textviewer.md"
@@ -3832,6 +4993,10 @@
         "j3documentcard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3thumbnail/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3thumbnail.md"
@@ -3862,6 +5027,10 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timeline.md"
@@ -3892,6 +5061,23 @@
         "j3range"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move between available times."
+          ],
+          [
+            "Enter",
+            "Choose a time."
+          ],
+          [
+            "Escape",
+            "Close the list."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3timepicker/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timepicker.md"
@@ -3918,6 +5104,19 @@
         "j3assetrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3timerange/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
@@ -3947,6 +5146,10 @@
         "j3banner"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3toast/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3toast.md"
@@ -3971,6 +5174,10 @@
         "j3splitbutton"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3togglebutton/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3togglebutton.md"
@@ -4000,6 +5207,10 @@
         "j3pagination"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3toolbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3toolbar.md"
@@ -4028,6 +5239,10 @@
         "j3hovercard"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3tooltip/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tooltip.md"
@@ -4058,6 +5273,23 @@
         "j3pagination"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through visible rows."
+          ],
+          [
+            "→ ←",
+            "Expand a folder, enter it or return to the parent."
+          ],
+          [
+            "Home End",
+            "Move to the first or last visible row."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3tree/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tree.md"
@@ -4083,6 +5315,23 @@
         "j3latency"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3uptimebar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3uptimebar.md"
@@ -4107,6 +5356,23 @@
         "j3docssearch"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3versionswitch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3versionswitch.md"
@@ -4136,6 +5402,10 @@
         "j3activityrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3virtuallist/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3virtuallist.md"
@@ -4159,6 +5429,10 @@
         "j3errorstate"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3waitstate/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3waitstate.md"
@@ -4186,9 +5460,22 @@
         "j3assetrow"
       ],
       "change": null,
-      "shipped": true,
-      "docsUrl": "https://j3w1.github.io/theme/components/j3watchlist/",
-      "markdownUrl": "https://j3w1.github.io/theme/components/j3watchlist.md"
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Choose a market tab."
+          ],
+          [
+            "Enter Space",
+            "Inspect a tracked asset."
+          ]
+        ],
+        "notes": []
+      },
+      "shipped": false,
+      "docsUrl": null,
+      "markdownUrl": null
     },
     {
       "id": "j3wizard",
@@ -4215,6 +5502,10 @@
         "j3fieldset"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3wizard/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3wizard.md"
@@ -4239,6 +5530,23 @@
         "j3skiplink"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3workspaceswitcher/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3workspaceswitcher.md"
@@ -4248,7 +5556,7 @@
     {
       "id": "app-chatgpt",
       "title": "ChatGPT",
-      "description": "ChatGPT desktop Appearance dark-theme presets imported via Settings > Appearance preset strings or manual values.",
+      "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
       "sections": [
         {
           "id": "overview",
@@ -4473,7 +5781,7 @@
     {
       "id": "app-orca",
       "title": "Orca",
-      "description": "Orca app, editor and terminal theme.",
+      "description": "Orca app, editor and terminal theme from the canonical palette.",
       "sections": [
         {
           "id": "overview",

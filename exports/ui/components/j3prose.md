@@ -14,7 +14,7 @@ import { J3Prose } from "@j3w1/ui";
 
 const notes = `## Packing notes
 
-Every carton gets **one label** and *one mark*. Read [the label guide](#j3barcodelabel) or the [1688 seller page](https://www.1688.com/).
+Every carton gets **one label** and *one mark*. Read [the label guide](#usage) or the [1688 seller page](https://www.1688.com/).
 
 - Print at \`40 × 20 mm\`
 - Check the code band
