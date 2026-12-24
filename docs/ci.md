@@ -82,7 +82,8 @@ None of these jobs contributes to the gate.
 
 - `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
   and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
-  packed `.tgz` digest from `release.json`, publishes that exact tarball to npm
+  packed `.tgz` digest from `release.json`, requires the full
+  `exports/digests.json` ledger and a clean parity allowances check, publishes that exact tarball to npm
   via trusted publishing (`id-token: write`, `--provenance --access public`),
   and creates the GitHub release with the same `.tgz` and `release.json`. Only
   this job has write access to `contents` and `id-token`. See `docs/release.md`.
