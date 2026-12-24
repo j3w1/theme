@@ -101,7 +101,7 @@ const css = (rows: readonly (readonly string[])[]) =>
     </template>
 
     <template #section-v-j3-scroll>
-      <J3Code lang="vue" :text="example" label="Vertical log" />
+      <J3Code lang="vue" :text="example" label="vue · vertical log" />
     </template>
 
     <template #body-css="{ section }">
