@@ -10,7 +10,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 
 | Rule | What the code lacks today | Issue |
 | --- | --- | --- |
-| icon.set | the rest of the icon names through `app.use(J3w1UI)`, and the warning for a name that draws nothing | #656 (PR #657) |
 | icon.set, icon.brand, overlay.hovercard | icon, brand, token and component cards with preview, search tags and copy fields | #381, #682 |
 | type.reading | the page rhythm around H2, H3 and H4 | #375, #381 |
 | type.sizes | a lead paragraph in the lead style | #381 |
@@ -32,7 +31,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
 | doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the contents of the `documents` subpath, which is an empty placeholder | #291, #293 |
 | finance.kit, finance.arrows-coins, colour.red-jobs | J3PriceChart | #539 |
-| component.vue-api, component.behaviours | the approved helpers `useToast`, `useConfirm`, `useClipboard`, `useHotkeys`, `useScrollArea`, `useBreakpoint`, `useTokens` and `v-j3-tooltip`; that PR adds their names to the rules | #697 (PR #706) |
 | pattern.action-card | the wide form of J3FileInput from 480 px | #684 (PR #688) |
 
 ## B. Small gaps
@@ -41,7 +39,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | --- | --- | --- |
 | component.selectable, component.basics | chrome isn't selectable by default (j3w1, "Text selection per component"): J3Button takes the provider's default, which is `true`, so its label can be selected. The other chrome on that list already does it right | #714; J3Button.vue:40, provider.ts:19 |
 | button.states | `aria-disabled` alone does nothing on J3Button; j3w1's list says it equals disabled | #715; J3Button.vue, j3button.css:133 |
-| nav.breadcrumbs-menus | the "…" button with the hidden levels. Until then a long trail wraps into two lines. The code says it waits for J3Menu, which has been there for a while | #716; J3Breadcrumbs.vue:30 |
 | mobile.layout | hover looks outside `(hover: hover)` | #717; j3messagebubble.css:523, 552, 604; j3prose.css:228 |
 | code.punctuation | brackets are red in JSON, tags and most TypeScript. Destructuring brackets, `${ }` in template strings, Vue's `{{ }}`, and CSS, Go, Rust, C, C# and SQL have none in red; Java, Python and Bash only some (j3w1: "why not use red for brackets parentheses and other symbols of the sort") | #718 (PR #737); code.ts, theme scopes |
 | icon.j3w1 | favicon.svg is a placeholder; ICO, PNG, Apple icon and the mark in the social image, the top bar and the home hero are missing. Likely part of #381 or Job E | #721 (PR #739); site/public/, site/lib/seo.mjs |
@@ -49,7 +46,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | link.text | two links still use `text-decoration`: the pressed evidence link in J3Ledger, and a plain link in the text of J3MessageBubble (the browser's own underline) | #723; j3ledger.css:162, j3messagebubble.css:378 |
 | link.icons | one wording: J3Link says "(opens in a new tab)", J3Prose "(opens in new tab)" | #724; J3Prose.vue:64, prose-render.ts:49 |
 | ci.fast-lane | tests of the removed 4.0 site are still there | #726 (PR #738); tests/dist/, tests/browser/portal.spec.js, reference-hub.spec.js |
-| component.instance-marker, text.keycaps | the command palette draws its row keys with its own `<kbd>` and styles; they should be J3Kbd | #727; J3CommandPalette.vue:404, j3commandpalette.css:522 |
 | mobile.layout | `enterkeyhint` is missing where Enter acts: the time picker's filter, J3DatePicker, J3EditorSearch, J3InlineEdit | #728; J3TimePicker.vue:572, J3DatePicker.vue:876, J3EditorSearch.vue:82, J3InlineEdit.vue:205 |
 | mobile.reach | the expand buttons of J3JsonViewer are 16 px wide in 22 px rows, without a larger hit area | #729 (PR #741); j3jsonviewer.css:33, 66 |
 | platform.release-scan | no scan of the built output for retired values and names | #730 (PR #747); scripts/ |

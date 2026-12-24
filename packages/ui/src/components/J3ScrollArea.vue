@@ -40,8 +40,8 @@ const memory = useScrollMemory(key, computed(() => (props.restore ? view.value :
 let coarse: MediaQueryList | null = null;
 function reserve() {
   const c = content.value;
-  if (!c || props.horizontal || props.both) return;
-  const need = !!coarse?.matches && bar.main.total - bar.main.size > 1;
+  if (!c) return;
+  const need = !props.horizontal && !props.both && !!coarse?.matches && bar.main.total - bar.main.size > 1;
   if (need && c.dataset.reserved == null) {
     if ((parseFloat(getComputedStyle(c).paddingInlineEnd) || 0) < SCROLL.touchReserve) {
       c.style.paddingInlineEnd = SCROLL.touchReserve + "px";

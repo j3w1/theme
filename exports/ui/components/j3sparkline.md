@@ -68,7 +68,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
-| `color` | `J3ChartColorRole` | No | — | — |
+| `color` | `J3ChartColorRole` | No | — | Theme colour role of the line or bars. Other CSS colours are ignored. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

@@ -56,7 +56,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
-      "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
+      "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself, and v-j3-tooltip, the J3Tooltip hint on an element without a wrapper. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
       "purpose": "Set shared defaults for a subtree without changing every child.",
       "usage": "Explicit child settings take precedence. Editable values stay selectable. Reduced motion can be forced locally.",
       "onPhones": "Keep motion and selection preferences on the outer provider so nested panels share them.",
@@ -5385,7 +5385,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The tooltip adds no tab stop. Focusing the trigger shows it at once, and leaving or blurring the trigger hides it unless open holds it. While it is shown, Escape hides it wherever focus is, so a tip shown by hover can be dismissed too; that Escape is spent on the tip, so a popover or dialog under it stays open until the next one. Escape during the 500 ms hover delay cancels it without being spent. A tip that open holds shows again after Escape when its text changes.",
-      "accessibility": "Use the tooltip for an extra hint on a control whose name already makes sense, never as its only name, and never for buttons, links or other content people must reach; use a popover for that. While shown, the trigger (the first button, link, input or tabindex element in the slot, else the wrapper) is described by the tooltip through aria-describedby, which is removed again when it hides. Hover shows it after 500 ms; a mouse that leaves before then never shows it. On a touch screen a tap shows it, any press outside the trigger hides it unless open holds it, and the gap grows so the hint clears a 44 px touch target. It sits 8 px above the trigger, or below when it does not fit, centred on the trigger and kept 8 px inside the visible viewport; it hides when the trigger leaves the screen or neither side fits, and follows the trigger on scroll, resize and zoom. It is a black surface in a 1 px v5 control-red frame with v5 heading text at 12 / 16 px, 4 / 8 px padding, no arrow, no shadow and at most 320 px wide less the viewport margins. shortcut adds the key after the text as a J3Kbd. open holds it shown, so a control can change its one hint in place (for example \"Copied\"). It rises 4 px as it fades in over v5.motion-fast; under reduced motion it just appears. It opens in the top layer, so no clipping ancestor cuts it off, and it never takes the pointer, so the pointer cannot move onto it: keep the hint short enough to read without that. Its text is set at weight 400, upright, with no letter spacing or case change, whatever its trigger's text uses. When one page mounts several Vue apps, give each its own app.config.idPrefix so tooltip ids stay unique. Selection follows the provider.",
+      "accessibility": "On one element, v-j3-tooltip shows the same hint without the wrapper; its value is the text, or an object with text, shortcut and open. Use the tooltip for an extra hint on a control whose name already makes sense, never as its only name, and never for buttons, links or other content people must reach; use a popover for that. While shown, the trigger (the first button, link, input or tabindex element in the slot, else the wrapper) is described by the tooltip through aria-describedby, which is removed again when it hides. Hover shows it after 500 ms; a mouse that leaves before then never shows it. On a touch screen a tap shows it, any press outside the trigger hides it unless open holds it, and the gap grows so the hint clears a 44 px touch target. It sits 8 px above the trigger, or below when it does not fit, centred on the trigger and kept 8 px inside the visible viewport; it hides when the trigger leaves the screen or neither side fits, and follows the trigger on scroll, resize and zoom. It is a black surface in a 1 px v5 control-red frame with v5 heading text at 12 / 16 px, 4 / 8 px padding, no arrow, no shadow and at most 320 px wide less the viewport margins. shortcut adds the key after the text as a J3Kbd. open holds it shown, so a control can change its one hint in place (for example \"Copied\"). It rises 4 px as it fades in over v5.motion-fast; under reduced motion it just appears. It opens in the top layer, so no clipping ancestor cuts it off, and it never takes the pointer, so the pointer cannot move onto it: keep the hint short enough to read without that. Its text is set at weight 400, upright, with no letter spacing or case change, whatever its trigger's text uses. When one page mounts several Vue apps, give each its own app.config.idPrefix so tooltip ids stay unique. Selection follows the provider.",
       "purpose": "Provide an extra hint for a control whose name already makes sense.",
       "usage": "Hover briefly or focus the child to reveal the hint. Escape dismisses it. Use a popover for interactive content.",
       "onPhones": "Tap or focus the trigger to read the hint without hovering.",
@@ -6197,7 +6197,6 @@
         "--v5-motion-quick",
         "--v5-size-check-slot",
         "--v5-size-control-height",
-        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-option-height",
         "--v5-size-option-inset",
@@ -6409,7 +6408,7 @@
       "events": {},
       "methods": {},
       "keyboard": "Tab moves through slotted controls and the version stamp (tabindex 0) in source order. Focusing the version stamp opens its J3Tooltip with the full version string immediately; Escape dismisses the tooltip and leaves focus on the stamp. On keyboard focus the stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. When the bar overflows with no inline menu, the stamp moves into the fallback More J3Popover whose tertiary icon-only J3Button trigger draws J3Button's 2 px outside focus ring and opens the popover on Enter or Space.",
-      "accessibility": "Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, at the roomiest step that keeps the end group on one row (the densest step if none does), and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Keep identity, workspace context and global actions in one header.",
       "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step.",
       "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
@@ -7023,7 +7022,6 @@
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-size-check-slot",
-        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-option-height",
         "--v5-size-option-inset",
@@ -8288,12 +8286,14 @@
         "tint": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Add side padding for a tinted table cell."
         },
         "disabled": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Dim the amount and stop its change flash."
         },
         "signed": {
           "required": false,
@@ -8304,7 +8304,8 @@
         "flash": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Accepted for compatibility and has no effect. Amount changes flash on their own."
         },
         "change": {
           "required": false,
@@ -8683,7 +8684,8 @@
         "boundary": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Render the default slot and show the error state only after something inside it throws."
         }
       },
       "slots": {
@@ -8715,7 +8717,8 @@
       "methods": {
         "reset": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Clear the caught error and render the default slot again."
         }
       },
       "keyboard": "Tab moves through Retry, any actions-slot controls, the Show details / Hide details toggle and Dismiss in source order. Enter and Space activate each button; toggling details updates aria-expanded and reveals or hides the linked details block.",
@@ -9273,17 +9276,20 @@
         "day": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Draw a 24-hour lane for each item from its start and end hours."
         },
         "progress": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Mark items as done, current or pending."
         },
         "stepper": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Lay the steps out in a compact horizontal row with connecting lines."
         },
         "selectable": {
           "required": false,
@@ -9848,7 +9854,8 @@
       },
       "events": {
         "close": {
-          "payload": []
+          "payload": [],
+          "description": "Fires when Dismiss is pressed or the duration ends."
         },
         "retry": {
           "payload": [],
@@ -9976,7 +9983,8 @@
         "compact": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Draw a small inline chart without the header, table toggle, frame or axis row."
         },
         "grouped": {
           "required": false,
@@ -9991,7 +9999,8 @@
         },
         "values": {
           "required": false,
-          "type": "\"all\" | \"none\""
+          "type": "\"all\" | \"none\"",
+          "description": "On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false."
         },
         "showValues": {
           "required": false,
@@ -10031,7 +10040,8 @@
         "detail": {
           "props": [
             "props: J3ChartDetailSlotProps"
-          ]
+          ],
+          "description": "Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it."
         }
       },
       "events": {
@@ -10382,12 +10392,14 @@
       },
       "events": {
         "select": {
-          "payload": []
+          "payload": [],
+          "description": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
         },
         "activate": {
           "payload": [
             "event: MouseEvent"
-          ]
+          ],
+          "description": "Fires with the click event when the row is pressed, just before select."
         }
       },
       "methods": {},
@@ -10560,12 +10572,14 @@
       },
       "events": {
         "select": {
-          "payload": []
+          "payload": [],
+          "description": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
         },
         "activate": {
           "payload": [
             "event: MouseEvent"
-          ]
+          ],
+          "description": "Fires with the click event when the row is pressed, just before select."
         }
       },
       "methods": {},
@@ -10657,7 +10671,8 @@
         },
         "color": {
           "required": false,
-          "type": "J3ChartColorRole"
+          "type": "J3ChartColorRole",
+          "description": "Theme colour role of the line or bars. Other CSS colours are ignored."
         },
         "loading": {
           "required": false,
@@ -11889,7 +11904,8 @@
           "description": "Provide custom header content."
         },
         "filters": {
-          "props": []
+          "props": [],
+          "description": "Extra header rows below the column names."
         },
         "cell": {
           "props": [
@@ -12090,7 +12106,8 @@
         },
         "virtual": {
           "required": false,
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack."
         },
         "height": {
           "required": false,
@@ -12099,11 +12116,13 @@
         },
         "rowHeight": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Estimated row height in pixels, used until a row is measured."
         },
         "overscan": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Extra rows rendered above and below the visible ones. The default is 4."
         },
         "selectable": {
           "required": false,
@@ -12172,14 +12191,16 @@
       "methods": {
         "measure": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Measure the visible area and rows again after a size change."
         },
         "scrollToIndex": {
           "parameters": [
             "index: number",
             "align?: \"start\" | \"center\" | \"end\" | \"nearest\""
           ],
-          "returns": "void"
+          "returns": "void",
+          "description": "Scroll to a displayed row by zero-based index, with an optional alignment."
         }
       },
       "keyboard": "Tab moves in source order through the toolbar J3SearchField (when filterable without inline column filters), the Show numbers J3Switch, any actions-slot controls, bulk-bar actions (Apply and Clear selection when enabled rows are selected), the J3ScrollArea viewport when it scrolls, the header select-all J3Checkbox and sortable column header buttons (Enter and Space toggle ascending/descending order and update aria-sort), inline column filters (when columns declare filter), enabled row checkboxes and any interactive controls supplied through the cell slot, and the private internal pagination buttons (Previous, page numbers and Next on fine pointers, or Load more on coarse pointers when pageSize produces more than one page; focus stays on the activated page button across window shifts and moves to the current page when Previous or Next disables). In a windowed table ArrowUp, ArrowDown, PageUp, PageDown, Home and End on a row checkbox move focus through all displayed rows, skipping disabled rows. A focused row stays rendered while it is scrolled out of view, and comes back into view after a sort. Controls inside the table draw a 1 px solid v5 focus ring 3 px inside their edge; pagination buttons draw a 1 px solid v5 focus ring 1 px inside their edge. Disabled rows and their checkboxes are skipped.",
@@ -12753,7 +12774,8 @@
       },
       "events": {
         "select": {
-          "payload": []
+          "payload": [],
+          "description": "Fires when the chip is pressed."
         }
       },
       "methods": {},
@@ -12895,7 +12917,8 @@
         "empty": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show the “No rate quoted” block instead of the rate."
         },
         "error": {
           "required": false,
@@ -13014,7 +13037,8 @@
         "to": {
           "required": false,
           "type": "string",
-          "default": "CNY"
+          "default": "CNY",
+          "description": "Target currency code. The default is CNY."
         },
         "rates": {
           "required": false,
@@ -14157,7 +14181,8 @@
         "empty": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show the “No balance yet” block instead of the amount."
         },
         "error": {
           "required": false,
@@ -15080,7 +15105,8 @@
       "props": {
         "platform": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Platform key of a built-in or registered mark. It takes priority over name."
         },
         "name": {
           "required": false,
@@ -15096,7 +15122,8 @@
         "brand": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white."
         },
         "selectable": {
           "required": false,
@@ -15503,7 +15530,6 @@
         "--color-v5-line",
         "--color-v5-raised",
         "--color-v5-subtle",
-        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-6",
@@ -15524,7 +15550,8 @@
         "type": {
           "required": false,
           "type": "string",
-          "default": "PDF"
+          "default": "PDF",
+          "description": "Document type shown in the corner badge, such as PDF, XLSX or PNG."
         },
         "title": {
           "required": false,
@@ -15734,7 +15761,8 @@
         },
         "treeLabel": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Heading above the tree in the classic layout."
         },
         "footer": {
           "required": false,
@@ -15769,7 +15797,8 @@
         },
         "pinned": {
           "required": false,
-          "type": "readonly J3FileBrowserPlace[]"
+          "type": "readonly J3FileBrowserPlace[]",
+          "description": "Pinned folders listed in the Explorer navigation pane."
         },
         "total": {
           "required": false,
@@ -15779,30 +15808,36 @@
         "clipboard": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Enable the Explorer Paste command."
         },
         "canBack": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Enable the Explorer Back button. The default is true."
         },
         "canForward": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Enable the Explorer Forward button. The default is false."
         },
         "canUp": {
           "required": false,
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Enable Up and Backspace to the parent folder. By default this follows the path length."
         },
         "currentPlace": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Label or id of the place marked as current in the Explorer navigation pane."
         },
         "stack": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Stack the classic tree and detail panes on narrow screens. The default is true."
         },
         "selectable": {
           "required": false,
@@ -15814,7 +15849,8 @@
         "detail": {
           "props": [
             "scope: { id: string | number | undefined }"
-          ]
+          ],
+          "description": "Detail pane beside the classic tree. Receives the selected id."
         },
         "bar": {
           "props": [],
@@ -15873,12 +15909,13 @@
         "close-tab": {
           "payload": [
             "tab: J3FileBrowserTab"
-          ]
+          ],
+          "description": "Emits the Explorer tab whose Close button was pressed."
         }
       },
       "methods": {},
       "keyboard": "In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight/Home/End switch tabs; Close buttons sit beside each tab outside role tab), Back/Forward/Up/Refresh buttons, scrollable clickable breadcrumb segments, the Commands toolbar (roving tabindex with ArrowLeft/ArrowRight/Home/End across enabled commands and J3Menu triggers), navigation pane places and folders, sortable column headers and keyboard-operable column resize separators (ArrowLeft/ArrowRight resize, Home resets, Escape cancels pointer drag), collapsible date groups, and the active file row (roving tabindex with ArrowUp/ArrowDown/Home/End across visible rows, Space selects, Enter selects and opens); pressing Backspace navigates up when parent navigation is available.",
-      "accessibility": "Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current=\"location\" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current=\"location\" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with a bold color.v5.hover current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.",
       "purpose": "Browse nested files beside a detail pane.",
       "usage": "Arrow keys expand folders. The parent decides what to show for the selected id. The splitter stacks on narrow screens.",
       "onPhones": "Folders and pins sit in separate groups. Long names wrap instead of losing the extension.",
@@ -15933,7 +15970,7 @@
         "--color-v5-hover",
         "--color-v5-line",
         "--color-v5-muted",
-        "--color-v5-select",
+        "--color-v5-subtle",
         "--color-v5-text",
         "--font-weight-bold",
         "--font-weight-regular",
@@ -15942,6 +15979,7 @@
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-12",
+        "--v5-size-space-16",
         "--v5-size-space-2",
         "--v5-size-space-4",
         "--v5-size-space-6",
@@ -16106,7 +16144,6 @@
         "--color-v5-subtle",
         "--color-v5-text",
         "--font-weight-bold",
-        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-12",
@@ -16301,11 +16338,13 @@
         "zoomed": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show the image at 200 % of its fitted size."
         },
         "preload": {
           "required": false,
-          "type": "readonly string[]"
+          "type": "readonly string[]",
+          "description": "Addresses of neighbouring images to load while the lightbox is open."
         },
         "width": {
           "required": false,
@@ -16316,7 +16355,8 @@
         "persistent": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the lightbox open on Escape and on backdrop presses."
         },
         "selectable": {
           "required": false,
@@ -16340,7 +16380,8 @@
         "update:zoomed": {
           "payload": [
             "zoomed: boolean"
-          ]
+          ],
+          "description": "Emits true when the image is zoomed in and false when it returns to fit."
         },
         "previous": {
           "payload": [],
@@ -16467,7 +16508,8 @@
         },
         "step": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Text shown while connecting. The default is “Opening the session”."
         },
         "reason": {
           "required": false,
@@ -16716,7 +16758,6 @@
         "--color-v5-text",
         "--font-weight-bold",
         "--v5-size-gap",
-        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-12",
@@ -16794,14 +16835,16 @@
       },
       "slots": {
         "default": {
-          "props": []
+          "props": [],
+          "description": "Extra header content between the label and the tabs or actions."
         }
       },
       "events": {
         "copy": {
           "payload": [
             "value: string"
-          ]
+          ],
+          "description": "Emits the copied text when an inline value or the code block is copied."
         },
         "error": {
           "payload": [
@@ -16926,7 +16969,8 @@
         },
         "language": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own."
         },
         "split": {
           "required": false,
@@ -17065,7 +17109,8 @@
         },
         "running": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name of the running command. When set, a moving progress line shows along the bottom edge."
         },
         "selectable": {
           "required": false,
@@ -17170,7 +17215,8 @@
         },
         "language": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Syntax grammar, loaded when needed. Omitted, the text stays plain."
         },
         "label": {
           "required": false,
@@ -17197,7 +17243,8 @@
         },
         "markers": {
           "required": false,
-          "type": "J3CodeEditorMarkers"
+          "type": "J3CodeEditorMarkers",
+          "description": "Gutter marks and underlines by line number, starting at 1: error, warning or info."
         },
         "activeLine": {
           "required": false,
@@ -17386,7 +17433,8 @@
         "incomplete": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Say that the search stopped early, so a zero count does not read as no results."
         },
         "selectable": {
           "required": false,
@@ -17891,7 +17939,8 @@
         },
         "unsaved": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Number of changes waiting for Save. Above 0 a bar offers Reset and Save, and the browser warns before leaving. Omit it when changes apply at once."
         },
         "selectable": {
           "required": false,
@@ -17935,7 +17984,8 @@
           "description": "Fires when the user requests save."
         },
         "reset": {
-          "payload": []
+          "payload": [],
+          "description": "Fires when the user presses Reset. Discard the unsaved changes."
         }
       },
       "methods": {},
@@ -18037,11 +18087,13 @@
         "lang": {
           "required": false,
           "type": "string",
-          "default": "vue"
+          "default": "vue",
+          "description": "Grammar of the source block. The default is vue."
         },
         "tabs": {
           "required": false,
-          "type": "readonly J3CodeTab[]"
+          "type": "readonly J3CodeTab[]",
+          "description": "Source sections, such as Script and Template, each with a label and text."
         },
         "label": {
           "required": false,
@@ -18056,12 +18108,14 @@
         },
         "highlights": {
           "required": false,
-          "type": "readonly number[]"
+          "type": "readonly number[]",
+          "description": "Line numbers to highlight in the source, starting at 1."
         },
         "copyable": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Set false to remove the copy button from the source."
         },
         "wrap": {
           "required": false,
@@ -18432,7 +18486,8 @@
         "copy": {
           "payload": [
             "text: string"
-          ]
+          ],
+          "description": "Emits the page text after it is copied as Markdown."
         }
       },
       "methods": {},
@@ -18504,7 +18559,8 @@
         "wide": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Add the j3-docs-layout--wide class for the page’s own wide styles. The layout itself does not change."
         },
         "selectable": {
           "required": false,
@@ -18671,7 +18727,6 @@
         "--color-v5-rose",
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
-        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-10",
         "--v5-size-space-12",
@@ -18946,7 +19001,8 @@
         "kind": {
           "required": false,
           "type": "\"note\" | \"tip\" | \"warning\" | \"danger\" | \"error\"",
-          "default": "note"
+          "default": "note",
+          "description": "Choose note, tip, warning, danger or error. It sets the tone, the default glyph and the default title."
         },
         "title": {
           "required": false,
@@ -20288,7 +20344,8 @@
         "message": {
           "props": [
             "scope: { message: J3MessageItem; position: J3MessagePosition }"
-          ]
+          ],
+          "description": "Replace the built-in bubble of each message. Receives message and position."
         },
         "empty": {
           "props": [],
@@ -20467,7 +20524,8 @@
         },
         "media": {
           "required": false,
-          "type": "readonly string[]"
+          "type": "readonly string[]",
+          "description": "Another name for images, read when images is empty."
         },
         "alt": {
           "required": false,
@@ -20516,7 +20574,8 @@
         },
         "size": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "File size shown beside the attached file, as text."
         },
         "error": {
           "required": false,
@@ -20940,7 +20999,8 @@
         },
         "modelModifiers": {
           "required": false,
-          "type": "{ trim?: boolean }"
+          "type": "{ trim?: boolean }",
+          "description": "Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect."
         },
         "label": {
           "required": false,
