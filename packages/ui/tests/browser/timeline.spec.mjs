@@ -74,6 +74,15 @@ test("J3Timeline progress nodes, meta rows, stepper connectors and day lanes mat
   await expect(metaRow.locator(".j3-timeline-meta")).toHaveCSS("font-size", "11px");
   await expect(metaRow.locator(".j3-status")).toHaveCSS("font-weight", "400");
 
+  // A finished step before the current one: tick without a ring in a list, with a ring in the stepper (A364).
+  const node = (selector) => root.locator(selector).evaluate((el) => {
+    const s = getComputedStyle(el, "::after");
+    return { content: s.content, ring: s.borderTopWidth, lineHeight: s.lineHeight };
+  });
+  expect(await node("#tl-meta > li:first-child")).toEqual({ content: '"✓"', ring: "0px", lineHeight: "10px" });
+  expect(await node("#tl-stepper > li:first-child")).toEqual({ content: '"✓"', ring: "1px", lineHeight: "10px" });
+  expect(await node("#tl-done > li")).toMatchObject({ content: '"✓"', ring: "1px" });
+
   // Horizontal stepper connectors and day-lane bar geometry.
   const stepper = root.locator("#tl-stepper");
   await expect(stepper).toHaveCSS("display", "flex");
