@@ -72,11 +72,11 @@
     },
     {
       "path": "dist/windows-settings.json",
-      "sha256": "82695d4560a5ef7b01669d890d2d8f4a92e6cfe6307190ef3dcc695a4aee8545"
+      "sha256": "9b7f2fd8c893880d7cff3425032b83ee46041ee3d55afc205eb109ffc021f762"
     },
     {
       "path": "dist/terminal-fragment.json",
-      "sha256": "b9e18ad6ca2792a3a8a159f6207d8959211c144c73e23ae011f24a85aea4b212"
+      "sha256": "69af4d50c01e4ff3640ba113b4a9a0f62a19cf1d3b03463465951d273e67f68f"
     },
     {
       "path": "dist/terminal-theme.json",

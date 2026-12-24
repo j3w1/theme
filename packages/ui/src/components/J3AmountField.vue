@@ -4,17 +4,16 @@ import { useSelectable } from "../config";
 import {
   amountFieldDefaults,
   DEFAULT_AMOUNT_CURRENCIES,
-  parseAmountPaste,
   parseCleanAmount,
   type J3AmountFieldEvents,
   type J3AmountFieldMethods,
   type J3AmountFieldProps,
 } from "../metadata/balance-hero";
-import { CURRENCY_COIN_META } from "../metadata/money";
 import { groupDraft } from "../metadata/number-field";
+import { currencyMarks, pasteFormat, pasteHint, readPastedAmount } from "../primitives/amount-paste";
 import { provideField } from "../primitives/field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
-import { formatMoneyParts, numberText } from "../primitives/money";
+import { numberText } from "../primitives/money";
 import J3Button from "./J3Button.vue";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3Select from "./J3Select.vue";
@@ -91,8 +90,9 @@ const usableLimit = computed(() => parseCleanAmount(formatGrouped(limit.value)) 
 const overMax = computed(() => hasMax.value && safeModelValue.value > props.max!);
 const limitLabel = computed(() => limit.value === props.max ? formatGrouped(limit.value) : String(props.max));
 const pasteInvalid = ref(false);
+const pasteSource = computed(() => pasteFormat(props.pasteLocale));
 const errText = computed(() =>
-  pasteInvalid.value ? "Use digits like 1,234.56" : props.error || (overMax.value ? `Exceeds limit of ${limitLabel.value} ${normalizedCurrency.value}` : ""),
+  pasteInvalid.value ? pasteHint(pasteSource.value) : props.error || (overMax.value ? `Exceeds limit of ${limitLabel.value} ${normalizedCurrency.value}` : ""),
 );
 
 const wiring = useFieldControl(
@@ -113,12 +113,7 @@ const showHint = computed(() => !errText.value && Boolean(props.hint) && !wiring
 const describedBy = computed(
   () => [wiring.value.describedBy, showHint.value ? hintId.value : undefined].filter(Boolean).join(" ") || undefined,
 );
-const symbols = computed(() => {
-  const code = normalizedCurrency.value;
-  const kit = CURRENCY_COIN_META[code]?.sym;
-  const mark = formatMoneyParts(0, code).symbol.trim();
-  return kit && kit !== mark ? [kit, mark] : [mark];
-});
+const symbols = computed(() => currencyMarks(normalizedCurrency.value));
 const showTopRow = computed(() => (!wiring.value.inField && Boolean(props.label)) || hasMax.value);
 
 const focused = ref(false);
@@ -220,7 +215,10 @@ function onDrop(event: DragEvent): void {
 
 // Pasted and dropped text replaces the whole amount or, when it is not an amount, changes nothing.
 function replaceAmount(clip: string): void {
-  const parsed = parseAmountPaste(clip, symbols.value);
+  const digits = readPastedAmount(clip, symbols.value, pasteSource.value);
+  // A negative amount is a number this field cannot hold, so it gives 0.
+  const value = digits && parseCleanAmount(digits.replace("-", ""));
+  const parsed = typeof value !== "number" ? null : digits!.startsWith("-") ? 0 : value;
   pasteInvalid.value = parsed === null;
   if (parsed === null) return;
   rawText.value = formatGrouped(parsed);
