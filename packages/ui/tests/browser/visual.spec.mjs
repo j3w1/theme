@@ -16,9 +16,9 @@ test(
     const capture = (variant = "", selectors = ["#sample", "#label"]) => captureVisual(page, {
       data: { label: "Ready" }, selectors,
       html: `<style>
-        #sample { width: 120px; height: 32px; background: var(--color-surface-default) }
+        #sample { width: 120px; height: 32px; background: var(--color-v5-hover) }
         .pixel::after { content: ""; position: absolute; top: 0; left: 0;
-          width: 1px; height: 1px; background: var(--color-action-primary-bg) }
+          width: 1px; height: 1px; background: var(--color-v5-primary) }
         #sample.shift { margin-left: 1px }
         .invisible #label { visibility: hidden }
         .transparent #label { opacity: 0 }

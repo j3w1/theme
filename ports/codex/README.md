@@ -4,7 +4,7 @@ A syntax theme for the Codex CLI, `j3w1`, built only from approved roles. It
 uses the 5.0 code colour roles (`color.v5.syntax-*`): red keywords and brackets,
 rose keys and operators, mint strings, blue functions, violet types and plain
 variables on a true-black base. The
-Codex accent uses the strong accent role so it remains suitable for diff tints. Status: experimental (no recorded import evidence).
+Codex accent uses `color.v5.ember`, which stays readable on both diff tints. Status: experimental (no recorded import evidence).
 
 Ordinary agent text follows the shared rose UI/terminal palette; white is
 reserved for document headings, exceptional highlights and contrast-critical
@@ -112,7 +112,7 @@ Codex's own; `test` prints them.
 - Codex paints no code background, current line, selection, gutter or find
   highlight, and no tint for modified lines. The file still carries them.
 - Inside diff lines Codex keeps the code colours on the line tint. The shared
-  palette and strong accent must be checked against those actual tints; a
+  palette and the ember accent must be checked against those actual tints; a
   valid tmTheme file alone does not verify the running renderer.
 
 ## Files

@@ -255,6 +255,26 @@ test("J3ImageViewer opens its shortcuts sheet in the page and in full screen", v
   await expect(sheet).toBeHidden();
 });
 
+test("J3ImageViewer keeps keyboard focus when the app changes the picture behind its shortcuts sheet", verification({
+  component: "j3imageviewer", category: "keyboard",
+  states: ["shortcuts", "disabled"], variants: ["default"],
+  note: "Chromium: the sheet opens from Next image, the app then shows the last picture, which turns that button off. Closing the sheet gives focus to the stage instead of dropping it on the page.",
+}), async ({ page }) => {
+  await load(page);
+  const root = page.locator("#gallery");
+  const sheet = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const next = root.getByRole("button", { name: "Next image" });
+  await next.focus();
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  await page.evaluate(() => window.showPicture(2));
+  await expect(next).toBeDisabled();
+  expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(root.locator(".j3-image-viewer-stage")).toBeFocused();
+});
+
 test("J3Lightbox is a modal: focus, arrows, zoom, Escape and its round steps", verification({
   component: "j3lightbox", category: "keyboard",
   states: ["fit", "zoomed", "hover", "pressed", "disabled", "focus-visible"], variants: ["modal", "inline"],

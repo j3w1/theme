@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readJson } from "../scripts/lib/fs.mjs";
-import { loadResolvedProfile } from "../scripts/lib/tokens.mjs";
-import { loadManifest, validateReferences } from "../scripts/lib/validators.mjs";
+import { validateReferences } from "../scripts/lib/validators.mjs";
 
 test("sources and catalogue validate and pin the two source revisions", async () => {
   const { sources, catalogue } = await validateReferences();
@@ -11,20 +10,14 @@ test("sources and catalogue validate and pin the two source revisions", async ()
   for (const entry of catalogue.entries) assert.equal(entry.verificationStatus, "reference-only");
 });
 
-test("every legacy site variable maps to a token that reproduces the snapshot unless a divergence is recorded", async () => {
+// The mapping names 4.x roles, which D-095 removed; it stays as the record of
+// where each site value went. The 5.0 values have their own tests.
+test("every legacy site variable stays recorded in the mapping", async () => {
   const snapshot = await readJson("references/j3w1-web/custom-properties.json");
   const mapping = await readJson("references/j3w1-web/mapping.json");
-  const manifest = await loadManifest();
-  const resolved = await loadResolvedProfile(manifest.profiles.find((p) => p.default).tokens);
-  const observed = { ...snapshot.roles, ...snapshot.ansi };
-  for (const [variable, hex] of Object.entries(observed)) {
+  for (const variable of Object.keys({ ...snapshot.roles, ...snapshot.ansi })) {
     if (variable === "--xbg" || variable === "--xfg") continue;
-    const entry = mapping.map[variable];
-    assert.ok(entry, `${variable} is not mapped`);
-    const token = resolved.get(entry.token);
-    assert.ok(token, `${variable} maps to unknown token ${entry.token}`);
-    if (entry.divergence) assert.notEqual(token.resolved.hex, hex, `${variable}: divergence recorded but values agree`);
-    else assert.equal(token.resolved.hex, hex, `${variable} → ${entry.token}`);
+    assert.ok(mapping.map[variable]?.token, `${variable} is not mapped`);
   }
   for (const variable of Object.keys(snapshot.geometry)) assert.ok(mapping.siteSpecific[variable], `${variable} needs a site-specific note`);
 });

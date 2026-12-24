@@ -10,14 +10,13 @@ Group short labels or actions in a row that can wrap.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Cluster } from "@j3w1/ui";
+import { J3Badge, J3Chip, J3Cluster } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster justify="end">
-    <J3Button variant="tertiary">Cancel</J3Button>
-    <J3Button>Save draft</J3Button>
-    <J3Button variant="primary">Send</J3Button>
+  <J3Cluster :gap="8" justify="start">
+    <J3Badge tone="ok" label="Ready" />
+    <J3Chip label="Batch 14" />
   </J3Cluster>
 </template>
 ```

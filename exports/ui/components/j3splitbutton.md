@@ -13,6 +13,7 @@ Keep a common command one click away and place its alternatives in a menu.
 import { ref } from "vue";
 import { J3Cluster, J3SplitButton } from "@j3w1/ui";
 
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const message = ref("");
 </script>
 
@@ -25,12 +26,12 @@ const message = ref("");
       @select="message = String($event)"
     />
     <J3SplitButton
-      label="Rotate"
-      icon="rotate"
+      label="Refresh"
+      icon="refresh"
       icon-only
       variant="outline"
       :options="['Reload', 'Full history']"
-      @click="message = 'Rotate requested'"
+      @click="message = 'Refresh requested'"
       @select="message = String($event)"
     />
     <J3SplitButton
@@ -40,7 +41,7 @@ const message = ref("");
       @click="message = 'Study requested'"
       @select="message = String($event)"
     />
-    <span role="status" aria-live="polite">{{ message }}</span>
+    <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
 ```
@@ -74,7 +75,7 @@ Use the main action directly or open its alternatives in a sheet.
 
 ## Keyboard
 
-Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the J3Menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives in J3Menu and focus the first or last enabled item. Inside the open menu, ArrowDown, ArrowUp, ArrowRight, ArrowLeft, Home and End move roving focus across enabled items (skipping disabled items and dividers), Enter or Space chooses an option (emitting select with the original option, closing the menu and returning focus to the trigger), Escape closes the menu and returns focus to the trigger, and Tab, outside press, or moving focus to the main half closes the menu. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press.
+Tab reaches both halves in source order: the main action first, then the menu trigger. Enter and Space activate the main action or toggle the J3Menu trigger. ArrowDown and ArrowUp on the menu trigger open alternatives in J3Menu and focus the first or last enabled item. Inside the open menu, ArrowDown, ArrowUp, ArrowRight, ArrowLeft, Home and End move roving focus across enabled items (skipping disabled items and dividers), Enter or Space chooses an option (emitting select with the original option, closing the menu and returning focus to the trigger), Escape closes the menu and returns focus to the trigger, and Tab, outside press, or moving focus to the main half closes the menu. Disabled buttons are skipped; while loading, the main action stays focusable with aria-busy and ignores activation while the menu trigger is disabled. Both halves draw a 1 px solid v5 focus ring 1 px inside their edge on keyboard focus only, never after a mouse press. On the primary and danger fills the ring is v5 heading, so it stands out from the red.
 
 ## Accessibility
 
@@ -82,8 +83,8 @@ Joins a primary action J3Button and a 26 px J3Menu trigger button inside one sha
 
 ## Focus ring
 
-- The main action button: 1 px solid v5 focus red, 1 px inside its edge.
-- The menu trigger button: 1 px solid v5 focus red, 1 px inside its edge.
+- The main action button (focus red on the outline variant): 1 px solid v5 heading, 1 px inside its edge.
+- The menu trigger button (focus red on the outline variant): 1 px solid v5 heading, 1 px inside its edge.
 
 ## API
 

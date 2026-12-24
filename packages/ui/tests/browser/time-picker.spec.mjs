@@ -48,7 +48,7 @@ test(
     category: "appearance",
     states: ["rest", "hover", "open", "invalid", "disabled"],
     variants: ["time", "duration"],
-    note: "Chromium computed styles for J3TimePicker trigger across rest, hover, open (joined #c81a1a frame and 180 deg red chevron), invalid (edge border + × danger alert line per v1.38 cascade), and disabled (38% opacity, not-allowed cursor, no hover lift per A26). No manual screen reader claim.",
+    note: "Chromium computed styles for J3TimePicker trigger across rest, hover, open (joined #c81a1a frame and 180 deg red chevron), invalid (#e53935 border + × danger alert line, no fill, as every field), and disabled (38% opacity, not-allowed cursor, no hover lift per A26). No manual screen reader claim.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -92,10 +92,10 @@ test(
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
 
-    // Invalid: trigger keeps v1.38 edge border + aria-invalid + × danger alert line, no fill tint.
+    // Invalid: active-red border + aria-invalid + × danger alert line, no fill tint (rule field.look).
     const invalidTrigger = root.locator("#tp-invalid button.j3-time-picker-trigger");
     await expect(invalidTrigger).toHaveAttribute("aria-invalid", "true");
-    await expect(invalidTrigger).toHaveCSS("border-top-color", V138.edge);
+    await expect(invalidTrigger).toHaveCSS("border-top-color", V138.active);
     await expect(invalidTrigger).toHaveCSS("background-color", V138.canvas);
     const err = root.locator("#tp-invalid .j3-time-picker-error");
     await expect(err).toHaveText("× Choose a time after 09:30.");
@@ -415,5 +415,55 @@ test(
     await page.evaluate(() => window.hydrate());
     await page.waitForFunction(() => window.ssrHydrated === true);
     expect(warnings.filter((t) => /hydration|mismatch/i.test(t))).toEqual([]);
+  },
+);
+
+test(
+  "An invalid J3TimePicker has J3TextField's error look in time, duration and range modes",
+  verification({
+    component: "j3timepicker",
+    category: "appearance",
+    states: ["invalid", "open", "focus-visible", "disabled"],
+    variants: ["time", "duration", "range"],
+    note: "Chromium computed styles: every trigger's frame and fill and the error line's colour and size equal those of an invalid J3TextField; an open list gives its trigger the frame they share, as on every joined popup, and closing it and moving focus away brings the error frame back, under the pointer too; it clears for the focus ring, and a disabled one keeps the disabled frame. Not Firefox or WebKit; no screen reader claim.",
+  }),
+  async ({ page }) => {
+    await fixture(page);
+    const root = page.locator("#time-invalid");
+    const frame = ["border-top-width", "border-top-style", "border-top-color", "border-bottom-color", "background-color"];
+    const line = ["color", "font-size"];
+    const field = root.locator(".j3-text-field");
+    const want = await styleOf(field.locator(".j3-text-field-box"), frame);
+    expect(want["border-top-color"]).toBe(V138.active);
+    const wantLine = await styleOf(field.getByRole("alert"), line);
+    for (const [index, name, count] of [[0, "time", 1], [1, "duration", 1], [2, "range", 2]]) {
+      const picker = root.locator(".j3-time-picker--invalid").nth(index);
+      const triggers = picker.locator("button.j3-time-picker-trigger");
+      await expect(triggers, name).toHaveCount(count);
+      for (const trigger of await triggers.all()) expect(await styleOf(trigger, frame), name).toEqual(want);
+      expect(await styleOf(picker.getByRole("alert"), line), name).toEqual(wantLine);
+    }
+    const disabled = root.locator(".j3-time-picker--invalid").nth(3).locator("button.j3-time-picker-trigger");
+    await expect(disabled).toHaveCSS("border-top-color", V138.disabledBorder);
+
+    const trigger = root.locator(".j3-time-picker--invalid").first().locator("button.j3-time-picker-trigger");
+    await trigger.click();
+    await page.mouse.move(0, 0);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger).toHaveAttribute("data-j3-join", /./);
+    await expect(trigger).toHaveCSS("border-top-color", V138.control);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(trigger).not.toBeFocused();
+    await expect(trigger).toHaveCSS("border-top-color", V138.active);
+    await trigger.hover();
+    await expect(trigger).toHaveCSS("border-top-color", V138.active);
+    await page.mouse.move(0, 0);
+    await page.keyboard.press("Tab");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveCSS("border-top-color", V138.clear);
+    await expect(trigger).toHaveCSS("outline-color", V138.focus);
   },
 );

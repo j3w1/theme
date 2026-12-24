@@ -65,6 +65,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3DocumentViewer } from "../../src/index";
+import { J3SheetViewer } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 import { J3ImageViewer, J3Lightbox } from "../../src/index";
 import { J3RemoteFrame } from "../../src/index";
@@ -197,6 +198,7 @@ createApp(() => [
   // One level link: the walk names a stop by its part, so a second link would read as a repeat.
   box("J3Breadcrumbs", h(J3Breadcrumbs, { items: [
     { label: "Theme", href: "#focus-crumb-theme" },
+    { hidden: ["Components"] },
     { label: "J3TimePicker" },
   ] })),
   // One of each part, so every table selector names one tab stop: a flat list of one item, then one group of one item.
@@ -612,6 +614,11 @@ createApp(() => [
     h(J3RemoteFrame, { state: "connected", label: "Pixel 8", device: "phone" }),
     h(J3RemoteFrame, { state: "disconnected", label: "Office PC", device: "desktop" }),
   ]),
+  // One long cell: Tab past the last cell leaves the grid, and the sheet still scrolls sideways.
+  box("J3SheetViewer", h(J3SheetViewer, {
+    title: "Notes.xlsx",
+    sheets: [{ name: "Notes", columns: ["Note"], rows: [["Carton four waits for its label. ".repeat(12)]] }, { name: "Rates", columns: ["Rate"], rows: [[7.2485]] }],
+  })),
   box("J3TextViewer", h(J3TextViewer, {
     title: "payment-instruction.txt",
     text: Array.from({ length: 24 }, (_, index) => `Line ${index + 1}`).join("\n"),

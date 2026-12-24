@@ -10,31 +10,38 @@ Ask for confirmation before discarding work.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3ConfirmDialog } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Button, J3Cluster, J3ConfirmDialog, J3Stack, J3Text } from "@j3w1/ui";
 
 const visible = ref(false);
 const deleting = ref(false);
+const status = ref("Pending");
+// Plain HTML attributes reach the text element: screen readers announce each new status.
+const live = { role: "status" };
+const ask = computed(() => deleting.value
+  ? { title: "Delete workspace?", message: "Deleting this workspace removes all draft artifacts. This is a simulation.", confirm: "Delete workspace" }
+  : { title: "Publish v5.0.0?", message: "Create a simulated release.", confirm: "Publish" });
 
-async function deleteDraft(): Promise<void> {
-  deleting.value = true;
-  await new Promise((resolve) => setTimeout(resolve, 800)); // Your request goes here.
-  deleting.value = false;
+function review(danger: boolean): void {
+  deleting.value = danger;
+  visible.value = true;
+}
+// The dialog stays open until you close it, so a request can run first.
+function confirmed(): void {
+  status.value = "Confirmed locally";
   visible.value = false;
 }
 </script>
 
 <template>
-  <J3Button variant="danger" @click="visible = true">Delete draft</J3Button>
-  <J3ConfirmDialog
-    v-model:open="visible"
-    title="Delete draft?"
-    message="Removes the draft permanently."
-    confirm="Delete draft"
-    danger
-    :loading="deleting"
-    @confirm="deleteDraft"
-  />
+  <J3Stack>
+    <J3Cluster>
+      <J3Button variant="primary" @click="review(false)">Review publish</J3Button>
+      <J3Button variant="danger" @click="review(true)">Delete workspace</J3Button>
+    </J3Cluster>
+    <J3ConfirmDialog v-model:open="visible" v-bind="ask" :danger="deleting" cancel="Cancel" @confirm="confirmed" @cancel="status = 'Cancelled'" />
+    <J3Text kind="small" v-bind="live" :text="status" />
+  </J3Stack>
 </template>
 ```
 
@@ -69,7 +76,7 @@ Built on J3Dialog: while closed, the dialog adds no tab stop; open it from your 
 
 ## Accessibility
 
-J3Dialog's native modal dialog (role dialog, aria-modal true) named by title, which defaults to "Confirm", with J3Dialog's frame, title line, scrolling body, widths and phone layout over color.v5.backdrop (D-055). message is plain body text; the default slot replaces it. The footer holds two J3Buttons in reading order: the safe action (secondary, "Cancel" by default), then the confirm button (primary, "Confirm" by default). Name the confirm button after its action, such as "Delete draft". danger makes the confirm button a filled danger button: heading text on the v5 danger-fill (6.92:1) in a v5 danger-fill-border frame, with the v5 danger-fill-hover fill (5.57:1) and a bright border under the pointer, unchanged while busy (D-083); the wording, not the colour, must say that the action is destructive. loading sets aria-busy on the content and on the confirm button, whose label keeps its name and width behind the 12 px arc, marks the safe action aria-disabled while it stays focusable and keeps its look, as v1.38 does, and announces "Working" politely from inside the modal. Report a failed action in the default slot and clear loading, so that both choices work again. Under forced colours the browser draws the frame, buttons and labels in system colours, the busy arc uses ButtonText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+J3Dialog's native modal dialog (role dialog, aria-modal true) named by title, which defaults to "Confirm", with J3Dialog's frame, title line, scrolling body, widths and phone layout over color.v5.backdrop (D-055). message is plain body text; the default slot replaces it. The footer holds two J3Buttons in reading order: the safe action (secondary, "Cancel" by default), then the confirm button (primary, "Confirm" by default). Name the confirm button after its action, such as "Delete draft". danger makes the confirm button a filled danger button: heading text on the v5 danger-fill (6.92:1) in a v5 danger-fill-border frame, with the v5 danger-fill-hover fill (5.57:1) and a bright border under the pointer, unchanged while busy (D-083); the wording, not the colour, must say that the action is destructive. loading sets aria-busy on the content and on the confirm button, whose label keeps its name and width behind the 12 px arc, marks the safe action aria-disabled: it looks disabled and does nothing, but stays focusable, with its focus ring at full strength, and announces "Working" politely from inside the modal. Report a failed action in the default slot and clear loading, so that both choices work again. Under forced colours the browser draws the frame, buttons and labels in system colours, the busy arc uses ButtonText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 

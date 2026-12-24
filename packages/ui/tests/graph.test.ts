@@ -440,6 +440,123 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
     expect(validateSerializedOrthogonalPath(edges[0].path, 16)).toBe(true);
   });
 
+  it("draws the agents map's links that have no route between side middles, and moves no other route (#783, A344)", () => {
+    const nodes: J3GraphNode[] = [
+      { id: "director", label: "Director", x: 496, y: 19, width: 252 },
+      { id: "concierge", label: "Concierge", x: 764, y: 20, width: 180 },
+      { id: "an-ren", label: "dev-renovation", x: 173, y: 58, width: 283, group: "analysts" },
+      { id: "des-ren", label: "Design previews", x: 189, y: 126, width: 267, group: "analysts" },
+      { id: "sc-prov", label: "Provider colours", x: 189, y: 176, width: 267, group: "analysts" },
+      { id: "an-ch", label: "Supplier sourcing", x: 173, y: 228, width: 283, group: "analysts" },
+      { id: "ch-ord", label: "NP-1124 packing", x: 518, y: 145, width: 220, group: "desk" },
+      { id: "ch-tb", label: "Taobao sign-in", x: 518, y: 215, width: 220, group: "desk" },
+      { id: "sc-orca", label: "Orca 1.10 notes", x: 996, y: 58, width: 283, group: "scouts" },
+      { id: "sc-edge", label: "Edge link probe", x: 996, y: 128, width: 283, group: "scouts" },
+      { id: "ld-dev", label: "platform-core", x: 119.8, y: 336, width: 625.6, group: "repo-ld-dev" },
+      { id: "co-750", label: "#750 One top-bar style", x: 131.8, y: 412, width: 294.8, group: "team-co-750" },
+      { id: "wk-750b", label: "Top bar CSS", x: 147.8, y: 486, width: 136.4, group: "team-co-750" },
+      { id: "wk-755r", label: "Diff markers", x: 290.2, y: 486, width: 136.4, group: "team-co-750" },
+      { id: "co-745", label: "#745 Waiting flicker", x: 450.6, y: 412, width: 294.8, group: "team-co-745" },
+      { id: "wk-745b", label: "Cap height", x: 466.6, y: 480, width: 278.8, group: "team-co-745" },
+      { id: "ld-pod", label: "pod", x: 779.4, y: 336, width: 306.8, group: "repo-ld-pod" },
+      { id: "co-669", label: "#669 Seat recovery", x: 791.4, y: 412, width: 294.8, group: "team-co-669" },
+      { id: "wk-741", label: "Orphan parenting", x: 807.4, y: 480, width: 278.8, group: "team-co-669" },
+      { id: "ld-shn", label: "web-portal", x: 1124.2, y: 336, width: 206, group: "repo-ld-shn" },
+      { id: "ld-meta", label: "meta-ops", x: 1124.2, y: 392, width: 206, group: "repo-ld-meta" },
+    ];
+    const groups: J3GraphGroup[] = [
+      { id: "analysts", label: "Analysts · 4", x: 151, y: 12, width: 315, height: 288 },
+      { id: "desk", label: "Trade desk · 2 · desk since 08:30", x: 496, y: 99, width: 252, height: 188 },
+      { id: "scouts", label: "Scouts · 2", x: 974, y: 12, width: 315, height: 188 },
+      { id: "repo-ld-dev", label: "", x: 110, y: 326, width: 646, height: 214 },
+      { id: "team-co-750", label: "", x: 125, y: 392, width: 309, height: 145, parent: "repo-ld-dev" },
+      { id: "team-co-745", label: "", x: 444, y: 392, width: 308, height: 145, parent: "repo-ld-dev" },
+      { id: "repo-ld-pod", label: "", x: 769, y: 326, width: 327, height: 208 },
+      { id: "team-co-669", label: "", x: 785, y: 392, width: 307, height: 145 },
+      { id: "repo-ld-shn", label: "", x: 1115, y: 328, width: 224, height: 56 },
+      { id: "repo-ld-meta", label: "", x: 1115, y: 386, width: 224, height: 56 },
+    ];
+    const links: J3GraphLink[] = [
+      ["concierge", "director", "concierge"],
+      ["an-ren", "director", "an-ren"],
+      ["des-ren", "an-ren", "des-ren"],
+      ["sc-prov", "an-ren", "sc-prov"],
+      ["an-ch", "director", "an-ch"],
+      ["ch-ord", "director", "ch-ord"],
+      ["ch-tb", "ch-tb", "director"],
+      ["sc-orca", "director", "sc-orca"],
+      ["sc-edge", "director", "sc-edge"],
+      ["ld-dev", "director", "ld-dev"],
+      ["co-750", "ld-dev", "co-750"],
+      ["wk-750b", "wk-750b", "co-750"],
+      ["wk-755r", "co-750", "wk-755r"],
+      ["co-745", "ld-dev", "co-745"],
+      ["wk-745b", "wk-745b", "co-745"],
+      ["ld-pod", "director", "ld-pod"],
+      ["co-669", "ld-pod", "co-669"],
+      ["wk-741", "wk-741", "co-669"],
+      ["ld-shn", "director", "ld-shn"],
+      ["ld-meta", "director", "ld-meta"],
+    ].map(([id, from, to]) => ({ id, from, to }));
+    const none = new Map();
+    const coords = computeGraphCoords({
+      nodes, groups, nodePlacements: none, groupPlacements: none, dimensions: nodes.map(() => 44),
+      compact: true, fixed: true, custom: false, narrow: false, coarse: false,
+    });
+    const regions = computeGraphRegions({ groups, coords, groupPlacements: none, compact: true, fixed: true, custom: false });
+    const edges = computeGraphEdges(links, coords, regions);
+
+    // ld-meta's frame stands 2 px from the next one, so no line can keep 12 px room there.
+    expect(links.map((link) => link.id).filter((id) => !edges.some((edge) => edge.id === id))).toEqual(["ld-meta"]);
+    expect(Object.fromEntries(edges.map((edge) => [edge.id, edge.path]))).toEqual({
+      "concierge": "M748 42 L764 42",
+      "an-ren": "M496 41 L489 41 Q482 41 482 48 L482 72 Q482 80 474 80 L456 80",
+      "des-ren": "M173 80 L166 80 Q159 80 159 87 L159 140 Q159 148 167 148 L189 148",
+      "sc-prov": "M314.5 102 L314.5 108 Q314.5 114 320.5 114 L474 114 Q482 114 482 122 L482 190 Q482 198 474 198 L456 198",
+      "an-ch": "M574 63 L574 70.5 Q574 78 566.5 78 L487.5 78 Q482 78 482 83.5 L482 84 Q482 89 477 89 L477 89 Q472 89 472 94 L472 229 Q472 234 477 234 L477 234 Q482 234 482 239 L482 242 Q482 250 474 250 L456 250",
+      "ch-ord": "M622 63 L622 81 Q622 89 630 89 L757.4 89 Q765.4 89 765.4 97 L765.4 159 Q765.4 167 757.4 167 L738 167",
+      "ch-tb": "M518 237 L504 237 Q496 237 496 229 L496 97 Q496 89 504 89 L518 89 Q526 89 526 81 L526 63",
+      "sc-orca": "M646 19 L646 12.5 Q646 6 652.5 6 L958 6 Q966 6 966 14 L966 72 Q966 80 974 80 L996 80",
+      "sc-edge": "M670 63 L670 70 Q670 77 677 77 L805 77 Q813 77 813 85 L813 142 Q813 150 821 150 L996 150",
+      "ld-dev": "M526 19 L526 6 Q526 -2 518 -2 L146 -2 Q138 -2 138 6 L138 312.7 Q138 316 141.3 316 L141.3 316 Q144.6 316 144.6 319.3 L144.6 336",
+      "co-750": "M119.8 358 L112.8 358 Q105.8 358 105.8 365 L105.8 414 Q105.8 422 113.8 422 L131.8 422",
+      "wk-750b": "M147.8 508 L113.8 508 Q105.8 508 105.8 500 L105.8 454 Q105.8 446 113.8 446 L131.8 446",
+      "wk-755r": "M358.4 456 L358.4 486",
+      "co-745": "M598 380 L598 412",
+      "wk-745b": "M606 480 L606 456",
+      "ld-pod": "M598 19 L598 6 Q598 -2 606 -2 L950 -2 Q958 -2 958 6 L958 304 Q958 312 950 312 L940.8 312 Q932.8 312 932.8 320 L932.8 336",
+      "co-669": "M938.8 380 L938.8 412",
+      "wk-741": "M946.8 480 L946.8 456",
+      "ld-shn": "M550 19 L550 12.5 Q550 6 543.5 6 L488 6 Q480 6 480 14 L480 33 Q480 41 472 41 L125.8 41 Q117.8 41 117.8 49 L117.8 278 Q117.8 286 125.8 286 L472.5 286 Q480 286 480 293.5 L480 293.5 Q480 301 487.5 301 L1147.2 301 Q1155.2 301 1155.2 309 L1155.2 336",
+    });
+  });
+
+  describe("links without a route between side middles (#783, A344)", () => {
+    const card = (id: string, x: number, y: number, w: number, h: number) => ({ node: { id, label: id }, id, index: 0, x, y, w, h });
+    // Close neighbours block all four side middles of card a.
+    const walls = [card("a", 0, 100, 300, 44), card("top", 140, 60, 20, 24), card("bottom", 140, 164, 20, 24), card("left", -40, 100, 24, 44), card("right", 316, 100, 24, 44)];
+    const link = [{ id: "link", from: "a", to: "b" }];
+
+    it("draws one straight line where the two cards face each other, as near to the middle as fits", () => {
+      const [edge] = computeGraphEdges(link, [...walls, card("b", 0, 400, 300, 44)], []);
+      expect(edge.path).toBe("M126 144 L126 400");
+    });
+
+    it("keeps the order of the links and leaves the other line as it was", () => {
+      const cards = [...walls, card("b", 0, 400, 300, 44), card("c", 600, 100, 200, 44), card("d", 600, 400, 200, 44)];
+      const other = { id: "other", from: "c", to: "d", label: "Check" };
+      const [alone] = computeGraphEdges([other], cards, []);
+      const both = computeGraphEdges([{ ...link[0], label: "Late" }, other], cards, []);
+      expect(both.map((edge) => edge.id)).toEqual(["link", "other"]);
+      expect(both[1]).toEqual(alone);
+    });
+
+    it("starts and ends at a free place on the sides when the cards do not face each other", () => {
+      const [edge] = computeGraphEdges(link, [...walls, card("b", 500, 400, 300, 44)], []);
+      expect(edge.path).toBe("M270 144 L270 414 Q270 422 278 422 L500 422");
+    });
+  });
+
   it("samples comet head and tapered tail segments along a mock SVG path", () => {
     const fakePath = {
       getPointAtLength: (d: number) => ({ x: d, y: 20 }) as DOMPoint,

@@ -10,26 +10,36 @@ Keep a failure, its cause and the next action in one compact block.
 
 ```vue
 <script setup lang="ts">
+import { onMounted, ref, useTemplateRef } from "vue";
 import { J3ErrorState, J3Stack } from "@j3w1/ui";
 
-function onRetry(): void {}
+const details = "GET /releases/v5.0.0 → 504 Gateway Timeout\nhost: registry.example.org · elapsed: 10,004 ms · attempt: 1 of 3";
+const message = ref("");
+const opened = useTemplateRef<HTMLElement>("opened");
+
+// The second card starts with its details open, to show both views.
+onMounted(() => opened.value?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click());
 </script>
 
 <template>
-  <J3Stack>
+  <J3Stack :gap="14" style="width: 100%; max-width: 580px">
     <J3ErrorState
-      title="Request failed"
-      message="Check the connection."
-      details="504 Gateway Timeout"
+      title="Could not load release list"
+      message="The package registry did not answer within 10 s."
+      :details="details"
       retry
-      @retry="onRetry"
+      @retry="message = 'Retry requested · 1'"
     />
-    <J3ErrorState
-      title="Could not load metrics"
-      inline
-      retry
-      @retry="onRetry"
-    />
+    <div ref="opened">
+      <J3ErrorState
+        title="Could not load release list"
+        message="The package registry did not answer within 10 s."
+        :details="details"
+        retry
+        @retry="message = 'Retry requested · 2'"
+      />
+    </div>
+    <small v-if="message" role="status">{{ message }}</small>
   </J3Stack>
 </template>
 ```
@@ -87,7 +97,7 @@ Import from `@j3w1/ui`.
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
-| `boundary` | `boolean` | No | `false` | — |
+| `boundary` | `boolean` | No | `false` | Render the default slot and show the error state only after something inside it throws. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -100,9 +110,9 @@ Import from `@j3w1/ui`.
 | `retry` | — | Emits the request to retry the operation. |
 | `error` | `err: unknown` | Emits the error returned by the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `reset` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `reset` | — | `void` | Clear the caught error and render the default slot again. |
 
 ## Tokens
 
