@@ -387,13 +387,23 @@ test(
 
 test(
   "Usage and Accessibility on a component page keep v1.38's text and spacing",
-  scope(["default"], "J3Callout, J3Alert and J3Funnel at 1440 and 412 px; computed styles and boxes."),
+  scope(["default"], "J3Callout, J3ApiTable, J3Graph, J3Alert and J3Funnel at 1440 and 412 px; computed styles and boxes."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     // The Do card repeats this page's summary, so the summary is left out.
     await page.goto(`${origin}components/j3callout/`, { waitUntil: "networkidle" });
     const advice = await page.locator('#usage [data-j3-cmp="J3DosAndDonts"] p').first().innerText();
     await expect(page.locator("#usage").getByText(advice, { exact: true })).toHaveCount(1);
+
+    // The Anatomy note may use the whole column: v1.38 draws these 84 characters on one line.
+    await page.goto(`${origin}components/j3apitable/`, { waitUntil: "networkidle" });
+    const note = await page.locator("#usage .docs-anatomy > p").evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    expect(note).toBeCloseTo(1, 1);
+
+    // A heading in the middle of a section: the 12 px gap and its own 12 px, as in v1.38.
+    await page.goto(`${origin}components/j3graph/`, { waitUntil: "networkidle" });
+    const middle = await page.locator("#usage > h3").first().evaluate((el) => el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
+    expect(middle).toBeCloseTo(24, 0);
 
     await page.goto(`${origin}components/j3alert/`, { waitUntil: "networkidle" });
     const parts = await page.locator("#usage .docs-anatomy-list > li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
@@ -757,6 +767,8 @@ test(
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
     const search = await box(".docs-search button");
     expect(search[0] + search[2]).toBeLessThanOrEqual(404);
+    expect({ menu: await colour(".docs-nav-toggle svg"), contents: await colour(".docs-contents-menu button[aria-haspopup]") })
+      .toEqual({ menu: bright, contents: rose });
   },
 );
 

@@ -227,10 +227,13 @@ watch(
           v-if="chrome"
           class="docs-nav-toggle"
           variant="tertiary"
-          icon="menu"
           aria-label="Open navigation"
           @click="browse = true"
-        />
+        >
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+          </template>
+        </J3Button>
         <a class="docs-brand" :href="withBase('/')">
           <J3Icon name="j3w1" :size="16" class="docs-brand-mark" />
           j3w1 / theme
