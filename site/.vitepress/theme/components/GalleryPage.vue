@@ -28,7 +28,7 @@ function openGroup(id: string) {
     <div class="docs-gallery-nav">
       <J3Select label="Overview group" :model-value="model.id" :options="options" @update:model-value="openGroup" />
     </div>
-    <section v-if="model.id === 'gallery-graph'" id="crown" class="docs-section" tabindex="-1">
+    <section v-if="model.id === 'gallery-graph'" id="crown" :class="['docs-section', { 'docs-gallery-second-view': !crown }]" tabindex="-1">
       <GraphCrown v-if="crown" />
       <p v-else><J3Link href="#crown" label="Open compact crown layout at full width" /></p>
     </section>
