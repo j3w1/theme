@@ -156,6 +156,37 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(context).toBe(inside ? "a{" : undefined);
   });
 
+  it.each([
+    ["a tag inside a tag", '<J3Provider :selectable="false">\n  <J3Text text="Ready" />\n</J3Provider>'],
+    ["a slot", "<Suspense>\n  <AsyncPanel />\n  <template #fallback><J3Skeleton /></template>\n</Suspense>"],
+  ])("colours a part of a Vue template as inside one: %s", async (_, source) => {
+    const roles = async (code: string) =>
+      parseShikiHtmlLines((await highlightCode(code, "vue")).html, code.split("\n"))!
+        .map((line) => line.flatMap(({ text, color }) => Array.from(text, (char) => ({ char, color }))));
+    const part = await roles(source);
+    expect(part).toEqual((await roles(`<template>\n${source}\n</template>`)).slice(1, -1));
+    expect(part[1].find(({ char }) => /[A-Z]/.test(char))!.color).toBe("var(--j3-code-token-tag)");
+  });
+
+  it.each([
+    ["a whole file", '<script setup>\nconst a = 1\n</script>\n\n<template>\n  <p>{{ a }}</p>\n</template>', undefined],
+    ["a template block", "<template>\n  <p>Ready</p>\n</template>", undefined],
+    ["a part of a template", "<p>Ready</p>", "<template>\n"],
+  ])("starts the Vue grammar inside a template only for a part of one: %s", async (_, source, expected) => {
+    let context: string | undefined;
+    await highlightCode(source, "vue", {
+      loadShiki: async () => ({
+        createHighlighter: async () => ({
+          codeToHtml: (code, options) => {
+            context = options.grammarContextCode;
+            return `<pre>${code}</pre>`;
+          },
+        }),
+      }),
+    });
+    expect(context).toBe(expected);
+  });
+
   it("highlights supported languages with Shiki when installed", async () => {
     expect(await isShikiAvailable()).toBe(true);
     const result = await highlightCode("const count: number = 1;", "ts");

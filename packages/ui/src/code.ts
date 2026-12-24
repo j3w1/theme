@@ -252,6 +252,9 @@ const BRACKET = "var(--j3-code-token-bracket)";
  */
 const BARE_DECLARATIONS = /^\s*(?:\/\*(?:(?!\*\/)[^])*\*\/\s*)*[-\w]+\s*:(?!:)/;
 
+/** A block that starts a line of a whole Vue file. Without one, the grammar reads the outer tag as a block of raw text. */
+const VUE_BLOCK = /^<(?:script|template|style)[\s>]/m;
+
 /**
  * Gives every ( ) [ ] { } the bracket colour (rule code.punctuation). Each grammar names its brackets differently and some
  * name none, so this works on the coloured tokens instead of a list of scope names.
@@ -278,6 +281,7 @@ function highlightOptions(code: string, lang: string): CodeToHtmlOptions {
   const options: CodeToHtmlOptions = { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
   // Shiki reads the context before the code and draws only the code.
   if (lang === "css" && !code.includes("{") && BARE_DECLARATIONS.test(code)) options.grammarContextCode = "a{";
+  if (lang === "vue" && !VUE_BLOCK.test(code)) options.grammarContextCode = "<template>\n";
   return options;
 }
 
