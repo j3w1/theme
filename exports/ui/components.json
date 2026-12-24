@@ -19374,7 +19374,7 @@
         ],
         "notes": []
       },
-      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
       "id": "j3docssearch",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -19383,6 +19383,7 @@
         "--j3-docs-search-height",
         "--j3-docs-search-icon-color",
         "--j3-docs-search-key-padding-x",
+        "--j3-docs-search-padding-x",
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding"
       ],
