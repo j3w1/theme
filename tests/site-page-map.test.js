@@ -1395,6 +1395,22 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   assert.equal(res901.belowFoldCovered, true);
   assert.equal(PNG.sync.read(res901.png).height, 901);
 
+  // A page in its own scroller is joined from screens, so 23,237 px is captured whole; past 32,000 px it is refused.
+  const captureTall = (options) => captureFullScrollablePng(makeMockScrollPage({ viewportWidth: 40, clipX: 0, clipY: 40, clipWidth: 40, clipHeight: 860, dpr: 1, ...options }), {
+    rootSelector: "main", dpr: 1, remaining: () => 10_000, withDeadline, stitchVerticalPngs, PNG,
+  });
+  const tall = await captureTall({ scrollHeight: 23_237 });
+  assert.equal(tall.belowFoldCovered, true);
+  assert.equal(tall.coverageError, null);
+  assert.equal(PNG.sync.read(tall.png).height, 40 + 23_237);
+  const tooTall = await captureTall({ scrollHeight: 32_001 });
+  assert.equal(tooTall.belowFoldCovered, false);
+  assert.match(tooTall.coverageError, /Inner scrollHeight 32001px exceeds capture limit 32000px/);
+  // One browser screenshot stops near 16,384 px, so a scrolling document keeps the lower limit.
+  const tallDocument = await captureTall({ isDocument: true, clipY: 0, clipHeight: 900, scrollHeight: 16_001 });
+  assert.equal(tallDocument.belowFoldCovered, false);
+  assert.match(tallDocument.coverageError, /Document scrollHeight 16001px exceeds capture limit 16000px/);
+
   // a5.2: bare { state: "page" } without profile, facts, or pixel comparison MUST be refused.
   const bareStubPath = path.join(dir, "bare-stub.json");
   await fs.writeFile(
