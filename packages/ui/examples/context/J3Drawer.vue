@@ -58,6 +58,11 @@ const orders = [
   width: min(150px, 45%);
 }
 
+/* "Navigation" and the cross need 4 px more than "Inspector", or the word breaks. */
+.pane:first-child {
+  width: min(154px, 47%);
+}
+
 @media (max-width: 600px) {
   .pair {
     flex-wrap: wrap;
