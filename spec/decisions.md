@@ -1198,6 +1198,8 @@ confirmed the plan with "use your recommendations and set plan ready".
 On 2026-12-14 he also specified "Focus ring width -> 1px" (decision 184).
 
 **Status.** accepted · 2026-12-17 · owner (j3w1, 5.0 production plan decisions 236 and 237).
+Note (2026-12-24): J3Button draws the 1px solid ring now (`j3button.css`); the
+sentence about its dashed ring describes the state on 2026-12-17.
 
 ## D-051 Theme 5.0 icon colour and stroke tokens
 
