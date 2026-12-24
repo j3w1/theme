@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { J3Checkbox, J3Table, type J3TableColumn } from "@j3w1/ui";
+import { J3Checkbox, J3DataTable, J3Table, type J3TableColumn } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
 
 const columns: J3TableColumn[] = [
@@ -25,12 +25,12 @@ const columns: J3TableColumn[] = [
     <div class="docs-state-unit">
       <small>Clickable hover (#0d0707 lift)</small>
       <div class="docs-state-render docs-state-render--hover">
-        <J3Table class="hug" label="Clickable rows" :columns="columns" :rows="[{ id: 'R15', label: 'Packing slips', count: 8 }]">
-          <template #cell="{ column, row, value }">
-            <J3Checkbox v-if="typeof column === 'object' && column.key === 'pick'" :model-value="false" :label="String(row.id)" />
-            <template v-else>{{ value }}</template>
-          </template>
-        </J3Table>
+        <J3DataTable
+          select-rows
+          label="Clickable rows"
+          :columns="columns.slice(1)"
+          :rows="[{ id: 'R15', label: 'Packing slips', count: 8 }]"
+        />
       </div>
     </div>
   </StateGrid>
