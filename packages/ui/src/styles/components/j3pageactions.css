@@ -1,6 +1,8 @@
 /* J3PageActions: docs-page action strip (Copy Markdown, View as Markdown, Edit on GitHub, Open in Playground,
    and narrow container overflow menu; C6 row 6, RULEBOOK §18, v1.38 docs-kit source and
-   docs-site lines 3248-3263, 3640, 6257-6261, 6421-6484, 6748, 6779, 7083-7090). */
+   docs-site lines 3248-3263, 3640, 6257-6261, 6421-6484, 6748, 6779, 7083-7090). A page header sets
+   --j3-page-actions-font-size, the text size of the copy button and the links (11 px when unset); v1.38's page
+   head draws them at 11.5 px, like the View as Markdown button. */
 @layer j3.components {
   .j3-page-actions {
     display: flex;
@@ -51,8 +53,18 @@
       color var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
   }
 
+  .j3-page-actions > .j3-copy-button.j3-page-actions-copy > .j3-button,
+  .j3-page-actions > .j3-page-actions-link {
+    font-size: var(--j3-page-actions-font-size, var(--v5-type-font-caption));
+  }
+
   .j3-page-actions > .j3-page-actions-link {
     line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-page-actions > .j3-page-actions-link > [data-j3-cmp="J3Icon"] {
+    width: 1em;
+    height: 1em;
   }
 
   .j3-page-actions .j3-copy-button.j3-page-actions-copy .j3-copy-button-label {
