@@ -28,10 +28,10 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
               <span lang="zh-CN">请确认标签数量</span><span class="is-own">18 labels, sending now ✓✓</span><span lang="zh-CN">谢谢</span>
             </template>
             <template v-else-if="pictureOf(link.id) === 'diff'">
-              <span class="is-removed">- <b>const</b> workers = <em>2</em></span><span class="is-added">+ <b>const</b> workers = <em>4</em></span><span>&nbsp; queue.start()</span>
+              <span class="is-removed">- <b>const</b> workers = <em>2</em></span><span class="is-added">+ <b>const</b> workers = <em>4</em></span><span class="docs-theme-card-code">queue.start()</span>
             </template>
             <template v-else>
-              <span class="docs-theme-card-tabs"><span>Queue 8</span><span>Active 2</span></span><span><b>const</b> jobs = <em>24</em></span><span>Dispatch checklist</span>
+              <span class="docs-theme-card-tabs"><span>Queue 8</span><span>Active 2</span></span><span class="docs-theme-card-code"><b>const</b> jobs = <em>24</em></span><span>Dispatch checklist</span>
             </template>
           </span>
           <strong>{{ link.label }}</strong>
@@ -78,12 +78,12 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 .docs-theme-card strong {
   color: var(--color-v5-heading);
   font-size: 0.75rem;
-  line-height: var(--v5-type-leading-ui);
+  line-height: var(--v5-type-leading-reading);
 }
 
 .docs-theme-card small {
   font-size: var(--v5-type-font-caption);
-  line-height: var(--v5-type-leading-ui);
+  line-height: 1rem;
 }
 
 .docs-theme-card-picture {
@@ -95,7 +95,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-size: var(--v5-type-font-reading);
-  line-height: var(--v5-type-leading-reading);
+  line-height: 1.3125rem;
 }
 
 .docs-theme-card-picture > span:not(.docs-theme-card-bar) {
@@ -142,8 +142,13 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   font-style: normal;
 }
 
-.is-terminal b {
+.docs-theme-card-picture.is-terminal b {
   color: var(--color-v5-accent);
+  font-weight: 700;
+}
+
+.docs-theme-card-code {
+  color: var(--color-v5-syntax-plain);
 }
 
 .is-terminal .is-ok {
@@ -169,6 +174,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   border: 1px solid var(--color-v5-line);
   border-radius: 6px;
   font-family: var(--v5-type-font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .docs-theme-card-picture.is-chat > .is-own {
@@ -185,7 +191,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   color: var(--color-v5-heading);
 }
 
-.docs-theme-card-picture > .docs-theme-card-tabs {
+.docs-theme-card-picture > .docs-theme-card-tabs:not(.docs-theme-card-bar) {
   display: flex;
   gap: var(--v5-size-space-8);
 }
