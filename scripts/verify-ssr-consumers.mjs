@@ -3,17 +3,20 @@
    installing the packed tarball from a local registry, and opens both in Chromium.
 
    1. scripts/ssr-consumers-entries.mjs must list exactly the components of exports/ui/components.json.
-   2. The served HTML must hold every component, read before any script runs.
+   2. The served HTML must hold every component with its content, read before any script runs. What the content is comes
+      from the hydrated page: a root that has text, elements or a graphic only there was not rendered on the server, and
+      every text of an open part must be in the served HTML too.
    3. The page must then hydrate with no mismatch, Vue warning, console error or page error. Components with an `open`
       prop also do this once each, open, on a page of their own.
 
    Each app is built twice. The first build is the one people ship, with __VUE_PROD_HYDRATION_MISMATCH_DETAILS__ on so
    that a mismatch says where it is. Production Vue has no other warnings, so the second build swaps in Vue's development
-   code in the browser. A deliberate mismatch and a deliberate Vue warning must be reported, or the proof fails.
+   code in the browser. A deliberate mismatch, a deliberate Vue warning and a deliberate root that fills itself only after
+   mount must be reported, or the proof fails.
 
    The entries file must not end in .data.mjs: VitePress runs such a file as a data loader.
 
-   Neither optional peer (shiki, pdfjs-dist) is installed in the apps. */
+   The apps do not add the optional peers (shiki, pdfjs-dist) and do not import @j3w1/ui/code or @j3w1/ui/documents. */
 
 import { spawn } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -34,7 +37,7 @@ const VITEPRESS = "2.0.0-alpha.21";
 const READER_ZONE = "Pacific/Kiritimati";
 
 // Shared by both apps: the page that renders the entries.
-const PROOF_JS = String.raw`import { defineComponent, h, onErrorCaptured, onMounted } from "vue";
+const PROOF_JS = String.raw`import { defineComponent, h, onErrorCaptured, onMounted, ref } from "vue";
 import * as core from "@j3w1/ui";
 import * as docs from "@j3w1/ui/docs";
 import { entries } from "./ssr-consumers-entries.mjs";
@@ -72,10 +75,20 @@ const Entry = defineComponent({
 
 const WrongProp = defineComponent({ name: "SsrWrongProp", props: { probe: Number }, render: () => h("p", "probe") });
 
+const Late = defineComponent({
+  name: "SsrLate",
+  setup() {
+    const mounted = ref(false);
+    onMounted(() => { mounted.value = true; });
+    return () => h("div", { "data-j3-cmp": "late" }, mounted.value ? "late" : undefined);
+  },
+});
+
 const views = {
   all: () => Object.keys(entries).map((name) => h(Entry, { key: name, name })),
   mismatch: () => [h("p", typeof window === "undefined" ? "server" : "client")],
   warning: () => [h(WrongProp, { probe: "text" })],
+  late: () => [h("section", { "data-ssr-entry": "late" }, [h(Late)])],
 };
 
 export const SsrProof = defineComponent({
@@ -279,24 +292,44 @@ function nameConsoleEntries() {
   }
 }
 
-// The entries whose own markup is missing from the HTML the server sent. The parser runs no scripts.
-async function missingFromHtml(parser, url, names) {
-  const response = await fetch(url);
-  const html = await response.text();
-  if (!response.ok) return [`the server answered ${response.status}: ${html.slice(0, 500)}`];
-  const wanted = names.map((name) => ({ name, marker: entries[name].marker ?? `[data-j3-cmp="${name}"]` }));
-  const missing = await parser.evaluate(([source, list]) => {
-    const doc = new DOMParser().parseFromString(source, "text/html");
-    return list.filter(({ name, marker }) => !doc.querySelector(`[data-ssr-entry="${name}"]`)?.querySelector(marker));
-  }, [html, wanted]);
-  return missing.map(({ name, marker }) => `${name} is not in the server HTML (no ${marker})`);
+// Runs in the page: what each wanted component's root holds, or null when the root is not there.
+function readContent([source, wanted]) {
+  const doc = source === null ? document : new DOMParser().parseFromString(source, "text/html");
+  const graphic = "svg, img, canvas, video, input, textarea, select, progress, meter";
+  return wanted.map(({ name, marker }) => {
+    const root = doc.querySelector(`[data-ssr-entry="${name}"]`)?.querySelector(marker);
+    return root ? {
+      text: root.textContent.trim() !== "",
+      elements: root.childElementCount > 0,
+      graphic: root.matches(graphic) || root.querySelector(graphic) !== null,
+      all: root.closest("[data-ssr-entry]").textContent,
+    } : null;
+  });
 }
 
-// Opens a page, waits for it to hydrate and settle, and returns everything it reported.
-async function hydrate(context, url, opened) {
-  const page = await context.newPage();
+// The texts inside an element, one per text node.
+function readTexts(element) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode.data.trim());
+  return texts;
+}
+
+/* Opens a view: reads the served HTML in a parser that runs no scripts, then lets a page hydrate and settle, and returns
+   everything that went wrong. `opened` selects the open part; `late` allows it to be filled only after mount. */
+async function checkView({ context, parser, url, wanted = [], opened, late }) {
   const problems = [];
   const notes = [];
+  const response = await fetch(url);
+  const html = await response.text();
+  if (!response.ok) return { problems: [`the server answered ${response.status}: ${html.slice(0, 500)}`], notes, finished: false };
+  const served = await parser.evaluate(readContent, [html, wanted]);
+  wanted.forEach(({ name, marker }, index) => {
+    if (!served[index]) problems.push(`${name} is not in the server HTML (no ${marker})`);
+  });
+
+  let finished = false;
+  const page = await context.newPage();
   page.on("pageerror", (error) => problems.push(`page error: ${error.stack ?? error.message}`));
   page.on("console", (message) => {
     const line = `console ${message.type()}: ${message.text()}`;
@@ -309,12 +342,25 @@ async function hydrate(context, url, opened) {
     if (opened) await page.locator(opened).first().waitFor({ state: "visible", timeout: 5_000 });
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const hydrated = await page.evaluate(readContent, [null, wanted]);
+    wanted.forEach(({ name }, index) => {
+      if (!served[index]) return;
+      const only = ["text", "elements", "graphic"].filter((kind) => hydrated[index]?.[kind] && !served[index][kind]);
+      if (only.length) problems.push(`${name} has ${only.join(" and ")} only after mount, not in the server HTML`);
+    });
+    if (opened && served[0]) {
+      const texts = await page.locator(opened).first().evaluate(readTexts);
+      if (!texts.length) problems.push(`the open part of ${wanted[0].name} has no text, so nothing shows that the server rendered it`);
+      const missing = texts.filter((text) => !served[0].all.includes(text));
+      if (missing.length && !late) problems.push(`the open part of ${wanted[0].name} has text that is not in the server HTML: ${missing.join(" | ")}`);
+    }
+    finished = true;
   } catch (error) {
     problems.push(`did not finish: ${error.message.split("\n")[0]}`);
   } finally {
     await page.close();
   }
-  return { problems, notes };
+  return { problems, notes, finished };
 }
 
 async function verifyBuild({ app, dir, browser, development, openNames, fail }) {
@@ -324,25 +370,34 @@ async function verifyBuild({ app, dir, browser, development, openNames, fail }) 
     context = await browser.newContext({ timezoneId: READER_ZONE });
     await context.addInitScript(nameConsoleEntries);
     const parser = await context.newPage();
-    const address = (view) => server.url + app.path(view);
+    const check = (view, options) => checkView({ context, parser, url: server.url + app.path(view), ...options });
     const names = Object.keys(entries);
+    const wanted = (name) => ({ name, marker: entries[name].marker ?? `[data-j3-cmp="${name}"]` });
     const notes = new Set();
 
-    for (const [view, listed, opened] of [
-      ["all", names],
-      ...openNames.map((name) => [`open/${name}`, [name], `[data-ssr-entry="${name}"] ${entries[name].opened}`]),
+    for (const [view, options] of [
+      ["all", { wanted: names.map(wanted) }],
+      ...openNames.map((name) => [`open/${name}`, {
+        wanted: [wanted(name)],
+        opened: `[data-ssr-entry="${name}"] ${entries[name].opened}`,
+        late: entries[name].openedLate,
+      }]),
     ]) {
-      for (const problem of await missingFromHtml(parser, address(view), listed)) fail(`${view}: ${problem}`);
-      const result = await hydrate(context, address(view), opened);
+      const result = await check(view, options);
       for (const problem of result.problems) fail(`${view}: ${problem}`);
       for (const note of result.notes) notes.add(`${view}: ${note}`);
+      // Every other view would wait for its time limit as well, past the time limit of the job.
+      if (view === "all" && !result.finished) return;
     }
 
-    const mismatch = (await hydrate(context, address("mismatch"))).problems.join("\n");
+    const reported = async (view, options) => (await check(view, options)).problems.join("\n");
+    const mismatch = await reported("mismatch");
     const caught = ["Hydration text content mismatch", "rendered on server: server", "expected on client: client"].every((part) => mismatch.includes(part));
     if (!caught) fail(`the deliberate hydration mismatch was not reported with its details; the page reported: ${mismatch || "nothing"}`);
+    const late = await reported("late", { wanted: [{ name: "late", marker: '[data-j3-cmp="late"]' }] });
+    if (!late.includes("late has text only after mount")) fail(`the deliberate root that fills itself after mount was not reported; the page reported: ${late || "nothing"}`);
     if (development) {
-      const warning = (await hydrate(context, address("warning"))).problems.join("\n");
+      const warning = await reported("warning");
       if (!warning.includes("[Vue warn]: Invalid prop")) fail(`the deliberate Vue warning was not reported; the page reported: ${warning || "nothing"}`);
     }
 
@@ -350,8 +405,12 @@ async function verifyBuild({ app, dir, browser, development, openNames, fail }) 
     for (const note of notes) console.log(`note, not a failure: ${app.name} ${note}`);
     console.log(`${app.name}: checked ${names.length} components, ${openNames.length} of them also open`);
   } finally {
-    await context?.close();
-    await server.stop();
+    if (server.output()) console.log(`${app.name} server output:\n${server.output()}`);
+    try {
+      await context?.close();
+    } finally {
+      await server.stop();
+    }
   }
 }
 
@@ -369,7 +428,7 @@ async function verifyApp({ app, version, registryUrl, browser, openNames, failur
   };
   const dir = mkdtempSync(path.join(os.tmpdir(), `j3w1-ssr-${app.name.toLowerCase()}-`));
   try {
-    const views = ["all", ...openNames.map((name) => `open/${name}`), "mismatch", "warning"];
+    const views = ["all", ...openNames.map((name) => `open/${name}`), "mismatch", "late", "warning"];
     const files = {
       "package.json": `${JSON.stringify({
         name: `j3w1-ssr-proof-${app.name.toLowerCase()}`,
@@ -393,7 +452,10 @@ async function verifyApp({ app, version, registryUrl, browser, openNames, failur
 
     await timed("install", () => run(pnpmLaunch(["install", "--no-lockfile"]), { cwd: dir }));
     for (const vue of ["production", "development"]) {
-      const fail = (message) => failures.push(`${app.name}, ${vue} Vue: ${message}`);
+      const fail = (message) => {
+        failures.push(`${app.name}, ${vue} Vue: ${message}`);
+        console.error(failures.at(-1));
+      };
       try {
         const output = await timed(`${vue} build`, () => run(
           { command: path.join(dir, "node_modules/.bin", app.bin), args: app.args },
