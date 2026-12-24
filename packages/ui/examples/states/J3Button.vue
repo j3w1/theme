@@ -26,7 +26,7 @@ const held: Record<string, string> = {
 };
 const boxStyle = computed(() => ({
   width: `${width.value.split(" ")[1]}px`,
-  background: surface.value.startsWith("canvas") ? "var(--color-v5-canvas)" : "var(--color-v5-surface)",
+  background: surface.value.startsWith("canvas") ? "var(--color-v5-canvas)" : "var(--color-v5-hover)",
 }));
 </script>
 

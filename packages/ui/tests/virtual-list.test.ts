@@ -225,6 +225,11 @@ it("renders the server window from the default viewport when no height is given"
   expect((html.match(/role="listitem"/g) ?? []).length).toBe(Math.ceil(VIRTUAL.viewport / VIRTUAL.itemHeight) + VIRTUAL.overscan);
 });
 
+it("pads a row at its start only, as v1.38 does (A426)", () => {
+  const row = readUiStyles().match(/\.j3-virtual-list \.j3-virtual-list-row \{[^}]*\}/)?.[0] ?? "";
+  expect(row.match(/padding[^;]*;/g)).toEqual(["padding-inline-start: var(--v5-size-space-8);"]);
+});
+
 it("gives the list its default height in CSS from the same constant the window assumes", () => {
   const css = readUiStyles();
   const rule = css.match(/\.j3-virtual-list \{([^}]*)\}/)?.[1] ?? "";

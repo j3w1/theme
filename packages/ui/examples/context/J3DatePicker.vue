@@ -4,6 +4,7 @@ import { J3Cluster, J3DatePicker } from "@j3w1/ui";
 
 const any = ref("");
 const shipBy = ref("");
+const release = ref("2026-12-10");
 const start = ref("2026-12-10");
 const end = ref("2026-12-14");
 const at = ref("08:30");
@@ -12,7 +13,7 @@ const at = ref("08:30");
 <template>
   <J3DatePicker v-model="any" label="All dates" />
   <h4 class="docs-date-heading">With limits</h4>
-  <J3DatePicker v-model="start" v-model:time="at" label="Release window" min="2026-12-01" max="2026-12-31" />
+  <J3DatePicker v-model="release" v-model:time="at" label="Release window" min="2026-12-01" max="2026-12-31" />
   <h4 class="docs-date-heading">Explicit placeholder</h4>
   <J3DatePicker v-model="shipBy" label="Ship by" placeholder="Pick a ship date" />
   <h4 class="docs-date-heading">Range of dates</h4>

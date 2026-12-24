@@ -7,9 +7,15 @@ const name = ref("Release");
 const draft = ref("Release");
 const notice = ref("");
 
+// v1.38 pictures the editing state as its field alone. The keys do what J3InlineEdit does with them.
 function finish(event: KeyboardEvent): void {
-  if (event.key === "Enter") notice.value = "Saved";
-  else if (event.key === "Escape") notice.value = "Cancelled";
+  if (event.key === "Enter") {
+    name.value = draft.value;
+    notice.value = "Saved";
+  } else if (event.key === "Escape") {
+    draft.value = name.value;
+    notice.value = "Cancelled";
+  }
 }
 </script>
 

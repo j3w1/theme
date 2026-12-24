@@ -887,7 +887,7 @@ test(
 );
 
 test(
-  "the main example has v1.38's small heading and 12 px around every sample",
+  "the main example has v1.38's small heading, 12 px around J3Fieldset's sample, and no second box around a card",
   scope(["default"], "J3Button (a heading), J3Badge (none), J3Fieldset (a kit component as the sample's root) and J3Ledger (a card) at 1280 px."),
   async ({ page }) => {
     const heading = page.locator("#example > h3");
@@ -901,10 +901,11 @@ test(
       const outer = frame.getBoundingClientRect();
       const inner = frame.querySelector(".j3-fieldset").getBoundingClientRect();
       const border = parseFloat(getComputedStyle(frame).borderLeftWidth);
-      return { left: inner.left - outer.left - border, right: outer.right - inner.right - border };
+      return { left: inner.left - outer.left - border, right: outer.right - inner.right - border, top: inner.top - outer.top - border };
     });
     expect(room.left).toBeCloseTo(12, 1);
     expect(room.right).toBeCloseTo(12, 1);
+    expect(room.top).toBeCloseTo(12, 1);
 
     // The sample's own text setting (13 px on 18 px), not the article's.
     const sample = page.locator("#example .docs-example-live");
