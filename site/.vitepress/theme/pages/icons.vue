@@ -110,6 +110,9 @@ const tags = (icon: IconEntry) => {
 }
 
 .docs-icon-set small {
+  /* A long search word breaks, so the copy button stays in the row. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-v5-rose);
   font-size: 0.6875rem;
 }

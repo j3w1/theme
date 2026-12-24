@@ -362,3 +362,10 @@ it("the J3FileInput style guard rejects each known bypass (#362)", () => {
     expect(problems[0], name).toMatch(reason);
   }
 });
+
+it("J3FileInput: marks its dimmed parts as disabled, and only then", async () => {
+  const w = mount(J3FileInput, { props: { label: "Attachment", disabled: true } });
+  expect(w.get(".j3-file-input").attributes("aria-disabled")).toBe("true");
+  await w.setProps({ disabled: false });
+  expect(w.get(".j3-file-input").attributes("aria-disabled")).toBeUndefined();
+});

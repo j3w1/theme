@@ -16,6 +16,7 @@ const App = {
       box("in-date", h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12" })),
       box("in-window", h(J3DatePicker, { label: "Release window", modelValue: "2026-12-10", time: "08:30" })),
       box("in-time", h(J3TimePicker, { label: "End time", modelValue: "14:30" })),
+      box("wide-popover", h(J3Popover, { label: "Notes", open: true }, () => "A sentence that is wider than a phone's column when its letters are twice as large.")),
       box("in-closed", h(J3Popover, { label: "Filters" }, () => "Hidden")),
     ]);
   },

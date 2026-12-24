@@ -277,6 +277,23 @@ test("Reactions stand 12 px below their bubble and 8 px apart, alone and in a li
   expect((await box(pills.nth(1))).left - (await box(pills.nth(0))).right).toBeCloseTo(8, 1);
 });
 
+test("A file in a message keeps 8 px below its box", verification({
+  component: "j3messagebubble", category: "rendering",
+  states: ["rest"], variants: ["file"],
+  note: "Chromium layout check: the file box has 8 px below it, as in v1.38 (html:1505), and the bubble is 8 px taller for it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const file = root.locator("#mb-rich .j3-message-bubble-file");
+  await expect(file).toHaveCSS("margin-bottom", "8px");
+  const added = await file.evaluate((el) => {
+    const height = () => el.parentElement.getBoundingClientRect().height;
+    const before = height();
+    el.style.marginBottom = "0";
+    return before - height();
+  });
+  expect(added).toBeCloseTo(8, 1);
+});
+
 test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071), keyboard rings and reduced motion", verification({
   component: "j3messagelist",
   category: "keyboard",

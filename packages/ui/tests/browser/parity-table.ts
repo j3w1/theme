@@ -25,6 +25,8 @@ if (input) {
   }
   const props = assertParityProps(input.component, input.props);
   const dataTable = input.component === "J3DataTable";
+  // A column named "amount" is drawn by J3Table itself (A450), so that table gets no cell slot.
+  const moneyColumn = !dataTable && (input.props.columns as { key: string }[]).some((column) => column.key === "amount");
 
   document.getElementById("app")?.setAttribute("hidden", "");
   const target = document.body.appendChild(document.createElement("section"));
@@ -36,7 +38,7 @@ if (input) {
         h("div", { id: "parity-at" }, [
           dataTable ? h(J3DataTable, props, {
             bulk: () => [h(J3Button, { variant: "tertiary" }, () => "Show names"), h("small", { role: "status" })],
-          }) : h(J3Table, props, {
+          }) : h(J3Table, props, moneyColumn ? {} : {
             cell: ({ column, row, value }: { column: J3TableColumn; row: J3TableRow; value: unknown }) => {
               const key = typeof column === "string" ? column : column.key;
               if (key === "state") {

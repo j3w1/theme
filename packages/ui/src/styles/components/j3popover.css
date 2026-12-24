@@ -92,7 +92,7 @@
   .j3-popover > .j3-popover-panel > .j3-popover-scrim:not(:popover-open) { display: none; }
   /* The docs' specimen mode: an open panel in the page, under its trigger. Its top border lies on the trigger's bottom
      border, and it is at least as wide as the trigger. */
-  .j3-popover.j3-popover--inline { display: inline-grid; align-items: start; justify-items: start; max-width: 100%; }
+  .j3-popover.j3-popover--inline { display: inline-grid; grid-template-columns: minmax(0, auto); align-items: start; justify-items: start; max-width: 100%; }
   .j3-popover.j3-popover--inline > .j3-popover-panel {
     position: relative;
     display: flex;

@@ -7,7 +7,7 @@ import {
   type J3ChatRowProps,
   type J3ChatRowSlots,
 } from "../metadata/chat-row";
-import { matchRuns } from "../metadata/display";
+import { matchRuns, resolveStatus } from "../metadata/display";
 import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { CHAT_MEDIA_MAP, chatInitials, countText, senderColour, unreadText } from "../primitives/messages";
 import { numberText } from "../primitives/number";
@@ -108,22 +108,25 @@ const archivedLabel = computed(() =>
     .join(" · "),
 );
 
-const rowStatus = computed(() =>
+// What the row draws after its text, in words. A trailing slot replaces the value and the state.
+const rowStatus = () =>
   [
+    hasTrailingSlot() || props.value == null ? null : String(props.value),
+    hasTrailingSlot() || !props.state ? null : resolveStatus({ state: props.state }).word,
     isUnread.value ? unreadText(numericCount.value) : null,
     props.time,
     props.muted ? "muted" : null,
     props.pinned ? "pinned" : null,
   ]
     .filter(Boolean)
-    .join(" · "),
-);
+    .join(" · ");
 
-const rowLabel = computed(() => {
+const rowLabel = () => {
   const preview = shownText.value || mediaEntry.value?.[1] || "";
   const content = props.typing ? "typing" : [props.sender, preview].filter(Boolean).join(": ");
-  return [displayName.value, content, rowStatus.value].filter(Boolean).join(" · ");
-});
+  const delivery = props.own && !props.typing ? tickLabel.value : "";
+  return [displayName.value, delivery, content, rowStatus()].filter(Boolean).join(" · ");
+};
 const hasSlottedName = () => Boolean(slots.default || slots.meta);
 
 const hasActionsSlot = () => Boolean(slots.actions);
@@ -212,7 +215,7 @@ function onTouchcancel(): void {
       :type="safeLink ? undefined : 'button'"
       :disabled="safeLink ? undefined : disabled"
       :aria-current="isSelected ? 'true' : undefined"
-      :aria-label="hasSlottedName() || !rowLabel ? undefined : rowLabel + newTabText"
+      :aria-label="hasSlottedName() || !rowLabel() ? undefined : rowLabel() + newTabText"
       :aria-labelledby="hasSlottedName() ? [rowId + '-name', rowId + '-preview', rowId + '-status'].join(' ') : undefined"
       @click="onHitClick"
     >
@@ -329,7 +332,7 @@ function onTouchcancel(): void {
           </span>
         </span>
       </span>
-      <span v-if="hasSlottedName()" :id="rowId + '-status'" hidden>{{ rowStatus + newTabText }}</span>
+      <span v-if="hasSlottedName()" :id="rowId + '-status'" hidden>{{ rowStatus() + newTabText }}</span>
     </component>
 
     <J3Button

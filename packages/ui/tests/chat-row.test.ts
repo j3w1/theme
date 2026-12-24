@@ -103,6 +103,7 @@ describe("J3ChatRow", () => {
     expect(ticks.classes()).toContain("j3-chat-row-ticks--read");
     expect(ticks.text()).toBe("✓✓");
     expect(ticks.attributes("aria-label")).toBe("Read");
+    expect(read.get(".j3-chat-row-hit").attributes("aria-label")).toBe("Tienda Cayma · Read · Llegan el lunes. · 09:58");
 
     // 3. Muted group · sender · media
     const muted = mount(J3ChatRow, {
@@ -288,6 +289,7 @@ describe("J3ChatRow", () => {
     expect(aliased.find(".j3-chat-row-text").text()).toBe("18 labels");
     expect(aliased.find(".j3-chat-row-value").text()).toBe("$84");
     expect(aliased.find('[data-j3-cmp="J3Status"]').exists()).toBe(true);
+    expect(aliased.get(".j3-chat-row-hit").attributes("aria-label")).toBe(`Order R14 · 18 labels · $84 · ${aliased.get('[data-j3-cmp="J3Status"]').text()}`);
 
     const slotted = mount(J3ChatRow, {
       props: { name: "Custom" },

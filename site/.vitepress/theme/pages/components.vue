@@ -323,7 +323,9 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 }
 
 .docs-overview-rules dd {
+  min-width: 0;
   margin: 0 0 0 auto;
+  overflow-wrap: anywhere;
 }
 
 .docs-specimens {
