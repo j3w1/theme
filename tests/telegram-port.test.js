@@ -400,7 +400,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {
   const whiteRoles = ["color.v5.heading", "color.v5.bright"];
   // 5.0 has one near-white role, so its keys outside a selected or active state are listed exactly.
-  assert.deepEqual(mapping.mappings["color.v5.heading"].filter(native => !/Selected|Active/.test(native)).sort(), ["android:chat_inVoiceSeekbarFill", "android:chat_outVoiceSeekbarFill", "android:chat_sentErrorIcon", "android:chats_sentErrorIcon", "android:chats_unreadCounterText", "android:featuredStickers_buttonText", "desktop:activeButtonFgOver", "desktop:activeButtonSecondaryFg", "desktop:attentionButtonFgOver", "desktop:callIconFg", "desktop:historyFileThumbIconFg", "desktop:searchedTextCurrentMatchFg", "desktop:searchedTextMatchFg"], "near-white outside selection is limited to reviewed controls");
+  assert.deepEqual(mapping.mappings["color.v5.heading"].filter(native => !/Selected|Active/.test(native)).sort(), ["android:chat_inVoiceSeekbarFill", "android:chat_outVoiceSeekbarFill", "android:chat_sentErrorIcon", "android:chats_sentErrorIcon", "android:chats_unreadCounterText", "android:checkboxCheck", "android:featuredStickers_buttonText", "desktop:activeButtonFgOver", "desktop:activeButtonSecondaryFg", "desktop:attentionButtonFgOver", "desktop:callIconFg", "desktop:historyFileThumbIconFg", "desktop:searchedTextCurrentMatchFg", "desktop:searchedTextMatchFg"], "near-white outside selection is limited to reviewed controls");
   assert.equal(effective("desktop", "historyFileThumbRadialFg").role, "color.v5.heading", "the thumbnail radial control inherits the same contrast-critical highlight");
   // D-041 keeps ordinary interface reading rose; near-white is reserved
   // for the reviewed on-fill ledger.
@@ -577,6 +577,10 @@ test("A327 marks take their ruled roles and stay visible where the clients draw 
       // then played bars on the bubble and beside the unplayed ones.
       ["color.v5.hint", 3, [["chat_inVoiceSeekbar", "chat_inBubble"], ["chat_outVoiceSeekbar", "chat_outBubble"], ["chat_inVoiceSeekbarSelected", "chat_inBubbleSelected"], ["chat_outVoiceSeekbarSelected", "chat_outBubbleSelected"]]],
       ["color.v5.heading", 3, [["chat_inVoiceSeekbarFill", "chat_inBubble"], ["chat_outVoiceSeekbarFill", "chat_outBubble"], ["chat_inVoiceSeekbarFill", "chat_inVoiceSeekbar"], ["chat_outVoiceSeekbarFill", "chat_outVoiceSeekbar"], ["chat_inVoiceSeekbarFill", "chat_inVoiceSeekbarSelected"], ["chat_outVoiceSeekbarFill", "chat_outVoiceSeekbarSelected"]]],
+      // A332: every fill with a theme key that checkboxCheck is set on (CheckBoxBase, CheckBox, poll_add_plus).
+      ["color.v5.heading", 3, ["checkbox", "checkboxDisabled", "dialogRoundCheckBox", "radioBackground", "radioBackgroundChecked", "switch2TrackChecked", "switchTrackChecked", "featuredStickers_addButton", "telegram_color", "chat_inAudioSeekbarFill", "chat_outAudioSeekbarFill"].map(bg => ["checkboxCheck", bg])],
+      // Polls cut the tick out of its circle, so the bubble shows through: the circle on the bubble.
+      ["color.v5.accent", 3, [["chat_inAudioSeekbarFill", "chat_inBubble"], ["chat_inAudioSeekbarFill", "chat_inBubbleSelected"], ["chat_outAudioSeekbarFill", "chat_outBubble"], ["chat_outAudioSeekbarFill", "chat_outBubbleSelected"]]],
     ],
     desktop: [
       // One Desktop key paints both the sent and the read tick, so it is rose.
@@ -587,6 +591,8 @@ test("A327 marks take their ruled roles and stay visible where the clients draw 
       ["color.v5.accent", 3, [["mediaviewPlaybackActive", "mediaviewPlaybackInactive"], ["mediaviewPlaybackActiveOver", "mediaviewPlaybackInactiveOver"]]],
       ["color.v5.danger", 3, [["spellUnderline", "historyComposeAreaBg"], ["spellUnderline", "boxBg"]]],
       ["color.v5.peer-name-app", 4.5, [["historyPeer1NameFg", "msgInBg"]]],
+      // A332: played voice bars, and the loading ring of the transcribe button on its fill.
+      ["color.v5.heading", 3, [["msgWaveformInActive", "msgInBg"], ["msgWaveformOutActive", "msgOutBg"], ["msgWaveformInActiveSelected", "msgInBgSelected"], ["msgWaveformOutActiveSelected", "msgOutBgSelected"], ["msgWaveformInActive", "msgFileInBg"], ["msgWaveformOutActive", "msgFileOutBg"]]],
     ],
   };
   for (const [target, rows] of Object.entries(ruled)) for (const [role, min, pairs] of rows) for (const [key, bg] of pairs) {
@@ -596,6 +602,18 @@ test("A327 marks take their ruled roles and stay visible where the clients draw 
   }
   const tracks = { android: ["dialogLineProgressBackground", "contextProgressInner1", "contextProgressInner2", "contextProgressInner3", "contextProgressInner4", "login_progressInner", "player_progressBackground", "chat_inAudioSeekbar", "chat_outAudioSeekbar", "chat_inAudioSeekbarSelected", "chat_outAudioSeekbarSelected"], desktop: ["mediaviewPlaybackInactive", "mediaviewPlaybackInactiveOver"] };
   for (const [target, keys] of Object.entries(tracks)) for (const key of keys) assert.equal(effective(target, key).role, "color.v5.track", `${target}:${key}`);
+  // A332: a never-opened topic paints its count and the pill under it from one key,
+  // the pill at 40/255 or, when muted, 30/255 (DialogCell), on plain and pinned rows.
+  const over = (src, alpha, dst) => [0, 1, 2].map(i => Math.round((src[i] * alpha + dst[i] * (255 - alpha)) / 255));
+  const plain = rgba("android", "windowBackgroundWhite"), overlay = rgba("android", "chats_pinnedOverlay");
+  for (const [key, role] of [["topics_unreadCounter", "color.v5.accent"], ["topics_unreadCounterMuted", "color.v5.muted"]]) {
+    assert.equal(owner[`android:${key}`], role, `${key} is mapped directly`);
+    const count = rgba("android", key);
+    for (const row of [plain, over(overlay, overlay[3], plain)]) for (const alpha of [30, 40]) {
+      const { pass, ratio } = evaluatePair({ fg: hexToColor(rgbHex(count)), bg: hexToColor(rgbHex(over(count, alpha, row))), min: 4.5 });
+      assert.ok(pass, `${key} on its ${alpha}/255 pill over ${rgbHex(row)}: ${ratio}`);
+    }
+  }
   // Ticks over photos: the keys that paint both states there are rose too.
   assert.equal(effective("android", "chat_mediaSentCheck").role, "color.v5.rose");
   assert.equal(effective("desktop", "historyIconFgInverted").role, "color.v5.rose");

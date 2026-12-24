@@ -49,7 +49,7 @@ Every upstream colour key is in exactly one of three states, and `tests/telegram
 <!-- coverage:start -->
 | Target | Keys | Mapped | Inherited | Unset | Legacy editor keys |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Android | 819 | 668 | 84 | 67 | 77 |
+| Android | 819 | 669 | 83 | 67 | 77 |
 | Desktop | 586 | 442 | 99 | 45 | 0 |
 <!-- coverage:end -->
 
@@ -80,20 +80,21 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 | Unselected tabs | `muted`, as J3Tabs (A327) |
 | Sent ticks / read ticks | `rose` / `green`; a key that paints both (Desktop's ticks, and ticks over photos) takes `rose`, and the second tick says "read" (A327) |
 | Online dot | `green`; `heading` on Desktop's selected row. The word "online" keeps its text role |
-| Android unread counts, muted chats too | `heading` on `control`, as J3ChatRow; topics keep one colour for text and fill ([Limitations](#limitations)) |
+| Android unread counts, muted chats too | `heading` on `control`, as J3ChatRow |
+| Android counts of topics never opened / muted ones | `accent` / `muted`, each on its own pale pill (A332, [Limitations](#limitations)) |
 | Progress, music and video seek | `accent` on `track` |
-| Android voice waveform | unplayed bars `hint`, played bars `heading` (A327) |
+| Voice waveform | played bars `heading`; unplayed bars `hint` on Android (A327), `muted` on Desktop ([Limitations](#limitations)) |
 | Code | `syntax-*`; comments take `muted` (A319), because `syntax-comment` is only 4.04:1 on the outgoing code block |
 | Links, accents, verified ticks, list section headers | `link`, `accent` |
 | Error and delete text, Desktop's spelling underline; fills under text or a glyph (delete, swipe, remove, hang up, close, send failed) | `danger`; `red-solid` |
 | Filled buttons (send, FAB, attach, checkboxes), file and voice button circles, Android badges other than unread counts, Desktop sidebar and tray badges | `primary`, `primary-hover` |
-| Glyphs on selection, filled actions (file and voice buttons included) and media scrims | `heading` on selection and for call-button icons (`callIconFg`) and hovered destructive text buttons (`attentionButtonFgOver`), `bright` on filled actions |
+| Glyphs on selection, filled actions (file and voice buttons included) and media scrims | `heading` on selection and for call-button icons (`callIconFg`), hovered destructive text buttons (`attentionButtonFgOver`) and Android's round check marks (`checkboxCheck`, A332), `bright` on other filled actions |
 | Overlays, ripples, selectors | `primary-hover` at 12%, `backdrop` |
 
 **Contrast and colour rules, enforced by tests:**
 - The wallpaper is darker than incoming bubbles, and incoming bubbles are darker than outgoing ones.
 - Message text, timestamps, replies and links pass 4.5:1 on both bubbles and on the main panels.
-- The reviewed `onFill` table in `src/coverage.json` records every on-fill foreground/background pair, inherited keys included; near-white appears only within it. Played voice bars are the one mark also drawn on an ordinary bubble; their own test checks those pairs. Each entry names the backgrounds its glyph is drawn on, and the test checks every one is a selection, action or danger fill (or the media scrim behind loader and thumbnail icons) at 4.5:1 or more. Translucent scrims are measured composited over both white and black. Bold never selects white.
+- The reviewed `onFill` table in `src/coverage.json` records every on-fill foreground/background pair, inherited keys included; near-white appears only within it. Played voice bars are the one mark also drawn on an ordinary bubble; their own test checks those pairs, and the check mark on the fills that need only 3:1. Each entry names the backgrounds its glyph is drawn on, and the test checks every one is a selection, action or danger fill (or the media scrim behind loader and thumbnail icons) at 4.5:1 or more. Translucent scrims are measured composited over both white and black. Bold never selects white.
 - Interface keys stay in the red/rose hue range: no blue, cyan, orange or purple. The exceptions are Desktop's search matches, which take the gold `color.v5.search-hit`, and read ticks and online dots, which take `color.v5.green`; a test lists those green keys exactly.
 
 ## Cloud theme
@@ -115,7 +116,7 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
 ## Limitations
 
 - **Colours only.** Telegram owns fonts, sizes, bubble corners, spacing, glass/blur effects, motion and accessibility settings.
-- **No independent heading hook.** The pinned formats expose shared names and chrome titles (`bright`) but no independent H1–H6 foreground, so UI names and bold text do not turn near-white. `heading`, the 5.0 near-white role, is used on fills and for Desktop's call-button icons (`callIconFg`), which sit on the hang-up red and on the dark answer button. Android's unread counts, Desktop's hovered destructive text buttons and Android's played voice bars take it as J3ChatRow and J3Button do, or by ruling (A327). Desktop's two thumbnail controls (`historyFileThumbIconFg`, `historyFileThumbRadialFg`) take it because bright rose on their media scrim falls below 4.5:1 over white media.
+- **No independent heading hook.** The pinned formats expose shared names and chrome titles (`bright`) but no independent H1–H6 foreground, so UI names and bold text do not turn near-white. `heading`, the 5.0 near-white role, is used on fills and for Desktop's call-button icons (`callIconFg`), which sit on the hang-up red and on the dark answer button. Android's unread counts, Desktop's hovered destructive text buttons, both clients' played voice bars and Android's round check marks take it as J3ChatRow and J3Button do, or by ruling (A327, A332). Desktop's two thumbnail controls (`historyFileThumbIconFg`, `historyFileThumbRadialFg`) take it because bright rose on their media scrim falls below 4.5:1 over white media.
 - **Android selected bubbles** use the same message text colour as normal bubbles; Desktop has separate selected foregrounds.
 - **Android text selection.** Android keeps the text and code colours inside a selection; Desktop turns selected text and links near-white. Android therefore takes the translucent tint, which keeps visible the content that some pinned paths paint the fill over: the rich editor's tables, captions and media blocks, and the rich-message translation preview.
   - Rose text stays at 4.5:1 or above where the tint is drawn under it (messages, the message field, instant view).
@@ -130,9 +131,11 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
   - **Why not J3ChatRow's `heading` on `control`:** the reaction and poll pills would then carry a near-white count on `text`, 2.00:1.
   - **Android** takes J3ChatRow's colours; **the Desktop sidebar** keeps dark-red badges.
   - **Tested:** every family and row state, the pills against their rows, and the wide icons drawn on the rows (pinned `unread_badge_paint.cpp`, `dialogs_layout`).
-- **Android topic counts.** For a topic you have never opened, Telegram paints the count and, at 12–16%, its pill from one key (`topics_unreadCounter`, `topics_unreadCounterMuted`; `DialogCell`), so the count stays below 4.5:1 (3.36:1 on `control`; muted topics, still `primary`, 1.92:1).
-- **Android voice and poll keys.** `chat_inVoiceSeekbar` and `chat_outVoiceSeekbar` fill the unplayed waveform bars, and `*Selected` does so in a selected message (`SeekBarWaveform.drawFill`). `ChatMessageCell` also draws the lines and empty circles of polls with them. It draws the vote bars and the ticked circles with `chat_inAudioSeekbarFill` and `chat_outAudioSeekbarFill`, with the `bright` check glyph of `checkboxCheck` at 1.92:1 on `accent`; the ticked circle itself still shows the choice.
-- **Desktop music seek.** `mediaPlayerInactiveFg` paints the unplayed part of the bar and also the disabled previous and next buttons (`media_player.style`), so it stays `muted`; `track` would hide those buttons.
+- **Android topic counts.** For a topic you have never opened, Telegram paints the count and its pale pill (30/255, or 40/255 when not muted) from one key (`DialogCell`). `topics_unreadCounter` is therefore `accent` and `topics_unreadCounterMuted` `muted`, not the `control` of the other counts: at least 4.7:1 and 6.0:1 on plain and pinned rows (A332).
+- **Android voice and poll keys.** `chat_inVoiceSeekbar` and `chat_outVoiceSeekbar` fill the unplayed waveform bars, and `*Selected` does so in a selected message (`SeekBarWaveform.drawFill`). `ChatMessageCell` also draws the lines and empty circles of polls with them. It draws the vote bars and the ticked circles with `chat_inAudioSeekbarFill` and `chat_outAudioSeekbarFill`, and cuts the tick out of the circle, so the bubble shows through (at least 3.69:1).
+- **Android check marks.** `checkboxCheck` sits on many fills, the lowest 3.20:1 on `telegram_color` (A332). In the storage screens the box takes a chart colour (`statisticChartLine_*`), which this port leaves to Telegram, so the mark can stay below 3:1 there.
+- **Desktop voice bars.** `msgWaveformInInactive`, `msgWaveformOutInactive` and their `Selected` keys paint the unplayed bars and also the press ripple of comment, poll, checklist and similar rows, at 30% (`historyPollRippleOpacity`), below 3:1. They keep `muted` and, in a selected message, `heading`, where played and unplayed bars then look alike.
+- **Desktop music seek.** A host limit: one key, `mediaPlayerInactiveFg`, paints the unplayed part of the bar and also the disabled previous and next icons (`media_player.style`). It stays `muted` instead of `track`, which would hide those icons at 1.19:1 (A332).
 - **Window title bar.** On Windows, Telegram Desktop's title bar follows Telegram's palette only when Telegram draws its own frame; Windows draws the system frame.
 - **Wallpaper.** Android's native gradient and Desktop's 1×2 image both run from `canvas` to `canvas`, so the wallpaper is plain black. Neither uses a pattern or animation.
 - **Host-controlled colours.** Translucent text and icons without an approved translucent role, chart data, Premium and story artwork, user colours and media keep Telegram's own colours.

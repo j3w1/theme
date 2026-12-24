@@ -446,7 +446,6 @@
       "android:dialogRoundCheckBoxCheck",
       "android:switchTrackBlueThumbChecked",
       "android:checkboxSquareCheck",
-      "android:checkboxCheck",
       "android:fastScrollText",
       "android:avatar_text",
       "android:chats_actionIcon",
@@ -548,7 +547,8 @@
       "desktop:msgInDateFg",
       "desktop:msgOutDateFg",
       "android:code_comment",
-      "android:chat_attachUnactiveTab"
+      "android:chat_attachUnactiveTab",
+      "android:topics_unreadCounterMuted"
     ],
     "color.v5.subtle": [
       "android:chats_date",
@@ -677,8 +677,6 @@
       "desktop:msgInReplyBarSelColor",
       "desktop:msgOutReplyBarSelColor",
       "desktop:msgImgReplyBarColor",
-      "desktop:msgWaveformInActive",
-      "desktop:msgWaveformOutActive",
       "desktop:msgBotKbIconFg",
       "desktop:youtubePlayIconFg",
       "desktop:videoPlayIconFg",
@@ -712,7 +710,8 @@
       "android:contextProgressOuter2",
       "android:contextProgressOuter3",
       "android:chat_inAudioSeekbarFill",
-      "android:chat_outAudioSeekbarFill"
+      "android:chat_outAudioSeekbarFill",
+      "android:topics_unreadCounter"
     ],
     "color.v5.link": [
       "android:dialogTextLink",
@@ -823,7 +822,10 @@
       "android:chats_unreadCounterText",
       "android:chat_inVoiceSeekbarFill",
       "android:chat_outVoiceSeekbarFill",
-      "desktop:attentionButtonFgOver"
+      "desktop:attentionButtonFgOver",
+      "android:checkboxCheck",
+      "desktop:msgWaveformInActive",
+      "desktop:msgWaveformOutActive"
     ],
     "color.v5.line": [
       "android:dialogGrayLine",
@@ -909,7 +911,6 @@
       "android:picker_badge",
       "android:location_sendLocationBackground",
       "android:location_sendLiveLocationBackground",
-      "android:topics_unreadCounterMuted",
       "desktop:windowBgActive",
       "desktop:botKbBg",
       "desktop:trayCounterBg",

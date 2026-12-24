@@ -145,7 +145,12 @@
         "checkboxSquareBackground"
       ],
       "checkboxCheck": [
-        "checkbox"
+        "checkbox",
+        "dialogRoundCheckBox",
+        "switch2TrackChecked",
+        "switchTrackChecked",
+        "featuredStickers_addButton",
+        "radioBackground"
       ],
       "fastScrollText": [
         "fastScrollActive"
@@ -658,6 +663,12 @@
         "msgFile2BgSelected",
         "msgFile3BgSelected",
         "msgFile4BgSelected"
+      ],
+      "msgWaveformInActive": [
+        "msgFileInBg"
+      ],
+      "msgWaveformOutActive": [
+        "msgFileOutBg"
       ],
       "msgWaveformInActiveSelected": [
         "msgInBgSelected"
