@@ -736,6 +736,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Watchlist",
+      "id": "j3watchlist",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Wizard",
       "id": "j3wizard",
       "import": "@j3w1/ui"
@@ -2023,7 +2028,6 @@
     "j3-copy-button--icon",
     "j3-copy-button--result",
     "j3-copy-button-label",
-    "j3-copy-button-live",
     "j3-currency-coin",
     "j3-currency-coin--pair",
     "j3-currency-coin-mark",
@@ -2554,6 +2558,7 @@
     "j3-list-row",
     "j3-list-row--active",
     "j3-list-row--unread",
+    "j3-live-status",
     "j3-loading-indicator",
     "j3-loading-indicator--lg",
     "j3-loading-indicator--sm",
@@ -3256,6 +3261,7 @@
     "j3-text-field-error",
     "j3-text-field-input",
     "j3-text-field-label",
+    "j3-text-field-status",
     "j3-text-viewer",
     "j3-text-viewer--empty",
     "j3-text-viewer--error",
@@ -3389,6 +3395,15 @@
     "j3-wait-state-details-toggle",
     "j3-wait-state-message",
     "j3-wait-state-title",
+    "j3-watchlist",
+    "j3-watchlist-bar",
+    "j3-watchlist-fresh",
+    "j3-watchlist-fresh--stale",
+    "j3-watchlist-rows",
+    "j3-watchlist-summary",
+    "j3-watchlist-tile",
+    "j3-watchlist-tile-label",
+    "j3-watchlist-tile-val",
     "j3-wizard",
     "j3-wizard-actions",
     "j3-wizard-body",
