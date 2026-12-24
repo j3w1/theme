@@ -552,10 +552,14 @@ describe("J3CodeEditor", () => {
     const distWorker = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/regex-worker.js");
     if (existsSync(distIndex)) {
       const bundle = readFileSync(distIndex, "utf8");
-      expect(bundle).not.toMatch(/shiki/i);
+      // The package ships one module per source file (#556), so the worker URL sits in the editor's own module.
+      const editorModule = readFileSync(path.join(path.dirname(distIndex), "metadata/code-editor.js"), "utf8");
       expect(existsSync(distWorker)).toBe(true);
-      expect(bundle).toContain('new Worker(new URL("./regex-worker.js", import.meta.url), { type: "module" })');
-      expect(bundle).not.toContain("data:video/mp2t");
+      expect(editorModule).toContain('new Worker(new URL("../regex-worker.js", import.meta.url), { type: "module" })');
+      for (const code of [bundle, editorModule]) {
+        expect(code).not.toMatch(/shiki/i);
+        expect(code).not.toContain("data:video/mp2t");
+      }
     }
   });
 

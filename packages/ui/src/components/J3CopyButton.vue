@@ -17,7 +17,7 @@ const host = useTemplateRef<HTMLElement>("host");
 const content = computed(() => String(props.value ?? props.text ?? ""));
 const feedback = ref<J3CopyButtonState>();
 const shown = computed(() => feedback.value ?? props.state);
-const { region, uid, announce } = useCopyStatus();
+const { announce } = useCopyStatus();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let pending: AbortController | undefined;
 
@@ -79,8 +79,5 @@ onBeforeUnmount(() => {
       :icon="shown === 'copied' ? 'check' : shown === 'error' ? 'close' : 'copy'" @click="copy">
       <template v-if="showLabel" #default><span class="j3-copy-button-label">{{ label }}</span></template>
     </J3Button>
-    <Teleport v-if="region.owners[0] === uid && region.target" :to="region.target">
-      <div class="j3-copy-button-live" role="status" aria-live="polite" aria-atomic="true">{{ region.message }}</div>
-    </Teleport>
   </span>
 </template>

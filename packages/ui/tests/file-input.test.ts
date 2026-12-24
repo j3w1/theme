@@ -217,26 +217,110 @@ it("uses no px text sizes or line heights in file input rules (A16, D-061)", () 
   for (const declaration of text) expect(declaration).not.toMatch(/\dpx/);
 });
 
-// a2.8: J3FileInput's styles live in their own block and take every spacing length and the progress track height from
-// size tokens. Equal literals would render the same today, so this reads the source rather than the computed style.
+// a2.8: J3FileInput's styles live in their own layer block and take every spacing length and the progress track height
+// from size tokens. Equal literals would render the same today, so this reads the source rather than the computed style.
+// A60: the block is the @layer in the component's own stylesheet; the rest of the cascade carries no J3FileInput selector.
+const FILE_INPUT = /j3-file-input|data-j3-cmp\s*[~|^$*]?=\s*["']?J3FileInput/g;
+const LENGTH = /(?<![\w.-])[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?:[a-z]+|%)/gi;
+const CSS_LENGTH = /^[-+.\de]+?(?:px|r?em|r?ex|r?cap|r?ch|r?ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pc|pt)$/i;
+const SPACING = /^(?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?$/;
+/** The selector with the commas and combinators inside brackets, parentheses and strings blanked out, so what is left splits it. */
+function flatten(selector: string): string {
+  const mask = (part: string) => part.replace(/[\s>+~,()]/g, "!");
+  let flat = selector.replace(/"[^"]*"|'[^']*'/g, mask), before;
+  // What :not() and :has() name is not the element being styled.
+  do { before = flat; flat = flat.replace(/(:not|:has)?\([^()]*\)/g, (part, other) => other ? "" : mask(part)); } while (flat !== before);
+  return flat.replace(/\[[^\]]*\]/g, mask);
+}
+function fileInputStyleProblems(own: string, rest: string): string[] {
+  const blank = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, " "));
+  const problems: string[] = [];
+  const outside = (css: string, where: string) => {
+    for (const match of css.matchAll(FILE_INPUT))
+      problems.push(`${where}, line ${css.slice(0, match.index).split("\n").length}: J3FileInput selector outside its layer block`);
+  };
+  outside(blank(rest), "the other styles");
+  const source = blank(own);
+  const open = source.indexOf("{", source.indexOf("@layer j3.components"));
+  let depth = 0, close = -1;
+  for (let at = open; at >= 0 && at < source.length; at++) {
+    if (source[at] === "{") depth++;
+    else if (source[at] === "}" && --depth === 0) { close = at; break; }
+  }
+  if (!source.includes("@layer j3.components") || close < 0) return [...problems, "no J3FileInput layer block"];
+  // Blank the layer block, so what is left keeps its line numbers.
+  outside(source.slice(0, open) + source.slice(open, close).replace(/[^\n]/g, " ") + source.slice(close), "j3fileinput.css");
+  let tracks = 0;
+  // Read every declaration with its full selector, also beside or inside a nested rule.
+  const selectors: string[] = [];
+  let text = "";
+  const declaration = () => {
+    const colon = text.indexOf(":");
+    const name = text.slice(0, colon).trim().toLowerCase(), value = text.slice(colon + 1).trim();
+    const selector = selectors.at(-1) ?? "";
+    text = "";
+    if (colon < 0) return;
+    if (SPACING.test(name) || name.startsWith("--")) {
+      // A custom property may hold a time or a share; only a length can be a hidden spacing.
+      const literals = (value.match(LENGTH) ?? []).filter(length => parseFloat(length) !== 0 && (!name.startsWith("--") || CSS_LENGTH.test(length)));
+      if (literals.length) problems.push(`${selector} { ${name}: ${value} }: literal ${literals.join(", ")}`);
+    }
+    // The bar itself is styled: its class is in the last compound of any selector in the list.
+    const bar = flatten(selector).split(",").some(part => /\.j3-file-input-bar(?![\w-])[^\s>+~]*$/.test(part.trim()));
+    if (bar && /^(?:(?:min|max)-)?(?:height|block-size)$/.test(name)) {
+      tracks++;
+      if (name !== "height" || value !== "var(--v5-size-progress-height)") problems.push(`${selector} { ${name}: ${value} }: not the progress token`);
+    }
+  };
+  for (const char of source.slice(open + 1, close)) {
+    if (char === "{") {
+      const prelude = text.trim(), parent = selectors.at(-1) ?? "";
+      selectors.push(prelude.startsWith("@") || !parent ? (prelude.startsWith("@") ? parent : prelude)
+        : prelude.includes("&") ? prelude.replaceAll("&", parent) : `${parent} ${prelude}`);
+      text = "";
+    } else if (char === ";") declaration();
+    else if (char === "}") { declaration(); selectors.pop(); }
+    else text += char;
+  }
+  if (!tracks) problems.push("no progress track height");
+  return problems;
+}
+
 it("keeps every J3FileInput rule in its block and its spacing on size tokens", () => {
-  // A60: the block is the component's own stylesheet; the rest of the cascade carries no J3FileInput selector.
-  const css = readUiStyles();
+  const css = readUiStyles(), own = fileInputStyles();
+  expect(css).toContain(own);
+  expect(fileInputStyleProblems(own, css.replace(own, () => ""))).toEqual([]);
+});
+
+it("the J3FileInput style guard rejects each known bypass (#362)", () => {
   const own = fileInputStyles();
-  const start = css.indexOf(own);
-  const end = start + own.length;
-  expect(start).toBeGreaterThan(-1);
-  expect(end).toBeGreaterThan(start);
-  const outside = [...css.matchAll(/j3-file-input/g)].map(m => m.index!).filter(at => at < start || at > end);
-  expect(outside.map(at => css.slice(0, at).split("\n").length), "J3FileInput selectors outside its block").toEqual([]);
-
-  const block = css.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
-  const literal = (value: string) => value.replace(/var\([^()]*\)/g, "").match(/-?\d*\.?\d+px/g) ?? [];
-  const spacing = [...block.matchAll(/(?:^|[;{\s])((?:padding|margin|gap|row-gap|column-gap|inset)(?:-[a-z-]+)?)\s*:\s*([^;{}]+)/g)]
-    .map(([, property, value]) => ({ property, value: value.trim(), literals: literal(value) }))
-    .filter(({ literals }) => literals.length);
-  expect(spacing, "spacing lengths that bypass the size tokens").toEqual([]);
-
-  const bar = block.match(/\.j3-file-input-bar\s*\{([^}]*)\}/)?.[1] ?? "";
-  expect(bar).toMatch(/(?:^|;|\s)height:\s*var\(--v5-size-progress-height\)/);
+  const indent = "calc(2 * var(--v5-size-space-8) + var(--v5-size-space-16) + var(--v5-size-space-12))";
+  const track = "height: var(--v5-size-progress-height);";
+  const row = ".j3-file-input-row { gap: var(--v5-size-space-4); }";
+  const marker = '[data-j3-cmp="J3FileInput"] { gap: var(--v5-size-space-4); }';
+  // Each bypass, with the reason the guard must give for it.
+  const bypasses: [name: string, own: string, rest: string, reason: RegExp][] = [
+    ["a rule after the layer", `${own}\n${row}`, "", /^j3fileinput\.css.*outside its layer block/],
+    ["the component marker after the layer", `${own}\n${marker}`, "", /^j3fileinput\.css.*outside its layer block/],
+    ["the component marker in another stylesheet", own, marker, /^the other styles.*outside its layer block/],
+    ["a rem indent", own.replace(indent, "2.75rem"), "", /literal 2\.75rem/],
+    ["a var() fallback", own.replace(indent, "var(--row-indent, 44px)"), "", /literal 44px/],
+    ["a literal beside a nested rule", own.replace(indent, "8px 0; i { color: inherit; }"), "", /literal 8px/],
+    ["a literal in a custom property", own.replace(track, `--indent: 44px; ${track}`), "", /--indent: 44px.*literal 44px/],
+    ["a track height on a state", own.replace(track, `${track} &:hover { height: 3px; }`), "", /bar:hover \{ height: 3px.*not the progress token/],
+    ...[":is(:hover, :focus-within)", ":not(:is(.a, .b) > i)", ":has(> i)", ":nth-child(2n + 1)", '[data-x="a > b"]'].map((state): [string, string, string, RegExp] =>
+      [`a track height on ${state}`, own.replace(track, `${track} &${state} { height: 3px; }`), "", /height: 3px.*not the progress token/]),
+    ["a track height through :is()", own.replace(/\n\}\s*$/, "\n  .j3-file-input :is(.j3-file-input-line, .j3-file-input-bar) { height: 3px; }\n}\n"), "", /height: 3px.*not the progress token/],
+    ["a track height in a selector list", own.replace(/\n\}\s*$/, "\n  .j3-file-input .j3-file-input-bar, .j3-file-input .j3-file-input-line { height: 3px; }\n}\n"), "", /height: 3px.*not the progress token/],
+    ["a second track height", own.replace(track, `${track}\n    height: 3px;`), "", /height: 3px.*not the progress token/],
+  ];
+  // Times, shares, the bar's own children and a row that holds a bar are not findings.
+  expect(fileInputStyleProblems(own.replace(track, `--delay: 200ms; --fill: 100%; ${track} & > i { height: 3px; }`)
+    .replace(/\n\}\s*$/, "\n  .j3-file-input-row:has(> .j3-file-input-bar) { height: 3px; }\n}\n"), "")).toEqual([]);
+  for (const [name, css, rest, reason] of bypasses) {
+    expect(css + rest, name).not.toBe(own);
+    const problems = fileInputStyleProblems(css, rest);
+    expect(problems, name).toHaveLength(1);
+    expect(problems[0], name).toMatch(reason);
+  }
 });
