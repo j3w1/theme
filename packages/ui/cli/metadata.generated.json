@@ -731,6 +731,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Watchlist",
+      "id": "j3watchlist",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Wizard",
       "id": "j3wizard",
       "import": "@j3w1/ui"
@@ -3365,6 +3370,15 @@
     "j3-wait-state-details-toggle",
     "j3-wait-state-message",
     "j3-wait-state-title",
+    "j3-watchlist",
+    "j3-watchlist-bar",
+    "j3-watchlist-fresh",
+    "j3-watchlist-fresh--stale",
+    "j3-watchlist-rows",
+    "j3-watchlist-summary",
+    "j3-watchlist-tile",
+    "j3-watchlist-tile-label",
+    "j3-watchlist-tile-val",
     "j3-wizard",
     "j3-wizard-actions",
     "j3-wizard-body",
