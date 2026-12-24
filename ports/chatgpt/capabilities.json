@@ -2514,6 +2514,11 @@
       "surface": "interface-colours",
       "reason": "color.v5.danger-fill-hover: ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.document-page": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.document-page: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
     "color.v5.busy-ring": {
       "state": "unsupported",
       "surface": "interface-colours",

@@ -25,7 +25,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-q7PiIjue0aOvB3dqA9AmznjeD2xhKio8wSJPJGv3xng=",
+      "subjectDigest": "sha256-Mfx3L/dj65H4XNm+xq+kTNCvaRoTymiuaeWJlE+sWF4=",
       "evidencePath": null,
       "surfaces": {
         "appearance-settings": {
@@ -506,6 +506,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"color.v5.document-page: ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"interface-colours","reason":"color.v5.explorer-selected: ChatGPT has no setting for this accepted 5.0 colour role.","source":"ports/chatgpt/mapping.json","spec":"spec/portability.md"},
@@ -781,7 +782,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-AC3LyzHrfN9xmyOOKco0dGn8HyvgIn+KhG3U0P33zkw=",
+      "subjectDigest": "sha256-2ZVaH0Aa7vre+pouaUdeht8zP6px2q8/MEkSXaJrOa0=",
       "evidencePath": null,
       "surfaces": {
         "theme-roles": {
@@ -1238,6 +1239,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"color.v5.document-page: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-claude","reason":"color.v5.explorer-selected: accepted 5.0 colour role not mapped to a Claude Code theme key.","source":"ports/claude-code/mapping.json","spec":"spec/portability.md"},
@@ -1512,7 +1514,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-rWt+GygjEfIOs/SaZV0GEicU6zRIdJF7gp+e4ch7K30=",
+      "subjectDigest": "sha256-g2o2GqW+3hQTEav/SCsOYW3RwrhtLPl2ewe0liRpRHw=",
       "evidencePath": null,
       "surfaces": {
         "theme-scopes": {
@@ -1973,6 +1975,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"color.v5.document-page: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-codex","reason":"color.v5.explorer-selected: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.","source":"ports/codex/mapping.json","spec":"spec/portability.md"},
@@ -2244,7 +2247,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-4F0ALbvkcsKfWfsxDKeeXiDTSs+3FZbVz2rk3ohptxw=",
+      "subjectDigest": "sha256-3N5KD6me7BAaMWs4EiDS2jkNj9omPIGvflz3dPkKnT8=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2705,6 +2708,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"color.v5.document-page: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"color.v5.explorer-selected: accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":"ports/ghostty/mapping.json","spec":"spec/portability.md"},
@@ -2976,7 +2980,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-DytM9OgdaOMQYfXM/Ev20+jokGazl7TRpqoAlXOd5bs=",
+      "subjectDigest": "sha256-/AcnF0DRJynjCsxXfhurtJ6W4nGRwHAz0GcSRh0W4sY=",
       "evidencePath": null,
       "surfaces": {
         "interface": {
@@ -3446,6 +3450,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.divider: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.divider-accent: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.divider-start: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.document-page: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.edge: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.ember: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"extended-content","reason":"color.v5.explorer-selected: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":"ports/obsidian/mapping.json","spec":"spec/portability.md"},
@@ -3718,7 +3723,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-tRA/bkf6rQFSsef/6B4AO/F2NDh/bH3vaZCjGLMB3rc=",
+      "subjectDigest": "sha256-83iroZ9E6j4tOKYb2gtV05XCMLTRL9pk9gXjAbWZNRM=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -4211,6 +4216,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"color.v5.document-page: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"color.v5.explorer-selected: accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":"ports/orca/mapping.json","spec":"spec/portability.md"},
@@ -4488,7 +4494,7 @@
         "status": "stale",
         "reason": "Target, mapping, capabilities, tokens or artifact bytes changed since the recorded import."
       },
-      "subjectDigest": "sha256-nV0F0IEWxbndoXTjZvwBipV42Tqfss2NvrKdIPqV56c=",
+      "subjectDigest": "sha256-40TKDbsq03F12ZZ5ui8qmD3DUFSaSJTZBkw/y3vZHO8=",
       "evidencePath": "ports/telegram/evidence/2026-10-06-import.json",
       "surfaces": {
         "interface": {
@@ -4966,6 +4972,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"color.v5.document-page: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"developer-surfaces","reason":"color.v5.explorer-selected: accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release.","source":"ports/telegram/mapping.json","spec":"spec/portability.md"},
@@ -5238,7 +5245,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-5CdzSnWzFjkpc7KHMOBqYZP/lMg6pC6ai0B3ykTrUTU=",
+      "subjectDigest": "sha256-UHjptjCF6X6JLJ8CdWJo0zWAgMJ6MawbMIC5FAQd614=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -5699,6 +5706,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"color.v5.document-page: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"Accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"out-of-scope","surface":"outside-terminal","reason":"color.v5.explorer-selected: accepted 5.0 colour role; a Warp theme file carries terminal colours only.","source":"ports/warp/mapping.json","spec":"spec/portability.md"},
@@ -5972,7 +5980,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-WHOd8Kuo0B0ka5nt9c/9ARU97t+fzb9X4wnUqLhkjeA=",
+      "subjectDigest": "sha256-6H+qpbX6nSyNswcsZ6WwaUOMCKQ6oIEkrJTETZHCmk4=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {
@@ -6481,6 +6489,7 @@
         {"role":"color.v5.divider","nativeKeys":[],"value":"#2a1a1a","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-accent","nativeKeys":[],"value":"#7a201d","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.divider-start","nativeKeys":[],"value":"#4a1614","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
+        {"role":"color.v5.document-page","nativeKeys":[],"value":"#0d0707","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"color.v5.document-page: Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.edge","nativeKeys":[],"value":"#986f72","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.ember","nativeKeys":[],"value":"#ff5e73","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
         {"role":"color.v5.explorer-selected","nativeKeys":[],"value":"#4a1010","eligibility":{"action":"use","reason":"Use within the role's documented scope and restrictions.","decisionIds":[]},"state":"unsupported","surface":"unsupported","reason":"color.v5.explorer-selected: Outside Windows visual adapter scope; preserve host semantics.","source":"ports/windows/mapping.json","spec":"spec/portability.md"},
