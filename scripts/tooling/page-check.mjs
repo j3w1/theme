@@ -539,7 +539,7 @@ async function prepare(page, scale, remaining, withDeadline) {
       const loaded = await document.fonts.load('400 16px "Hack Nerd Font"');
       await document.fonts.ready;
       if (loaded.length !== 1 || loaded[0].status !== "loaded") {
-        throw new Error("Hack Nerd Font did not load from fonts.css");
+        throw new Error(`Hack Nerd Font 400 must load from exactly one face, found ${loaded.length} (${loaded.map((f) => f.status).join(", ")})`);
       }
       const failed = [...document.fonts].filter((face) => face.status === "error");
       if (failed.length) throw new Error(`Font faces failed: ${failed.map((f) => f.family).join(", ")}`);
@@ -1605,10 +1605,11 @@ async function captureSitePage(
     await withDeadline(
       ctx.route("**/*", (route) => {
         const url = new URL(route.request().url());
-        if (url.origin === origin && url.pathname.startsWith(KIT_FONTS)) {
-          return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
+        // The site ships its own fonts, so nothing is added here: a page without them must fail.
+        if (url.origin === origin) {
+          if (url.pathname.endsWith(".woff2")) served.add(url.pathname.split("/").at(-1));
+          return route.continue();
         }
-        if (url.origin === origin) return route.continue();
         if (!url.href.startsWith("data:")) blocked.push(url.href);
         return route.abort();
       }),
@@ -1621,7 +1622,6 @@ async function captureSitePage(
     if (!response || response.status() >= 400) {
       throw new Error(`Site route ${fullPath} returned HTTP ${response ? response.status() : "no response"}`);
     }
-    await withDeadline(page.addStyleTag({ url: `${KIT_FONTS}fonts.css` }), remaining(), "site-fonts-css");
     await withDeadline(page.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
     await withDeadline(
       assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr }),
