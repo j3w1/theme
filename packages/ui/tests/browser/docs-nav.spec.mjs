@@ -231,18 +231,24 @@ test("J3DocsSearch: the button's name holds what it shows", verification({
 
 test("reduced motion also reaches pseudo-elements", verification({
   component: "j3provider", category: "motion", states: ["rest"], variants: ["reduced-motion"],
-  note: "Computed transition of ::before and ::after inside J3Provider.",
+  note: "Computed transition of ::before and ::after inside J3Provider, by the system setting and by the provider's own.",
 }), async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await fixture(page);
-  const longest = await page.locator(".j3-provider").first().evaluate((el) => {
+  const longest = (own) => page.locator(".j3-provider").first().evaluate((el, own) => {
+    const before = el.getAttribute("data-j3-motion");
+    if (own) el.setAttribute("data-j3-motion", "reduce"); else el.removeAttribute("data-j3-motion");
     const probe = el.appendChild(document.createElement("i"));
     const css = document.head.appendChild(document.createElement("style"));
     css.textContent = ".rm-probe::before, .rm-probe::after { content: ''; transition: opacity 200ms; }";
     probe.className = "rm-probe";
     const out = ["::before", "::after"].map((pseudo) => parseFloat(getComputedStyle(probe, pseudo).transitionDuration));
     probe.remove(); css.remove();
+    if (before === null) el.removeAttribute("data-j3-motion"); else el.setAttribute("data-j3-motion", before);
     return Math.max(...out);
-  });
-  expect(longest).toBeLessThanOrEqual(0.0001);
+  }, own);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await longest(false)).toBe(0.2);
+  expect(await longest(true)).toBeLessThanOrEqual(0.0001);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await longest(false)).toBeLessThanOrEqual(0.0001);
 });
