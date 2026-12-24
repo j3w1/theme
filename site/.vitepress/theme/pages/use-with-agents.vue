@@ -96,7 +96,12 @@ watch(file, show);
 <style scoped>
 /* The page template indents every list by 3ch. */
 .docs-section > ul.docs-files {
-  padding-inline-start: 18px;
+  padding-inline-start: 2ch;
+}
+
+/* As in v1.38, a file name keeps the room of inline code when it is a link. */
+.docs-files a > code {
+  padding-inline: 0.3em;
 }
 
 .docs-contract {
