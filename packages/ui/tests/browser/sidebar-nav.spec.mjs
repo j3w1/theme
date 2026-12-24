@@ -321,7 +321,7 @@ test("J3SidebarNav scroll: the list of groups scrolls through v-j3-scroll and re
 test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current item, and Back and a reload keep its place", verification({
   component: "j3sidebarnav", category: "structure",
   states: ["reveal", "restore"], variants: ["groups", "scroll-area"],
-  note: "Chromium, real component, history and reload (#865): the nav is all a 200 px J3ScrollArea holds, as v1.38's docs sidebar, so the area scrolls by the smallest scroll on mount and for a pushed page; Back and a reload keep the place the area remembers. A nav that shares its area with other content leaves it alone. No manual screen reader claim.",
+  note: "Chromium, real component, history and reload (#865): the nav is all a 200 px J3ScrollArea holds, as v1.38's docs sidebar, so the area scrolls by the smallest scroll on mount, for a pushed page and for a change without a new address; Back, Forward and a reload keep the place the area remembers, whether the current item follows before the area has read it or later. A nav that shares its area with other content leaves it alone. No manual screen reader claim.",
 }), async ({ page }) => {
   const load = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
   const view = page.locator("#area .j3-scroll-area-viewport");
@@ -339,6 +339,18 @@ test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current
   await view.evaluate(el => { el.scrollTop = 120; });
   await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/area"]?.top)).toBe(120);
   await page.reload();
+  // Added before the nav mounts, as vue-router's own listener: the current item changes before the area has read its place.
+  await page.evaluate(() => addEventListener("popstate", () => {
+    const { to, late } = window.travel;
+    const go = () => { window.sidebarCases.page.value = to; };
+    if (late) setTimeout(go, 100);
+    else go();
+  }));
+  const travel = async (by, to, late) => {
+    await page.evaluate(([by, to, late]) => { window.travel = { to, late }; history.go(by); }, [by, to, late]);
+    await expect(view.locator('[aria-current="page"]')).toHaveText(to === "p3-6" ? "Page 4.7" : "Page 1.1");
+    await frames();
+  };
   await load();
   await expect.poll(top).toBe(120);
   await frames();
@@ -346,15 +358,21 @@ test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current
   // A new page above the view brings its row to the top edge.
   await page.evaluate(() => { history.pushState(null, "", "#second"); window.sidebarCases.page.value = "p0-0"; });
   await expect.poll(async () => (await gaps()).above).toBe(0);
-  expect(await top()).toBeLessThan(120);
-  // Back: the area's own place wins over the current row.
-  await page.evaluate(() => new Promise(done => {
-    addEventListener("popstate", () => { window.sidebarCases.page.value = "p3-6"; done(); }, { once: true });
-    history.back();
-  }));
-  await expect.poll(top).toBe(120);
-  await frames();
-  expect(await top()).toBe(120);
+  const second = await top();
+  expect(second).toBeLessThan(120);
+  // Back and Forward: the area's own place wins, whether the current item follows at once or once its page has loaded.
+  for (const late of [false, true]) {
+    await travel(-1, "p3-6", late);
+    await expect.poll(top).toBe(120);
+    await travel(1, "p0-0", late);
+    await expect.poll(top).toBe(second);
+  }
+  // A first visit: the current item changes without a new address.
+  await fixture(page, "?area=own&key=app/first");
+  await expect.poll(async () => (await gaps()).below).toBe(0);
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/first"]?.top)).toBeGreaterThan(0);
+  await page.evaluate(() => { window.sidebarCases.page.value = "p0-0"; });
+  await expect.poll(async () => (await gaps()).above).toBe(0);
   // With other content in the area, the nav does not scroll it.
   await fixture(page, "?area=shared");
   await frames();

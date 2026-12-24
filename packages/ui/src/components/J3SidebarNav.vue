@@ -131,23 +131,32 @@ let navToken = 0;
 let unseen = false;
 // The page whose position was restored on arrival, until the current item follows it.
 let landed: string | null = null;
-// The page a mount, Back or Forward arrived on, until the current item follows it, and whether the last reveal was for
-// such a page: a scroll area around the nav may have kept its place there.
-let reached: string | null = null;
-let kept = false;
+// Where a mount, Back or Forward arrived, until the current item follows it, and whether the scroll area around the nav
+// had a place to put back there.
+interface Arrival { href: string; kept: boolean }
+let reached: Arrival | null = null;
+// The arrival the last reveal was for.
+let shownFor: Arrival | null = null;
+function reach() {
+  const arrival: Arrival = { href: window.location.href, kept: false };
+  reached = arrival;
+  // The area reads its place later in the same mount or popstate. This frame comes before any reveal moves the area.
+  requestAnimationFrame(() => {
+    arrival.kept = !!(root.value && areaOf(root.value)?.restored.value);
+  });
+}
 /**
  * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
  * router may set the current item only afterwards.
  */
 function arrive() {
-  reached = window.location.href;
-  landed = key() && memory.restored.value ? reached : null;
-  if (landed === null) show(true);
+  landed = key() && memory.restored.value ? window.location.href : null;
+  if (landed === null) show(reached);
   else unseen = false;
 }
-function show(arrived: boolean) {
+function show(arrival: Arrival | null) {
   unseen = true;
-  kept = arrived;
+  shownFor = arrival;
   void nextTick(reveal);
 }
 /** Brings the current item into view by the smallest scroll, as v1.38 does for a new page or a deep link. */
@@ -162,11 +171,9 @@ function reveal() {
   }
   const area = areaOf(nav);
   if (!area) return;
-  const arrived = kept;
-  // The area reads its own remembered place later in the same mount or popstate.
+  const arrival = shownFor;
   requestAnimationFrame(() => {
-    if (!row.isConnected || (arrived && area.restored.value)) return;
-    place(area.view.value, row, area.hush);
+    if (row.isConnected && !arrival?.kept) place(area.view.value, row, area.hush);
   });
 }
 function place(view: HTMLElement, row: HTMLElement, before?: () => void) {
@@ -182,7 +189,9 @@ interface Area { view: Ref<HTMLElement>; restored: Ref<boolean>; hush: () => voi
 /** The J3ScrollArea that holds this nav and nothing else. An area shared with other content is not the nav's to scroll. */
 function areaOf(nav: HTMLElement): Area | null {
   const content = nav.parentElement;
-  if (![...content?.children ?? []].every((el) => el === nav || el.classList.contains("j3-scroll-overlay"))) return null;
+  const alone = [...content?.childNodes ?? []].every((node) =>
+    node === nav || (node instanceof Element ? node.classList.contains("j3-scroll-overlay") : node.nodeType === 8 || !node.textContent?.trim()));
+  if (!alone) return null;
   for (let at = instance?.parent; at; at = at.parent) {
     const view = at.exposed?.view as Ref<HTMLElement | null> | undefined;
     if (view?.value && view.value === content?.parentElement) return at.exposed as unknown as Area;
@@ -191,32 +200,35 @@ function areaOf(nav: HTMLElement): Area | null {
 }
 
 const onPopstate = () => {
-  reached = window.location.href;
   if (key()) arrive();
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
+  // Captured, so it runs before a router changes the current item.
+  window.addEventListener("popstate", reach, true);
+  reach();
   arrive();
 });
 onBeforeUnmount(() => {
   mounted = false;
   window.removeEventListener("popstate", onPopstate);
+  window.removeEventListener("popstate", reach, true);
 });
 watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   openBranch();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
-    if (nextBranch !== null && (unseen || !memory.restored.value)) show(kept);
+    if (nextBranch !== null && (unseen || !memory.restored.value)) show(shownFor);
     return;
   }
   unseen = false;
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
   const returned = landed === window.location.href;
-  const arrived = reached === window.location.href;
+  const arrival = reached?.href === window.location.href ? reached : null;
   landed = reached = null;
-  if (!returned) show(arrived);
+  if (!returned) show(arrival);
 });
 
 function toggle(path: string, button: HTMLElement) {

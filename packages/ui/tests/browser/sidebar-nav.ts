@@ -37,7 +37,7 @@ const slot = { item: ({ item }: { item: unknown }) => h("em", (item as { label: 
 
 const query = new URLSearchParams(location.search);
 const scrollKey = query.get("key") || undefined;
-// ?area: the nav inside a scroll area, alone or below other content.
+// ?area: the nav inside a scroll area, alone or below other content. The area takes the scrollKey then.
 const area = query.get("area");
 const page = ref(query.get("current") || "p3-6");
 const pick = ref<string | number>("Labels");
@@ -58,7 +58,7 @@ createApp(() => h(J3Provider, null, () => [
   cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
   cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
   cell("scroll", h(J3SidebarNav, {
-    label: "Long", groups: many, modelValue: page.value, scrollKey, style: "height: 200px",
+    label: "Long", groups: many, modelValue: page.value, scrollKey: area ? undefined : scrollKey, style: "height: 200px",
     "onUpdate:modelValue": (v: string | number) => (page.value = String(v)),
   }), "width: 240px"),
   cell("new-tab-flat", h(J3SidebarNav, { label: "New tab flat", items: newTab })),
