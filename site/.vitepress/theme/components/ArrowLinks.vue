@@ -3,11 +3,21 @@ import { J3Icon } from "@j3w1/ui";
 
 /* A row of links to other pages, each with an arrow. */
 defineProps<{ links: readonly { label: string; href: string }[] }>();
+
+// v1.38 trims the empty sides of a link's arrow: its box becomes the drawing plus half its line, set against the text.
+const trimArrow = (link: unknown) => {
+  const svg = link instanceof Element ? link.querySelector("svg") : null;
+  const box = svg?.getBBox();
+  if (!svg || !box?.width || !box.height) return;
+  const pad = parseFloat(getComputedStyle(svg).strokeWidth) / 2;
+  svg.setAttribute("viewBox", `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`);
+  svg.setAttribute("preserveAspectRatio", "xMinYMid meet");
+};
 </script>
 
 <template>
   <div class="docs-arrow-links">
-    <a v-for="link in links" :key="link.href + link.label" :href="link.href" class="j3-prose-link">
+    <a v-for="link in links" :key="link.href + link.label" :ref="trimArrow" :href="link.href" class="j3-prose-link">
       <span class="j3-prose-ink">{{ link.label }}</span><J3Icon name="arrow" class="docs-arrow" />
     </a>
   </div>
