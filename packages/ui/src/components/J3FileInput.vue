@@ -26,6 +26,7 @@ const root = useTemplateRef<HTMLElement>("root");
 // the field's width away in a parent that shrinks to its content, so the field measures itself (Analyst A300).
 const wide = ref(false);
 let observer: ResizeObserver | undefined;
+let frame: number | undefined;
 function measure() {
   // The used width, unrounded: 479.5 px is still narrow.
   if (root.value) wide.value = parseFloat(getComputedStyle(root.value).width) >= 480;
@@ -33,10 +34,19 @@ function measure() {
 onMounted(() => {
   if (!root.value || typeof ResizeObserver === "undefined") return;
   measure();
-  observer = new ResizeObserver(measure);
+  // The other form has another height, so write it only after the observer's delivery.
+  observer = new ResizeObserver(() => {
+    frame ??= requestAnimationFrame(() => {
+      frame = undefined;
+      measure();
+    });
+  });
   observer.observe(root.value);
 });
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  if (frame !== undefined) cancelAnimationFrame(frame);
+});
 // Native attributes fall through J3Button. The file input owns the picker's single Tab stop.
 const browseAttrs: ButtonHTMLAttributes = { tabindex: -1 };
 const model = useModel(props, "modelValue");

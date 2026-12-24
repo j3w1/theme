@@ -6,6 +6,6 @@ const workspace = ref("1: terminal");
 </script>
 
 <template>
-  <!-- Without a visible label, aria-label names the control. -->
-  <J3Select v-model="workspace" aria-label="Workspace" :options="['1: terminal', '2: editor', '3: browser']" searchable />
+  <!-- Without a visible label, aria-label names the control. It replaces the whole name, so it holds the choice too. -->
+  <J3Select v-model="workspace" :aria-label="`Workspace ${workspace}`" :options="['1: terminal', '2: editor', '3: browser']" searchable />
 </template>

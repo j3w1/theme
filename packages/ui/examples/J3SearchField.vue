@@ -7,7 +7,7 @@ const component = ref("");
 </script>
 
 <template>
-  <!-- The label is read by screen readers; the lens and the placeholder show the purpose. -->
+  <!-- The label is read by screen readers; the lens shows that the field searches. -->
   <J3Grid :min="180">
     <J3SearchField v-model="token" label="Search tokens" :count="12" />
     <J3SearchField v-model="component" label="Filter components" placeholder="Filter components" />
