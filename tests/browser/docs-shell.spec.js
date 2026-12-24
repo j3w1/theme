@@ -886,7 +886,7 @@ test(
 );
 
 test(
-  "the article keeps 12 px on its right once, whether or not it scrolls",
+  "the article keeps 12 px on its right once while it scrolls, and v1.38's whole margin when it does not",
   scope(["default"], "Introduction at 1440, 1024 and 412 px, in a short and a very tall window, with a mouse, and at 412 px as a touch phone."),
   async ({ page, browser }) => {
     const room = (target) => target.locator(".docs-main-wrap").evaluate((wrap) => {
@@ -899,7 +899,8 @@ test(
         await page.setViewportSize({ width, height });
         await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
         expect(await scrolls(page), `${width} x ${height}`).toBe(scrolling);
-        await expect.poll(() => room(page), { message: `${width} x ${height}` }).toBe(12);
+        const margin = scrolling ? 12 : width > 840 ? 32 : 16;
+        await expect.poll(() => room(page), { message: `${width} x ${height}` }).toBe(margin);
       }
     }
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
@@ -941,6 +942,7 @@ test(
     await expect(page.locator(".docs-search button")).toHaveCSS("color", "rgb(255, 162, 167)");
     await expect(page.locator(".docs-settings-toggle svg")).toHaveCSS("stroke-linejoin", "round");
     expect(await place(".docs-github-link svg")).toEqual([1377, 14]);
+    await expect(page.locator(".docs-github-link svg")).toHaveCSS("padding-left", "0.875px");
 
     await page.setViewportSize({ width: 1024, height: 900 });
     await expect.poll(() => place(".docs-search button svg")).toEqual([151, 16]);
@@ -949,5 +951,37 @@ test(
     await expect.poll(() => place(".docs-search button svg")).toEqual([380, 16]);
     expect(await place(".docs-github-link")).toEqual([336, 24]);
     expect(await place(".docs-settings-toggle")).toEqual([304, 24]);
+  },
+);
+
+test(
+  "a page that only fits with the narrow margin settles on it",
+  scope(["default"], "Introduction at 1024 px, in every window height around the one where it stops scrolling, with a mouse."),
+  async ({ page }) => {
+    const height = (short) => page.evaluate((wide) => {
+      const wrap = document.querySelector(".docs-main-wrap");
+      wrap.style.paddingRight = wide ? "32px" : "12px";
+      const { height: used } = wrap.getBoundingClientRect();
+      wrap.style.paddingRight = "";
+      return Math.ceil(used);
+    }, short);
+    await page.setViewportSize({ width: 1024, height: 9000 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    const bar = 9000 - await article(page).evaluate((view) => view.clientHeight);
+    const [narrow, wide] = [await height(false), await height(true)];
+    expect(wide).toBeGreaterThan(narrow);
+    // The page fits with 12 px here and not with 32.
+    await page.setViewportSize({ width: 1024, height: bar + narrow + Math.floor((wide - narrow) / 2) });
+    const wrap = page.locator(".docs-main-wrap");
+    await expect(wrap).toHaveCSS("padding-right", "12px");
+    const seen = await wrap.evaluate(async (el) => {
+      const pads = new Set();
+      for (let i = 0; i < 30; i += 1) {
+        await new Promise((done) => requestAnimationFrame(done));
+        pads.add(getComputedStyle(el).paddingRight);
+      }
+      return [...pads];
+    });
+    expect(seen).toEqual(["12px"]);
   },
 );
