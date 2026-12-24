@@ -44,6 +44,8 @@
   }
   .j3-skeleton > .j3-skeleton-lines > .j3-skeleton-line {
     height: 10px;
+    /* v1.38 sets 1.384615rem here (html:813, Analyst A482), so that a line never takes over the text around it. */
+    line-height: calc(1.384615rem * 0.8125);
   }
   .j3-skeleton > .j3-skeleton-avatar {
     --_j3-skel-off: 0px;
