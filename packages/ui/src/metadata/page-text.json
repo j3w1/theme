@@ -9859,7 +9859,7 @@
     },
     "type": {
       "id": "type",
-      "title": "Typography and fonts",
+      "title": "Typography & fonts",
       "description": "Font families, fallback stacks, type scale and tabular numerals.",
       "sections": [
         {

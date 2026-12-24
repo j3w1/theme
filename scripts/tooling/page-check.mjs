@@ -25,7 +25,10 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const V138_PAGE = "/__parity/v138/index.html";
 const V138_FONTS = "/__parity/v138/dist/theme-5.0.0-v1.38/fonts/";
 const KIT_FONTS = "/__parity/fonts/";
-const MAX_FULL_PAGE_CSS_HEIGHT = 16_000;
+// A page in its own scroller is captured one screen at a time, so only memory limits it: v1.38's Components overview is
+// 23,237 px high at 412. A scrolling document is one browser screenshot, which stops near 16,384 px.
+const MAX_FULL_PAGE_CSS_HEIGHT = 32_000;
+const MAX_DOCUMENT_CSS_HEIGHT = 16_000;
 
 const PROPERTIES = [
   "padding-top", "padding-right", "padding-bottom", "padding-left",
@@ -533,6 +536,36 @@ async function settle(page, remaining, withDeadline) {
   );
 }
 
+/**
+ * Wait until a page's height has stayed the same for a whole second. v1.38's Vue page loads a sample 650 ms after it
+ * opens and then gets shorter, which left the capture heading for a scroll position that no longer existed. A page
+ * that keeps changing is measured after five seconds; the capture's own checks still refuse any gap.
+ */
+export async function waitForSteadyHeight(readHeight, { quietMs = 1000, limitMs = 5000, stepMs = 100, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
+  let height = await readHeight();
+  let quiet = 0;
+  for (let waited = 0; waited < limitMs && quiet < quietMs; waited += stepMs) {
+    await sleep(stepMs);
+    const next = await readHeight();
+    quiet = next === height ? quiet + stepMs : 0;
+    height = next;
+  }
+  return { height, steady: quiet >= quietMs };
+}
+
+const steadyPage = (page, rootSelector, remaining, withDeadline) =>
+  waitForSteadyHeight(() =>
+    withDeadline(
+      page.evaluate((selector) => {
+        const heights = [];
+        for (let node = document.querySelector(selector); node; node = node.parentElement) heights.push(node.scrollHeight);
+        return heights.join();
+      }, rootSelector),
+      remaining(),
+      "read-page-height",
+    ),
+  );
+
 async function prepare(page, scale, remaining, withDeadline) {
   const faces = await withDeadline(
     page.evaluate(async (textScale) => {
@@ -800,9 +833,9 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
   }
 
   // Document-level scrolling: Playwright's fullPage screenshot captures exact full content;
-  // if truncated above MAX_FULL_PAGE_CSS_HEIGHT, report coverage failure cleanly (a2.3).
+  // if truncated above MAX_DOCUMENT_CSS_HEIGHT, report coverage failure cleanly (a2.3).
   if (scrollInfo.isDocument) {
-    if (scrollInfo.truncated) {
+    if (scrollInfo.scrollHeight > MAX_DOCUMENT_CSS_HEIGHT) {
       const png = await withDeadline(
         page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
         remaining(),
@@ -813,7 +846,7 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
         fullHeight: scrollInfo.scrollHeight,
         tilesCaptured: 1,
         belowFoldCovered: false,
-        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_FULL_PAGE_CSS_HEIGHT}px`,
+        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_DOCUMENT_CSS_HEIGHT}px`,
         truncated: true,
         scrollLayerRect: null,
       };
@@ -1557,6 +1590,7 @@ async function captureV138Page(
       extractedInputs = await extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline);
     }
 
+    await steadyPage(page, `main[data-page="${v138Hash}"]`, remaining, withDeadline);
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
     const full = await captureFullScrollablePng(page, {
       rootSelector: `main[data-page="${v138Hash}"]`,
@@ -1653,6 +1687,7 @@ async function captureSitePage(
       "detect-chrome",
     );
 
+    await steadyPage(page, "main, #main", remaining, withDeadline);
     const measured = await measurePageLandmarks(page, "main, #main", fonts.families, remaining, withDeadline);
     const full = needFullPng
       ? await captureFullScrollablePng(page, {

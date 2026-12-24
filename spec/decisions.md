@@ -1510,8 +1510,8 @@ renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
 
 **Amendment, `v5.type.font-lead` (#551).** This one size is `0.874999rem`
-instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat and
-J3Disclosure, which write the size themselves, use the same value. Reason: at
+instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat,
+J3Disclosure and J3Budget, which write the size themselves, use the same value. Reason: at
 text scale 0.8 both v1.38 and the product compute 11.2 px, but the product
 lands on the other side of a rounding step and Chromium draws the money digits
 slightly differently. At `0.874999rem` they match v1.38 in every measured
