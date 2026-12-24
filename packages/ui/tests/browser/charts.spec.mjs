@@ -367,7 +367,7 @@ test(
     await page.mouse.click(first.x + first.width / 2, first.y + first.height - 2);
     expect(await page.evaluate(() => window.pickedDonutEntry)).toBe(0);
 
-    // A name or value that does not fit ends in "…" inside its entry; nothing is cut without a mark.
+    // A value that does not fit ends in "…" inside its entry, never without a mark; a long name is shortened first.
     const long = await page.evaluate(() => {
       document.documentElement.style.fontSize = "16px";
       const chart = document.querySelector("#chart-donut-long .j3-chart--donut, #chart-donut-long.j3-chart--donut");
@@ -391,8 +391,14 @@ test(
     await page.emulateMedia({ forcedColors: "active" });
     const disabled = page.locator("#chart-donut-long .j3-donut-key > button:disabled");
     await expect(disabled).toHaveCount(1);
-    const colours = await disabled.evaluate((entry) => [entry, entry.querySelector("strong")].map((node) => getComputedStyle(node).color));
-    expect(colours[1], "a disabled value keeps its entry's colour").toBe(colours[0]);
+    const colours = await disabled.evaluate((entry) => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = "GrayText";
+      const read = [entry, entry.querySelector("strong"), probe].map((node) => getComputedStyle(node).color);
+      probe.remove();
+      return read;
+    });
+    expect(colours, "a disabled entry and its value are GrayText").toEqual([colours[2], colours[2], colours[2]]);
   },
 );
 
