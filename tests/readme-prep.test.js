@@ -8,6 +8,8 @@ test("README follows readme.style, A13, and A37 requirements with no broken loca
   assert.match(readme, /packages\/ui\/src\/icons\/j3w1-mark\.svg/, "README opens with j3w1 mark");
   assert.match(readme, /img\.shields\.io\/badge\/.*-c81a1a\?style=flat-square&labelColor=000000/, "README uses #c81a1a on black shield badges");
   assert.match(readme, /pnpm add @j3w1\/ui/, "README quick start installs from npm");
+  const { version } = JSON.parse(readFileSync("packages/ui/package.json", "utf8"));
+  assert.ok(readme.includes(`pnpm add @j3w1/ui@${version} --save-exact`), "README pins the package's own version");
   assert.match(readme, /import "@j3w1\/ui\/styles\.css";/, "README quick start imports styles.css once");
   assert.match(readme, /AGENTS\.md/, "README links AGENTS.md");
   assert.match(readme, /exports\/llms\.txt/, "README links llms.txt");
@@ -27,6 +29,9 @@ test("README follows readme.style, A13, and A37 requirements with no broken loca
   for (const capture of CAPTURES) {
     assert.ok(readme.includes(`docs/assets/readme/${capture.file}`), `README embeds ${capture.file}`);
   }
+  const names = [...readme.matchAll(/<img src="docs\/assets\/readme\/([^"]+)" alt="([^"]+)"/g)].map(([, file, alt]) => [file, alt]);
+  assert.deepEqual(names, CAPTURES.map((c) => [c.file, c.alt]), "each picture's text is the one its capture was made for");
+  assert.ok(CAPTURES.every((c) => !/harness/.test(c.route)), "the pictures show real docs pages");
   assert.ok(CAPTURES.some((c) => c.viewport.width <= 430), "Capture list includes a phone-width viewport");
 });
 
