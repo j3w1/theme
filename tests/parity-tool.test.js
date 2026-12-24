@@ -4043,7 +4043,7 @@ test("A245: v138Remeasure sizes v1.38's thumb from the final table width, and on
   }
   const asking = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity")).filter(name => name.endsWith(".mjs") &&
     readFileSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity", name), "utf8").includes("v138Remeasure"));
-  assert.deepEqual(asking, ["j3sheetviewer.mjs"]);
+  assert.deepEqual(asking, ["j3documentviewer.mjs", "j3sheetviewer.mjs"], "A261, A245");
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
   assert.match(src, /if \(state\.v138Remeasure\) \{\s*const scrollThumbs = await page\.\$eval\(v138Selector, remeasureScrollAreas,/);
   assert.equal(src.match(/remeasureScrollAreas/g).length, 2, "defined once and used once, on v1.38's side only");
