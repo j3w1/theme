@@ -233,6 +233,7 @@ function reset() {
   margin-top: 0;
 }
 
+/* A427 (html:5049-5050): the label of a control in a level row stands above a 34 px slot. */
 .docs-focus-field :deep(label) {
   margin-bottom: 5px;
 }
