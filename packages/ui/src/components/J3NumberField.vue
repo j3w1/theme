@@ -80,6 +80,7 @@ watch(valid, (next, previous) => {
 
 let before: string | undefined;
 let eraseBack = false;
+let resetTask: ReturnType<typeof setTimeout> | undefined;
 function remember(event: InputEvent) {
   const target = event.target as HTMLInputElement;
   before = target.value;
@@ -89,6 +90,7 @@ function typed(event: Event) {
   if (event.target !== input.value) return;
   const target = event.target as HTMLInputElement;
   if (locked.value) { target.value = draft.value; return; }
+  clearTimeout(resetTask);
   draft.value = /^[−-]?[\d,]*(?:\.\d*)?$/.test(target.value) ? groupDraft(target, before, eraseBack) : target.value;
   syncNative(target);
   if (read.value !== undefined) { model.value = read.value; problem.value = false; }
@@ -105,7 +107,8 @@ function set(next: number | undefined) {
   model.value = next;
 }
 // A native reset only empties the visible text. The field writes its value back, which is also the app's own answer to
-// the reset, and never changes the model itself. Capture and the task let every listener act first.
+// the reset, and never changes the model itself. Capture and the task let every listener act first;
+// text typed before the task runs is newer than the reset and stays.
 watchPostEffect(onCleanup => {
   const root = input.value?.getRootNode();
   if (!root) return;
@@ -113,7 +116,7 @@ watchPostEffect(onCleanup => {
     const form = input.value?.form;
     // A scripted "reset" event resets nothing.
     if (!form || event.target !== form || !event.isTrusted) return;
-    setTimeout(() => {
+    resetTask = setTimeout(() => {
       if (event.defaultPrevented || !input.value) return;
       draft.value = numberText(value.value);
       problem.value = false;

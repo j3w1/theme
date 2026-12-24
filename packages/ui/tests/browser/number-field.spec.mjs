@@ -536,7 +536,7 @@ test("J3NumberField release below max stops the hold and accepts later Space and
 test("J3NumberField sends the plain number and answers a real form reset", verification({
   component: "j3numberfield", category: "rendering",
   states: ["rest", "invalid"], variants: ["form"],
-  note: "Chromium FormData and a native reset button: the field shows its value or the app's own answer again and never changes the model, also an unset one and when the app stops the event; a cancelled reset changes nothing.",
+  note: "Chromium FormData and a native reset button: the field shows its value or the app's own answer again and never changes the model, also an unset one and when the app stops the event; a cancelled reset changes nothing, and text typed right after a reset stays.",
 }), async ({ page }) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/number-field-reset.ts").then(() => undefined));
@@ -584,6 +584,17 @@ test("J3NumberField sends the plain number and answers a real form reset", verif
   await boxes.fill("99");
   await boxes.blur();
   await expect(form.getByRole("alert")).toBeVisible();
+  await reset.click();
+  await expect(boxes).toHaveValue("7");
+
+  // Text typed before the field has answered a reset is newer and stays.
+  await boxes.evaluate(el => {
+    el.form.reset();
+    el.value = "99";
+    el.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  await page.waitForTimeout(100);
+  await expect(boxes).toHaveValue("99");
   await reset.click();
   await expect(boxes).toHaveValue("7");
 
