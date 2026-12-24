@@ -412,6 +412,8 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["input placeholder containing Figma (a4.3)", "introduction/index.html", '<input type="text" placeholder="Search Figma tokens">'],
     ["visible submit input value containing Without Vue (a4.3)", "introduction/index.html", '<input type="submit" value="Without Vue">'],
     ["VitePress VPBadge emitting New (a4.3)", "introduction/index.html", '<span class="VPBadge tip">New</span>'],
+    ["a heading inside <details>", "introduction/index.html", "<details><summary>More</summary><div><h3>Rule</h3></div></details>"],
+    ["a table inside <details>", "introduction/index.html", "<details><summary>More</summary><table><tr><td>Rule</td></tr></table></details>"],
   ];
 
   for (const [label, relFile, snippet] of htmlCases) {
@@ -422,6 +424,15 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     const res = await checkDocsLint(copyDir);
     assert.equal(res.ok, false, `checkDocsLint must fail on ${label}`);
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
+  }
+
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(full, html.replace("</main>", "<details><summary><h3>More</h3></summary><p>Extra note.</p></details></main>"), "utf8");
+    const res = await checkDocsLint(copyDir);
+    assert.deepEqual(res.errors.filter((e) => e.rule === "normative-in-details"), [], "a heading in the visible <summary> is allowed");
   }
 
   // Raw colour literals in themeDir via PostCSS (a2.4): hex, named colour, oklch, Vue <style>

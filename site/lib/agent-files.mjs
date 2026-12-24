@@ -1205,6 +1205,19 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   let badgeNewClassLine = null;
   let dataNewAttrLine = null;
   let badgeNewSemanticLine = null;
+  let hiddenInDetails = null;
+
+  /* Headings and tables carry the rules, so none may sit inside <details>.
+     The <summary> is always visible. */
+  const findHidden = (node) => {
+    if (node.tagName === "summary") return null;
+    if (/^(?:h[1-6]|table)$/.test(node.tagName ?? "")) return node;
+    for (const child of node.childNodes ?? []) {
+      const found = findHidden(child);
+      if (found) return found;
+    }
+    return null;
+  };
 
   const flushSegment = () => {
     if (currentChunks.length > 0) {
@@ -1243,6 +1256,8 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
       if (!isInline) {
         flushSegment();
       }
+
+      if (node.tagName === "details") hiddenInDetails ??= findHidden(node);
 
       const classAttr = attribute(node, "class") ?? "";
       const classTokens = classAttr.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -1300,6 +1315,14 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   visit(doc);
   flushSegment();
 
+  if (hiddenInDetails !== null) {
+    errors.push({
+      file: relFile,
+      line: nodeLine(hiddenInDetails, baseLine),
+      rule: "normative-in-details",
+      message: `A <${hiddenInDetails.tagName}> sits inside <details>; headings and tables must stay visible`,
+    });
+  }
   if (badgeNewClassLine !== null) {
     errors.push({
       file: relFile,
