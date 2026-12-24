@@ -546,6 +546,16 @@
     background: none;
     color: var(--color-v5-muted);
   }
+  /* Sending keeps one line: where the bubble has no room for the word, only the ring shows and the bubble keeps its
+     height. The word moves to a second line that is cut off; screen readers still read it. */
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay > .j3-loading-indicator {
+    row-gap: 1lh;
+    max-height: max(16px, 1lh);
+    overflow: clip;
+  }
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay > .j3-loading-indicator > .j3-loading-indicator-ring {
+    margin-block: max(0px, calc((1lh - 16px) / 2));
+  }
   .j3-message-bubble .j3-message-bubble-ticks {
     position: relative;
     top: 0.09em;

@@ -43,7 +43,7 @@ async function expectSteadyPictures(page, root) {
       const column = card.closest('[id^="mb-"]').parentElement.getBoundingClientRect().width;
       return [card.closest('[id^="mb-"]').id, { width, height, row: Math.min(0.78 * column, 520) }];
     })));
-    for (const column of ["wide", "narrow", "rtl"]) {
+    for (const column of ["wide", "narrow", "tight", "rtl"]) {
       for (const picture of [40, 160, 320]) {
         const sending = cards[`mb-${column}-${picture}-sending`];
         const sent = cards[`mb-${column}-${picture}-sent`];
@@ -54,7 +54,19 @@ async function expectSteadyPictures(page, root) {
       }
     }
   }
+  // At 200% text the tight column has no room for the word: the whole ring shows and no part of the word.
+  const seen = (id) => root.locator(`#${id} .j3-loading-indicator`).evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const ring = el.querySelector(".j3-loading-indicator-ring").getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents([...el.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+    const word = range.getBoundingClientRect();
+    const inside = (part) => part.top >= box.top - 0.5 && part.bottom <= box.bottom + 0.5 && part.left >= box.left - 0.5 && part.right <= box.right + 0.5;
+    return { ring: inside(ring), word: inside(word), wordCut: word.top >= box.bottom - 0.5 };
+  });
+  expect(await seen("mb-tight-160-sending"), "tight column, 200% text").toEqual({ ring: true, word: false, wordCut: true });
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  expect(await seen("mb-tight-160-sending"), "tight column, 100% text").toEqual({ ring: true, word: true, wordCut: false });
   for (const id of ["mb-forward-own", "mb-forward-other"]) {
     const gap = await root.locator(`#${id}`).evaluate((el) => {
       const card = el.querySelector(".j3-message-bubble-card").getBoundingClientRect();
@@ -69,8 +81,8 @@ test("J3MessageBubble with only a picture keeps its size while it is sent", veri
   component: "j3messagebubble",
   category: "rendering",
   states: ["sending", "sent"],
-  variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
-  note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
+  variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
 }), async ({ page }) => {
   await expectSteadyPictures(page, await fixture(page));
 });
@@ -470,8 +482,8 @@ test.describe("J3MessageBubble on a touch device", () => {
 
   test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
     component: "j3messagebubble", category: "rendering",
-    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
-    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
+    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
+    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
   }), async ({ page }) => {
     await expectSteadyPictures(page, await fixture(page));
   });

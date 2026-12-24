@@ -219,7 +219,7 @@ createApp({
             empty: () => h("div", { id: "ml-own-empty", style: "height: 40px" }, "Start the thread below."),
           }),
         ]),
-        ...[["wide", "480px", "ltr"], ["narrow", "280px", "ltr"], ["rtl", "480px", "rtl"]].map(([column, width, dir]) =>
+        ...[["wide", "480px", "ltr"], ["narrow", "280px", "ltr"], ["tight", "200px", "ltr"], ["rtl", "480px", "rtl"]].map(([column, width, dir]) =>
           h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
             h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17" }))))),
         h("div", { style: "width: 480px; max-width: 100%" }, [true, false].map((own) =>
