@@ -5,7 +5,8 @@
     align-items: stretch;
     width: fit-content;
     max-width: 100%;
-    overflow-x: auto;
+    /* Sideways only: at 200 % text a label's line is taller than the fixed 22 px button and would add a vertical bar. */
+    overflow: auto hidden;
     box-sizing: border-box;
     vertical-align: middle;
     gap: 0;

@@ -101,6 +101,12 @@ test("a long button group shows the bar on Tab, and a press low on a button reac
   await expect(gutter).toHaveClass(/j3-scroll-area-gutter--shown/);
   await expect.poll(() => view.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   expect((await rect(root.locator("#group-short .j3-button-group"))).height).toBe(24);
+  // At 200 % text the label's line is taller than the button; the group still only scrolls sideways.
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const short = root.locator("#group-short .j3-button-group");
+  expect(await short.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+  await short.hover();
+  await expect(root.locator("#group-short .j3-scroll-area-gutter")).toHaveCount(0);
   await expect(root.locator("#group-short .j3-scroll-area-gutter")).toHaveCount(0);
 });
 
