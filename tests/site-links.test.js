@@ -450,6 +450,7 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/components/j3button/", "#do-and-dont", "", "/theme/components/j3button/#usage", "usage"],
     ["/theme/components/j3button/", "#button-states", "", "/theme/components/j3button/#states", "states"],
     ["/theme/install/", "#add-the-package", "?pm=pnpm", "/theme/install/?pm=pnpm#install-the-package", "install-the-package"],
+    ["/theme/install/", "#import-styles", "", "/theme/install/#import-the-styles-once", "import-the-styles-once"],
     ["/theme/install/", "#without-vue", "", "/theme/install/#install-the-package", "install-the-package"],
     ["/theme/introduction/", "#principles-at-a-glance", "?x=1", "/theme/introduction/?x=1#principles", "principles"],
     ["/theme/principles/", "#design-principles", "", "/theme/principles/#black-first", "black-first"],

@@ -10028,22 +10028,132 @@
       "description": "Install @j3w1/ui, import styles once and render your first component.",
       "sections": [
         {
-          "id": "install-the-package",
-          "title": "Install the package",
+          "id": "requirements",
+          "title": "Requirements",
           "paragraphs": [
-            "Install @j3w1/ui alongside Vue 3.5, import @j3w1/ui/styles.css once in your app entry, and register J3w1UI before mounting.",
-            "Install @j3w1/ui, import the styles once and use your first component.",
-            "Find the package for your version on GitHub releases."
+            "Vue 3.5 or later and a current Chromium, Firefox or Safari. The package is `@j3w1/ui`; it needs no other dependency."
           ],
           "bullets": []
         },
         {
-          "id": "import-styles",
-          "title": "Import styles",
+          "id": "install-the-package",
+          "title": "1. Install the package",
           "paragraphs": [
-            "Register the components and import styles.css once, in the app entry."
+            "The commands save the exact version. Commit the lockfile. Find the package for your version on GitHub releases."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Commands",
+              "columns": [
+                "Package manager",
+                "Install",
+                "Update"
+              ],
+              "rows": [
+                [
+                  "pnpm",
+                  "`pnpm add -E @j3w1/ui vue@^3.5`",
+                  "`pnpm add -E @j3w1/ui@latest`"
+                ],
+                [
+                  "npm",
+                  "`npm install -E @j3w1/ui vue@^3.5`",
+                  "`npm install -E @j3w1/ui@latest`"
+                ],
+                [
+                  "yarn",
+                  "`yarn add -E @j3w1/ui vue@^3.5`",
+                  "`yarn add -E @j3w1/ui@latest`"
+                ],
+                [
+                  "bun",
+                  "`bun add -E @j3w1/ui vue@^3.5`",
+                  "`bun add -E @j3w1/ui@latest`"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "import-the-styles-once",
+          "title": "2. Import the styles once",
+          "paragraphs": [
+            "Register the components and import `styles.css` once, in the app entry."
           ],
           "bullets": []
+        },
+        {
+          "id": "use-a-component",
+          "title": "3. Use a component",
+          "paragraphs": [
+            "Import what a component needs and bind its value with `v-model`.",
+            "For a single HTML file with no bundler, import Vue and the package as ES modules and write the component as a render function."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "update",
+          "title": "4. Update",
+          "paragraphs": [
+            "Read the Changelog before updating. Then run the update command of your package manager."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "fonts",
+          "title": "Install fonts",
+          "paragraphs": [
+            "Run the command for your system from the root of the theme repository. It checks the manifest and file hashes, then installs any missing or changed fonts for your account.",
+            "Keep the fonts folder next to the stylesheet for the web version."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Font installers",
+              "columns": [
+                "System",
+                "Command"
+              ],
+              "rows": [
+                [
+                  "Windows",
+                  "`.\\fonts\\install-windows.ps1`"
+                ],
+                [
+                  "Linux",
+                  "`sh fonts/install-linux.sh`"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "configuration",
+          "title": "Configuration",
+          "paragraphs": [
+            "Wrap the app, or any subtree, in `J3Provider` to set shared defaults. A setting on a component itself wins."
+          ],
+          "bullets": [
+            "`selectable` controls text selection.",
+            "`locale`: the locale amounts are formatted in.",
+            "`timeZone`: the time zone dates are shown in. Set it when the server and the browser differ.",
+            "`motion`: `reduce` turns motion off for the subtree.",
+            "`icons`: your own icons by name, for artwork the package does not ship.",
+            "`dev`: development messages in the console, off by default. Leave it off in production."
+          ]
+        },
+        {
+          "id": "licences",
+          "title": "Licences",
+          "paragraphs": [
+            "The package is MIT licensed. THIRD-PARTY-NOTICES.md in the package lists the work of others:"
+          ],
+          "bullets": [
+            "**JsBarcode** (MIT): J3BarcodeLabel adapts its Code 128 encoder.",
+            "**Hack Nerd Font** (MIT and Bitstream Vera): in the fonts folder, not in the package.",
+            "**Inter 4.1** (SIL Open Font License 1.1): in the fonts folder, not in the package."
+          ]
         }
       ],
       "related": [

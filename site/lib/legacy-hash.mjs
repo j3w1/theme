@@ -52,7 +52,8 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
   "/install/": Object.freeze({
     "add-the-package": anchorFor.siteSection("install-the-package"),
     "without-vue": anchorFor.siteSection("install-the-package"),
-    styles: anchorFor.siteSection("import-styles"),
+    styles: anchorFor.siteSection("import-the-styles-once"),
+    "import-styles": anchorFor.siteSection("import-the-styles-once"),
   }),
   "/type/": Object.freeze({
     scale: anchorFor.siteSection("reading"),
