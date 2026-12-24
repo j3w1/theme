@@ -76,6 +76,11 @@ const A35_2 = {
   cause: "v1.38's error misses its own centring rule and stays a row; the kit's centred group has another height (A35.2).",
   removalTrigger: "permanent",
 };
+const GALLERY = {
+  ruling: "A246 (A249): v1.38's .btn.ghost has line-height 1.384615rem (html:281), J3Button tertiary 1.692308rem (html:692); A87(3), D-076: icon edges",
+  cause: "Each entry names its parts and counts.",
+  removalTrigger: "permanent",
+};
 // PINS END
 
 export default {
@@ -220,6 +225,84 @@ export default {
       "w412-touch-dpr2-s1.15": { v138Size: "792x226", kitSize: "792x274", v138Sha256: "60cfabe1f3c606b9409ff33273cf6eab88c053495cf59ea297b7d75af4aa458c", kitSha256: "71f33004ba5b6496e865f1c95b068242284a165f80b2e15017a9d43c4b1c1dd3" },
       "w412-touch-dpr2-s1.3": { v138Size: "792x238", kitSize: "792x286", v138Sha256: "3aa7680daa0efe81e0307afa78e059d39ee84ef79494e86b69412c36670db409", kitSha256: "f7f6ab87420b26f47e553bd8b4cc0ccde431bcb431fd900525d9669be3ba4205" },
       "w412-touch-dpr2-s2": { v138Size: "792x444", kitSize: "792x412", v138Sha256: "6381f6ea4007589206c74378c8640b57d666dca32bfd5bcd4c31c0c06db9db17", kitSha256: "1f728740a76ef7afec5f1b82d0e3e1566f266bb0f775c4c8e157a009ea6fa871" },
+    } },
+    { id: "gallery-pixels-1", ...GALLERY, state: "gallery", cause: "picture icon edges (A87(3)): 23 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 21 px; 0 px unassigned.", pixels: {
+      "w1440-dpr1-s0.8": { v138Size: "768x476", kitSize: "768x476", v138Sha256: "2324fd635e5fa33ad2ce3be7cb7be9bed5cbaddfea879ab5f98742f1929285a1", kitSha256: "594dbcaf4993c9cc702df112243a6ac39a66c157c4040da21c74cbcb46ef3b02" },
+      "w1440-dpr1-s1": { v138Size: "768x488", kitSize: "768x488", v138Sha256: "e48f8365315a55b896a9bf995bdf33ac0342f00390c486f49f4301193a3c4d45", kitSha256: "9a008316d322405b2ddb49f6fc8cf763a8b7109b471b54680561f45f8c3f736d" },
+      "w1440-dpr1-s1.3": { v138Size: "768x530", kitSize: "768x530", v138Sha256: "2cbebb5934328bcb6d86383eeabc4a2810dad95ad2c1affd9493cee0ceee578e", kitSha256: "48a9c115412023a9413376d5eb06e70d30082d9a96092b10bcb49c6bce8cc752" },
+      "w1440-dpr1-s2": { v138Size: "768x608", kitSize: "768x608", v138Sha256: "d5c49e79b2c0ae9774937a58cdb28b239bb6d69c35ad55721840aae54f49adb4", kitSha256: "358cd2977b79362eba7f944cf534410604fbbb7c1c1fcce9dbc938d61b6464ab" },
+      "w1280-dpr1-s0.8": { v138Size: "768x476", kitSize: "768x476", v138Sha256: "e8e4793ad40cd2e4a942ca871bb226a6f1c47e156748ba9fd1c26839761923f7", kitSha256: "fbddad503dfb35ea31ed9e3ae916874bdd60f878ed9974b0ae68c15c2d42bace" },
+      "w1280-dpr1-s1": { v138Size: "768x488", kitSize: "768x488", v138Sha256: "ac274c70482af431f0861891affe0138512042550823f00713ecff925d3f26c7", kitSha256: "6c75031b298ad165a7e491ea71d19c76e4bf4811d993f72a51f8e1231ce8fa17" },
+      "w1280-dpr1-s1.3": { v138Size: "768x530", kitSize: "768x530", v138Sha256: "5943f0e4f40a2844c0c1b9340cb847600e08b569e3326c50e955fdf454168783", kitSha256: "361db38dce3c7290fb32c55868e74d5019120a155f665c7e7b2b8da3aea59f63" },
+      "w1280-dpr1-s2": { v138Size: "768x608", kitSize: "768x608", v138Sha256: "16d5e006781d48430f6c15c9a8e8cbf97b4508e01b1c5ce48af8aeeba996e2a8", kitSha256: "244f2f8ff87d353d9a294a3742f161ce49288807c7097a3470a3851652da6a76" },
+      "w1024-dpr1-s0.8": { v138Size: "748x480", kitSize: "748x480", v138Sha256: "3ee66e7b3c1fc6ab6bd1fd4b1616778a297f4f0d1f0b99bccc863c669a48aaff", kitSha256: "60f11bad437e936b351fee2ede45b7cba7c0b8502e9f3609e57f61133a25f62a" },
+      "w1024-dpr1-s1": { v138Size: "748x488", kitSize: "748x488", v138Sha256: "a56a7c774d20a22f6e07128c2b7fdd54924a0e8e6593db160a29620a4113a8ac", kitSha256: "aad6045a05425b4670bc98b298d01b34a036afbd35deaa005b8deb51f0303a26" },
+      "w1024-dpr1-s1.3": { v138Size: "748x530", kitSize: "748x530", v138Sha256: "145bf3be0509c66e05bb221dcf2c77c69166f7eb824b9081b602c980d7fa6a23", kitSha256: "a8e81fbea08d918ebd5f36e2ac59d3c102d3f5ac76d43641b38c127ebc1f0b43" },
+      "w1024-dpr1-s2": { v138Size: "748x608", kitSize: "748x608", v138Sha256: "59cb7b411bbc81a5069e0151bed8c045f7f99f67f21e2b4c7ec18b4a3b2ce80e", kitSha256: "97c5650cb48e500912add847426551388dddb6ee1b1c71371753ab0a3d17a0f4" },
+    } },
+    { id: "gallery-pixels-2", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 79 px, \"Fit\" 108 px, \"Info\" 121 px, \"?\" 39 px, \"Full screen\" 353 px; picture icon edges (A87(3)): 23 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 21 px; 0 px unassigned.", pixels: {
+      "w1440-dpr1-s1.15": { v138Size: "768x522", kitSize: "768x522", v138Sha256: "c7ed784b399709b68bc41907070e634621bdb6b0e4a5e69151627c05f3e3070f", kitSha256: "4b4920bd1b6459e8eb92359df8aa220c17033986b5936eb7587787bb55d0a8cb" },
+      "w1280-dpr1-s1.15": { v138Size: "768x522", kitSize: "768x522", v138Sha256: "8214135cb1662fdd6b8ce8f6ba698d0eff39846600d49a272d317a2bcf0550b5", kitSha256: "9a49e8687783dbf1095b647b91675431c5ea38d170ca3c05596d389db531cf1f" },
+      "w1024-dpr1-s1.15": { v138Size: "748x522", kitSize: "748x522", v138Sha256: "439f812172b787280701118005acb320724b129a88ec05dc86964da7c214ae75", kitSha256: "bdf9ed50fa8bf14b6467f809bf8e427d616097b6355ece34608c1f049b4984f1" },
+    } },
+    { id: "gallery-pixels-3", ...GALLERY, state: "gallery", cause: "picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 73 px; 0 px unassigned.", pixels: {
+      "w1440-dpr2-s0.8": { v138Size: "1536x952", kitSize: "1536x952", v138Sha256: "d87bd8e74f443bb2bac2ae72bf381fa35a5386b7a7021fce6f870c58b72b4e97", kitSha256: "2262a629acbbfb05fbbd217282f08485f0fffb5ad4c16b49cf82f399d43009ce" },
+      "w1440-dpr2-s1": { v138Size: "1536x976", kitSize: "1536x976", v138Sha256: "bbd2e457126fa348386d584dd4d4ad5264115d6be118dce3687ded7e9aa3ef12", kitSha256: "0bf79a4e57a9e3fb8c63d167f9890fde64b5cefcc4ac9374c3edee0e8dbaff30" },
+      "w1440-dpr2-s2": { v138Size: "1536x1216", kitSize: "1536x1216", v138Sha256: "38d8cd007179423fd1e0c70d56e0f52e1277ec98f2c17cf756fd2ac0210e33db", kitSha256: "c844745bcabb84707385f292a8c3ac41024adeeaa25e2322b8a124bba92f381c" },
+      "w1280-dpr2-s0.8": { v138Size: "1536x952", kitSize: "1536x952", v138Sha256: "dd181a9811a39e1e1beebbe2f094648c42cd861109def609ef517ee2d809fb33", kitSha256: "690664e4e302d1275ca6e1b5c9aa5b227327ea1d805bfe5fa9869832e489bbe8" },
+      "w1280-dpr2-s1": { v138Size: "1536x976", kitSize: "1536x976", v138Sha256: "a108fb92e5efde47a1e3bd14066fcf6f62b24f4c3e170d1b5d11b5ebb06decd0", kitSha256: "dfd3fa3595fffd3c63600bc5250d4aa643375c7f3feb2e9709200eb577f45d65" },
+      "w1280-dpr2-s2": { v138Size: "1536x1216", kitSize: "1536x1216", v138Sha256: "9f07142d1e18bf3708ee87affd5efc2a6c179ad792a87626df99d4e0bacd91c9", kitSha256: "da219188dbf368b092e200ff87124855996b041d401d477e828246c4b9c4df40" },
+      "w1024-dpr2-s1": { v138Size: "1496x976", kitSize: "1496x976", v138Sha256: "0d787dd5da511dc3b6f7c2b0e084e48ad534262f17c5be515b6cd2a1aa059529", kitSha256: "58867225e40bdd9fb7d0f6473e56ce47d72950abcdafd2ff74744c11c6b13839" },
+      "w1024-dpr2-s2": { v138Size: "1496x1216", kitSize: "1496x1216", v138Sha256: "f26ffb3838e662d0297a2a21733be4f40167bcd184c7b1690e5457e55fd605f8", kitSha256: "fb5cdc434cfd7ad52c6d56071507d98bd22488d4f7fc20bea5fed80a57a34ef5" },
+    } },
+    { id: "gallery-pixels-4", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 252 px, \"Fit\" 283 px, \"Info\" 396 px, \"?\" 128 px, \"Full screen\" 1,067 px; picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 73 px; 0 px unassigned.", pixels: {
+      "w1440-dpr2-s1.15": { v138Size: "1536x1044", kitSize: "1536x1044", v138Sha256: "b6c029c2659b71b7d910c45d15b9fd66c8f1ab3287b259758fccb7d384310f1d", kitSha256: "af64ed7f7ca63fdc8cbfcc9691fd103001da56bd0bdf17715eb4267c5e301a5f" },
+      "w1280-dpr2-s1.15": { v138Size: "1536x1044", kitSize: "1536x1044", v138Sha256: "7ed55fabad6c83a9b0e850844103d5463a85b3c1764066402993104a90a46558", kitSha256: "292e70c2fe63e4c93604a345428fee98b5d8f38cdd91b0015913b3ec3962cce8" },
+    } },
+    { id: "gallery-pixels-5", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 282 px, \"Fit\" 363 px, \"Info\" 488 px, \"?\" 144 px, \"Full screen\" 1,290 px; picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 73 px; 0 px unassigned.", pixels: {
+      "w1440-dpr2-s1.3": { v138Size: "1536x1060", kitSize: "1536x1060", v138Sha256: "ad3153b21536363f5bc18f7db1085edb04d88378531fded548bdbe1ffd84d74a", kitSha256: "9d1a7a771ab6c2486eb4a4936612f340c8bead9e5c9f1b7f525e2aa9d4203539" },
+      "w1280-dpr2-s1.3": { v138Size: "1536x1060", kitSize: "1536x1060", v138Sha256: "094b44a65d5796ce24fa740d47840c8bfcda1916c34f9523c8c3a8fd65add3be", kitSha256: "00a72484837cb55a8a39452c69a2f153f0e98badaedd58355930481fe5b3eb52" },
+      "w1024-dpr2-s1.3": { v138Size: "1496x1060", kitSize: "1496x1060", v138Sha256: "2056c74a7567efc210a38fa3404b5d7a369782f18969b083f8f4f54bd08c70bf", kitSha256: "b70214e4e69333ea93f12346ce0329f76752d05378259086d3fed7db8e5a526b" },
+    } },
+    { id: "gallery-pixels-6", ...GALLERY, state: "gallery", cause: "picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 72 px; 0 px unassigned.", pixels: {
+      "w1024-dpr2-s0.8": { v138Size: "1496x960", kitSize: "1496x960", v138Sha256: "995c4162bc06c25bb53c25bcbbb6b9cabc74869d5685318f6786ffabbe19a027", kitSha256: "1d15a1e3e31506355ca51eca12f17d582191abe62d2382d465daa4f56aec42d2" },
+    } },
+    { id: "gallery-pixels-7", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 252 px, \"Fit\" 283 px, \"Info\" 396 px, \"?\" 128 px, \"Full screen\" 1,067 px; picture icon edges (A87(3)): 65 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 73 px; 0 px unassigned.", pixels: {
+      "w1024-dpr2-s1.15": { v138Size: "1496x1044", kitSize: "1496x1044", v138Sha256: "e3d03c949447acb3c26b0aff82ff8e3c07a1ab6a4153bb062a686c894f8225e4", kitSha256: "249ae1cf486d1eabf9ed21f49e62698505bf4aa0c1840ee8b56231f1f62c5fd3" },
+    } },
+    { id: "gallery-pixels-8", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 44 px, \"Fit\" 63 px, \"Info\" 83 px, \"?\" 23 px, \"Full screen\" 200 px; picture icon edges (A87(3)): 23 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 20 px; 0 px unassigned.", pixels: {
+      "w412-dpr1-s0.8": { v138Size: "392x610", kitSize: "392x610", v138Sha256: "db3f022f1991c30a8763a39fccc1e2976f1228ed6197fcf85b99089873a9c270", kitSha256: "9488ad7cce52e9f877f15b1f7d8bc3bee46a711fb98023c43f916babbbe36419" },
+      "w412-touch-dpr1-s0.8": { v138Size: "396x573", kitSize: "396x573", v138Sha256: "dbd8b3add7e4eb779f424870f5bc2c0b9ec32caad73fc4b63115646d9ab2363d", kitSha256: "9f3c9825fe1c02a245062d8d5325fb869d343e69d1b45139e77c06f1fbf3064a" },
+    } },
+    { id: "gallery-pixels-9", ...GALLERY, state: "gallery", cause: "picture icon edges (A87(3)): 23 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 20 px; 0 px unassigned.", pixels: {
+      "w412-dpr1-s1": { v138Size: "392x614", kitSize: "392x614", v138Sha256: "b8f1f673feacd8cf6c6f9f6ccf7c2208414cdacb495039d9ef8ab8be7db7b9d6", kitSha256: "59bf8586781e68be1d6f13005c97171a4a4f12011831441fa384522e38ae19f2" },
+      "w412-dpr1-s1.3": { v138Size: "392x619", kitSize: "392x619", v138Sha256: "d08265f2d6148019379ca150ecb18f9ae144d7c12fc7dedafc98439173ea33e1", kitSha256: "cd4e135383a031046c36c5b3b535a6d2b776c0f53f31d6cdbfaa1045dd3b9c0e" },
+      "w412-dpr1-s2": { v138Size: "392x816", kitSize: "392x816", v138Sha256: "859b08f59f05e4deff58dbe8bada79669badb5b86a4e231841eb594035676c2f", kitSha256: "760be49c339803b94322e09387252a1c7b16f7dc8572a3b07c009db43dfe484d" },
+      "w412-touch-dpr1-s1": { v138Size: "396x584", kitSize: "396x584", v138Sha256: "7e905c80385e556ea34eb0126daf850fed34d3292ae8342e5435d2eecc08cbe5", kitSha256: "d3763ba3e1a6d22bafc0e0257f817ebfc6b8be5adc08cda0fe973eaf981dd2e2" },
+      "w412-touch-dpr1-s1.3": { v138Size: "396x623", kitSize: "396x623", v138Sha256: "6126cc38b0d83750e92a4ad8e96cc0d65622d5fc71d7beb8c87e2abf9d105ead", kitSha256: "38e610b2582751c2b05145bc6a640f8e84eb9b12af072019fe5eed437d5f9c57" },
+      "w412-touch-dpr1-s2": { v138Size: "396x834", kitSize: "396x834", v138Sha256: "29c0f7860b3ee8c178c9723e34a30b0cee1fa54441ebcfbf13e048e0c860c83a", kitSha256: "5d7140ebb1177e8b46bba1eeac586c4d9d9f86044a8ce9b5bcb93c6d73b9f37b" },
+    } },
+    { id: "gallery-pixels-10", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 79 px, \"Fit\" 108 px, \"Info\" 121 px, \"?\" 39 px, \"Full screen\" 353 px; picture icon edges (A87(3)): 23 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 20 px; 0 px unassigned.", pixels: {
+      "w412-dpr1-s1.15": { v138Size: "392x616", kitSize: "392x616", v138Sha256: "ddae969d2fa672e794c843cbdc67624dcfa30d05e05f346492115767ab200974", kitSha256: "4a10a742a73d6b914ba373ffa2350fb797505e9424a2a12a767692fb3033fd1b" },
+      "w412-touch-dpr1-s1.15": { v138Size: "396x592", kitSize: "396x592", v138Sha256: "a488bed426fe2fb135a2a1529b7fe778ddca64b2d928400a2d715648c50dece1", kitSha256: "156115a90255b696fa7722a2a0a872bc0a7e01cdbab3c7a7bbe1c3e301750780" },
+    } },
+    { id: "gallery-pixels-11", ...GALLERY, state: "gallery", cause: "picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 69 px; 0 px unassigned.", pixels: {
+      "w412-dpr2-s0.8": { v138Size: "784x1220", kitSize: "784x1220", v138Sha256: "265d41ec9d17eafbffeb3463ac0d2a5f628e23cb5ff3431c449d7bfc09b1c7ca", kitSha256: "417f2cb6b43434172d5876555d07e4e93ed87c7ec0eb5ad86115076ee70f1c5b" },
+      "w412-dpr2-s1": { v138Size: "784x1228", kitSize: "784x1228", v138Sha256: "f0e3aabfc544c301c617817904fc82ccdb99e8f8311e7d7455ffccc47f4362d0", kitSha256: "d4dd9a8968e06b54600418453a47a164a67e8e38965be10d1b35ec5cac939b9f" },
+      "w412-dpr2-s1.3": { v138Size: "784x1238", kitSize: "784x1238", v138Sha256: "2891088baf75a7392f2b03c78722e20dc41588daeb0e2de94de1f43e91d79adb", kitSha256: "783ae979cd1d7deb142a5fbe9f8dc205d5ce1f4d24899ee61403c808432a00aa" },
+      "w412-dpr2-s2": { v138Size: "784x1632", kitSize: "784x1632", v138Sha256: "d17c3eb0bada52e0f37569774e6a17ddc5d37cde4555c35beb23844615c9bc22", kitSha256: "298cef9e59e94f306082c8671bc2fd4fe2790cf1fa4a3752193120d6176ec38f" },
+      "w412-touch-dpr2-s1": { v138Size: "792x1168", kitSize: "792x1168", v138Sha256: "9b685bcd8d2f912210900801a922c27cf8db62e6dccd3ee7120937094258806e", kitSha256: "d0a545ab9a38ebcafbf3fcb71ebf79e8fd926465b7d915146f1f3ec7ab5b5f1d" },
+      "w412-touch-dpr2-s2": { v138Size: "792x1668", kitSize: "792x1668", v138Sha256: "7bdf3cee48d64851ece72c27ad485976154c050c0b7adecfe43182cbe43f525d", kitSha256: "196daeb4eafd2be9e015957c99a0a8abf973cfcbbb66032c77fc925c5822f85f" },
+    } },
+    { id: "gallery-pixels-12", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 252 px, \"Fit\" 283 px, \"Info\" 396 px, \"?\" 128 px, \"Full screen\" 1,067 px; picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 69 px; 0 px unassigned.", pixels: {
+      "w412-dpr2-s1.15": { v138Size: "784x1232", kitSize: "784x1232", v138Sha256: "6da557585193810b4d313c19bc7e49a968b23f3fd653f987ca46c65a25c0a8ed", kitSha256: "d8aafab3353e4009a5496f8f7b54003d4cea960b211da429c382a72c504df2ae" },
+      "w412-touch-dpr2-s1.15": { v138Size: "792x1184", kitSize: "792x1184", v138Sha256: "2c0f42092300130ebf329e525c53972a759d6e0b8483f13909d2c88cf098c7e3", kitSha256: "7d4f57da56347f003d2b274798e184d7051b55b042627936f31465d8f5d212e8" },
+    } },
+    { id: "gallery-pixels-13", ...GALLERY, state: "gallery", cause: "button labels at J3Button's own line height (A246): \"1:1\" 142 px, \"Fit\" 196 px, \"Info\" 267 px, \"?\" 71 px, \"Full screen\" 665 px; picture icon edges (A87(3)): 63 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 56 px; 0 px unassigned.", pixels: {
+      "w412-touch-dpr2-s0.8": { v138Size: "792x1146", kitSize: "792x1146", v138Sha256: "9fa366f4a6a0607b1fd5be7bf3abc913491939c19f5aac9a652ff0196027c802", kitSha256: "0e696d9114eb41d85ee20c8270dc1d1aeb1604ae4e4f81356ae3b3056fae4789" },
+    } },
+    { id: "gallery-pixels-14", ...GALLERY, state: "gallery", cause: "picture icon edges (A87(3)): 65 px; left arrow edges (A87(3), D-076 at DPR 1 and 2): 69 px; 0 px unassigned.", pixels: {
+      "w412-touch-dpr2-s1.3": { v138Size: "792x1246", kitSize: "792x1246", v138Sha256: "96a9d51801124b1c9ddfe2a43d200a85b5b12b7cb97da44b38ed410ac037741e", kitSha256: "b38cfb8aba80d96071d44420e6a4bcdecc6e028ea607a6486db61338267f360d" },
     } },
   ],
 };
