@@ -13,7 +13,7 @@ test("published Vue examples type-check against UI source and reject invalid pro
   const config = join(root, "tsconfig.json");
   await writeFile(config, JSON.stringify({
     extends: join(ui, "tsconfig.json"),
-    include: ["**/*.vue"],
+    include: ["**/*.vue", "**/*.ts"],
     compilerOptions: { paths: {
       "@j3w1/ui": [join(ui, "src/index.ts")],
       "@j3w1/ui/code": [join(ui, "src/code.ts")],
@@ -22,6 +22,8 @@ test("published Vue examples type-check against UI source and reject invalid pro
     } },
     vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-j3-selectable", "data-j3-motion", "data-window-inactive", "data-j3-cmp"] },
   }));
+  // Vite types a picture import as its URL; the examples import their pictures the same way.
+  await writeFile(join(root, "env.d.ts"), 'declare module "*.svg" {\n  const src: string;\n  export default src;\n}\n');
   const check = () => spawnSync(process.execPath, [
     join(ui, "node_modules/vue-tsc/bin/vue-tsc.js"), "-p", config, "--noEmit", "--pretty", "false",
   ], { encoding: "utf8" });
@@ -32,13 +34,17 @@ test("published Vue examples type-check against UI source and reject invalid pro
     await writeFile(join(root, `Example${index}.vue`), source);
   }
   // Gallery-only samples appear on the docs site but not in the agent files, so they are read from the source.
-  // They keep their folders, because a sample can import a shared part.
+  // They keep their folders, because a sample can import a shared part, its rows (.ts) or the component page's sample.
   for (const folder of ["gallery", "parts"]) {
-    const files = (await readdir(join(ui, "examples", folder))).filter((file) => file.endsWith(".vue"));
-    assert.ok(files.length > 0);
+    const files = (await readdir(join(ui, "examples", folder))).filter((file) => /\.(vue|ts)$/.test(file));
+    assert.ok(files.some((file) => file.endsWith(".vue")));
     await mkdir(join(root, folder));
     for (const file of files) {
-      await writeFile(join(root, folder, file), await readText(`packages/ui/examples/${folder}/${file}`));
+      const source = await readText(`packages/ui/examples/${folder}/${file}`);
+      await writeFile(join(root, folder, file), source);
+      for (const [, sample] of source.matchAll(/from "\.\.\/(J3\w+\.vue)"/g)) {
+        await writeFile(join(root, sample), await readText(`packages/ui/examples/${sample}`));
+      }
     }
   }
   await writeFile(join(root, "SelectKeys.vue"), [
