@@ -2619,6 +2619,7 @@
     "j3-pnl-calendar",
     "j3-point",
     "j3-popover",
+    "j3-popover--inline",
     "j3-popover-chevron",
     "j3-popover-leave-active",
     "j3-popover-leave-to",
