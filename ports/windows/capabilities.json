@@ -2330,9 +2330,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.red-solid": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.red-tint": {
       "state": "unsupported",

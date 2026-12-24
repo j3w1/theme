@@ -147,7 +147,9 @@ provider initialization and transient startup appearance remain unassessed.
 Search WebView rows and action buttons use ordinary text on the canvas with no
 individual frame. Selected rows share one fill across their text and icon
 containers, category selection keeps an accent underline, and keyboard focus
-uses the 5.0 solid 1 px focus ring, inside clipped rows and the preview container. Color and geometry values resolve from
+uses the 5.0 solid 1 px focus ring, inside clipped rows and the preview container.
+No surface draws a dashed ring. Native apps take one focus brush for every
+control, so a ring on a primary fill cannot switch to the heading role there. Color and geometry values resolve from
 roles. Non-token presentation declarations are limited to removing borders,
 shadows and background images, inheriting a row's fill, and choosing the
 specified ring/underline style;

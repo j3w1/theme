@@ -108,7 +108,6 @@
       "native.accent",
       "nativeExplorer.pin",
       "cursor.outline",
-      "powertoys.highlight",
       "windhawk.resource.SystemAccentColor",
       "windhawk.resource.SystemControlHighlightAccentBrush",
       "windows-11-start-menu-styler | Microsoft.UI.Xaml.Controls.DropDownButton > Grid@CommonStates | BorderBrush@PointerOver",
@@ -220,8 +219,7 @@
       "windows-11-start-menu-styler | web .scope-tile--selected > div | border-bottom-color",
       "terminal-chrome.resource.ComboBoxItemPillFillBrush",
       "windows-11-settings-styler.resource.NavigationViewSelectionIndicatorForeground",
-      "nativeExplorer.marqueeBorder",
-      "powertoys.preview.focusBorder"
+      "nativeExplorer.marqueeBorder"
     ],
     "color.v5.primary-hover": [
       "windows-11-notification-center-styler | CalendarView | TodayHoverBackground",
@@ -290,7 +288,6 @@
       "windows-11-notification-center-styler | JumpViewUI.SystemItemListViewItem | FocusVisualSecondaryBrush",
       "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem | FocusVisualSecondaryBrush",
       "native.bright",
-      "powertoys.number",
       "windhawk.resource.AccentTextFillColorPrimary",
       "calculator.resource.AppControlForegroundAccentBrush",
       "calculator.resource.AccentTextFillColorPrimaryBrush",
@@ -1672,7 +1669,8 @@
       "windows-11-settings-styler.resource.FocusStrokeColorOuterBrush",
       "windows-11-notification-center-styler | JumpViewUI.SystemItemListViewItem | FocusVisualPrimaryBrush",
       "windows-11-notification-center-styler | JumpViewUI.JumpListListViewItem | FocusVisualPrimaryBrush",
-      "windows-11-start-menu-styler | web .previewContainer:focus-visible | outline-color"
+      "windows-11-start-menu-styler | web .previewContainer:focus-visible | outline-color",
+      "powertoys.preview.focusBorder"
     ],
     "color.v5.thumb-indicator": [
       "nativeExplorer.scrollbar",
@@ -1775,7 +1773,8 @@
       "powertoys.markdown.HEADING",
       "native.highlight",
       "nativeExplorer.menuHoverText",
-      "powertoys.markdown.LINK_HOVER"
+      "powertoys.markdown.LINK_HOVER",
+      "powertoys.number"
     ],
     "color.v5.raised": [
       "powertoys.inactive",
@@ -2364,6 +2363,10 @@
     "color.v5.track": [
       "windows-11-settings-styler.resource.ProgressBarBackground",
       "powertoys.preview.loading.track"
+    ],
+    "color.v5.red-solid": [
+      "powertoys.highlight",
+      "powertoys.markdown.CHECKBOX"
     ]
   },
   "unmapped": {
@@ -2734,7 +2737,6 @@
     "color.v5.panel": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.pinduoduo": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.red-line": "Outside Windows visual adapter scope; preserve host semantics.",
-    "color.v5.red-solid": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.red-tint": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.rose": "Outside Windows visual adapter scope; preserve host semantics.",
     "color.v5.search-hit": "Outside Windows visual adapter scope; preserve host semantics.",
