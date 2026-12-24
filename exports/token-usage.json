@@ -26584,7 +26584,7 @@
           "unmappedPorts": [
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":438}},
             {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":511}},
-            {"port":"codex","reason":"The file carries it as Changed.background; Codex reads backgrounds only for markup.inserted and markup.deleted.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":453}},
+            {"port":"codex","reason":"The file carries it as Changed.background and globals.findHighlight; Codex reads backgrounds only for markup.inserted and markup.deleted, and paints no find highlight from a tmTheme.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":453}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":462}},
             {"port":"obsidian","reason":"color.v5.diff-change: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":780}},
             {"port":"orca","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.diff-change","line":637}},
@@ -29775,7 +29775,7 @@
           "unmappedPorts": [
             {"port":"chatgpt","reason":"ChatGPT has no setting for this accepted 5.0 colour role.","source":{"file":"ports/chatgpt/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":488}},
             {"port":"claude-code","reason":"Accepted 5.0 colour role not mapped to a Claude Code theme key.","source":{"file":"ports/claude-code/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":558}},
-            {"port":"codex","reason":"The file carries it as globals.findHighlight; Codex paints no find highlight from a tmTheme and keeps the terminal background.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":501}},
+            {"port":"codex","reason":"This fill is made for its own gold text, which a tmTheme cannot set on a match; globals.findHighlight takes color.v5.diff-change.","source":{"file":"ports/codex/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":501}},
             {"port":"ghostty","reason":"Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only.","source":{"file":"ports/ghostty/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":513}},
             {"port":"obsidian","reason":"color.v5.search-hit: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.","source":{"file":"ports/obsidian/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":832}},
             {"port":"orca","reason":"Accepted 5.0 colour role not mapped to an Orca port key prior to release.","source":{"file":"ports/orca/mapping.json","pointer":"/unmapped/color.v5.search-hit","line":676}},

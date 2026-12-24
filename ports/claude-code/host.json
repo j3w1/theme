@@ -110,7 +110,7 @@
     },
     "diffAddedWord": {
       "token": "color.v5.diff-word-add-shared",
-      "why": "Shared summary foreground and word background: balanced ~3:1 against black and rose text; an explicit host limitation, not an ordinary-text contrast pass."
+      "why": "Shared summary foreground and word background: about 3:1 as text on black and 5:1 under the terminal text; an explicit host limitation, not an ordinary-text contrast pass."
     },
     "diffRemoved": {
       "token": "color.v5.diff-remove",
@@ -122,7 +122,7 @@
     },
     "diffRemovedWord": {
       "token": "color.v5.diff-word-remove-shared",
-      "why": "Shared summary foreground and word background: balanced ~3:1 against black and rose text; an explicit host limitation, not an ordinary-text contrast pass."
+      "why": "Shared summary foreground and word background: about 3:1 as text on black and 5:1 under the terminal text; an explicit host limitation, not an ordinary-text contrast pass."
     },
     "effortUltra": {
       "token": "color.v5.accent",
@@ -352,7 +352,7 @@
       "kind": "substituted",
       "specValue": "color.v5.diff-word-add / color.v5.diff-word-remove fills",
       "applied": "color.v5.diff-word-add-shared / color.v5.diff-word-remove-shared",
-      "reason": "Claude Code 2.1.303 reuses diffAddedWord/diffRemovedWord for summary foreground and word background. Dedicated shared-word roles balance both at about 3:1 for black and ordinary rose; neither a 4.5:1 pass nor a guarantee for every syntax foreground. No separate summary or word-foreground setting exists."
+      "reason": "Claude Code 2.1.303 reuses diffAddedWord/diffRemovedWord for summary foreground and word background. Dedicated shared-word roles reach about 3:1 as text on black and about 5:1 under the terminal text; the summary is no 4.5:1 pass, and there is no guarantee for every syntax foreground. No separate summary or word-foreground setting exists."
     },
     {
       "component": "menu",
