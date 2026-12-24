@@ -32,7 +32,7 @@ async function site(dir, { body = "", js = "", css = "", marker = true } = {}) {
 test("site-output passes listed hosts, page routes and code text, and names each fault by its rule", async (t) => {
   const root = await scratch(t);
   const good = await site(path.join(root, "good"), {
-    body: '<a href="https://github.com/j3w1/theme">GitHub</a><a href="https://www.1688.com/">Sample</a><a href="https://j3w1.github.io/theme/">Site</a><code>https://unpkg.com/x</code><img src="data:image/svg+xml,%3Csvg/%3E" alt="">',
+    body: '<a href="https://github.com/j3w1/theme">GitHub</a><a href="https://www.1688.com/">Sample</a><a href="https://vuejs.org/guide/quick-start.html">Vue</a><a href="https://j3w1.github.io/theme/">Site</a><code>https://unpkg.com/x</code><img src="data:image/svg+xml,%3Csvg/%3E" alt="">',
     js: 'const a = "/theme/assets/x.js", b = "/components/", c = JSON.parse("{\\"p\\":\\"/components/\\"}"), d = `/__VP_BASE__/`, e = `/index`, f = {"match":"/deep/"};',
     css: '.a { mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27/%3E"); }',
   });
@@ -47,6 +47,11 @@ test("site-output passes listed hosts, page routes and code text, and names each
     ["outside-host", { css: '@import "https://fonts.example.com/a.css";' }],
     ["outside-host", { css: '@import"https://fonts.example.com/a.css";' }], // as the build's minifier writes it
     ["outside-host", { body: '<img src="https://www.1688.com/a.png" alt="">' }],
+    ["outside-host", { body: '<a href="https://vuejs.org/guide/introduction.html">x</a>' }],
+    ["outside-host", { body: '<a href="https://vuejs.org/guide/quick-start.html?x=1">x</a>' }],
+    ["outside-host", { body: '<a href="http://vuejs.org/guide/quick-start.html">x</a>' }],
+    ["outside-host", { body: '<img src="https://vuejs.org/guide/quick-start.html" alt="">' }],
+    ["outside-host", { body: '<script src="https://vuejs.org/guide/quick-start.html"></script>' }],
     ["outside-host", { css: ".a { background: url(//cdn.example.com/a.png); }" }],
     ["outside-host", { body: '<p style="background: url(https://cdn.example.com/a.png)">x</p>' }],
     ["repeated-id", { body: '<p id="main">x</p>' }],

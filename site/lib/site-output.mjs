@@ -9,6 +9,9 @@ import { SITE_BASE, SITE_URL } from "./routes.mjs";
 export const OUTSIDE_HOSTS = ["github.com"];
 /** The sample link in J3Prose; nothing may be loaded from there. */
 const isSampleLink = (tag, host) => tag === "a" && host === "www.1688.com";
+/** The one page a reader needs outside: which Node.js versions Vue supports. No other address of that host is allowed. */
+const isVueGuideLink = (tag, name, url) =>
+  tag === "a" && name === "href" && url.href === "https://vuejs.org/guide/quick-start.html";
 /** The one place for data: in a page: a picture that the build put into its own <img>. */
 const isInlinePicture = (tag, name, value) => tag === "img" && name === "src" && /^data:image\//i.test(value);
 /**
@@ -51,7 +54,7 @@ export async function checkSiteOutput(distDir) {
     if (!/^(?:https?:)?\/\//i.test(value)) return;
     const url = URL.canParse(value, site) ? new URL(value, site) : null;
     if (!url) fail(file, "outside-host", `${name} is not a valid address: ${value}`);
-    else if (url.host === site.host ? !url.pathname.startsWith(SITE_BASE) : !OUTSIDE_HOSTS.includes(url.host) && !isSampleLink(tag, url.host)) {
+    else if (url.host === site.host ? !url.pathname.startsWith(SITE_BASE) : !OUTSIDE_HOSTS.includes(url.host) && !isSampleLink(tag, url.host) && !isVueGuideLink(tag, attr, url)) {
       fail(file, "outside-host", `${name} leaves the site for an address that is not on the list: ${value}`);
     }
   };
