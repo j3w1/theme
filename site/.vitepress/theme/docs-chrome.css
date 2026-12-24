@@ -54,6 +54,13 @@ body {
   flex: none;
 }
 
+/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
+.docs-hero-mark {
+  display: block;
+  float: inline-start;
+  margin-inline-end: var(--v5-size-space-16);
+}
+
 .docs-search {
   width: 200px;
   max-width: 28vw;
