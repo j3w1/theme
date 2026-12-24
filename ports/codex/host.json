@@ -166,7 +166,7 @@
     {
       "name": "Codex accent",
       "scope": "codex.accent",
-      "foreground": "color.v5.accent"
+      "foreground": "color.v5.ember"
     }
   ],
   "deviations": [
@@ -216,7 +216,7 @@
       "kind": "substituted",
       "specValue": "row text color.v5.syntax-plain with a changed-word fill",
       "applied": "syntax colours on the line tint",
-      "reason": "Codex keeps syntax foregrounds inside diff lines and draws no underlines. The theme provides line tints and uses the strong accent role on these raised backgrounds; terminal sign colors remain host-selected ANSI colors."
+      "reason": "Codex keeps syntax foregrounds inside diff lines and draws no underlines. The theme provides line tints and uses color.v5.ember for the accent, which stays readable on both; terminal sign colors remain host-selected ANSI colors."
     }
   ],
   "note": "Codex uses the 5.0 code colours: plain variables, red brackets, muted punctuation, and distinct keyword, string, number, function and type hues. It carries the shared true-black code background; terminal chrome is supplied by the terminal theme."

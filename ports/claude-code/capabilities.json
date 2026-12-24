@@ -2206,9 +2206,9 @@
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.hover": {
-      "state": "mapped",
-      "surface": "theme-roles",
-      "reason": "Written to the theme's userMessageBackgroundHover key."
+      "state": "out-of-scope",
+      "surface": "outside-claude",
+      "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
     "color.v5.inline-frame": {
       "state": "out-of-scope",
@@ -2348,7 +2348,7 @@
     "color.v5.select": {
       "state": "mapped",
       "surface": "theme-roles",
-      "reason": "Written to the theme's selectionBg key."
+      "reason": "Written to the theme's selectionBg and userMessageBackgroundHover keys."
     },
     "color.v5.selected": {
       "state": "out-of-scope",

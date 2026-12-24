@@ -2015,9 +2015,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.accent": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Mapped to Codex accent.foreground; strong accent supports diff-tinted code."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.active": {
       "state": "out-of-scope",
@@ -2120,9 +2120,9 @@
       "reason": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background."
     },
     "color.v5.ember": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Mapped to Codex accent.foreground; strong accent supports diff-tinted code."
     },
     "color.v5.facebook": {
       "state": "out-of-scope",

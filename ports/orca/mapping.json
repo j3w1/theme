@@ -249,15 +249,11 @@
       "app.tokens.--tab-active-indicator"
     ],
     "color.v5.diff-add": [
-      "app.tokens.--diff-added-background"
-    ],
-    "color.v5.diff-word-add": [
+      "app.tokens.--diff-added-background",
       "app.tokens.--diff-added-emphasis"
     ],
     "color.v5.diff-remove": [
-      "app.tokens.--diff-removed-background"
-    ],
-    "color.v5.diff-word-remove": [
+      "app.tokens.--diff-removed-background",
       "app.tokens.--diff-removed-emphasis"
     ],
     "color.terminal.prompt-bg": [
@@ -913,6 +909,8 @@
     "color.border.strong": "Not used: this port takes 5.0 roles only (#746).",
     "color.text.accent-strong": "Not used: this port takes 5.0 roles only (#746).",
     "color.text.inverse": "Not used: this port takes 5.0 roles only (#746).",
-    "color.action.primary.bg": "Not used: this port takes 5.0 roles only (#746)."
+    "color.action.primary.bg": "Not used: this port takes 5.0 roles only (#746).",
+    "color.v5.diff-word-add": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
+    "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill."
   }
 }

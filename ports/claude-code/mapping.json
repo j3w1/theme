@@ -36,7 +36,8 @@
       "suggestion"
     ],
     "color.v5.select": [
-      "selectionBg"
+      "selectionBg",
+      "userMessageBackgroundHover"
     ],
     "color.v5.diff-add": [
       "diffAdded",
@@ -45,9 +46,6 @@
     "color.v5.diff-remove": [
       "diffRemoved",
       "diffRemovedDimmed"
-    ],
-    "color.v5.hover": [
-      "userMessageBackgroundHover"
     ],
     "color.v5.message-own": [
       "userMessageBackground"
@@ -784,6 +782,7 @@
     "color.text.muted": "Not used: this port takes 5.0 roles only (#746).",
     "color.text.subtle": "Not used: this port takes 5.0 roles only (#746).",
     "color.diff.added.shared-word": "Not used: this port takes 5.0 roles only (#746).",
-    "color.diff.removed.shared-word": "Not used: this port takes 5.0 roles only (#746)."
+    "color.diff.removed.shared-word": "Not used: this port takes 5.0 roles only (#746).",
+    "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
   }
 }

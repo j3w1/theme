@@ -305,8 +305,8 @@
       "why": "Your own message takes the kit's fill for own messages."
     },
     "userMessageBackgroundHover": {
-      "token": "color.v5.hover",
-      "why": "Expanded and hovered user messages use the stronger hover fill."
+      "token": "color.v5.select",
+      "why": "Hovered and expanded user messages take the select fill, which is lighter than the message itself."
     },
     "warning": {
       "token": "color.v5.status-warn",

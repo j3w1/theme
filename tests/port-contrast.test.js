@@ -145,6 +145,9 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   assertContrast("orca --primary/--background", app.tokens["--primary"], bg, 4.5);
   assertContrast("orca --primary-foreground/--primary", app.tokens["--primary-foreground"], app.tokens["--primary"], 4.5);
   assertContrast("orca --accent-foreground/--accent", app.tokens["--accent-foreground"], app.tokens["--accent"], 4.5);
+  for (const key of ["--diff-added-background", "--diff-removed-background", "--diff-added-emphasis", "--diff-removed-emphasis"]) {
+    assertContrast(`orca --foreground/${key}`, app.tokens["--foreground"], app.tokens[key], 4.5);
+  }
   for (const rule of app.tokenColors) {
     if (rule.settings?.foreground) {
       assertContrast(`orca syntax ${rule.name}`, rule.settings.foreground, app.tokens["--editor-surface"], 4.5);

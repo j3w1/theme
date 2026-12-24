@@ -2443,14 +2443,14 @@
       "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.diff-word-add": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill."
     },
     "color.v5.diff-word-remove": {
-      "state": "mapped",
-      "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill."
     },
     "color.v5.terminal-text": {
       "state": "out-of-scope",

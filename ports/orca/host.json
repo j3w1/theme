@@ -240,6 +240,14 @@
       "reason": "Orca stores colour overrides once for both modes, so the dark roles also apply when the system is light."
     },
     {
+      "component": "diff-view",
+      "target": "changed words",
+      "kind": "unsupported",
+      "specValue": "color.v5.diff-word-add / color.v5.diff-word-remove with color.v5.heading text",
+      "applied": "the line fills color.v5.diff-add / color.v5.diff-remove",
+      "reason": "Orca has no key for the text on a changed word; its ordinary text is hard to read on the word fills (3.57:1 and 4.49:1)."
+    },
+    {
       "component": "terminal",
       "target": "current line",
       "kind": "unsupported",

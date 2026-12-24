@@ -579,7 +579,7 @@
           },
           {
             "text": "npm test",
-            "fgToken": "color.v5.accent"
+            "fgToken": "color.v5.ember"
           }
         ],
         [
