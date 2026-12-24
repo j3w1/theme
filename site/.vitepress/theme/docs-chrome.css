@@ -451,14 +451,10 @@ body {
   margin-top: calc(-1 * var(--v5-size-space-16));
 }
 
-/* v1.38's gallery headings carry their own line, 4 px below the text. */
+/* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */
 .docs-gallery-body > .docs-section > h2 {
   padding-bottom: var(--v5-size-space-4);
   border-bottom: 1px solid var(--color-v5-line);
-}
-
-.docs-gallery-body > .docs-section > h2::after {
-  content: none;
 }
 
 .docs-gallery-nav {
@@ -468,15 +464,20 @@ body {
   gap: var(--v5-size-space-8);
 }
 
-/* The link to the graph page's second view stands directly under the picker. */
+/* The link to the graph page's second view stands directly under the picker, and the first sample 18 px lower than on
+   other pages. The link's grid row is already 0 px high, so the last 8 px come off the sample's own margin. */
 .docs-gallery-second-view {
-  margin-block: -26px calc(-1 * var(--v5-size-space-8));
+  margin-top: -26px;
   font-size: var(--v5-type-font-ui);
   line-height: 18px;
 }
 
 .docs-gallery-second-view > p {
   font: inherit;
+}
+
+.docs-gallery-second-view + .docs-section {
+  margin-top: calc(-1 * var(--v5-size-space-8));
 }
 
 .docs-gallery-live {
