@@ -197,11 +197,12 @@ function pressed(event: KeyboardEvent, keys: string) {
 const FIELDS = "textarea, select, input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset']), [contenteditable]:not([contenteditable='false'])";
 const PRESSABLE = "a, button, input, summary, [role='button']";
 
-/** Without Ctrl, Alt or Meta a key belongs to the field being typed in, and Enter and Space to the control they press. */
+/** Without Ctrl, Alt or Meta a key belongs to the field being typed in, Enter and Space to the control they press, and arrows to a radio group. */
 function isTaken(event: KeyboardEvent) {
   if (event.ctrlKey || event.altKey || event.metaKey) return false;
   const el = event.composedPath()[0] as HTMLElement | undefined;
-  return !!el?.closest?.(event.key === "Enter" || event.key === " " ? `${FIELDS}, ${PRESSABLE}` : FIELDS);
+  const control = event.key === "Enter" || event.key === " " ? PRESSABLE : event.key.startsWith("Arrow") ? "input[type='radio']" : FIELDS;
+  return !!el?.closest?.(`${FIELDS}, ${control}`);
 }
 
 /** The open modal dialog a component is drawn in, null for one on the page, undefined for one out of sight. */

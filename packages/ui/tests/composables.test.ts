@@ -165,17 +165,18 @@ it("useHotkeys matches keys exactly, spends them, and leaves plain keys to a fie
   expect(run).not.toHaveBeenCalled();
 });
 
-it("useHotkeys leaves Enter to a focused button, Escape to an open popover, and pauses in a closed dialog", async () => {
+it("useHotkeys leaves Enter to a focused button, arrows to a radio, Escape to an open popover, and pauses in a closed dialog", async () => {
   const run = vi.fn();
   const Editor = defineComponent(() => {
     useHotkeys([{ keys: "Ctrl+S", label: "Save", run: () => run("dialog") }]);
     return () => h("dialog", [h("input")]);
   });
   const { wrapper } = use(
-    () => useHotkeys(["Enter", "Escape", "Control+S"].map((keys) => ({ keys, label: keys, run: () => run(keys) }))),
-    () => [h("button", "Go"), h(J3Popover, { label: "Filter" }, () => "Body"), h(Editor)],
+    () => useHotkeys(["Enter", "Escape", "Control+S", "Down"].map((keys) => ({ keys, label: keys, run: () => run(keys) }))),
+    () => [h("button", "Go"), h("input", { type: "radio" }), h(J3Popover, { label: "Filter" }, () => "Body"), h(Editor)],
   );
   expect(press("Enter", {}, wrapper.get("button").element).defaultPrevented).toBe(false);
+  expect(press("ArrowDown", {}, wrapper.get("input[type=radio]").element).defaultPrevented).toBe(false);
   press("s", { ctrlKey: true });
   await wrapper.get(".j3-popover-trigger button").trigger("click");
   await flushPromises();
