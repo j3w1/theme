@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, defineComponent, h, useId } from "vue";
 import { expect, it, vi } from "vitest";
 import UI, { J3SidebarNav, type J3SidebarNavGroup } from "../src/index";
 import { routeLink } from "../src/primitives/route-link";
@@ -63,4 +63,16 @@ it("renders a keyed J3SidebarNav and items with to on the server without window 
   expect(routeLink(undefined, "/safe")).toEqual({ href: "/safe" });
   expect(routeLink("/overview")).toEqual({ href: "/overview" });
   expect(routeLink("javascript:alert(1)")).toBeNull();
+});
+
+it("J3SidebarNav's group ids differ from the ids Vue makes inside an async part of the page", async () => {
+  const Part = defineComponent(() => {
+    const id = useId();
+    return () => h("p", { id });
+  });
+  const AsyncPart = defineComponent({ async setup() { return () => [h(Part), h(Part), h(Part)]; } });
+  const html = await renderToString(createSSRApp(() => h("div", [h(J3SidebarNav, { label: "Workspace", groups }), h(AsyncPart)])).use(UI));
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+  expect(ids).toContain("v-0-1"); // Vue's own form, which the sidebar's first group had too
+  expect(new Set(ids).size).toBe(ids.length);
 });

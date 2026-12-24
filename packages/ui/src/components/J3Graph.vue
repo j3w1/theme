@@ -1154,7 +1154,7 @@ export default /* @__PURE__ */ defineComponent({
                         h(
                           "marker",
                           {
-                            id: `${uid}-${j}`,
+                            id: `${uid}-m${j}`,
                             viewBox: "0 0 8 8",
                             refX: 8,
                             refY: 4,
@@ -1229,7 +1229,7 @@ export default /* @__PURE__ */ defineComponent({
                             "stroke-width": hot ? 2 : 1.5,
                             "stroke-linecap": "round",
                             "stroke-linejoin": "round",
-                            "marker-end": `url(#${uid}-${markerIndex})`,
+                            "marker-end": `url(#${uid}-m${markerIndex})`,
                           }),
                           comet
                             ? h("g", { class: "j3-graph-comet", "data-link": String(e.id), "data-link-key": eidKey, "aria-hidden": "true" }, [
