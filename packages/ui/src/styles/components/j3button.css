@@ -101,28 +101,28 @@
   /* Pressed with no pointer over it (Space held, or a touch): tertiary and danger take the v5 select fill, busy or not,
      as v1.38 (its pressed fill rule has no busy exclusion). The hover rules below come later, so a mouse press keeps
      the hover look, as in v1.38. */
-  .j3-button.j3-button--tertiary:active:not(:disabled, [data-j3-press-cancelled]) {
+  .j3-button.j3-button--tertiary:active:not(:disabled, .j3-button--disabled, [data-j3-press-cancelled]) {
     background-color: var(--j3-button-tertiary-press-bg, var(--color-v5-select));
   }
 
-  .j3-button.j3-button--danger:active:not(:disabled, [data-j3-press-cancelled]) {
+  .j3-button.j3-button--danger:active:not(:disabled, .j3-button--disabled, [data-j3-press-cancelled]) {
     background-color: var(--j3-button-danger-bg, var(--color-v5-select));
   }
 
   @media (hover: hover) {
-    .j3-button--primary:hover:not(:disabled, .j3-button--busy) {
+    .j3-button--primary:hover:not(:disabled, .j3-button--disabled, .j3-button--busy) {
       background-color: var(--color-v5-primary-hover);
     }
 
-    .j3-button:not(.j3-button--primary):hover:not(:disabled) {
+    .j3-button:not(.j3-button--primary):hover:not(:disabled, .j3-button--disabled) {
       background-color: var(--color-v5-hover);
     }
 
-    .j3-button.j3-button--danger:hover:not(:disabled) {
+    .j3-button.j3-button--danger:hover:not(:disabled, .j3-button--disabled) {
       background-color: var(--j3-button-danger-hover-bg, var(--color-v5-hover));
     }
 
-    .j3-button--danger:hover:not(:disabled, .j3-button--busy) {
+    .j3-button--danger:hover:not(:disabled, .j3-button--disabled, .j3-button--busy) {
       border-color: var(--j3-button-danger-hover-border, var(--j3-button-danger-border, var(--color-v5-active)));
       color: var(--j3-button-danger-hover-color, var(--color-v5-heading));
     }
@@ -140,16 +140,20 @@
     border-color: transparent;
   }
 
-  .j3-button:disabled {
+  .j3-button:is(:disabled, .j3-button--disabled) {
     opacity: var(--v5-state-disabled-opacity);
     border-color: var(--color-v5-disabled-border);
     background-color: transparent;
     cursor: not-allowed;
   }
 
-  .j3-button--primary:disabled { color: var(--color-v5-hint); }
-  .j3-button--tertiary:disabled { color: var(--color-v5-text); }
-  .j3-button:disabled > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+  /* aria-disabled keeps the tab stop, so its ring stays at full strength while the content fades. */
+  .j3-button--disabled:focus-visible { opacity: 1; }
+  .j3-button--disabled:focus-visible > * { opacity: var(--v5-state-disabled-opacity); }
+
+  .j3-button--primary:is(:disabled, .j3-button--disabled) { color: var(--color-v5-hint); }
+  .j3-button--tertiary:is(:disabled, .j3-button--disabled) { color: var(--color-v5-text); }
+  .j3-button:is(:disabled, .j3-button--disabled) > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
 
   /* Busy: the content is hidden at the same width and one 12 px arc turns in the middle. The button keeps its label
      colour, as v1.38 does (only primary's turns transparent), so the label text is hidden by its fill and an element in
@@ -186,19 +190,19 @@
      hover and keyboard focus, so a mouse or Space press shows heading through them while a touch press keeps the rose
      label, as v1.38 (no :active rule); a busy button keeps this look, as v1.38's rules have no busy exclusion; icons in a
      row take the label colour on every level. */
-  .j3-button[data-j3-in-row].j3-button--secondary:not(:disabled) {
+  .j3-button[data-j3-in-row].j3-button--secondary:not(:disabled, .j3-button--disabled) {
     color: var(--j3-button-secondary-row-color, var(--color-v5-text));
   }
 
-  .j3-button[data-j3-in-row].j3-button--tertiary:not(:disabled) { color: var(--color-v5-text); }
+  .j3-button[data-j3-in-row].j3-button--tertiary:not(:disabled, .j3-button--disabled) { color: var(--color-v5-text); }
 
   @media (hover: hover) {
-    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):hover {
+    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--disabled):hover {
       color: var(--color-v5-heading);
     }
   }
 
-  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
     color: var(--color-v5-heading);
   }
 
@@ -212,6 +216,8 @@
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-button > .j3-button-arc { animation: none !important; }
 
   @media (forced-colors: active) {
+    .j3-button:is(:disabled, .j3-button--disabled) { border-color: GrayText; color: GrayText; }
+
     .j3-button:focus-visible {
       outline-color: Highlight;
     }

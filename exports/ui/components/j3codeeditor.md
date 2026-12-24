@@ -87,12 +87,12 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the text stays plain. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `rows` | `number` | No | `8` | Rows of content to show. |
-| `markers` | `J3CodeEditorMarkers` | No | — | — |
+| `markers` | `J3CodeEditorMarkers` | No | — | Gutter marks and underlines by line number, starting at 1: error, warning or info. |
 | `activeLine` | `number` | No | — | Line to highlight in the editor. |
 | `wrap` | `boolean` | No | `false` | Continue long lines on the next row. Off by default: lines stay whole and scroll sideways. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

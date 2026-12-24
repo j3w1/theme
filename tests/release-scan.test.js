@@ -6,6 +6,7 @@ import { parse as parseYaml } from "yaml";
 import { parseCliArgs, scanRelease } from "../scripts/ci/release-dry-run.mjs";
 import { checkBuilt, checkSources, loadRetired, MAX_PACKAGE_BYTES, publishedName, retiredIn, scanArea, validateRetired } from "../scripts/lib/release-scan.mjs";
 import { withScratch } from "./helpers/scratch.mjs";
+import { defaultTokens } from "./helpers/tokens.mjs";
 
 const list = {
   colours: { "#0c0909": "old canvas", "#ff7a66": "old coral" },
@@ -26,6 +27,29 @@ test("the committed list is valid and every retired colour is found in its own s
   assert.deepEqual(validateRetired(real), []);
   assert.equal(Object.keys(real.colours).length, 40);
   for (const c of Object.keys(real.colours)) assert.deepEqual([...retiredIn("a.css", Buffer.from(`a{color:${c}}`), real)], [c]);
+});
+
+test("the committed list finds the 4.x names and none of the names 5.0 ships", async () => {
+  const real = await loadRetired();
+  const names = (text) => [...retiredIn("a.css", Buffer.from(text), real)];
+  for (const name of ["--color-text-default", "--color-surface-canvas", "--color-primitive-ansi-4", "--color-interaction-focus-ring", "--space-32", "--font-size-code", "--focus-ring", "--z-dialog", "color.text.default", "color.primitive.ink.0", "font.size.code", "icon.stroke"]) {
+    assert.equal(names(`x: ${name};`).length, 1, name);
+  }
+  const live = Object.keys(await defaultTokens());
+  assert.deepEqual(names(live.join("\n")), [], "a live token path is on the list");
+  const css = (await fs.readFile("exports/tokens.css", "utf8")).match(/--[\w-]+(?=:)/g);
+  assert.ok(css.length >= 330);
+  assert.deepEqual(names(css.join("\n")), [], "a live custom property is on the list");
+});
+
+test("no committed exception has an end; two colours stay for the app themes and the decision log keeps its text", async () => {
+  const { exceptions } = await loadRetired();
+  assert.deepEqual(exceptions.filter((e) => e.until), []);
+  const kept = ["#3d0c0a", "#a3676b"]; // color.v5.message-own-app (D-093) and color.v5.peer-name-app (D-094)
+  for (const e of exceptions) {
+    if (e.file === "exports/theme.full.md") continue; // carries spec/decisions.md
+    assert.ok(e.values.every((v) => kept.includes(v)), `${e.file}: ${e.values}`);
+  }
 });
 
 test("a retired colour is found in every format the release writes", () => {

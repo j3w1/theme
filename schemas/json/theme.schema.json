@@ -179,16 +179,11 @@
             "type": "string",
             "enum": [
               "approved",
-              "proposed",
-              "heritage"
+              "proposed"
             ]
           },
           "default": {
             "type": "boolean"
-          },
-          "overlay": {
-            "type": "string",
-            "pattern": "^[a-z0-9-]+$"
           },
           "tokens": {
             "minItems": 1,
@@ -227,12 +222,8 @@
         "decisions": {
           "type": "string"
         },
-        "families": {
+        "rules": {
           "type": "string"
-        },
-        "componentsDir": {
-          "type": "string",
-          "pattern": "\\/$"
         }
       },
       "required": [
@@ -241,8 +232,7 @@
         "accessibility",
         "portability",
         "decisions",
-        "families",
-        "componentsDir"
+        "rules"
       ],
       "additionalProperties": false
     },

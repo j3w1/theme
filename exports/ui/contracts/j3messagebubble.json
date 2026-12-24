@@ -59,7 +59,8 @@
       },
       "media": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Another name for images, read when images is empty."
       },
       "alt": {
         "type": "string",
@@ -108,7 +109,8 @@
       },
       "size": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "File size shown beside the attached file, as text."
       },
       "error": {
         "type": "string",
@@ -207,6 +209,7 @@
       "--v5-size-bubble",
       "--v5-size-chip-height",
       "--v5-size-control-height",
+      "--v5-size-gap",
       "--v5-size-hair",
       "--v5-size-joined",
       "--v5-size-link-icon-gap",
