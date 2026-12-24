@@ -9,8 +9,9 @@ import type { J3CopyButtonState } from "./metadata/copy-button";
 import type { J3MessageState, J3ToastProps } from "./metadata/messages";
 import { SCROLL } from "./metadata/scroll-area";
 import type { J3Shortcut } from "./metadata/shortcuts-dialog";
-import { copyHold, useCopyStatus } from "./primitives/copy";
+import { copyHold } from "./primitives/copy";
 import { topModal } from "./primitives/interaction";
+import { useLiveStatus } from "./primitives/live-status";
 import { useScrollBar } from "./primitives/scroll-bar";
 
 // The approved Vue helpers (#697): thin wrappers that let an app use what the kit already does.
@@ -113,7 +114,7 @@ export interface J3Clipboard {
 
 /** J3CopyButton's copy for any control: the same spoken result and hold time, and only the latest copy shows its result. */
 export function useClipboard(options: J3ClipboardOptions = {}): J3Clipboard {
-  const { announce } = useCopyStatus();
+  const { announce } = useLiveStatus();
   const state = ref<J3CopyButtonState>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last = 0;
