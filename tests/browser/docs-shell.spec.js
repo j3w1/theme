@@ -550,6 +550,70 @@ test(
 );
 
 test(
+  "on touch the text starts 20 px under the page head, and a page with a closer start keeps its 16 px",
+  scope(["default"], "Distances in the page head at 412 px, with a mouse and as a touch phone. Not the look of the parts."),
+  async ({ browser }) => {
+    const room = (target) => target.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const [lead, actions, menu] = [".docs-lead", ".docs-page-head .j3-page-actions", ".docs-contents-menu"].map(box);
+      const text = document.querySelector(".docs-gallery-nav, .docs-intro, .docs-prose .docs-section").getBoundingClientRect();
+      return [actions.top - lead.bottom, menu.top - actions.bottom, text.top - menu.bottom].map(Math.round);
+    });
+    for (const [touch, guide] of [[false, [10, 10, 32]], [true, [12, 8, 20]]]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        for (const path of ["icons/", "components/j3badge/", "gallery-status/", "forms/", "scrollbar/", "use-in-vue/"]) {
+          await page.goto(origin + path, { waitUntil: "networkidle" });
+          const closer = !["icons/", "components/j3badge/"].includes(path);
+          expect(await room(page), `${path} ${touch ? "touch" : "mouse"}`).toEqual(closer ? [...guide.slice(0, 2), 16] : guide);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
+  "on touch a reference table keeps its first column on one line",
+  scope(["default"], "Contrast, Motion and the terminal colours at 412 px as a touch phone. A table in running text may still wrap."),
+  async ({ browser }) => {
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const page = await phone.newPage();
+      for (const path of ["contrast/", "motion/", "editor-terminal/"]) {
+        await page.goto(origin + path, { waitUntil: "networkidle" });
+        const lines = await page.locator(".docs-table.is-reference td:first-child").evaluateAll((cells) => cells.map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+        }));
+        expect(lines.length, path).toBeGreaterThan(5);
+        expect(Math.max(...lines), path).toBe(1);
+      }
+      // The still states have long names: scrolled to its end, the table shows the whole second column.
+      await page.goto(`${origin}motion/`, { waitUntil: "networkidle" });
+      const cells = page.locator("#reduced-motion .docs-table.is-reference tbody tr:first-child td");
+      await expect(cells).toHaveCount(2);
+      await cells.nth(1).scrollIntoViewIfNeeded();
+      const covered = await cells.nth(1).evaluate((cell) => {
+        const table = cell.closest("table");
+        let view = table.parentElement;
+        while (!/auto|scroll/.test(getComputedStyle(view).overflowX)) view = view.parentElement;
+        view.scrollLeft = view.scrollWidth;
+        const { left, right, top, bottom } = cell.getBoundingClientRect();
+        const middle = (top + bottom) / 2;
+        return [left + 6, (left + right) / 2].filter((x) => !cell.contains(document.elementFromPoint(x, middle)));
+      });
+      expect(covered, "places of the second column that something covers").toEqual([]);
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
   "a component page shows its anatomy, live examples and states, and API descriptions beside long types",
   scope(["default"], "J3Badge at 1440 px; its tone prop lists more values than fit on one line."),
   async ({ page }) => {

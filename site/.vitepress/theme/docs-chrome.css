@@ -287,6 +287,13 @@
   margin-top: calc(-1 * var(--v5-size-space-16));
 }
 
+/* On touch the page head leaves 20 px instead of 32 px, so 4 px less keeps the text 16 px under it. */
+@media (pointer: coarse) {
+  .docs-gallery-body {
+    margin-top: calc(-1 * var(--v5-size-space-4));
+  }
+}
+
 /* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */
 .docs-gallery-body > .docs-section > h2 {
   padding-bottom: var(--v5-size-space-4);
