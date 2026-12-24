@@ -5,7 +5,7 @@ import { assets } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid :min="316">
+  <StateGrid subtle :min="316">
     <div class="docs-state-unit">
       <small>Positive · interactive</small>
       <div class="docs-state-render">

@@ -67,6 +67,11 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   const backdropBg = await dialog.evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor);
   expect(backdropBg).toBe(V138.backdrop);
 
+  // The first group label stands 16 px below the top, each later one 4 px below the row before it (html:4992, 1749).
+  const groupLabels = dialog.locator(".j3-command-palette-group");
+  await expect(groupLabels).toHaveCount(3);
+  expect(await groupLabels.evaluateAll((els) => els.map((el) => getComputedStyle(el).marginTop))).toEqual(["16px", "4px", "4px"]);
+
   // Header divider line uses color.v5.title-line (#7d1310).
   const headerAfterBg = await dialog.locator(".j3-command-palette-header").evaluate(
     (el) => getComputedStyle(el, "::after").backgroundColor,

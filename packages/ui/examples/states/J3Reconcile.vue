@@ -5,7 +5,7 @@ import { reconcileSamples } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid single style="padding: 0; border: 0">
+  <StateGrid subtle single style="padding: 0; border: 0">
     <div class="docs-state-unit">
       <small>Matched ✓</small>
       <div class="docs-state-render">

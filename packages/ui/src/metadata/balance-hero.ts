@@ -210,7 +210,7 @@ export const DEFAULT_QUICK_ACTIONS: readonly J3QuickActionItem[] = /* @__PURE__ 
 export interface J3QuickActionsProps {
   /** Actions with an id, label and icon; each can be disabled independently. */
   items?: readonly J3QuickActionItem[];
-  /** Pins the action row to the bottom of narrow or coarse-pointer views above the safe area. */
+  /** Pins the action row to the bottom of narrow or coarse-pointer views above the safe area. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it. */
   stickyMobile?: boolean;
   /** Disables every action button in the row at 38 % opacity. */
   disabled?: boolean;

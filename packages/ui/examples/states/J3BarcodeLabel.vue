@@ -4,7 +4,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid :min="300" fill>
+  <StateGrid subtle :min="300" fill>
     <div class="docs-state-unit">
       <small>Product barcode · Chinese category</small>
       <div class="docs-state-render">

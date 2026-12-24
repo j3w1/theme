@@ -120,6 +120,30 @@ it("J3Ledger renders grouped day headers, net totals (excluding declined), and r
   expect(rows[0]!.find('[data-j3-cmp="J3Status"]').text()).toBe("Matched · R12");
 });
 
+it("J3Ledger shows no status and no day header that the app did not give (#382)", () => {
+  const wrapper = mount(J3Ledger, {
+    props: {
+      items: [
+        { id: "d-1", day: "Today", title: "Wire", amount: 5, status: "settled" },
+        { id: "d-2", title: "Fee", amount: -1 },
+        { id: "d-3", title: "Note", amount: 2, statusLabel: "In review" },
+      ],
+    },
+  });
+  expect(wrapper.text()).not.toMatch(/Recorded|Recent/);
+
+  // Rows without a day come first, so they never read as part of Today.
+  const groups = wrapper.findAll(".j3-ledger-day-group");
+  expect(groups.map((group) => group.findAll(".j3-ledger-title").map((title) => title.text()))).toEqual([["Fee", "Note"], ["Wire"]]);
+  expect(groups[0]!.find(".j3-ledger-day-head").exists()).toBe(false);
+  expect(wrapper.findAll(".j3-ledger-day-label").map((label) => label.text())).toEqual(["Today"]);
+
+  const status = (index: number) => wrapper.findAll(".j3-ledger-row")[index]!.find('[data-j3-cmp="J3Status"]');
+  expect(status(0).exists()).toBe(false);
+  expect(status(1).text()).toBe("In review");
+  expect(status(2).text()).toBe("Settled");
+});
+
 it("J3Ledger renders flat list when grouped is false or no items carry a day", () => {
   const flatByProp = mount(J3Ledger, {
     props: { items: SAMPLE_ITEMS.slice(0, 2), grouped: false, label: "Recent wires" },

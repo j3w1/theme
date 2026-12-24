@@ -10,7 +10,7 @@ const sections = [
 </script>
 
 <template>
-  <StateGrid single>
+  <StateGrid subtle single>
     <div class="docs-state-unit">
       <small>Active section</small>
       <div class="docs-state-render">

@@ -5,7 +5,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid single style="padding: 0; border: 0">
+  <StateGrid subtle single style="padding: 0; border: 0">
     <div class="docs-state-unit">
       <small>Multi-sheet workbook</small>
       <div class="docs-state-render">

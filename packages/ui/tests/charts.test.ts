@@ -1845,10 +1845,9 @@ describe("J3Chart (C3-05)", () => {
     expect(meter.attributes("aria-valuemax")).toBe("1");
     expect(meter.attributes("aria-valuenow")).toBe("1");
     expect(meter.attributes("aria-valuetext")).toBe("120 · Target 1,120");
-    const texts = meter.findAll("text").map((t) => t.text());
-    expect(texts).toEqual(["100%"]);
-    expect(w.find(".j3-chart-gauge-reading").text()).toBe("120");
-    expect(w.find(".j3-chart-gauge-detail").text()).toBe("Target 1,120");
+    // The ring draws the detail only (A497); the spoken text keeps both.
+    expect(meter.findAll("text").map((t) => t.text())).toEqual(["100%", "Target 1,120"]);
+    expect(w.find("figcaption.j3-chart-gauge-meta").exists()).toBe(false);
     w.unmount();
   });
 
@@ -2148,7 +2147,7 @@ describe("J3Chart (C3-05)", () => {
     expect(badgeRule).not.toMatch(/0\.692308rem|\dpx/);
   });
 
-  it("a10.2: renders long gauge reading and custom detail in separate wrapping HTML nodes without SVG text clipping in compact and normal modes", async () => {
+  it("a10.2: renders a gauge detail too long for the ring in a wrapping caption without SVG text clipping in compact and normal modes", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const css = readFileSync(resolve(process.cwd(), "src/styles/components/j3chart.css"), "utf8");
@@ -2159,7 +2158,7 @@ describe("J3Chart (C3-05)", () => {
     for (const compact of [false, true]) {
       const w = mount(J3Chart, {
         props: {
-          items: [{ value: 123456789012345, detail: "Quarterly ceiling" }],
+          items: [{ value: 123456789012345, detail: "Quarterly ceiling for the whole region" }],
           type: "gauge",
           max: 100,
           compact,
@@ -2169,17 +2168,39 @@ describe("J3Chart (C3-05)", () => {
       const meter = w.find('[role="meter"]');
       expect(meter.exists()).toBe(true);
       expect(meter.attributes("aria-valuenow")).toBe("100");
-      expect(meter.attributes("aria-valuetext")).toBe("123,456,789,012,345 · Quarterly ceiling");
-      // SVG stays uncluttered with percentage only — reading + detail live in separate wrapping HTML nodes
+      expect(meter.attributes("aria-valuetext")).toBe("123,456,789,012,345 · Quarterly ceiling for the whole region");
+      // The ring keeps the percentage only; the long detail wraps below it.
       expect(meter.findAll("text").map((t) => t.text())).toEqual(["100%"]);
-      const reading = w.find(".j3-chart-gauge-meta .j3-chart-gauge-reading");
-      const detail = w.find(".j3-chart-gauge-meta .j3-chart-gauge-detail");
-      expect(reading.exists()).toBe(true);
-      expect(detail.exists()).toBe(true);
-      expect(reading.text()).toBe("123,456,789,012,345");
-      expect(detail.text()).toBe("Quarterly ceiling");
+      expect(w.find("figcaption.j3-chart-gauge-meta").text()).toBe("Quarterly ceiling for the whole region");
       w.unmount();
     }
+  });
+
+  it("A497: draws a gauge reading of up to 20 characters inside the ring, a longer one below it, the same on server and browser", async () => {
+    const cases: Array<{ item: J3ChartItem; inside: string[]; below: string | null }> = [
+      { item: { value: 41.2 }, inside: ["68%", "41.2 / 60 KB"], below: null },
+      { item: { value: 41.2, detail: "12345678901234567890" }, inside: ["68%", "12345678901234567890"], below: null },
+      { item: { value: 41.2, detail: "123456789012345678901" }, inside: ["68%"], below: "123456789012345678901" },
+      { item: { value: 41.2, detail: "已用四成一共六十千字" }, inside: ["68%", "已用四成一共六十千字"], below: null },
+      { item: { value: 41.2, detail: "已用四成一共六十千字节" }, inside: ["68%"], below: "已用四成一共六十千字节" },
+      { item: { value: null }, inside: ["—"], below: null },
+      { item: { value: null, detail: "No reading yet" }, inside: ["—", "No reading yet"], below: null },
+    ];
+    for (const { item, inside, below } of cases) {
+      const props = { items: [item], type: "gauge" as const, max: 60, unit: "KB", label: "Budget" };
+      const w = mount(J3Chart, { props });
+      const server = document.createElement("div");
+      server.innerHTML = await renderToString(createSSRApp({ render: () => h(J3Chart, props) }));
+      for (const root of [w.element as Element, server]) {
+        const gauge = root.matches(".j3-chart-gauge") ? root : root.querySelector(".j3-chart-gauge")!;
+        expect([...gauge.querySelectorAll("svg text")].map((t) => t.textContent)).toEqual(inside);
+        expect(gauge.querySelector("figcaption")?.textContent ?? null).toBe(below);
+      }
+      w.unmount();
+    }
+    const missing = mount(J3Chart, { props: { items: [{ value: null, detail: "No reading yet" }], type: "gauge", label: "Budget" } });
+    expect(missing.find(".j3-chart-gauge svg").attributes("aria-label")).toBe("Budget · No data · No reading yet");
+    missing.unmount();
   });
 
   it("a10.3: preserves 8ch minimum on short-label hbar while bounding narrow long-label charts with positive track width", async () => {

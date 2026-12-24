@@ -16,12 +16,14 @@ withDefaults(defineProps<{
   fill?: boolean;
   /** One unit in each row. */
   single?: boolean;
-}>(), { min: 214, fill: false, single: false });
+  /** v1.38's quieter state captions, on the pages of its i6States list (html:6811). */
+  subtle?: boolean;
+}>(), { min: 214, fill: false, single: false, subtle: false });
 </script>
 
 <template>
   <div
-    class="docs-state-grid"
+    :class="['docs-state-grid', { 'docs-state-grid--subtle': subtle }]"
     :style="{ gridTemplateColumns: single
       ? 'minmax(0, 1fr)'
       : `repeat(${fill ? 'auto-fill' : 'auto-fit'}, minmax(min(${min}px, 100%), 1fr))` }"
@@ -55,6 +57,10 @@ withDefaults(defineProps<{
 .docs-state-unit > small {
   line-height: calc(1.230769rem * 0.8125);
   color: var(--color-v5-muted);
+}
+
+.docs-state-grid--subtle > .docs-state-unit > small {
+  color: var(--color-v5-subtle);
 }
 
 .docs-state-render {

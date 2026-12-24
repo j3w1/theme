@@ -402,6 +402,11 @@
     text-transform: uppercase;
   }
 
+  /* v1.38's own rule for a later group (html:1749) is stronger than the shared caption margin (html:4992). */
+  .j3-command-palette .j3-command-palette-group:not(:first-child) {
+    margin-top: var(--v5-size-space-4);
+  }
+
   .j3-command-palette .j3-command-palette-group > small {
     font-size: var(--v5-type-font-caption);
     font-weight: 400;
