@@ -66,10 +66,31 @@
     gap: var(--v5-size-space-8);
   }
 
+  .j3-plot-key-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
   .j3-plot-swatch {
     display: inline-block;
     flex: none;
     overflow: visible;
+  }
+
+  /* A309: series are solid, as in v1.38, where a hatch or a dash means forecast. The patterns, dashes and marker shapes
+     tell series apart only in forced colours, where the series colours are gone. */
+  @media (forced-colors: none) {
+    .j3-chart-pattern,
+    .j3-plot-swatch,
+    .j3-plot-mark:not([data-series="0"]) {
+      display: none;
+    }
+
+    .j3-plot-line {
+      stroke-dasharray: none;
+    }
   }
 
   .j3-plot-series-index {
@@ -183,6 +204,12 @@
     border: var(--v5-size-hair) solid var(--color-v5-data-rule);
     box-shadow: none;
     text-decoration-line: none;
+  }
+
+  /* v1.38 draws the storage tiles without a chart frame (A309). */
+  .j3-chart-treemap:not(.j3-chart--compact) {
+    padding: 0;
+    border: 0;
   }
 
   .j3-chart--compact {
@@ -388,7 +415,7 @@
     flex-basis: 0;
     min-width: 0;
     min-height: 0;
-    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    padding: var(--v5-size-space-6) var(--v5-size-space-8);
     border: 0;
     border-radius: var(--radius-none);
     text-align: start;
@@ -644,6 +671,11 @@
       fill: Canvas;
       stroke: CanvasText;
       stroke-width: 1px;
+    }
+
+    .j3-plot-key-dot,
+    .j3-plot-dot {
+      display: none;
     }
 
     .j3-chart-pattern {

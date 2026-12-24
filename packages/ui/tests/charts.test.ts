@@ -1631,6 +1631,26 @@ describe("J3Chart (C3-05)", () => {
     multi.unmount();
   });
 
+  it("A309: numbers the series only when there are more of them than palette colours, and gives each a round legend dot", () => {
+    const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
+      const row = Array.from({ length: count }, (_, s) => 10 + s * 4);
+      const w = mount(J3Chart, {
+        props: { items: [{ label: "Jan", bars: row }, { label: "Feb", bars: row }], type, series: row.map((_, s) => `S${s + 1}`), label: type },
+      });
+      const dots = w.findAll<HTMLElement>(".j3-plot-key .j3-plot-key-dot").map((dot) => dot.element.style.backgroundColor);
+      const seen = { dots: dots.length, colours: new Set(dots).size, numbers: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    // Grouped bars take the six chart colours, stacked bars and lines the five plot colours.
+    expect(chart("grouped", 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
+    expect(chart("grouped", 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
+    for (const type of ["stacked", "multi-line"] as const) {
+      expect(chart(type, 5)).toEqual({ dots: 5, colours: 5, numbers: 0, badges: false });
+      expect(chart(type, 6)).toEqual({ dots: 6, colours: 5, numbers: 6, badges: true });
+    }
+  });
+
   it("a6.9: normalizes treemap weights so [MAX_VALUE, MAX_VALUE, MAX_VALUE] yields finite flex-grow styles", () => {
     const tm = mount(J3Chart, {
       props: {

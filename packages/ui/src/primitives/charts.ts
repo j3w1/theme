@@ -77,14 +77,9 @@ export function seriesMarkerShape(seriesIndex: number): SeriesMarkerShape {
   return SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
 }
 
-/** True when bar series exceed unique solid + hatch pattern encodings (1 + BAR_PATTERN_COUNT = 9). */
-export function needsBarSeriesBadges(seriesCount: number): boolean {
-  return seriesCount > BAR_PATTERN_COUNT + 1;
-}
-
-/** True when line series exceed unique base marker shapes (SERIES_MARKER_SHAPES.length = 6). */
-export function needsLineSeriesBadges(seriesCount: number): boolean {
-  return seriesCount > SERIES_MARKER_SHAPES.length;
+/** True when there are more series than palette colours, so a colour repeats and the series need numbers (A309). */
+export function needsSeriesBadges(seriesCount: number, palette: readonly string[]): boolean {
+  return seriesCount > palette.length;
 }
 
 export const MIN_POSITIVE_WEIGHT = 1e-5;
@@ -496,7 +491,7 @@ export function paintSeries(x: unknown, i: number, series?: J3ChartSeries): stri
   );
 }
 
-/** Non-colour SVG hatch/crosshatch patterns for multi-series bars (seriesIndex >= 1), surviving forced-colors. */
+/** SVG hatch/crosshatch patterns for multi-series bars (seriesIndex >= 1), shown in forced colours only: elsewhere a hatch means forecast (A309). */
 export function seriesPatternVariant(seriesIndex: number): number {
   if (seriesIndex < 1) return 0;
   return ((seriesIndex - 1) % BAR_PATTERN_COUNT) + 1;
@@ -614,7 +609,7 @@ export function seriesMarkerNode(
   });
 }
 
-/** Inline mini SVG legend swatch matching exact bar pattern or line dash + marker geometry. */
+/** Inline mini SVG legend swatch with the bar pattern or line dash + marker, shown in forced colours only. */
 export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string): VNode {
   if (entry.kind === "line") {
     const dash = seriesDashPattern(entry.seriesIndex);
@@ -1711,8 +1706,8 @@ export function drawSpecialSeries(
     resolveSeriesColor(series[j]) ||
     PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
 
-  const showStackedBadges = stack && needsBarSeriesBadges(seriesCount);
-  const showLineBadges = type === "multi-line" && needsLineSeriesBadges(seriesCount);
+  const showStackedBadges = stack && needsSeriesBadges(seriesCount, PLOT_SERIES_PALETTE);
+  const showLineBadges = type === "multi-line" && needsSeriesBadges(seriesCount, PLOT_SERIES_PALETTE);
   const pendingPlotBadges: { i: number; j: number; cx: number; cy: number }[] = [];
 
   const placePlotBadges = (
@@ -1906,9 +1901,9 @@ export function drawSpecialSeries(
     }
 
     // Pass 1: give every populated series one in-bounds collision-free badge first,
-    // prioritizing series that repeat non-colour encodings before base-encoded series,
+    // prioritizing series that repeat a palette colour before those that use it first,
     // preferring the rightmost finite point with bounded fallback probes before omission.
-    const uniqueEncodingCount = preferCenter ? BAR_PATTERN_COUNT + 1 : SERIES_MARKER_SHAPES.length;
+    const uniqueEncodingCount = PLOT_SERIES_PALETTE.length;
     const pass1Order: number[] = [];
     for (let j = uniqueEncodingCount; j < bySeries.length; j++) pass1Order.push(j);
     for (let j = 0; j < Math.min(uniqueEncodingCount, bySeries.length); j++) pass1Order.push(j);
@@ -2028,11 +2023,10 @@ export function drawSpecialSeries(
       const cx = x(i);
       const cy = y(val);
       segment.push(`${cx},${cy}`);
-      marks.push(
-        seriesMarkerNode(j, cx, cy, i === hot ? 4 : 2.5, color, {
-          "data-plot-index": i,
-        }),
-      );
+      const r = i === hot ? 4 : 2.5;
+      // Every series has a round dot; the shapes of the later series replace it in forced colours.
+      if (j > 0) marks.push(h("circle", { class: "j3-plot-dot", cx, cy, r, fill: color, "data-plot-index": i }));
+      marks.push(seriesMarkerNode(j, cx, cy, r, color, { "data-plot-index": i }));
       if (withBadge) {
         pendingPlotBadges.push({ i, j, cx, cy });
       }
