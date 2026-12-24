@@ -5,7 +5,9 @@ const V5 = {
   canvas: "rgb(0, 0, 0)",
   line: "rgb(72, 43, 43)",
   control: "rgb(200, 26, 26)",
-  select: "rgb(66, 15, 12)",
+  hover: "rgb(13, 7, 7)",
+  text: "rgb(233, 148, 153)",
+  subtle: "rgb(189, 120, 125)",
   explorerSelected: "rgb(74, 16, 16)",
   explorerSelectedBorder: "rgb(178, 58, 50)",
   heading: "rgb(244, 238, 238)",
@@ -24,7 +26,7 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   category: "keyboard",
   states: ["selected-row", "empty-folder", "explorer", "medium-container", "narrow-container"],
   variants: ["classic", "explorer"],
-  note: "Chromium computed styles and behaviour for classic Selected row and Empty folder states, Explorer D-079/D-080 roles, ArrowDown/Enter/Backspace keyboard journeys, sortable columnheaders, tab close + active-tab recovery, pointer/keyboard column resize with Escape cancel, D-050 focus ring, and independent <= 720 px and <= 480 px container queries.",
+  note: "Chromium computed styles and behaviour for classic Selected row and Empty folder states, Explorer D-079/D-080 roles, v1.38's pane headings, captions, places and wrapping file rows (A336), ArrowDown/Enter/Backspace keyboard journeys, sortable columnheaders, tab close + active-tab recovery, pointer/keyboard column resize with Escape cancel, D-050 focus ring, and independent <= 720 px and <= 480 px container queries.",
 }), async ({ page }) => {
   const root = await fixture(page);
 
@@ -47,8 +49,35 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(explorer).toHaveCSS("background-color", V5.canvas);
 
   const currentPlace = explorer.locator('.j3-ex-place[aria-current="page"]');
-  await expect(currentPlace).toHaveCSS("background-color", V5.select);
+  await expect(currentPlace).toHaveCSS("background-color", V5.hover);
   await expect(currentPlace).toHaveCSS("color", V5.heading);
+  await expect(currentPlace).toHaveCSS("font-weight", "700");
+  await expect(currentPlace).toHaveCSS("padding-left", "16px");
+
+  // v1.38's pane headings and captions, and file rows that grow with wrapped text (A336).
+  const level = explorer.locator(".j3-ex-tree-level");
+  await expect(level).toHaveCSS("font-size", "12px");
+  await expect(level).toHaveCSS("color", V5.text);
+  const caption = explorer.locator(".j3-ex-caption").first();
+  await expect(caption).toHaveCSS("font-size", "10px");
+  await expect(caption).toHaveCSS("line-height", "14px");
+  await expect(caption).toHaveCSS("letter-spacing", "1px");
+  await expect(caption).toHaveCSS("margin-top", "16px");
+  await expect(caption).toHaveCSS("color", V5.subtle);
+  const group = explorer.locator(".j3-ex-group").first();
+  await expect(group).toHaveCSS("font-weight", "700");
+  await expect(group).toHaveCSS("color", V5.text);
+  const heights = await explorer.locator(".j3-ex-row").first().evaluate((row) => {
+    const cell = row.querySelector(".j3-ex-cell-name > span");
+    const before = cell.textContent;
+    const one = row.getBoundingClientRect().height;
+    cell.textContent = "a long file name ".repeat(24);
+    const wrapped = row.getBoundingClientRect().height;
+    cell.textContent = before;
+    return { one, wrapped };
+  });
+  expect(heights.one).toBe(26);
+  expect(heights.wrapped).toBeGreaterThan(41);
 
   const selectedRow = explorer.locator('.j3-ex-row[aria-selected="true"]');
   await expect(selectedRow).toHaveCSS("background-color", V5.explorerSelected);
