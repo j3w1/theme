@@ -956,20 +956,30 @@ test(
 
 test(
   "a page that only fits with the narrow margin settles on it",
-  scope(["default"], "Introduction at 1024 px, in every window height around the one where it stops scrolling, with a mouse."),
+  scope(["default"], "Introduction at 1024 px with two added boxes that share a line only beside the narrow margin, in one window height between the two page heights, with a mouse."),
   async ({ page }) => {
-    const height = (short) => page.evaluate((wide) => {
+    const height = (margin) => page.evaluate((right) => {
       const wrap = document.querySelector(".docs-main-wrap");
-      wrap.style.paddingRight = wide ? "32px" : "12px";
+      wrap.style.paddingRight = right;
       const { height: used } = wrap.getBoundingClientRect();
       wrap.style.paddingRight = "";
       return Math.ceil(used);
-    }, short);
+    }, margin);
     await page.setViewportSize({ width: 1024, height: 9000 });
     await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    // The column is 740 px wide beside 12 px and 720 px beside 32, so 2 x 365 px need a second line there.
+    await page.evaluate(() => {
+      const line = document.createElement("div");
+      for (let i = 0; i < 2; i += 1) {
+        const box = document.createElement("span");
+        box.style.cssText = "display: inline-block; width: 365px; height: 60px";
+        line.append(box);
+      }
+      document.querySelector(".docs-main").append(line);
+    });
     const bar = 9000 - await article(page).evaluate((view) => view.clientHeight);
-    const [narrow, wide] = [await height(false), await height(true)];
-    expect(wide).toBeGreaterThan(narrow);
+    const [narrow, wide] = [await height("12px"), await height("32px")];
+    expect(wide - narrow).toBeGreaterThanOrEqual(60);
     // The page fits with 12 px here and not with 32.
     await page.setViewportSize({ width: 1024, height: bar + narrow + Math.floor((wide - narrow) / 2) });
     const wrap = page.locator(".docs-main-wrap");
