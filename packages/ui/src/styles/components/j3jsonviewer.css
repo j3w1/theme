@@ -99,7 +99,7 @@
     touch-action: manipulation;
   }
 
-  /* The mobile.reach rule: a 24 px target. It grows into the row's own indent, so it covers no text, and 1 px over the
+  /* A 24 px target (issue 729, rule mobile reach). It grows into the row's own indent, so it covers no text, and 1 px over the
      rows above and below. */
   @media (pointer: coarse) {
     .j3-json-viewer .j3-json-toggle { position: relative; }
