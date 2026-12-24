@@ -85,7 +85,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
-| `pasteLocale` | `string` | No | — | — |
+| `pasteLocale` | `string` | No | — | One more number format that pasted text may use, such as de-DE for 1.234,56. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

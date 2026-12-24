@@ -736,7 +736,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         metrics.graphs = graphs.length;
         if (graphs.length) exercised.add("graph");
         for (const g of graphs) {
-          const boxes = [...g.querySelectorAll(".j3-node-chip")].filter(visible).map((n) => n.getBoundingClientRect());
+          // The card as the reader sees it: its button can be larger, to be easy to press.
+          const boxes = [...g.querySelectorAll(".j3-node-chip")].filter(visible).map((n) => (n.querySelector(".j3-node-chip-body") ?? n).getBoundingClientRect());
           if (boxes.length === 0) {
             faults.push({ check: "graph", route: routeId, detail: "Visible .j3-graph has zero rendered nodes" });
           }

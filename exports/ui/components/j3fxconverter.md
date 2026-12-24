@@ -98,7 +98,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
 | `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
-| `pasteLocale` | `string` | No | — | — |
+| `pasteLocale` | `string` | No | — | One more number format that pasted text may use, such as de-DE for 1.234,56. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

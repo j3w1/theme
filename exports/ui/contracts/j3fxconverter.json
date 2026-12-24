@@ -62,7 +62,8 @@
       },
       "pasteLocale": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "One more number format that pasted text may use, such as de-DE for 1.234,56."
       },
       "loading": {
         "type": "boolean",

@@ -96,6 +96,7 @@
     "note": "Supporting note shown with the value.",
     "options": "Selectable choices in display order.",
     "padding": "Inner spacing in pixels.",
+    "pasteLocale": "One more number format that pasted text may use, such as de-DE for 1.234,56.",
     "persistent": "Keep the dialog open on outside taps.",
     "pinned": "Pin the item for quick access.",
     "placeholder": "Hint shown while the input is empty.",
