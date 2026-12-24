@@ -275,7 +275,7 @@ it("writes every J3SidebarNav text size and line height as v1.38's rem times 0.8
     // A literal size is only ever v1.38's rem kept as the product, never rounded (D-061); the rest are type roles.
     expect(declaration.replace(/calc\(\d+\.\d{6}rem \* 0\.8125\)/g, ""), declaration).not.toMatch(/\d(?:\.\d+)?rem/);
   }
-  expect(text.filter((declaration) => declaration.includes("rem * 0.8125")).length).toBe(6);
+  expect(text.filter((declaration) => declaration.includes("rem * 0.8125")).length).toBe(7);
 });
 
 it("keeps a deliberately closed active group closed on equal groups rerender, but opens newly available active branches", async () => {
