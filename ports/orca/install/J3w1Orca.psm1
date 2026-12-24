@@ -788,48 +788,31 @@ function Get-J3w1ClaudeVersion {
 }
 
 function Test-J3w1FontInstalled {
-  <# Looks for the family in the per-user and machine font registrations. A
-     Nerd Fonts "NFM" family is also registered under its long name
-     ("... Nerd Font Mono") and its files are named "...NerdFontMono-*". #>
+  <# Looks for the family in the per-user and machine font registrations. Only
+     a style or "(TrueType)" may follow the family name: "Hack Nerd Font Mono"
+     is another family. #>
   param($Environment, [string]$Family)
   $names = [System.Collections.Generic.List[string]]::new()
-  $files = [System.Collections.Generic.List[string]]::new()
   if ($Environment.TestSeam) {
     foreach ($name in ([string]$env:J3W1_KIT_TEST_FONTS -split ';')) { if ($name.Trim()) { $names.Add($name.Trim()) } }
   } else {
     foreach ($key in @('HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts', 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts')) {
       $item = Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
       if ($null -eq $item) { continue }
-      foreach ($name in $item.GetValueNames()) {
-        $names.Add($name)
-        $files.Add([string]$item.GetValue($name))
-      }
+      foreach ($name in $item.GetValueNames()) { $names.Add($name) }
     }
   }
-  $prefixes = @($Family)
-  $filePrefix = $null
-  if ($Family -match '^(.+) NFM$') {
-    $prefixes += "$($Matches[1]) Nerd Font Mono"
-    $filePrefix = ($Matches[1] -replace '\s', '') + 'NerdFontMono'
-  }
-  foreach ($name in $names) {
-    foreach ($prefix in $prefixes) {
-      if ($name -eq $prefix -or $name.StartsWith("$prefix ", [StringComparison]::OrdinalIgnoreCase) -or $name.StartsWith("$prefix(", [StringComparison]::OrdinalIgnoreCase)) { return $true }
-    }
-  }
-  if ($filePrefix) {
-    foreach ($file in $files) { if ((Split-Path -Leaf $file).StartsWith($filePrefix, [StringComparison]::OrdinalIgnoreCase)) { return $true } }
-  }
+  $pattern = "^$([regex]::Escape($Family))( (Regular|Bold ?Italic|Bold|Italic))?( ?\(.*\))?$"
+  foreach ($name in $names) { if ($name -match $pattern) { return $true } }
   return $false
 }
 
 function Get-J3w1FontFix {
   param([string]$Family)
-  $long = if ($Family -match '^(.+) NFM$') { "$($Matches[1]) Nerd Font Mono" } else { $Family }
   return @(
     "The terminal font '$Family' is not installed.",
-    'Fix: download SourceCodePro.zip from the Nerd Fonts releases (https://github.com/ryanoasis/nerd-fonts/releases/latest),',
-    "install the '$long' files (SauceCodeProNerdFontMono-*.ttf; right-click > Install for all users),",
+    'Fix: run fonts\install-windows.ps1 from the theme checkout, or download Hack.zip from the Nerd Fonts releases',
+    '(https://github.com/ryanoasis/nerd-fonts/releases/latest) and install the HackNerdFont-*.ttf files (right-click > Install),',
     "then rerun. Windows lists that family as '$Family'. To continue without it, rerun with -SkipFontCheck."
   ) -join [Environment]::NewLine
 }

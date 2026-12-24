@@ -591,6 +591,20 @@ test.describe("touch phone sheet scrolling and focus", () => {
     await cdp.detach();
   });
 
+  test("J3HoverCard phone sheet opened through its open prop has its own padding from its first frame under reduced motion", verification({
+    component: "j3hovercard",
+    category: "motion",
+    states: ["open"],
+    variants: ["sheet", "reduced-motion", "open-prop"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile), J3Provider motion reduce: a new card opened through its open prop is shown before it is marked as a sheet. Its computed padding, frame by frame. The same opening with every property transitioning again shows the anchored card's 10 px first, so the check can see the fault.",
+  }), async ({ page }) => {
+    await fixture(page);
+    expect(await page.evaluate(() => window.hcOpenByProp())).toEqual(Array(6).fill("12px"));
+    await page.addStyleTag({ content: ".j3-hovercard { transition-property: all; }" });
+    const old = await page.evaluate(() => window.hcOpenByProp());
+    expect([old[0], old.at(-1)]).toEqual(["10px", "12px"]);
+  });
+
   test("J3HoverCard phone sheet: keyboard focus opens the same sheet as a tap", verification({
     component: "j3hovercard",
     category: "keyboard",

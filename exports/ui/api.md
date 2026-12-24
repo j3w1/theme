@@ -2360,6 +2360,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
+| `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2430,6 +2431,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
 | `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2503,6 +2505,33 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
 | `custom` | — | Fires when the user requests custom. |
+
+## J3PriceChart
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Portfolio value"` | Heading for the content. |
+| `mode` | `"area" \| "candlestick"` | No | `"area"` | Use area for closing values or candlestick for open, high, low and close. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
+| `baseline` | `number` | No | — | Reference level for gains and losses. |
+| `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
+| `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | — | Origin of the displayed data. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `height` | `number` | No | `180` | Height of the visible area in pixels. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:range` | `value: string \| number` | Write the new value to range. |
+| `select` | `point: J3PriceChartSelectPayload` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3Ledger
 
@@ -2733,6 +2762,28 @@ Import from `@j3w1/ui`.
 | `zoom` | `src: string` | Emits the image or zoom request. |
 | `error` | — | Fires when the image cannot be loaded. |
 
+## J3DocumentViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `docId` | `string` | No | — | Stable id for the page and zoom history. |
+| `title` | `string` | No | `"Document"` | Heading for the content. |
+| `pages` | `readonly J3DocumentViewerPage[]` | No | — | Ordered pages with a heading and selectable text blocks. |
+| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — | Earlier pages shown alongside the current document. |
+| `initialPage` | `number` | No | `1` | Page to show when no position has been saved. |
+| `initialZoom` | `number` | No | `100` | Starting zoom percentage. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `page-change` | `page: number` | Fires when the user requests page change. |
+| `zoom-change` | `zoom: number` | Fires when the user requests zoom change. |
+| `retry` | — | Emits the request to retry the operation. |
+
 ## J3ImageViewer
 
 Import from `@j3w1/ui`.
@@ -2864,6 +2915,19 @@ Import from `@j3w1/ui`.
 | `render` | — | `Promise<void>` | Redraw now, e.g. after a font loads. |
 | `toBlob` | — | `Promise<Blob \| null>` | Resolve a PNG blob at print resolution. |
 | `toSVG` | — | `string` | Return the print-ready SVG string for this label (physical size in mm). |
+
+### Print and export
+
+| Name | Contract |
+| --- | --- |
+| owns | Drawing only. The component never fetches, stores, counts prints or exports files. The parent owns the data, code history, print count and export. A src image is an ordinary image that the browser loads. |
+| print size | barcode: 40 × 20 mm. mark: 148.5 × 105 mm, A6 landscape. widthMm and heightMm override both. |
+| resolution | dpi, 300 by default. The canvas is widthMm × dpi / 25.4 px wide: 472 × 236 px for barcode and 1,754 × 1,240 px for mark. |
+| SVG output | toSVG() returns one SVG string per label, with its size in mm and its viewBox in print pixels. It draws the same bars, text and logo as the canvas. The logo is embedded, so the file needs nothing else. |
+| PNG output | toBlob() resolves a PNG at print resolution with its dpi written in the file, so print dialogs size the label correctly. It resolves null when no label is drawn, and rejects a dpi outside 1 to 1,200. |
+| @media print | The canvas prints at exactly widthMm × heightMm, without its caption. |
+| errors | Invalid input shows its message and emits it with @error. Nothing is drawn. |
+| symbology | CODE128 only. Any other value shows an error. |
 
 ## J3ChatRow
 

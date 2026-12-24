@@ -194,6 +194,19 @@ gh workflow run parity.yml --ref v5 -f components=j3radiogroup -f ref=<commit-or
 gh run download <run-id> -n parity-report-<run-id>-1
 ```
 
+To compare whole docs pages with v1.38 and run the A61 leak check, name them by page id instead:
+
+```sh
+gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit-or-branch>
+```
+
+`pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
+412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
+on it. Component pages also get the leak check. If a page's States block does not mark the component for
+it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
+state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`. The artifact has the same name and holds `parity-report.json`, each page's
+`summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
+
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
 `origin/v5`, resolving shared browser fixtures directly from `packages/ui/tests/parity/*.mjs`), `ref` (target git ref
 or SHA in this repository; defaults to the dispatched commit), and `scales` (default `0.8,1,2`; pass
@@ -300,7 +313,10 @@ description is refused otherwise:
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
   `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
-  rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
+  rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
+  checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
+  forms: 0 changed pixels then does not make the pin stale, any third form still fails, it is not allowed inside
+  `byRunnerClass` or beside a list of two v1.38 checksums (A255), and each further use needs its own ruling. Under Analyst ruling A126, a profile pin may instead hold
   `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
   the host kernel release string, e.g. `aws` from `7.0.0-1018-aws` or `azure` from `7.0.0-1020-azure`, logged in
   `environment.runnerClass` and in `summary.md` as `Runner class: <class> (kernel <release>).`), with at most one
@@ -410,17 +426,14 @@ for every state and profile, and `summary.md` go to the given directory, which m
 repository and the reference's folder: use the job's evidence folder. Vite's dependency cache goes to a directory
 of the run under the OS temp folder and is removed after it.
 
-## Deferred 4.0 Astro site suites
+## Root browser suites
 
-The v5 build packs the UI library. It does not build or deploy the old portal.
-Until the portal is replaced, the workflow and
-`pnpm run test:all` exclude the following suites.
-
-- `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+The tests of the removed 4.0 Astro site are deleted (#726). The unit tests in
+`tests/site-*.test.js` build and check the VitePress site.
+`tests/browser/site-links.spec.js` covers its redirects in a browser; no hosted
+job runs that spec yet.
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs
 import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
-The portal-only helpers `helpers.mjs` and `tokens.mjs` belong to the deferred
-specs. Neither active suite writes `test-results/evidence.json`.
+Neither active suite writes `test-results/evidence.json`.

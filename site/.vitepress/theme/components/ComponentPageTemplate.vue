@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { J3Code, J3Kbd } from "@j3w1/ui";
+import { J3Button, J3Code, J3Kbd } from "@j3w1/ui";
 import { J3ApiTable, J3DosAndDonts, J3ExampleFrame } from "@j3w1/ui/docs";
 import { examplePropsFor, resolveExampleComponent, resolveSectionExample } from "../examples";
 import type { ComponentPageModel } from "../types";
@@ -13,6 +13,11 @@ const props = defineProps<{
 const liveExample = computed(() => resolveExampleComponent(props.model.name));
 const context = computed(() => resolveSectionExample(props.model.name, "context"));
 const states = computed(() => resolveSectionExample(props.model.name, "states"));
+// v1.38 shows the summary only where the Do card says something else.
+const summary = computed(() => {
+  const { summary: text, doAndDont } = props.model.usage;
+  return text === doAndDont.do.join(" ") && doAndDont.dont.length ? null : text;
+});
 const liveProps = computed(() =>
   examplePropsFor(props.model.name, { markdown: props.markdownText }),
 );
@@ -42,7 +47,11 @@ const liveProps = computed(() =>
     <section id="usage" class="docs-section" tabindex="-1">
       <h2>Usage</h2>
       <J3Code lang="ts" label="ts · import" :text="model.importSnippet" />
-      <p>{{ model.usage.summary }}</p>
+      <template v-if="model.usage.note">
+        <h3>{{ model.usage.note.title }}</h3>
+        <p v-for="paragraph in model.usage.note.paragraphs" :key="paragraph">{{ paragraph }}</p>
+      </template>
+      <p v-if="summary">{{ summary }}</p>
       <J3DosAndDonts
         v-if="model.usage.doAndDont.do.length && model.usage.doAndDont.dont.length"
         :good="model.usage.doAndDont.do.join(' ')"
@@ -55,14 +64,20 @@ const liveProps = computed(() =>
       <div class="docs-anatomy">
         <h3>Anatomy</h3>
         <p v-if="model.usage.anatomy.note">{{ model.usage.anatomy.note }}</p>
-        <ol v-else class="docs-anatomy-list">
-          <li v-for="(line, index) in model.usage.anatomy.parts" :key="index">
-            <template v-for="(part, at) in line" :key="at">
-              <component :is="part.tag" v-if="part.tag">{{ part.text }}</component>
-              <template v-else>{{ part.text }}</template>
-            </template>
-          </li>
-        </ol>
+        <div v-else :class="{ 'docs-anatomy-drawn': model.name === 'J3Button' }">
+          <!-- v1.38 draws the parts of a button beside their names, with its focus ring held. -->
+          <div v-if="model.name === 'J3Button'" class="docs-anatomy-figure" inert>
+            <J3Button class="docs-anatomy-focus" variant="secondary" icon="check">Save changes</J3Button>
+          </div>
+          <ol class="docs-anatomy-list">
+            <li v-for="(line, index) in model.usage.anatomy.parts" :key="index">
+              <template v-for="(part, at) in line" :key="at">
+                <component :is="part.tag" v-if="part.tag">{{ part.text }}</component>
+                <template v-else>{{ part.text }}</template>
+              </template>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -89,6 +104,7 @@ const liveProps = computed(() =>
 
     <section id="accessibility" class="docs-section" tabindex="-1">
       <h2>Accessibility</h2>
+      <p v-for="note in model.accessibility.notes" :key="note">{{ note }}</p>
       <div
         v-for="[keyChord, detail] in model.accessibility.keys"
         :key="keyChord"
@@ -100,12 +116,15 @@ const liveProps = computed(() =>
         <span>{{ detail }}</span>
       </div>
       <p v-if="!model.accessibility.keys.length && !model.accessibility.notes.length">{{ model.accessibility.fallback }}</p>
-      <p v-for="note in model.accessibility.notes" :key="note">{{ note }}</p>
     </section>
 
     <section id="api" class="docs-section" tabindex="-1">
       <h2>API</h2>
       <J3ApiTable :name="model.api.name" :rows="model.api.rows" />
+      <template v-if="model.api.contract">
+        <h3>{{ model.api.contract.title }}</h3>
+        <J3ApiTable :name="model.api.contract.title" :rows="model.api.contract.rows" contract />
+      </template>
     </section>
 
     <section id="related" class="docs-section" tabindex="-1">
