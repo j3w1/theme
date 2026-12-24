@@ -67,7 +67,7 @@ export default /* @__PURE__ */ defineComponent({
 
     /** v1.38's three dots, the drawing J3AppBar's More button has. */
     const dots = () => h("svg", {
-      width: 18, height: 18, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": 1.35, "aria-hidden": "true", focusable: "false",
+      class: "j3-breadcrumbs-dots", width: 18, height: 18, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": 1.35, "aria-hidden": "true", focusable: "false",
     }, [3.5, 8, 12.5].map(cx => h("circle", { cx, cy: 8, r: 1.1 })));
 
     /** Collapsed levels: one "…" button that opens a menu of them, in path order. */

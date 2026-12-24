@@ -108,8 +108,11 @@ describe("J3Breadcrumbs", () => {
     { label: "Forms", href: "#forms" },
     { label: "J3TimePicker" },
   ];
-  /** Opens the "…" menu and returns its rows. */
+  /** Opens the "…" menu and returns its rows. jsdom has no layout, and a popup whose trigger has no box closes. */
   const openMore = async (wrapper: ReturnType<typeof mount>) => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(800);
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(600);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(300, 200, 80, 24));
     await wrapper.get(".j3-breadcrumbs-more button").trigger("click");
     await nextTick();
     return wrapper.findAll('[role="menuitem"]');

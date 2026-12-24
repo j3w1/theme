@@ -2,8 +2,8 @@
    levels, 4 px between lines and 8 px between items, aligned on their text baseline, in 11 px / 18 px mono v5 muted;
    links in v5 link, underlined by v1.38's reading-link strip at 60 %, full on hover and focus; the current page bold in
    v5 heading; a 10 px chevron between levels in the row's colour. Links and the coarse-pointer parent button take the
-   link focus ring: 1 px solid v5 focus red, 2 px outside. Collapsed levels are one "…" button, 24 px square, v5 text at
-   rest and v5 heading on the v5 selected fill on hover, on focus and while its J3Menu is open. Text sizes are v1.38's rem times 0.8125 (D-061). */
+   link focus ring: 1 px solid v5 focus red, 2 px outside. Collapsed levels are one "…" button, 24 px square with v5
+   icon dots, on the v5 selected fill on hover, on focus and while its J3Menu is open. Text sizes are v1.38's rem times 0.8125 (D-061). */
 @layer j3.components {
   .j3-breadcrumbs {
     display: block;
@@ -96,19 +96,20 @@
   }
   /* The "…" button (v1.38 html:3833-3848); a row with one centres its levels. */
   .j3-breadcrumbs > .j3-breadcrumbs-list:has(.j3-breadcrumbs-more) { align-items: center; }
-  .j3-breadcrumbs .j3-breadcrumbs-more .j3-icon-button.j3-button--tertiary.j3-button--icon-only {
+  .j3-breadcrumbs .j3-breadcrumbs-more .j3-button.j3-button--tertiary.j3-button--icon-only {
     width: 24px;
     height: 24px;
     border: 0;
     background-color: transparent;
     color: var(--color-v5-text);
   }
-  .j3-breadcrumbs .j3-breadcrumbs-more .j3-icon-button.j3-button--tertiary.j3-button--icon-only:is([aria-expanded="true"], :focus-visible) {
+  .j3-breadcrumbs .j3-breadcrumbs-dots { color: var(--color-v5-icon); }
+  .j3-breadcrumbs .j3-breadcrumbs-more .j3-button.j3-button--tertiary.j3-button--icon-only:is([aria-expanded="true"], :focus-visible) {
     background-color: var(--color-v5-selected);
     color: var(--color-v5-heading);
   }
   @media (hover: hover) {
-    .j3-breadcrumbs .j3-breadcrumbs-more .j3-icon-button.j3-button--tertiary.j3-button--icon-only:hover {
+    .j3-breadcrumbs .j3-breadcrumbs-more .j3-button.j3-button--tertiary.j3-button--icon-only:hover {
       background-color: var(--color-v5-selected);
       color: var(--color-v5-heading);
     }

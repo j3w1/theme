@@ -410,7 +410,7 @@ test("J3Breadcrumbs Collapsed levels: one … button opens a menu of them by key
 test("J3Breadcrumbs Collapsed levels: a 24 px button without a frame, on one line at a narrow width", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["collapsed"], variants: ["default", "narrow"],
-  note: "Chromium computed style against v1.38 (html:3833-3848) in a 359 px box: the button is 24 px square with no border, v5 text at rest and v5 heading on the v5 selected fill under the pointer and while open; the levels are centred on one line. The menu keeps its whole frame, 2 px below the button (nav.breadcrumbs-menus, field.pickers). A long trail that hides no level still wraps. No manual screen reader claim.",
+  note: "Chromium computed style against v1.38 (html:3833-3848) in a 359 px box: the button is 24 px square with no border and v5 icon dots, on the v5 selected fill under the pointer and while open; the levels are centred on one line. The menu keeps its whole frame, 2 px below the button (nav.breadcrumbs-menus, field.pickers). A long trail that hides no level still wraps. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = root.locator("#crumbs-deep");
@@ -419,6 +419,7 @@ test("J3Breadcrumbs Collapsed levels: a 24 px button without a frame, on one lin
   const selected = await colour(root, "--color-v5-selected");
   expect(await read(button)).toMatchObject({ width: 24, height: 24, padding: "0px", background: V138.clear, color: text });
   await expect(button).toHaveCSS("border-top-width", "0px");
+  await expect(button.locator("svg")).toHaveCSS("color", await colour(root, "--color-v5-icon"));
   expect(await read(nav)).toMatchObject({ height: 24 });
   await expect(nav.locator("ol")).toHaveCSS("align-items", "center");
   await button.hover();
