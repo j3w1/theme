@@ -18,8 +18,8 @@
 
   .j3-api-table {
     display: grid;
-    /* A type longer than any in v1.38 wraps, so a long list of values never pushes the description out of view. */
-    grid-template-columns: max-content fit-content(49ch) minmax(24ch, 1fr);
+    /* A long type wraps at 30ch, so a list of values neither pushes the description out of view nor squeezes it. */
+    grid-template-columns: max-content fit-content(30ch) minmax(24ch, 1fr);
     min-width: 100%;
     width: fit-content;
     color: var(--color-v5-text);
