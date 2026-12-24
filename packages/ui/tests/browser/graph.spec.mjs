@@ -49,6 +49,11 @@ test(
     await expect(region).toHaveCSS("border-top-width", "1px");
     await expect(region).toHaveCSS("border-top-color", V138.line);
 
+    // A group's own colour paints its frame and its label in a compact graph too.
+    const colouredRegion = root.locator("#graph-static .j3-graph-region");
+    await expect(colouredRegion).toHaveCSS("border-top-color", V138.green);
+    await expect(colouredRegion.locator("span")).toHaveCSS("color", V138.green);
+
     const selectedChipBody = root.locator('#graph-main button.j3-node-chip[aria-pressed="true"] .j3-node-chip-body');
     await expect(selectedChipBody).toHaveCSS("background-color", V138.hover);
     await expect(selectedChipBody).toHaveCSS("border-top-color", V138.accent);
