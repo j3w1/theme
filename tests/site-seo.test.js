@@ -1006,7 +1006,7 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
     cwd: repoRoot,
     encoding: "utf8",
   });
-  assert.equal(first.status, 0, first.stderr);
+  assert.equal(first.status, 0, first.stderr || first.stdout);
   const second = spawnSync(process.execPath, [scriptPath, "--budgets", "--dist", distDir, "--json"], {
     cwd: repoRoot,
     encoding: "utf8",

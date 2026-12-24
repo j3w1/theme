@@ -1,8 +1,9 @@
-/* Every token a page or app can use, with its value and the components whose styles read it. */
+/* The tokens a page or app can use, each with its value and the components that read it. */
 
 import { defineLoader } from "vitepress";
 import { contrastHex } from "../../../../scripts/lib/contrast.mjs";
-import { listFiles, readJson, readText } from "../../../../scripts/lib/fs.mjs";
+import { readJson } from "../../../../scripts/lib/fs.mjs";
+import { loadRetired } from "../../../../scripts/lib/release-scan.mjs";
 
 export interface Token {
   name: string;
@@ -12,7 +13,7 @@ export interface Token {
   alias?: string;
   /** Contrast on black, for a solid colour. */
   ratio?: string;
-  /** Names of the components whose styles read it. */
+  /** Names of the components that read it. */
   users: string[];
 }
 
@@ -39,17 +40,14 @@ export default defineLoader({
     const tokens: [string, { css: string; aliasOf: string | null }][] = Object.entries(profiles[defaultProfile].tokens);
 
     const users = new Map<string, string[]>();
-    const sheets: string[] = await listFiles("packages/ui/src/styles/components", { filter: (file: string) => file.endsWith(".css") });
-    const components: string[] = await listFiles("packages/ui/src/components", { filter: (file: string) => /\/J3\w+\.vue$/.test(file) });
-    const nameOf = new Map(components.map((file) => file.split("/").at(-1)!.slice(0, -".vue".length)).map((name) => [name.toLowerCase(), name]));
-    for (const sheet of sheets) {
-      const component = nameOf.get(sheet.split("/").at(-1)!.slice(0, -".css".length));
-      if (!component) continue;
-      const css: string = await readText(sheet);
-      for (const name of new Set([...css.matchAll(/var\((--[a-z0-9-]+)/g)].map((match) => match[1]))) {
-        users.set(name, [...(users.get(name) ?? []), component]);
-      }
+    const { components }: { components: { name: string; tokens: string[] }[] } = await readJson("exports/ui/components.json");
+    for (const component of components) {
+      for (const name of component.tokens) users.set(name, [...(users.get(name) ?? []), component.name]);
     }
+
+    // The site names no colour that 5.0 has retired, so an old name that still holds one is left out.
+    const retired = Object.keys((await loadRetired()).colours);
+    const isCurrent = (css: string) => !retired.some((colour) => css.toLowerCase().includes(colour));
 
     const token = (path: string, css: string, aliasOf: string | null, group: string): Token => ({
       name: cssName(path),
@@ -64,7 +62,7 @@ export default defineLoader({
     return {
       bundle: tokens.filter(([path]) => isBundle(path)).map(([path, { css, aliasOf }]) =>
         token(path, css, aliasOf, path.startsWith("color.") ? "color" : path.split(".")[1])),
-      reference: tokens.filter(([path]) => !isBundle(path) && !path.startsWith("color.primitive.")).map(([path, { css, aliasOf }]) => {
+      reference: tokens.filter(([path, { css }]) => !isBundle(path) && !path.startsWith("color.primitive.") && isCurrent(css)).map(([path, { css, aliasOf }]) => {
         const [first] = path.split(".");
         return token(path, css, aliasOf, GROUPS[first] ?? (KNOWN.includes(first) ? first : "other"));
       }),
