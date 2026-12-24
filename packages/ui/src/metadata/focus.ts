@@ -432,7 +432,7 @@ export const focusRings = {
   J3Table: [
     { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
-  // Private internal pagination matches v1.38 html:3596 (outline-offset -1 px); swapped for J3Pagination when C2-09 (#389) lands.
+  // The pager is J3Pagination, whose ring matches v1.38 html:3596 (outline-offset -1 px).
   // page-next precedes page-btn entries because focus.spec.mjs clicks closed parts sequentially on one specimen.
   J3DataTable: [
     { part: "The toolbar search input (when filterable without inline column filters)", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
@@ -442,9 +442,9 @@ export const focusRings = {
     { part: "The select-all header checkbox (when selectRows is enabled; focus red while no row is selected)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3, ink: "heading" } },
     { part: "Each sortable column header button", selector: ".j3-table thead th > button.j3-table-sort-btn", ring: { offset: -3 } },
     { part: "Each enabled row selection checkbox (when selectRows is enabled; focus red while unchecked)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3, ink: "heading" } },
-    { part: "The Next page button (when paginated)", selector: ".j3-data-table-pagination > button.j3-data-table-page-next", ring: { offset: -1 } },
-    { part: "The current page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]', ring: { offset: -1 } },
-    { part: "An inactive page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn:not([aria-current="page"])', ring: { offset: -1 } },
+    { part: "The Next page button (when paginated)", selector: ".j3-pagination > button.j3-pagination-next", ring: { offset: -1 } },
+    { part: "The current page button (when paginated)", selector: '.j3-pagination .j3-pagination-page[aria-current="page"]', ring: { offset: -1 } },
+    { part: "An inactive page button (when paginated)", selector: '.j3-pagination .j3-pagination-page:not([aria-current="page"])', ring: { offset: -1 } },
   ],
   J3FilterBar: [
     { part: "The search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },

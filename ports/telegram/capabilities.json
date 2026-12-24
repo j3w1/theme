@@ -800,11 +800,6 @@
       "surface": "developer-surfaces",
       "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
-    "color.v5.key-lit-edge": {
-      "state": "out-of-scope",
-      "surface": "developer-surfaces",
-      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
-    },
     "color.v5.keyword": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
