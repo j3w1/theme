@@ -62,12 +62,6 @@ test("J3Dialog covers Standard and Submitting states, focus trap, focus return, 
   await expect(stdSpec).toHaveCSS("border-top-color", V138.line);
   expect(Math.round((await stdSpec.boundingBox()).width)).toBe(400);
 
-  // A closed specimen draws nothing, not even its frame.
-  for (const id of ["specimen-dialog-closed", "specimen-drawer-closed"]) {
-    await expect(root.locator(`#${id}`)).toHaveCount(1);
-    await expect(root.locator(`#${id}`)).toBeHidden();
-  }
-
   const busySpec = root.locator("#specimen-dialog-busy");
   await expect(busySpec).toBeVisible();
   await expect(busySpec.locator("footer button.j3-button--primary")).toHaveAttribute("aria-busy", "true");

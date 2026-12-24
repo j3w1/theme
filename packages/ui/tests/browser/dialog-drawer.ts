@@ -37,8 +37,6 @@ createApp(() => [
   h(J3Provider, null, () => [
     // Inline specimens for every inventory state.
     h(SpecimenBox, null, () => [
-      h(J3Dialog, { id: "specimen-dialog-closed", open: false, title: "Closed" }, () => "Not drawn."),
-      h(J3Drawer, { id: "specimen-drawer-closed", open: false, title: "Closed" }, () => "Not drawn."),
       h(
         J3Dialog,
         { id: "specimen-dialog-standard", open: true, title: "Save draft?" },

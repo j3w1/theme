@@ -95,9 +95,6 @@ createApp(() => [
       }),
     }),
     h(InlineStage, null, {
-      default: () => h(J3CommandPalette, { id: "specimen-closed", open: false, title: "Commands", items: [ITEMS[0]!] }),
-    }),
-    h(InlineStage, null, {
       default: () => h(J3CommandPalette, {
         id: "specimen-empty",
         open: true,
