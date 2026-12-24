@@ -460,9 +460,11 @@ describe("J3FxConverter", () => {
     expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
 
     const pasteEvent = { clipboardData: { getData: () => "1e+21" } };
+    // D-088: text refused as a number keeps the field's text and amount and emits nothing.
+    const emittedBefore = inputWrap.emitted("update:amount")!.length;
     await input.trigger("paste", pasteEvent);
-    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
-    expect((input.element as HTMLInputElement).value).toBe("");
+    expect(inputWrap.emitted("update:amount")).toHaveLength(emittedBefore);
+    expect((input.element as HTMLInputElement).value).toBe("12345.67abc");
 
     const validPaste = { clipboardData: { getData: () => "1,234.56" } };
     await input.trigger("paste", validPaste);
@@ -470,10 +472,11 @@ describe("J3FxConverter", () => {
     expect((input.element as HTMLInputElement).value).toBe("1,234.56");
 
     // Validate comma grouping on paste: reject decimal-comma / malformed comma pastes without reinterpreting (a6.2)
+    const emittedValid = inputWrap.emitted("update:amount")!.length;
     for (const badCommaPaste of ["1,23", "1,2345", ",500", "1,,000", "1,234,"]) {
       await input.trigger("paste", { clipboardData: { getData: () => badCommaPaste } });
-      expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
-      expect((input.element as HTMLInputElement).value).toBe("");
+      expect(inputWrap.emitted("update:amount")).toHaveLength(emittedValid);
+      expect((input.element as HTMLInputElement).value).toBe("1,234.56");
       expect(inputWrap.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
     }
     expect(inputWrap.emitted("update:amount")?.flat()).not.toContain(123);
