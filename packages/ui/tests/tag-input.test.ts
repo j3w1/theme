@@ -411,3 +411,10 @@ it("J3TagInput: forwards external form attribute to committed hidden inputs (a4.
   expect(new FormData(form).getAll("tags")).toEqual([]);
   wrapper.unmount();
 });
+
+it("J3TagInput: marks its dimmed parts as disabled, and only then", async () => {
+  const w = mount(J3TagInput, { props: { label: "Labels", modelValue: ["Review"], disabled: true } });
+  expect(w.get(".j3-tag-input-box").attributes("aria-disabled")).toBe("true");
+  await w.setProps({ disabled: false });
+  expect(w.get(".j3-tag-input-box").attributes("aria-disabled")).toBeUndefined();
+});
