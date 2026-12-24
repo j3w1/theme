@@ -354,7 +354,7 @@ export function normalizeEntry(spec, entry, fileRel) {
 
 const FRAME_ID = "docs-page-frame";
 
-/** The accepted differences of the docs pages' top bar (A396), as entries of the same shape. */
+/** The accepted differences of the docs pages' top bar (A396) and breadcrumb (A491), as entries of the same shape. */
 function frameEntries(file, root) {
   const fileRel = inside(file, root) ? path.relative(root, file) : file;
   let list;
@@ -376,7 +376,7 @@ function frameEntries(file, root) {
       entryId: entry.id,
       file: fileRel.split(path.sep).join("/"),
       component: FRAME_ID,
-      componentName: "Docs page top bar",
+      componentName: entry.kind === "box" ? "Docs page breadcrumb" : "Docs page top bar",
       kind: "pixels",
       ruling: entry.ruling,
       rulings: [entry.ruling],

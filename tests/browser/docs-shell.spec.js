@@ -9,6 +9,7 @@ import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
 import { repoRoot } from "../../scripts/lib/fs.mjs";
 import { serveTree } from "../../scripts/tooling/static-server.mjs";
+import { readBreadcrumb, readReleaseTexts, writeReleaseTexts } from "../../scripts/tooling/page-check.mjs";
 
 let scratchDir = "";
 let server;
@@ -1647,6 +1648,49 @@ test(
       return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
     });
     expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
+  },
+);
+
+test(
+  "the page compare reads the page's release texts and writes them into the other page, never into ours",
+  scope(["rest"], "The site's own page, and a small stand-in for the reference page's version, date and stamp places."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    const ours = await page.evaluate(readReleaseTexts);
+    for (const place of ["version switch", "sidebar foot", "footer version"]) expect(ours[place], place).toHaveLength(1);
+    expect(ours["footer version"][0]).toContain(ours["version switch"][0]);
+    expect(ours["footer date"].length).toBeLessThan(2);
+    const trail = await page.evaluate(readBreadcrumb, ".docs-page-head .j3-breadcrumbs");
+    expect(trail.levels.at(-1)).toBe((await page.locator(".docs-page-head h1").textContent()).trim());
+    expect(await page.evaluate(readBreadcrumb, "li")).toBeNull();
+
+    const foot = '<div class="side-foot"><i></i> 1.0 · <span>old</span></div>';
+    const standIn = (extra = "") => page.setContent(`<div class="top"><div class="vchip"><span class="j3-anchor">
+      <button class="btn"><span class="label"><i></i>1.0</span></button></span></div><span class="stamp">old</span></div>${foot}${extra}
+      <footer class="doc-footer"><div class="footer-meta"><span>Last updated Jan 1</span><span>name 1.0</span></div></footer>`);
+    const texts = { "version switch": ["2.0"], "sidebar foot": ["2.0"], "footer version": ["name 2.0"], "footer date": [] };
+    await standIn();
+    expect(await page.evaluate(writeReleaseTexts, texts)).toEqual([
+      { place: "version switch", text: "2.0" }, { place: "sidebar foot", text: "2.0" }, { place: "footer version", text: "name 2.0" },
+      { place: "footer date", text: null }, { place: "version stamp", text: null },
+    ]);
+    await expect(page.locator(".btn")).toHaveText("2.0");
+    await expect(page.locator(".side-foot")).toHaveText("2.0");
+    await expect(page.locator("i")).toHaveCount(2);
+    await expect(page.locator(".footer-meta > span")).toHaveText(["name 2.0"]);
+    await expect(page.locator(".stamp")).toHaveCount(0);
+
+    await standIn();
+    await page.evaluate(writeReleaseTexts, { ...texts, "footer date": ["Last updated Feb 2"] });
+    await expect(page.locator(".footer-meta > span")).toHaveText(["Last updated Feb 2", "name 2.0"]);
+    // A place the other page lacks is left out; one found twice there, or missing on ours, is an error.
+    await page.setContent(foot);
+    expect(await page.evaluate(writeReleaseTexts, texts)).toEqual([{ place: "sidebar foot", text: "2.0" }]);
+    await standIn(foot);
+    await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot 2 times/);
+    await standIn();
+    await expect(page.evaluate(writeReleaseTexts, { ...texts, "version switch": [] })).rejects.toThrow(/version switch 0 times/);
   },
 );
 
