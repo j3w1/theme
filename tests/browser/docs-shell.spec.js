@@ -600,7 +600,7 @@ test(
   "J3PageActions' own samples fold the extra page actions in a narrow box",
   scope(["default"], "The main example on J3PageActions' page and its sample in the documentation gallery, at 1440 and 412 px with a mouse."),
   async ({ page }) => {
-    for (const [path, box] of [["components/j3pageactions/", "#example .docs-example-live"], ["gallery-docs/", ".docs-gallery-live"]]) {
+    for (const [path, box] of [["components/j3pageactions/", "#example .docs-actions-box"], ["gallery-docs/", ".docs-gallery-live"]]) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
       const sample = page.locator(`${box} > .j3-page-actions`);
