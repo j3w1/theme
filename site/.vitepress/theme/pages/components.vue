@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
 import { J3EmptyState, J3Icon, J3Match, J3SearchField, J3Segmented } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
@@ -39,6 +39,10 @@ const names = tree.flatMap(({ subgroups }) => subgroups.flatMap(({ components })
 const TOKEN_GROUPS = ["color", "size", "type", "motion", "state"];
 const tokenGroup = ref("color");
 const tokens = computed(() => data.tokens.filter(({ group }) => group === tokenGroup.value));
+/* The icons beside the gallery links only decorate a word. They are drawn once the page runs, into room of the same
+   size, so the page's HTML stays light (A422). */
+const drawn = ref(false);
+onMounted(() => { drawn.value = true; });
 const section = (id: string) => model.sections.find((entry) => entry.id === id);
 </script>
 
@@ -64,16 +68,16 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
             </a>
           </div>
         </template>
-        <p v-if="group.name === 'Finance' && !query"><a class="docs-overview-extra" :href="withBase('/finance-patterns/')">Finance patterns</a></p>
+        <p v-if="group.name === 'Finance' && !query" class="docs-overview-extra"><a class="j3-prose-link" :href="withBase('/finance-patterns/')"><span class="j3-prose-ink">Finance patterns</span></a></p>
       </section>
     </template>
 
     <section id="live-specimens" class="docs-section" tabindex="-1">
       <h2>{{ section("live-specimens")?.title }}</h2>
       <p v-for="paragraph in section('live-specimens')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
-      <div class="docs-specimens">
+      <div class="docs-specimens" :data-docs-late="drawn ? undefined : ''">
         <a v-for="link in section('live-specimens')?.links" :key="link.id" class="docs-specimen" :href="link.href">
-          <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
+          <template v-if="link.icon"><J3Icon v-if="drawn" :name="link.icon" /><i v-else /></template>{{ link.label }}<J3Icon v-if="drawn" name="arrow" /><i v-else />
         </a>
       </div>
     </section>
@@ -120,8 +124,13 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview h2 {
   display: flex;
   align-items: center;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   color: var(--color-v5-rose);
+}
+
+/* What follows the groups is headed like any other page. */
+.docs-overview :is(#all-apis, #theme-tokens, #interaction-rules) > h2 {
+  color: var(--color-v5-heading);
 }
 
 .docs-overview h2 > small {
@@ -195,12 +204,20 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 }
 
 .docs-overview-extra {
-  font-size: var(--v5-type-font-ui);
+  display: flex;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 
 /* v1.38 sets the reference closer to the block above it. */
 #all-apis {
-  margin-top: -5px;
+  margin-top: -6px;
+}
+
+/* Taller lines than in the sections above; the first one stays where it was. */
+#all-apis > p {
+  margin-top: -0.65px;
+  line-height: 1.7;
 }
 
 .docs-overview-tokens-block {
@@ -285,6 +302,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-rules {
   margin: 0;
   font-size: var(--v5-type-font-ui);
+  line-height: 1.125rem;
 }
 
 .docs-overview-rules > div {
@@ -324,9 +342,10 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   text-decoration: none;
 }
 
-.docs-specimen > svg {
-  width: 1em;
-  height: 1em;
+.docs-specimen > i {
+  flex: none;
+  width: var(--density-icon);
+  height: var(--density-icon);
 }
 
 .docs-specimen:hover {

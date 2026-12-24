@@ -245,17 +245,10 @@ export function buildReadingOrder(detailed) {
 }
 
 /**
- * Build Previous / Next destination objects for J3Pager.
+ * Build Previous / Next destination objects for J3Pager. Home is outside the reading order and has neither, as in v1.38.
  */
 export function buildPagerNeighbors(route, detailed, readingOrder = buildReadingOrder(detailed)) {
-  if (!route || route.id === "home") {
-    const first = detailed.orderedRoutes.find((r) => r.id === readingOrder[0]);
-    return {
-      previous: null,
-      next: first ? { id: first.id, label: first.title, href: first.fullPath } : null,
-    };
-  }
-  const index = readingOrder.indexOf(route.id);
+  const index = readingOrder.indexOf(route?.id);
   if (index < 0) return { previous: null, next: null };
   const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
   const prev = index > 0 ? byId.get(readingOrder[index - 1]) : null;
@@ -277,10 +270,11 @@ function firstLeaf(items, id) {
 
 /**
  * Build J3Breadcrumbs items (ancestors with href + current page as plain label).
- * Home renders an empty trail.
+ * Home's trail is its own title, as in v1.38.
  */
 export function buildBreadcrumbs(route, detailed) {
-  if (!route || route.id === "home") return [];
+  if (!route) return [];
+  if (route.id === "home") return [{ label: route.title }];
   const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
   const crumbs = [];
 
@@ -547,6 +541,16 @@ export function versionDate(changelog, version) {
   return entry ? `${MONTHS[Number(entry[2]) - 1]} ${Number(entry[3])}` : null;
 }
 
+/** The sections an outline lists. The Components overview starts with its groups and says how many each holds, as v1.38. */
+function outlineSections(route, detailed) {
+  if (route.id !== "components") return route.sections;
+  const counts = new Map();
+  for (const { group } of detailed.componentEntries) counts.set(group, (counts.get(group) ?? 0) + 1);
+  return route.sections
+    .filter(({ id }) => id !== "overview")
+    .map(({ id, title }) => ({ id, title: counts.has(title) ? `${title} ${counts.get(title)}` : title }));
+}
+
 /**
  * Build per-route chrome metadata (active tab, breadcrumbs, outline items,
  * pager prev/next, page actions links, and version switch options).
@@ -561,11 +565,11 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),
-    outline: route.sections.map((section) => ({
-      id: section.id,
-      label: section.title,
-      text: section.title,
-      href: `${route.fullPath}#${section.id}`,
+    outline: outlineSections(route, detailed).map(({ id, title }) => ({
+      id,
+      label: title,
+      text: title,
+      href: `${route.fullPath}#${id}`,
     })),
     pager: buildPagerNeighbors(route, detailed, readingOrder),
     actions: {

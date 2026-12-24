@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
-import { J3Button, J3Code, J3CopyButton, J3Kbd, J3Link, J3Segmented, J3Switch, J3TextField } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Code, J3CopyButton, J3Kbd, J3Link, J3Segmented, J3Switch, J3TextField } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import { splitMarks } from "../../../lib/marks.mjs";
 import ArrowLinks from "../components/ArrowLinks.vue";
@@ -133,14 +133,15 @@ function reset() {
 
     <template #body-focus="{ section }">
       <p v-for="paragraph in section.paragraphs" :key="paragraph"><MarkedText :text="paragraph" /></p>
-      <div class="docs-focus-sample">
+      <!-- A cluster, so the copy button counts as part of the row and takes its ink. -->
+      <J3Cluster align="end" class="docs-focus-sample">
         <div class="docs-focus-field"><J3TextField v-model="query" label="Label" /></div>
         <J3Switch v-model="proofread" label="Proofread" />
         <J3Segmented v-model="weight" label="Weight" :items="['Regular', 'Bold']" />
         <J3Button @click="reset">Reset</J3Button>
         <J3CopyButton class="docs-focus-copy" :text="query" label="Copy label" />
         <J3Link class="docs-focus-link" :href="withBase('/colour/')" label="Colour" />
-      </div>
+      </J3Cluster>
     </template>
   </DocPageTemplate>
 </template>

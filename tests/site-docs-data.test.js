@@ -18,7 +18,7 @@ import {
   splitExampleTabs,
   versionDate,
 } from "../site/lib/docs-data.mjs";
-import { buildDetailedRoutes } from "../site/lib/routes.mjs";
+import { COMPONENT_TREE, buildDetailedRoutes } from "../site/lib/routes.mjs";
 
 test("docs-data builds deterministic chrome and page models for every canonical route", async () => {
   const detailed = await buildDetailedRoutes();
@@ -51,6 +51,18 @@ test("docs-data builds deterministic chrome and page models for every canonical 
       assert.equal(c.actions.playgroundHref, undefined);
     }
   }
+});
+
+test("the Components overview's outline starts with its groups and their counts", async () => {
+  const detailed = await buildDetailedRoutes();
+  const { chrome } = await loadDocsData({ detailed });
+  const groups = Map.groupBy(detailed.componentEntries, ({ group }) => group);
+  const { outline } = chrome.components;
+  assert.deepEqual(
+    outline.slice(0, COMPONENT_TREE.length).map(({ label }) => label),
+    COMPONENT_TREE.map(({ name }) => `${name} ${groups.get(name).length}`),
+  );
+  assert.deepEqual(outline.slice(COMPONENT_TREE.length).map(({ id }) => id), ["live-specimens", "all-apis", "theme-tokens", "interaction-rules"]);
 });
 
 test("sidebar groups match J3SidebarNav contract with real base-prefixed hrefs and full route coverage", async () => {
@@ -112,10 +124,10 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   assert.equal(order.at(-1), "playground");
 
   const home = detailed.orderedRoutes.find((r) => r.id === "home");
-  assert.deepEqual(buildBreadcrumbs(home, detailed), []);
+  assert.deepEqual(buildBreadcrumbs(home, detailed), [{ label: home.title }]);
   const homePager = buildPagerNeighbors(home, detailed, order);
   assert.equal(homePager.previous, null);
-  assert.equal(homePager.next?.id, "introduction");
+  assert.equal(homePager.next, null);
 
   const btn = detailed.orderedRoutes.find((r) => r.id === "j3button");
   const btnCrumbs = buildBreadcrumbs(btn, detailed);

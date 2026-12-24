@@ -66,11 +66,23 @@ body {
   flex: none;
 }
 
-/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
+/* Home: v1.38 keeps 12 px above the breadcrumb. Its mark, 51 x 56 px, starts level with the title and has the title and
+   lead beside it; on touch screens the lead goes below it. */
+.docs-main--home {
+  padding-top: var(--v5-size-space-12);
+}
+
 .docs-hero-mark {
   display: block;
   float: inline-start;
+  margin-top: var(--v5-size-space-6);
   margin-inline-end: var(--v5-size-space-16);
+}
+
+@media (pointer: coarse) {
+  .docs-main--home .docs-lead {
+    clear: both;
+  }
 }
 
 .docs-search {
@@ -142,7 +154,7 @@ body {
   flex: none;
 }
 
-/* v1.38 draws the 12.25 px mark inside a 14 px box, so it starts between two pixels. */
+/* v1.38 draws the mark's 16-unit box at 14 px. Ours has 14 units, so 14 x 14/16 = 12.25 px, inside the same 14 px box. */
 .docs-github-link svg {
   box-sizing: border-box;
   padding: 0.875px;
@@ -307,12 +319,14 @@ body {
   font-weight: 700;
 }
 
+/* Reading text is 72ch wide, and 80ch in windows above 1440 px, as in J3Prose: --measure takes that step,
+   --v5-type-measure doesn't. */
 .docs-lead {
   font-size: var(--v5-type-font-lead);
   line-height: var(--v5-type-leading-reading);
   margin: var(--v5-size-space-4) 0 var(--v5-size-space-10);
   color: var(--color-v5-rose);
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
 }
 
 .docs-contents-menu {
@@ -347,7 +361,7 @@ body {
 
 .docs-section > :is(p, ul):where(:not([data-j3-cmp])),
 .docs-phone-note > p {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
 }
 
 .docs-section > h2 {
@@ -392,7 +406,7 @@ body {
 .docs-anatomy-list {
   display: grid;
   gap: var(--v5-size-space-6);
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin: 0;
   padding-inline-start: var(--v5-size-space-24);
 }

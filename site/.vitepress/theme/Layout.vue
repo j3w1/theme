@@ -155,7 +155,13 @@ function settle(to: string) {
     if (target) {
       if (saved === undefined) target.scrollIntoView();
       target.focus({ preventScroll: true });
-    } else if ((!samePage && atTop) || leftCrown) focusTitle();
+    } else if (leftCrown) {
+      // VitePress moves the focus to #crown one frame after the view opened. A reader who leaves before that frame
+      // would lose the title again, so the title waits for it.
+      requestAnimationFrame(() => {
+        if (shown === entry) focusTitle();
+      });
+    } else if (!samePage && atTop) focusTitle();
     follow();
   });
 }
@@ -349,7 +355,7 @@ watch(
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
         <div ref="wrap" :class="['docs-main-wrap', { 'docs-main-wrap--short': short }]">
-          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model || ['components', 'chat'].includes(docs.model.id), 'docs-main--app': docs.model.id === 'chat' }]" :data-route="page.relativePath">
+          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model || ['components', 'chat'].includes(docs.model.id), 'docs-main--app': docs.model.id === 'chat', 'docs-main--home': chrome.routeId === 'home' }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
               <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />

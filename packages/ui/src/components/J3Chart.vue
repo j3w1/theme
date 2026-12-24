@@ -1651,7 +1651,7 @@ export default /* @__PURE__ */ defineComponent({
               anchor === "start"
                 ? bounded(x(i), Math.max(x0, w - 2 - labelW), x0)
                 : anchor === "end"
-                  ? bounded(x(i), w - 2, Math.min(w - 2, x0 + labelW))
+                  ? bounded(x(i), w, Math.min(w, x0 + labelW)) // ends under the last point, as v1.38 (A410)
                   : bounded(x(i), Math.max(midX, w - 2 - labelW / 2), Math.min(midX, x0 + labelW / 2));
             chart.push(svgText(lx, ht - 3, displayName, anchor));
           }
