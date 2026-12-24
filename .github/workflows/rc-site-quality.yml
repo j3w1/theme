@@ -41,6 +41,11 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
       github.head_ref == 'theme5/rc-368-site-quality')
+    strategy:
+      # Every part runs to its end: a fault in one says nothing about the pages of another.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-24.04
     container:
       image: &visual-image mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
@@ -142,13 +147,14 @@ jobs:
         env:
           RC_QUALITY_GROUPS: ${{ inputs.groups }}
           RC_QUALITY_ALLOW: ${{ inputs.allow }}
+          RC_QUALITY_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
           RC_QUALITY_MAX_MINUTES: ${{ inputs.max_minutes || '30' }}
           RC_QUALITY_REF: ${{ runner.temp }}/j3w1-rc-quality-ref/docs-site-v1.38.html
           RC_QUALITY_OUT: ${{ runner.temp }}/j3w1-rc-quality-out
           RC_QUALITY_UPLOAD: ${{ runner.temp }}/j3w1-rc-quality-upload
         run: |
           rm -rf "$RC_QUALITY_OUT" "$RC_QUALITY_UPLOAD"
-          args=(--dist dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES")
+          args=(--dist dist --v138 "$RC_QUALITY_REF" --out "$RC_QUALITY_OUT" --upload-dir "$RC_QUALITY_UPLOAD" --max-minutes "$RC_QUALITY_MAX_MINUTES" --shard "$RC_QUALITY_SHARD")
           if [ -n "$RC_QUALITY_GROUPS" ]; then
             args+=(--groups "$RC_QUALITY_GROUPS")
           fi
@@ -160,7 +166,7 @@ jobs:
         if: always() && steps.quality.outputs.has_artifacts == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: rc-site-quality-report-${{ github.run_id }}-${{ github.run_attempt }}
+          name: rc-site-quality-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/j3w1-rc-quality-upload
           if-no-files-found: error
           retention-days: 14

@@ -29,6 +29,7 @@ import {
   REPO_ROOT,
   ROLE_INKS,
   selectPlannedGroups,
+  shardGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
 } from "../scripts/ci/rc-site-quality-lib.mjs";
@@ -150,6 +151,19 @@ test("partitionRouteGroups and selectPlannedGroups cover every canonical route a
   assert.ok(checksForRoute({ id: "j3switch", kind: "component" }).some((c) => c.id === "motion"));
 });
 
+test("the shards of the workflow hold every planned route exactly once", async () => {
+  const { strategy, steps } = parseYaml(readFileSync(".github/workflows/rc-site-quality.yml", "utf8")).jobs["rc-site-quality"];
+  const total = strategy.matrix.shard.length;
+  assert.deepEqual(strategy.matrix.shard, Array.from({ length: total }, (_, i) => i + 1));
+  assert.equal(strategy["fail-fast"], false);
+  assert.equal(steps.find((s) => s.id === "quality").env.RC_QUALITY_SHARD, "${{ matrix.shard }}/${{ strategy.job-total }}");
+  const { routes } = await buildPageMap();
+  const groups = partitionRouteGroups(routes, { groupSize: 30 });
+  const parts = strategy.matrix.shard.map((index) => shardGroups(groups, { index, total }).flatMap((g) => g.routes.map((r) => r.id)));
+  assert.deepEqual(parts.flat().sort(), routes.map((r) => r.id).sort());
+  assert.ok(Math.max(...parts.map((p) => p.length)) - Math.min(...parts.map((p) => p.length)) <= 1);
+});
+
 test("parseRcQualityArgs enforces strict CLI contract, rejects duplicates and unsupported widths, and caps max-minutes at 35", () => {
   assert.equal(MAX_ALLOWED_MINUTES, 35);
   assert.ok(ALLOWED_WIDTHS.includes(1600), "supports P5 width 1600");
@@ -161,6 +175,8 @@ test("parseRcQualityArgs enforces strict CLI contract, rejects duplicates and un
   assert.throws(() => parseRcQualityArgs(["--widths", "1440.0"]), /is not in/);
   assert.throws(() => parseRcQualityArgs(["--widths", "360"]), /is not in/);
   assert.throws(() => parseRcQualityArgs(["--groups", "docs,docs"]), /duplicate item/);
+  assert.deepEqual(parseRcQualityArgs(["--shard", "2/6"]).shard, { index: 2, total: 6 });
+  for (const bad of ["7/6", "0/6", "2", "1/0"]) assert.throws(() => parseRcQualityArgs(["--shard", bad]), /must be I\/N/);
   assert.throws(() => parseRcQualityArgs(["--bogus"]), /Unknown argument/);
   assert.throws(() => parseRcQualityArgs(["--groups", "docs", "--groups", "docs"]), /Duplicate argument/);
   assert.throws(() => parseRcQualityArgs(["--groups", "docs,"]), /empty list item/);

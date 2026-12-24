@@ -331,6 +331,7 @@ export function parseRcQualityArgs(argv) {
     allowPath: null,
     groups: null,
     routes: null,
+    shard: null,
     widths: [...DEFAULT_WIDTHS],
     maxMinutes: DEFAULT_MAX_MINUTES,
     groupSize: DEFAULT_GROUP_SIZE,
@@ -370,6 +371,14 @@ export function parseRcQualityArgs(argv) {
       i += 1;
     } else if (arg === "--routes") {
       options.routes = parseStrictCsv(take(arg, i), arg);
+      i += 1;
+    } else if (arg === "--shard") {
+      const raw = take(arg, i);
+      const [, index, total] = /^([1-9]\d?)\/([1-9]\d?)$/.exec(raw)?.map(Number) ?? [];
+      if (!index || index > total) {
+        throw Object.assign(new Error(`--shard must be I/N with 1 <= I <= N, got ${JSON.stringify(raw)}`), { code: "CLI_USAGE" });
+      }
+      options.shard = { index, total };
       i += 1;
     } else if (arg === "--widths") {
       const tokens = parseStrictCsv(take(arg, i), arg);
@@ -528,6 +537,15 @@ export function selectPlannedGroups(allGroups, { groups = null, routes = null } 
       .filter((g) => g.routes.length > 0);
   }
   return selected;
+}
+
+/** Every Nth route, so that parallel jobs share the heavy pages. Together the shards hold each planned route once. */
+export function shardGroups(groups, shard) {
+  if (!shard) return groups;
+  let at = 0;
+  return groups
+    .map((g) => ({ ...g, routes: g.routes.filter(() => at++ % shard.total === shard.index - 1) }))
+    .filter((g) => g.routes.length > 0);
 }
 
 const PASSING_P5_STATUSES = new Set(["pass", "raster-only", "no-v138-reference"]);

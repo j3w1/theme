@@ -36,6 +36,7 @@ import {
   REPO_ROOT,
   ROLE_INKS,
   selectPlannedGroups,
+  shardGroups,
   stageRcQualityArtifacts,
   summarizeRcQuality,
   writeExclusiveNoFollow,
@@ -1007,7 +1008,7 @@ export async function runRcSiteQuality(options) {
   }
   const pageMap = await buildPageMap();
   const allGroups = partitionRouteGroups(pageMap.routes, { groupSize: options.groupSize });
-  const selectedGroups = selectPlannedGroups(allGroups, { groups: options.groups, routes: options.routes });
+  const selectedGroups = shardGroups(selectPlannedGroups(allGroups, { groups: options.groups, routes: options.routes }), options.shard);
   const plannedRoutes = selectedGroups.flatMap((g) => g.routes);
 
   if (options.listGroups || options.dryRun) {
@@ -1023,6 +1024,9 @@ export async function runRcSiteQuality(options) {
       droppedMockupOnly: DROPPED_MOCKUP_ONLY,
     };
     return { exitCode: 0, payload };
+  }
+  if (options.shard && plannedRoutes.length === 0) {
+    return { exitCode: 0, payload: { mode: "empty-shard", pageCount: 0, groups: [], coreChecks: CORE_SUITE_CHECKS, droppedMockupOnly: DROPPED_MOCKUP_ONLY } };
   }
 
   if (!options.distDir || !options.v138Path || !options.outDir) {
