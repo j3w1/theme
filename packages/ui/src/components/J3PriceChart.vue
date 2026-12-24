@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch, type VNode } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, watch, type Ref, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_PRICE_CHART_RANGES,
@@ -8,7 +8,7 @@ import {
   type J3PriceChartProps,
   type J3PriceChartSelectPoint,
 } from "../metadata/markets";
-import { changePill, numberText, usePrivacyMode } from "../primitives/money";
+import { changePill, freshnessLine, J3_PRIVACY_KEY, numberText, usePrivacyMode } from "../primitives/money";
 import type { J3ChoiceValue } from "../primitives/options";
 import type { J3SegmentedItem } from "../metadata/segmented";
 import J3Button from "./J3Button.vue";
@@ -99,14 +99,14 @@ function midpoint(min: number, max: number): number {
 }
 
 const props = withDefaults(defineProps<J3PriceChartProps>(), {
-  title: "Portfolio value",
+  title: undefined,
   mode: "area",
   currency: "USD",
   points: undefined,
   baseline: undefined,
   range: "1M",
   ranges: undefined,
-  asOf: "14:02",
+  asOf: undefined,
   source: undefined,
   stale: false,
   height: 180,
@@ -118,7 +118,16 @@ const props = withDefaults(defineProps<J3PriceChartProps>(), {
 const emit = defineEmits<J3PriceChartEvents>();
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
-const { masked } = usePrivacyMode();
+const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inject<Ref<boolean> | null>("j3-privacy", null);
+const { masked: sessionPrivacy } = usePrivacyMode();
+const masked = computed(() => Boolean((injectedPrivacy ?? sessionPrivacy).value));
+const hydrated = ref(false);
+onMounted(() => { hydrated.value = true; });
+// The server cannot know the session's privacy mode: base.css hides these parts until the page has taken over.
+const privacyGuard = computed(() => ({
+  class: { "j3-private-until-hydrated": !masked.value },
+  "data-j3-hydrated": hydrated.value ? "1" : undefined,
+}));
 const uid = `pc-${useId()}`;
 
 const showTable = ref(false);
@@ -214,7 +223,7 @@ watch(
     if (!node || typeof ResizeObserver === "undefined") return;
     // The slider can keep its width when the reader resizes text or a font loads.
     const tick = node.querySelector<SVGTextElement>("svg g > text");
-    const title = node.closest(".j3-price-chart-plot")?.querySelector(".j3-price-chart-title");
+    const title = node.closest(".j3-price-chart-plot")?.querySelector(".j3-price-chart-title, .j3-price-chart-toggle");
     const observer = new ResizeObserver((entries) => {
       for (const { target, contentRect: { width, height } } of entries) {
         if (!Number.isFinite(width) || width <= 0) continue;
@@ -235,7 +244,7 @@ watch(
     });
     observer.observe(node);
     if (tick) observer.observe(tick);
-    // A rem change also resizes the HTML heading even if the SVG box stays fixed.
+    // A rem change also resizes the HTML heading, or the toggle without a title, even if the SVG box stays fixed.
     if (title) observer.observe(title);
     onCleanup(() => observer.disconnect());
   },
@@ -613,10 +622,9 @@ const areaSliderValueText = computed(() => {
   return a.pt.label + (masked.value ? "" : `, ${numberText(a.pt.value, 2)} ${normalizedCurrency.value}`);
 });
 
-const freshText = computed(() => {
-  if (props.stale) return `⚠ Stale · as of ${props.asOf}`;
-  return `As of ${props.asOf}${props.source ? ` · ${props.source}` : ""}`;
-});
+const freshText = computed(() => freshnessLine(props.stale, props.asOf, props.source));
+// The slider and the table need a name even when the app gives no title.
+const chartName = computed(() => props.title || "Price chart");
 
 function updateAreaFromClientX(el: HTMLElement | null, clientX: number): void {
   const g = areaGeometry.value;
@@ -827,7 +835,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
   >
     <div class="j3-price-chart-plot">
       <div class="j3-price-chart-top">
-        <strong class="j3-price-chart-title">{{ title }}</strong>
+        <strong v-if="title" class="j3-price-chart-title">{{ title }}</strong>
         <J3Button
           class="j3-price-chart-toggle"
           variant="tertiary"
@@ -840,10 +848,10 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         v-if="showTable"
         class="j3-price-chart-table-wrap"
         role="region"
-        :aria-label="title"
+        :aria-label="chartName"
       >
         <table class="j3-price-chart-table">
-          <caption class="j3-price-chart-sr">{{ title }}</caption>
+          <caption class="j3-price-chart-sr">{{ chartName }}</caption>
           <thead>
             <tr>
               <th scope="col">Period</th>
@@ -872,9 +880,10 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         <div
           ref="plotEl"
           class="j3-price-chart-body j3-price-chart-slider"
+          v-bind="privacyGuard"
           role="slider"
           tabindex="0"
-          :aria-label="title"
+          :aria-label="chartName"
           :aria-valuemin="1"
           :aria-valuemax="candleGeometry.pts.length"
           :aria-valuenow="candleActiveIdx + 1"
@@ -945,7 +954,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         </div>
       </template>
     </div>
-    <small :class="['j3-price-chart-fresh', { 'j3-price-chart-fresh--stale': stale }]">{{ freshText }}</small>
+    <small v-if="freshText" :class="['j3-price-chart-fresh', { 'j3-price-chart-fresh--stale': stale }]">{{ freshText }}</small>
   </section>
   <section
     v-else-if="areaGeometry && areaActive"
@@ -953,7 +962,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
   >
     <div class="j3-price-chart-plot">
       <div class="j3-price-chart-top">
-        <strong class="j3-price-chart-title">{{ title }}</strong>
+        <strong v-if="title" class="j3-price-chart-title">{{ title }}</strong>
         <J3Button
           class="j3-price-chart-toggle"
           variant="tertiary"
@@ -966,10 +975,10 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         v-if="showTable"
         class="j3-price-chart-table-wrap"
         role="region"
-        :aria-label="title"
+        :aria-label="chartName"
       >
         <table class="j3-price-chart-table">
-          <caption class="j3-price-chart-sr">{{ title }}</caption>
+          <caption class="j3-price-chart-sr">{{ chartName }}</caption>
           <thead>
             <tr>
               <th scope="col">Date</th>
@@ -987,7 +996,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       <div v-else class="j3-price-chart-body">
         <div class="j3-price-chart-head">
           <div class="j3-price-chart-title-block">
-            <div class="j3-price-chart-live">
+            <div class="j3-price-chart-live" v-bind="privacyGuard">
               <J3Money
                 :amount="areaActive.pt.value"
                 :currency="normalizedCurrency"
@@ -1000,16 +1009,17 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
             </div>
           </div>
           <div class="j3-price-chart-meta">
-            <span :class="['j3-price-chart-fresh', { 'j3-price-chart-fresh--stale': stale }]">{{ freshText }}</span>
+            <span v-if="freshText" :class="['j3-price-chart-fresh', { 'j3-price-chart-fresh--stale': stale }]">{{ freshText }}</span>
             <span class="j3-price-chart-hover-time">{{ areaActive.pt.label }}</span>
           </div>
         </div>
         <div
           ref="plotEl"
           class="j3-price-chart-canvas j3-price-chart-slider"
+          v-bind="privacyGuard"
           tabindex="0"
           role="slider"
-          :aria-label="title"
+          :aria-label="chartName"
           :aria-valuemin="1"
           :aria-valuemax="areaGeometry.pts.length"
           :aria-valuenow="areaActive.idx + 1"

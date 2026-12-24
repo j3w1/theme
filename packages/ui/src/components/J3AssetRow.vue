@@ -50,7 +50,7 @@ function isSafeRootAttr(key: string): boolean {
 
 const props = withDefaults(defineProps<J3AssetRowProps>(), {
   code: "USD",
-  name: "US Dollar Reserve",
+  name: undefined,
   subtitle: undefined,
   amount: 0,
   currency: "USD",
@@ -68,6 +68,9 @@ const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
 
 const normalizedCode = computed(() => String(props.code || "USD").trim().toUpperCase() || "USD");
+// Without a name the row shows its code, once.
+const displayName = computed(() => props.name || props.code);
+const secondLine = computed(() => props.subtitle || (props.name ? props.code : ""));
 const normalizedCurrency = computed(() => String(props.currency || "USD").trim().toUpperCase() || "USD");
 const safeAmount = computed(() => (typeof props.amount === "number" && Number.isFinite(props.amount) ? props.amount : 0));
 const initialsText = computed(() => {
@@ -105,7 +108,7 @@ function onSelect(): void {
   if (!props.interactive) return;
   emit("select", {
     code: props.code,
-    name: props.name,
+    name: displayName.value,
     amount: safeAmount.value,
   });
 }
@@ -156,8 +159,8 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     >{{ initialsText }}</span>
     <J3CurrencyCoin v-else :code="normalizedCode" :size="32" :selectable="selectable" />
     <div class="j3-asset-info">
-      <strong class="j3-asset-name">{{ name }}</strong>
-      <small class="j3-asset-code">{{ subtitle || code }}</small>
+      <strong class="j3-asset-name">{{ displayName }}</strong>
+      <small v-if="secondLine" class="j3-asset-code">{{ secondLine }}</small>
     </div>
     <div v-if="sparkNode" class="j3-asset-spark">
       <RenderNode :node="sparkNode" />
@@ -178,8 +181,8 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
     >{{ initialsText }}</span>
     <J3CurrencyCoin v-else :code="normalizedCode" :size="32" :selectable="selectable" />
     <div class="j3-asset-info">
-      <strong class="j3-asset-name">{{ name }}</strong>
-      <small class="j3-asset-code">{{ subtitle || code }}</small>
+      <strong class="j3-asset-name">{{ displayName }}</strong>
+      <small v-if="secondLine" class="j3-asset-code">{{ secondLine }}</small>
     </div>
     <div v-if="sparkNode" class="j3-asset-spark">
       <RenderNode :node="sparkNode" />

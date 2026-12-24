@@ -464,6 +464,20 @@ describe("J3CashFlow", () => {
 });
 
 describe("J3Budget", () => {
+  it("states no budget, limit or period that the app did not give (#903)", async () => {
+    const wrapper = mount(J3Budget);
+    const html = await renderToString(createSSRApp(J3Budget));
+    for (const text of [wrapper.text(), html.replace(/<[^>]*>/g, " ")]) {
+      expect(text).toContain("No budget cap set");
+      expect(text).not.toMatch(/logistics|1,000|2026|As of|undefined/);
+    }
+    await wrapper.setProps({ limit: 400 });
+    expect(wrapper.get(".j3-budget-title").text()).toBe("Budget");
+    expect(wrapper.find(".j3-budget-title small").exists()).toBe(false);
+    expect(wrapper.get('[role="meter"]').attributes("aria-label")).toBe("Budget");
+    wrapper.unmount();
+  });
+
   it("renders On track, Near limit (with pacePct and default threshold), and Over budget variants", () => {
     const onTrack = mount(J3Budget, {
       props: { label: "Monthly freight budget", spent: 13200, limit: 26000, currency: "USD", pacePct: 55 },
@@ -595,6 +609,26 @@ describe("J3Budget", () => {
 });
 
 describe("J3PnLCalendar", () => {
+  it("states no month that the app did not give, and starts day 1 under Sunday (#903)", async () => {
+    const wrapper = mount(J3PnLCalendar);
+    const html = await renderToString(createSSRApp(J3PnLCalendar));
+    for (const text of [wrapper.text(), html.replace(/<[^>]*>/g, " ")]) {
+      expect(text).not.toMatch(/2026|As of|undefined/);
+    }
+    await wrapper.setProps({ days: [{ day: 1, amount: 72 }] });
+    expect(wrapper.find(".j3-pnl-cal-head > strong").exists()).toBe(false);
+    // The seven weekday names come first.
+    const grid = wrapper.get(".j3-heat-calendar").element;
+    expect(Array.from(grid.children).indexOf(wrapper.get(".j3-heat-cell").element)).toBe(7);
+    const slider = wrapper.get('[role="slider"]');
+    expect(slider.attributes("aria-valuetext")).toBe("1 · Value 72");
+    await slider.trigger("keydown", { key: "Enter" });
+    expect(wrapper.get(".j3-pnl-cal-detail > span").text()).toBe("1");
+    await wrapper.get("button.j3-plot-toggle").trigger("click");
+    expect(wrapper.text()).not.toMatch(/2026|undefined/);
+    wrapper.unmount();
+  });
+
   it("renders month net, calendar heat cells with approved v5 tokens, keyboard slider, detail readout, and table view", async () => {
     const wrapper = mount(J3PnLCalendar, {
       props: { month: "Dec 2026", currency: "USD", days: PNL_DAYS, startOffset: 2 },

@@ -545,9 +545,13 @@ const processedEntries = computed<IndexedTableRow[]>(() => {
   if (activeSort?.key) {
     const sortKey = activeSort.key;
     const factor = activeSort.direction === "desc" ? -1 : 1;
-    list = list.slice().sort((a, b) =>
-      String(a.row[sortKey] ?? "").localeCompare(String(b.row[sortKey] ?? ""), undefined, { numeric: true }) * factor,
-    );
+    list = list.slice().sort((a, b) => {
+      const left = a.row[sortKey];
+      const right = b.row[sortKey];
+      // The numeric option of localeCompare compares runs of digits, so it misplaces decimals and minus signs.
+      if (Number.isFinite(left) && Number.isFinite(right)) return (Number(left) - Number(right)) * factor;
+      return String(left ?? "").localeCompare(String(right ?? ""), undefined, { numeric: true }) * factor;
+    });
   }
   return list;
 });

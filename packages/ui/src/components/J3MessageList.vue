@@ -1086,8 +1086,22 @@ function scrollToEnd(emitEvent: boolean): void {
   }
 }
 
+/** Every day label sticks to the same place, so the next one moves over it: an earlier label hides from the first touch (A418, A432). */
+function showLastDayLabel(): void {
+  if (!viewportEl || !itemsRef.value || viewportEl.clientHeight === 0) return;
+  const labels = Array.from(itemsRef.value.children).filter(
+    (el) => el.classList.contains("j3-message-list-day") && !el.classList.contains("j3-message-list-day--unread"),
+  );
+  // The pill, not the label's row: the row has space above the pill.
+  const pills = labels.map((el) => (el.firstElementChild ?? el).getBoundingClientRect());
+  labels.forEach((el, i) => {
+    el.classList.toggle("j3-message-list-day--past", i + 1 < pills.length && pills[i + 1].top < pills[i].bottom);
+  });
+}
+
 function onViewportScroll(): void {
   if (!viewportEl) return;
+  showLastDayLabel();
   if (programmaticScrollTop !== null && Math.abs(viewportEl.scrollTop - programmaticScrollTop) < 1) {
     programmaticScrollTop = null;
     return;
@@ -1235,6 +1249,7 @@ onMounted(() => {
               scrollToEnd(false);
             }
           }
+          showLastDayLabel();
         });
         observeElement(view);
         if (contentEl) observeElement(contentEl);
@@ -1247,6 +1262,7 @@ onMounted(() => {
       }
       syncMountedRowHeights();
       restoreInitialScroll();
+      showLastDayLabel();
       if (isWindowed.value && !restoringAnchor) {
         const epoch = restoreEpoch;
         const expectedKey = rawScrollKey();
@@ -1265,6 +1281,8 @@ watch(
   },
   { flush: "pre" },
 );
+
+watch([renderedRows, carriedDay], showLastDayLabel, { flush: "post" });
 
 onBeforeUnmount(() => {
   invalidatePendingScroll();
@@ -1588,9 +1606,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
         class="j3-message-list-older"
         variant="secondary"
         @click="emit('older')"
-      >
-        Load earlier
-      </J3Button>
+      >Load earlier</J3Button>
 
       <div
         ref="logRef"

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
@@ -379,5 +381,21 @@ describe("J3Button row look (A18 B1)", () => {
     expect(start).toBeGreaterThan(-1);
     const block = css.slice(start, css.indexOf("}", start));
     expect(block).toContain("line-height: 1.37500025rem;");
+  });
+
+  it("gets its text without spaces around it in every kit component (#863)", () => {
+    // Vue keeps one space where text stands on its own line, and the label shows spaces (white-space: pre, as v1.38).
+    const dir = path.resolve(__dirname, "../src/components");
+    const padded: string[] = [];
+    let buttons = 0;
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".vue"))) {
+      const source = readFileSync(path.join(dir, file), "utf8");
+      for (const [, body] of source.matchAll(/<J3Button\b(?:"[^"]*"|[^">])*(?<!\/)>(.*?)<\/J3Button>/gs)) {
+        buttons += 1;
+        if (/^\s+[^\s<]|[^\s>]\s+$/.test(body!)) padded.push(`${file}: ${body!.trim()}`);
+      }
+    }
+    expect(buttons).toBeGreaterThan(20);
+    expect(padded).toEqual([]);
   });
 });

@@ -88,14 +88,14 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `title` | `string` | No | `"Portfolio value"` | Heading for the content. |
+| `title` | `string` | No | — | Heading and accessible name of the chart. Without it no heading shows and the accessible name is “Price chart”. |
 | `mode` | `"area" \| "candlestick"` | No | `"area"` | Use area for closing values or candlestick for open, high, low and close. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
 | `baseline` | `number` | No | — | Reference level for gains and losses. |
 | `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
 | `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `asOf` | `string` | No | — | Time of the latest price. Without it the “As of” part is left out. |
 | `source` | `string` | No | — | Origin of the displayed data. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `height` | `number` | No | `180` | Height of the visible area in pixels. |

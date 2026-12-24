@@ -312,6 +312,25 @@ it("J3Reconcile renders loading, error with retry, and empty states", async () =
   expect(empty.find(".j3-fin-empty-cap").text()).toBe("Select a wire and receipt to compare.");
 });
 
+it("J3Reconcile claims no match that the app did not state (#903)", async () => {
+  const wrapper = mount(J3Reconcile);
+  const html = await renderToString(createSSRApp(J3Reconcile));
+  for (const text of [wrapper.text(), html.replace(/<[^>]*>/g, " ")]) {
+    expect(text).toContain("Nothing to reconcile");
+    expect(text).not.toMatch(/Matched|As of|undefined/);
+  }
+  await wrapper.setProps({ left: WIRE_W12, right: RECEIPT_R12 });
+  expect(wrapper.classes()).toContain("j3-reconcile--unmatched");
+  expect(wrapper.attributes("data-state")).toBe("unmatched");
+  expect(wrapper.text()).toContain("Unmatched");
+  expect(wrapper.text()).not.toMatch(/Matched|undefined|receipt\./);
+  expect(wrapper.find(".j3-reconcile-note").exists()).toBe(false);
+  expect(wrapper.findAll(".j3-reconcile-actions button").map((b) => b.text())).toEqual(["Resolve", "Find match"]);
+  await wrapper.setProps({ state: "unmatched" });
+  expect(wrapper.get(".j3-reconcile-note").text()).toBe("Reference does not match any open receipt.");
+  wrapper.unmount();
+});
+
 it("J3Reconcile renders via SSR and hydrates cleanly without warnings", async () => {
   const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
   const App = defineComponent({
