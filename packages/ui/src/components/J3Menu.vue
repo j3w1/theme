@@ -289,7 +289,8 @@ onMounted(() => {
   }
   if (typeof matchMedia === "function") {
     const media = matchMedia("(pointer: coarse)");
-    const sync = () => { coarse.value = media.matches; };
+    // A specimen is never a sheet, so it gets no sheet filter either.
+    const sync = () => { coarse.value = media.matches && !specimen; };
     sync();
     media.addEventListener("change", sync);
     stopCoarse = () => media.removeEventListener("change", sync);
