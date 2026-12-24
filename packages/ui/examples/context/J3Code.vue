@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Example from "../J3Code.vue";
+import Example from "../gallery/J3Code.vue";
 </script>
 
 <template>

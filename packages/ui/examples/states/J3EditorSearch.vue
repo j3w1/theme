@@ -8,7 +8,7 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Matches found</small>
       <div class="docs-state-render">
-        <J3EditorSearch model-value="radius" :count="12" :index="2" :modes="['Aa']" data-j3-component="J3EditorSearch" data-j3-state="matches" />
+        <J3EditorSearch model-value="radius" :count="12" :index="2" :modes="['Aa']" />
       </div>
     </div>
     <div class="docs-state-unit">
