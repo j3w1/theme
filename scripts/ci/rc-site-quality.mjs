@@ -292,11 +292,14 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           "h1, h2, h3, h4, h5, h6, figcaption, .j3-ex-caption, .j3-plot-title",
           ".j3-money, .j3-stat-value, .j3-select-value, .j3-node-chip-line--title, .j3-terminal-t-cmd, .j3-terminal-t-path",
           ".j3-sidebar-nav-caption, .j3-ex-group",
+          // The title a component or a shown document draws for itself, and a ring's one total (A474).
+          ".j3-budget-title > strong, .j3-price-chart-title, .j3-image-viewer-title, .j3-text-viewer-title, .j3-sheet-viewer-title, .j3-doc-viewer-title",
+          ".j3-doc-viewer-sheet-head > strong, .j3-budget-ring-pct",
           "[aria-current]:not([aria-current=false]), [aria-selected=true], [aria-checked=true], [aria-pressed=true]",
         ].join(", ");
         // The one name per row, while its row also holds text that is not light.
-        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name, .j3-file-input-text strong, .j3-file-input-row .j3-file-input-name";
-        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, .j3-file-input-drop, .j3-file-input-row, tr, li";
+        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name, .j3-file-input-text strong, .j3-file-input-row .j3-file-input-name, .j3-milestone-track-stop > strong, .j3-ledger-title, .j3-reconcile-title, .j3-message-bubble-file > strong";
+        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, .j3-file-input-drop, .j3-file-input-row, .j3-milestone-track-row, .j3-ledger-row, .j3-reconcile-side, .j3-message-bubble, tr, li";
         const channels = (el) => (getComputedStyle(el).color.match(/^rgba?\(([^)]+)\)$/)?.[1] ?? "").split(",").map(Number);
         const lightInk = (el, opacity = 1) => {
           const [r, g, b, a = 1] = channels(el).map((n, k) => (k < 3 ? n * opacity : n));
@@ -360,9 +363,18 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const { dx, dy, clips } = placed(field);
           if (q.width < 2 || q.height < 4 || !inside(q, clips)) continue;
           const s = getComputedStyle(field);
-          const advance = parseFloat(s.fontSize) * 0.6;
-          const c = Math.min(text.length, Math.ceil(field.clientWidth / advance) * Math.max(1, Math.floor(field.clientHeight / (parseFloat(s.lineHeight) || q.height))));
-          frags.push({ x: q.left + dx, y: q.top + dy, w: Math.min(q.width, c * advance), h: q.height, c, light: lightInk(field, opacityOf(field)), named: true, row: field, text: "field value" });
+          // As v1.38's check measures it: one line of text, where the text starts (A474).
+          const px = (value) => parseFloat(value) || 0;
+          const pen = document.createElement("canvas").getContext("2d");
+          pen.font = s.font;
+          const advance = pen.measureText(text).width / text.length || px(s.fontSize) * 0.6;
+          const line = px(s.lineHeight) || px(s.fontSize) * 1.5;
+          const room = Math.max(1, field.clientWidth - px(s.paddingLeft) - px(s.paddingRight));
+          const c = Math.min(text.length, Math.ceil(room / advance) * Math.max(1, Math.floor(field.clientHeight / line)));
+          const w = Math.min(room, c * advance);
+          const inset = s.textAlign === "center" ? (room - w) / 2 : s.textAlign === "right" ? room - w : 0;
+          const top = field.localName === "textarea" ? px(s.paddingTop) + field.clientTop : Math.max(0, (q.height - line) / 2);
+          frags.push({ x: q.left + dx + px(s.paddingLeft) + field.clientLeft + inset, y: q.top + dy + top, w, h: Math.min(line, q.height), c, light: lightInk(field, opacityOf(field)), named: true, row: field, text: "field value" });
         }
         if (frags.length) exercised.add("white-mass");
 
