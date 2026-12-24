@@ -100,6 +100,18 @@
     min-width: 0;
     content: "";
   }
+  /* The same opt-in room for the end edge of an amount with nothing after it, under the same conditions: --j3-money-end-room
+     (issue 598, Analyst A223). With either room on, text at zoom 1.25 and 1.5 can move by one device pixel (Analyst A242). */
+  .j3-money > .j3-money-val:last-child:not(.j3-money-val--masked) {
+    margin-inline-end: calc(-1 * var(--j3-money-end-room, 0px));
+    max-width: min(100% * 99, 100% + var(--j3-money-start-room, 0px) + var(--j3-money-end-room, 0px));
+  }
+  .j3-money > .j3-money-val:last-child:not(.j3-money-val--masked)::after {
+    flex: none;
+    align-self: flex-start;
+    width: var(--j3-money-end-room, 0px);
+    content: "";
+  }
   .j3-money > .j3-money-val > .j3-money-num {
     grid-area: 1 / 1;
     flex: none;

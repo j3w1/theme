@@ -93,7 +93,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
-- J3ConfirmDialog
+- [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
 - [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
 - [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
