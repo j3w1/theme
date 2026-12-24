@@ -4350,14 +4350,6 @@ export default {
           "changed": 254,
           "maxChannelDelta": 5
         },
-        "w412-dpr1.25-s0.8": {
-          "v138Size": "490x448",
-          "kitSize": "490x448",
-          "v138Sha256": "7ae38bee08197127fff77b69584c3f120545917fa1609834e252d11b0d9d5b02",
-          "kitSha256": "bc0c946940f5769d4bff9757f0f2b5322a24f92af852c348f71d351f7d1e41a5",
-          "changed": 96,
-          "maxChannelDelta": 27
-        },
         "w412-dpr1.25-s1": {
           "v138Size": "490x478",
           "kitSize": "490x478",
@@ -4389,14 +4381,6 @@ export default {
           "kitSha256": "d098ec4ac71f90781b8a3e8348df2a6a179733a6fcc1716ed3c3485d1275ac2a",
           "changed": 377,
           "maxChannelDelta": 5
-        },
-        "w412-dpr1.5-s0.8": {
-          "v138Size": "588x537",
-          "kitSize": "588x537",
-          "v138Sha256": "f66278c92d06a69ad607084893e0f4df1cad7b8b471e611bfda50615543ef51f",
-          "kitSha256": "f4857edda577987a582095957728103fec43a318d5b6d9ee1b5a06c9c91f504a",
-          "changed": 114,
-          "maxChannelDelta": 48
         },
         "w412-dpr1.5-s1": {
           "v138Size": "588x573",
@@ -4550,14 +4534,6 @@ export default {
           "changed": 377,
           "maxChannelDelta": 5
         },
-        "w412-touch-dpr1.5-s0.8": {
-          "v138Size": "594x537",
-          "kitSize": "594x537",
-          "v138Sha256": "8fc94f0b9ad6cdfad4a637c9d7038d9c682a5737111b99d805b338992fb8148d",
-          "kitSha256": "46d14da9ea285dbfd335ca5eea46b592266722b22a0e839ae5ef73ba71fee943",
-          "changed": 114,
-          "maxChannelDelta": 48
-        },
         "w412-touch-dpr1.5-s1": {
           "v138Size": "594x573",
           "kitSize": "594x573",
@@ -4629,6 +4605,48 @@ export default {
           "kitSha256": "368c2be2e36744f0c4d78ebad330bfbf9c092c059f8dcb2e7ee6dea7e9d6cef2",
           "changed": 959,
           "maxChannelDelta": 5
+        }
+      }
+    },
+    {
+      "id": "a335-unmatched-w412-dpr1-25-s0-8",
+      "ruling": "Analyst A335; A42 / D-048; A54.2: same bytes in hosted runs 51514820595 and 51514820582",
+      "cause": "A42 decimals colour: 88 px, step at most 5; plus 1 px in the crop's last column (A48). A335: J3Money's scroll box (#504) cuts the last device pixel column of the Diff amount at text 0.8; the stacked card has no guaranteed free pixel after it (A223): 7 px, largest step 27.",
+      "removalTrigger": "permanent",
+      "state": "unmatched",
+      "pixels": {
+        "w412-dpr1.25-s0.8": {
+          "v138Size": "490x448",
+          "kitSize": "490x448",
+          "v138Sha256": "7ae38bee08197127fff77b69584c3f120545917fa1609834e252d11b0d9d5b02",
+          "kitSha256": "bc0c946940f5769d4bff9757f0f2b5322a24f92af852c348f71d351f7d1e41a5",
+          "changed": 96,
+          "maxChannelDelta": 27
+        }
+      }
+    },
+    {
+      "id": "a335-unmatched-w412-dpr1-5-s0-8",
+      "ruling": "Analyst A335; A42 / D-048; A54.2: same bytes in hosted runs 51514820595 and 51514820582",
+      "cause": "A42 decimals colour: 108 px, step at most 5. A335: J3Money's scroll box (#504) cuts the last device pixel column of the Diff amount at text 0.8; the stacked card has no guaranteed free pixel after it (A223): 6 px, largest step 48.",
+      "removalTrigger": "permanent",
+      "state": "unmatched",
+      "pixels": {
+        "w412-dpr1.5-s0.8": {
+          "v138Size": "588x537",
+          "kitSize": "588x537",
+          "v138Sha256": "f66278c92d06a69ad607084893e0f4df1cad7b8b471e611bfda50615543ef51f",
+          "kitSha256": "f4857edda577987a582095957728103fec43a318d5b6d9ee1b5a06c9c91f504a",
+          "changed": 114,
+          "maxChannelDelta": 48
+        },
+        "w412-touch-dpr1.5-s0.8": {
+          "v138Size": "594x537",
+          "kitSize": "594x537",
+          "v138Sha256": "8fc94f0b9ad6cdfad4a637c9d7038d9c682a5737111b99d805b338992fb8148d",
+          "kitSha256": "46d14da9ea285dbfd335ca5eea46b592266722b22a0e839ae5ef73ba71fee943",
+          "changed": 114,
+          "maxChannelDelta": 48
         }
       }
     },
