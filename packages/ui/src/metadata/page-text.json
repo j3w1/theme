@@ -7870,7 +7870,7 @@
           "id": "setup",
           "title": "Set up Portlight docs",
           "paragraphs": [
-            "Use the optional docs entry for the site shell. Keep application controls in the core entry. VitePress is optional for the site.",
+            "Use the optional docs entry for the site shell. Keep application controls in the core entry. VitePress is an optional peer for the site.",
             "Write the task first. Show one result per step. Capture the same invented record on desktop and phone, keep the controls visible and give the image a useful text alternative."
           ],
           "bullets": []

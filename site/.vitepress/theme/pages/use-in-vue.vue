@@ -364,7 +364,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-sample > output {
   color: var(--color-v5-text);
-  font-size: var(--v5-type-font-ui);
+  font-size: 0.75rem;
 }
 
 .docs-value,
