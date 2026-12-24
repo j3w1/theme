@@ -76,6 +76,11 @@
     transition: none;
   }
 
+  /* Drawn in place, a closed dialog has no content and shows no empty frame. */
+  .j3-dialog.j3-dialog--inline:not(:has(> .j3-dialog-content)) {
+    display: none;
+  }
+
   .j3-dialog.j3-dialog--inline.j3-dialog--md {
     width: min(100%, 560px);
   }

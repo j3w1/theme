@@ -43,6 +43,10 @@ test("J3CommandPalette modal lifecycle, keyboard navigation, filtering, highligh
   await expect(specActive.locator("[role='option']")).toHaveCSS("color", V138.heading);
   await expect(specActive.locator(".j3-command-palette-scroll")).toHaveCSS("border-bottom-color", V138.control);
 
+  // A closed specimen draws nothing, not even its frame.
+  await expect(root.locator("#specimen-closed")).toHaveCount(1);
+  await expect(root.locator("#specimen-closed")).toBeHidden();
+
   const specEmpty = root.locator("#specimen-empty");
   await expect(specEmpty.locator("p[role='status']")).toHaveText("No matches. Try a shorter search.");
 

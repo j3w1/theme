@@ -7,7 +7,7 @@ import StateGrid from "../parts/StateGrid.vue";
   <StateGrid>
     <div class="docs-state-unit">
       <small>Hover (#0d0707 lift)</small>
-      <div class="docs-state-render docs-state-render--hug docs-state-render--hover">
+      <div class="docs-state-render docs-state-render--hug">
         <J3Menu label="Actions" :items="[{ label: 'Rename', icon: 'edit', keys: ['F2'] }]" />
       </div>
     </div>

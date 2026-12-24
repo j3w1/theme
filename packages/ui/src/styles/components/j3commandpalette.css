@@ -48,6 +48,11 @@
     animation: none;
   }
 
+  /* Drawn in place, a closed palette has no content and shows no empty frame. */
+  .j3-command-palette.j3-command-palette--inline:not(:has(> .j3-command-palette-content)) {
+    display: none;
+  }
+
   .j3-command-palette *,
   .j3-command-palette *::before,
   .j3-command-palette *::after {
