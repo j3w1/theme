@@ -1,4 +1,4 @@
 {
   "state": "no-entries",
-  "selector": ".docs-state-unit:nth-child(1) > .docs-state-render > *"
+  "selector": ".docs-state-unit:nth-child(1) .j3-docs-search-trigger"
 }
