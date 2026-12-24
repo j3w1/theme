@@ -4,6 +4,7 @@ import J3Checkbox from "../components/J3Checkbox.vue";
 import J3Code from "../components/J3Code.vue";
 import J3Icon from "../components/J3Icon.vue";
 import J3ScrollArea from "../components/J3ScrollArea.vue";
+import { EXTERNAL_LINK_SUFFIX } from "./external-link";
 import type { J3MarkdownBlock, J3MarkdownCallout, J3MarkdownInline } from "./markdown";
 
 /**
@@ -46,7 +47,7 @@ function inlines(nodes: readonly J3MarkdownInline[]): VNodeChild[] {
         return node.external
           ? h("a", {
             class: "j3-prose-link j3-prose-link--external", href: node.href, target: "_blank", rel: "noopener noreferrer",
-            "aria-label": `${textOf(node.children)} (opens in new tab)`,
+            "aria-label": textOf(node.children) + EXTERNAL_LINK_SUFFIX,
           }, [h("span", { class: "j3-prose-ink" }, inlines(node.children)), external()])
           : h("a", { class: "j3-prose-link", href: node.href }, [h("span", { class: "j3-prose-ink" }, inlines(node.children))]);
     }
