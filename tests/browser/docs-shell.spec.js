@@ -1142,7 +1142,7 @@ test(
 
 test(
   "the forms page keeps a draft through a failed save and moves focus to each result",
-  scope(["pattern-forms"], "Invalid tag, failed save, retry and confirmation on the simulated release form."),
+  scope(["pattern-forms"], "Invalid tag, failed save, retry and confirmation on the simulated release form, Reset with an emptied number field, and focus after a repeated row is removed."),
   async ({ page }) => {
     await page.goto(`${origin}forms/`, { waitUntil: "networkidle" });
     const tag = page.getByRole("textbox", { name: "Release tag" });
@@ -1158,14 +1158,33 @@ test(
     await expect(retry).toBeFocused();
     await expect(tag).toHaveValue("v5.1.0");
     await retry.click();
+    // The button that shows the progress takes the focus until the result is there.
+    await expect(saveDraft).toBeFocused();
     const saved = page.getByRole("status").filter({ hasText: "Draft v5.1.0 saved with 4 workers." });
     await expect(saved).toBeFocused();
+
+    // Reset also replaces a field that was emptied and never became a number.
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    const workers = page.getByRole("spinbutton", { name: "Workers", exact: true });
+    await workers.fill("");
+    await workers.blur();
+    await expect(workers).toHaveAttribute("aria-invalid", "true");
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(workers).toHaveValue("4");
+    await expect(workers).not.toHaveAttribute("aria-invalid", "true");
+
+    const add = page.getByRole("button", { name: "Add check" });
+    await add.click();
+    await page.getByRole("button", { name: "Remove check 1" }).press("Enter");
+    await expect(page.getByRole("button", { name: "Remove check 2" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(add).toBeFocused();
   },
 );
 
 test(
   "the tables page keeps checked rows through a filter, and the chat page filters its list",
-  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, the letters and name of the open chat's avatar, and the pressed chat filter with an empty search."),
+  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, focus after the table's Retry, the letters and name of the open chat's avatar, and the pressed chat filter with an empty search."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}tables-and-filters/`, { waitUntil: "networkidle" });
@@ -1180,6 +1199,12 @@ test(
     await expect(queue.getByRole("row", { name: /Shelf markers/ })).toHaveCount(0);
     await expect(selected).toBeVisible();
 
+    const states = page.getByRole("radiogroup", { name: "Table state" });
+    await states.getByRole("radio", { name: "Error" }).click();
+    await page.getByRole("button", { name: "Retry" }).press("Enter");
+    await expect(states.getByRole("radio", { name: "Ready" })).toBeFocused();
+    await expect(states.getByRole("radio", { name: "Ready" })).toBeChecked();
+
     await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
     // The thread's avatar shows the open chat's letters, and speaks its whole name.
     await expect(page.locator(".is-thread").getByRole("img", { name: "Pedidos Arequipa", exact: true }).first()).toHaveText("PA");
@@ -1189,6 +1214,23 @@ test(
     await expect(list.getByText("Mei Chen")).toHaveCount(0);
     await list.getByRole("textbox", { name: "Search chats" }).fill("no such chat");
     await expect(list.getByText("No chats match.")).toBeVisible();
+  },
+);
+
+test(
+  "the finance page gives its converter, budget and calendar the values they show",
+  scope(["pattern-finance"], "The converter's fee and received amount, the budget's period and the weekday column of December 1, 2026."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}finance-patterns/`, { waitUntil: "networkidle" });
+    // 10,000 less the 0.25% fee, at 7.2485.
+    await expect(page.locator(".j3-fxc-result-val")).toContainText("72,303.79");
+    await expect(page.locator(".j3-fxc-fee")).toContainText("25.00");
+    await expect(page.getByText("Dec 2026 · day 14 of 31")).toBeVisible();
+    const calendar = page.locator('[data-j3-cmp="J3PnLCalendar"]');
+    const first = await calendar.locator(".j3-heat-cell").first().boundingBox();
+    const tuesday = await calendar.getByText("Tue", { exact: true }).boundingBox();
+    expect(Math.abs(first.x + first.width / 2 - tuesday.x - tuesday.width / 2)).toBeLessThan(2);
   },
 );
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import {
   J3Avatar, J3ChatRow, J3Chip, J3Composer, J3IconButton, J3MessageList, J3ScrollArea, J3SearchField, J3Status,
   type J3ChatRowProps, type J3MessageItem,
@@ -62,6 +62,8 @@ const thread = ref<J3MessageItem[]>([
   { id: 9, day: "Today", sender: "Rosa", image: carton, text: "Las cajas ya están rotuladas.", lang: "es", time: "10:42", forward: true },
 ]);
 const draft = ref("");
+// Text typed for one chat is not sent to another.
+watch(open, () => { draft.value = ""; });
 function send(text: string) {
   thread.value.push({ id: thread.value.length + 1, day: "Today", own: true, text, time: "10:45", state: "sent" });
   draft.value = "";
