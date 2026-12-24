@@ -43,7 +43,7 @@
   .j3-inline-edit > .j3-inline-edit-trigger {
     flex: 0 1 auto;
     min-width: 0;
-    line-height: inherit; /* v1.38's .btn.ghost takes the body line height; 22 px moves the label at some scales (#678). */
+    line-height: inherit; /* As v1.38's ghost button; J3Button's 22 px moves the label at some text scales (A280, #678). */
   }
   .j3-inline-edit > .j3-inline-edit-trigger > .j3-inline-edit-value {
     min-width: 0;
