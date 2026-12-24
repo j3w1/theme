@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Menu
+# @j3w1/ui 5.0.0 — J3Menu
 
-Theme 5.0.0-alpha.0 · Navigation > Commands
+Theme 5.0.0 · Navigation > Commands
 
 [Documentation](https://j3w1.github.io/theme/components/j3menu/)
 

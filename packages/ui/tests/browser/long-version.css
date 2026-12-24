@@ -1,0 +1,6 @@
+/* A bar sample with this class shows a longer version, such as 5.0.0-alpha.0. The stamp moves into the More popover only
+   when it is wider than the More button, and a short version like 5.0.0 is not. */
+.long-version .j3-app-bar-stamp-full::after,
+.long-version .j3-app-bar-stamp-short::after {
+  content: "-alpha.0";
+}

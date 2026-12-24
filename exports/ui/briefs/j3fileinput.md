@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3FileInput brief
+# @j3w1/ui 5.0.0 — J3FileInput brief
 
-Theme 5.0.0-alpha.0 · Forms > Pickers and ranges
+Theme 5.0.0 · Forms > Pickers and ranges
 
 Import `J3FileInput` from `@j3w1/ui`.
 

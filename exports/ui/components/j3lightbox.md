@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Lightbox
+# @j3w1/ui 5.0.0 — J3Lightbox
 
-Theme 5.0.0-alpha.0 · Documents and media > Viewers
+Theme 5.0.0 · Documents and media > Viewers
 
 [Documentation](https://j3w1.github.io/theme/components/j3lightbox/)
 

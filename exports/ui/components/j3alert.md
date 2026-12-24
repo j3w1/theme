@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Alert
+# @j3w1/ui 5.0.0 — J3Alert
 
-Theme 5.0.0-alpha.0 · Feedback > Messages
+Theme 5.0.0 · Feedback > Messages
 
 [Documentation](https://j3w1.github.io/theme/components/j3alert/)
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Ledger brief
+# @j3w1/ui 5.0.0 — J3Ledger brief
 
-Theme 5.0.0-alpha.0 · Finance > Ledger
+Theme 5.0.0 · Finance > Ledger
 
 Import `J3Ledger` from `@j3w1/ui`.
 

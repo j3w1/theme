@@ -87,6 +87,7 @@ import {
 // C4 components: one import statement each (C4 coordinator).
 import { J3MessageBubble, J3MessageList } from "../../src/index";
 import { J3ChatRow, J3Composer } from "../../src/index";
+import "./long-version.css";
 
 // One instance of every component in the focus table, each in a box named after it, so the check can find each part the focus
 // table lists. A standalone J3Button is the reference for the popover's default trigger.
@@ -222,7 +223,7 @@ createApp(() => [
     h(J3AppBar, { brand: "App" }),
     h(
       J3AppBar,
-      { style: "width: 166px; margin-top: 8px" },
+      { class: "long-version", style: "width: 166px; margin-top: 8px" },
       { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
     ),
   ]),
