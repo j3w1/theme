@@ -522,12 +522,10 @@ test(
       const svg = plot.locator("svg");
       await expect(svg).toHaveAttribute("viewBox", `0 0 ${width} 180`);
       expect(await svg.evaluate((node) => node.outerHTML)).not.toMatch(/NaN|Infinity/);
-      // Read in one call: the page may still move between two.
-      const { dates, box } = await svg.evaluate((node) => ({
-        dates: [...node.querySelectorAll(":scope > text")].map((text) => text.getBoundingClientRect().toJSON()),
-        box: node.getBoundingClientRect().toJSON(),
-      }));
+      const dates = await svg.locator(":scope > text").evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()));
       expect(dates.length).toBeGreaterThan(0);
+      const box = await svg.boundingBox();
       for (const [index, date] of dates.entries()) {
         expect(date.left).toBeGreaterThanOrEqual(index ? dates[index - 1].right : box.x);
         expect(date.right).toBeLessThanOrEqual(box.x + box.width);

@@ -716,4 +716,61 @@ describe("data table rows without an ID, and rows listed more than once", () => 
       expect(table.emitted("update:selected")).toBeUndefined();
     } finally { table.unmount(); }
   });
+
+  it.each([
+    { how: "together with the empty list", selected: [0, 2], shown: ["true", undefined, "true"] },
+    { how: "after the empty list", selected: [0, 2], shown: ["true", undefined, "true"] },
+    { how: "together with the empty list", selected: [0, 1], shown: ["true", "true", undefined] },
+  ])("reads a selection of $selected.length keys set $how as meant for the next rows", async ({ how, selected, shown }) => {
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: [{ name: "A" }, { name: "B" }, { name: "C" }] as J3TableRow[], selectRows: true, selected: [] as number[] },
+    });
+    try {
+      await table.get("tbody button.j3-checkbox-control").trigger("click");
+      await table.setProps({ selected: [0] });
+      if (how.startsWith("after")) await table.setProps({ rows: [] });
+      await table.setProps({ rows: [], selected });
+      await table.setProps({ rows: [{ name: "D" }, { name: "E" }, { name: "F" }] });
+      expect(ticks(table)).toEqual(shown);
+      expect(table.emitted("update:selected")).toEqual([[[0]]]);
+    } finally { table.unmount(); }
+  });
+
+  it("ticks no new row when an old selection holds a number through an empty list", async () => {
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: [{ name: "A" }] as J3TableRow[], selectRows: true, selected: [0, 2] },
+    });
+    try {
+      await table.setProps({ rows: [] });
+      await table.setProps({ rows: [{ name: "D" }, { name: "E" }] });
+      expect(ticks(table)).toEqual([undefined, undefined]);
+    } finally { table.unmount(); }
+  });
+
+  it.each([
+    { back: true, shown: ["true"], reported: [[[0]]] },
+    { back: false, shown: [undefined], reported: [[[0]], [[]]] },
+  ])("keeps a late answer that comes while the list is empty (same row back: $back)", async ({ back, shown, reported }) => {
+    const rows: J3TableRow[] = [{ name: "A" }];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows, selectRows: true, selected: [] as number[] } });
+    try {
+      await table.get("tbody button.j3-checkbox-control").trigger("click");
+      await table.setProps({ rows: [] });
+      await table.setProps({ selected: [0] });
+      expect(table.emitted("update:selected")).toEqual([[[0]]]);
+      await table.setProps({ rows: back ? [...rows] : [{ name: "B" }] });
+      expect(ticks(table)).toEqual(shown);
+      expect(table.emitted("update:selected")).toEqual(reported);
+    } finally { table.unmount(); }
+  });
+
+  it("skips an undefined entry and still selects the rows after it", async () => {
+    const rows = [undefined, { id: "a", name: "A" }, null, { id: "b", name: "B" }] as unknown as J3TableRow[];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows, selectRows: true } });
+    try {
+      expect(table.findAll("tbody tr")).toHaveLength(2);
+      await table.findAll("tbody tr")[1]!.get("button.j3-checkbox-control").trigger("click");
+      expect(table.emitted("update:selected")).toEqual([[["b"]]]);
+    } finally { table.unmount(); }
+  });
 });

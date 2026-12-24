@@ -353,8 +353,9 @@ function recomputeRowIdentity(together = false): void {
   }
   for (const number of numberByOwner.values()) taken.add(number);
 
-  // The first rows are the ones that the selection was made for. A later row must not get a tick by its number.
-  const firstRows = !previous.entries.length;
+  // The first rows are the ones that the selection was made for, so the next free number may be a selected one. It may
+  // not while an earlier row still holds a key: that shifts the numbers, and a row would get another one's tick.
+  const firstRows = !previous.entries.length && !reserved.size;
   const selectedKeys = new Set(knownSelected);
   const refByKey = new Map<J3TableRowKey, RowRef>();
   const keyByOwner = new Map<RowOwner, J3TableRowKey>();
@@ -399,7 +400,8 @@ function recomputeRowIdentity(together = false): void {
   const meaning = new Map<J3TableRowKey, RowRef>();
   for (const id of knownSelected) {
     const before = previous.meaning.get(id);
-    const ref = together ? refByKey.get(id) ?? before : before ?? refByKey.get(id);
+    // A new selection for an empty list means the rows that come next, not the ones that left.
+    const ref = together ? refByKey.get(id) ?? (rows.length ? before : undefined) : before ?? refByKey.get(id);
     if (ref !== undefined) meaning.set(id, current(ref));
   }
   reports = reports.map((report) => ({
@@ -412,9 +414,11 @@ function recomputeRowIdentity(together = false): void {
 
 // The parent changed only the selection, on its own account.
 function readSelection(next: readonly J3TableRowKey[]): Map<J3TableRowKey, RowRef> {
-  const { meaning, refByKey } = rowIdentity.value;
+  const { entries, meaning, refByKey } = rowIdentity.value;
   const keys = new Set(next);
   const means = new Map<J3TableRowKey, RowRef>();
+  // With no rows listed, the keys mean the rows that come next.
+  if (!entries.length) return means;
   for (const id of next) {
     // A key that was there before still means its row, unless that row is now also selected under its new key.
     const key = meaning.has(id) ? resolveSelected(id) : id;
@@ -465,7 +469,10 @@ watch(
     const resolved = resolveSelection(next);
     const moved = rowsChanged && !sameItems(resolved, shownSelected);
     // An empty list is often one that is loading: it says nothing about the ticked rows yet.
-    if (rowsChanged && !rowIdentity.value.entries.length) return;
+    if (!rowIdentity.value.entries.length) {
+      if (keysChanged || isAnswer) shownSelected = next;
+      return;
+    }
     shownSelected = resolved;
     if (!isAnswer && !moved) return;
     // Say nothing when the parent already has these keys, or when it still has a newer report to answer.
