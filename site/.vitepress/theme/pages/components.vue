@@ -48,7 +48,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
         <template v-for="subgroup in group.subgroups" :key="subgroup.name">
           <div class="docs-overview-caption">{{ subgroup.name }}</div>
           <div class="docs-overview-grid">
-            <a v-for="component in subgroup.components" :key="component.name" :href="withBase(component.path)">
+            <a v-for="component in subgroup.components" :key="component.name" class="docs-overview-card" :href="withBase(component.path)">
               <strong><J3Match :text="component.name" :query="query" /></strong>
               <span><J3Match :text="component.purpose" :query="query" /></span>
             </a>
@@ -120,7 +120,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   padding-inline-start: var(--v5-size-space-8);
 }
 
-.docs-overview-grid > a {
+.docs-overview-card {
   display: grid;
   align-content: start;
   gap: var(--v5-size-space-4);
@@ -137,22 +137,22 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   line-height: 24px;
 }
 
-.docs-overview-grid > a > span {
+.docs-overview-card > span {
   font-size: var(--v5-type-font-caption);
   line-height: 1.5;
 }
 
-.docs-overview-grid > a:hover {
+.docs-overview-card:hover {
   border-color: var(--color-v5-active);
   background: var(--color-v5-hover);
 }
 
-.docs-overview-grid > a:focus-visible {
+.docs-overview-card:focus-visible {
   outline: 1px solid var(--color-v5-focus);
   outline-offset: -1px;
 }
 
-.docs-overview-grid > a:is(:hover, :focus-visible) strong {
+.docs-overview-card:is(:hover, :focus-visible) strong {
   color: var(--color-v5-heading);
 }
 

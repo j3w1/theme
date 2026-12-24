@@ -37,7 +37,7 @@ const css = (rows: readonly (readonly string[])[]) =>
       <!-- Drawn, not live: a real scrollbar leaves these states as soon as the pointer does. -->
       <J3Grid :min="140" :gap="12">
         <J3Stack v-for="state in ['Rest', 'Indicator', 'Expanded', 'Pressed / drag']" :key="state">
-          <small>{{ state }}</small>
+          <small class="docs-state-label">{{ state }}</small>
           <div class="docs-held" role="img" :aria-label="`Scrollbar state: ${state}`">
             <div v-for="n in 7" :key="n" class="docs-log-row">Row {{ n }}</div>
             <div v-if="state !== 'Rest'" :class="['docs-held-gutter', { 'is-expanded': state !== 'Indicator' }]">
@@ -125,7 +125,7 @@ h3 > small {
   margin-top: var(--v5-size-space-12);
 }
 
-.docs-scrollbar small {
+.docs-state-label {
   line-height: 1.5;
 }
 

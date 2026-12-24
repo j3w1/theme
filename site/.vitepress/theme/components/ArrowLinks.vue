@@ -18,7 +18,7 @@ const trimArrow = (link: unknown) => {
 <template>
   <div class="docs-arrow-links">
     <a v-for="link in links" :key="link.href + link.label" :ref="trimArrow" :href="link.href" class="j3-prose-link">
-      <span class="j3-prose-ink">{{ link.label }}</span><J3Icon name="arrow" class="docs-arrow" />
+      <span class="j3-prose-ink docs-arrow-label">{{ link.label }}</span><J3Icon name="arrow" class="docs-arrow" />
     </a>
   </div>
 </template>
@@ -37,7 +37,12 @@ const trimArrow = (link: unknown) => {
   align-items: center;
   gap: var(--v5-size-link-icon-gap);
   /* The kit pads a link for its reach. The row stays one line high. */
-  margin-block: -0.4em;
+  margin-block: -0.2em;
+}
+
+/* One padding is enough: a second one moves the underline a pixel off v1.38's. */
+.docs-arrow-links > a > .docs-arrow-label {
+  padding-block: 0;
 }
 
 .docs-arrow {

@@ -49,9 +49,9 @@ const tags = (icon: IconEntry) => {
       <div v-if="shown.length" class="docs-icon-set">
         <div v-for="icon in shown" :id="`icon-${icon.name}`" :key="icon.name">
           <J3HoverCard :label="`Icon ${icon.name}`">
-            <button type="button" :class="['docs-icon-name', { 'is-rose': ROSE_NAMES.includes(icon.name) }]">
+            <a :href="`#icon-${icon.name}`" :class="['docs-icon-name', { 'is-rose': ROSE_NAMES.includes(icon.name) }]">
               <J3Icon :name="icon.name" :brand="brand" :size="16" /><code><J3Match :text="icon.name" :query="query" /></code>
-            </button>
+            </a>
             <template #card>
               <dl class="docs-icon-card">
                 <dt>Preview</dt><dd><J3Icon :name="icon.name" :brand="brand" :size="24" /></dd>
@@ -79,7 +79,7 @@ const tags = (icon: IconEntry) => {
     </template>
 
     <template #section-glyphs-vs-icons>
-      <J3Cluster>
+      <J3Cluster class="docs-frame">
         <J3Status v-for="state in STATES" :key="state" :state="state" />
         <J3Status state="ok" tone="violet" label="Violet" />
         <J3Status state="review" tone="bright" label="Bright" />
@@ -116,16 +116,14 @@ const tags = (icon: IconEntry) => {
   display: inline-flex;
   align-items: center;
   gap: var(--v5-size-link-icon-gap);
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--color-v5-rose);
-  font: inherit;
+  text-decoration: none;
 }
 
 .docs-icon-name > code {
   color: var(--color-v5-link);
-  font-size: calc(var(--v5-type-font-ui) * 0.97);
+  font-family: var(--v5-type-mono);
+  font-size: var(--v5-type-font-inline);
   text-decoration: underline 1px var(--color-v5-control);
   text-underline-offset: 3px;
 }
@@ -136,6 +134,17 @@ const tags = (icon: IconEntry) => {
 
 .docs-icon-name:hover > code {
   color: var(--color-v5-heading);
+}
+
+.docs-frame {
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-primary);
+}
+
+@media (max-width: 600px) {
+  .docs-frame {
+    padding: var(--v5-size-space-10);
+  }
 }
 
 .docs-icon-copy {
