@@ -44,22 +44,12 @@ function retry() {
 }
 onUnmounted(() => clearTimeout(timer));
 
-const tableCode = `<script setup lang="ts">
-const columns = [
-  { key: "label", label: "Order" },
-  { key: "count", label: "Items", numeric: true },
-  { key: "state", label: "Status" },
-];
-const matching = computed(() => orders.filter((order) =>
-  (filter.value === "All" || order.state === filter.value.toLowerCase())
-  && order.label.toLowerCase().includes(query.value.toLowerCase())));
-</${"script"}>
+const tableCode = `const columns = [{ key: "label", label: "Order" }, { key: "count", label: "Items", numeric: true }, { key: "state", label: "Status" }];
+const matching = computed(() => orders.filter((order) => (filter.value === "All" || order.state === filter.value.toLowerCase()) && order.label.toLowerCase().includes(query.value.toLowerCase())));
 
-<template>
-  <J3FilterBar v-model="query" v-model:active="filter" :filters="['All', 'Review', 'Failed']" :count="matching.length" />
-  <J3DataTable :columns="columns" :rows="matching" row-key="id"
-    select-rows v-model:selected="selected" v-model:sort="sort" @bulk="review" />
-</template>`;
+<J3DataTable :columns="columns" :rows="matching" row-key="id"
+  select-rows v-model:selected="selected" v-model:sort="sort"
+  @bulk="review" />`;
 </script>
 
 <template>

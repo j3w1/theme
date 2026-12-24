@@ -117,7 +117,7 @@ const DOC_PAGES = Object.freeze([
   },
   // Their sections come from page-text.json, one for each component that ships.
   ...GALLERY_FAMILIES.map(({ id, path, icon }) => ({ id, kind: "gallery", path, group: "Specimen gallery", subgroup: null, tab: "Components", icon })),
-  { id: "forms", kind: "doc", path: "/forms/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("field-layout", "Release settings"), section("keep-on-failure", "What to keep on failure"), section("repeating-fields", "Repeating fields"), section("settings-forms", "Admin and settings forms")] },
+  { id: "forms", kind: "doc", path: "/forms/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("field-layout", "Release settings"), section("what-to-keep-on-failure", "What to keep on failure"), section("repeating-fields", "Repeating fields"), section("settings-forms", "Admin and settings forms")] },
   { id: "tables-and-filters", kind: "doc", path: "/tables-and-filters/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("sorting-and-filtering", "Sorting, filter bar and row selection"), section("empty-and-loading", "Empty, loading, skeleton and error states")] },
   { id: "chat", kind: "doc", path: "/chat/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("messages", "Messages"), section("rules", "Type by role"), section("desktop-layout", "Desktop layout"), section("phone-layout", "Phone layout")] },
   { id: "dashboards", kind: "doc", path: "/dashboards/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("trade", "Trade operations"), section("shipping", "Shipping"), section("developer", "Developer workboard")] },

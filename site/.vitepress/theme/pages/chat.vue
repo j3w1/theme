@@ -47,7 +47,7 @@ const search = ref("");
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links">
+  <DocPageTemplate :model="model" related="none">
     <template #section-messages>
       <div class="docs-inbox">
         <div role="group" aria-label="Conversations">

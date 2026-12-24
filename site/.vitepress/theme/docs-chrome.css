@@ -548,6 +548,11 @@ body {
   max-width: 960px;
 }
 
+/* A guide that shows a whole app takes the gallery width; its reading text keeps the guide width. */
+.docs-main--app :is(.docs-page-head, .docs-section > p) {
+  max-width: 760px;
+}
+
 /* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
 .docs-gallery-body {
   gap: 26px;

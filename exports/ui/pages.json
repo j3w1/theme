@@ -8557,17 +8557,13 @@
         {
           "id": "desktop-layout",
           "title": "Desktop layout",
-          "paragraphs": [
-            "Keep the chat list beside the open thread. Search and the filters narrow the list without closing the thread."
-          ],
+          "paragraphs": [],
           "bullets": []
         },
         {
           "id": "phone-layout",
           "title": "Phone layout",
-          "paragraphs": [
-            "Show the list and the thread as separate screens. The New chat button floats over the list, and the last row scrolls clear of it."
-          ],
+          "paragraphs": [],
           "bullets": []
         }
       ],
@@ -9777,7 +9773,7 @@
           "bullets": []
         },
         {
-          "id": "keep-on-failure",
+          "id": "what-to-keep-on-failure",
           "title": "What to keep on failure",
           "paragraphs": [
             "Hold the tag and worker count in the form. Reject an invalid draft before making the request. Keep the submit button in place while saving and block a second submission.",

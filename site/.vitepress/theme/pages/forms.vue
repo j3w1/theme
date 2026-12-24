@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, useTemplateRef, type ComponentPublicInstance } from "vue";
 import {
-  J3Button, J3Cluster, J3Code, J3ErrorState, J3Icon, J3NumberField, J3Progress, J3SettingsPanel, J3Stack, J3TextField,
-  type J3SettingsChange, type J3SettingsSection, type J3SettingsValue,
+  J3Button, J3Cluster, J3Code, J3ErrorState, J3Icon, J3NumberField, J3Progress, J3RadioGroup, J3Select, J3SettingsPanel,
+  J3Stack, J3Switch, J3TextField,
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
@@ -61,26 +61,17 @@ function reset() {
 let nextCheck = 2;
 const checks = ref([{ id: 1, name: "Review label" }]);
 
-const settings = ref<Record<string, J3SettingsValue>>({ name: "North Pier Desk", files: true, rates: true, language: "English" });
-const section = ref("capabilities");
-const sections = computed<J3SettingsSection[]>(() => [
-  { id: "general", group: "workspace", label: "General", rows: [
-    { id: "name", title: "Workspace name", help: "Shown in exported ledgers.", control: "text", value: settings.value.name },
-  ] },
-  { id: "capabilities", group: "workspace", label: "Capabilities", icon: "grid", rows: [
-    { id: "files", title: "Create and edit files", tag: "Local only", help: "Export packing lists and invoices to disk.", control: "switch", value: settings.value.files },
-    { id: "rates", title: "Fetch reference rates while exporting", help: "Pull the latest quotes into workbooks.", control: "switch", value: settings.value.rates, parent: "files" },
-    { id: "language", title: "Spoken language", help: "Used for voice summaries.", control: "select", value: settings.value.language, options: ["English", "Spanish", "Mandarin"] },
-  ] },
-]);
-function applySetting({ id, value }: J3SettingsChange) {
-  settings.value = { ...settings.value, [id]: value };
-}
+const settings = ref({ gaps: true, wallpaper: "Black", workspaces: 14, scheme: "Ember", layout: "Short", folder: "~/.config/j3w1-theme" });
+const settingRows = [
+  { label: "Smart gaps", help: "Collapse outer gaps for a single window." },
+  { label: "Wallpaper", help: "Choose the canvas." },
+  { label: "Workspaces", help: "Limit open views." },
+  { label: "Colour", help: "Choose an editor palette." },
+  { label: "Layout", help: "Choose the view." },
+  { label: "Config", help: "Local configuration folder." },
+];
 
 const formCode = `<script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3NumberField, J3TextField } from "@j3w1/ui";
-
 const tag = ref("v5.0.0");
 const workers = ref(4);
 const valid = ref(true);
@@ -88,19 +79,22 @@ const saving = ref(false);
 const error = ref("");
 </${"script"}>
 
-<template>
-  <form @submit.prevent="save">
-    <J3TextField v-model="tag" label="Release tag" :error="error" />
-    <J3NumberField v-model="workers" label="Workers" :min="1" :max="12" @validity="valid = $event" />
-    <J3Button type="submit" variant="primary" :loading="saving">Save draft</J3Button>
-  </form>
-</template>`;
+<form @submit.prevent="save">
+  <J3TextField v-model="tag" label="Release tag" :error="error" />
+  <J3NumberField v-model="workers" label="Workers"
+    :min="1" :max="12" @validity="valid = $event" />
+  <J3Button type="submit" variant="primary" :loading="saving">
+    Save draft
+  </J3Button>
+</form>`;
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links">
-    <template #section-field-layout>
-      <J3Button class="docs-start" @click="reset">Reset</J3Button>
+  <DocPageTemplate :model="model" related="links" class="docs-forms">
+    <template #intro><p>{{ model.sections[0].paragraphs[0] }}</p></template>
+
+    <template #body-field-layout>
+      <J3Button class="docs-reset" @click="reset">Reset</J3Button>
       <div class="docs-recipe">
         <div class="docs-recipe-top">
           <span>theme / release draft</span>
@@ -139,7 +133,7 @@ const error = ref("");
       </div>
     </template>
 
-    <template #section-keep-on-failure>
+    <template #section-what-to-keep-on-failure>
       <J3Code lang="vue" label="vue · form excerpt" :text="formCode" />
     </template>
 
@@ -154,7 +148,20 @@ const error = ref("");
     </template>
 
     <template #section-settings-forms>
-      <J3SettingsPanel v-model:active-section="section" :sections="sections" @change="applySetting" />
+      <div class="docs-settings">
+        <J3SettingsPanel title="Appearance" :items="settingRows">
+          <template #control="{ item }">
+            <template v-if="'label' in item">
+              <J3Switch v-if="item.label === 'Smart gaps'" v-model="settings.gaps" label="Smart gaps" />
+              <J3Select v-else-if="item.label === 'Wallpaper'" v-model="settings.wallpaper" label="Wallpaper" :options="['Black', 'Solid']" />
+              <J3NumberField v-else-if="item.label === 'Workspaces'" v-model="settings.workspaces" label="Workspaces" :min="1" :max="20" />
+              <J3Select v-else-if="item.label === 'Colour'" v-model="settings.scheme" label="Colour scheme" :options="['Ember']" />
+              <J3RadioGroup v-else-if="item.label === 'Layout'" v-model="settings.layout" label="Layout" orientation="horizontal" :items="['Short', 'Full', 'Hidden']" />
+              <J3TextField v-else v-model="settings.folder" label="Configuration folder" />
+            </template>
+          </template>
+        </J3SettingsPanel>
+      </div>
     </template>
   </DocPageTemplate>
 </template>
@@ -162,6 +169,25 @@ const error = ref("");
 <style scoped>
 .docs-start {
   justify-self: start;
+}
+
+/* The first heading shares its line with Reset, so its rule ends with the text. */
+.docs-forms :deep(#field-layout) {
+  position: relative;
+}
+
+.docs-forms :deep(#field-layout > h2) {
+  justify-self: start;
+}
+
+.docs-reset {
+  position: absolute;
+  inset: 0 0 auto auto;
+}
+
+.docs-settings {
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
 }
 
 .docs-recipe {

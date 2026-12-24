@@ -113,7 +113,7 @@ function send(text: string) {
     <div class="docs-chat-screen is-thread" role="group" :aria-label="view === 'desktop' ? open.row.name : 'Phone thread'">
       <div class="docs-chat-head">
         <J3IconButton v-if="view === 'phones'" icon="back" label="Back" />
-        <J3Avatar :name="open.row.name" :size="36" />
+        <J3Avatar class="docs-chat-avatar" :name="open.row.name" :size="36" />
         <span class="docs-chat-who">
           <strong>{{ open.row.name }}</strong>
           <J3Status variant="plain" state="online" size="sm" />
@@ -346,6 +346,16 @@ function send(text: string) {
 /* The last row scrolls clear of the floating button. */
 .docs-chat-clear {
   height: 52px;
+}
+
+/* The initials badge matches the ones in the chat list. */
+.docs-chat-avatar {
+  border: 0;
+  background: var(--color-v5-track);
+  color: var(--color-v5-bright);
+  font-size: var(--v5-type-font-panel);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .docs-chat-new {

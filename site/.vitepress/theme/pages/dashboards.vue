@@ -82,7 +82,7 @@ const board = ref<J3BoardColumn[]>([
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links" class="docs-dashboards">
+  <DocPageTemplate :model="model" related="none" class="docs-dashboards">
     <template #section-trade>
       <J3Grid :min="150">
         <J3Stat label="Landed cost" :value="30150" currency="USD" />
@@ -124,6 +124,11 @@ const board = ref<J3BoardColumn[]>([
 <style scoped>
 .docs-dashboards :deep(.docs-section) {
   gap: var(--v5-size-space-24);
+}
+
+/* The amounts stay at text size beside the delivered count. */
+.docs-dashboards :deep([data-j3-cmp="J3Stat"] [data-j3-cmp="J3Money"]) {
+  font-size: var(--v5-type-font-panel);
 }
 
 /* The introduction stays 12 px under its heading. */
