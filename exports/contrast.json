@@ -1099,6 +1099,20 @@
     },
     {
       "source": "spec/contrast.json",
+      "label": "Telegram Desktop sender name on the incoming bubble (D-094)",
+      "state": null,
+      "kind": "text",
+      "min": 4.5,
+      "fg": "color.v5.peer-name-app",
+      "bg": "color.v5.raised",
+      "fgHex": "#a3676b",
+      "bgHex": "#070303",
+      "ratio": 4.6,
+      "pass": true,
+      "waiver": null
+    },
+    {
+      "source": "spec/contrast.json",
       "label": "default text on text-selection tint",
       "state": null,
       "kind": "text",
