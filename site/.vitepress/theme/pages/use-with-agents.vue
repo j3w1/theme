@@ -94,7 +94,8 @@ watch(file, show);
 </template>
 
 <style scoped>
-.docs-files {
+/* The page template indents every list by 3ch. */
+.docs-section > ul.docs-files {
   padding-inline-start: 18px;
 }
 

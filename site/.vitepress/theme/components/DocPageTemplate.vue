@@ -80,4 +80,11 @@ withDefaults(defineProps<{
   font-size: 0.75rem;
   line-height: 1.6;
 }
+
+/* v1.38 moves these rows closer only on a touch screen, not in every narrow window. */
+@media (pointer: fine) {
+  .docs-page-body > .docs-next-links {
+    row-gap: var(--v5-size-space-12);
+  }
+}
 </style>
