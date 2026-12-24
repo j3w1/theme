@@ -10,7 +10,7 @@
       "declaredStatus": "experimental",
       "format": "chatgpt-appearance",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "a07d7eea2e2fc2b1a531019c91a3ef46b1597764",
       "profile": "default",
       "targetVersions": [
@@ -25,7 +25,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-oezwjdqw4IzZAbz4etGjJ0vRRhXnicOPVHwlKAPct44=",
+      "subjectDigest": "sha256-I3xvKCx8UkIkyIqjzjjuUQS2pJ29M3f9f3z6nkHcWcs=",
       "evidencePath": null,
       "surfaces": {
         "appearance-settings": {
@@ -416,7 +416,7 @@
       "declaredStatus": "experimental",
       "format": "claude-theme-json",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "8dc6f387613411c239811e47ebde53a768c286bc",
       "profile": "default",
       "targetVersions": [
@@ -435,7 +435,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-wX/r6Fey1HomohHzl24mWMH3QnRYBfffySamOeIOKvw=",
+      "subjectDigest": "sha256-dmXAfPPjYFzdzlaDDp2TkHzn4FPq9A9jhf4X6g1Xq9Y=",
       "evidencePath": null,
       "surfaces": {
         "theme-roles": {
@@ -802,7 +802,7 @@
       "declaredStatus": "experimental",
       "format": "codex-tmtheme",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "8dc6f387613411c239811e47ebde53a768c286bc",
       "profile": "default",
       "targetVersions": [
@@ -820,7 +820,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-0D5hYMjRY3X0HVvfkzQZRoa3Bt600mF9vQRnKwXXAQg=",
+      "subjectDigest": "sha256-+/Tj06ZTmTLeYKQneuliAuB3MCpvVji8nYEg1sZcUbw=",
       "evidencePath": null,
       "surfaces": {
         "theme-scopes": {
@@ -1191,7 +1191,7 @@
       "declaredStatus": "experimental",
       "format": "ghostty-config",
       "integrationKind": "terminal-16",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -1206,7 +1206,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-LFnAuaO4ICHtwwfcjox+XTFJpTL8HBcKg9EJ80DOOjc=",
+      "subjectDigest": "sha256-KMpmmSuDT+nsrC+VWMnS+Q55pdVtnR7c3RVAibYzGh0=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -1577,7 +1577,7 @@
       "declaredStatus": "experimental",
       "format": "obsidian-theme",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -1592,7 +1592,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Ae/YkwkWuIufAWJldxPuQ4riI5i0Uld6I0ePxAHdyGI=",
+      "subjectDigest": "sha256-NtHRnDbDzl9alDQHKEznzJXTAPELOVVxnXBUc/B435g=",
       "evidencePath": null,
       "surfaces": {
         "interface": {
@@ -1972,7 +1972,7 @@
       "declaredStatus": "experimental",
       "format": "orca-theme",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -1988,7 +1988,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-Je4uVB824SUSFC0tpXnsalAk/iBvJ7QtRKzgMXwHcOU=",
+      "subjectDigest": "sha256-hehPuUn/qUEP4l8gNUluuI94VpZdF0UFayGkWZDj8rM=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -2391,7 +2391,7 @@
       "declaredStatus": "experimental",
       "format": "telegram-theme",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "93af9ff0cffb1b4ac6cc1e1d66cc1613d40d948f",
       "profile": "default",
       "targetVersions": [
@@ -2412,7 +2412,7 @@
         "status": "stale",
         "reason": "Target, mapping, capabilities, tokens or artifact bytes changed since the recorded import."
       },
-      "subjectDigest": "sha256-jY+iivyCL7K5SqObCwPcGV4j91FyClKEG5g80S3YJWg=",
+      "subjectDigest": "sha256-teCl/JJludDg4+ZysNQOoAXYeP7j/ZLdGUitruR1L2Q=",
       "evidencePath": "ports/telegram/evidence/2026-10-06-import.json",
       "surfaces": {
         "interface": {
@@ -2800,7 +2800,7 @@
       "declaredStatus": "experimental",
       "format": "warp-yaml",
       "integrationKind": "terminal-16",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "7b045d1a7bc32fddc7c9946e7084ffe74f62b5b5",
       "profile": "default",
       "targetVersions": [
@@ -2816,7 +2816,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-XKwiR5JnIRmn+Tq0jUbqnFxqTARX7FB4iMduBOtk/vU=",
+      "subjectDigest": "sha256-ltvoEiXfZNn95KuttWBsPnQ/p7H/mj2IXE+BOtYcigM=",
       "evidencePath": null,
       "surfaces": {
         "terminal-colours": {
@@ -3187,7 +3187,7 @@
       "declaredStatus": "experimental",
       "format": "windows-theme",
       "integrationKind": "other",
-      "themeVersion": "4.0.0",
+      "themeVersion": "5.0.0",
       "themeRevision": "edf3c50d768f1f8663a2e8e470c4f21a69718b0f",
       "profile": "default",
       "targetVersions": [
@@ -3204,7 +3204,7 @@
         "status": "not verified",
         "reason": "No recorded real-import protocol bound to this subject."
       },
-      "subjectDigest": "sha256-y72GiWYB4OS/Ue6vP6hSYjKUZx0wsFSRdvQgw9VRQ70=",
+      "subjectDigest": "sha256-aSkzzcf4jS0997St2DBq0M62aHRWWR0zEDu64dWCFmE=",
       "evidencePath": null,
       "surfaces": {
         "desktop": {

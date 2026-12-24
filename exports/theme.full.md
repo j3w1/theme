@@ -1148,15 +1148,15 @@ geometry, wallpaper gradients) as such.
 
 | Port | Format | Declared status | Import evidence | Theme | Tested on | Supported / inherited / unsupported |
 | --- | --- | --- | --- | --- | --- | --- |
-| ChatGPT desktop app (Appearance) | chatgpt-appearance | experimental | not verified | 4.0.0 | — (windows, macos) | 1 / 0 / 9 |
-| Claude Code (custom theme) | claude-theme-json | experimental | not verified | 4.0.0 | — (linux, macos, windows) | 1 / 1 / 2 |
-| Codex CLI (tmTheme) | codex-tmtheme | experimental | not verified | 4.0.0 | — (linux, macos, windows) | 1 / 1 / 3 |
-| Ghostty theme | ghostty-config | experimental | not verified | 4.0.0 | — (macos, linux) | 3 / 1 / 1 |
-| Obsidian theme | obsidian-theme | experimental | not verified | 4.0.0 | — (any) | 3 / 1 / 2 |
-| Orca (app, editor and terminal) | orca-theme | experimental | not verified | 4.0.0 | — (windows, macos, linux) | 7 / 1 / 1 |
-| Telegram Android and Desktop | telegram-theme | experimental | stale | 4.0.0 | Telegram Android 12.10.6, Telegram Desktop 7.2.9 (android, windows, linux, macos) | 4 / 3 / 1 |
-| Warp theme YAML (also Orca's Import from YAML) | warp-yaml | experimental | not verified | 4.0.0 | — (windows, macos, linux) | 1 / 1 / 3 |
-| Windows 11 native and Windhawk theme | windows-theme | experimental | not verified | 4.0.0 | — (windows) | 4 / 1 / 1 |
+| ChatGPT desktop app (Appearance) | chatgpt-appearance | experimental | not verified | 5.0.0 | — (windows, macos) | 1 / 0 / 9 |
+| Claude Code (custom theme) | claude-theme-json | experimental | not verified | 5.0.0 | — (linux, macos, windows) | 1 / 1 / 2 |
+| Codex CLI (tmTheme) | codex-tmtheme | experimental | not verified | 5.0.0 | — (linux, macos, windows) | 1 / 1 / 3 |
+| Ghostty theme | ghostty-config | experimental | not verified | 5.0.0 | — (macos, linux) | 3 / 1 / 1 |
+| Obsidian theme | obsidian-theme | experimental | not verified | 5.0.0 | — (any) | 3 / 1 / 2 |
+| Orca (app, editor and terminal) | orca-theme | experimental | not verified | 5.0.0 | — (windows, macos, linux) | 7 / 1 / 1 |
+| Telegram Android and Desktop | telegram-theme | experimental | stale | 5.0.0 | Telegram Android 12.10.6, Telegram Desktop 7.2.9 (android, windows, linux, macos) | 4 / 3 / 1 |
+| Warp theme YAML (also Orca's Import from YAML) | warp-yaml | experimental | not verified | 5.0.0 | — (windows, macos, linux) | 1 / 1 / 3 |
+| Windows 11 native and Windhawk theme | windows-theme | experimental | not verified | 5.0.0 | — (windows) | 4 / 1 / 1 |
 
 ### Downloads
 
