@@ -212,6 +212,40 @@ it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) an
   expect(wrappedBar.find(".j3-app-bar-row").attributes("data-fit")).toBe("full");
 });
 
+it("renders no stamp, tooltip, tab stop, More popover or menu note with stamp off, and still steps (#375, A292)", async () => {
+  let provided: VersionContext | null = null;
+  const Probe = defineComponent({
+    setup() {
+      provided = inject(J3_APP_BAR_VERSION_KEY, null);
+      return () => h("div", { class: "j3-menu" }, [h("button", { type: "button", "aria-label": "More" }, "More")]);
+    },
+  });
+  const overflowAt = new Set(["full", "compact", "tight"]);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const row = this.closest<HTMLElement>(".j3-app-bar-row");
+    const isRow = this === row;
+    const right = !isRow && overflowAt.has(row?.dataset.fit ?? "full") ? 240 : 200;
+    return { left: 0, right, top: 0, bottom: 24, width: right, height: 24, x: 0, y: 0, toJSON() {} } as DOMRect;
+  });
+
+  const bar = mount(J3AppBar, {
+    props: { brand: "App", appVersion: "Dev v4.0", stamp: false },
+    slots: { actions: () => h(Probe) },
+  });
+  const parts = "small, .j3-app-bar-stamp-host, .j3-app-bar-stamp-fallback, .j3-popover, [role='tooltip'], [tabindex]";
+  expect(bar.findAll(parts)).toHaveLength(0);
+  expect(bar.text()).toBe("AppMore");
+  expect(bar.find(".j3-app-bar-row").attributes("data-fit")).toBe("more");
+  expect(provided!.menu.value).toBeNull();
+  expect(provided!.text.value).toBe("");
+
+  await bar.setProps({ stamp: true });
+  expect(bar.find("small.j3-app-bar-version").attributes("aria-label")).toBe(`theme ${VERSION} · Dev v4.0`);
+  expect(bar.find(".j3-app-bar-stamp-fallback").exists()).toBe(true);
+  expect(provided!.menu.value).toBe(bar.find(".j3-menu").element);
+  expect(provided!.text.value).toBe(`theme ${VERSION} · Dev v4.0`);
+});
+
 it("checks both physical row edges so a narrow 320 px RTL bar compacts and stays inside its row", () => {
   // Mirrors a 320 px shell (298 px row [0, 298]) with Workspace / Stop / Agents 3:
   // at data-fit="full" the RTL end group extends across the physical left edge to [-134, 166];

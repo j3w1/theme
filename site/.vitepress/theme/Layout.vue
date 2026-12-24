@@ -208,7 +208,7 @@ watch(
     :selectable="settings.selectable ? 'all' : undefined"
   >
     <J3SkipLink href="#main" />
-    <J3AppBar class="docs-bar">
+    <J3AppBar class="docs-bar" :stamp="false">
       <template #brand>
         <J3Button
           v-if="chrome"

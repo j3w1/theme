@@ -475,6 +475,12 @@ body {
   line-height: 18px;
 }
 
+/* Room above the J3Tooltip sample, so that its tooltip does not cover the heading. */
+.docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene),
+.docs-tip-room {
+  padding-top: 48px;
+}
+
 /* A single control keeps its own width; panels, lists and tables fill the frame. */
 .docs-gallery-live > :is(a, button, kbd, span, svg) {
   justify-self: start;
