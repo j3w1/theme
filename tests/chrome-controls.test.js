@@ -146,22 +146,28 @@ const compounds = (selector) => {
   }
   return [...parts, selector.slice(start)].map((part) => part.trim()).filter(Boolean);
 };
-/* The classes that a file's templates put on J3 components: the words of class="", the quoted strings of :class="". */
+/* The classes that a file's templates put on J3 components: the words of class="", the quoted strings of :class="".
+   A Transition puts its -enter and -leave classes on the component inside it. J3ExampleFrame styles its first div, the stage. */
+const FRAME_STAGE = "docs-example-live";
 const kitClasses = (text) => new Set([...text.matchAll(/<J3\w+\b(?:"[^"]*"|[^">])*>/g)]
   .flatMap(([tag]) => [...tag.matchAll(/\s:?class="([^"]*)"/g)].flatMap(([attribute, value]) => (/^\s:/.test(attribute)
-    ? [...value.matchAll(/'([^']*)'/g)].flatMap(([, words]) => words.split(/\s+/)) : value.split(/\s+/)))).filter(Boolean));
+    ? [...value.matchAll(/(['`])(.*?)\1/g)].flatMap(([, , words]) => words.split(/\s+/)) : value.split(/\s+/))))
+  .concat([...text.matchAll(/<Transition(?:Group)?\b[^>]*?\sname="([^"]+)"[^>]*>\s*<J3/g)]
+    .flatMap(([, name]) => ["enter-active", "enter-from", "enter-to", "leave-active", "leave-from", "leave-to", "move"].map((step) => `${name}-${step}`)))
+  .filter(Boolean));
 // What :not() and :has() name is not the target itself.
 const bare = (part) => part.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, "");
 const hasRootClass = (part, roots) => [...bare(part).matchAll(/\.([\w-]+)/g)].some(([, name]) => roots.has(name));
 const reachesRoot = (selector, props, { roots = new Set(), scoped = true } = {}) => {
-  if (/(?::deep|:global|::v-deep)\(/.test(selector) || props.every(isFree)) return false;
+  if (/(?::deep|:global|::v-deep)\(/.test(selector)) return false;
   const parts = compounds(selector);
   const target = parts.at(-1);
-  if (GUARD.test(target)) return false;
+  const isRoot = /\[data-j3-cmp/.test(bare(target)) || hasRootClass(target, roots);
+  if (GUARD.test(target) || props.every(isRoot ? isFree : (prop) => PLACEMENT.test(prop))) return false;
   const onKit = (part) => /\.j3-|\[data-j3-cmp/.test(bare(part)) || hasRootClass(part, roots);
   if (onKit(target) || (parts.length > 1 && target.startsWith("*"))) return true;
   // A stylesheet without scope also reaches the plain elements inside a component.
-  return !scoped && /^[a-z]/.test(target) && !/\.docs-/.test(bare(target)) && parts.slice(0, -1).some(onKit);
+  return !scoped && /^[a-z]/.test(target) && parts.slice(0, -1).some(onKit);
 };
 const reachesKit = (selector, props, roots = new Set()) => {
   const deep = selector.match(/(?::deep|:global|::v-deep)\(/);
@@ -240,7 +246,21 @@ const KIT_PARTS = {
   ],
   "A371, A475: on a component page the frame of a sample that is a card itself is not drawn a second time (#695)": [
     `site/.vitepress/theme/docs-chrome.css: .docs-example.docs-example--bare { border: 0 }`,
+    `site/.vitepress/theme/docs-chrome.css: .docs-example--bare > div.docs-example-live { padding: 0 }`,
     `site/.vitepress/theme/docs-chrome.css: .docs-example--bare > .docs-example-live + div { padding-inline: 0 }`,
+  ],
+  "A371, A475 (html:6434, 6968): text size and room of a component page's own sample, in the kit's example frame (#695)": [
+    `site/.vitepress/theme/docs-chrome.css: .docs-example > :is(.docs-example-live, .docs-stage) { font-size: var(--v5-type-font-panel); line-height: 18px }`,
+    `site/.vitepress/theme/docs-chrome.css: div.docs-example-live { padding: var(--v5-size-space-8) }`,
+    `site/.vitepress/theme/docs-chrome.css: .docs-example-live.docs-tip-room { padding-top: 48px }`,
+  ],
+  "A475 (html:5731-5732): the sample that shows a Vue transition fades its toasts": [
+    `${PAGES}/use-in-vue.vue: .docs-fade-enter-active { transition: opacity var(--v5-motion-motion-fast) }`,
+    `${PAGES}/use-in-vue.vue: .docs-fade-leave-active { transition: opacity var(--v5-motion-motion-fast) }`,
+    `${PAGES}/use-in-vue.vue: .docs-fade-enter-from { opacity: 0 }`,
+    `${PAGES}/use-in-vue.vue: .docs-fade-leave-to { opacity: 0 }`,
+    `${PAGES}/use-in-vue.vue: .docs-fade-enter-active { transition: none }`,
+    `${PAGES}/use-in-vue.vue: .docs-fade-leave-active { transition: none }`,
   ],
   "A475 (html:6732-6733): the black and the selected card on Principles": [
     `${PAGES}/principles.vue: .docs-card { border-color: var(--color-v5-line); background: var(--color-v5-canvas) }`,
@@ -271,7 +291,7 @@ test("no page style changes a kit part, except the listed ones", async () => {
   const found = [];
   const roots = new Map();
   for (const file of source.filter((name) => /^site\/.*\.vue$/.test(name))) roots.set(file, kitClasses(await readText(file)));
-  const allRoots = new Set([...roots.values()].flatMap((names) => [...names]));
+  const allRoots = new Set([...roots.values()].flatMap((names) => [...names]).concat(FRAME_STAGE));
   for (const [file, css, scoped] of chrome) for (const rule of rulesOf(css)) {
     const decls = rule.nodes.filter((node) => node.type === "decl");
     for (const selector of rule.selectors) {
@@ -297,15 +317,19 @@ test("the kit part guard recognises what reaches into a component", () => {
     [".docs-section > ul:where(:not([data-j3-cmp])) > li", "max-width"],
   ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 
+  assert.deepEqual([...kitClasses('<J3Card :class="`docs-tick ${mood}`" />')].slice(0, 1), ["docs-tick"]);
+  const moving = kitClasses('<TransitionGroup tag="div" name="docs-fade" class="docs-feed">\n  <J3Toast /></TransitionGroup><Transition name="docs-own"><div><J3Toast /></div></Transition>');
+  assert.ok(moving.has("docs-fade-enter-active") && moving.has("docs-fade-leave-to"));
+  assert.equal([...moving].some((name) => name.startsWith("docs-own")), false);
   const roots = kitClasses('<J3Chip v-if="a > b" class="docs-chip x" /><J3Card :class="[\'docs-card\', { \'docs-flat\': flat }]"><p class="docs-own" /></J3Card>');
   assert.deepEqual([...roots], ["docs-chip", "x", "docs-card", "docs-flat"]);
   for (const [selector, prop, scoped] of [
     [".docs-chip", "color", true], [".x > .docs-chip:not(:hover)", "background", true], [".docs-flat[aria-pressed]", "border", true],
     [".docs-chip", "--j3-no-such-setting", true], [".docs-chip", "--_j3-chip-gap", true], [".docs-chip", propsOf([{ prop: "position", value: "static" }])[0], true],
-    [".docs-own > *", "padding", true], [".docs-own.j3-button", "color", true], [".docs-card strong", "color", false],
+    [".docs-own > *", "padding", true], [".docs-own.j3-button", "color", true], [".docs-card strong", "color", false], [".docs-card > div.docs-own", "padding", false], [".docs-card > span", "position", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), true, selector);
   for (const [selector, prop, scoped] of [
-    [".docs-chip", "margin-top", true], [".docs-card > div.docs-own", "padding", false], [".docs-chip", "position", true], [".docs-chip", "inset", true], [".docs-chip", "vertical-align", true],
+    [".docs-chip", "margin-top", true], [".docs-chip", "position", true], [".docs-chip", "inset", true], [".docs-chip", "vertical-align", true],
     [".docs-chip", "--j3-sidebar-nav-icon-gap", true], [".docs-own", "color", true], [".docs-chip > span", "color", true], [".docs-own:has(.docs-chip)", "gap", true],
     [".docs-card > .docs-own", "color", false], [".docs-own > strong", "color", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), false, selector);
