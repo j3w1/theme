@@ -38,6 +38,7 @@ describe("J3RemoteFrame inventory states", () => {
     expect(wrapper.find(".j3-remote-frame-notch").exists()).toBe(true);
     expect(wrapper.find(".j3-remote-frame-overlay").exists()).toBe(false);
     expect(buttons(wrapper)).toEqual(["Send keys", "Rotate", "Full screen", "Pause"]);
+    expect(wrapper.findAll("button.j3-icon-button").map((button) => button.attributes("aria-label"))).toEqual(["Send keys", "Rotate", "Full screen"]);
   });
 
   it("connecting: only the wait indicator with the step, over an empty screen", () => {
