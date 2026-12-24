@@ -1896,7 +1896,7 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
     if (name === "J3TextField") {
       assert.doesNotMatch(
         codeText,
-        /M-0\.19 5\.78L3\.88|Preview unavailable|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
+        /M-0\.19 5\.78L3\.88|Preview unavailable|No items|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
         "J3TextField must not retain status glyphs, thumbnail, list or scroll settings, or numeric formatters (#536)",
       );
     }

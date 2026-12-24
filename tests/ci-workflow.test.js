@@ -247,6 +247,17 @@ test("ui-browser runs every Playwright shard as its own job and the gate needs t
   assert.ok(upload.with.name.includes("${{ matrix.shard }}"), "each shard uploads its own failure artifact");
 });
 
+test("linux-core runs both halves as their own jobs and the gate needs them", () => {
+  const job = workflow.jobs["linux-core"];
+  assert.deepEqual(job.strategy, { "fail-fast": false, matrix: { shard: [1, 2] } });
+  assert.equal(job["timeout-minutes"], 15);
+  const runs = job.steps.filter((s) => s.run?.includes("scripts/ci/shards.mjs"));
+  assert.deepEqual(runs.map((s) => [s.run, s.if]), [['node scripts/ci/shards.mjs "$GITHUB_JOB" ${{ matrix.shard }}/${{ strategy.job-total }}', undefined]]);
+  assert.equal(job["continue-on-error"], undefined);
+  assert.ok(job.steps.every((s) => s["continue-on-error"] === undefined));
+  assert.ok(workflow.jobs["release-gate"].needs.includes("linux-core"));
+});
+
 for (const result of ["failure", "cancelled", "skipped", undefined]) {
   test(`release-gate refuses ui-browser when its shards report ${result ?? "no result"}`, () => {
     const p = plan({ registry: JSON.parse(readFileSync("scripts/ci/proofs.json", "utf8")), event: "pull_request", paths: ["docs/ci.md"] });

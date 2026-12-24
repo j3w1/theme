@@ -47,10 +47,10 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // row 87); it aliases the same ramp step as --heading.
   const d051 = { "--icon": "var(--rose-600)" };
   assert.equal(root["--heading"], d051["--icon"]);
-  // D-053 adds the two v1.38 keycap colours as v5 roles the frozen bundle's
-  // tokens do not set (value census v3 rows 88 and 89); no ramp step holds
-  // either value, so each role holds its hex.
-  const d053 = { "--key-legend-pressed": "#ff4a3d", "--key-lit-edge": "#801f1a" };
+  // D-053 adds v1.38's pressed keycap legend as a v5 role the frozen bundle's
+  // tokens do not set (value census v3 row 88); no ramp step holds the value,
+  // so the role holds its hex. D-090 removes its other role, key-lit-edge.
+  const d053 = { "--key-legend-pressed": "#ff4a3d" };
   for (const name of Object.keys(d053)) assert.ok(!Object.hasOwn(root, name), `the frozen bundle does not set ${name}`);
   // D-055 adds the v1.38 dialog and drawer scrim as a v5 role the frozen
   // bundle's tokens do not set (value census v4 row 90; theme.css line 104).
@@ -172,7 +172,11 @@ test("the layered v5 token projection matches the frozen v1.38 bundle", async ()
   // is 0.874999rem, so money digits draw as v1.38's at text scale 0.8.
   assert.equal(d061["--font-lead"], "0.8749999375rem");
   d061["--font-lead"] = "0.874999rem";
-  const expectedRoot = { ...canonical, ...root, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094 };
+  // D-090 gives the lit key's face v1.38's drawn value (A308; docs-site-v1.38.html
+  // line 798), which is not the ramp step the frozen bundle names.
+  const d090 = { "--cap": "#050303" };
+  assert.ok(Object.hasOwn(root, "--cap"));
+  const expectedRoot = { ...canonical, ...root, ...d090, ...d051, ...d053, ...d055, ...d061, ...d057, ...d058, ...d059, ...d060, ...d062, ...d064, ...d065, ...d066, ...d067, ...d068, ...d069, ...d070, ...d071, ...d072, ...d073, ...d074, ...d075, ...d077, ...d078, ...d079, ...d080, ...d081, ...d083, ...d084, ...d085, ...d091, ...d093, ...d094 };
   assert.deepEqual(Object.keys(actual).sort(), Object.keys(expectedRoot).sort());
   for (const [name, value] of Object.entries(expectedRoot)) assert.equal(actual[name], value, name);
 

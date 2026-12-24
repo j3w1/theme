@@ -48,6 +48,22 @@
     text-decoration: none;
     cursor: pointer;
   }
+  /* The count pill of a flat row (v1.38 html:1939, A308). */
+  .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    flex: none;
+    min-width: 18px;
+    height: 18px;
+    margin-inline-start: auto;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-v5-latest-count);
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+  }
   .j3-sidebar-nav > .j3-sidebar-nav-item[aria-current="page"] {
     background: var(--color-v5-hover);
     color: var(--color-v5-heading);
@@ -231,6 +247,8 @@
       color: HighlightText;
     }
     .j3-sidebar-nav .j3-sidebar-nav-item[aria-current="page"] :is(.j3-sidebar-nav-count, [data-j3-cmp="J3Icon"]) { color: inherit; }
+    /* The row's forced-color-adjust reaches the pill, so its own red fill would stay under the HighlightText count. */
+    .j3-sidebar-nav > .j3-sidebar-nav-item[aria-current="page"] > .j3-sidebar-nav-count { background: transparent; }
     /* A grouped row's ring sits inside its Highlight fill, so it takes the ink to stay visible. */
     .j3-sidebar-nav--groups .j3-sidebar-nav-item[aria-current="page"]:focus-visible { outline-color: HighlightText; }
     .j3-sidebar-nav--groups .j3-sidebar-nav-group > .j3-sidebar-nav-title > .j3-sidebar-nav-arrow {

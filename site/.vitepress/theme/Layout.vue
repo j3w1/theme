@@ -147,7 +147,7 @@ function settle(to: string) {
       if (view && atTop) view.scrollTop = 0;
     }
     // VitePress itself moves the focus to a #section. Leaving the full-width view removes the link that had it.
-    if ((!samePage && atTop) || leftCrown) focusTitle();
+    if ((!samePage && atTop) || (leftCrown && !hasSection(section))) focusTitle();
     follow();
   });
 }
