@@ -92,14 +92,15 @@ when work begins.
   legacy unmapped reason stays unclassified, never guessed. One generated
   catalogue feeds the summaries, drill-downs and task kits; private parity
   records never enter it.
-- Every port classifies a new role, even when only one maps it. Telegram alone
-  maps `surface.accent` (outgoing bubbles; incoming stay `surface.raised`,
-  timestamps on both `text.muted`), `interaction.text-selection.tint`
-  (Android text selection; Desktop keeps `selection.bg` with near-white text),
-  `border.quote-bar` (decorative quote and reply bars so Telegram's 12%
-  derived quote fill stays dark, D-043), and `text.peer-name` (Desktop sender
-  names `historyPeer1NameFg`..`historyPeer8NameFg` and the received-message
-  quote bar and 12% derived quote fill they drive, D-044).
+- Every port classifies a new role, even when only one maps it. Telegram takes
+  `color.v5.message-own-app` for outgoing bubbles (D-093; incoming take
+  `color.v5.raised`, timestamps on both `color.v5.muted`, selected bubbles on
+  both sides `color.v5.selection`), `color.v5.primary-hover` at 50% for
+  Android text selection (Desktop takes `color.v5.selection` with
+  near-white text), `color.v5.quote-bar-app` for decorative quote and reply bars so Telegram's
+  12% derived quote fill stays dark (D-043, D-094), and `color.v5.peer-name-app` for Desktop
+  sender names `historyPeer1NameFg`..`historyPeer8NameFg` and the
+  received-message quote bar and 12% derived quote fill they drive.
   Claude Code's `userMessageBackground` takes `color.v5.message-own-app`
   (D-093). Obsidian, which keeps the text colour, would suit the tint; adopting
   it is a separate change with its own import check (D-036).
