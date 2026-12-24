@@ -176,6 +176,16 @@ const translateLegacyHash = () => {
   applyLegacyHashTranslation(theme.value?.routeIndex);
 };
 
+// v1.38 trims the empty sides of a text link's icon: its box becomes the drawing plus half its line, set against the text.
+const trimIcon = (link: unknown) => {
+  const svg = link instanceof Element ? link.querySelector("svg") : null;
+  const box = svg?.getBBox();
+  if (!svg || !box?.width || !box.height) return;
+  const pad = parseFloat(getComputedStyle(svg).strokeWidth) / 2;
+  svg.setAttribute("viewBox", `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`);
+  svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
+};
+
 onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
@@ -222,7 +232,7 @@ watch(
           @click="browse = true"
         />
         <a class="docs-brand" :href="withBase('/')">
-          <img class="docs-brand-mark" :src="withBase('/favicon.svg')" alt="" width="16" height="16" />
+          <J3Icon name="j3w1" :size="16" class="docs-brand-mark" />
           j3w1 / theme
         </a>
         <div class="docs-search">
@@ -240,7 +250,7 @@ watch(
       <template #actions>
         <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
-          <J3PlatformMark platform="github" :size="14" />
+          <J3PlatformMark platform="github" :size="12.25" />
         </a>
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
@@ -298,6 +308,7 @@ watch(
           <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
+              <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />
               <h1 tabindex="-1">{{ chrome.title }}</h1>
               <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.description }}</p>
               <J3PageActions
@@ -348,8 +359,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
+            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
           </template>
         </J3DocsOutline>
       </template>

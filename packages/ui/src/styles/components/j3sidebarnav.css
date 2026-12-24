@@ -189,6 +189,10 @@
   }
   .j3-sidebar-nav--groups .j3-sidebar-nav-group--nested .j3-sidebar-nav-caption { padding-inline-start: 40px; }
   .j3-sidebar-nav--groups .j3-sidebar-nav-rows > .j3-sidebar-nav-caption:first-child { margin-block: var(--v5-size-space-4); }
+  .j3-sidebar-nav--groups .j3-sidebar-nav-caption.j3-sidebar-nav-caption--divider {
+    padding-inline-start: var(--v5-size-space-8);
+    border-top: var(--v5-size-hair) solid var(--color-v5-track);
+  }
 
   @media (forced-colors: active) {
     .j3-sidebar-nav :is(.j3-sidebar-nav-title, .j3-sidebar-nav-item):focus-visible { outline-color: Highlight; }
