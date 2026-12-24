@@ -76,12 +76,12 @@ export const SPEED_BUDGETS = Object.freeze({
 });
 
 const SOCIAL_TOKEN_ROLES = Object.freeze({
-  canvas: "color.surface.canvas",
-  chrome: "color.surface.chrome",
-  borderControl: "color.border.control",
-  textHeading: "color.text.heading",
-  textDefault: "color.text.default",
-  borderActive: "color.border.active",
+  canvas: "color.v5.canvas",
+  chrome: "color.v5.canvas",
+  borderControl: "color.v5.control",
+  textHeading: "color.v5.heading",
+  textDefault: "color.v5.text",
+  borderActive: "color.v5.active",
 });
 
 const KIND_ACCENT_INDEX = Object.freeze({
