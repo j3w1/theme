@@ -30,14 +30,14 @@
   },
   "roles": {
     "border.width.default": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.hair: Windows uses the 5.0 roles by what each key paints."
     },
     "border.width.emphasis": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by a plain 2px at the Search accent edges and by v5.size.hair at the preview focus ring; 5.0 has no emphasis width."
     },
     "breakpoint.lg": {
       "state": "unsupported",
@@ -95,54 +95,54 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.action.primary.bg": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.primary, color.v5.control, color.v5.bright and color.v5.accent: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.border": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Named native button resource family, restored through the pinned styler lifecycle; live state acceptance remains separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.active: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.hover-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated shell XAML styling; native observation determines matched surfaces."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.primary-hover, color.v5.control and color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.pressed-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated shell XAML styling; native observation determines matched surfaces."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.primary, color.v5.control and color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Mapped to the exact-package Notepad chrome resource adapter; native geometry is retained."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.secondary.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.secondary.border": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.edge: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.secondary.hover-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.hover: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.secondary.pressed-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.select: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.secondary.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical secondary-button palette mapped to notification action buttons and their native states; live selector verification remains required."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.tertiary.hover-bg": {
       "state": "unsupported",
@@ -150,39 +150,39 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.action.tertiary.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.text: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.active": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.active, color.v5.red-solid, color.v5.primary, color.v5.accent and color.v5.focus: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.control": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.control, color.v5.track, color.v5.active and color.v5.line: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.default": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.line: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.disabled": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.disabled-border: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.divider": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.line and color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.overlay": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Scoped native Explorer popup menu color; native geometry and input remain host-owned."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.control: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.quote-bar": {
       "state": "out-of-scope",
@@ -190,9 +190,9 @@
       "reason": "Telegram-only decorative quote-bar role (D-043); outside Windows visual adapter scope."
     },
     "color.border.selected-indicator": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.active: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.selected-indicator-inactive": {
       "state": "unsupported",
@@ -250,9 +250,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.code.caret": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.current-line": {
       "state": "unsupported",
@@ -315,9 +315,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.code.indent-guide": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.line: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.line-number": {
       "state": "unsupported",
@@ -345,9 +345,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.code.selection-bg": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.select: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.attribute": {
       "state": "unsupported",
@@ -355,9 +355,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.code.syntax.comment": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.subtle: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.constant": {
       "state": "unsupported",
@@ -370,14 +370,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.code.syntax.escape": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-string: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.function": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-function: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.heading": {
       "state": "unsupported",
@@ -390,54 +390,54 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.code.syntax.keyword": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-keyword: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.number": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-number: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.operator": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-operator: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.property": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-property: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.punctuation": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-punctuation: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.string": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-string: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.tag": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-tag: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.type": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-type: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.variable": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.syntax-plain: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.whitespace": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by color.v5.edge: Windows uses the 5.0 roles by what each key paints."
     },
     "color.diagnostic.error.bg": {
       "state": "unsupported",
@@ -565,89 +565,89 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.interaction.disabled.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Canonical semantic role mapped to generated Start-menu XAML styling; selector matching still requires native visual evidence."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas and color.v5.hint: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.drop-target": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Exact-version Explorer marquee border color; solid native border geometry remains a documented deviation."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.active: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.focus.ring": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.focus: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.focus.ring-container": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.focus and color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.hover.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.hover: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.hover.bg-strong": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Scoped native Explorer popup menu color; native geometry and input remain host-owned."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.hover: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.marquee": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Exact-version Explorer UIMarqueeSelector background, cached system-brush fill and constant-alpha composition; unknown controls and high contrast retain host rendering."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.primary-hover: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.pressed.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.select and color.v5.track: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.scrollbar.thumb": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.thumb-indicator: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.scrollbar.thumb-hover": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Native Explorer color adapter."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.thumb-expanded: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.scrollbar.track": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Native WinUI chrome scrollbar brush resources; live state acceptance remains separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.selection.bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.selection and color.v5.select: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.selection.inactive-bg": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Native Explorer color adapter."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.selection-inactive: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.selection.inactive-text": {
-      "state": "mapped",
-      "surface": "terminal",
-      "reason": "Exact-package Terminal tab-resource mapping; rendered acceptance remains separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.text: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.selection.text": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.text-selection.bg": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.select and color.v5.selection: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.text-selection.text": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.text-selection.tint": {
       "state": "out-of-scope",
@@ -1740,14 +1740,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.surface.canvas": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.chrome": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.chrome-alt": {
       "state": "unsupported",
@@ -1755,34 +1755,34 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.surface.code": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.default": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.strip and color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.desktop": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.input": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.overlay": {
       "state": "out-of-scope",
-      "surface": "shell",
-      "reason": "Native tooltip interiors use the black canvas; this adapter does not use a separate overlay fill."
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.raised: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.raised": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.raised: Windows uses the 5.0 roles by what each key paints."
     },
     "color.surface.sunken": {
       "state": "unsupported",
@@ -1920,29 +1920,29 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.text.bright": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.bright and color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.default": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.text: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.disabled": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.hint: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.heading": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.highlight": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.inverse": {
       "state": "unsupported",
@@ -1950,29 +1950,29 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.text.link": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.link: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.link-hover": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.heading: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.link-underline": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.link: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.muted": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.muted: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.on-action": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.on-danger": {
       "state": "unsupported",
@@ -1995,19 +1995,19 @@
       "reason": "Telegram-only Desktop sender-name role (D-044); outside Windows visual adapter scope."
     },
     "color.text.placeholder": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Settings search placeholder paint follows the observed native input states; rendered acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.subtle: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.prose": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.text: Windows uses the 5.0 roles by what each key paints."
     },
     "color.text.subtle": {
-      "state": "mapped",
-      "surface": "desktop",
-      "reason": "Canonical semantic role mapped by host.json."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by color.v5.subtle: Windows uses the 5.0 roles by what each key paints."
     },
     "color.v5.1688-brand": {
       "state": "unsupported",
@@ -2015,14 +2015,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.accent": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.active": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.alipay": {
       "state": "unsupported",
@@ -2035,9 +2035,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.bright": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.callout-warning": {
       "state": "unsupported",
@@ -2045,9 +2045,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.canvas": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys (at 0% alpha for the key named Transparent); matching and rendered acceptance remain separate."
     },
     "color.v5.cap": {
       "state": "unsupported",
@@ -2070,9 +2070,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.control": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.danger": {
       "state": "unsupported",
@@ -2095,9 +2095,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.disabled-border": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.divider": {
       "state": "unsupported",
@@ -2115,9 +2115,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.edge": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.ember": {
       "state": "unsupported",
@@ -2130,9 +2130,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.focus": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.frame-hover": {
       "state": "unsupported",
@@ -2195,9 +2195,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.heading": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.icon": {
       "state": "unsupported",
@@ -2205,14 +2205,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.hint": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.hover": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.inline-frame": {
       "state": "unsupported",
@@ -2250,14 +2250,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.line": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.link": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys (at 60% for the Markdown underline); matching and rendered acceptance remain separate."
     },
     "color.v5.message-own": {
       "state": "unsupported",
@@ -2295,9 +2295,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.muted": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.panel": {
       "state": "unsupported",
@@ -2310,19 +2310,19 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.primary": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "desktop",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.primary-hover": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys (at 12% alpha for the Explorer marquee); matching and rendered acceptance remain separate."
     },
     "color.v5.raised": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.red-line": {
       "state": "unsupported",
@@ -2330,9 +2330,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.red-solid": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.red-tint": {
       "state": "unsupported",
@@ -2350,9 +2350,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.select": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.selected": {
       "state": "unsupported",
@@ -2360,14 +2360,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.selection": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.selection-inactive": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.skeleton": {
       "state": "unsupported",
@@ -2385,9 +2385,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.strip": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.on-hover": {
       "state": "unsupported",
@@ -2499,6 +2499,31 @@
       "surface": "unsupported",
       "reason": "color.v5.danger-fill-hover: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.diff-word-add-shared": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-word-add-shared: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.diff-word-remove-shared: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.message-own-app": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.message-own-app: Outside Windows visual adapter scope; preserve host semantics."
+    },
+    "color.v5.quote-bar-app": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Telegram-only decorative quote-bar role (D-094); outside Windows visual adapter scope."
+    },
+    "color.v5.peer-name-app": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "Telegram-only Desktop sender-name role (D-094); outside Windows visual adapter scope."
+    },
     "color.v5.document-page": {
       "state": "unsupported",
       "surface": "unsupported",
@@ -2570,9 +2595,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.subtle": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.surface": {
       "state": "unsupported",
@@ -2585,59 +2610,59 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.syntax-comment": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Not used: comments in the PowerToys code preview take color.v5.subtle, because this role reaches only 4.11:1 on selected text."
     },
     "color.v5.syntax-function": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-keyword": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-number": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-operator": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-plain": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-property": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-punctuation": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-string": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-tag": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.syntax-type": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.taobao": {
       "state": "unsupported",
@@ -2650,19 +2675,19 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.text": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.thumb-expanded": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.thumb-indicator": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.tiktok": {
       "state": "unsupported",
@@ -2675,9 +2700,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.track": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.violet": {
       "state": "unsupported",
@@ -2750,14 +2775,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "focus.offset": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search WebView presentation through the pinned Start adapter; live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by plain offsets: 2px outside the control, -2px inside Search result rows, where the host clips."
     },
     "focus.offset-container": {
-      "state": "mapped",
-      "surface": "shell",
-      "reason": "Token-derived Search preview focus geometry; native focusability is preserved and live acceptance is separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by a plain -2px inside the Search preview container, where the host clips."
     },
     "focus.offset-invalid": {
       "state": "unsupported",
@@ -2795,9 +2820,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "font.line-height.code": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.leading-reading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.line-height.display": {
       "state": "unsupported",
@@ -2805,24 +2830,24 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "font.line-height.h1": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.leading-heading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.line-height.h2": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.leading-heading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.line-height.h3": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.leading-heading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.line-height.reading": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.leading-reading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.line-height.terminal": {
       "state": "unsupported",
@@ -2855,9 +2880,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "font.size.code": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.font-reading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.size.display": {
       "state": "unsupported",
@@ -2865,24 +2890,24 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "font.size.h1": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.font-h1: Windows uses the 5.0 roles by what each key paints."
     },
     "font.size.h2": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.font-h2: Windows uses the 5.0 roles by what each key paints."
     },
     "font.size.h3": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.font-h3: Windows uses the 5.0 roles by what each key paints."
     },
     "font.size.reading": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.font-reading: Windows uses the 5.0 roles by what each key paints."
     },
     "font.size.terminal": {
       "state": "unsupported",
@@ -2950,14 +2975,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "layout.content-max": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.measure: 5.0 has one reading width, 72ch."
     },
     "layout.measure": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.type.measure: Windows uses the 5.0 roles by what each key paints."
     },
     "motion.duration.base": {
       "state": "unsupported",
@@ -2985,9 +3010,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "space.0": {
-      "state": "unsupported",
+      "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "reason": "Replaced by a plain 0 in the Search styles."
     },
     "space.1": {
       "state": "unsupported",
@@ -2995,24 +3020,24 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "space.12": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.space-12: Windows uses the 5.0 roles by what each key paints."
     },
     "space.16": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.space-16: Windows uses the 5.0 roles by what each key paints."
     },
     "space.2": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.space-2: Windows uses the 5.0 roles by what each key paints."
     },
     "space.24": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.space-24: Windows uses the 5.0 roles by what each key paints."
     },
     "space.32": {
       "state": "unsupported",
@@ -3020,9 +3045,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "space.4": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.space-4: Windows uses the 5.0 roles by what each key paints."
     },
     "space.48": {
       "state": "unsupported",
@@ -3030,9 +3055,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "space.8": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "Token-derived CSS in the exact-admitted PowerToys Markdown rendering boundary; import and visual acceptance are separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Replaced by v5.size.space-8: Windows uses the 5.0 roles by what each key paints."
     },
     "v5.motion.busy-turn": {
       "state": "unsupported",
@@ -3160,9 +3185,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.size.hair": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.icon-size": {
       "state": "unsupported",
@@ -3225,19 +3250,19 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.size.space-12": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.space-16": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.space-2": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.space-20": {
       "state": "unsupported",
@@ -3245,14 +3270,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.size.space-24": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.space-4": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.space-6": {
       "state": "unsupported",
@@ -3260,9 +3285,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.size.space-8": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.size.space-lg": {
       "state": "unsupported",
@@ -3300,19 +3325,19 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.type.font-h1": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.font-h2": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.font-h3": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.font-h4": {
       "state": "unsupported",
@@ -3340,9 +3365,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.type.font-reading": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.font-sans": {
       "state": "unsupported",
@@ -3355,14 +3380,14 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.type.leading-heading": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.leading-reading": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.leading-ui": {
       "state": "unsupported",
@@ -3370,9 +3395,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "v5.type.measure": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "powertoys",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "v5.type.mono": {
       "state": "mapped",

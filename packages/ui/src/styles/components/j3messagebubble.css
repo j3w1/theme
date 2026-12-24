@@ -379,6 +379,34 @@
     color: var(--color-v5-link);
     font-family: var(--v5-type-mono);
   }
+  /* A plain link in the text takes the shared link look (the link text rule, v1.38 html:3205-3232). */
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]) {
+    --_j3-bubble-link-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    text-decoration: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-block: 0.2em;
+    background-image: linear-gradient(var(--_j3-bubble-link-ink) 0 var(--hair), transparent var(--hair));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.6em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):focus {
+    --_j3-bubble-link-ink: var(--color-v5-link);
+  }
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):hover {
+      --_j3-bubble-link-ink: var(--color-v5-link);
+    }
+  }
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):active {
+    opacity: 0.8;
+  }
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
   .j3-message-bubble .j3-message-bubble-deleted {
     display: block;
     font-style: italic;
@@ -520,9 +548,11 @@
     cursor: pointer;
     flex: none;
   }
-  .j3-message-bubble .j3-message-bubble-forward:hover {
-    color: var(--color-v5-heading);
-    background-color: var(--color-v5-hover);
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-forward:hover {
+      color: var(--color-v5-heading);
+      background-color: var(--color-v5-hover);
+    }
   }
   .j3-message-bubble .j3-message-bubble-forward:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
@@ -549,8 +579,10 @@
     line-height: calc(1.538462rem * 0.8125);
     cursor: pointer;
   }
-  .j3-message-bubble .j3-message-bubble-reaction:hover {
-    background-color: var(--color-v5-hover);
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-reaction:hover {
+      background-color: var(--color-v5-hover);
+    }
   }
   .j3-message-bubble .j3-message-bubble-reaction:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
@@ -601,9 +633,11 @@
     color: var(--color-v5-rose);
     cursor: pointer;
   }
-  .j3-message-bubble .j3-message-bubble-lightbox-close:hover {
-    background-color: var(--color-v5-hover);
-    color: var(--color-v5-heading);
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-lightbox-close:hover {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
   }
   .j3-message-bubble .j3-message-bubble-lightbox-close:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
@@ -616,6 +650,13 @@
     object-fit: contain;
   }
   @media (forced-colors: active) {
+    .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]) {
+      background-image: none;
+      text-decoration: underline LinkText;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.24em;
+    }
+    .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):focus-visible,
     .j3-message-bubble .j3-message-bubble-quote:focus-visible,
     .j3-message-bubble .j3-message-bubble-media-cell:focus-visible,
     .j3-message-bubble .j3-message-bubble-link-card:focus-visible,

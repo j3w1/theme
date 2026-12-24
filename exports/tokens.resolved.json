@@ -10817,6 +10817,126 @@
             "decisionIds": []
           }
         },
+        "color.v5.diff-word-add-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.3961,
+              0.251
+            ],
+            "alpha": 1,
+            "hex": "#2c6540"
+          },
+          "css": "#2c6540",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-remove-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2392,
+              0.2745
+            ],
+            "alpha": 1,
+            "hex": "#953d46"
+          },
+          "css": "#953d46",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.message-own-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2392,
+              0.0471,
+              0.0392
+            ],
+            "alpha": 1,
+            "hex": "#3d0c0a"
+          },
+          "css": "#3d0c0a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role message-own-app (#3d0c0a): the fill of your own message in the Telegram and Claude Code ports, where nothing but the fill sets it apart. J3MessageBubble keeps color.v5.message-own. Secondary text on it is color.v5.muted, never color.v5.subtle (D-093).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-093",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.quote-bar-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.raised, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-094",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.peer-name-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4039,
+              0.4196
+            ],
+            "alpha": 1,
+            "hex": "#a3676b"
+          },
+          "css": "#a3676b",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.raised; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-094",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.document-page": {
           "type": "color",
           "value": {
@@ -26252,6 +26372,126 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-083",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-add-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.3961,
+              0.251
+            ],
+            "alpha": 1,
+            "hex": "#2c6540"
+          },
+          "css": "#2c6540",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-remove-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2392,
+              0.2745
+            ],
+            "alpha": 1,
+            "hex": "#953d46"
+          },
+          "css": "#953d46",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.message-own-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2392,
+              0.0471,
+              0.0392
+            ],
+            "alpha": 1,
+            "hex": "#3d0c0a"
+          },
+          "css": "#3d0c0a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role message-own-app (#3d0c0a): the fill of your own message in the Telegram and Claude Code ports, where nothing but the fill sets it apart. J3MessageBubble keeps color.v5.message-own. Secondary text on it is color.v5.muted, never color.v5.subtle (D-093).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-093",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.quote-bar-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.raised, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-094",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.peer-name-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4039,
+              0.4196
+            ],
+            "alpha": 1,
+            "hex": "#a3676b"
+          },
+          "css": "#a3676b",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.raised; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-094",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -41769,6 +42009,126 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-083",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-add-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.3961,
+              0.251
+            ],
+            "alpha": 1,
+            "hex": "#2c6540"
+          },
+          "css": "#2c6540",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-remove-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2392,
+              0.2745
+            ],
+            "alpha": 1,
+            "hex": "#953d46"
+          },
+          "css": "#953d46",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.message-own-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2392,
+              0.0471,
+              0.0392
+            ],
+            "alpha": 1,
+            "hex": "#3d0c0a"
+          },
+          "css": "#3d0c0a",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role message-own-app (#3d0c0a): the fill of your own message in the Telegram and Claude Code ports, where nothing but the fill sets it apart. J3MessageBubble keeps color.v5.message-own. Secondary text on it is color.v5.muted, never color.v5.subtle (D-093).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-093",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.quote-bar-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.2667,
+              0.2824
+            ],
+            "alpha": 1,
+            "hex": "#6e4448"
+          },
+          "css": "#6e4448",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role quote-bar-app (#6e4448): the decorative quote and reply bar of the Telegram port, nothing else. Below 3:1 on both message bubbles (2.52:1 on color.v5.raised, 2.06:1 on color.v5.message-own-app) so Telegram's 12% derived quote fill stays dark; the quote text carries the meaning (D-094, value of D-043).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-094",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.peer-name-app": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.4039,
+              0.4196
+            ],
+            "alpha": 1,
+            "hex": "#a3676b"
+          },
+          "css": "#a3676b",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role peer-name-app (#a3676b): Telegram Desktop sender names (historyPeer1NameFg..historyPeer8NameFg) and the received-message quote bar and 12% derived quote fill they drive, nothing else. 4.60:1 on color.v5.raised; 3.75:1 on color.v5.message-own-app is the accepted limit of D-044 (D-094).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-094",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

@@ -17,9 +17,9 @@ test('Markdown renders digits in token and digest placeholders and stays in ever
  const source=fs.readFileSync(path.join(port,'dist/j3w1-powertoys-markdown.wh.cpp'),'utf8');
  assert.doesNotMatch(css+source,/@[A-Z0-9_]+@/);
  for(const pin of host.markdownPreview.headers)assert.ok(css.length<=pin.styleLength);
- assert.match(css,/font:15px\/24px/);assert.match(css,/h1\{font-size:20px;line-height:28px\}/);
- assert.match(css,/padding:16px/);assert.match(css,/padding:12px/);assert.match(css,/max-width:min\(72ch,680px\)/);
- assert.match(css,/h3,h4,h5,h6\{font-size:13px;line-height:18px\}/);
+ assert.match(css,/font:13px\/1\.6/);assert.match(css,/h1\{font-size:22px;line-height:1\.3\}/);
+ assert.match(css,/padding:16px/);assert.match(css,/padding:12px/);assert.match(css,/max-width:72ch[;}]/);
+ assert.match(css,/h3,h4,h5,h6\{font-size:15px;line-height:1\.3\}/);
  for(const pin of host.markdownPreview.hostPins)for(const key of ['hostSha256','controlSha256','helperSha256'])assert.ok(source.includes(pin[key]));
  for(const pin of host.markdownPreview.webviewBoundaries)assert.ok(source.includes(pin.sha256));
  assert.match(css,/@media\(forced-colors:none\)/);assert.doesNotMatch(css,/forced-color-adjust:none|url\(/);
