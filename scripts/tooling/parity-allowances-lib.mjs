@@ -9,6 +9,7 @@ import {
   extractRulings,
   isNamedEntry,
   isNotComparableEntry,
+  isOrZeroPin,
   isPassAtZeroPin,
   isRunnerClassPin,
   parseProfileName,
@@ -307,6 +308,7 @@ export function normalizeEntry(spec, entry, fileRel) {
           kitSha256: pin.kitSha256,
           changed: pin.changed ?? null,
           maxChannelDelta: pin.maxChannelDelta ?? null,
+          ...(isOrZeroPin(pin) ? { orZero: true } : {}),
         };
       })
     : [];
@@ -684,7 +686,9 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
         evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.v138Sha256}, got ${actualV138})`);
         continue;
       }
-      if (actualKit !== rep.kitSha256) {
+      // A291: evidence of an orZero pin may show the form without changed pixels, where both crops are the same.
+      if (rep.orZero && actualKit === rep.v138Sha256) matchedKit = actualKit;
+      if (actualKit !== matchedKit) {
         evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.kitSha256}, got ${actualKit})`);
         continue;
       }
@@ -724,9 +728,10 @@ function formatScopeSummary(scope) {
 }
 
 function formatPairedColumn(entry, imagesByEntryId) {
+  const sometimes = entry.representative?.orZero ? ` · sometimes (${entry.representative.changed} px or 0 px)` : "";
   const img = imagesByEntryId?.get(entry.id);
   if (img) {
-    return `![v1.38 ${entry.component} ${img.state} ${img.profile}](${img.v138Rel}) ![kit ${entry.component} ${img.state} ${img.profile}](${img.kitRel}) (\`${img.profile}\`, v1.38 \`${img.v138Sha256}\`, kit \`${img.kitSha256}\`)`;
+    return `![v1.38 ${entry.component} ${img.state} ${img.profile}](${img.v138Rel}) ![kit ${entry.component} ${img.state} ${img.profile}](${img.kitRel}) (\`${img.profile}\`, v1.38 \`${img.v138Sha256}\`, kit \`${img.kitSha256}\`)${sometimes}`;
   }
   if (entry.representative) {
     const r = entry.representative;
@@ -737,7 +742,7 @@ function formatPairedColumn(entry, imagesByEntryId) {
       });
       return `\`${r.state}/${r.profile}\` · ${parts.join(" / ")}`;
     }
-    return `\`${r.state}/${r.profile}\` · v1.38 \`${r.v138Sha256}\` · kit \`${r.kitSha256}\``;
+    return `\`${r.state}/${r.profile}\` · v1.38 \`${r.v138Sha256}\` · kit \`${r.kitSha256}\`${sometimes}`;
   }
   if (entry.kind === "value" && entry.detail) {
     return `value pin (\`${entry.detail.part}.${entry.detail.property}\`: \`${entry.detail.v138}\` -> \`${entry.detail.kit}\`)`;

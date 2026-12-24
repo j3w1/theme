@@ -10,6 +10,7 @@ import { listFiles, readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { PORTS } from "../scripts/ci/shards.mjs";
 import { plan as ciPlan } from "../scripts/ci/select.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
+import { assertInventory, readInventoryManifest } from "./helpers/inventory.mjs";
 
 const LITERAL_COLOR_RE = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
 
@@ -1023,11 +1024,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "contrast-report",
   ];
   assert.equal(historicalAnchors.length, fixtureAnchors.length + 10);
-  // Lowered from 1118 by b6eb3eca (rule 238, #225, 9 segmented-control anchors deleted on purpose),
-  // from 1109 by be5b95b1 (rule 238, #226, 9 number-field anchors deleted on purpose),
-  // and from 1100 per A128 (rule-238 deletion of spec/components/icon-button.md (#220); J3IconButton replaces it);
-  // any further 4.x cleanup lowers it again in the SAME PR that deletes the anchors.
-  assert.ok(historicalAnchors.length >= 1082, `expected full historical anchor inventory, got ${historicalAnchors.length}`);
+  assertInventory("anchors", historicalAnchors.length, await readInventoryManifest());
   for (const anchorId of historicalAnchors) {
     const hash = `#${anchorId}`;
     const resolved = resolveLegacyHash("/theme/reference/", hash, "", routeIndex);

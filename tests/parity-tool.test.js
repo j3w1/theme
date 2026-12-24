@@ -3859,3 +3859,64 @@ test("both sides clear the visual viewport offset after the drive and before mea
     assert.match(body.slice(measured, body.indexOf("\nasync function", measured)), /visualOffset \? \{ visualOffset \}/, `${from} records the offset`);
   }
 });
+
+test("A291: an orZero pin accepts its one exact second form or 0 changed pixels, and nothing else", () => {
+  const v138Sha256 = "1".repeat(64);
+  const kitSha256 = "2".repeat(64);
+  const exact = { v138Size: "200x40", kitSize: "200x40", v138Sha256, kitSha256, changed: 56, maxChannelDelta: 7 };
+  const entry = (value, extra = {}) => ({
+    id: "a291-two-forms", ruling: "Analyst A291", cause: "The browser smooths one line in two ways.",
+    removalTrigger: "permanent", state: "rest", pixels: { "w1024-dpr1-s1": value }, ...extra,
+  });
+  const capture = (pixels = {}, facts = {}) => {
+    const all = { ...exact, ...pixels };
+    return {
+      state: "rest", profile: profile({ width: 1024, touch: false, dpr: 1, scale: 1 }), differences: [], pixels: all,
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: all.maxChannelDelta, ...facts },
+    };
+  };
+  const zero = () => capture({ changed: 0, maxChannelDelta: 0, kitSha256: v138Sha256 });
+  const orZero = [entry({ ...exact, orZero: true })];
+  const validate = value => {
+    const spec = field();
+    spec.states = { rest: spec.states.help };
+    spec.allow = [value];
+    validateComponent(spec, "j3field", { strictAllowances: true });
+  };
+  validate(orZero[0]);
+
+  const none = judge([zero()], orZero, ["rest"]);
+  assert.equal(none.pass, true, none.problems.join("; "));
+  assert.equal(none.stale.length, 0);
+  assert.equal(judge([capture()], orZero, ["rest"]).pass, true);
+
+  // Any third form fails, one with a channel delta of 1 as well.
+  for (const [label, pixels, facts] of [
+    ["kit checksum", { kitSha256: "3".repeat(64) }],
+    ["v1.38 checksum", { v138Sha256: "3".repeat(64) }],
+    ["count", { changed: 55 }],
+    ["delta", { maxChannelDelta: 6 }],
+    ["delta 1", { changed: 2, maxChannelDelta: 1, kitSha256: "3".repeat(64) }],
+    ["size", { kitSize: "200x41" }],
+    ["values", {}, { valuesEqual: false }],
+    ["boxes", {}, { rectsEqual: false }],
+  ]) assert.equal(judge([capture(pixels, facts)], orZero, ["rest"]).pass, false, label);
+
+  // The same pin without orZero still goes stale at 0 changed pixels.
+  const normal = judge([zero()], [entry(exact)], ["rest"]);
+  assert.equal(normal.pass, false);
+  assert.ok(normal.problems.some(p => /Stale allow-list entry/.test(p)));
+
+  // Refused by the component check, and by judge() called directly.
+  const without = key => Object.fromEntries(Object.entries({ ...exact, orZero: true }).filter(([name]) => name !== key));
+  for (const [label, bad] of [
+    ...["v138Sha256", "kitSha256", "changed", "maxChannelDelta"].map(key => [`no ${key}`, entry(without(key))]),
+    ["not true", entry({ ...exact, orZero: false })],
+    ["temporary", entry({ ...exact, orZero: true }, { removalTrigger: 539 })],
+    ["inside byRunnerClass", entry({ byRunnerClass: { aws: { ...exact, orZero: true } } })],
+    ["beside byRunnerClass", entry({ orZero: true, byRunnerClass: { aws: exact } })],
+  ]) {
+    assert.throws(() => validate(bad), Refusal, label);
+    assert.equal(judge([capture()], [bad], ["rest"], { runnerClass: "aws" }).pass, false, label);
+  }
+});

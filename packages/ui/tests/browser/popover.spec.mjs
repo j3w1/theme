@@ -1111,6 +1111,57 @@ test.describe("touch", () => {
     await expect(other).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("A mouse double-click that ends in the frame a held finger lifts keeps its dblclick", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["closed-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile): 100 ms after Escape a CDP touch goes down on the fading dim and stays down after the panel has gone (the leave fade lengthened to 400 ms on this popover). The mouse clicks the input elsewhere, and 80 ms later the finger lifts, and the mouse's second press and release are sent 5 ms after the lift, so that second click lands after the finger's stopped click and before the guard's release task (the page does 30 ms of work on the finger's click, as a busy page would). The input gets its two clicks and its dblclick; the trigger under the finger gets nothing. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    const other = root.locator("#frameless-trigger");
+    await listen(other, "otherEvents");
+    await listen(root.locator("#elsewhere"), "elsewhereEvents");
+    // Only for window.pressTargets, the target of every pointerdown in the page.
+    await hear(root.locator("#look"), "lookEvents");
+    await slowFade(root.locator("#look"));
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    const under = await pointOn(page, "#frameless-trigger");
+    const beside = await pointOn(page, "#elsewhere");
+    const cdp = await page.context().newCDPSession(page);
+    const mouse = (type, clickCount) => cdp.send("Input.dispatchMouseEvent", { type, ...beside, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount });
+    await page.evaluate(() => { window.otherEvents = []; window.elsewhereEvents = []; window.pressTargets = []; });
+    // A busy page: 30 ms of work on the finger's click, so the mouse's second click always lands before the guard's
+    // release task.
+    await page.evaluate(() => window.addEventListener("click", event => {
+      if (event.isTrusted && event.pointerType === "touch") for (const start = performance.now(); performance.now() - start < 30;);
+    }, true));
+    const up = await escapeKey(cdp);
+    await wait(100);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...under, id: 0 }] });
+    await expect(panel).toHaveCount(0);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...beside, button: "none", buttons: 0 });
+    await mouse("mousePressed", 1);
+    await mouse("mouseReleased", 1);
+    await wait(80);
+    // The mouse's second click is sent 5 ms after the lift, so it lands after the finger's click and before the task
+    // that releases the guard (12 to 18 ms after a touch click in Chromium).
+    const lift = cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await wait(5);
+    await Promise.all([lift, mouse("mousePressed", 2), mouse("mouseReleased", 2)]);
+    await up();
+    await cdp.detach();
+    await page.waitForTimeout(400);
+    const heard = await page.evaluate(() => window.elsewhereEvents);
+    expect(heard.filter(type => type === "click")).toEqual(["click", "click"]);
+    expect(heard.filter(type => type === "dblclick")).toEqual(["dblclick"]);
+    expect((await page.evaluate(() => window.pressTargets))[0]).toEqual("j3-popover-scrim");
+    expect(await page.evaluate(() => window.otherEvents)).toEqual([]);
+    await expect(other).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("On a coarse pointer the sheet's own close and a tap on its dim return focus to a checkbox anchor", verification({
     component: "j3popover", category: "keyboard",
     states: ["open-trigger", "closed-trigger"], variants: ["sheet", "trigger-slot"],

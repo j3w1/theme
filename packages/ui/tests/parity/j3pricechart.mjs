@@ -399,5 +399,15 @@ export default {
         "w412-touch-dpr2-s2": { v138Size: "792x960", kitSize: "792x974", v138Sha256: "62b769c7159eb6765e10ab1e0e613c61c70b7f3b470c1008ba402c1e7fe06286", kitSha256: "a9565aefc3f373ec567ecbc69b3744300d578519947b407cd6a6e10089e3b29f", changed: 139260 },
       },
     },
+    {
+      id: "a291-stale-line-smoothing-w412-touch-s0-8",
+      ruling: "Analyst A291",
+      cause: "The browser smooths the plot line in one of two ways; values and boxes are equal. 56 px in hosted runs 51485585857 (attempt 1) and 51491591064, 0 px in 51471118184, 51472996911 and 51484019663.",
+      removalTrigger: "permanent",
+      state: "stale",
+      pixels: {
+        "w412-touch-dpr1-s0.8": { v138Size: "396x334", kitSize: "396x334", v138Sha256: "5d99195e4f5c82c222ce2111d8a893d27f4b4f145ad7b68dc76654c9af2920d2", kitSha256: "938748e5501ea0593e0d145801f7630cd6e238f208cd695968e139d26ed81abb", changed: 56, maxChannelDelta: 7, orZero: true },
+      },
+    },
   ],
 };

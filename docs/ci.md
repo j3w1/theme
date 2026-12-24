@@ -297,7 +297,10 @@ description is refused otherwise:
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
-  rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
+  rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
+  checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
+  forms: 0 changed pixels then does not make the pin stale, any third form still fails, it is not allowed inside
+  `byRunnerClass`, and each further use needs its own ruling. Under Analyst ruling A126, a profile pin may instead hold
   `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
   the host kernel release string, e.g. `aws` from `7.0.0-1018-aws` or `azure` from `7.0.0-1020-azure`, logged in
   `environment.runnerClass` and in `summary.md` as `Runner class: <class> (kernel <release>).`), with at most one
