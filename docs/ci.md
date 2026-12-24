@@ -96,6 +96,9 @@ None of these jobs contributes to the gate.
 
 ## Local inspection
 
+Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
+The check loop. The commands in this section are for another computer.
+
 ```sh
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
@@ -115,19 +118,16 @@ passes fail. The file partition test compares full coverage to the root glob.
 
 `pnpm run test:all` remains the defined whole-suite command in `package.json`
 for the active Linux suites, while hosted CI (PR selection and
-`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
-or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
-jobs require `windows-latest`. Local unit runs can skip platform-specific tests
+`workflow_dispatch`) runs those suites as separate jobs. The four native runner
+jobs require `windows-latest`. Unit runs outside CI can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
-`node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
+`tests/ci-visual.test.js` exercises the exact RGBA and geometry
 comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
-fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
-run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
-with the same Playwright Chromium installed by `ui-browser`. This exercises
-only the harness. Activate each ported check with its batch.
+fixtures run hosted in `ui-browser`. They exercise only the harness. Activate
+each ported check with its batch.
 
 The desktop and narrow projects each render a reference and an independent
 matching specimen. Deliberate one-pixel changes, shifted boxes, missing
@@ -146,6 +146,10 @@ rejects mismatches before reading pixels. Update the image digest and Chromium
 version together when upgrading Playwright.
 
 ## v1.38 parity tool
+
+On the shared development host, run parity only through the hosted
+`.github/workflows/parity.yml`. The commands below are for CI or another
+computer.
 
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
