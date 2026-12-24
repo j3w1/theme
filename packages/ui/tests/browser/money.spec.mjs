@@ -490,6 +490,69 @@ test("#598: J3CashFlow's totals stay inside a card narrower than they are, with 
   }
 });
 
+test("#664: J3CashFlow keeps the focus and its period readout while Tab moves through a narrow card", verification({
+  component: "j3cashflow", category: "keyboard",
+  states: ["populated"], variants: ["narrow", "rtl", "text-200"],
+  note: "Chromium Tab and Shift+Tab from a period through the readout's scrolling amounts with the card content at 64 px, and the open readout's boxes and scroll ranges with the edge room on and off.",
+}), async ({ page }) => {
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-cash-flow-inspect { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-totals.ts").then(() => undefined));
+    await expect(page.locator("#money-totals .j3-money")).toHaveCount(24);
+  };
+  await load("100%", false);
+  for (const dir of ["ltr", "rtl"]) {
+    const room = page.locator(`#money-totals .room[data-name="${dir} 64"]`), readout = room.locator(".j3-cash-flow-inspect");
+    // Where the focus is: the period, one of the readout's amounts, elsewhere in the card, outside it, or lost.
+    const at = () => room.evaluate(el => {
+      const active = document.activeElement;
+      if (!active || active === document.body) return "lost";
+      if (active.matches(".j3-cash-flow-col") && el.contains(active)) return "period";
+      const amount = [...el.querySelectorAll(".j3-cash-flow-inspect .j3-money-val")].indexOf(active);
+      return amount >= 0 ? `amount ${amount + 1}` : el.contains(active) ? "card" : "outside";
+    });
+    const press = async key => { await page.keyboard.press(key); return [await at(), await readout.count()]; };
+    await room.locator(".j3-cash-flow-col").focus();
+    await expect(readout.locator(".j3-money")).toHaveCount(2);
+    expect(await press("Tab")).toEqual(["amount 1", 1]);
+    expect(await press("Tab")).toEqual(["amount 2", 1]);
+    // The pointer leaving the period does not take the readout away from the focus.
+    await room.locator(".j3-cash-flow-col").dispatchEvent("pointerleave");
+    expect([await at(), await readout.count()]).toEqual(["amount 2", 1]);
+    expect(await press("Shift+Tab")).toEqual(["amount 1", 1]);
+    expect(await press("Shift+Tab")).toEqual(["period", 1]);
+    expect(await press("Shift+Tab")).toEqual(["card", 0]);
+    expect(await press("Tab")).toEqual(["period", 1]);
+    // Leaving from the last amount closes the readout. The last card has nothing after it, so put a button there.
+    await room.evaluate(el => el.after(Object.assign(document.createElement("button"), { textContent: "after" })));
+    await press("Tab");
+    await press("Tab");
+    expect(await press("Tab")).toEqual(["outside", 0]);
+  }
+  const read = () => page.locator("#money-totals .room").evaluateAll(rooms => rooms.map(room => {
+    const from = room.getBoundingClientRect(), card = room.querySelector(".j3-cash-flow");
+    return { name: room.dataset.name, scroll: [room.scrollWidth - room.clientWidth, card.scrollWidth - card.clientWidth],
+      boxes: [...room.querySelectorAll(".j3-cash-flow-inspect, .j3-cash-flow-inspect :is(.j3-money, .j3-money-val, .j3-money-num)")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - from.x, y - from.y, width, height].map(n => Math.round(n * 10) / 10);
+      }) };
+  }));
+  for (const text of ["100%", "200%"]) {
+    const seen = [];
+    for (const off of [false, true]) {
+      await load(text, off);
+      await page.locator("#money-totals .j3-cash-flow-col").evaluateAll(cols => cols.forEach(col => col.dispatchEvent(new PointerEvent("pointerenter"))));
+      await expect(page.locator("#money-totals .j3-cash-flow-inspect .j3-money")).toHaveCount(16);
+      seen.push(await read());
+    }
+    // The amount's own scroll box and digits may take the room; the readout and the amount as a whole may not move.
+    const outer = items => items.map(({ boxes, ...rest }) => ({ ...rest, boxes: boxes.filter((_, i) => i === 0 || i % 3 === 1) }));
+    expect(seen[0].map(item => item.boxes.length)).toEqual(Array(8).fill(7));
+    expect(outer(seen[0])).toEqual(outer(seen[1]));
+  }
+});
+
 test("server-rendered J3Money and J3CurrencyCoin hydrate in Chromium with zero mismatch warnings", verification({
   component: "j3money", category: "rendering",
   states: ["inflow", "hero", "pair"], variants: ["ssr", "hydration"],
