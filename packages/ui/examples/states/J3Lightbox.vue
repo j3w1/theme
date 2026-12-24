@@ -34,4 +34,13 @@ import parcel from "../assets/parcel.svg";
 .picture {
   width: min(100%, 280px);
 }
+
+/* v1.38's page, not its component, caps the picture and hides the hint in these samples (built html:6008, 6012; A368). */
+.picture :deep(.j3-lightbox-image) {
+  max-height: 120px;
+}
+
+.picture :deep(.j3-lightbox-hint) {
+  display: none;
+}
 </style>
