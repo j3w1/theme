@@ -14,7 +14,7 @@ function hoverRules(css: string): { selector: string; guarded: boolean }[] {
     if (char === "{") {
       const selector = head.trim();
       if (selector.includes(":hover") && !selector.startsWith("@")) {
-        found.push({ selector, guarded: open.some(rule => /^@media[^{]*\(hover: hover\)/.test(rule)) });
+        found.push({ selector, guarded: open.some(rule => /^@media \(hover: hover\)(?: and [^,]+)?$/.test(rule)) });
       }
       open.push(selector);
       head = "";
@@ -30,6 +30,9 @@ it("tells a guarded hover rule from an unguarded one", () => {
   expect(hoverRules("a:hover { color: red } @media (hover: hover) { b:hover { color: red } }")).toEqual([
     { selector: "a:hover", guarded: false }, { selector: "b:hover", guarded: true },
   ]);
+  for (const query of ["not (hover: hover)", "(hover: hover), (pointer: coarse)"]) {
+    expect(hoverRules(`@media ${query} { a:hover { color: red } }`)).toEqual([{ selector: "a:hover", guarded: false }]);
+  }
 });
 
 // Rule mobile.layout: a tapped control must not keep a hover look.

@@ -26,9 +26,18 @@ const orders = Array.from({ length: 40 }, (_, i) => `Order ${1001 + i}`);
 
 Give the scrolling region a name. Back, Forward and reload restore the reading position.
 
+### Do and don't
+
+- Do: Bound one dimension and leave room for the thumb.
+- Don't: Avoid a second frame around an already bordered region.
+
 ### On phones
 
 Swipe inside the panel. A visible indicator marks content beyond its edge.
+
+### Anatomy
+
+1. A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content.
 
 ## States
 
@@ -50,23 +59,23 @@ Give a label to expose the viewport as a named region. Without one it has no rol
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `horizontal` | `boolean` | No | `false` |
-| `both` | `boolean` | No | `false` |
-| `restore` | `boolean` | No | `true` |
-| `scrollKey` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `horizontal` | `boolean` | No | `false` | Scroll along the horizontal axis. |
+| `both` | `boolean` | No | `false` | Allow scrolling on both axes. |
+| `restore` | `boolean` | No | `true` | — |
+| `scrollKey` | `string` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `measure` | — | `void` |
-| `toTop` | `behavior?: "instant" \| "smooth"` | `void` |
+| `default` | — | Main content supplied by the caller. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `measure` | — | `void` | Recalculate the scroll range after layout changes. |
+| `toTop` | `behavior?: "instant" \| "smooth"` | `void` | Return to the start of the scroll area. |
 
 ## Tokens
 
@@ -88,3 +97,8 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

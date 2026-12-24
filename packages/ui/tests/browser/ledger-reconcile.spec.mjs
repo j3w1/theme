@@ -416,3 +416,33 @@ test(
     await page.mouse.up();
   },
 );
+
+test(
+  "A wrapped J3Ledger evidence link is underlined on each line while pressed",
+  verification({
+    component: "j3ledger", category: "appearance",
+    states: ["rest", "pressed"], variants: ["evidence", "link", "wrapped"],
+    note: "Chromium computed style and line boxes (#723): a long evidence label with evidenceHref wraps in a 260 px ledger; pressed, its inline ink repeats the painted line in every line box and moves nothing.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const evidence = root.locator("#lg-link a.j3-ledger-ev"), ink = evidence.locator(".j3-link-ink");
+    await expect(evidence).toHaveAttribute("href", "/evidence/wechat");
+    const lines = () => ink.evaluate((el) => el.getClientRects().length);
+    const size = () => evidence.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.width, r.height]; });
+    expect(await lines()).toBeGreaterThan(1);
+    const rest = [await lines(), await size()];
+    await evidence.hover();
+    await page.mouse.down();
+    expect(await styleOf(ink, ["display", "box-decoration-break", "text-decoration-line", "background-image"])).toEqual({
+      display: "inline",
+      "box-decoration-break": "clone",
+      "text-decoration-line": "none",
+      "background-image": `linear-gradient(${V5.accent} 0px, ${V5.accent} 1px, rgba(0, 0, 0, 0) 1px)`,
+    });
+    expect([await lines(), await size()]).toEqual(rest);
+    // Release elsewhere, so the link is not followed.
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  },
+);

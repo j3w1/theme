@@ -6,7 +6,7 @@ import test from "node:test";
 import { parse as parseYaml } from "yaml";
 import { scratchDirSync } from "./helpers/scratch.mjs";
 import { PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
-import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary } from "../scripts/ci/select.mjs";
+import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary, verifySizeBudgets } from "../scripts/ci/select.mjs";
 
 const rawRegistry = readFileSync("scripts/ci/proofs.json", "utf8");
 const registry = JSON.parse(rawRegistry);
@@ -153,6 +153,37 @@ test("missing results, invalid selection and a narrow tag cannot pass", () => {
   }
   delete needs["windows-native"];
   assert.throws(() => verifyGate(needs));
+});
+
+test("a release tag cannot pass while site size budgets are report-only (A173)", () => {
+  const kinds = ["document", "stylesheet", "script", "total"];
+  const config = (level) => ({ ci: { assert: { assertions: Object.fromEntries(
+    kinds.map((kind) => [`resource-summary:${kind}:size`, [level(kind), { maxNumericValue: 1 }]]),
+  ) } } });
+  verifySizeBudgets("refs/tags/v5.0.0", config(() => "error"));
+  for (const kind of kinds) {
+    const open = config((name) => (name === kind ? "warn" : "error"));
+    for (const tag of ["refs/tags/v5.0.0", "refs/tags/v5.0.0-rc.1"]) {
+      assert.throws(() => verifySizeBudgets(tag, open), new RegExp(`report-only \\(${kind}\\)`));
+    }
+    for (const ref of ["refs/heads/v5", "refs/pull/1/merge", undefined]) verifySizeBudgets(ref, open);
+  }
+  assert.throws(() => verifySizeBudgets("refs/tags/v5.0.0", {}), /report-only/, "a missing assertion fails closed");
+});
+
+test("the release-gate command reads the real lighthouserc.json on a tag (A173)", () => {
+  const needs = results(run("push", [], { ref: "refs/tags/v5.0.0" }));
+  const gate = (ref) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--gate"], {
+    cwd: path.resolve(import.meta.dirname, ".."),
+    encoding: "utf8",
+    env: { ...process.env, NEEDS: JSON.stringify(needs), GITHUB_EVENT_NAME: "push", GITHUB_REF: ref },
+  });
+  const { assertions } = JSON.parse(readFileSync(new URL("../lighthouserc.json", import.meta.url), "utf8")).ci.assert;
+  const reportOnly = Object.keys(assertions).some((key) => key.startsWith("resource-summary:") && assertions[key][0] !== "error");
+  const tagged = gate("refs/tags/v5.0.0");
+  assert.equal(tagged.status === 0, !reportOnly, tagged.stderr);
+  if (reportOnly) assert.match(tagged.stderr, /size budgets are still report-only/);
+  assert.equal(gate("refs/heads/v5").status, 0);
 });
 
 test("generated doc tables and UI references stay on core", () => {

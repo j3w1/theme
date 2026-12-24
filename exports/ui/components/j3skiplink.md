@@ -15,11 +15,11 @@ import { J3SkipLink } from "@j3w1/ui";
 
 <template>
   <!-- First in the page, before the app bar. Press Tab to reveal it. -->
-  <J3SkipLink href="#main" label="Skip to content" />
+  <J3SkipLink href="#workboard" label="Skip to content" />
   <header>App bar</header>
-  <main id="main">
-    <h1>Workboard</h1>
-  </main>
+  <section id="workboard">
+    <strong>Workboard</strong>
+  </section>
 </template>
 ```
 
@@ -29,16 +29,17 @@ Tab to reveal the link. Activate it to reach the Components index. Keep the firs
 
 ### Do and don't
 
-- Do: Place J3SkipLink as the very first child of your app shell before the top bar.
-- Don't: Don’t hide J3SkipLink with
-- Don't: display: none
-- Don't: or
-- Don't: visibility: hidden
-- Don't: (keyboard users could never focus it).
+- Do: Put the link first in the keyboard order.
+- Don't: Keep it available when the reader uses Tab.
 
 ### On phones
 
 The shortcut stays available for hardware keyboards and switch navigation.
+
+### Anatomy
+
+1. **Target** names a main region.
+2. **Keyboard focus** reveals the link above the content.
 
 ## States
 
@@ -61,15 +62,15 @@ A link, hidden until it has keyboard focus: at rest it is clipped to nothing and
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `href` | `string` | No | `"#main"` |
-| `label` | `string` | No | `"Skip to content"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `href` | `string` | No | `"#main"` | Destination opened on activation. |
+| `label` | `string` | No | `"Skip to content"` | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `click` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
 
 ## Tokens
 
@@ -93,3 +94,8 @@ Import from `@j3w1/ui`.
 - [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
 - [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
 - [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

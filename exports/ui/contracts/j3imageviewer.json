@@ -13,25 +13,30 @@
     "props": {
       "items": {
         "type": "readonly J3ImageViewerItem[]",
-        "required": false
+        "required": false,
+        "description": "Images with a local source, title and alternative text."
       },
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Zero-based index of the displayed image.",
         "default": 0
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -39,10 +44,12 @@
       "update:modelValue": {
         "payload": [
           "index: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -74,20 +81,67 @@
     "usage": "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.",
     "onPhones": "Swipe between images at fit. Double-tap or pinch to zoom into a detail.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help."
+      ],
+      "dont": [
+        "Avoid hiding essential information behind a hover action."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The toolbar controls scale and rotation. Thumbnails select an image and the info panel describes it."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Gallery · fit mode",
       "Loading",
       "Error"
     ],
     "related": [
+      "j3filebrowser",
+      "j3documentgallery",
+      "j3documentcard",
+      "j3thumbnail",
       "j3documentviewer",
       "j3lightbox",
-      "j3sheetviewer"
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "?",
+          "Show the keyboard shortcuts."
+        ],
+        [
+          "F",
+          "Toggle full screen."
+        ],
+        [
+          "Esc",
+          "Close the shortcuts or leave full screen."
+        ],
+        [
+          "+ −",
+          "Zoom in or out."
+        ],
+        [
+          "0",
+          "Reset the view."
+        ],
+        [
+          "← →",
+          "Move between images."
+        ],
+        [
+          "I",
+          "Show or hide image details."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab reaches the viewer, its toolbar buttons (Zoom out, Zoom in, 1:1, Fit, Rotate, Info when the image has details, ? named Keyboard shortcuts, Full screen), the stage, the Previous and Next image buttons that have somewhere to go, and each thumbnail. With focus anywhere in the viewer, ArrowLeft and ArrowRight move between images, + (or =) and - zoom by 50 %, 0 returns to fit, 1 switches between fit and the image's own size, R rotates by 90 degrees, I shows or hides the details, F turns full screen on or off, and ? opens or closes the shortcuts sheet, a J3ShortcutsDialog that closes with Escape too and returns focus; while it is open the other keys do nothing. Keys pressed with Control, Command or Alt are left to the browser. In full screen Tab stays inside, Escape leaves, and focus returns to where it was. Pressing Previous or Next at the last possible step moves focus to the stage, because that button turns off.",
     "accessibility": "A J3Card named by the image's title (else \"Image viewer\") with a toolbar (its icon-only buttons are J3IconButtons), a stage (role group, \"Image canvas\"), an optional Image details panel and, for two or more images, a thumbnail strip in J3ScrollArea. The count and the zoom value are polite live regions; 1:1, Fit, Info and Full screen carry aria-pressed, and so does each thumbnail (\"Show\" plus its title). Zoom keeps the point under the pointer in place, from 25 % to 800 % of fit, by wheel (at fit, only scrolling up zooms, so the page keeps scrolling down), pinch, double-click or double-tap, and the buttons; double-click switches between fit and the image's own size, or 200 % when they are the same. A zoomed image follows the pointer 1:1, glides only from the last 80 ms of movement and stops at its edges; at fit a sideways swipe over 48 px moves to the next image. A new image always opens at fit and fades in over 140 ms; the images before and after it load ahead. Above fit, a decorative 96 x 64 px minimap (aria-hidden) frames the visible part. With a mouse the Previous and Next buttons appear while the pointer or focus is on the stage; on touch they always show. Reduced motion removes the fade and the glide. Two fills are translucent mixes: a hovered or keyboard-focused Previous or Next button is color.v5.hover at 85 %, and the minimap frame is color.v5.accent at 22 %. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows \"Preview unavailable\". Loading shows a two-line J3Skeleton, error a J3ErrorState whose Retry emits retry, and no images a J3EmptyState, each in the middle of the frame. Forced colours draw focus rings, pressed frames and the minimap frame in Highlight. The ? button opens a J3ShortcutsDialog that lists the keys. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3imageviewer/",

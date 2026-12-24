@@ -50,6 +50,12 @@ The model is a zero-based step index. Next advances one step. The final action e
 
 Complete one step at a time. Navigation controls stay within the current column.
 
+### Anatomy
+
+1. **Step indicator** marks progress.
+2. **Current step** holds the editable fields.
+3. **Actions** move back or continue.
+
 ## States
 
 - Step 1 (Back disabled)
@@ -74,26 +80,26 @@ Name the section with aria-label or aria-labelledby. The ordered list marks the 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `steps` | `readonly J3WizardStep[]` | Yes | — |
-| `modelValue` | `number` | No | `0` |
-| `disabled` | `boolean` | No | `false` |
-| `busy` | `boolean` | No | `false` |
-| `backLabel` | `string` | No | `"Back"` |
-| `nextLabel` | `string` | No | `"Next"` |
-| `finishLabel` | `string` | No | `"Finish"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
+| `modelValue` | `number` | No | `0` | Parent value for modelValue. |
+| `disabled` | `boolean` | No | `false` | — |
+| `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
+| `backLabel` | `string` | No | `"Back"` | — |
+| `nextLabel` | `string` | No | `"Next"` | — |
+| `finishLabel` | `string` | No | `"Finish"` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `index: number` |
-| `finish` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `index: number` | Write the new value to modelValue. |
+| `finish` | — | Fires when the user requests finish. |
 
 ## Tokens
 
@@ -117,5 +123,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Field](https://j3w1.github.io/theme/components/j3field/)
-- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

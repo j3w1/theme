@@ -40,6 +40,11 @@ Enter inserts a line. Control or Command plus Enter emits submit. A read-only no
 
 Use the return key for line breaks and swipe inside longer drafts.
 
+### Anatomy
+
+1. **Rows** set the visible height.
+2. **Text** wraps inside the frame and scrolls when it needs more room.
+
 ## States
 
 - Default
@@ -64,32 +69,32 @@ Inside a J3Field the field's label names the textarea, its help or error line de
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `rows` | `number` | No | `3` |
-| `maxLength` | `number` | No | — |
-| `lang` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
-| `autocomplete` | `string` | No | — |
-| `name` | `string` | No | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `rows` | `number` | No | `3` | Rows of content to show. |
+| `maxLength` | `number` | No | — | Maximum length of the entered text. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
+| `autocomplete` | `string` | No | — | — |
+| `name` | `string` | No | — | — |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `submit` | `value: string` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `submit` | `value: string` | Fires when the user requests submit. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -117,3 +122,8 @@ Import from `@j3w1/ui`.
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

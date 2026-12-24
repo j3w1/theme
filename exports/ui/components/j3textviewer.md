@@ -33,9 +33,18 @@ const text = [
 
 Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.
 
+### Do and don't
+
+- Do: Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 Wrap long lines for reading or swipe the text area to inspect unwrapped lines.
+
+### Anatomy
+
+Search and wrapping sit above the text. Line numbers keep their place when a line wraps.
 
 ## States
 
@@ -67,19 +76,19 @@ A J3Card section, named by title while text is shown, with no padding: a header 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | `"Text file"` |
-| `text` | `string` | No | — |
-| `lineNumbers` | `boolean` | No | `true` |
-| `wrap` | `boolean` | No | `true` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Text file"` | Heading for the content. |
+| `text` | `string` | No | — | Text to display. |
+| `lineNumbers` | `boolean` | No | `true` | Show line numbers beside the content. |
+| `wrap` | `boolean` | No | `true` | Allow content to continue on another line. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -105,6 +114,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - J3DocumentViewer
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- J3SheetViewer

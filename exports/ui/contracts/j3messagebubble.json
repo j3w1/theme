@@ -13,40 +13,49 @@
     "props": {
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text to display."
       },
       "own": {
         "type": "boolean",
         "required": false,
+        "description": "Mark this message as outgoing.",
         "default": false
       },
       "sender": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the person who sent the message."
       },
       "senderNote": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context beside the sender."
       },
       "senderColor": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Colour used for the sender name."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed with the entry."
       },
       "state": {
         "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\" | \"edited\" | \"deleted\" | \"held\" | \"failed\" | \"unclear\" | \"marked\" | \"draft\" | \"stopped\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "image": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Source of the displayed image."
       },
       "images": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Image sources in display order."
       },
       "media": {
         "type": "readonly string[]",
@@ -54,39 +63,48 @@
       },
       "alt": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text alternative for the image."
       },
       "translation": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Translated message below the original."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "position": {
         "type": "\"single\" | \"first\" | \"middle\" | \"last\"",
-        "required": false
+        "required": false,
+        "description": "Placement within the surrounding group."
       },
       "group": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Group label or grouping key."
       },
       "reply": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Earlier message being answered."
       },
       "quote": {
         "type": "J3MessageQuote",
-        "required": false
+        "required": false,
+        "description": "Earlier message shown above the reply."
       },
       "reactions": {
         "type": "readonly J3MessageReaction[]",
-        "required": false
+        "required": false,
+        "description": "Reactions attached to the message."
       },
       "file": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Attached file name or record."
       },
       "size": {
         "type": "string",
@@ -94,59 +112,72 @@
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "link": {
         "type": "J3MessageLink",
-        "required": false
+        "required": false,
+        "description": "Destination or preview attached to this item."
       },
       "forward": {
         "type": "boolean",
         "required": false,
+        "description": "Allow forwarding the message.",
         "default": false
       },
       "system": {
         "type": "boolean",
         "required": false,
+        "description": "Present this as a system message.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "meta": {
-        "props": []
+        "props": [],
+        "description": "Supporting information for the entry."
       }
     },
     "events": {
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       },
       "zoom": {
         "payload": [
           "src: string"
-        ]
+        ],
+        "description": "Emits the image or zoom request."
       },
       "react": {
         "payload": [
           "reaction: J3MessageReaction"
-        ]
+        ],
+        "description": "Fires when the user requests react."
       },
       "forward": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests forward."
       },
       "quote": {
         "payload": [
           "quote: J3MessageQuote"
-        ]
+        ],
+        "description": "Fires when the user requests quote."
       }
     },
     "methods": {},
@@ -199,14 +230,21 @@
     "onPhones": "Time and delivery state stay inside the bubble and sender notes wrap.",
     "doAndDont": {
       "do": [
-        "Use",
-        "square",
-        "whenever a bubble embeds buttons, fields, or cards."
+        "Keep a reply beside the message it quotes."
       ],
       "dont": [
-        "Don’t repeat sender avatar and name on every consecutive bubble in the same group."
+        "Avoid repeating the sender on consecutive messages."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Sender** identifies the first message in a group.",
+        "**Body** and quoted replies use Inter. Code stays in Hack.",
+        "**Time** and delivery marks follow the last line when space allows."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Square bubble holding interactive actions",
     "states": [
       "Incoming (#0d0707)",
       "Sent and read",
@@ -218,6 +256,10 @@
       "j3composer"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Plain bubbles add no tab stop. Reply quotes (-3 px ring), media grid photos (-2 px ring), validated link cards (2 px ring), forward buttons (2 px ring), reaction chips (2 px ring) and failed-message Retry J3Buttons (2 px ring) are native interactive controls in source order; the built-in image preview modal traps Tab and Shift+Tab within its focusable controls and pressing Escape closes it and returns focus to the triggering photo.",
     "accessibility": "Renders a role listitem when standalone (and omits nested role listitem inside J3MessageList) whose aria-label combines sender, senderNote, time and state (or \"deleted\") so truncated notes are still read in full without native title attributes. Message body, quoted text and translations use Inter sans (--v5-type-font-sans) while code inside messages, sender names, times, ticks and badges stay Hack Nerd Font (--v5-type-mono). Incoming bubbles fill color.v5.raised with a 1 px color.v5.line frame; own bubbles fill color.v5.message-own with a 1 px color.v5.frame-hover frame; failed bubbles draw a 2 px color.v5.danger frame inside the bubble's box without layout shift; deleted bubbles drop the frame and render italic muted text; system messages render a centred color.v5.track pill. Link cards validate url through safeUrl/linkAttrs (refusing javascript:, data:, vbscript:, file:, ftp:, tel:, blob:, network-path //host and control characters): refused URLs render as a plain role group with no anchor, while valid URLs wrap an anchor in J3Tooltip showing the full destination. Media grids show up to 4 photos with a +N color.v5.media-scrim (D-072) overlay and color.v5.heading text (with the 4th cell naming photo 4 of N plus remaining count) and emit zoom, opening the built-in preview dialog only when no parent zoom listener is attached. Delivery states show J3LoadingIndicator for sending, accessible tick labels (Sent, Delivered, Read in color.v5.green) for own ticks, and J3Status for held, failed, unclear, marked, draft and stopped, positioned by CSS anchor layout with a static fallback. Selection follows the provider (forwarded to nested J3Status, J3LoadingIndicator and slotted children, and honoured by quote text) and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3messagebubble/",

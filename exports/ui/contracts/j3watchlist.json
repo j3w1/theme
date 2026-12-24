@@ -13,44 +13,53 @@
     "props": {
       "items": {
         "type": "readonly J3WatchlistItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "summary": {
         "type": "readonly J3WatchlistSummaryTile[]",
-        "required": false
+        "required": false,
+        "description": "Summary displayed before the details."
       },
       "tab": {
         "type": "string",
         "required": false,
+        "description": "Parent value for tab.",
         "default": "Watchlist"
       },
       "asOf": {
         "type": "string",
         "required": false,
+        "description": "Time of the latest update.",
         "default": "14:02"
       },
       "source": {
         "type": "string",
         "required": false,
+        "description": "Origin of the displayed data.",
         "default": "Delayed 10 min"
       },
       "stale": {
         "type": "boolean",
         "required": false,
+        "description": "Warn that the data may be out of date.",
         "default": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -58,15 +67,18 @@
       "update:tab": {
         "payload": [
           "value: J3WatchlistTab"
-        ]
+        ],
+        "description": "Write the new value to tab."
       },
       "select": {
         "payload": [
           "payload: J3AssetRowSelectPayload"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -94,9 +106,18 @@
     "usage": "Always show the freshness note beside the tabs so readers know when quotes updated.",
     "onPhones": "Swipe the market tabs to change filters without compressing asset values.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Always show the freshness note beside the tabs so readers know when quotes updated."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Market summaries sit above the filter tabs. Each row pairs an asset with its balance and change."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Watchlist tab",
       "Stale feed",
@@ -104,11 +125,29 @@
       "Error"
     ],
     "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
       "j3fxrate",
       "j3fxconverter",
       "j3assetrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "← →",
+          "Choose a market tab."
+        ],
+        [
+          "Enter Space",
+          "Inspect a tracked asset."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab moves from the active J3Tabs market filter tab (ArrowLeft, ArrowRight, Home and End switch between Watchlist, Gainers, Losers and All with roving tabindex and a 1 px focus ring inset by 3 px) to each interactive J3AssetRow button in displayed order (Enter or Space emits select with a 1 px focus ring offset 2 px outward). In the error state, the J3ErrorState Retry button is reachable by Tab.",
     "accessibility": "Framed market watchlist card on v5 canvas with a 1 px v5 control border and container-type inline-size. Summary tiles display public quotes without privacy masking. Omit private values or mask them before passing them to the watchlist. Displays up to three market summary tiles (3 columns above 300 px container width, collapsing to single-column rows at or below 300 px) with tabular figures and optional J3Status change pills, a filter bar pairing J3Tabs (named \"Market filter\") with a tabular freshness timestamp (color.v5.gold warning when stale), and filtered J3AssetRow items (Watchlist filters watched !== false, Gainers sorts positive changePct descending, Losers sorts negative changePct ascending, All shows every valid item). When the active tab has no matching items, renders the centred finance zero-state; loading delegates to a 3-line J3Skeleton with aria-busy and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3watchlist/",
