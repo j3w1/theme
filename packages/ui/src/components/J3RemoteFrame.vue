@@ -63,16 +63,23 @@ const card = computed(() => {
   return null;
 });
 
-// Another state replaces the toolbar and the card, so a focused control in them would drop keyboard focus; the new action takes it.
+// Another state replaces the toolbar and the card, so a focused control in them would drop keyboard focus; the next button takes it.
+// Connecting has no button, so the focus is owed to the state after it, until something else on the page takes focus.
 const root = useTemplateRef<HTMLDivElement>("root");
+let owed = false;
 watch(state, () => {
-  const held = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
-  if (!held || !root.value?.contains(held)) return;
+  const active = (root.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+  const held = active && root.value?.contains(active) ? active : null;
+  if (!held && !owed) return;
   void nextTick(() => {
     // Lost focus falls back to the body of the frame's document, also from a shadow root; anywhere else, the app moved it and keeps it.
     const page = root.value?.ownerDocument;
-    if (held.isConnected || (page?.activeElement && page.activeElement !== page.body)) return;
-    root.value?.querySelector<HTMLElement>(".j3-remote-frame-action button")?.focus({ preventScroll: true });
+    if (!page || held?.isConnected || (page.activeElement && page.activeElement !== page.body)) return;
+    const next = root.value?.querySelector<HTMLElement>(".j3-remote-frame-action button")
+      ?? root.value?.querySelector<HTMLElement>(".j3-remote-frame-tools button:not(:disabled)");
+    if (next) return next.focus({ preventScroll: true });
+    owed = true;
+    page.addEventListener("focusin", () => { owed = false; }, { once: true });
   });
 });
 </script>
