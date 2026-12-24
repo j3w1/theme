@@ -28,14 +28,19 @@ export interface OverlayLayerHandle {
   remove(): void;
 }
 
+/** The parent as rendered: a slotted element sits in its slot, the top of a shadow root in its host. */
+export function composedParent(node: Element): Element | null {
+  return node.assignedSlot ?? node.parentElement ?? (node.getRootNode() as ShadowRoot).host ?? null;
+}
+
 // Walk outward from a registered panel or trigger. Its own ref gives us
 // the host even for a closed root. We cannot discover unregistered layers
 // or hidden slot assignments from outside a closed shadow tree.
-function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
+export function containsLayerNode(panel: HTMLElement, node: Target["value"]) {
   let current: Element | null | undefined = node;
   while (current) {
     if (current === panel) return true;
-    current = current.assignedSlot ?? current.parentElement ?? (current.getRootNode() as ShadowRoot).host;
+    current = composedParent(current);
   }
   return false;
 }
