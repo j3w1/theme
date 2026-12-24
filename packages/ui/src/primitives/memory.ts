@@ -369,3 +369,18 @@ export function useMessageAnchorMemory(
     { current },
   );
 }
+
+export interface DocumentPlace {
+  page: number;
+  zoom: number;
+}
+
+/** Page and zoom of a document viewer. key is resolved on every read and write; an empty key keeps nothing. */
+export function useDocumentMemory(key: () => string, current: () => DocumentPlace | undefined, routerKey?: () => string) {
+  return useEntry<DocumentPlace | null>(
+    key,
+    (data) => (record(data) && finite(data.page) && finite(data.zoom) ? { page: data.page, zoom: data.zoom } : null),
+    routerKey,
+    { current },
+  );
+}

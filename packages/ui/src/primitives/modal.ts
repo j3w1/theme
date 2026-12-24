@@ -1,5 +1,5 @@
 import { nextTick, onActivated, onBeforeUnmount, onDeactivated, ref, watch, type Ref } from "vue";
-import { pushOverlayLayer, returnFocus, type OverlayLayerHandle } from "./interaction";
+import { composedParent, containsLayerNode, pushOverlayLayer, returnFocus, shadowHost, type OverlayLayerHandle } from "./interaction";
 
 /**
  * Shared modal overlay lifecycle for J3Dialog, J3Drawer, and upcoming modal overlays
@@ -109,7 +109,7 @@ function isEditableHost(node: HTMLElement): boolean {
 }
 
 function isHiddenInAncestry(node: HTMLElement, root: HTMLElement, hasLayout: boolean, view: Window | null): boolean {
-  for (let cur: HTMLElement | null = node; cur && cur !== root; cur = cur.parentElement) {
+  for (let cur: HTMLElement | null = node; cur && cur !== root; cur = composedParent(cur) as HTMLElement | null) {
     const parent: HTMLElement | null = cur.parentElement;
     if (
       cur.hasAttribute("inert") ||
@@ -144,11 +144,12 @@ function sequentialTabOrder(
     if (!isNaN(parsed)) return parsed < 0 ? -1 : parsed;
   }
 
-  // Named radio groups are keyed by (form owner, name): when one is checked, only it is a sequential tab stop.
+  // Named radio groups are keyed by (form owner, name) within one tree: when one is checked, only it is a sequential tab stop.
   if (tag === "INPUT" && (node as HTMLInputElement).type === "radio") {
     const radio = node as HTMLInputElement;
     if (radio.name && !radio.checked) {
-      for (const c of root.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')) {
+      const tree = radio.getRootNode() as ParentNode & Node;
+      for (const c of (tree === root.getRootNode() ? root : tree).querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')) {
         if (c !== radio && c.name === radio.name && c.form === radio.form && !c.matches(":disabled") && !isHiddenInAncestry(c, root, hasLayout, view)) {
           return -1;
         }
@@ -170,18 +171,50 @@ function sequentialTabOrder(
   return node.tabIndex >= 0 && !(node.isContentEditable && node.parentElement?.isContentEditable) ? node.tabIndex : -1;
 }
 
-export function modalFocusables(root: HTMLElement): HTMLElement[] {
+// Not node.children: a form field named "children" replaces that property on its form.
+function childElements(node: ParentNode): HTMLElement[] {
+  const list: HTMLElement[] = [];
+  for (let child = node.firstElementChild; child; child = child.nextElementSibling) list.push(child as HTMLElement);
+  return list;
+}
+
+/**
+ * Every element under root in rendered order, and its tab stops in the browser's order. Open shadow roots and their
+ * slots are tab scopes: a positive tabindex counts only within its scope, the scope sits where its host or slot does,
+ * and tabindex="-1" on the host or slot takes the whole scope out.
+ */
+function walkModal(root: HTMLElement): { all: HTMLElement[]; stops: HTMLElement[] } {
   const view = root.ownerDocument.defaultView;
   const hasLayout = root.getClientRects().length > 0;
-  const found: Array<[HTMLElement, number, number]> = [];
-  let index = 0;
-  for (const el of root.querySelectorAll<HTMLElement>("*")) {
-    const order = sequentialTabOrder(el, root, hasLayout, view);
-    if (order < 0 || isHiddenInAncestry(el, root, hasLayout, view)) continue;
-    found.push([el, order > 0 ? order : Infinity, index++]);
-  }
-  found.sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-  return found.map((entry) => entry[0]);
+  const all: HTMLElement[] = [];
+  const scope = (children: readonly HTMLElement[]): HTMLElement[] => {
+    const found: Array<[HTMLElement[], number]> = [];
+    const visit = (el: HTMLElement): void => {
+      all.push(el);
+      const order = sequentialTabOrder(el, root, hasLayout, view);
+      const shadow = el.shadowRoot;
+      const slot = el.tagName === "SLOT" && shadowHost(el) ? el as HTMLSlotElement : null;
+      const own = order < 0 || shadow?.delegatesFocus || isHiddenInAncestry(el, root, hasLayout, view) ? [] : [el];
+      if (!shadow && !slot) {
+        if (own.length) found.push([own, order || Infinity]);
+        childElements(el).forEach(visit);
+        return;
+      }
+      const slotted = slot?.assignedElements() as HTMLElement[] | undefined;
+      const inner = scope(slotted?.length ? slotted : childElements(shadow ?? el));
+      const index = parseInt(el.getAttribute("tabindex") ?? "", 10) || 0;
+      if (index >= 0) found.push([[...own, ...inner], index || Infinity]);
+    };
+    children.forEach(visit);
+    // Equal orders keep rendered order: the sort is stable, and Infinity - Infinity (NaN) counts as equal.
+    return found.sort((a, b) => a[1] - b[1] || 0).flatMap((entry) => entry[0]);
+  };
+  const stops = scope(childElements(root));
+  return { all, stops };
+}
+
+export function modalFocusables(root: HTMLElement): HTMLElement[] {
+  return walkModal(root).stops;
 }
 
 const NO_SCROLL = { preventScroll: true } as const;
@@ -191,14 +224,14 @@ export function focusModalInitial(root: HTMLElement): void {
     '[data-initial]:not(:disabled), footer button:not(:disabled), input:not(:disabled):not([type="hidden"])',
   );
   const candidates = modalFocusables(root);
-  const target = (preferred && candidates.includes(preferred) ? preferred : candidates[0]) ?? root;
+  const target = (preferred && (candidates.includes(preferred) || preferred.shadowRoot?.delegatesFocus) ? preferred : candidates[0]) ?? root;
   if (target === root && !root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
   target.focus(NO_SCROLL);
 }
 
 export function trapModalTab(event: KeyboardEvent, root: HTMLElement): void {
   if (event.key !== "Tab") return;
-  const controls = modalFocusables(root);
+  const { all, stops: controls } = walkModal(root);
   if (!controls.length) {
     event.preventDefault();
     root.focus(NO_SCROLL);
@@ -206,19 +239,22 @@ export function trapModalTab(event: KeyboardEvent, root: HTMLElement): void {
   }
   const first = controls[0]!;
   const last = controls[controls.length - 1]!;
-  const active = root.ownerDocument.activeElement as HTMLElement | null;
+  // The document reports only the host of a focused shadow element, so look inside open roots.
+  let active = root.ownerDocument.activeElement as HTMLElement | null;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement as HTMLElement;
   const wrap = () => {
     event.preventDefault();
     (event.shiftKey ? last : first).focus(NO_SCROLL);
   };
-  if (!active || !root.contains(active) || active === root || active === (event.shiftKey ? first : last)) {
+  if (!active || !containsLayerNode(root, active) || active === root || active === (event.shiftKey ? first : last)) {
     wrap();
     return;
   }
   // If focus sits on a non-tab-stop inside root (e.g. tabindex="-1") with no tab stop further in that direction, wrap.
   if (!controls.includes(active)) {
-    const bit = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
-    if (!controls.some((ctrl) => Boolean(active.compareDocumentPosition(ctrl) & bit))) wrap();
+    const at = all.indexOf(active);
+    const ahead = new Set(event.shiftKey ? all.slice(0, at) : all.slice(at + 1));
+    if (!controls.some((ctrl) => ahead.has(ctrl))) wrap();
   }
 }
 

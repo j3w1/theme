@@ -2168,6 +2168,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
 | `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2331,6 +2332,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
+| `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2573,6 +2575,28 @@ Import from `@j3w1/ui`.
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
 | `close-tab` | `tab: J3FileBrowserTab` | — |
+
+## J3DocumentViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `docId` | `string` | No | — | Stable id for the page and zoom history. |
+| `title` | `string` | No | `"Document"` | Heading for the content. |
+| `pages` | `readonly J3DocumentViewerPage[]` | No | — | Ordered pages with a heading and selectable text blocks. |
+| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — | Earlier pages shown alongside the current document. |
+| `initialPage` | `number` | No | `1` | Page to show when no position has been saved. |
+| `initialZoom` | `number` | No | `100` | Starting zoom percentage. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `page-change` | `page: number` | Fires when the user requests page change. |
+| `zoom-change` | `zoom: number` | Fires when the user requests zoom change. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3ImageViewer
 
