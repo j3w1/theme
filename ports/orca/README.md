@@ -125,8 +125,8 @@ and font import. It does not install or select the full app plugin above.
 
 You need Windows, [PowerShell 7.4 or later](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)
 (`winget install Microsoft.PowerShell`), Orca started at least once, and the
-`SauceCodePro NFM` font from the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases)
-`SourceCodePro` download. Without the font the installer stops and says how to
+`Hack Nerd Font` font: run `fonts\install-windows.ps1` from this repository, or
+use the [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts/releases) `Hack` download. Without the font the installer stops and says how to
 get it; `-SkipFontCheck` goes on without it.
 
 ## Legacy install
@@ -216,7 +216,7 @@ earlier value is unknown.
     value lets Orca change the colours.
   - `terminalDividerColorDark` and `terminalDividerColorLight`: the pane divider
     (`color.border.divider`, use-and-report under D-008; every run says so).
-  - `terminalFontFamily`: `SauceCodePro NFM`.
+  - `terminalFontFamily`: `Hack Nerd Font`.
   - `leftSidebarAppearanceMode` = Match Terminal, at the owner's request; it
     affects the legacy terminal-derived sidebar. The app plugin above themes
     the full app independently.
