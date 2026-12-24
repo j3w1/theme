@@ -64,6 +64,7 @@
     align-self: stretch;
     padding: var(--v5-size-space-6) var(--v5-size-space-12);
     background-color: var(--color-v5-canvas);
+    white-space: nowrap;
   }
 
   .j3-api-table > .j3-api-table-head > span + span::before {
