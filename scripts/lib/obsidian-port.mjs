@@ -453,20 +453,18 @@ export const OBSIDIAN_RULES = [
     "selector": ".theme-dark button.mod-destructive:hover",
     "properties": {
       "background-color": "color",
-      "--text-color": "color",
-      "--background-modifier-border-focus": "color"
+      "--text-color": "color"
     },
-    "reason": "Destructive hover takes the quiet hover fill with heading text; recolor the single native focus shadow on that fill.",
+    "reason": "Destructive hover takes the quiet hover fill with heading text; the focus ring keeps its global color.",
     "media": "(hover: hover)"
   },
   {
     "selector": ".theme-dark button.mod-destructive.mobile-tap",
     "properties": {
       "background-color": "color",
-      "--text-color": "color",
-      "--background-modifier-border-focus": "color"
+      "--text-color": "color"
     },
-    "reason": "Native mobile-tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair, as under a pointer."
+    "reason": "Native mobile-tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair, as under a pointer. The focus ring keeps its global color."
   },
   {
     "selector": ".theme-dark button.mod-warning",
@@ -631,8 +629,6 @@ export const obsidianCss = ({ manifest, port, mapping, resolved }) => {
 .theme-dark button.mod-cta,
 .theme-dark button.mod-warning,
 .theme-dark button.mod-destructive.mod-cta,
-.theme-dark button.mod-destructive:hover,
-.theme-dark button.mod-destructive.mobile-tap,
 .theme-dark .checkbox-container.is-enabled,
 .theme-dark input[type="checkbox"]:checked,
 .theme-dark input[type="radio"]:checked {

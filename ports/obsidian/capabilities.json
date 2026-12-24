@@ -350,7 +350,7 @@
     "color.code.search-match-bg": {
       "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Replaced by color.v5.search-hit, the 5.0 role for what these keys paint."
+      "reason": "Replaced by color.v5.diff-change, the 5.0 role for what these keys paint."
     },
     "color.code.selection-bg": {
       "state": "out-of-scope",
@@ -2093,9 +2093,9 @@
       "reason": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.diff-change": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.diff-change: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.diff-remove": {
       "state": "out-of-scope",
@@ -2353,9 +2353,9 @@
       "reason": "color.v5.rose: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.search-hit": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.diff-change there."
     },
     "color.v5.select": {
       "state": "mapped",

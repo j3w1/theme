@@ -45,6 +45,12 @@ The CM6 scroller scopes the editor fill over `.cm-content` and its sibling
 `.cm-selectionLayer`; native `::selection` and drawn selection inherit it.
 Which layer a mode draws, table-widget exceptions and selected syntax
 foregrounds remain native; uniform selection rendering is not claimed.
+Obsidian also keeps each text colour on a search match and inside a selection,
+and offers no variable to change it. Four pairs stay below 4.5:1 for that
+reason: on a match (`color.v5.diff-change`), links reach 4.28 and code comments
+4.02; on selected text (`color.v5.select`), links reach 4.38 and code comments
+4.11. This is a host limit for these four pairs only, not a general waiver, and
+the tests pin each value.
 Status/error/warning/success text and error/warning/success/info callouts use
 matching status roles; host glyphs remain. Monochrome `--code-*` variables
 cover editor and Reading View code. The host shares values/tags/regex
@@ -75,7 +81,7 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
   width. Buttons write a three-pixel solid shadow ring as a literal, so the
   1px 5.0 ring (`v5.size.hair`) cannot be set there; fields/selects/radio/
   checkbox/slider/toggle retain host rings and timing. Rings take
-  `color.v5.focus`; filled primary, checked and destructive controls recolor
+  `color.v5.focus`; filled primary, checked, warning and destructive-confirmation controls recolor
   the same indicator to `color.v5.heading`. The prompt
   suppresses its ring, so only it gets the 5.0 ring on `:focus-visible`: one
   solid `v5.size.hair` line in `color.v5.focus`, inset by 2px because the
@@ -87,8 +93,8 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
   except bounded compact prompt rows. User/system dialogs stay native. No
   universal geometry or accessibility conformance is claimed.
 - Plain destructive buttons keep danger text and an active border at rest and
-  take the hover fill with heading text on hover and mobile tap, with the native
-  focus shadow recolored. Destructive confirmations keep their
+  take the hover fill with heading text on hover and mobile tap. Their focus
+  ring stays `color.v5.focus` there too. Destructive confirmations keep their
   `color.v5.red-solid` fill in every enabled state. Warning confirmations keep
   desktop error fills and mobile standard-button fills (`color.v5.canvas`),
   with danger text measured on that fill. Disabled and
@@ -189,8 +195,8 @@ source-audited, not validated in a running app; regression contracts pin scope.
 | `.theme-dark input[type="checkbox"]:checked` | Recolor native checkbox focus shadow when checked. |
 | `.theme-dark input[type="radio"]:checked` | Recolor native radio focus shadow when checked. |
 | `.theme-dark button.mod-destructive` | Restore plain destructive text/border after standard-button rule. |
-| `.theme-dark button.mod-destructive:hover` | Destructive hover takes the hover fill with heading text and recolors native focus shadow; only under `(hover: hover)`. |
-| `.theme-dark button.mod-destructive.mobile-tap` | Mobile tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair. |
+| `.theme-dark button.mod-destructive:hover` | Destructive hover takes the hover fill with heading text; the focus ring keeps its global color; only under `(hover: hover)`. |
+| `.theme-dark button.mod-destructive.mobile-tap` | Mobile tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair; the focus ring keeps its global color. |
 | `.theme-dark button.mod-warning` | Native warning keeps desktop error and mobile neutral fills; recolor text/focus. |
 | `.theme-dark button.mod-destructive.mod-cta` | Confirmation keeps its red fill under hover and tap, with heading text/focus color. |
 | `.theme-dark select` | Select uses decorative input shadow as edge; add real border. |

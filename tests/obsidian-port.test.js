@@ -109,10 +109,10 @@ test("every profile token is classified exactly once and native keys have a sing
 });
 test("native semantic families keep surfaces, text, controls, status, focus and selection separate", () => {
   for (const [key, role] of Object.entries({
-    "--background-primary": "color.v5.canvas", "--background-secondary": "color.v5.strip",
+    "--background-primary": "color.v5.canvas", "--background-secondary": "color.v5.canvas",
     "--menu-background": "color.v5.raised", "--prompt-background": "color.v5.raised",
     "--modal-background": "color.v5.raised", "--background-modifier-form-field": "color.v5.canvas",
-    "--ribbon-background": "color.v5.canvas", "--settings-background": "color.v5.strip",
+    "--ribbon-background": "color.v5.canvas", "--settings-background": "color.v5.canvas",
     "--text-normal": "color.v5.text", "--text-muted": "color.v5.muted",
     "--inline-title-color": "color.v5.heading",
     "--h1-color": "color.v5.heading", "--h2-color": "color.v5.heading", "--h3-color": "color.v5.heading",
@@ -252,6 +252,20 @@ test("contrast pairs validate actual native values without rounding a failure in
   check(".theme-dark button.mod-warning | --background-modifier-border-focus", "--background-modifier-error", 3);
   check("--text-error", "--interactive-normal");
   for (const property of ["color", "--text-muted", "--text-faint", "--text-accent"]) check(`.theme-dark .prompt .suggestion-item.is-selected | ${property}`, ".theme-dark .prompt .suggestion-item.is-selected | background-color");
+  // Obsidian keeps each text colour on a search match and inside a selection. Link and comment stay
+  // below 4.5:1 there, a host limit named in IMPLEMENTATION.md, so every pair is pinned at its measured value.
+  for (const [background, ratios] of Object.entries({
+    "--text-highlight-bg": { "--text-normal": "6.86", "--text-muted": "5.68", "--text-faint": "4.61", "--code-keyword": "5.32", "--link-color": "4.28", "--code-comment": "4.02" },
+    "--text-selection": { "--text-normal": "7.02", "--text-muted": "5.81", "--text-faint": "4.71", "--code-keyword": "5.44", "--link-color": "4.38", "--code-comment": "4.11" },
+  })) for (const [foreground, ratio] of Object.entries(ratios)) {
+    const result = evaluatePair({ fg: resolved.get(owner[foreground]).resolved, bg: resolved.get(owner[background]).resolved, min: 4.5 });
+    assert.equal(result.display, ratio, `${foreground} on ${background}`);
+    assert.equal(result.pass, !["--link-color", "--code-comment"].includes(foreground), `${foreground} on ${background}`);
+  }
+  // A hovered row must differ from the panel it lies on.
+  for (const panel of ["--background-primary", "--background-secondary", "--settings-background", "--setting-items-background", "--modal-sidebar-background", "--search-result-background"]) {
+    for (const hover of ["--nav-item-background-hover", "--background-modifier-hover"]) assert.notEqual(declarations.get(hover), declarations.get(panel), `${hover} on ${panel}`);
+  }
 });
 test("source preparation pins Obsidian downloads to the next version and preserves the latest published release", async () => {
   assert.equal(manifest.version, "4.0.0");

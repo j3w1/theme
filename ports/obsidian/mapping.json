@@ -3,6 +3,11 @@
   "mappings": {
     "color.v5.canvas": [
       "--background-primary",
+      "--background-secondary",
+      "--settings-background",
+      "--setting-items-background",
+      "--modal-sidebar-background",
+      "--search-result-background",
       "--background-modifier-form-field",
       "--background-modifier-form-field-hover",
       "--dropdown-background",
@@ -23,12 +28,7 @@
       "--interactive-normal"
     ],
     "color.v5.strip": [
-      "--background-primary-alt",
-      "--background-secondary",
-      "--settings-background",
-      "--setting-items-background",
-      "--modal-sidebar-background",
-      "--search-result-background"
+      "--background-primary-alt"
     ],
     "color.v5.raised": [
       "--background-secondary-alt",
@@ -201,7 +201,7 @@
     "color.v5.status-info": [
       "--callout-info"
     ],
-    "color.v5.search-hit": [
+    "color.v5.diff-change": [
       "--text-highlight-bg"
     ],
     "color.v5.syntax-plain": [
@@ -346,9 +346,7 @@
       ".theme-dark button.mod-destructive.mod-cta | --text-color",
       ".theme-dark button.mod-destructive.mod-cta | --background-modifier-border-focus",
       ".theme-dark button.mod-destructive:hover | --text-color",
-      ".theme-dark button.mod-destructive:hover | --background-modifier-border-focus",
       ".theme-dark button.mod-destructive.mobile-tap | --text-color",
-      ".theme-dark button.mod-destructive.mobile-tap | --background-modifier-border-focus",
       ".theme-dark button.mod-cta | --background-modifier-border-focus",
       ".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus",
       ".theme-dark input[type=\"checkbox\"]:checked | --background-modifier-border-focus",
@@ -399,7 +397,7 @@
     "color.code.syntax.attribute": "Native --code-property also styles attributes; color.v5.syntax-property owns that key without claiming distinct attribute coverage.",
     "color.code.syntax.constant": "Native --code-tag/--code-value conflate constants with tags/values; color.v5.syntax-tag and color.v5.syntax-number own those keys.",
     "color.code.syntax.deprecated": "No independent deprecated-code token/strike-through contract is exposed by the mapped native syntax variables.",
-    "color.code.syntax.heading": "Native Markdown headings use h1\u2013h6 color variables, owned by color.v5.heading; no separate code syntax heading channel.",
+    "color.code.syntax.heading": "Native Markdown headings use h1–h6 color variables, owned by color.v5.heading; no separate code syntax heading channel.",
     "color.code.syntax.invalid": "Native invalid code uses --text-error; no separate syntax-invalid color plus wavy-underline contract is installed.",
     "color.code.syntax.type": "Native --code-function conflates types/classes with functions; color.v5.syntax-function owns that key.",
     "color.code.whitespace": "Native whitespace rendering is retained; no whitespace-marker selector override is installed.",
@@ -684,7 +682,7 @@
     "color.v5.code-line": "color.v5.code-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.code-surface": "color.v5.code-surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.diff-add": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.diff-change": "color.v5.diff-change: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
+    "color.v5.search-hit": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.diff-change there.",
     "color.v5.diff-remove": "color.v5.diff-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider": "color.v5.divider: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.divider-accent": "color.v5.divider-accent: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -979,7 +977,7 @@
     "color.status.success.text": "Replaced by color.v5.status-ok, the 5.0 role for what these keys paint.",
     "color.status.info.text": "Replaced by color.v5.status-info, the 5.0 role for what these keys paint.",
     "color.status.success.tint": "Replaced by color.v5.green-tint, the 5.0 role for what these keys paint.",
-    "color.code.search-match-bg": "Replaced by color.v5.search-hit, the 5.0 role for what these keys paint.",
+    "color.code.search-match-bg": "Replaced by color.v5.diff-change, the 5.0 role for what these keys paint.",
     "border.width.default": "Replaced by v5.size.hair, the 5.0 role for what these keys paint.",
     "space.4": "Replaced by v5.size.space-4, the 5.0 role for what these keys paint.",
     "focus.ring": "Replaced by a solid ring: v5.size.hair wide in color.v5.focus. 5.0 draws no dashed ring.",
