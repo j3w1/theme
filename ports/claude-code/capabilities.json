@@ -153,7 +153,7 @@
     "color.border.active": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.border.control": {
       "state": "out-of-scope",
@@ -208,7 +208,7 @@
     "color.chart.grid": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.chart.label": {
       "state": "out-of-scope",
@@ -223,7 +223,7 @@
     "color.chart.series-2": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.chart.series-3": {
       "state": "out-of-scope",
@@ -343,7 +343,7 @@
     "color.code.selection-bg": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.code.syntax.attribute": {
       "state": "unsupported",
@@ -493,7 +493,7 @@
     "color.diff.added.bg": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.added.emphasis": {
       "state": "out-of-scope",
@@ -508,7 +508,7 @@
     "color.diff.added.shared-word": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.conflict-border": {
       "state": "unsupported",
@@ -533,7 +533,7 @@
     "color.diff.removed.bg": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.diff.removed.emphasis": {
       "state": "out-of-scope",
@@ -548,7 +548,7 @@
     "color.diff.removed.shared-word": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.icon.decorative": {
       "state": "out-of-scope",
@@ -588,7 +588,7 @@
     "color.interaction.hover.bg-strong": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.interaction.marquee": {
       "state": "out-of-scope",
@@ -618,7 +618,7 @@
     "color.interaction.selection.bg": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.interaction.selection.inactive-bg": {
       "state": "out-of-scope",
@@ -1618,7 +1618,7 @@
     "color.status.danger.text": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.danger.tint": {
       "state": "out-of-scope",
@@ -1643,7 +1643,7 @@
     "color.status.info.text": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.info.tint": {
       "state": "out-of-scope",
@@ -1693,7 +1693,7 @@
     "color.status.success.text": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.success.tint": {
       "state": "out-of-scope",
@@ -1718,7 +1718,7 @@
     "color.status.warning.text": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.status.warning.tint": {
       "state": "out-of-scope",
@@ -1728,7 +1728,7 @@
     "color.surface.accent": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.backdrop": {
       "state": "out-of-scope",
@@ -1743,7 +1743,7 @@
     "color.surface.chrome": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.chrome-alt": {
       "state": "out-of-scope",
@@ -1758,7 +1758,7 @@
     "color.surface.default": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.desktop": {
       "state": "out-of-scope",
@@ -1773,7 +1773,7 @@
     "color.surface.overlay": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.surface.raised": {
       "state": "out-of-scope",
@@ -1908,22 +1908,22 @@
     "color.text.accent": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.accent-strong": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.bright": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.default": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.disabled": {
       "state": "out-of-scope",
@@ -1943,7 +1943,7 @@
     "color.text.inverse": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.link": {
       "state": "unsupported",
@@ -1963,7 +1963,7 @@
     "color.text.muted": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.text.on-action": {
       "state": "out-of-scope",
@@ -2003,7 +2003,7 @@
     "color.text.subtle": {
       "state": "out-of-scope",
       "surface": "outside-claude",
-      "reason": "Not used: this port takes 5.0 roles only (#746)."
+      "reason": "Not used: this port takes 5.0 roles only (issue 746)."
     },
     "color.v5.1688-brand": {
       "state": "out-of-scope",
