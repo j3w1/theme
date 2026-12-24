@@ -257,6 +257,35 @@ it("opens and closes a group from its title, and Escape inside it closes it and 
   wrapper.unmount();
 });
 
+it("draws the rows of a closed group when it first opens, and keeps them afterwards (A404)", async () => {
+  const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview" }, attachTo: document.body });
+  const archive = titleOf(wrapper, "Archive");
+  const rows = wrapper.get(`#${CSS.escape(archive.attributes("aria-controls")!)}`);
+  // The empty container stays for aria-controls; the title keeps its count.
+  expect(rows.attributes("hidden")).toBeDefined();
+  expect(rows.element.childElementCount).toBe(0);
+  expect(archive.get(".j3-sidebar-nav-count").text()).toBe("1,234");
+  await archive.trigger("click");
+  expect(rows.attributes("hidden")).toBeUndefined();
+  const link = rows.get("a");
+  expect(link.text()).toBe("2024");
+  (link.element as HTMLElement).focus();
+  await link.trigger("keydown", { key: "Escape" });
+  expect(archive.attributes("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(archive.element);
+  expect(rows.get("a").element).toBe(link.element);
+  await archive.trigger("click");
+  expect(rows.get("a").element).toBe(link.element);
+  wrapper.unmount();
+});
+
+it("draws the current item's group before it shows that item, also when the current item changes (A404)", async () => {
+  const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview" } });
+  expect(wrapper.text()).not.toContain("2024");
+  await wrapper.setProps({ modelValue: "y2024" });
+  expect(wrapper.get('[aria-current="page"]').text()).toBe("2024");
+});
+
 it("replaces an item's content with the item slot", () => {
   const wrapper = mount(J3SidebarNav, {
     props: { items: ["Alpha", { label: "Beta" }] },
@@ -272,6 +301,7 @@ it("renders the same markup on the server and hydrates without mismatch warnings
     h(J3SidebarNav, { label: "Workspace", groups, modelValue: "y2024", scrollKey: "ssr/sidebar" }),
     h(J3SidebarNav, { label: "Views", items: ["Overview", { label: "Tasks", disabled: true }], modelValue: "Overview" }),
     h(J3SidebarNav, { label: "Sites", items: [{ label: "Site", href: "https://example.com/x" }] }),
+    h(J3SidebarNav, { label: "Closed", groups: [{ id: "later", label: "Later", open: false, items: ["Not in the page yet"] }] }),
   ]);
   vi.stubGlobal("window", undefined);
   const html = await renderToString(createSSRApp(tree).use(UI));
@@ -280,7 +310,8 @@ it("renders the same markup on the server and hydrates without mismatch warnings
   expect(html).toContain('aria-current="page"');
   expect(html).toContain('<span class="j3-sidebar-nav-sr"> (opens in a new tab)</span>');
   const controls = Array.from(html.matchAll(/aria-controls="([^"]+)"/g), (match) => match[1]);
-  expect(controls).toHaveLength(3);
+  expect(controls).toHaveLength(4);
+  expect(html).not.toContain("Not in the page yet");
   for (const id of controls) expect(html).toContain(`id="${id}"`);
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const host = document.body.appendChild(document.createElement("div"));
@@ -494,8 +525,10 @@ it("keeps the scroll position under a scrollKey only, and never stores open grou
     expect(history.state).toEqual({ router: 1, "j3:entry": "key-1", "j3:scroll:app/sidebar": { top: 40, left: 0 } });
     first.unmount();
 
-    // A later mount keeps the position; its groups start from the defaults with the current branch open.
+    // A later mount keeps the position; its groups start from the defaults with the current branch open. Its rows are
+    // there in the first render, before the position is set (A404).
     const again = mount(J3SidebarNav, { props: { groups, modelValue: "y2024", scrollKey: "app/sidebar" }, attachTo: document.body });
+    expect(again.get('[aria-current="page"]').text()).toBe("2024");
     await nextTick();
     expect(again.get("nav").element.scrollTop).toBe(40);
     for (const label of ["Workspace", "Archive", "Settings"]) expect(titleOf(again, label).attributes("aria-expanded")).toBe("true");
