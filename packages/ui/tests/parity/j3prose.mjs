@@ -113,7 +113,8 @@ export default {
     compact: { inventory: "Compact (cards)", drive: "rest", v138: `${card} > .j3-prose.held-compact`, kit },
     // The Standard state with Markdown: v1.38's usage sample (heading, emphasis, links, list, inline code, quote,
     // fenced code, table, callout) in its usage frame; no v1.38 specimen holds a task item or a rule.
-    markdown: { inventory: "Standard (68 ch)", drive: "rest", v138: "#example .usage-spec > .j3-prose", kit },
+    // At 412 px and text scale 2 it ends just below the usual 900 px window, so both sides get a taller one (#782).
+    markdown: { inventory: "Standard (68 ch)", drive: "rest", v138: "#example .usage-spec > .j3-prose", kit, viewportHeight: { 2: 1000 } },
   },
   allow: [
     {
