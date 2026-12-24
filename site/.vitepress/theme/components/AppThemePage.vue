@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import {
-  J3Code, J3DiffView, J3List, J3ListRow, J3MessageList, J3Panel, J3Prose, J3Status, J3Tabs, J3Terminal,
+  J3Code, J3DiffView, J3List, J3MessageList, J3Panel, J3Prose, J3Status, J3Tabs, J3Terminal,
   type J3DiffLine, type J3MessageItem, type J3TerminalLine,
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
@@ -41,8 +41,14 @@ const patch: J3DiffLine[] = [
   { kind: "add", text: "const workers = 4" },
   { kind: "change", text: "queue.start({ jobs, workers })" },
 ];
-const orders = ["Red labels", "Packing slips", "Shelf markers"];
+const orders = [
+  { id: "R14", label: "Red labels", count: 18, state: "review" },
+  { id: "R15", label: "Packing slips", count: 8, state: "queued" },
+  { id: "R16", label: "Shelf markers", count: 42, state: "ok" },
+];
 const tab = ref("Queue");
+// As v1.38: a code block, terminal or panel stands without a frame around the sample; the other samples have one.
+const framed = computed(() => ["chat", "note", "diff"].includes(sample) || (sample === "workspace" && tab.value === "Queue"));
 </script>
 
 <template>
@@ -58,16 +64,14 @@ const tab = ref("Queue");
     </template>
 
     <template #section-preview>
-      <div :class="['docs-theme-sample', { 'is-framed': ['chat', 'reply', 'workspace', 'note'].includes(sample) }]">
+      <div :class="['docs-theme-sample', { 'is-framed': framed }]">
         <template v-if="sample === 'chat' || sample === 'reply'">
           <J3MessageList :messages="messages" label="Sample conversation" :height="220" />
           <J3Code v-if="sample === 'reply'" lang="js" label="js" :text="code" />
         </template>
         <template v-else-if="sample === 'workspace'">
           <J3Tabs v-model="tab" label="Workspace" :items="['Queue', 'Code', 'Terminal']" />
-          <J3List v-if="tab === 'Queue'" :items="orders">
-            <template #item="{ item }"><J3ListRow :title="String(item)" /></template>
-          </J3List>
+          <J3List v-if="tab === 'Queue'" :items="orders" />
           <J3Code v-else-if="tab === 'Code'" lang="js" label="jobs.js" :text="code" />
           <J3Terminal v-else label="Workspace terminal" :lines="transcript" />
         </template>

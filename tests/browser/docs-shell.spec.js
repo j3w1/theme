@@ -1032,19 +1032,25 @@ test(
     const code = page.locator(".docs-play pre");
     const first = view.locator(".j3-badge").first();
     await expect(first).toContainText("ok");
-    const label = page.locator(".docs-play-controls").getByLabel("label", { exact: true });
+    const label = page.locator(".docs-play-controls").getByLabel("Label", { exact: true });
     await label.fill("ready to ship");
     await expect(first).toContainText("ready to ship");
     await expect(code).toContainText('label="ready to ship"');
+    const status = page.locator(".docs-play-status");
+    await expect(status).toHaveText("label → ready to ship");
+    await label.fill("");
+    await expect(status).toHaveText("label → empty");
+    await label.fill("ready to ship");
     await page.locator(".docs-play").getByRole("button", { name: "Reset" }).click();
     await expect(first).not.toContainText("ready to ship");
     await expect(code).not.toContainText("ready to ship");
+    await expect(status).toHaveText("Runs Vue · local example");
 
     await label.fill("ready to ship");
     await page.locator(".docs-play-pick").getByRole("button", { name: /Component/ }).click();
     await page.getByRole("option", { name: "J3Terminal", exact: true }).click();
     await expect(page).toHaveURL(/\?c=j3terminal$/);
-    await expect(page.locator(".docs-play-status")).toHaveText("No props changed");
+    await expect(page.locator(".docs-play-status")).toHaveText("Runs Vue · local example");
     await expect(view.locator(".j3-terminal")).toBeVisible();
   },
 );
