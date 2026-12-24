@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - focus-visible
@@ -33,7 +32,6 @@ tokens:
   dependency.role-color-border-disabled: color.border.disabled
   dependency.role-color-interaction-disabled-bg: color.interaction.disabled.bg
   dependency.role-color-text-disabled: color.text.disabled
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none
@@ -70,7 +68,7 @@ keyboard:
   - key: Arrow keys / Home / End
     action: Use native stepping, minimum and maximum behavior.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Set a numeric value with a native range input and a visible output. The

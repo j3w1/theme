@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - stacked
@@ -62,7 +61,7 @@ keyboard:
   - key: Tab / Shift+Tab
     action: Visit links in values. Plain facts are not tab stops.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Present named facts as semantic terms and descriptions. Terms remain

@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - open
@@ -37,7 +36,6 @@ tokens:
   dependency.role-border-width-default: border.width.default
   dependency.role-color-border-overlay: color.border.overlay
   dependency.role-color-surface-overlay: color.surface.overlay
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none
@@ -80,7 +78,7 @@ keyboard:
   - key: Escape
     action: Close and restore the trigger.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Disclose a non-modal supporting panel near its trigger. Interactive content

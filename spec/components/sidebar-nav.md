@@ -21,7 +21,7 @@ variants:
   - id: nested
     name: Nested
     description: A group expanded with its children indented.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

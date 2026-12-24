@@ -70,8 +70,8 @@ describe("@j3w1/ui package boundaries and bundle budget", () => {
     const tokensCss = readFileSync(distTokens, "utf8");
     expect(tokensCss).toMatch(/:root,\s*\[data-density="compact"\]/);
     expect(tokensCss).toMatch(/--density-control-height:\s*24px/);
-    expect(tokensCss).toMatch(/\[data-density="comfortable"\]/);
-    expect(tokensCss).toMatch(/--density-control-height:\s*32px/);
+    expect(tokensCss).not.toMatch(/comfortable/i);
+    expect(tokensCss).not.toMatch(/--density-control-height:\s*32px/);
   });
 
   it("persists consecutive Vitest measurements for delta calculation and ignores unwritable cache paths (A46)", () => {

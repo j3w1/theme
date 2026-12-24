@@ -22,6 +22,8 @@ import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
 import { J3SplitButton } from "../../src/index";
+import { J3IconButton } from "../../src/index";
+import { J3Link } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -166,6 +168,9 @@ createApp(() => [
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
   box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
+  // Each a tab stop of its own; the disabled link is not.
+  box("J3IconButton", h(J3IconButton, { label: "Refresh", icon: "reset" })),
+  box("J3Link", [h(J3Link, { href: "#focus-rings", label: "Tokens reference" }), h(J3Link, { href: "#focus-rings", label: "Archived", disabled: true, style: "margin-left: 16px" })]),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),

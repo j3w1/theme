@@ -66,8 +66,9 @@ const chevron = h("svg", {
 }, [h("path", { d: "M.75 .75 4 4.25 7.25 .75" })]);
 const DefaultTrigger = () => h(
   J3Button,
-  { disabled: props.disabled, "aria-expanded": String(isOpen.value), "aria-controls": id, onClick: toggle },
-  { default: () => (hasCount.value ? [props.label, h(J3Badge, { label: props.count }), chevron] : [props.label, chevron]) },
+  { icon: props.icon, disabled: props.disabled, "aria-expanded": String(isOpen.value), "aria-controls": id, onClick: toggle },
+  // An icon is drawn before the label in place of the chevron (v1.38).
+  { default: () => [props.label, ...(hasCount.value ? [h(J3Badge, { label: props.count })] : []), ...(props.icon ? [] : [chevron])] },
 );
 // The panel's own close returns focus to the trigger, as Escape does; an outside press leaves focus where it went.
 function close() {

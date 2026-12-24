@@ -18,7 +18,7 @@ variants:
     name: Alert dialog
   - id: form
     name: Form
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - open
