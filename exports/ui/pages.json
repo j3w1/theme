@@ -5230,7 +5230,7 @@
       "name": "J3RadioGroup",
       "group": "Forms > Choices",
       "purpose": "Show all mutually exclusive choices together.",
-      "usage": "Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
+      "usage": "A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
       "onPhones": "Options wrap between labels so each choice stays together.",
       "doAndDont": {
         "do": [

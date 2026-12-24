@@ -16,10 +16,10 @@ function reset(): void {
   <Stage>
     <J3Popover label="Filters" open>
       <J3Stack>
-        <strong>Filter components</strong>
+        <strong class="popover-title">Filter components</strong>
         <J3Checkbox :model-value="true" label="With examples" />
         <J3Checkbox label="With actions" />
-        <J3Cluster justify="end">
+        <J3Cluster justify="end" class="popover-footer">
           <J3Button variant="tertiary">Reset</J3Button>
           <J3Button variant="primary">Apply</J3Button>
         </J3Cluster>
@@ -31,10 +31,10 @@ function reset(): void {
     <J3Popover label="Filters">
       <template #default="{ close }">
         <J3Stack>
-          <strong>Filter components</strong>
+          <strong class="popover-title">Filter components</strong>
           <J3Checkbox v-model="examples" label="With examples" />
           <J3Checkbox v-model="actions" label="With actions" />
-          <J3Cluster justify="end">
+          <J3Cluster justify="end" class="popover-footer">
             <J3Button variant="tertiary" @click="reset">Reset</J3Button>
             <J3Button variant="primary" @click="close">Apply</J3Button>
           </J3Cluster>
@@ -45,6 +45,17 @@ function reset(): void {
 </template>
 
 <style scoped>
+.popover-title {
+  padding-bottom: var(--v5-size-space-6);
+  border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+  color: var(--color-v5-heading);
+  font-size: var(--v5-type-font-ui);
+}
+
+.popover-footer {
+  padding-top: var(--v5-size-space-4);
+}
+
 .live-caption {
   display: block;
   color: var(--color-v5-muted);
