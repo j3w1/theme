@@ -8,7 +8,7 @@
     "exports/contrast.md": "sha256-85RZu2RdMinADKfBQbrJxYvVJ/rVuLmpGaK3wcOXqHQ=",
     "exports/llms-full.txt": "sha256-8oMTpIkPx+gNKW8206jheOxRP7YYzGgOgR7VMwZuDDQ=",
     "exports/llms.txt": "sha256-pl2lGweGxP+4wTWZg23RgAn4ksZg7+KogwDFL4r4uQM=",
-    "exports/parity/permanent-differences.md": "sha256-Xq2Q5nO7xMTCp3S6EWcxrLGe0efsQ7pu/tCPieUpTLg=",
+    "exports/parity/permanent-differences.md": "sha256-cWMUrB8CoFc+DihmdvLDIu0O3Bbx4POVINlRcnFGZNs=",
     "exports/port-capabilities.json": "sha256-ReJe69q3vJwtLvrUdtOle1EWTd73KA5mIp4yMoXaQKA=",
     "exports/theme.compact.md": "sha256-HvFzM4wIGAErrisCA1V5SYfnyHXM2tNsRPC5yNqP/E0=",
     "exports/theme.full.md": "sha256-5SxadbxSbUaWfkUBn+wVZ0ZYg5/W2wGqc33QmXuyOK0=",
@@ -478,6 +478,6 @@
     "exports/ui/contracts/j3wizard.json": "sha256-wln8xEvc9IRF8QKaSuaXDYKjpC5pSm8jTvyhvv7Knl0=",
     "exports/ui/contracts/j3workspaceswitcher.json": "sha256-hCNBDBB/t6tM0ybU8seg+0H8HYL4OWrF0kRoYUg+FuI=",
     "exports/ui/focus.md": "sha256-ASMELKE/09oDvNm8OcD+Z35Wi1kt6f68W+FcKC9cI8M=",
-    "exports/ui/pages.json": "sha256-OzS+S7faynzot6A0edGlYp//kjp72WwEM6do9Z6GkEU="
+    "exports/ui/pages.json": "sha256-/Q2Ry/Fne3yIbezty1OcrXh8RbpsJyC1WiUpNCR6bXQ="
   }
 }
