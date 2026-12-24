@@ -269,7 +269,7 @@ test("ARGB and Desktop RGBA preserve canonical values and alpha without derivati
       if (target === "desktop" && Object.hasOwn(thumbs, key)) assert.equal(roleOf(target, key), thumbs[key], `${target}:${key}`);
       else {
         assert.match(key, /Text|comment/, `${target}:${key} is a text key`);
-        assert.match(roleOf(target, key), /^color\.v5\.(text|syntax-comment)$/, `${target}:${key}`);
+        assert.match(roleOf(target, key), /^color\.v5\.(text|muted)$/, `${target}:${key}`);
       }
       assert.ok(reason.length > 20);
     }
@@ -395,7 +395,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
 test("on-fill foregrounds retain contrast, rose reading is explicit and semantic hues stay scoped", () => {
   const whiteRoles = ["color.v5.heading", "color.v5.bright"];
   // 5.0 has one near-white role, so its keys outside a selected or active state are listed exactly.
-  assert.deepEqual(mapping.mappings["color.v5.heading"].filter(native => !/Selected|Active/.test(native)).sort(), ["android:chat_sentErrorIcon", "android:chats_sentErrorIcon", "android:featuredStickers_buttonText", "desktop:activeButtonFgOver", "desktop:activeButtonSecondaryFg", "desktop:historyFileThumbIconFg", "desktop:searchedTextCurrentMatchFg", "desktop:searchedTextMatchFg"], "near-white outside selection is limited to reviewed controls");
+  assert.deepEqual(mapping.mappings["color.v5.heading"].filter(native => !/Selected|Active/.test(native)).sort(), ["android:chat_sentErrorIcon", "android:chats_sentErrorIcon", "android:featuredStickers_buttonText", "desktop:activeButtonFgOver", "desktop:activeButtonSecondaryFg", "desktop:callIconFg", "desktop:historyFileThumbIconFg", "desktop:searchedTextCurrentMatchFg", "desktop:searchedTextMatchFg"], "near-white outside selection is limited to reviewed controls");
   assert.equal(effective("desktop", "historyFileThumbRadialFg").role, "color.v5.heading", "the thumbnail radial control inherits the same contrast-critical highlight");
   // D-041 keeps ordinary interface reading rose; near-white is reserved
   // for the reviewed on-fill ledger.
@@ -531,6 +531,10 @@ test("main native text/background pairs pass 4.5:1 without rounding", () => {
     const result = evaluatePair({ fg: hexToColor(rgbHex(fg), fg[3] / 255), bg: hexToColor(rgbHex(bg), bg[3] / 255), min: 4.5 });
     assert.ok(result.pass, `${target}:${fgKey} on ${bgKey}: ${result.ratio}`);
   }
+  // A319: code comments on the outgoing code block, a translucent fill over the bubble.
+  const [comment, block, bubble] = ["code_comment", "chat_outCodeBackground", "chat_outBubble"].map(key => rgba("android", key));
+  const commentPair = evaluatePair({ fg: hexToColor(rgbHex(comment), comment[3] / 255), bg: hexToColor(rgbHex(block), block[3] / 255), surface: hexToColor(rgbHex(bubble)), min: 4.5 });
+  assert.ok(commentPair.pass, `android:code_comment on the outgoing code block: ${commentPair.ratio}`);
   // D-035's rule as a role check: no outgoing-bubble key, and none of the keys
   // D-035 moved, may resolve to color.v5.subtle. Outgoing keys are the chat_out*
   // prefix or "Out" as a camel-case word (msgFileThumbLinkOutFg,

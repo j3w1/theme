@@ -563,7 +563,8 @@
       "android:chat_previewDurationText",
       "android:chat_secretTimeText",
       "desktop:msgInDateFg",
-      "desktop:msgOutDateFg"
+      "desktop:msgOutDateFg",
+      "android:code_comment"
     ],
     "color.v5.subtle": [
       "android:chats_date",
@@ -711,7 +712,6 @@
       "desktop:mediaPlayerActiveFg",
       "desktop:mediaviewPlaybackActive",
       "desktop:mediaviewPlaybackActiveOver",
-      "desktop:callIconFg",
       "desktop:callIconFgActive",
       "desktop:groupCallActiveFg",
       "desktop:groupCallMemberActiveIcon",
@@ -836,7 +836,8 @@
       "desktop:historyFileThumbIconFg",
       "desktop:dialogsChatIconFgActive",
       "desktop:dialogsSentIconFgActive",
-      "desktop:dialogsUnreadBgActive"
+      "desktop:dialogsUnreadBgActive",
+      "desktop:callIconFg"
     ],
     "color.v5.line": [
       "android:dialogGrayLine",
@@ -1243,9 +1244,6 @@
     ],
     "color.v5.syntax-operator": [
       "android:code_operator"
-    ],
-    "color.v5.syntax-comment": [
-      "android:code_comment"
     ],
     "color.v5.selection-inactive": [
       "desktop:sideBarBadgeBgMuted",
@@ -1899,12 +1897,13 @@
     "color.code.syntax.constant": "Replaced by color.v5.syntax-number: this port uses the 5.0 colour roles (A310).",
     "color.code.syntax.function": "Replaced by color.v5.syntax-function: this port uses the 5.0 colour roles (A310).",
     "color.code.syntax.operator": "Replaced by color.v5.syntax-operator: this port uses the 5.0 colour roles (A310).",
-    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: this port uses the 5.0 colour roles (A310).",
+    "color.code.syntax.comment": "Replaced by color.v5.muted: this port uses the 5.0 colour roles (A310, A319).",
     "color.interaction.selection.inactive-bg": "Replaced by color.v5.selection-inactive: this port uses the 5.0 colour roles (A310).",
     "color.text.on-light": "Replaced by color.v5.canvas: this port uses the 5.0 colour roles (A310).",
     "color.text.highlight": "Replaced by color.v5.heading: this port uses the 5.0 colour roles (A310).",
     "color.v5.diff-word-add-shared": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.diff-word-remove-shared": "Accepted 5.0 colour role that no Telegram key in this port takes.",
-    "color.v5.message-own": "Accepted 5.0 colour role that no Telegram key in this port takes."
+    "color.v5.message-own": "Accepted 5.0 colour role that no Telegram key in this port takes.",
+    "color.v5.syntax-comment": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319)."
   }
 }

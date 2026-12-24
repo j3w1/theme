@@ -77,11 +77,11 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 | Secondary text, bubble timestamps and durations | `muted` (never `subtle` on outgoing bubbles, D-035) |
 | Chat-list dates, media-overlay times and other metadata | `subtle` |
 | Unavailable controls and unselected tabs | `hint` |
-| Code | `syntax-*` |
+| Code | `syntax-*`; comments take `muted` (A319), because `syntax-comment` is only 4.04:1 on the outgoing code block |
 | Links, accents, read and verified ticks, list section headers | `link`, `accent` |
 | Error and delete text; fills under text or a glyph (delete, swipe, remove, hang up, close, send failed) | `danger`; `red-solid` |
 | Filled buttons (send, FAB, attach, checkboxes), file and voice button circles, Android badges, Desktop sidebar and tray badges | `primary`, `primary-hover` |
-| Glyphs on selection, filled actions (file and voice buttons included) and media scrims | `heading` on selection, `bright` on filled actions |
+| Glyphs on selection, filled actions (file and voice buttons included) and media scrims | `heading` on selection and for call-button icons (`callIconFg`), `bright` on filled actions |
 | Overlays, ripples, selectors | `primary-hover` at 12%, `backdrop` |
 
 **Contrast and colour rules, enforced by tests:**
@@ -109,11 +109,11 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
 ## Limitations
 
 - **Colours only.** Telegram owns fonts, sizes, bubble corners, spacing, glass/blur effects, motion and accessibility settings.
-- **No independent heading hook.** The pinned formats expose shared names and chrome titles (`bright`) but no independent H1–H6 foreground, so UI names and bold text do not turn near-white. `heading`, the 5.0 near-white role, is used only on fills. Desktop's two thumbnail controls (`historyFileThumbIconFg`, `historyFileThumbRadialFg`) take it because bright rose on their media scrim falls below 4.5:1 over white media.
+- **No independent heading hook.** The pinned formats expose shared names and chrome titles (`bright`) but no independent H1–H6 foreground, so UI names and bold text do not turn near-white. `heading`, the 5.0 near-white role, is used on fills and for Desktop's call-button icons (`callIconFg`), which sit on the hang-up red and on the dark answer button. Desktop's two thumbnail controls (`historyFileThumbIconFg`, `historyFileThumbRadialFg`) take it because bright rose on their media scrim falls below 4.5:1 over white media.
 - **Android selected bubbles** use the same message text colour as normal bubbles; Desktop has separate selected foregrounds.
 - **Android text selection.** Android keeps the text and code colours inside a selection; Desktop turns selected text and links near-white. Android therefore takes the translucent tint, which keeps visible the content that some pinned paths paint the fill over: the rich editor's tables, captions and media blocks, and the rich-message translation preview.
   - Rose text stays at 4.5:1 or above where the tint is drawn under it (messages, the message field, instant view).
-  - Below 4.5:1 while a selection lasts: selected text the tint covers (rich-editor tables and captions, the translation preview), links (3.45:1 in outgoing bubbles, 4.19:1 in incoming ones), code comments (3.11:1 in outgoing code blocks, 3.83:1 in incoming ones) and, in outgoing code blocks only, keywords (4.12:1) and operators (4.40:1). The other code colours stay above 4.5:1. Code comments in outgoing code blocks are also below 4.5:1 without a selection (4.04:1).
+  - Below 4.5:1 while a selection lasts: selected text the tint covers (rich-editor tables and captions, the translation preview), links (3.45:1 in outgoing bubbles, 4.19:1 in incoming ones) and, in outgoing code blocks only, keywords (4.12:1), operators and comments (both 4.40:1). The other code colours stay above 4.5:1. Without a selection, comments reach 5.70:1 in outgoing code blocks.
 - **Platform keys differ.** Desktop exposes hover states that Android lacks. Android's outgoing-bubble gradient keys stay unset.
 - **Quote and reply bars (D-043).** Telegram Desktop and Android derive the quote background fill at ~12% of the reply-bar colour with no separate fill key. `chat_inReplyLine`, `chat_outReplyLine`, `msgInReplyBarColor` and `msgOutReplyBarColor` map to `primary` (`#7d1310`), which sits below 3:1 on message bubbles (1.93:1 on `raised`, 1.57:1 on `message-own-app`) so the derived quote fill stays dark; the quote text carries the meaning. Sticker and media reply bars (`chat_stickerReplyLine`, `msgImgReplyBarColor`) keep their existing roles.
 - **Desktop sender names and received quotes (D-044).** Telegram Desktop derives the quote bar and ~12% quote fill of received messages from the sender's name colour keys (`historyPeer1NameFg`..`historyPeer8NameFg`), while `msgInReplyBarColor` drives outgoing quotes on Desktop. Those eight keys map to `muted` (`#d4868b`), so received quote fills stay dark (~`#201313` on `raised` `#070303`) and the names pass the 4.5:1 ordinary-text floor (7.41:1 on `raised`, 6.04:1 on `message-own-app`). `historyPeer1NameFgSelected`..`historyPeer8NameFgSelected`, userpic backgrounds, and Android's `avatar_nameInMessage*` stay unchanged.
@@ -175,4 +175,4 @@ One theme titled "j3w1" holds an Android document (format `android`, `applicatio
   - a selection in a rich-editor table or caption, if Telegram offers the rich editor.
 - **Wallpaper:** the chat wallpaper.
 
-**Expected:** black to red-black surfaces, rose text, muted rose metadata and Desktop sender names, bright rose titles and Android names, red and rose accents, near-white only on red fills, and no Telegram blue or cyan.
+**Expected:** black to red-black surfaces, rose text, muted rose metadata and Desktop sender names, bright rose titles and Android names, red and rose accents, near-white only on red fills and call-button icons, and no Telegram blue or cyan.

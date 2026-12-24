@@ -129,7 +129,7 @@
     },
     "opaqueAllowed": {
       "chat_botKeyboardButtonText": "Bot keyboard label text: upstream default is a translucent dark grey (0xF0444444) that is unreadable on dark panels; opaque rose text never hides content.",
-      "code_comment": "Code comment text: upstream default is 50% black, invisible on dark code blocks; the 5.0 comment role is opaque text."
+      "code_comment": "Code comment text: upstream default is 50% black, invisible on dark code blocks; the 5.0 muted text role is opaque."
     },
     "onFill": {
       "dialogCheckboxSquareCheck": [
@@ -685,6 +685,9 @@
         "sideBarBadgeBgActive",
         "sideBarBadgeBgMuted",
         "sideBarBadgeBgMutedActive"
+      ],
+      "callIconFg": [
+        "callHangupBg"
       ]
     }
   }

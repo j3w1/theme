@@ -373,7 +373,7 @@
     "color.code.syntax.comment": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.syntax-comment: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.muted: this port uses the 5.0 colour roles (A310, A319)."
     },
     "color.code.syntax.constant": {
       "state": "out-of-scope",
@@ -2616,9 +2616,9 @@
       "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "messages",
-      "reason": "Canonical color.v5.syntax-comment; native keys are listed in mapping.json and use no derived colours."
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "code_comment, the only comment key, takes color.v5.muted: this role is only 4.04:1 on Telegram's outgoing code block (A319)."
     },
     "color.v5.syntax-function": {
       "state": "mapped",
