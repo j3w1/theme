@@ -294,10 +294,18 @@
   gap: var(--v5-size-space-8);
 }
 
+/* The full-width graph loads after its link was followed. The browser would hold the sections below it in place and so
+   push the reader past the graph. */
+#crown:not(.docs-gallery-second-view) ~ .docs-section {
+  overflow-anchor: none;
+}
+
 /* The link to the graph page's second view stands directly under the picker, and the first sample 18 px lower than on
    other pages. The link's grid row is already 0 px high, so the last 8 px come off the sample's own margin. */
 .docs-gallery-second-view {
   margin-top: -26px;
+  /* A direct visit to #crown scrolls here before the graph replaces the link, 26 px lower. */
+  scroll-margin-top: calc(var(--v5-size-space-12) - 26px);
   font-size: var(--v5-type-font-ui);
   line-height: 18px;
 }

@@ -18,11 +18,14 @@ function resend(id: J3MessageItem["id"]): void {
 </script>
 
 <template>
-  <J3MessageBubble text="Release v5.0.0 ready for review" time="09:10" :state="held ? 'held' : undefined">
-    <template #actions>
-      <J3Button variant="primary" @click="held = false">Approve</J3Button>
-      <J3Button @click="held = true">Hold</J3Button>
-    </template>
-  </J3MessageBubble>
+  <!-- A bubble outside J3MessageList is a list item, so the app gives it the list. -->
+  <div role="list" aria-label="Message waiting for approval" style="display: contents">
+    <J3MessageBubble text="Release v5.0.0 ready for review" time="09:10" :state="held ? 'held' : undefined">
+      <template #actions>
+        <J3Button variant="primary" @click="held = false">Approve</J3Button>
+        <J3Button @click="held = true">Hold</J3Button>
+      </template>
+    </J3MessageBubble>
+  </div>
   <J3MessageList :height="700" typing="Lin" :messages="delivery" @retry="resend($event.id)" />
 </template>

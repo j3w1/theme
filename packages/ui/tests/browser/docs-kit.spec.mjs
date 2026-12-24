@@ -17,6 +17,25 @@ const fixture = async (page) => {
   return root;
 };
 
+test("J3Callout keeps the reading width of J3Prose and fills a narrower place", verification({
+  component: "j3callout",
+  category: "appearance",
+  states: ["tip"],
+  variants: ["container-1000", "container-300"],
+  note: "Chromium layout widths against a J3Prose with the same text size in the same container (A499).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const place = root.locator("#dk-callouts");
+  const widthOf = (id) => root.locator(id).evaluate((el) => el.getBoundingClientRect().width);
+  for (const width of [1000, 300]) {
+    await place.evaluate((el, value) => { el.style.width = `${value}px`; }, width);
+    const callout = await widthOf("#dk-callout-tip");
+    expect(callout).toBeCloseTo(await widthOf("#dk-callout-prose"), 1);
+    if (width === 300) expect(callout).toBe(300);
+    else expect(callout).toBeLessThan(700);
+  }
+});
+
 test("C6-02 docs-kit base components render v5 styles, keyboard focus rings, and zero horizontal overflow", verification({
   component: "j3docslayout,j3docsoutline,j3pager,j3apitable,j3dosanddonts,j3callout",
   category: "keyboard",

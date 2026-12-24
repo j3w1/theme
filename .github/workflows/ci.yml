@@ -9,6 +9,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      npm:
+        description: Publish the release of this tag to npm (run it on the tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,6 +40,12 @@ jobs:
         with:
           node-version: "24.22.3"
           package-manager-cache: false
+      - name: Refuse a request for npm that could only be skipped
+        run: node scripts/ci/select.mjs --npm-request
+        env:
+          NPM_REQUESTED: ${{ inputs.npm }}
+          NPM_PUBLISH: ${{ vars.NPM_PUBLISH }}
+          NPM_PUBLISH_DRY_RUN: ${{ vars.NPM_PUBLISH_DRY_RUN }}
       - id: plan
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -452,16 +463,15 @@ jobs:
           NEEDS: ${{ toJSON(needs) }}
         run: node scripts/ci/select.mjs --gate
 
-  # Release publication (npm trusted publishing + GitHub release) runs ONLY on v* tag pushes after proof passes.
+  # The GitHub release runs ONLY on v* tag pushes after proof passes. The site (deploy) and npm (npm) both take
+  # their files from it, so neither waits for the other (docs/release.md).
   release:
     needs: [pack, clean-install-proof, release-gate]
     if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.clean-install-proof.result == 'success' && needs.release-gate.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: npm
     permissions:
       contents: write
-      id-token: write
       issues: read
     steps:
       - uses: actions/checkout@v7
@@ -469,11 +479,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - *pnpm
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24.22.3"
-          package-manager-cache: false
-          registry-url: "https://registry.npmjs.org"
+      - *node
       - *store
       - *cache
       - run: pnpm install --frozen-lockfile --ignore-scripts
@@ -493,8 +499,69 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: pnpm run ui:parity:allowances --no-write
-      - name: Publish verified tarball to npm (trusted publishing / provenance, idempotent on retry)
+      - name: Create GitHub release and upload the exact same tarball and site (idempotent on retry)
         if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            node scripts/ci/release-dry-run.mjs --sync-github-release --tag "${GITHUB_REF_NAME}"
+          else
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/${tarball##*/}"
+            printf 'Install with `pnpm add --save-exact @j3w1/ui@%s`. Until npm has this version, install the same file from here:\n\n```\npnpm add %s\n```\n' "${GITHUB_REF_NAME#v}" "$url" > .cache/release-notes.md
+            own="docs/release-notes/${GITHUB_REF_NAME}.md"
+            if [ -f "$own" ]; then cat "$own" >> .cache/release-notes.md; fi
+            gh release create "${GITHUB_REF_NAME}" \
+              "$tarball" \
+              .cache/packages/release.json \
+              .cache/packages/site-*.tar.gz \
+              --verify-tag \
+              --notes-file .cache/release-notes.md \
+              --generate-notes
+          fi
+      - name: Say that npm is still open
+        if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' && vars.NPM_PUBLISH != 'enabled' }}
+        run: |
+          next="gh workflow run ci.yml --ref ${GITHUB_REF_NAME} -f npm=true"
+          echo "::warning title=Not on npm::${GITHUB_REF_NAME} is not published to npm: the repository variable NPM_PUBLISH is not 'enabled'. When npm is ready, set it and run: $next"
+          printf '### %s is not on npm yet\n\nThe GitHub release and the site do not wait for it. When npm is ready (docs/release.md), set the repository variable `NPM_PUBLISH` to `enabled` and run:\n\n```\n%s\n```\n' "$GITHUB_REF_NAME" "$next" >> "$GITHUB_STEP_SUMMARY"
+
+  # Publishes the exact .tgz of the GitHub release, right after it or later: a run started by hand on the tag with
+  # npm=true. Until the npm environment is ready, NPM_PUBLISH stays unset and `release` says so.
+  npm:
+    needs: [release, release-gate]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && vars.NPM_PUBLISH == 'enabled' && vars.NPM_PUBLISH_DRY_RUN != 'true' && needs.release-gate.result == 'success' && ((github.event_name == 'push' && needs.release.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.npm)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    concurrency:
+      group: npm-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - *pnpm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+          registry-url: "https://registry.npmjs.org"
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Take the package from the GitHub release of this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${GITHUB_REF_NAME}" --pattern '*.tgz' --pattern release.json --dir .cache/packages
+      - name: Verify its digest, notices, version and main reachability again
+        run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}"
+      - name: Publish verified tarball to npm (trusted publishing / provenance, idempotent on retry)
         env:
           # Empty for OIDC trusted publishing; temporarily set in the npm environment only for the initial 5.0.0 bootstrap publish.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
@@ -511,25 +578,9 @@ jobs:
           else
             npm publish "$tarball" --provenance --access public
           fi
-      - name: Create GitHub release and upload the exact same tarball and site (idempotent on retry)
-        if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tarball=$(node -e 'const r = JSON.parse(require("node:fs").readFileSync(".cache/packages/release.json", "utf8")); console.log(".cache/packages/" + r.file);')
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            node scripts/ci/release-dry-run.mjs --sync-github-release --tag "${GITHUB_REF_NAME}"
-          else
-            gh release create "${GITHUB_REF_NAME}" \
-              "$tarball" \
-              .cache/packages/release.json \
-              .cache/packages/site-*.tar.gz \
-              --verify-tag \
-              --generate-notes
-          fi
 
-  # The site goes live after its package. Every release keeps its built site as a release file, so the
-  # deployment holds all of them: the newest at /theme/, each one at /theme/v/<version>/ (docs.sync).
+  # The site goes live after its GitHub release, without waiting for npm. Every release keeps its built site as a
+  # release file, so the deployment holds all of them: the newest at /theme/, each one at /theme/v/<version>/ (docs.sync).
   deploy:
     needs: [release]
     if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success' && vars.NPM_PUBLISH_DRY_RUN != 'true' }}
