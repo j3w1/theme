@@ -164,7 +164,7 @@
       "stamp": "Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself.",
       "brand": "Workspace or app name at the start of the bar. The #brand slot replaces it.",
       "version": "Older way to pass an app version. Only its app part is added after the theme version. Use appVersion instead.",
-      "#route": "Content for a full-width row below the bar."
+      "#route": "Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content."
     },
     "J3AssetRow": {
       "code": "Short identifier shown beside the value.",
@@ -319,10 +319,10 @@
       "cancel": "Text for the cancellation action.",
       "confirm": "Label for the confirmation action.",
       "danger": "Use the destructive action treatment.",
-      "loading": "Set it while the confirmed action runs. The dialog cannot be closed, cancelled or confirmed again.",
+      "loading": "Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work.",
       "persistent": "Keep the dialog open on Escape and on a press outside it. Cancel and Close still work.",
       "open()": "Ask the parent to open the dialog through v-model:open.",
-      "close()": "Ask the parent to close the dialog through v-model:open. Ignored while loading."
+      "close()": "Ask the parent to close the dialog through v-model:open. It works while loading too."
     },
     "J3CopyButton": {
       "@copy": "Emits the copied value.",
@@ -371,7 +371,7 @@
       "title": "Names the dialog through aria-labelledby.",
       "v-model:open": "Set the same model programmatically.",
       "width": "Use 400, 560 or 720 px within the available viewport.",
-      "busy": "Set it while an action runs. The dialog cannot be closed until it ends."
+      "busy": "Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work."
     },
     "J3DiffView": {
       "language": null,
@@ -436,10 +436,10 @@
     "J3Drawer": {
       "persistent": "Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works.",
       "side": "Edge the panel opens from.",
-      "busy": "Set it while an action runs. The drawer cannot be closed until it ends.",
+      "busy": "Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work.",
       "#header-actions": "Add actions to the header, before the Close button.",
       "open()": "Ask the parent to open the drawer through v-model:open.",
-      "close()": "Ask the parent to close the drawer through v-model:open. Ignored while busy."
+      "close()": "Ask the parent to close the drawer through v-model:open. It works while busy too."
     },
     "J3EditorSearch": {
       "@options": "Emits the enabled case, word and expression modes.",
@@ -584,7 +584,7 @@
       "v-model": "Zero-based index of the displayed image."
     },
     "J3InlineEdit": {
-      "name": "Name the value submits under in a form.",
+      "name": "Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it.",
       "origin": "Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip.",
       "v-model:editing": "Control edit mode from the parent. Left unset, the component keeps its own state.",
       "autocomplete": "Autofill hint for the browser, such as username or off.",
@@ -713,7 +713,7 @@
     },
     "J3Pagination": {
       "@more": "Emits the request for the next page.",
-      "more": "Show one Show more button instead of page numbers.",
+      "more": "Show one Show more button instead of page numbers. On touch the button is always shown, as Load more.",
       "pages": "Available pages or total page count."
     },
     "J3Panel": {
@@ -759,7 +759,7 @@
     },
     "J3RadioGroup": {
       "hint": "One line of guidance below the options. Error replaces it.",
-      "legend": "Visible name of the group. It takes the place of label.",
+      "legend": "Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead.",
       "orientation": "Vertical by default. Choose horizontal for a few short options."
     },
     "J3Reconcile": {
