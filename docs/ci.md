@@ -259,8 +259,9 @@ A description may also use these options; without them a run is the same as befo
   accessor, no cycle and no Vue internal (a `__v_` key) at any depth, so a VNode-shaped object cannot mount an element;
   `kit.slot` is text. A component name must match its contract's name.
 - `viewportHeight: { 2: 1400 }` on a state gives both sides a taller pointer viewport (900 px by default, at most 4000)
-  at the named text scales only, for a specimen that does not fit; touch captures keep 915 px, every other capture is
-  unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
+  at the named text scales only, for a specimen that does not fit; `{ 2: { 412: 1000 } }` limits it to the named
+  viewport widths, because a taller window can move the specimen and so its pixels at the others; touch captures keep
+  915 px, every other capture is unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field),
@@ -314,8 +315,11 @@ description is refused otherwise:
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
-  `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). Where the count
-  belongs to the form, `changed` is a list of two different counts in the same order (A264). A pin on
+  `changed` count; either passes and a third fails (A255). Where the count belongs to the form, `changed` is a list of
+  two different counts in the same order (A264). The kit side stays one exact checksum, with one exception: under Analyst
+  ruling A386, a permanent pin with one `v138Sha256` may name a list of exactly two different `kitSha256` checksums, with
+  `changed` a list of two counts in the same order, each checksum only with its own count. It is not allowed beside two
+  v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own ruling. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
   checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact

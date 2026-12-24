@@ -302,6 +302,8 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
     });
     assert.equal(build.status, 0, `pnpm run site:build failed:\n${build.stdout}\n${build.stderr}`);
 
+    // Pages that another page links to, outside the sidebar: it draws a closed group's links only when it opens (A404).
+    const linked = new Set();
     for (const route of report.routes) {
       const htmlPath = path.join(repoRoot, "dist", route.outputHtml);
       const html = await fs.readFile(htmlPath, "utf8");
@@ -314,6 +316,13 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
       const foundIds = new Set();
       const badAssetPaths = [];
 
+      const collectLinks = (node) => {
+        if ((attribute(node, "class") ?? "").split(/\s+/).includes("docs-side-nav")) return;
+        const href = node.tagName === "a" ? attribute(node, "href")?.split(/[?#]/)[0] : undefined;
+        if (href && href !== route.fullPath) linked.add(href);
+        for (const child of node.childNodes ?? []) collectLinks(child);
+      };
+      collectLinks(doc);
       walkMarkup(doc, (node) => {
         if (node.tagName === "main" && attribute(node, "id") === "main") mainFound = true;
         if (node.tagName === "h1" && !h1Text) h1Text = textOf(node).trim();
@@ -336,6 +345,8 @@ test("VitePress builds and prerenders static HTML for every canonical route unde
       }
       assert.deepEqual(badAssetPaths, [], `${route.outputHtml}: root-absolute links outside /theme/`);
     }
+    assert.deepEqual(report.routes.map(({ fullPath }) => fullPath).filter((fullPath) => !linked.has(fullPath)), [],
+      "pages that no other page links to");
 
     const chatgptHtml = await fs.readFile(path.join(repoRoot, "dist/app-themes/chatgpt/index.html"), "utf8");
     assert.match(chatgptHtml, /Appearance/i);

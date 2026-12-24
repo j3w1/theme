@@ -168,12 +168,10 @@ function onCopy(copied: string): void {
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+              stroke-width="1.35"
               aria-hidden="true"
               focusable="false"
-            ><path d="M3 8h.1M8 8h.1M13 8h.1" /></svg>
+            ><circle cx="3.5" cy="8" r="1.1" /><circle cx="8" cy="8" r="1.1" /><circle cx="12.5" cy="8" r="1.1" /></svg>
           </template>
         </J3Button>
       </template>

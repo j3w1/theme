@@ -57,8 +57,10 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
           <div class="docs-overview-caption">{{ subgroup.name }}</div>
           <div class="docs-overview-grid">
             <a v-for="component in subgroup.components" :key="component.name" class="docs-overview-card" :href="withBase(component.path)">
-              <strong><J3Match v-if="query" :text="component.name" :query="query" /><template v-else>{{ component.name }}</template></strong>
-              <span><J3Match v-if="query" :text="component.purpose" :query="query" /><template v-else>{{ component.purpose }}</template></span>
+              <strong v-if="query"><J3Match :text="component.name" :query="query" /></strong>
+              <strong v-else>{{ component.name }}</strong>
+              <span v-if="query"><J3Match :text="component.purpose" :query="query" /></span>
+              <span v-else>{{ component.purpose }}</span>
             </a>
           </div>
         </template>
@@ -84,8 +86,9 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 
     <section id="theme-tokens" class="docs-section" tabindex="-1">
       <h2>{{ section("theme-tokens")?.title }}</h2>
-      <J3Segmented v-model="tokenGroup" class="docs-overview-tokens-pick" label="Token group" :items="TOKEN_GROUPS" />
-      <LateBlock :height="22 + 44 * tokens.length" text="Every token and its value is in the" label="Token reference" :href="withBase('/tokens/')">
+      <!-- 36 px for the group control, 22 px for the header row, then the rows. -->
+      <LateBlock class="docs-overview-tokens-block" :height="36 + 22 + 44 * tokens.length" text="Every token and its value is in the" label="Token reference" :href="withBase('/tokens/')">
+        <J3Segmented v-model="tokenGroup" class="docs-overview-tokens-pick" label="Token group" :items="TOKEN_GROUPS" />
         <div role="table" :aria-label="`Theme tokens: ${tokenGroup}`" class="docs-overview-tokens">
           <div role="row" class="is-head"><span role="columnheader">Token</span><span role="columnheader">Value</span></div>
           <div v-for="token in tokens" :key="token.name" role="row">
@@ -198,6 +201,12 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 /* v1.38 sets the reference closer to the block above it. */
 #all-apis {
   margin-top: -5px;
+}
+
+.docs-overview-tokens-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
 }
 
 .docs-overview-tokens-pick {

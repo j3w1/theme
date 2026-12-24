@@ -937,6 +937,7 @@ test(
     });
     await page.goto(`${origin}components/`, { waitUntil: "networkidle" });
     await expect(page.locator("[data-docs-late]")).toHaveCount(2);
+    await expect(page.getByRole("radiogroup", { name: "Token group" }), "a control comes with its block").toHaveCount(0);
     await page.locator("#all-apis").scrollIntoViewIfNeeded();
     await expect(page.getByRole("table", { name: "J3Button API", exact: true })).toBeVisible();
     await page.locator("#theme-tokens").scrollIntoViewIfNeeded();
@@ -950,6 +951,44 @@ test(
     await expect(page.locator(".docs-overview-tokens")).toBeVisible();
     await expect(heading).toBeInViewport();
     expect(await page.evaluate(() => window.shift)).toBeLessThanOrEqual(0.05);
+  },
+);
+
+test(
+  "the spacing steps keep name, size and bar apart, and the bars keep their proportions on a phone",
+  scope(["default"], "All nine rows at 1440 and 412 px: nothing touches, and each bar is its step's share of the longest."),
+  async ({ page }) => {
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
+      const rows = await page.locator(".docs-steps > div").evaluateAll((all) => all.map((row) => {
+        const [name, size, bar] = ["code", "small", "i"].map((tag) => row.querySelector(tag).getBoundingClientRect());
+        return { step: Number.parseInt(row.querySelector("small").textContent, 10), gaps: [size.left - name.right, bar.left - size.right], bar: bar.width };
+      }));
+      expect(rows.map(({ step }) => step)).toEqual([2, 4, 6, 8, 10, 12, 16, 20, 24]);
+      const longest = rows.at(-1).bar;
+      for (const { step, gaps, bar } of rows) {
+        for (const gap of gaps) expect(gap, `${step} at ${width} px`).toBeGreaterThan(0);
+        expect(Math.abs(bar - (longest * step) / 24), `${step} at ${width} px`).toBeLessThanOrEqual(1);
+      }
+      if (width === 1440) expect(longest).toBe(288);
+    }
+  },
+);
+
+test(
+  "a table of short values fits a phone without a scrollbar",
+  scope(["default"], "The scrollbar contrast table of the Contrast page at 412 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto(`${origin}contrast/`, { waitUntil: "networkidle" });
+    const table = page.getByRole("table", { name: "Scrollbar contrast" });
+    await expect(table).toBeVisible();
+    const { inner, outer } = await table.evaluate((node) => {
+      const view = node.closest(".j3-scroll-area-viewport");
+      return { inner: view.scrollWidth, outer: view.clientWidth };
+    });
+    expect(inner).toBeLessThanOrEqual(outer);
   },
 );
 
@@ -985,7 +1024,7 @@ test(
 );
 
 test(
-  "the article keeps 12 px on its right once, whether or not it scrolls",
+  "the article keeps 12 px on its right once while it scrolls, and v1.38's whole margin when it does not",
   scope(["default"], "Introduction at 1440, 1024 and 412 px, in a short and a very tall window, with a mouse, and at 412 px as a touch phone."),
   async ({ page, browser }) => {
     const room = (target) => target.locator(".docs-main-wrap").evaluate((wrap) => {
@@ -998,7 +1037,8 @@ test(
         await page.setViewportSize({ width, height });
         await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
         expect(await scrolls(page), `${width} x ${height}`).toBe(scrolling);
-        await expect.poll(() => room(page), { message: `${width} x ${height}` }).toBe(12);
+        const margin = scrolling ? 12 : width > 840 ? 32 : 16;
+        await expect.poll(() => room(page), { message: `${width} x ${height}` }).toBe(margin);
       }
     }
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
@@ -1074,5 +1114,86 @@ test(
     await expect(list.getByText("Mei Chen")).toHaveCount(0);
     await list.getByRole("textbox", { name: "Search chats" }).fill("no such chat");
     await expect(list.getByText("No chats match.")).toBeVisible();
+  },
+);
+
+test(
+  "the header's icons sit where v1.38 puts them on a narrow window and a phone",
+  scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn. Pixels are compared by the page compare."),
+  async ({ page }) => {
+    const place = async (selector) => {
+      const { x, width } = await page.locator(selector).first().boundingBox();
+      return [x, width];
+    };
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await expect(page.locator(".docs-search button")).toHaveCSS("color", "rgb(255, 162, 167)");
+    await expect(page.locator(".docs-settings-toggle svg")).toHaveCSS("stroke-linejoin", "round");
+    expect(await place(".docs-github-link svg")).toEqual([1377, 14]);
+    await expect(page.locator(".docs-github-link svg")).toHaveCSS("padding-left", "0.875px");
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect.poll(() => place(".docs-search button svg")).toEqual([151, 16]);
+
+    await page.setViewportSize({ width: 412, height: 900 });
+    await expect.poll(() => place(".docs-search button svg")).toEqual([380, 16]);
+    expect(await place(".docs-github-link")).toEqual([336, 24]);
+    expect(await place(".docs-settings-toggle")).toEqual([304, 24]);
+  },
+);
+
+test(
+  "a page that only fits with the narrow margin settles on it",
+  scope(["default"], "Introduction at 1024 px with two added boxes that share a line only beside the narrow margin, in one window height between the two page heights, with a mouse."),
+  async ({ page }) => {
+    const height = (margin) => page.evaluate((right) => {
+      const wrap = document.querySelector(".docs-main-wrap");
+      wrap.style.paddingRight = right;
+      const { height: used } = wrap.getBoundingClientRect();
+      wrap.style.paddingRight = "";
+      return Math.ceil(used);
+    }, margin);
+    await page.setViewportSize({ width: 1024, height: 9000 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    // The column is 740 px wide beside 12 px and 720 px beside 32, so 2 x 365 px need a second line there.
+    await page.evaluate(() => {
+      const line = document.createElement("div");
+      for (let i = 0; i < 2; i += 1) {
+        const box = document.createElement("span");
+        box.style.cssText = "display: inline-block; width: 365px; height: 60px";
+        line.append(box);
+      }
+      document.querySelector(".docs-main").append(line);
+    });
+    const bar = 9000 - await article(page).evaluate((view) => view.clientHeight);
+    const [narrow, wide] = [await height("12px"), await height("32px")];
+    expect(wide - narrow).toBeGreaterThanOrEqual(60);
+    // The page fits with 12 px here and not with 32.
+    await page.setViewportSize({ width: 1024, height: bar + narrow + Math.floor((wide - narrow) / 2) });
+    const wrap = page.locator(".docs-main-wrap");
+    await expect(wrap).toHaveCSS("padding-right", "12px");
+    const seen = await wrap.evaluate(async (el) => {
+      const pads = new Set();
+      for (let i = 0; i < 30; i += 1) {
+        await new Promise((done) => requestAnimationFrame(done));
+        pads.add(getComputedStyle(el).paddingRight);
+      }
+      return [...pads];
+    });
+    expect(seen).toEqual(["12px"]);
+  },
+);
+
+test(
+  "the gallery's time sample hydrates cleanly, then counts back from the reader's clock",
+  scope(["gallery-relative-time"], "Three labels after mount at a fixed clock, and no hydration message in the console."),
+  async ({ page }) => {
+    const messages = [];
+    page.on("console", (message) => messages.push(message.text()));
+    page.on("pageerror", (error) => messages.push(String(error)));
+    await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
+    await page.goto(`${origin}gallery-timeline/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#sample-j3relativetime time")).toHaveText(["3 min ago", "4 hr ago", "Nov 22"]);
+    expect(messages.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
   },
 );

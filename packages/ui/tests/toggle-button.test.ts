@@ -93,10 +93,15 @@ it("hydrates a pressed toggle in a named group with disabled and busy members", 
   const error = vi.spyOn(console, "error");
   const app = createSSRApp({ render });
   try {
-    const html = host.innerHTML;
+    const html = group.outerHTML;
+    const before = [...host.childNodes];
     app.mount(host);
     expect(host.firstElementChild).toBe(group);
-    expect(host.innerHTML).toBe(html);
+    expect(group.outerHTML).toBe(html);
+    // The kit bar's host is the only node that hydration adds, directly after the group (#734).
+    const overlay = group.nextElementSibling!;
+    expect(overlay.className).toBe("j3-scroll-overlay");
+    expect([...host.childNodes].filter((node) => node !== overlay)).toEqual(before);
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
   } finally {

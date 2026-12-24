@@ -54,7 +54,7 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
           :key="token"
           :style="{ background: `var(--color-v5-${token})` }"
         >
-          <span>{{ name }}</span><small>{{ colour.hex[token] }}</small>
+          <strong>{{ name }}</strong><small>{{ colour.hex[token] }}</small>
         </div>
       </div>
     </template>
@@ -123,6 +123,10 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
   align-items: center;
   gap: var(--v5-size-space-12);
   font-size: var(--v5-type-font-ui);
+}
+
+.docs-ramps small {
+  line-height: 1.5;
 }
 
 .docs-ramp > span {

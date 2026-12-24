@@ -14,12 +14,14 @@ import {
   type SlotsType,
   type VNode,
   type VNodeChild,
+  withDirectives,
 } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
+import { vJ3Scroll } from "../scroll";
 import { moneyFill, numberText } from "../primitives/money";
 import {
   AXIS_CHAR_WIDTH_RATIO,
@@ -46,8 +48,8 @@ import {
   itemLabel,
   itemMissing,
   navigation,
-  needsBarSeriesBadges,
-  needsLineSeriesBadges,
+  colorsRepeat,
+  groupedBarColorsRepeat,
   normalizeFlexWeights,
   normalizePlotData,
   numeric,
@@ -973,31 +975,23 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function hasNumberedSeriesKey(legendEntries: readonly PlotLegendEntry[]): boolean {
-      const barCount = legendEntries.filter((entry) => entry.kind === "bar").length;
-      const lineCount = legendEntries.filter((entry) => entry.kind === "line").length;
-      return needsBarSeriesBadges(barCount) || needsLineSeriesBadges(lineCount);
+      return (
+        colorsRepeat(legendEntries.map((entry) => entry.color)) ||
+        (isGroupedBarChart(props.type, props.grouped) && groupedBarColorsRepeat(props.items ?? [], props.series ?? []))
+      );
     }
 
     function renderPlotKey(legendEntries: readonly PlotLegendEntry[], isCompact = false): VNode | null {
       if (!legendEntries.length) return null;
-      const barLegendCount = legendEntries.filter((entry) => entry.kind === "bar").length;
-      const lineLegendCount = legendEntries.filter((entry) => entry.kind === "line").length;
+      const showIndexBadge = hasNumberedSeriesKey(legendEntries);
       return h(
         "div",
         { class: ["j3-plot-key", { "j3-plot-key--compact": isCompact }] },
         legendEntries.map((v, j) => {
-          const showIndexBadge =
-            v.kind === "bar"
-              ? needsBarSeriesBadges(barLegendCount)
-              : needsLineSeriesBadges(lineLegendCount);
+          const color = v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
           return h("span", [
-            renderLegendSwatch(
-              {
-                ...v,
-                color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
-              },
-              patternId,
-            ),
+            h("i", { class: "j3-plot-key-dot", style: { backgroundColor: color }, "aria-hidden": "true" }),
+            renderLegendSwatch({ ...v, color }, patternId),
             showIndexBadge
               ? h(
                   "small",
@@ -1447,7 +1441,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
-      const showGroupedBadges = group && needsBarSeriesBadges(Math.max(count, seriesList.length));
+      const showGroupedBadges = group && hasNumberedSeriesKey(normalized.legend);
       if (donut && !drawableDonutIndices.length) {
         chart.push(
           h("circle", {
@@ -1897,7 +1891,7 @@ export default /* @__PURE__ */ defineComponent({
     function renderTableFallback(title: string, columns: readonly string[], rows: readonly (readonly unknown[])[]): VNode {
       const numericCols = columns.map((_, j) => rows.some((r) => typeof r[j] === "number"));
       // Private semantic table view matching v1.38 table.lines until J3Table lands in C3-10.
-      return h(
+      return withDirectives(h(
         "div",
         {
           class: "j3-plot-table-wrap",
@@ -1931,7 +1925,7 @@ export default /* @__PURE__ */ defineComponent({
             ),
           ]),
         ],
-      );
+      ), [[vJ3Scroll]]);
     }
 
     function renderView(): VNode {

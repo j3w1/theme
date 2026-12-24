@@ -22,6 +22,9 @@ const wide = computed(() => {
   const last = props.columns.findLastIndex((column) => !props.numeric?.includes(column));
   return last < 0 ? props.columns.length - 1 : last;
 });
+/* Only running text needs room to wrap. Held open for short values, the table would scroll with nothing to show. */
+const hasText = computed(() =>
+  [...props.rows, ...(props.columnSet ?? [])].some((row) => (row[wide.value]?.length ?? 0) > 24));
 const cellClass = (column: string, index: number) => ({
   "is-numeric": props.numeric?.includes(column),
   "is-wide": index === wide.value,
@@ -32,7 +35,7 @@ const cellClass = (column: string, index: number) => ({
   <div class="docs-table-fit">
     <J3ScrollArea horizontal class="j3-prose-table" :label="label">
       <!-- The roles keep it a table for screen readers where its rows are laid out as blocks. -->
-      <table :role="stacked ? 'table' : undefined" :aria-label="label" :class="['docs-table', { 'is-reference': !reading, 'is-stacked': stacked }]">
+      <table :role="stacked ? 'table' : undefined" :aria-label="label" :class="['docs-table', { 'is-reference': !reading, 'has-text': hasText, 'is-stacked': stacked }]">
         <thead>
           <tr>
             <th v-for="(column, cell) in columns" :key="column" scope="col" :class="cellClass(column, cell)">{{ column }}</th>
@@ -86,7 +89,7 @@ const cellClass = (column: string, index: number) => ({
   text-align: end;
 }
 
-.is-reference .is-wide {
+.is-reference.has-text .is-wide {
   min-width: 24ch;
 }
 

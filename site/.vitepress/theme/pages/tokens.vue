@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, hydrateOnInteraction, hydrateOnVisible, ref } from "vue";
+import { computed, defineAsyncComponent, hydrateOnInteraction, ref } from "vue";
 import {
   J3Cluster, J3Code, J3EmptyState, J3ScrollArea, J3SearchField, J3Segmented, J3Select,
 } from "@j3w1/ui";
@@ -11,18 +11,36 @@ import { data as tokens } from "./tokens.data";
 /* Every token with a filter. */
 defineProps<{ model: DocPageModel }>();
 
+/* One observer for all rows. It answers after the page has started, so the first rows do not add to that work. */
+let watcher: IntersectionObserver | undefined;
+const starts = new WeakMap<Element, () => void>();
+function whenSeen(row: Element, start: () => void) {
+  if (typeof IntersectionObserver !== "function") return start();
+  watcher ??= new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) if (isIntersecting) starts.get(target)?.();
+  });
+  starts.set(row, start);
+  watcher.observe(row);
+}
+
 // All rows are in the page. A row starts when it comes into view or takes the focus.
 const TokenRow = defineAsyncComponent({
   loader: () => import("../components/TokenRow.vue"),
   hydrate(hydrate, forEachElement) {
     let started = false;
+    const unwatch = () => forEachElement((row) => { watcher?.unobserve(row); });
     const start = () => {
       if (started) return;
       started = true;
+      unwatch();
       hydrate();
     };
-    const stops = [hydrateOnVisible()(start, forEachElement), hydrateOnInteraction("focusin")(start, forEachElement)];
-    return () => stops.forEach((stop) => stop?.());
+    forEachElement((row) => { whenSeen(row, start); });
+    const stop = hydrateOnInteraction("focusin")(start, forEachElement);
+    return () => {
+      unwatch();
+      stop?.();
+    };
   },
 });
 
