@@ -192,7 +192,7 @@ test("J3AppBar version stamp keyboard focus ring, compact/tight steps, and fallb
 });
 
 test("J3AppBar with stamp off shows no version anywhere and still tightens and wraps", verification({
-  component: "j3appbar", category: "component",
+  component: "j3appbar", category: "rendering",
   states: ["default", "tight", "wrap"], variants: ["stamp-off"],
   note: "Chromium: stamp=false draws no version text, tooltip, tab stop or More popover beside a bar that keeps its stamp; the bar still narrows its side padding and then wraps with every control inside its row.",
 }), async ({ page }) => {
