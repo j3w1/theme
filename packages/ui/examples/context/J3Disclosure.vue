@@ -86,4 +86,12 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
   padding-inline-start: 18px;
   line-height: 1.55;
 }
+
+/* On phones v1.38 sets this paragraph in the reading size. */
+@media (max-width: 800px) {
+  .copy {
+    font-size: var(--v5-type-font-panel);
+    line-height: 1.6;
+  }
+}
 </style>
