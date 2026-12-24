@@ -4,7 +4,7 @@ Theme 5.0.0-alpha.0 · Documents and media > Viewers
 
 [Documentation](https://j3w1.github.io/theme/components/j3documentviewer/)
 
-Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare, and a page and zoom kept with the browser history entry.
+Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.
 
 ## Example
 
@@ -57,9 +57,18 @@ const earlier: readonly J3DocumentViewerPage[] = [
 
 Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.
 
+### Do and don't
+
+- Do: Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 Pinch or double-tap to zoom. Pan after zooming and release to settle the page.
+
+### Anatomy
+
+Page previews navigate the document. The toolbar controls zoom, search and comparison.
 
 ## States
 
@@ -107,23 +116,23 @@ Draws the pages the app passes as real, selectable text inside a J3Card that is 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `docId` | `string` | No | — |
-| `title` | `string` | No | `"Document"` |
-| `pages` | `readonly J3DocumentViewerPage[]` | No | — |
-| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — |
-| `initialPage` | `number` | No | `1` |
-| `initialZoom` | `number` | No | `100` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `docId` | `string` | No | — | Stable id for the page and zoom history. |
+| `title` | `string` | No | `"Document"` | Heading for the content. |
+| `pages` | `readonly J3DocumentViewerPage[]` | No | — | Ordered pages with a heading and selectable text blocks. |
+| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — | Earlier pages shown alongside the current document. |
+| `initialPage` | `number` | No | `1` | Page to show when no position has been saved. |
+| `initialZoom` | `number` | No | `100` | Starting zoom percentage. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `page-change` | `page: number` |
-| `zoom-change` | `zoom: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `page-change` | `page: number` | Fires when the user requests page change. |
+| `zoom-change` | `zoom: number` | Fires when the user requests zoom change. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -152,6 +161,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
 - J3SheetViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

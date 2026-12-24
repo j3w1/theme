@@ -105,6 +105,7 @@
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
 @import "./components/j3assetrow.css";
+@import "./components/j3watchlist.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
 @import "./components/j3balancehero.css";
@@ -152,3 +153,5 @@
 @import "./components/j3pageactions.css";
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";
+@import "./components/j3chatrow.css";
+@import "./components/j3composer.css";

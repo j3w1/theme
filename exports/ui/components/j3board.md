@@ -29,9 +29,18 @@ const columns = ref<J3BoardColumn[]>([
 
 Drag a task or focus it and press an arrow key. A full stage refuses another task.
 
+### Do and don't
+
+- Do: Name the limit in the column header.
+- Don't: Avoid silently moving tasks into a full column.
+
 ### On phones
 
 Swipe between snapping columns. Use a task control to move work without dragging.
+
+### Anatomy
+
+Column headers show work in progress and the limit. Each task has an id and a short title.
 
 ## States
 
@@ -54,17 +63,17 @@ Renders a role group container named by label (default "Work board") with stage 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `columns` | `readonly J3BoardColumn[]` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Accessible name for the task board. |
+| `columns` | `readonly J3BoardColumn[]` | No | — | Ordered stages with a label, limit and task list. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `move` | `payload: J3BoardMovePayload` |
-| `update:columns` | `columns: J3BoardColumn[]` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `move` | `payload: J3BoardMovePayload` | Emits the task and source and destination indices. |
+| `update:columns` | `columns: J3BoardColumn[]` | Write the new value to columns. |
 
 ## Tokens
 
@@ -87,6 +96,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
-- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

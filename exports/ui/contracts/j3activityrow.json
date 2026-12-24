@@ -13,76 +13,94 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "meta": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Supporting information for the entry."
       },
       "value": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"warn\" | \"fail\" | \"down\" | \"info\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "detail": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Secondary text for this record."
       },
       "time": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Short time displayed with the entry."
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "unread": {
         "type": "boolean",
         "required": false,
+        "description": "First unread entry or unread state.",
         "default": false
       },
       "active": {
         "type": "boolean",
         "required": false,
+        "description": "Current item or active state.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "interactive": {
         "type": "boolean",
         "required": false,
+        "description": "Enable selection and keyboard interaction.",
         "default": false
       },
       "href": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Make the row a link. Nested controls remain separate."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "leading": {
-        "props": []
+        "props": [],
+        "description": "Provide custom leading content."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "meta": {
-        "props": []
+        "props": [],
+        "description": "Supporting information for the entry."
       },
       "trailing": {
-        "props": []
+        "props": [],
+        "description": "Provide custom trailing content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
@@ -122,18 +140,39 @@
     "usage": "A failed row should offer a relevant retry action. Keep the time short and preserve the original record.",
     "onPhones": "Open row actions from the visible control when swiping is inconvenient.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Put the event first and its time at the end."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Actor** and action describe the event.",
+        "**Time** places the event in context."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3virtuallist"
+      "j3listrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "A static activity row adds no tab stop. When interactive, href (passing URL safety), or an activate listener is present, the row renders a full-row overlay control (.j3-row-action) as a single tab stop drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only; nested controls such as Retry in actions remain independent tab stops, and on coarse pointers the mobile actions toggle (.j3-row-more) draws J3Button's focus ring. Disabled rows set aria-disabled on the hit-testable root, keep static text exposed to assistive technology, mark the actions container inert, disable the built-in row action and mobile toggle, and remove slotted controls in leading, content and trailing slots from the tab order while blocking activation and moving focus out if already focused.",
     "accessibility": "Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom border, 11.5 px mono text at 1.5 line height) tailored for activity and sync history: leading J3Status state (or leading slot), bold v5 bright title at rest switching to bold v5 heading when unread, 11 / 16 px v5 text rose metadata and short trailing timestamp, and an actions slot for recovery actions such as Retry. Active rows expose aria-current=\"true\" (with Highlight/HighlightText under forced-colors on enabled rows). Safe href handling, clickable v5 hover lift, A31 disabled guard (38 % opacity, 1 px v5 disabled border, not-allowed cursor on the hit-testable root, never lifts on hover), and coarse-pointer swipe/toggle row actions match J3ListRow. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3activityrow/",

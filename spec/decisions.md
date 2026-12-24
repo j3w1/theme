@@ -98,6 +98,7 @@ ordered by topic.
 | D-037 | Display and title type sizes | accepted | 2026-10-14 | owner (G2 authority review) |
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-087 | One density: compact; `data-density="comfortable"` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266) |
+| D-088 | Pasted amounts state their format (`pasteLocale`) | accepted | 2026-12-24 | owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0"; Analyst A288) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
@@ -1728,3 +1729,11 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** Rule 7 of the 5.0 plan: "One density: compact. `data-density="comfortable"` is removed". The approved v1.38 (decision 236) says "never reintroduce data-density="comfortable"" (`design/docs-site-v1.38.html:23940`). Analyst A266 found the mode still in the package and asked for its removal before the release. Supersedes D-009 and D-038 in part.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266).
+
+## D-088 Pasted amounts state their format
+
+**Decision.** Pasted amounts state their format. `pasteLocale` names how pasted text is written; it has no fallback. Text with two possible readings is refused, and a refusal never changes the amount. J3AmountField and J3FxConverter share one reader for pasted and dropped text. Without `pasteLocale` they read the kit's own format, 1,234.56.
+
+**Why.** v1.38 turned a pasted 1.234,56 into 1.23 without a word, and J3FxConverter still read 1.234 as 1.23. A153 refused other formats until the caller could name them. A fallback to the provider's locale would silently change what 1.234 means. Indian grouping (12,34,567.89) is not supported.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0", Analyst A288).

@@ -9,18 +9,39 @@
       "usage": "A failed row should offer a relevant retry action. Keep the time short and preserve the original record.",
       "onPhones": "Open row actions from the visible control when swiping is inconvenient.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Put the event first and its time at the end."
+        ],
+        "dont": [
+          "Do not let a status replace the name of the record."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Actor** and action describe the event.",
+          "**Time** places the event in context."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3list",
-        "j3listrow",
-        "j3virtuallist"
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3alert": {
       "id": "j3alert",
@@ -37,6 +58,14 @@
           "Don’t stack 5 persistent alerts at the top of a form; use a single Error summary."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Symbol** identifies the outcome.",
+          "**Title** summarises it and the body explains what to do next."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Success confirmation banner",
       "states": [
         "Info",
         "Success",
@@ -45,9 +74,19 @@
       ],
       "related": [
         "j3banner",
-        "j3toast"
+        "j3toast",
+        "j3progress",
+        "j3routeprogress",
+        "j3loadingindicator",
+        "j3skeleton",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3allocationsplit": {
       "id": "j3allocationsplit",
@@ -57,9 +96,18 @@
       "usage": "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption.",
       "onPhones": "Tap a category row to inspect a segment or read the complete table.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Hovering or selecting a row highlights its segment. An empty split renders a 1 px hairline track with 0 and a short caption."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each row connects a segment to its share and amount."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Populated",
         "Loading",
@@ -67,11 +115,25 @@
         "Error"
       ],
       "related": [
-        "j3ledger",
-        "j3reconcile",
-        "j3cashflow"
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3amountfield": {
       "id": "j3amountfield",
@@ -81,9 +143,18 @@
       "usage": "Pasting formatted text such as \"$12,500.00\" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.",
       "onPhones": "Enter a decimal amount using the numeric keyboard or tap a preset.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the currency visible when the value changes."
+        ],
+        "dont": [
+          "Avoid rounding while the user is still entering cents."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The currency symbol and input share a baseline. The limit sits above the field and preset amounts sit below."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Editable · quick chips",
         "Invalid",
@@ -93,9 +164,27 @@
       "related": [
         "j3money",
         "j3currencycoin",
-        "j3balancehero"
+        "j3balancehero",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow",
+        "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move between the limit, amount, currency and presets."
+          ],
+          [
+            "Ctrl V",
+            "Paste a value with a currency symbol or grouping commas."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3apitable": {
       "id": "j3apitable",
@@ -105,18 +194,36 @@
       "usage": "List each public option once and explain what its value controls.",
       "onPhones": "Read stacked name, type and description fields on narrow screens.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "List each public option once and explain what its value controls."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each row aligns the public name, type and description. The header repeats that order."
+      },
+      "examplesTitle": "In context",
       "states": [
         "One event"
       ],
       "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch",
+        "j3versionswitch",
+        "j3pager",
         "j3pageactions",
         "j3exampleframe",
         "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3appbar": {
       "id": "j3appbar",
@@ -127,12 +234,21 @@
       "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
       "doAndDont": {
         "do": [
-          "Keep top bar to one 36 px row with 2–5 primary destinations."
+          "Keep the workspace and main actions on one line."
         ],
         "dont": [
-          "Don’t stack two heavy navigation bars on phones."
+          "Avoid long destination labels."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Brand** identifies the workspace.",
+          "**Navigation and** actions share one line.",
+          "**Version** shortens when space is tight. The full value stays accessible."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Clipped status tooltip (shown only when status overflows)",
       "states": [
         "Idle (no route bar)",
         "Route navigating (2 px top progress)"
@@ -140,9 +256,18 @@
       "related": [
         "j3workspaceswitcher",
         "j3sidebarnav",
-        "j3skiplink"
+        "j3skiplink",
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination",
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3assetrow": {
       "id": "j3assetrow",
@@ -152,9 +277,18 @@
       "usage": "Keep the sparkline and tabular value right-aligned so rows scan cleanly in a watchlist or account list.",
       "onPhones": "The sparkline yields space to the account name and current amount.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the sparkline and tabular value right-aligned so rows scan cleanly in a watchlist or account list."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "A coin identifies the asset. The right edge aligns its value and percentage change."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Positive · interactive",
         "Negative · selected",
@@ -162,11 +296,25 @@
         "Loading"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxrate",
         "j3fxconverter",
         "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3avatar": {
       "id": "j3avatar",
@@ -177,14 +325,20 @@
       "onPhones": "The circular mark keeps its proportions as the adjacent name wraps.",
       "doAndDont": {
         "do": [
-          "Always pass",
-          "name",
-          "so initials render crisply whenever an image is missing."
+          "Supply a name so the avatar can fall back to initials."
         ],
         "dont": [
-          "Don’t use square avatars — circular 50% shape is reserved semantically for people."
+          "Avoid a blank image when the portrait fails to load."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Picture** identifies the sender.",
+          "**Initials** provide a fallback when the picture is missing."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Avatar stack with presence ring",
       "states": [
         "Small (24 px)",
         "Medium (32 px)",
@@ -193,9 +347,18 @@
       "related": [
         "j3badge",
         "j3chip",
-        "j3status"
+        "j3status",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3badge": {
       "id": "j3badge",
@@ -205,18 +368,38 @@
       "usage": "Pair a count with a noun. Use J3Status for routine state in a row.",
       "onPhones": "Keep the count beside its label. The parent control owns the touch target.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Attach the count to the item it describes."
+        ],
+        "dont": [
+          "Do not let a status replace the name of the record."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "A hairline outline surrounds a compact count. Text and colour identify the kind of count."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3chip",
         "j3status",
-        "j3avatar"
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3balancehero": {
       "id": "j3balancehero",
@@ -226,9 +409,18 @@
       "usage": "Toggling the eye masks every J3Money amount on screen to width-preserving dots for the session. Keep the \"as of\" time beside the label.",
       "onPhones": "The amount adapts to the card width. Tap the eye to mask the session.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Show the balance first and make the last update easy to find."
+        ],
+        "dont": [
+          "Avoid presenting an approximate conversion as a second available balance."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The header pairs the account with its update time. The balance sits above today’s change and the approximate conversion."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Live · with change & sparkline",
         "Stale",
@@ -239,9 +431,25 @@
       "related": [
         "j3money",
         "j3currencycoin",
-        "j3amountfield"
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow",
+        "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Use the eye button to hide or show amounts for the session."
+          ]
+        ],
+        "notes": [
+          "The eye button announces its state. Hidden values keep their space."
+        ]
+      }
     },
     "j3banner": {
       "id": "j3banner",
@@ -251,17 +459,39 @@
       "usage": "Keep the action and the explanation together. Use a toast for short confirmations.",
       "onPhones": "Actions wrap beneath a long notice to preserve the full message.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Offer a concrete action when the reader can resolve the issue."
+        ],
+        "dont": [
+          "Do not rely on colour alone to explain a result."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Message** applies to the current view.",
+          "**Action** resolves or dismisses the notice."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3alert",
-        "j3toast"
+        "j3toast",
+        "j3progress",
+        "j3routeprogress",
+        "j3loadingindicator",
+        "j3skeleton",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3barcodelabel": {
       "id": "j3barcodelabel",
@@ -271,9 +501,20 @@
       "usage": "Use any CODE128 text that fits the label. Pass pattern to restrict the code format. The printer uses the fixed exporter geometry and label fonts.",
       "onPhones": "The preview scales to the column while print dimensions remain unchanged.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use the exporter’s print dimensions."
+        ],
+        "dont": [
+          "Avoid scaling a rendered label."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "A canvas at print resolution holds the whole white label: website top-left, destination top-right, CODE128 bars at 17.5%–46.5% height, the black code band and the uppercase Spanish name; the carton mark has the first two code characters, the code band, three caption lines and the Chinese category."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Product barcode and carton mark",
       "states": [
         "Product barcode · Chinese category",
         "Product barcode · Spanish",
@@ -281,9 +522,20 @@
         "Pattern mismatch · restricted to digits"
       ],
       "related": [
-        "j3remoteframe"
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3board": {
       "id": "j3board",
@@ -293,19 +545,50 @@
       "usage": "Drag a task or focus it and press an arrow key. A full stage refuses another task.",
       "onPhones": "Swipe between snapping columns. Use a task control to move work without dragging.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Name the limit in the column header."
+        ],
+        "dont": [
+          "Avoid silently moving tasks into a full column."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Column headers show work in progress and the limit. Each task has an id and a short title."
+      },
+      "examplesTitle": "Queue limits",
       "states": [
         "At capacity",
         "Read only"
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3list",
-        "j3listrow",
-        "j3activityrow"
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus a task."
+          ],
+          [
+            "← →",
+            "Move it to an adjacent stage if capacity allows."
+          ],
+          [
+            "Escape",
+            "Cancel the current drag."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3breadcrumbs": {
       "id": "j3breadcrumbs",
@@ -322,16 +605,33 @@
           "Don’t turn breadcrumbs into a primary app navigation bar."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Ancestors** link to broader views.",
+          "**Current item** names the page."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Overflow menu for deep paths",
       "states": [
         "Default trail",
         "Focused link"
       ],
       "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
         "j3tabs",
         "j3pagination",
-        "j3toolbar"
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3budget": {
       "id": "j3budget",
@@ -341,9 +641,18 @@
       "usage": "Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red.",
       "onPhones": "The ring and spending bar stack when space is tight.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The ring shows the share spent. The marker on the bar compares spending with the expected pace."
+      },
+      "examplesTitle": "In context",
       "states": [
         "On track · bar + ring",
         "Near limit · bar",
@@ -351,9 +660,22 @@
         "Loading"
       ],
       "related": [
-        "j3pnlcalendar"
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The meter announces the proportion used and the budget state."
+        ]
+      }
     },
     "j3button": {
       "id": "j3button",
@@ -370,6 +692,15 @@
           "Two primaries side by side, or a label like “Click here”."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** names the action with a verb.",
+          "**Busy state** keeps the button width and replaces its label with a spinner.",
+          "**Focus ring** surrounds the button when reached by keyboard."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Variants",
       "states": [
         "default",
         "hover",
@@ -380,9 +711,36 @@
       ],
       "related": [
         "j3dialog",
+        "j3iconbutton",
+        "j3splitbutton",
+        "j3togglebutton",
+        "j3buttongroup",
+        "j3copybutton",
+        "j3link",
         "forms"
       ],
-      "change": "J3Button is 24 px tall. Labels use 12 px text."
+      "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move focus to the button (skipped when disabled)."
+          ],
+          [
+            "Enter",
+            "Activate the focused button."
+          ],
+          [
+            "Space",
+            "Press and activate the focused button on key release."
+          ]
+        ],
+        "notes": [
+          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
+          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+        ]
+      }
     },
     "j3buttongroup": {
       "id": "j3buttongroup",
@@ -399,6 +757,14 @@
           "Don’t mix unrelated destructive and navigation actions in one joined strip."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Group** keeps related actions in a single frame.",
+          "**Dividers** stop short of the top and bottom edges."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Icon-only action strip",
       "states": [
         "Default group",
         "Disabled member (38%)",
@@ -407,9 +773,25 @@
       "related": [
         "j3button",
         "j3iconbutton",
-        "j3splitbutton"
+        "j3splitbutton",
+        "j3togglebutton",
+        "j3copybutton",
+        "j3link"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Reach each action independently."
+          ],
+          [
+            "Enter Space",
+            "Activate the focused action."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3callout": {
       "id": "j3callout",
@@ -419,19 +801,37 @@
       "usage": "Use a warning when readers can prevent a problem. Give them the next step.",
       "onPhones": "The glyph and title precede a wrapping message in the reading column.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use a warning when readers can prevent a problem. Give them the next step."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "A status glyph and short title introduce the message."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Tip",
         "Error"
       ],
       "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch",
+        "j3versionswitch",
+        "j3pager",
         "j3pageactions",
         "j3exampleframe",
         "j3apitable"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3card": {
       "id": "j3card",
@@ -448,6 +848,15 @@
           "Don’t put buttons inside a clickable card wrapper (nested interactive elements)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Heading** identifies the record.",
+          "**Body holds** its summary.",
+          "**Footer groups** actions for this record."
+        ],
+        "note": null
+      },
+      "examplesTitle": "With header, actions & loading skeleton state",
       "states": [
         "Static (no hover)",
         "Clickable hover (#0d0707 lift)",
@@ -455,9 +864,21 @@
         "Loading skeleton"
       ],
       "related": [
+        "j3provider",
+        "j3page",
+        "j3pageheader",
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
+        "j3stack",
+        "j3cluster",
         "components"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3cashflow": {
       "id": "j3cashflow",
@@ -467,9 +888,18 @@
       "usage": "Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow.",
       "onPhones": "Tap a period for inflow and outflow. The table shows exact totals.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep in green and out red with zero blue. Selecting a period inspects its exact inflow and outflow."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each pair compares receipts and payments for one period. The summary shows the net movement."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Six periods",
         "Loading",
@@ -477,11 +907,25 @@
         "Error"
       ],
       "related": [
-        "j3ledger",
-        "j3reconcile",
-        "j3allocationsplit"
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3chart": {
       "id": "j3chart",
@@ -492,21 +936,54 @@
       "onPhones": "Tap a mark to inspect it. Switch to the table for exact values.",
       "doAndDont": {
         "do": [
-          "Keep charts frameless on #000 with Series 1 red and Series 2 rose, plus direct value labels."
+          "Label series directly and leave the plot frameless."
         ],
         "dont": [
-          "Don’t add rainbow palettes, 3D bevels, or heavy box borders around every chart."
+          "Avoid blue series and decorative borders."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Plot** shows the series against a quiet grid.",
+          "**Labels give** values directly.",
+          "**Crosshair** follows the active sample."
+        ],
+        "note": null
+      },
+      "examplesTitle": "12 chart examples",
       "states": [
         "Populated",
         "Loading (skeleton)",
         "Empty"
       ],
       "related": [
-        "j3sparkline"
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through data points or categories."
+          ],
+          [
+            "Home End",
+            "Inspect the first or last value."
+          ],
+          [
+            "Enter Space",
+            "Select the active value."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3chatrow": {
       "id": "j3chatrow",
@@ -516,9 +993,22 @@
       "usage": "Unread weight and selected background communicate different states. Keep the count readable alongside the time.",
       "onPhones": "Swipe to reveal available actions or tap the visible menu beside the conversation.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use the latest message as the preview."
+        ],
+        "dont": [
+          "Keep retry available when a send fails."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Avatar** and name identify the conversation.",
+          "**Preview** shows the sender’s words in Inter.",
+          "**Time** and unread count align at the trailing edge."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Chat list: filters, Archived row, unread, muted and pinned",
       "states": [
         "Unread · count · pinned",
         "Read · own message ✓✓",
@@ -533,7 +1023,11 @@
         "j3messagebubble",
         "j3composer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3checkbox": {
       "id": "j3checkbox",
@@ -544,12 +1038,21 @@
       "onPhones": "Tap the whole labelled row to change its value.",
       "doAndDont": {
         "do": [
-          "Use checkboxes for independent yes/no options and pair invalid state with a short ✕ message."
+          "Use checkboxes for independent yes/no options and pair invalid state with a short × message."
         ],
         "dont": [
           "Don’t use checkboxes for mutually exclusive choices (use J3RadioGroup) or instant system toggles (use J3Switch)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Box** marks a selected or mixed state.",
+          "**Label** and box share a single focus target.",
+          "**Error text** identifies an invalid choice."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Group with indeterminate parent",
       "states": [
         "States (disabled 38% & invalid with submit halo pulse)",
         "Focus around row",
@@ -558,11 +1061,25 @@
         "Accept release checklist"
       ],
       "related": [
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
         "j3radiogroup",
-        "j3switch",
-        "j3segmented"
+        "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the current value. A partial group becomes checked."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3chip": {
       "id": "j3chip",
@@ -579,6 +1096,15 @@
           "Don’t use chips for primary submit actions; use J3Button."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** identifies a short value.",
+          "**Pressed state** uses a wine fill.",
+          "**Remove** is a separate action when available."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Filter strip with count",
       "states": [
         "Default",
         "Selected",
@@ -588,9 +1114,18 @@
       "related": [
         "j3badge",
         "j3status",
-        "j3avatar"
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3cluster": {
       "id": "j3cluster",
@@ -600,17 +1135,39 @@
       "usage": "Use a cluster for independent controls. Choose a toolbar when one arrow-key group is required.",
       "onPhones": "Actions wrap as a group and leave space between tap targets.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the most common action first when the row wraps."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Items** share a row when space permits.",
+          "**Wrapping** moves whole controls onto the next line."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3provider",
+        "j3page",
+        "j3pageheader",
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
         "j3stack",
         "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3code": {
       "id": "j3code",
@@ -620,18 +1177,40 @@
       "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source."
+        ],
+        "dont": [
+          "Keep the current state and keyboard focus visible."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Header** groups the file name, tabs and actions.",
+          "**Body** highlights syntax and marks selected lines with a wine tint.",
+          "**Line numbers** stay outside the copied text."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3codeeditor",
         "j3editorsearch",
-        "j3diffview"
+        "j3diffview",
+        "j3terminal",
+        "j3logviewer",
+        "j3jsonviewer",
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3codeeditor": {
       "id": "j3codeeditor",
@@ -648,6 +1227,15 @@
           "Don’t inject light editor themes or dim grey comments below 4.50:1 contrast."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Gutter** carries line numbers and markers.",
+          "**Editor** preserves indentation.",
+          "**Find** moves the selection between matches."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Read-only snippet with active line highlight",
       "states": [
         "Editable (#000)",
         "Read-only"
@@ -655,9 +1243,27 @@
       "related": [
         "j3code",
         "j3editorsearch",
-        "j3diffview"
+        "j3diffview",
+        "j3terminal",
+        "j3logviewer",
+        "j3jsonviewer",
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Ctrl S",
+            "Request a save from the owner of the model."
+          ],
+          [
+            "Tab",
+            "Move focus through Find, Copy and the edit surface."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3colorfield": {
       "id": "j3colorfield",
@@ -674,17 +1280,35 @@
           "Don’t render a native browser colour input or light-mode OS colour wheel."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Swatch** shows the current colour.",
+          "**Value** accepts a hexadecimal colour with optional opacity.",
+          "**Check mark** identifies the selected tile."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Compact trigger with theme palette",
       "states": [
         "Default",
         "Invalid hex",
         "Disabled (38%)"
       ],
       "related": [
-        "j3datepicker",
-        "j3timepicker",
-        "j3range"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3commandpalette": {
       "id": "j3commandpalette",
@@ -701,14 +1325,47 @@
           "Don’t use command palette for long multi-field forms (use J3Dialog or J3Drawer)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Search** filters commands by name and purpose.",
+          "**Results** keep the command name visible. Long descriptions end with an ellipsis.",
+          "**Shortcuts** use one keycap per key. Set `shortcut` on the command item."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Grouped commands with backlit J3Kbd hints",
       "states": [
         "Active match",
         "Empty results"
       ],
       "related": [
-        "j3menu"
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination",
+        "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3composer": {
       "id": "j3composer",
@@ -725,6 +1382,14 @@
           "Don’t show a native browser scrollbar inside the rounded composer frame."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Draft** grows to fit the message.",
+          "**Attachment** and send actions sit beside the last line."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Composer with attachment chip above input",
       "states": [
         "Empty · mic",
         "Typing · send",
@@ -736,7 +1401,20 @@
         "j3messagelist",
         "j3messagebubble"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Send a nonempty reply."
+          ],
+          [
+            "Shift Enter",
+            "Insert a new line."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3confirmdialog": {
       "id": "j3confirmdialog",
@@ -747,12 +1425,21 @@
       "onPhones": "The decision stays compact and the action footer remains reachable.",
       "doAndDont": {
         "do": [
-          "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
+          "Name the action and explain its consequence."
         ],
         "dont": [
-          "Don’t rely on native window.confirm() or mismatch title and body copy."
+          "Avoid a vague confirmation such as OK."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Question** names the decision.",
+          "**Cancel** leaves the current state intact.",
+          "**Confirm** describes the action that follows."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Standard primary confirm vs destructive filled danger confirm",
       "states": [
         "Standard confirm",
         "Danger filled confirm",
@@ -761,9 +1448,25 @@
       "related": [
         "j3dialog",
         "j3drawer",
-        "j3shortcutsdialog"
+        "j3shortcutsdialog",
+        "j3tooltip",
+        "j3popover",
+        "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3copybutton": {
       "id": "j3copybutton",
@@ -774,12 +1477,21 @@
       "onPhones": "Tap once to copy. The glyph confirms the result without changing the label.",
       "doAndDont": {
         "do": [
-          "Always provide a specific accessible label (“Copy SHA-256”) and confirm with ✓ + live region."
+          "Keep the value visible for manual selection."
         ],
         "dont": [
-          "Don’t leave the button unlabelled or silently swallow clipboard failures without selecting fallback text."
+          "Avoid a second action for the same value."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Value** stays selectable in a single-line field.",
+          "**Copy action** sits inside the trailing edge and changes to a check or cross.",
+          "**Label** remains unchanged during feedback."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline next to a command or token",
       "states": [
         "Icon-only · rest",
         "Icon-only · hover",
@@ -797,9 +1509,16 @@
       "related": [
         "j3button",
         "j3iconbutton",
-        "j3splitbutton"
+        "j3splitbutton",
+        "j3togglebutton",
+        "j3buttongroup",
+        "j3link"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3currencycoin": {
       "id": "j3currencycoin",
@@ -809,9 +1528,18 @@
       "usage": "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.",
       "onPhones": "The front coin keeps its cut ring. Short codes fit inside the circular mark.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The front coin identifies the base. A black ring separates it from the quote behind it."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Single · USD",
         "Pair · USD / CNY",
@@ -820,9 +1548,20 @@
       "related": [
         "j3money",
         "j3balancehero",
-        "j3amountfield"
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow",
+        "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "The accessible name gives the base and quote codes in order."
+        ]
+      }
     },
     "j3datatable": {
       "id": "j3datatable",
@@ -833,21 +1572,42 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
-          "Use J3DataTable whenever rows can be sorted, filtered or selected."
+          "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
+          "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
+          "Avoid sizing a column from the current page alone.",
           "Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Header** holds sort controls above the records.",
+          "**Filters** narrow the results.",
+          "**Selection enables** actions on the chosen rows."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Loading refresh (3 px solid red track) & error row",
       "states": [
         "Selected row (checked, #0d0707 lift)",
         "Clickable hover (#0d0707 lift)"
       ],
       "related": [
-        "j3table",
-        "j3filterbar"
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3datepicker": {
       "id": "j3datepicker",
@@ -861,10 +1621,18 @@
           "Keep the field compact; let the calendar open at its width."
         ],
         "dont": [
-          "Stretch the field or the calendar across the column.",
-          "The rejected large picker is not drawn."
+          "Stretch the field or the calendar across the column."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Date field** keeps the trigger inside the frame.",
+          "**Calendar** marks the chosen day and disables dates outside the range.",
+          "**Time** can be set separately."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Empty (all dates)",
       "states": [
         "a date chosen",
         "empty",
@@ -874,11 +1642,20 @@
         "disabled"
       ],
       "related": [
-        "j3timepicker",
-        "j3colorfield",
-        "j3range"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3descriptionlist": {
       "id": "j3descriptionlist",
@@ -895,16 +1672,33 @@
           "Don’t use a multi-column table for a single record’s key-value fields."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Term** identifies each value.",
+          "**Description aligns** with its term and can contain a component."
+        ],
+        "note": null
+      },
+      "examplesTitle": "With inline copy button",
       "states": [
         "Default (selectable=\"all\" on hashes)",
         "Loading skeleton"
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3list",
-        "j3listrow",
-        "j3activityrow"
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3diagnostics": {
       "id": "j3diagnostics",
@@ -921,17 +1715,34 @@
           "Don’t colour-code diagnostics without glyphs or wrap rows into multi-line paragraphs."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Severity** pairs a symbol with a label.",
+          "**Location** links a finding to its source."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Filterable Problems panel in editor footer",
       "states": [
         "Error row",
         "Warning row",
         "Clean (0 problems)"
       ],
       "related": [
+        "j3code",
+        "j3codeeditor",
+        "j3editorsearch",
+        "j3diffview",
         "j3terminal",
         "j3logviewer",
-        "j3jsonviewer"
+        "j3jsonviewer",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3dialog": {
       "id": "j3dialog",
@@ -948,15 +1759,43 @@
           "Don’t open a dialog from inside another dialog or use vague “OK / Cancel” buttons for destructive actions."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Backdrop** keeps the focus inside the dialog.",
+          "**Header** separates the title from the body with an inset line.",
+          "**Footer** keeps actions visible as the content scrolls."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Destructive confirmation dialog",
       "states": [
         "Standard (400 px)",
         "Submitting (busy)"
       ],
       "related": [
         "j3button",
+        "j3confirmdialog",
+        "j3drawer",
+        "j3shortcutsdialog",
+        "j3tooltip",
+        "j3popover",
+        "j3hovercard",
         "scrollbar"
       ],
-      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height."
+      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3diffview": {
       "id": "j3diffview",
@@ -967,12 +1806,21 @@
       "onPhones": "The comparison stacks on narrow screens and preserves the line markers.",
       "doAndDont": {
         "do": [
-          "Use the stronger 5.0 diff tints (#0f2a17 / #3a1110 / #2a2210) with word highlights enabled."
+          "Highlight changed words within each edited line."
         ],
         "dont": [
-          "Don’t collapse split panes into cramped < 200 px columns on mobile (switch to unified)."
+          "Keep the signs that distinguish additions from removals."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Line** numbers identify the source positions.",
+          "**Signs distinguish** additions and deletions.",
+          "**Tints** highlight the changed text."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Unified diff with word-level highlights",
       "states": [
         "Added (#0f2a17)",
         "Removed (#3a1110)",
@@ -981,9 +1829,18 @@
       "related": [
         "j3code",
         "j3codeeditor",
-        "j3editorsearch"
+        "j3editorsearch",
+        "j3terminal",
+        "j3logviewer",
+        "j3jsonviewer",
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3disclosure": {
       "id": "j3disclosure",
@@ -994,23 +1851,45 @@
       "onPhones": "Tap the whole summary to open the indented details.",
       "doAndDont": {
         "do": [
-          "Use for optional details and collapsible diagnostics."
+          "Use a summary that makes sense while collapsed."
         ],
         "dont": [
-          "Don’t hide required form fields or primary errors inside a closed disclosure."
+          "Avoid hiding a required input or an error."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Summary** names the details.",
+          "**Chevron** turns down when the row opens."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Summary and expanded details",
       "states": [
         "Closed",
         "Open",
         "Disabled (38%)"
       ],
       "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
         "j3tabs",
         "j3breadcrumbs",
-        "j3pagination"
+        "j3pagination",
+        "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Expand or collapse the focused row."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3docslayout": {
       "id": "j3docslayout",
@@ -1020,18 +1899,36 @@
       "usage": "Place the article first in reading order on small screens. Give each rail a name.",
       "onPhones": "Open the sidebar as a drawer. Contents replaces the right-hand outline.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Place the article first in reading order on small screens. Give each rail a name."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Navigation, article and outline occupy named regions. Their source order survives a narrow layout."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Reading area"
       ],
       "related": [
         "j3docsoutline",
         "j3docssearch",
-        "j3versionswitch"
+        "j3versionswitch",
+        "j3pager",
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable",
+        "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3docsoutline": {
       "id": "j3docsoutline",
@@ -1041,18 +1938,36 @@
       "usage": "Use stable section ids and expose the active heading.",
       "onPhones": "The Contents menu lists article sections in a bottom sheet.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use stable section ids and expose the active heading."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each link points to a section id. The active location follows the reading position."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Active section"
       ],
       "related": [
         "j3docslayout",
         "j3docssearch",
-        "j3versionswitch"
+        "j3versionswitch",
+        "j3pager",
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable",
+        "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3docssearch": {
       "id": "j3docssearch",
@@ -1062,18 +1977,49 @@
       "usage": "Keep the current page open until the reader selects a result.",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the current page open until the reader selects a result."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The search trigger opens the shared command palette. Group captions separate matches."
+      },
+      "examplesTitle": "In context",
       "states": [
         "No entries"
       ],
       "related": [
         "j3docslayout",
         "j3docsoutline",
-        "j3versionswitch"
+        "j3versionswitch",
+        "j3pager",
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable",
+        "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the search or follow a result."
+          ],
+          [
+            "↑ ↓",
+            "Change the active result."
+          ],
+          [
+            "Escape",
+            "Close the search."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3documentcard": {
       "id": "j3documentcard",
@@ -1083,9 +2029,18 @@
       "usage": "Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.",
       "onPhones": "Hold the eye to reveal a thumbnail. Release to restore redaction.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The preview holds selection and reveal controls. The title, parties, amount and status identify the record."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Redacted default · matched",
         "Selected · awaiting",
@@ -1096,9 +2051,27 @@
       "related": [
         "j3filebrowser",
         "j3documentgallery",
-        "j3thumbnail"
+        "j3thumbnail",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Open the document."
+          ],
+          [
+            "Space",
+            "Select the card. Hold the eye button to reveal the preview."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3documentgallery": {
       "id": "j3documentgallery",
@@ -1108,9 +2081,18 @@
       "usage": "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.",
       "onPhones": "The virtual grid uses fewer columns. Selection actions wrap as whole controls.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Filters narrow the collection. Selecting records reveals bulk actions above the grid."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Grid view · multi-select",
         "List view",
@@ -1120,32 +2102,97 @@
       "related": [
         "j3filebrowser",
         "j3documentcard",
-        "j3thumbnail"
+        "j3thumbnail",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← → ↑ ↓",
+            "Move between documents."
+          ],
+          [
+            "Enter",
+            "Open the focused document."
+          ],
+          [
+            "Space",
+            "Toggle selection."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3documentviewer": {
       "id": "j3documentviewer",
       "name": "J3DocumentViewer",
       "group": "Documents and media > Viewers",
-      "purpose": "Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare, and a page and zoom kept with the browser history entry.",
+      "purpose": "Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
       "usage": "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.",
       "onPhones": "Pinch or double-tap to zoom. Pan after zooming and release to settle the page.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Page previews navigate the document. The toolbar controls zoom, search and comparison."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Ready · multi-page PDF",
         "Loading",
         "Error"
       ],
       "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
         "j3imageviewer",
         "j3lightbox",
-        "j3sheetviewer"
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between pages."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3dosanddonts": {
       "id": "j3dosanddonts",
@@ -1155,18 +2202,36 @@
       "usage": "Use specific advice that a reader can apply immediately.",
       "onPhones": "The pair becomes one column when both examples cannot fit side by side.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use specific advice that a reader can apply immediately."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "A labelled pair gives a concrete action and explains what to avoid."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Paired guidance"
       ],
       "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch",
+        "j3versionswitch",
+        "j3pager",
         "j3pageactions",
         "j3exampleframe",
         "j3apitable"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3drawer": {
       "id": "j3drawer",
@@ -1183,6 +2248,15 @@
           "Don’t use a drawer for quick yes/no confirmations (use J3Dialog)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Title** and close action stay at the top.",
+          "**Body** scrolls independently.",
+          "**Footer keeps** actions within reach."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Left navigation drawer vs right inspector",
       "states": [
         "Right side (320 px)",
         "Left side (320 px)"
@@ -1190,9 +2264,25 @@
       "related": [
         "j3dialog",
         "j3confirmdialog",
-        "j3shortcutsdialog"
+        "j3shortcutsdialog",
+        "j3tooltip",
+        "j3popover",
+        "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3editorsearch": {
       "id": "j3editorsearch",
@@ -1203,14 +2293,21 @@
       "onPhones": "Match and replace actions wrap below the query when the row is full.",
       "doAndDont": {
         "do": [
-          "Dock J3EditorSearch at the top-right of the editor without shifting document line numbers."
+          "Keep the active match visible as the reader moves through results."
         ],
         "dont": [
-          "Don’t use browser",
-          "window.find()",
-          "chrome when editing inside J3CodeEditor."
+          "Avoid shifting line numbers when the search panel opens."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Query** matches text in the editor.",
+          "**Counter** identifies the current match.",
+          "**Arrows** step through the results."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Find & Replace expanded with match counter",
       "states": [
         "Matches found",
         "Zero matches"
@@ -1218,9 +2315,31 @@
       "related": [
         "j3code",
         "j3codeeditor",
-        "j3diffview"
+        "j3diffview",
+        "j3terminal",
+        "j3logviewer",
+        "j3jsonviewer",
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Request the next match."
+          ],
+          [
+            "Shift Enter",
+            "Request the previous match."
+          ],
+          [
+            "Escape",
+            "Request dismissal."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3emptystate": {
       "id": "j3emptystate",
@@ -1237,15 +2356,33 @@
           "Don’t leave an empty table blank with no message or reset button."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Heading** explains why there are no rows.",
+          "**Action** offers a useful next step when one exists."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Filtered empty state (reset action)",
       "states": [
         "Standard (28 / 16 px)",
         "Compact inline"
       ],
       "related": [
-        "j3errorstate",
-        "j3waitstate"
+        "j3alert",
+        "j3banner",
+        "j3toast",
+        "j3progress",
+        "j3routeprogress",
+        "j3loadingindicator",
+        "j3skeleton",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3errorstate": {
       "id": "j3errorstate",
@@ -1262,15 +2399,34 @@
           "Don’t enclose the warning icon inside a circle or square badge, or dump raw stack traces inline by default."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Warning symbol** marks the failure.",
+          "**Message** explains the problem.",
+          "**Retry** repeats the action when recovery is possible."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline one-line variant",
       "states": [
         "Block (details closed)",
         "Inline one-line"
       ],
       "related": [
-        "j3emptystate",
-        "j3waitstate"
+        "j3alert",
+        "j3banner",
+        "j3toast",
+        "j3progress",
+        "j3routeprogress",
+        "j3loadingindicator",
+        "j3skeleton",
+        "j3emptystate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3exampleframe": {
       "id": "j3exampleframe",
@@ -1280,18 +2436,41 @@
       "usage": "Start with the working component. Keep its code close to the result.",
       "onPhones": "Toggle the code below the live preview. Long lines scroll in the code frame.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Start with the working component. Keep its code close to the result."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The result comes first. A source toggle and optional playground link remain in one action bar."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Source open"
       ],
       "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch",
+        "j3versionswitch",
+        "j3pager",
         "j3pageactions",
         "j3apitable",
         "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Show or hide the source."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3field": {
       "id": "j3field",
@@ -1308,16 +2487,34 @@
           "Don’t hide errors in tooltips or use generic “Invalid”."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** connects to the control by id.",
+          "**Hint** gives way to a validation message when the value is invalid."
+        ],
+        "note": null
+      },
+      "examplesTitle": "With error replacing help",
       "states": [
         "With help",
         "Invalid",
         "Disabled (38%)"
       ],
       "related": [
-        "j3fieldset",
-        "j3wizard"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3fieldset": {
       "id": "j3fieldset",
@@ -1334,15 +2531,33 @@
           "Don’t nest 4+ fieldsets deep; flatten into separate sections."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Legend** groups related fields.",
+          "**Body** keeps each label with its control."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Disabled fieldset propagates to all children",
       "states": [
         "Enabled",
         "Disabled (38%)"
       ],
       "related": [
-        "j3field",
-        "j3wizard"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3filebrowser": {
       "id": "j3filebrowser",
@@ -1359,6 +2574,15 @@
           "Don’t hide file sizes or omit keyboard Backspace navigation to parent folders."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Address bar** tracks the current folder.",
+          "**Commands** act on the selection.",
+          "**Details view** shows sortable file metadata."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Grid view with selection summary footer",
       "states": [
         "Selected row",
         "Empty folder"
@@ -1366,9 +2590,18 @@
       "related": [
         "j3documentgallery",
         "j3documentcard",
-        "j3thumbnail"
+        "j3thumbnail",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3fileinput": {
       "id": "j3fileinput",
@@ -1385,17 +2618,35 @@
           "Don’t render browser-default “Choose File · No file chosen” chrome."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Drop area** accepts files by drop, paste or browse.",
+          "**Rows** show each file’s name, size and transfer state.",
+          "**Remove** acts on one file."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Compact one-row variant (single file)",
       "states": [
         "Idle drop card",
         "Drag-over glow",
         "Disabled (38%)"
       ],
       "related": [
-        "j3datepicker",
-        "j3timepicker",
-        "j3colorfield"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3filterbar": {
       "id": "j3filterbar",
@@ -1405,17 +2656,39 @@
       "usage": "Model the query and the active filter separately. Clear resets both so the parent can show all records again.",
       "onPhones": "The query stays reachable while longer filter choices scroll independently.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep applied filters visible and easy to clear."
+        ],
+        "dont": [
+          "Do not let a status replace the name of the record."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Query and** choices narrow the current results.",
+          "**Clear** restores the full list."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
-        "j3table",
-        "j3datatable"
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3funnel": {
       "id": "j3funnel",
@@ -1425,19 +2698,51 @@
       "usage": "Use the same starting group for every stage. Each percentage compares with the first count.",
       "onPhones": "Tap a stage for its count and share. The label remains beside the bar.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Start with a clearly defined cohort."
+        ],
+        "dont": [
+          "Avoid mixing counts from different cohorts."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each bar compares a stage count with the first stage. The right column shows the share that remains."
+      },
+      "examplesTitle": "From quote to delivery",
       "states": [
         "Loading",
         "Empty",
         "Error"
       ],
       "related": [
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
         "j3graph",
-        "j3nodechip"
+        "j3nodechip",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3fxconverter": {
       "id": "j3fxconverter",
@@ -1447,9 +2752,18 @@
       "usage": "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.",
       "onPhones": "Currency choices open in sheets. Swap keeps both amounts in the same column.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The swap button reverses the pair. The result shows what the recipient gets after fees."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Ready",
         "Stale quote",
@@ -1457,11 +2771,29 @@
         "Error"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxrate",
         "j3assetrow",
         "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Follow the fields from source to destination."
+          ],
+          [
+            "Enter Space",
+            "Swap currencies or confirm the conversion."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3fxrate": {
       "id": "j3fxrate",
@@ -1471,9 +2803,18 @@
       "usage": "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.",
       "onPhones": "The change stays beside the pair. The source and time wrap below the pair name.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Read the base and quote first, then the rate, bid, ask and spread."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Live · fresh",
         "Stale (> 15 min)",
@@ -1482,11 +2823,22 @@
         "Error"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxconverter",
         "j3assetrow",
         "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce each rate change and its direction. Reduced motion disables the flash."
+        ]
+      }
     },
     "j3gantt": {
       "id": "j3gantt",
@@ -1496,18 +2848,51 @@
       "usage": "Use one scale for every task and mark today once.",
       "onPhones": "Swipe the schedule horizontally. Sticky task labels keep each bar identifiable.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Compare overlapping windows on a single time scale."
+        ],
+        "dont": [
+          "Avoid using different start dates for each row."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Task names align with scheduled windows. Green shows completed work and the vertical marker locates today."
+      },
+      "examplesTitle": "Production windows",
       "states": [
         "Loading",
         "Empty",
         "Error"
       ],
       "related": [
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
         "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3gauge": {
       "id": "j3gauge",
@@ -1517,9 +2902,22 @@
       "usage": "Place label and reset caption on the left, the 6 px bar with its 2 px black-edged marker in the middle, and tabular figures on the right. Pass items to stack aligned meters.",
       "onPhones": "The bar moves below the label on narrow cards to keep the reading legible.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Label the reset time and the expected pace."
+        ],
+        "dont": [
+          "Avoid using the same mark for a target and the current reading."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Bar** measures usage against the limit.",
+          "**Marker** shows the target or expected pace.",
+          "**Value** gives the exact reading."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Compare usage and pace",
       "states": [
         "Under pace",
         "At pace",
@@ -1527,10 +2925,20 @@
         "100% · danger ✕"
       ],
       "related": [
-        "j3latency",
-        "j3uptimebar"
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3graph": {
       "id": "j3graph",
@@ -1540,17 +2948,51 @@
       "usage": "Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.",
       "onPhones": "Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Fit the whole map on first load and keep labels legible."
+        ],
+        "dont": [
+          "Do not treat a missing sample as a measured zero."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "Labelled regions surround related nodes. Links route around intervening nodes. The legend includes every present state. The graph exposes fit, focus and one-shot pulse methods. On touch, one finger scrolls the page at the fitted scale; two fingers pan and pinch to zoom, and once zoomed in one finger pans."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
         "j3funnel",
-        "j3nodechip"
+        "j3nodechip",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move through nodes in data order."
+          ],
+          [
+            "Enter Space",
+            "Select the focused node."
+          ],
+          [
+            "Tab",
+            "Reach zoom and fit controls independently."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3grid": {
       "id": "j3grid",
@@ -1560,17 +3002,39 @@
       "usage": "Use a minimum width to allow columns to wrap automatically. A fixed count works when every cell is short.",
       "onPhones": "Columns fall back to one when their minimum width no longer fits.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Choose a minimum column width that fits your longest label."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Columns** fit the available width.",
+          "**Gap** keeps adjacent items separate."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3provider",
+        "j3page",
+        "j3pageheader",
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
         "j3stack",
         "j3cluster"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3heatmap": {
       "id": "j3heatmap",
@@ -1580,18 +3044,51 @@
       "usage": "Read the time on the top axis. Inspect a square for its exact count.",
       "onPhones": "Tap a cell for its count, or read the same data in the table.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Label days and hours and offer a table."
+        ],
+        "dont": [
+          "Avoid treating missing activity as a confirmed zero."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Weekdays form rows and hours form columns. Inspect a cell for its exact count."
+      },
+      "examplesTitle": "Weekly activity",
       "states": [
         "Loading",
         "Empty",
         "Error"
       ],
       "related": [
-        "j3stackbar"
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3hovercard": {
       "id": "j3hovercard",
@@ -1601,17 +3098,34 @@
       "usage": "Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet.",
       "onPhones": "Tap the trigger to open the detail sheet. It stays open until you close it, tap outside or follow its link.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the trigger and the details reachable by keyboard."
+        ],
+        "dont": [
+          "Keep the current state and keyboard focus visible."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Hover for 300 ms, focus with Tab or tap to open. The card stays open while the pointer moves into it and closes 150 ms after it leaves, on Escape or on an outside tap. On phones it opens as a bottom sheet."
+      },
+      "examplesTitle": "Token, component and icon cards",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3dialog",
+        "j3confirmdialog",
+        "j3drawer",
+        "j3shortcutsdialog",
         "j3tooltip",
         "j3popover"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3icon": {
       "id": "j3icon",
@@ -1621,16 +3135,37 @@
       "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
       "onPhones": "Keep the icon next to its label when a group wraps.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Pair an unfamiliar symbol with a short verb."
+        ],
+        "dont": [
+          "Do not let a status replace the name of the record."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Shape** follows the selected icon name.",
+          "**Colour** inherits from its context unless a brand mark has its own colour."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3text",
+        "j3prose",
+        "j3kbd",
+        "j3match",
+        "j3relativetime",
         "j3platformmark"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3iconbutton": {
       "id": "j3iconbutton",
@@ -1647,6 +3182,14 @@
           "Never use a busy ellipsis inside an icon button."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Glyph** identifies the action.",
+          "**Label** supplies the accessible name even when the icon is the only visible content."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Toggle & tooltip",
       "states": [
         "Default",
         "Hover (#0d0707 lift)",
@@ -1658,9 +3201,16 @@
       "related": [
         "j3button",
         "j3splitbutton",
-        "j3togglebutton"
+        "j3togglebutton",
+        "j3buttongroup",
+        "j3copybutton",
+        "j3link"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3imageviewer": {
       "id": "j3imageviewer",
@@ -1670,20 +3220,67 @@
       "usage": "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.",
       "onPhones": "Swipe between images at fit. Double-tap or pinch to zoom into a detail.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The toolbar controls scale and rotation. Thumbnails select an image and the info panel describes it."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Gallery · fit mode",
         "Loading",
         "Error"
       ],
       "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
         "j3documentviewer",
         "j3lightbox",
-        "j3sheetviewer"
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between images."
+          ],
+          [
+            "I",
+            "Show or hide image details."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3inlineedit": {
       "id": "j3inlineedit",
@@ -1700,6 +3297,14 @@
           "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Value** opens a single field in place.",
+          "**Save** commits the draft. Cancel restores the value."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inside a settings table row",
       "states": [
         "Read (click to edit)",
         "Editing (Enter / Esc)",
@@ -1708,9 +3313,27 @@
       "related": [
         "j3textfield",
         "j3textarea",
-        "j3numberfield"
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Commit the current value when it passes validation."
+          ],
+          [
+            "Escape",
+            "Discard the edit and restore trigger focus."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3jsonviewer": {
       "id": "j3jsonviewer",
@@ -1721,22 +3344,40 @@
       "onPhones": "Tap a disclosure control to open a branch. The copy action stays visible.",
       "doAndDont": {
         "do": [
-          "Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately."
+          "Start large documents with only the first level open."
         ],
         "dont": [
-          "Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block."
+          "Avoid expanding every branch on load."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Keys** identify nested values.",
+          "**Disclosure** reveals children.",
+          "**Path action** copies the address of a value."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Collapsed summary & path copying",
       "states": [
         "Expanded branch",
         "Collapsed object"
       ],
       "related": [
+        "j3code",
+        "j3codeeditor",
+        "j3editorsearch",
+        "j3diffview",
         "j3terminal",
         "j3logviewer",
-        "j3diagnostics"
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3kbd": {
       "id": "j3kbd",
@@ -1747,12 +3388,20 @@
       "onPhones": "Key names remain readable hints. The nearby control performs the action on touch.",
       "doAndDont": {
         "do": [
-          "Use J3Kbd consistently in command palettes, menus, search bars, and keyboard tables."
+          "Use a separate cap for each key."
         ],
         "dont": [
-          "Don’t fall back to raised grey keycaps or remove the dark #050303 cap contrast."
+          "Avoid a single cap for an entire shortcut."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Face** is black with a quiet frame.",
+          "**Legend** lights on press without shifting the key."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Shortcut pairs in menus and command hints",
       "states": [
         "Rest · black face",
         "Pressed · 1 px sink"
@@ -1760,9 +3409,16 @@
       "related": [
         "j3text",
         "j3prose",
-        "j3match"
+        "j3match",
+        "j3relativetime",
+        "j3icon",
+        "j3platformmark"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3latency": {
       "id": "j3latency",
@@ -1772,17 +3428,39 @@
       "usage": "Values are milliseconds. Use a fixed scale when comparing several connections and name each endpoint.",
       "onPhones": "The value includes its unit. The meter adapts to the width of its panel.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Include the unit beside the measurement."
+        ],
+        "dont": [
+          "Do not treat a missing sample as a measured zero."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Reading** reports the delay.",
+          "**Tone** and label identify the connection state."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
-        "j3gauge",
-        "j3uptimebar"
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3ledger": {
       "id": "j3ledger",
@@ -1792,9 +3470,18 @@
       "usage": "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.",
       "onPhones": "Scroll the ledger under its day headers. Amounts move below long party names.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each day starts with a net amount. Rows show the party, evidence, signed value and settlement state."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Grouped by day",
         "Loading",
@@ -1802,11 +3489,25 @@
         "Error"
       ],
       "related": [
-        "j3reconcile",
-        "j3allocationsplit",
-        "j3cashflow"
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Inspect the focused movement."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3lightbox": {
       "id": "j3lightbox",
@@ -1823,16 +3524,42 @@
           "Don’t auto-advance images like a marketing carousel."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Viewer** displays the selected media.",
+          "**Controls** move through the collection and close the viewer."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Thumbnail strip launching full-screen viewer",
       "states": [
         "Fit view (100%)",
         "Zoomed (200%)"
       ],
       "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
         "j3documentviewer",
         "j3imageviewer",
-        "j3sheetviewer"
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3link": {
       "id": "j3link",
@@ -1849,6 +3576,15 @@
           "Don’t link bare verbs like “click here”."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** describes the destination.",
+          "**Underline** gains colour on hover and keyboard focus.",
+          "**External arrow** follows the label when another tab opens."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline in prose",
       "states": [
         "Default",
         "Hover (#f4eeee)",
@@ -1857,9 +3593,19 @@
         "Disabled (38%)"
       ],
       "related": [
+        "j3button",
+        "j3iconbutton",
+        "j3splitbutton",
+        "j3togglebutton",
+        "j3buttongroup",
+        "j3copybutton",
         "components"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3list": {
       "id": "j3list",
@@ -1876,17 +3622,43 @@
           "Don’t apply row hover highlights to static read-only lists."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Rows** keep one primary value per item.",
+          "**Empty state** replaces the list when there are no matches."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Static info list vs loading skeleton & empty",
       "states": [
         "Clickable hover (#0d0707 lift)",
         "Current / selected",
         "Disabled (38%)"
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3listrow",
-        "j3activityrow",
-        "j3virtuallist"
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move an item using its reorder handle."
+          ],
+          [
+            "Escape",
+            "Cancel a drag."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3listrow": {
       "id": "j3listrow",
@@ -1896,18 +3668,39 @@
       "usage": "Enable interactive only when selecting the row does something. Keep independent actions in the actions slot.",
       "onPhones": "Swipe to reveal row actions or use the visible actions button.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep trailing actions separate from the row target."
+        ],
+        "dont": [
+          "Do not let a status replace the name of the record."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Name** identifies the record.",
+          "**Details and** actions stay alongside it when space permits."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3list",
-        "j3activityrow",
-        "j3virtuallist"
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3loadingindicator": {
       "id": "j3loadingindicator",
@@ -1918,23 +3711,40 @@
       "onPhones": "The compact indicator keeps its text label and honours reduced motion.",
       "doAndDont": {
         "do": [
-          "Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses."
+          "Use a compact arc beside the task name."
         ],
         "dont": [
-          "Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button."
+          "Avoid a second loading message."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Arc** rotates while work is pending.",
+          "**Accessible label** names the task."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline ring in a table or toolbar",
       "states": [
         "12 px inline",
         "16 px default",
         "24 px block"
       ],
       "related": [
+        "j3alert",
+        "j3banner",
+        "j3toast",
         "j3progress",
         "j3routeprogress",
-        "j3skeleton"
+        "j3skeleton",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3logviewer": {
       "id": "j3logviewer",
@@ -1951,16 +3761,34 @@
           "Don’t auto-snap scroll back to the bottom while someone is copying an error line."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Rows** pair severity with a message.",
+          "**Filter** limits visible entries.",
+          "**Follow** keeps the latest entry in view."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Level filtering with virtual scroll",
       "states": [
         "Following tail",
         "Paused (scrolled up)"
       ],
       "related": [
+        "j3code",
+        "j3codeeditor",
+        "j3editorsearch",
+        "j3diffview",
         "j3terminal",
         "j3jsonviewer",
-        "j3diagnostics"
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3match": {
       "id": "j3match",
@@ -1970,9 +3798,18 @@
       "usage": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.",
       "onPhones": "The highlight follows the text when a search result wraps.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use the same query for the filter and its results."
+        ],
+        "dont": [
+          "Avoid splitting a label into separate controls."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Two words",
         "No match",
@@ -1981,9 +3818,20 @@
       "related": [
         "j3searchfield",
         "j3datatable",
-        "j3tree"
+        "j3tree",
+        "j3text",
+        "j3prose",
+        "j3kbd",
+        "j3relativetime",
+        "j3icon"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers hear the plain text once. The highlighted words stay in reading order and add no tab stops."
+        ]
+      }
     },
     "j3menu": {
       "id": "j3menu",
@@ -2000,14 +3848,46 @@
           "Don’t use J3Menu for form selection; use J3Select."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Trigger** shows a rose chevron that turns red when the menu opens.",
+          "**Rows** pair each action with an optional icon or shortcut."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Menu with checked preference items",
       "states": [
         "Hover (#0d0707 lift)",
         "Disabled (38%)"
       ],
       "related": [
-        "j3commandpalette"
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination",
+        "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3messagebubble": {
       "id": "j3messagebubble",
@@ -2018,14 +3898,21 @@
       "onPhones": "Time and delivery state stay inside the bubble and sender notes wrap.",
       "doAndDont": {
         "do": [
-          "Use",
-          "square",
-          "whenever a bubble embeds buttons, fields, or cards."
+          "Keep a reply beside the message it quotes."
         ],
         "dont": [
-          "Don’t repeat sender avatar and name on every consecutive bubble in the same group."
+          "Avoid repeating the sender on consecutive messages."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Sender** identifies the first message in a group.",
+          "**Body** and quoted replies use Inter. Code stays in Hack.",
+          "**Time** and delivery marks follow the last line when space allows."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Square bubble holding interactive actions",
       "states": [
         "Incoming (#0d0707)",
         "Sent and read",
@@ -2036,7 +3923,11 @@
         "j3messagelist",
         "j3composer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3messagelist": {
       "id": "j3messagelist",
@@ -2053,6 +3944,15 @@
           "Don’t hijack user scroll position when the user has scrolled up to read earlier messages (show jump-to-latest instead)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Date** markers group messages by day.",
+          "**Unread marker** identifies the first new message.",
+          "**Jump action** returns to the latest message."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Empty & loading conversation states",
       "states": [
         "Typing indicator",
         "Jump to latest"
@@ -2062,7 +3962,11 @@
         "j3messagebubble",
         "j3composer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3milestonetrack": {
       "id": "j3milestonetrack",
@@ -2072,18 +3976,51 @@
       "usage": "Keep the planned date beside the actual date or ETA. Include the delay in days.",
       "onPhones": "Tap a stop to compare the planned date with arrival or delay.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep planned dates when an ETA changes."
+        ],
+        "dont": [
+          "Avoid calling an estimate an arrival."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each stop pairs its original date with a confirmed arrival or the latest estimate."
+      },
+      "examplesTitle": "Estimated and actual arrivals",
       "states": [
         "Loading",
         "Empty",
         "Error"
       ],
       "related": [
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
         "j3gantt"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3money": {
       "id": "j3money",
@@ -2100,6 +4037,15 @@
           "Never add an arrow to a signed amount or use colour alone."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Sign** comes before the symbol for incoming and outgoing funds.",
+          "**Symbol and digits** share one size and colour. The smaller decimals stay on the same line.",
+          "**Change** uses one arrow with an unsigned amount and percentage."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Amounts and balances",
       "states": [
         "Inflow (mint + sign)",
         "Outflow (danger + sign)",
@@ -2109,9 +4055,20 @@
       "related": [
         "j3currencycoin",
         "j3balancehero",
-        "j3amountfield"
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow",
+        "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Screen readers announce the direction, full amount and currency. Hidden amounts are announced as masked."
+        ]
+      }
     },
     "j3multiselect": {
       "id": "j3multiselect",
@@ -2122,23 +4079,54 @@
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
-          "Give each option a unique key and a short label so selected chips stay readable."
+          "Keep the choices visible while the reader selects more topics."
         ],
         "dont": [
-          "Use a native multiple select for a searchable list."
+          "Avoid repeating the chosen topics below the field."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Trigger** holds the selected values.",
+          "**Remove** buttons act on individual chips.",
+          "**List** stays open for the next choice."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline chips with overflow summary",
       "states": [
         "Empty",
         "Selected",
         "Disabled (38%)"
       ],
       "related": [
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
         "j3checkbox",
-        "j3radiogroup",
-        "j3switch"
+        "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it."
+      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3nodechip": {
       "id": "j3nodechip",
@@ -2148,17 +4136,38 @@
       "usage": "Use a stable label. Enter selects a node. The separate state glyph remains visible on a selected node.",
       "onPhones": "Tap the node to select it. The accessible label retains the full text.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use the role as a short secondary label."
+        ],
+        "dont": [
+          "Do not treat a missing sample as a measured zero."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "The glyph, title, state, short time, metadata and count slots wrap inside the node. Pan and zoom belong to the containing graph."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
         "j3funnel",
-        "j3graph"
+        "j3graph",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3numberfield": {
       "id": "j3numberfield",
@@ -2175,6 +4184,14 @@
           "Don’t stretch a two-digit number field across a full 600 px column."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Stepper** buttons decrease and increase the value. Each fades at its limit.",
+          "**Input** uses `type=\"text\"`, `inputmode=\"numeric\"` and `role=\"spinbutton\"`."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Bounded concurrency stepper",
       "states": [
         "Default",
         "At min (− faded)",
@@ -2182,9 +4199,29 @@
       ],
       "related": [
         "j3textfield",
+        "j3textarea",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch",
         "forms"
       ],
-      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms."
+      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Adjust one step."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last allowed step."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3page": {
       "id": "j3page",
@@ -2194,18 +4231,38 @@
       "usage": "Use one main landmark per document. In a small embed, place the page in its own review frame or use J3Panel.",
       "onPhones": "Use a single reading column and reserve the bottom safe area for navigation.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use a single scroll owner for the main content."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "The view has a title, optional actions, a content area and a footer. Let the page own its primary heading."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3provider",
         "j3pageheader",
-        "j3panel"
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
+        "j3stack",
+        "j3cluster",
+        "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pageactions": {
       "id": "j3pageactions",
@@ -2215,19 +4272,37 @@
       "usage": "Offer edit and playground links only when they have a destination.",
       "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Offer edit and playground links only when they have a destination."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "A single row groups the Markdown copy, reading mode, edit and playground actions."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Read only",
         "Markdown open"
       ],
       "related": [
+        "j3docslayout",
+        "j3docsoutline",
+        "j3docssearch",
+        "j3versionswitch",
+        "j3pager",
         "j3exampleframe",
         "j3apitable",
         "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pageheader": {
       "id": "j3pageheader",
@@ -2237,18 +4312,40 @@
       "usage": "Choose the heading level from the surrounding document. Keep actions short so the row can wrap.",
       "onPhones": "Actions wrap below the title so the heading stays readable.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Put the primary action at the end of the title row."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Title** identifies the view.",
+          "**Description** adds context.",
+          "**Actions** apply to the current view."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3provider",
         "j3page",
-        "j3panel"
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
+        "j3stack",
+        "j3cluster",
+        "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pager": {
       "id": "j3pager",
@@ -2258,9 +4355,18 @@
       "usage": "Omit whichever destination is missing at the start or end of a guide.",
       "onPhones": "Previous and next destinations keep separate targets and wrap long titles.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Omit whichever destination is missing at the start or end of a guide."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The earlier destination sits on the left. The next destination sits on the right."
+      },
+      "examplesTitle": "In context",
       "states": [
         "First page",
         "Last page"
@@ -2268,9 +4374,18 @@
       "related": [
         "j3docslayout",
         "j3docsoutline",
-        "j3docssearch"
+        "j3docssearch",
+        "j3versionswitch",
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable",
+        "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pagination": {
       "id": "j3pagination",
@@ -2287,16 +4402,33 @@
           "Don’t hide disabled Prev/Next buttons — hiding shifts button positions."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Page** numbers show the current page on a wine fill.",
+          "**Previous** and next actions disable at the limits."
+        ],
+        "note": null
+      },
+      "examplesTitle": "With item range readout",
       "states": [
         "At first page (Prev 38%)",
         "At last page (Next 38%)"
       ],
       "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
         "j3tabs",
         "j3breadcrumbs",
-        "j3toolbar"
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3panel": {
       "id": "j3panel",
@@ -2306,37 +4438,77 @@
       "usage": "For long content, bound the body height. Actions belong in the header or footer so they remain reachable.",
       "onPhones": "The heading stays outside the scrollable body to keep its context visible.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the panel title visible while long content scrolls."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "A count and short actions share the header. The height prop bounds the body. The footer stays outside that scroll region."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3provider",
         "j3page",
-        "j3pageheader"
+        "j3pageheader",
+        "j3splitter",
+        "j3scrollarea",
+        "j3stack",
+        "j3cluster",
+        "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3platformmark": {
       "id": "j3platformmark",
       "name": "J3PlatformMark",
       "group": "Text and content > Icons and marks",
       "purpose": "Identify the source platform while keeping its approved brand colour.",
-      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.",
+      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
       "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Reserve the brand colour for the symbol itself."
+        ],
+        "dont": [
+          "Keep missing content distinct from a connection failure."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "The app registers a named SVG and colour. The mark uses that colour even inside an action or a toned chip."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3text",
+        "j3prose",
+        "j3kbd",
+        "j3match",
+        "j3relativetime",
         "j3icon"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pnlcalendar": {
       "id": "j3pnlcalendar",
@@ -2346,18 +4518,43 @@
       "usage": "Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.",
       "onPhones": "Tap a day to inspect the exact result or switch to the list of values.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The grid groups daily results by weekday. Select a day to inspect the exact amount."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Monthly heat map",
         "Loading",
         "Empty"
       ],
       "related": [
-        "j3budget"
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3popover": {
       "id": "j3popover",
@@ -2374,15 +4571,32 @@
           "Don’t nest popovers inside popovers or use a popover for destructive confirmations (use J3Dialog)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Trigger** opens a compact panel.",
+          "**Panel** moves to fit the available space.",
+          "**Escape returns** focus to the trigger."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Filter popover with footer actions",
       "states": [
         "Closed trigger",
         "Open trigger"
       ],
       "related": [
+        "j3dialog",
+        "j3confirmdialog",
+        "j3drawer",
+        "j3shortcutsdialog",
         "j3tooltip",
         "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3pricechart": {
       "id": "j3pricechart",
@@ -2392,9 +4606,18 @@
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
       "onPhones": "Tap the curve or candle to inspect a date. The table preserves quote precision.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Compare against the opening level. Use candlestick mode to expose the full trading range."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The first price anchors the colour split. The crosshair connects the selected date to its price."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Live · green/red split",
         "Stale",
@@ -2403,11 +4626,31 @@
         "Error"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxrate",
         "j3fxconverter",
         "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next price."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last price."
+          ]
+        ],
+        "notes": [
+          "The chart label includes the price and currency. The current value also appears above the plot."
+        ]
+      }
     },
     "j3progress": {
       "id": "j3progress",
@@ -2418,23 +4661,41 @@
       "onPhones": "The caption wraps above the bar while the reading stays with its unit.",
       "doAndDont": {
         "do": [
-          "Use solid #f73f35 fills on 3 px round-ended tracks with tabular percentages."
+          "Give the track a descriptive label."
         ],
         "dont": [
-          "Don’t add white leading-edge glows, gradients, or loading ellipses."
+          "Avoid showing a percentage for unknown progress."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Track** shows the available length.",
+          "**Fill** follows the completed share.",
+          "**Caption** can include the current count."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline upload row with tabular readout",
       "states": [
         "Determinate (68%)",
         "Indeterminate (30% slide)",
         "RouteProgress (2 px)"
       ],
       "related": [
+        "j3alert",
+        "j3banner",
+        "j3toast",
         "j3routeprogress",
         "j3loadingindicator",
-        "j3skeleton"
+        "j3skeleton",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3prose": {
       "id": "j3prose",
@@ -2451,6 +4712,15 @@
           "Don’t bundle a heavy client-side Markdown parser into @j3w1/ui."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Paragraphs** follow the reading measure.",
+          "**Inline** values copy individually.",
+          "**Code** blocks keep line breaks and offer a single copy action."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Writing standard elements inside J3Prose",
       "states": [
         "Standard (68 ch)",
         "Compact (cards)"
@@ -2458,9 +4728,16 @@
       "related": [
         "j3text",
         "j3kbd",
-        "j3match"
+        "j3match",
+        "j3relativetime",
+        "j3icon",
+        "j3platformmark"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3provider": {
       "id": "j3provider",
@@ -2471,16 +4748,20 @@
       "onPhones": "Keep motion and selection preferences on the outer provider so nested panels share them.",
       "doAndDont": {
         "do": [
-          "Mount one root J3Provider at app entry and nest a second only where a pane needs different defaults."
+          "Set shared defaults at the application root."
         ],
         "dont": [
-          "Don’t prop-drill",
-          "selectable",
-          "and",
-          "motion",
-          "manually through 20 leaf components."
+          "Avoid repeating the same settings on every child."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Defaults** flow to descendant controls.",
+          "**Local** settings override the inherited value for one component."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Nested override for an inspector pane",
       "states": [
         "Chrome scope (false)",
         "Content scope (true)",
@@ -2489,9 +4770,18 @@
       "related": [
         "j3page",
         "j3pageheader",
-        "j3panel"
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
+        "j3stack",
+        "j3cluster",
+        "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3quickactions": {
       "id": "j3quickactions",
@@ -2501,9 +4791,18 @@
       "usage": "Use circular 1:1 icons with one-word verbs. Set stickyMobile when the actions belong to a mobile treasury screen.",
       "onPhones": "Sticky actions stay above the keyboard and the device safe area.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use one verb for each action. Keep the same order on phones."
+        ],
+        "dont": [
+          "Avoid two actions with the same icon or a label that repeats the account name."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Each button combines a circular icon and a verb. The entire button is one target."
+      },
+      "examplesTitle": "Actions for a transfer",
       "states": [
         "Default row",
         "Disabled (38%)"
@@ -2511,9 +4810,27 @@
       "related": [
         "j3money",
         "j3currencycoin",
-        "j3balancehero"
+        "j3balancehero",
+        "j3amountfield",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow",
+        "j3watchlist"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Move to the next available action."
+          ],
+          [
+            "Enter Space",
+            "Run the focused action."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3radiogroup": {
       "id": "j3radiogroup",
@@ -2530,17 +4847,44 @@
           "Don’t use a horizontal row when labels wrap onto two lines or exceed four choices."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Legend** names the group.",
+          "**Dot** identifies the selected option.",
+          "**Focus** surrounds the active row."
+        ],
+        "note": null
+      },
+      "examplesTitle": "One-row layout",
       "states": [
         "Focus and error states",
         "Focus outline around the row",
         "Error state"
       ],
       "related": [
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
         "j3checkbox",
-        "j3switch",
-        "j3segmented"
+        "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓ ← →",
+            "Move to the next enabled option and select it."
+          ],
+          [
+            "Tab",
+            "Enter or leave the group as one stop."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3range": {
       "id": "j3range",
@@ -2557,17 +4901,47 @@
           "Don’t use a slider when exact typing is faster — use J3NumberField."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Track** shows the available interval.",
+          "**Handle** moves to the point you press and follows the arrow keys."
+        ],
+        "note": null
+      },
+      "examplesTitle": "With unit suffix",
       "states": [
         "Default",
         "Focus",
         "Disabled (38%)"
       ],
       "related": [
-        "j3datepicker",
-        "j3timepicker",
-        "j3colorfield"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3rangeslider": {
       "id": "j3rangeslider",
@@ -2584,15 +4958,45 @@
           "Don’t allow the lower thumb to cross above the upper thumb or omit a numeric readout."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Handles** set the lower and upper limits without crossing.",
+          "**Fill** shows the selected interval."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Bounded latency window with step snapping",
       "states": [
         "Disabled"
       ],
       "related": [
-        "j3datepicker",
-        "j3timepicker",
-        "j3colorfield"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Adjust the focused handle one step."
+          ],
+          [
+            "PageUp PageDown",
+            "Adjust ten steps."
+          ],
+          [
+            "Home End",
+            "Move within the current bounds."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3reconcile": {
       "id": "j3reconcile",
@@ -2602,9 +5006,18 @@
       "usage": "Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures.",
       "onPhones": "The two records stack around their match state and variance.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Never rely on colour alone: pair matched ✓, partial ◐, awaiting ○ and unmatched ✕ glyphs with clear variance figures."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The centre shows the match state and any difference between the wire and receipt."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Matched ✓",
         "Partial ◐",
@@ -2614,11 +5027,25 @@
         "Error"
       ],
       "related": [
-        "j3ledger",
-        "j3allocationsplit",
-        "j3cashflow"
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Activate the focused control."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3relativetime": {
       "id": "j3relativetime",
@@ -2629,12 +5056,20 @@
       "onPhones": "Focus or tap the time to reveal its full value.",
       "doAndDont": {
         "do": [
-          "Show short local time on hover and never print raw ISO-8601 strings in UI prose."
+          "Expose the exact local time on focus."
         ],
         "dont": [
-          "Don’t display raw ISO-8601 UTC timestamps directly to users."
+          "Avoid raw timestamps in reading text."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Short label** gives the time in context.",
+          "**Full timestamp** appears on focus or hover."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Inline in activity feeds and table cells",
       "states": [
         "Relative (recent)",
         "Tooltip (short local time)"
@@ -2642,9 +5077,16 @@
       "related": [
         "j3text",
         "j3prose",
-        "j3kbd"
+        "j3kbd",
+        "j3match",
+        "j3icon",
+        "j3platformmark"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3remoteframe": {
       "id": "j3remoteframe",
@@ -2654,9 +5096,20 @@
       "usage": "The parent supplies the stream, quality and latency; the frame shows connected, connecting and lost clearly and sends no device commands itself.",
       "onPhones": "The frame scales to the panel. Connection controls remain outside the image.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Offer a retry action when the connection is lost."
+        ],
+        "dont": [
+          "Keep missing content distinct from a connection failure."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "The screen area has a connection status, optional reason and connection controls. The host supplies the actual media."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Live device frame with state, quality and lag",
       "states": [
         "Connected · good · 42 ms",
         "Connecting",
@@ -2665,9 +5118,20 @@
         "Disconnected"
       ],
       "related": [
-        "j3barcodelabel"
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3routeprogress": {
       "id": "j3routeprogress",
@@ -2684,17 +5148,34 @@
           "Don’t add white leading-edge glows or drop shadows to the 2 px route bar."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Thin bar** sits along the top of the view.",
+          "**Progress** follows navigation and clears when loading finishes."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Proposed router wiring and simulated navigation",
       "states": [
         "In progress (2 px solid #f73f35)",
         "Indeterminate (30% red)",
         "Idle (hidden)"
       ],
       "related": [
+        "j3alert",
+        "j3banner",
+        "j3toast",
         "j3progress",
         "j3loadingindicator",
-        "j3skeleton"
+        "j3skeleton",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3scrollarea": {
       "id": "j3scrollarea",
@@ -2704,18 +5185,38 @@
       "usage": "Give the scrolling region a name. Back, Forward and reload restore the reading position.",
       "onPhones": "Swipe inside the panel. A visible indicator marks content beyond its edge.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Bound one dimension and leave room for the thumb."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "A native scrolling viewport supplies movement. The overlaid thumb and arrows occupy a 12 px gutter without shifting content."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3provider",
         "j3page",
-        "j3pageheader"
+        "j3pageheader",
+        "j3panel",
+        "j3splitter",
+        "j3stack",
+        "j3cluster",
+        "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3searchfield": {
       "id": "j3searchfield",
@@ -2726,12 +5227,21 @@
       "onPhones": "Use the search key to submit or the adjacent clear control to reset.",
       "doAndDont": {
         "do": [
-          "Show the ✕ clear button only when text is present and wire Esc to clear."
+          "Show the × clear button only when text is present and wire Esc to clear."
         ],
         "dont": [
           "Don’t use ellipsis placeholders or leave duplicate native browser clear buttons visible."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Lens** sits inside the leading edge.",
+          "**Count reports** matches when available.",
+          "**Clear** appears when the field has text."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Async filter with inline 12 px loading ring",
       "states": [
         "Empty",
         "With query",
@@ -2741,9 +5251,18 @@
       "related": [
         "j3textfield",
         "j3textarea",
-        "j3numberfield"
+        "j3numberfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3segmented": {
       "id": "j3segmented",
@@ -2760,17 +5279,43 @@
           "Don’t cram 8+ long sentences into a segmented control; use J3Select."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Group** uses a soft red frame and inset dividers.",
+          "**Selection** moves a wine fill under the active label and sets it in bold."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Balanced wrapping (3 → 1+1+1, 4 → 2+2, 5 → 3+2, 6 → 3+3)",
       "states": [
         "Default",
         "Disabled option (38%)",
         "Disabled group"
       ],
       "related": [
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
         "j3checkbox",
-        "j3radiogroup",
-        "j3switch"
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3select": {
       "id": "j3select",
@@ -2784,20 +5329,51 @@
           "Use J3Select searchable with scoped swatch slots."
         ],
         "dont": [
-          "Never emit a native HTML `<select>` (OS blue popup breaks theme)."
+          "Never emit a native HTML <select> (OS blue popup breaks theme)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Trigger** displays the selected value and an inset chevron.",
+          "**List** opens flush with the trigger and marks the current row with a check.",
+          "**Search** filters the options when `searchable` is enabled."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Searchable (merged combobox), swatches & async loading",
       "states": [
         "Default",
         "Invalid",
         "Disabled (38%)"
       ],
       "related": [
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
         "j3checkbox",
-        "j3radiogroup",
-        "j3switch"
+        "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter."
+      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3settingspanel": {
       "id": "j3settingspanel",
@@ -2808,20 +5384,41 @@
       "onPhones": "Choose a section, adjust its controls and use Back to return to navigation.",
       "doAndDont": {
         "do": [
-          "Keep each setting row scannable with one control on the right and concise help underneath."
+          "Keep related controls together and show which change was saved."
         ],
         "dont": [
-          "Don’t mix instant-apply switches with Save-button fields in the same group without clear feedback."
+          "Avoid placing a second save action below instant settings."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Search** finds settings across sections.",
+          "**Rows** pair each label with a control and indent dependent settings.",
+          "**Saved** confirms a change in place."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Preferences and extensions",
       "states": [
         "Clean",
         "Dirty (unsaved)"
       ],
       "related": [
+        "j3code",
+        "j3codeeditor",
+        "j3editorsearch",
+        "j3diffview",
+        "j3terminal",
+        "j3logviewer",
+        "j3jsonviewer",
+        "j3diagnostics",
         "components"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3sheetviewer": {
       "id": "j3sheetviewer",
@@ -2831,20 +5428,75 @@
       "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.",
       "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The formula bar names the selected cell. Row numbers and the first column stay visible while scrolling."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Multi-sheet workbook",
         "Loading",
         "Error"
       ],
       "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
         "j3documentviewer",
         "j3imageviewer",
-        "j3lightbox"
+        "j3lightbox",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "← → ↑ ↓",
+            "Move the selected cell."
+          ],
+          [
+            "Shift →",
+            "Extend the range. Hold Control or Command while selecting to add a range."
+          ],
+          [
+            "Ctrl A",
+            "Select the full sheet."
+          ],
+          [
+            "Tab Enter",
+            "Move across or down. Shift reverses direction."
+          ],
+          [
+            "Home End",
+            "Move to the first or last column. Control or Command with an arrow jumps to the edge."
+          ],
+          [
+            "Ctrl C",
+            "Copy the selection as tab-separated values."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3shortcutsdialog": {
       "id": "j3shortcutsdialog",
@@ -2861,6 +5513,14 @@
           "Don’t trigger single-key shortcuts while the user is typing in a field."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Groups** organise related actions.",
+          "**Keycaps** separate individual keys in each shortcut."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Auto-populated from registered useHotkeys() scopes",
       "states": [
         "Grouped rows",
         "Filtered match"
@@ -2868,9 +5528,25 @@
       "related": [
         "j3dialog",
         "j3confirmdialog",
-        "j3drawer"
+        "j3drawer",
+        "j3tooltip",
+        "j3popover",
+        "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3sidebarnav": {
       "id": "j3sidebarnav",
@@ -2887,6 +5563,14 @@
           "Don’t nest 3+ levels of collapsible accordions in the sidebar."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Items** pair a destination with an optional icon and count.",
+          "**Current page** uses a raised surface and a bold label."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Flat destinations",
       "states": [
         "Active row",
         "Hover (#0d0707 lift)",
@@ -2895,9 +5579,31 @@
       "related": [
         "j3appbar",
         "j3workspaceswitcher",
-        "j3skiplink"
+        "j3skiplink",
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination",
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter Space",
+            "Toggle a group or select a button. Enter follows a link."
+          ],
+          [
+            "Tab",
+            "Move through visible controls."
+          ],
+          [
+            "Escape",
+            "Collapse the nearest group and return focus to its button."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3skeleton": {
       "id": "j3skeleton",
@@ -2914,16 +5620,33 @@
           "Don’t stack a spinner on top of a skeleton in the same panel."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Placeholders** reserve the space of the incoming content.",
+          "**Motion** stops when reduced motion is active."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Card & list fallback for Vue Suspense",
       "states": [
         "Text lines",
         "Avatar + pill"
       ],
       "related": [
+        "j3alert",
+        "j3banner",
+        "j3toast",
         "j3progress",
         "j3routeprogress",
-        "j3loadingindicator"
+        "j3loadingindicator",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3skiplink": {
       "id": "j3skiplink",
@@ -2934,16 +5657,20 @@
       "onPhones": "The shortcut stays available for hardware keyboards and switch navigation.",
       "doAndDont": {
         "do": [
-          "Place J3SkipLink as the very first child of your app shell before the top bar."
+          "Put the link first in the keyboard order."
         ],
         "dont": [
-          "Don’t hide J3SkipLink with",
-          "display: none",
-          "or",
-          "visibility: hidden",
-          "(keyboard users could never focus it)."
+          "Keep it available when the reader uses Tab."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Target** names a main region.",
+          "**Keyboard focus** reveals the link above the content."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Multiple landmarks on a dense workspace",
       "states": [
         "At rest",
         "Focused (first Tab)"
@@ -2951,9 +5678,18 @@
       "related": [
         "j3appbar",
         "j3workspaceswitcher",
-        "j3sidebarnav"
+        "j3sidebarnav",
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination",
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3sparkline": {
       "id": "j3sparkline",
@@ -2963,9 +5699,21 @@
       "usage": "Name the metric and retain its current value nearby. Use J3Chart when the reader needs every category label.",
       "onPhones": "The compact trend stays next to its value and scales to the containing row.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Place the trend beside its latest value."
+        ],
+        "dont": [
+          "Do not treat a missing sample as a measured zero."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Line** shows the direction of change.",
+          "**A gap** indicates a missing observation."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "Resting (populated line or bar)",
         "Inspected (focused, hovered, or tapped readout)",
@@ -2974,9 +5722,20 @@
         "Empty"
       ],
       "related": [
-        "j3chart"
+        "j3chart",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3splitbutton": {
       "id": "j3splitbutton",
@@ -2986,9 +5745,20 @@
       "usage": "Tab reaches both halves. Down opens alternatives. Escape returns to the menu trigger. Moving focus from the open menu to the main half closes the menu.",
       "onPhones": "Use the main action directly or open its alternatives in a sheet.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Put the usual action on the main button and alternatives in the menu."
+        ],
+        "dont": [
+          "Do not leave an icon-only action unnamed."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "The primary half runs a command. A separate menu trigger opens the alternatives. The primary can use an icon with an accessible label."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "Rest: a 1 px structure frame around both halves; primary and danger halves are filled, outline halves sit on the canvas",
         "Hover on either half: that half brightens (primary to active red, danger to its hover red, outline to the selected fill)",
@@ -3001,9 +5771,16 @@
       "related": [
         "j3button",
         "j3iconbutton",
-        "j3togglebutton"
+        "j3togglebutton",
+        "j3buttongroup",
+        "j3copybutton",
+        "j3link"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3splitter": {
       "id": "j3splitter",
@@ -3020,6 +5797,14 @@
           "Don’t build mouse-only drag dividers that cannot be resized by keyboard."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Grip** moves the boundary between panes.",
+          "**Arrow** keys adjust the split without dragging."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Keyboard resize & double-click reset",
       "states": [
         "Rest handle (6 px)",
         "Focused / active"
@@ -3027,9 +5812,27 @@
       "related": [
         "j3provider",
         "j3page",
-        "j3pageheader"
+        "j3pageheader",
+        "j3panel",
+        "j3scrollarea",
+        "j3stack",
+        "j3cluster",
+        "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move the divider two percentage points."
+          ],
+          [
+            "Home End",
+            "Use the minimum or maximum split."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3stack": {
       "id": "j3stack",
@@ -3039,17 +5842,39 @@
       "usage": "Follow reading order. Set gap once on the stack and keep the children free of extra margins.",
       "onPhones": "Stack items vertically so labels can expand without a fixed width.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use the same gap between related fields."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Items** flow vertically in source order.",
+          "**Spacing** sets the distance between items."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
+        "j3provider",
+        "j3page",
+        "j3pageheader",
+        "j3panel",
+        "j3splitter",
+        "j3scrollarea",
         "j3cluster",
         "j3grid"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3stackbar": {
       "id": "j3stackbar",
@@ -3066,14 +5891,33 @@
           "Don’t split a single bar into 12 tiny unreadable slivers."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Segments show** contributions to the total.",
+          "**Legend** identifies the series."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Empty & loading states",
       "states": [
         "Populated",
         "Empty"
       ],
       "related": [
-        "j3heatmap"
+        "j3chart",
+        "j3sparkline",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt",
+        "j3milestonetrack"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3stat": {
       "id": "j3stat",
@@ -3090,15 +5934,35 @@
           "Don’t colour a bare number green or red without + / − or ▲ / ▼."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** names the metric. A status also adds its symbol.",
+          "**Value** follows the status tone when one is set.",
+          "**Change keeps** its own gain or loss colour."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Stat strip with positive, negative & neutral deltas",
       "states": [
         "Loaded",
         "Loading skeleton",
         "Error"
       ],
       "related": [
-        "j3statlist"
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3statlist",
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3statlist": {
       "id": "j3statlist",
@@ -3108,18 +5972,40 @@
       "usage": "Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.",
       "onPhones": "Long labels wrap while the numeric column remains aligned.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections."
+        ],
+        "dont": [
+          "Keep the current state and keyboard focus visible."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Labels and values share a baseline. A thin line separates groups."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Grouped figures",
         "Loading",
         "Empty"
       ],
       "related": [
-        "j3stat"
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": [
+          "Each figure follows its label in reading order."
+        ]
+      }
     },
     "j3status": {
       "id": "j3status",
@@ -3136,6 +6022,14 @@
           "Never use colour alone to communicate state."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Glyph** identifies the state alongside its label. The same glyph pulses when live.",
+          "**Count** follows the label in bold."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Boxed card-headline variant",
       "states": [
         "Inline",
         "Live pulse",
@@ -3144,9 +6038,18 @@
       "related": [
         "j3badge",
         "j3chip",
-        "j3avatar"
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow",
+        "j3activityrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3switch": {
       "id": "j3switch",
@@ -3163,6 +6066,14 @@
           "Don’t put switches inside forms that wait for a Submit button (use J3Checkbox instead)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Track** holds the moving handle.",
+          "**Position** indicates the setting even without colour."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Settings rows with immediate persistence",
       "states": [
         "On",
         "Off",
@@ -3170,11 +6081,25 @@
         "Busy"
       ],
       "related": [
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
         "j3checkbox",
-        "j3radiogroup",
-        "j3segmented"
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Space",
+            "Toggle the setting. An unavailable switch is skipped."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3table": {
       "id": "j3table",
@@ -3185,20 +6110,38 @@
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
-          "Right-align numeric columns with tabular numerals."
+          "Set fill on the description column. Share columnSet across tabs."
         ],
         "dont": [
-          "Don’t add row hover highlights to non-interactive J3Table rows."
+          "Avoid splitting short names across lines."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Header** carries a single inset divider.",
+          "**Rows** use a subtle alternating fill in long tables. Numbers align on the right."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Empty & skeleton states",
       "states": [
         "Static rows (no hover fill)"
       ],
       "related": [
-        "j3datatable",
-        "j3filterbar"
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
+        "j3list",
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3tabs": {
       "id": "j3tabs",
@@ -3215,16 +6158,43 @@
           "Don’t wrap tabs onto 3 rows; scroll horizontally in one compact strip."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Labels** identify the views.",
+          "**Underline** marks the active view.",
+          "**Strip** scrolls horizontally when the tabs need more room."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Scrollable horizontal strip (J3ScrollArea)",
       "states": [
         "Active & idle",
         "Disabled tab (38%)"
       ],
       "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
         "j3breadcrumbs",
         "j3pagination",
-        "j3toolbar"
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3taginput": {
       "id": "j3taginput",
@@ -3241,6 +6211,15 @@
           "Don’t mix free-form tag entry with unlabelled icon-only remove buttons."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Chips** hold individual values.",
+          "**Suggestions filter** as you type.",
+          "**Remove** acts on a single chip."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Deduplication and max-tag limit",
       "states": [
         "Empty",
         "Populated",
@@ -3249,9 +6228,27 @@
       "related": [
         "j3textfield",
         "j3textarea",
-        "j3numberfield"
+        "j3numberfield",
+        "j3searchfield",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter ,",
+            "Add a unique label."
+          ],
+          [
+            "Backspace",
+            "Remove the last chip if the input is empty."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3terminal": {
       "id": "j3terminal",
@@ -3262,23 +6259,40 @@
       "onPhones": "Scroll the transcript inside its panel. The height follows the visible viewport.",
       "doAndDont": {
         "do": [
-          "Use solid 3 px #f73f35 progress bars and A · Ember ANSI tokens inside terminal views."
+          "Keep output aligned and use the terminal palette."
         ],
         "dont": [
-          "Don’t use grey ANSI dim text below 4.50:1 contrast or white progress glows."
+          "Avoid replacing the prompt with a colour alone."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Prompt** identifies input.",
+          "**Output** preserves spacing and terminal colour roles."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Streaming build log with 3 px solid red progress",
       "states": [
         "Running (3 px bar)",
         "Exit 0",
         "Exit 1"
       ],
       "related": [
+        "j3code",
+        "j3codeeditor",
+        "j3editorsearch",
+        "j3diffview",
         "j3logviewer",
         "j3jsonviewer",
-        "j3diagnostics"
+        "j3diagnostics",
+        "j3settingspanel"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3text": {
       "id": "j3text",
@@ -3288,18 +6302,37 @@
       "usage": "Choose a semantic heading for sections. Use code for an identifier and selectable all for one-click selection.",
       "onPhones": "Long text wraps within its column as the reading size increases.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Choose a semantic tone for each piece of information."
+        ],
+        "dont": [
+          "Avoid a second frame around an already bordered region."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Kind** selects the text role.",
+          "**Tone** gives a value its semantic colour."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3prose",
         "j3kbd",
-        "j3match"
+        "j3match",
+        "j3relativetime",
+        "j3icon",
+        "j3platformmark"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3textarea": {
       "id": "j3textarea",
@@ -3316,6 +6349,14 @@
           "Don’t render a thick native scrollbar inside a compact textarea."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Rows** set the visible height.",
+          "**Text** wraps inside the frame and scrolls when it needs more room."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Auto-grow with compact 4 / 8 px overlay scrollbar",
       "states": [
         "Default",
         "Focus",
@@ -3326,9 +6367,18 @@
       "related": [
         "j3textfield",
         "j3numberfield",
-        "j3searchfield"
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3textfield": {
       "id": "j3textfield",
@@ -3345,6 +6395,15 @@
           "Never fill text inputs on hover or rely on placeholder alone."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** identifies the input.",
+          "**Frame** changes colour on focus without changing width.",
+          "**Error** explains how to correct the value below the field."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Prefix, suffix & busy validation",
       "states": [
         "Default",
         "Hover (border only)",
@@ -3356,9 +6415,29 @@
       ],
       "related": [
         "j3numberfield",
+        "j3textarea",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup",
+        "j3switch",
         "forms"
       ],
-      "change": "Use one labelled input. Pass external validation through error."
+      "change": "Use one labelled input. Pass external validation through error.",
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Focus the input, then its clear action when present."
+          ],
+          [
+            "Escape",
+            "Leave the draft intact. An enclosing dialog can still close."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3textviewer": {
       "id": "j3textviewer",
@@ -3368,9 +6447,18 @@
       "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Search and wrapping sit above the text. Line numbers keep their place when a line wraps."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Wrapped with line numbers",
         "Loading",
@@ -3378,11 +6466,33 @@
         "Error"
       ],
       "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
         "j3documentviewer",
         "j3imageviewer",
-        "j3lightbox"
+        "j3lightbox",
+        "j3sheetviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3thumbnail": {
       "id": "j3thumbnail",
@@ -3399,6 +6509,14 @@
           "Don’t put a full lightbox caption bar inside a small thumbnail."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Image** fits the preview area.",
+          "**Alternative text** describes the image when it cannot load."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Loading skeleton & broken image fallback",
       "states": [
         "Default",
         "Hover (border #e53935)",
@@ -3407,9 +6525,18 @@
       "related": [
         "j3filebrowser",
         "j3documentgallery",
-        "j3documentcard"
+        "j3documentcard",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer",
+        "j3textviewer"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3timeline": {
       "id": "j3timeline",
@@ -3426,17 +6553,35 @@
           "Don’t crowd more than 6 steps into a horizontal stepper (switch to vertical)."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Nodes** mark milestones.",
+          "**Current step** has a red marker and a bold label.",
+          "**Connector** shows the sequence."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Compact horizontal stepper (3–6 steps)",
       "states": [
         "Done node",
         "Current node",
         "Pending node"
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3list",
-        "j3listrow",
-        "j3activityrow"
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3timepicker": {
       "id": "j3timepicker",
@@ -3447,23 +6592,53 @@
       "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
       "doAndDont": {
         "do": [
-          "Let J3TimePicker hug its natural ~128 px width rather than stretching full width."
+          "Show the selected time when the list opens."
         ],
         "dont": [
-          "Don’t use browser native time pickers or mix AM/PM ambiguity in ops logs."
+          "Avoid mixing 12-hour and 24-hour labels in one list."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Trigger** displays the selected time.",
+          "**List** opens at the current selection. Type to narrow the choices."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Quiet hours and durations",
       "states": [
         "Default (~128 px)",
         "Invalid",
         "Disabled (38%)"
       ],
       "related": [
-        "j3datepicker",
-        "j3colorfield",
-        "j3range"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↑ ↓",
+            "Move between available times."
+          ],
+          [
+            "Enter",
+            "Choose a time."
+          ],
+          [
+            "Escape",
+            "Close the list."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3timerange": {
       "id": "j3timerange",
@@ -3473,20 +6648,47 @@
       "usage": "Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours.",
       "onPhones": "Period options wrap below the heading on narrow cards.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Use arrow keys to move across periods. Selected chips take the wine fill without moving neighbours."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The wine segment marks the selected period. Custom opens the range supplied by the app."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Selected · 1M",
         "Custom selected",
         "Disabled (38%)"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxrate",
         "j3fxconverter",
         "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Move selection and focus together."
+          ],
+          [
+            "Home End",
+            "Choose the first or last enabled option."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3toast": {
       "id": "j3toast",
@@ -3503,6 +6705,14 @@
           "Never auto-dismiss critical errors before the user can read or retry them."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Status** marks the outcome.",
+          "**Message** describes the result without interrupting the current task."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Toast stack with TransitionGroup",
       "states": [
         "Success",
         "Busy (3 px solid red)",
@@ -3510,9 +6720,19 @@
       ],
       "related": [
         "j3alert",
-        "j3banner"
+        "j3banner",
+        "j3progress",
+        "j3routeprogress",
+        "j3loadingindicator",
+        "j3skeleton",
+        "j3emptystate",
+        "j3errorstate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3togglebutton": {
       "id": "j3togglebutton",
@@ -3522,18 +6742,37 @@
       "usage": "Keep the label stable. The aria-pressed value changes each time the action is toggled.",
       "onPhones": "Tap once to toggle. The selected fill remains visible after release.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep the same word in both states."
+        ],
+        "dont": [
+          "Avoid a second check mark inside the selected button."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Label** names a persistent option.",
+          "**Pressed state** stays visible after the pointer leaves."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3button",
         "j3iconbutton",
-        "j3splitbutton"
+        "j3splitbutton",
+        "j3buttongroup",
+        "j3copybutton",
+        "j3link"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3toolbar": {
       "id": "j3toolbar",
@@ -3550,16 +6789,33 @@
           "Don’t cram more than one primary filled button into a single toolbar."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Groups** keep related tools together.",
+          "**Inset** dividers separate unfilled neighbours."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Toolbar with busy action and divider",
       "states": [
         "Default",
         "Busy action (0 px shift)"
       ],
       "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
         "j3tabs",
         "j3breadcrumbs",
-        "j3pagination"
+        "j3pagination",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3tooltip": {
       "id": "j3tooltip",
@@ -3576,15 +6832,31 @@
           "Don’t put links, buttons, or critical error messages inside a tooltip."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Trigger** exposes the hint on hover or focus.",
+          "**Hint** stays within the visible area."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Icon button label & shortcut hint",
       "states": [
         "Visible (#0d0707)",
         "With shortcut"
       ],
       "related": [
+        "j3dialog",
+        "j3confirmdialog",
+        "j3drawer",
+        "j3shortcutsdialog",
         "j3popover",
         "j3hovercard"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3tree": {
       "id": "j3tree",
@@ -3595,23 +6867,54 @@
       "onPhones": "Tap a folder to expand it. Indentation keeps children associated with their parent.",
       "doAndDont": {
         "do": [
-          "Keep nesting to 3–4 levels and pair folders with the rotating 8 x 10 px triangle."
+          "Make branch names distinct within a folder."
         ],
         "dont": [
-          "Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav)."
+          "Avoid deeply nested branches."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Disclosure** arrows appear on branches only.",
+          "**Indentation** shows depth.",
+          "**Selection** distinguishes the current item from keyboard focus."
+        ],
+        "note": null
+      },
+      "examplesTitle": "File tree with badges and icons",
       "states": [
         "Selected row (file icon, bold text, #0d0707 lift, aria-selected)",
         "Hover row (#0d0707 lift)",
         "Disabled node (38%)"
       ],
       "related": [
+        "j3appbar",
+        "j3workspaceswitcher",
+        "j3sidebarnav",
+        "j3skiplink",
         "j3tabs",
         "j3breadcrumbs",
-        "j3pagination"
+        "j3pagination",
+        "j3toolbar"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through visible rows."
+          ],
+          [
+            "→ ←",
+            "Expand a folder, enter it or return to the parent."
+          ],
+          [
+            "Home End",
+            "Move to the first or last visible row."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3uptimebar": {
       "id": "j3uptimebar",
@@ -3621,19 +6924,51 @@
       "usage": "Keep checks in time order and use View as table for exact response times.",
       "onPhones": "Tap a check for status and response time. The table gives a larger reading surface.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Keep consecutive checks in chronological order."
+        ],
+        "dont": [
+          "Avoid hiding a failed check in the average."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Checks run from oldest to newest. Height and colour identify disruptions."
+      },
+      "examplesTitle": "Service availability",
       "states": [
         "Loading",
         "Empty",
         "Error"
       ],
       "related": [
-        "j3gauge",
-        "j3latency"
+        "j3chart",
+        "j3sparkline",
+        "j3stackbar",
+        "j3heatmap",
+        "j3funnel",
+        "j3graph",
+        "j3nodechip",
+        "j3gantt"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next observation."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last observation."
+          ],
+          [
+            "Enter Space",
+            "Select the observation or activate the table toggle."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3versionswitch": {
       "id": "j3versionswitch",
@@ -3643,18 +6978,49 @@
       "usage": "Show the current version in the trigger and label archived releases.",
       "onPhones": "Choose another release from the bottom sheet.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Show the current version in the trigger and label archived releases."
+        ],
+        "dont": [
+          "Avoid duplicating the page heading or presenting an unavailable destination."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "The trigger names the release. Each menu entry identifies an available destination."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Archive"
       ],
       "related": [
         "j3docslayout",
         "j3docsoutline",
-        "j3docssearch"
+        "j3docssearch",
+        "j3pager",
+        "j3pageactions",
+        "j3exampleframe",
+        "j3apitable",
+        "j3dosanddonts"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3virtuallist": {
       "id": "j3virtuallist",
@@ -3671,16 +7037,33 @@
           "Don’t mount 5,000 unvirtualised DOM rows inside a settings or log pane."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Viewport** renders the visible rows and a buffer.",
+          "**Row height** determines the offset for a requested index."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Windowed rows in J3LogViewer",
       "states": [
         "Windowed rows",
         "Empty list"
       ],
       "related": [
+        "j3badge",
+        "j3chip",
+        "j3status",
+        "j3avatar",
+        "j3stat",
+        "j3statlist",
         "j3list",
-        "j3listrow",
-        "j3activityrow"
+        "j3listrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3waitstate": {
       "id": "j3waitstate",
@@ -3690,17 +7073,39 @@
       "usage": "Name the missing condition. Do not offer a retry button when the user must wait for another person.",
       "onPhones": "The message stays centred inside the available panel.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Describe the task that is still running."
+        ],
+        "dont": [
+          "Do not rely on colour alone to explain a result."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "**Status** names the pending work.",
+          "**Message** explains what needs to happen next."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
-        "j3emptystate",
-        "j3errorstate"
+        "j3alert",
+        "j3banner",
+        "j3toast",
+        "j3progress",
+        "j3routeprogress",
+        "j3loadingindicator",
+        "j3skeleton",
+        "j3emptystate"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3watchlist": {
       "id": "j3watchlist",
@@ -3710,9 +7115,18 @@
       "usage": "Always show the freshness note beside the tabs so readers know when quotes updated.",
       "onPhones": "Swipe the market tabs to change filters without compressing asset values.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Always show the freshness note beside the tabs so readers know when quotes updated."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Market summaries sit above the filter tabs. Each row pairs an asset with its balance and change."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Watchlist tab",
         "Stale feed",
@@ -3720,11 +7134,29 @@
         "Error"
       ],
       "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
         "j3fxrate",
         "j3fxconverter",
         "j3assetrow"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Choose a market tab."
+          ],
+          [
+            "Enter Space",
+            "Inspect a tracked asset."
+          ]
+        ],
+        "notes": []
+      }
     },
     "j3wizard": {
       "id": "j3wizard",
@@ -3741,16 +7173,35 @@
           "Don’t drop user inputs when clicking Back."
         ]
       },
+      "anatomy": {
+        "parts": [
+          "**Step indicator** marks progress.",
+          "**Current step** holds the editable fields.",
+          "**Actions** move back or continue."
+        ],
+        "note": null
+      },
+      "examplesTitle": "Busy Next step (validating before advancing)",
       "states": [
         "Step 1 (Back disabled)",
         "Busy Next (12 px arc)",
         "Final step"
       ],
       "related": [
-        "j3field",
-        "j3fieldset"
+        "j3textfield",
+        "j3textarea",
+        "j3numberfield",
+        "j3searchfield",
+        "j3taginput",
+        "j3inlineedit",
+        "j3checkbox",
+        "j3radiogroup"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      }
     },
     "j3workspaceswitcher": {
       "id": "j3workspaceswitcher",
@@ -3760,25 +7211,58 @@
       "usage": "The selected key belongs to the parent. Use select for routing and keep the current workspace visible.",
       "onPhones": "Search the workspace sheet and tap the destination to switch.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Show the current workspace before the list opens."
+        ],
+        "dont": [
+          "Do not use a navigation label for an unrelated command."
+        ]
       },
+      "anatomy": {
+        "parts": [
+          "A labelled list uses stable workspace keys. Supply the current key and update it when the choice changes."
+        ],
+        "note": null
+      },
+      "examplesTitle": "In context",
       "states": [
         "The component has one state; the examples above show it."
       ],
       "related": [
         "j3appbar",
         "j3sidebarnav",
-        "j3skiplink"
+        "j3skiplink",
+        "j3tabs",
+        "j3breadcrumbs",
+        "j3pagination",
+        "j3toolbar",
+        "j3disclosure"
       ],
-      "change": null
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "↓ ↑",
+            "Move through enabled options."
+          ],
+          [
+            "Enter",
+            "Select the current option."
+          ],
+          [
+            "Escape",
+            "Close and return to the trigger."
+          ]
+        ],
+        "notes": []
+      }
     }
   },
   "pages": {
     "app-chatgpt": {
       "id": "app-chatgpt",
       "title": "ChatGPT",
-      "description": "ChatGPT desktop Appearance dark-theme presets imported via Settings > Appearance preset strings or manual values.",
+      "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
       "sections": [
         {
           "id": "overview",
@@ -3988,7 +7472,7 @@
     "app-orca": {
       "id": "app-orca",
       "title": "Orca",
-      "description": "Orca app, editor and terminal theme.",
+      "description": "Orca app, editor and terminal theme from the canonical palette.",
       "sections": [
         {
           "id": "overview",
@@ -4565,7 +8049,7 @@
             "J3BarcodeLabel: Print a product barcode or carton mark with the carton label layout.",
             "J3DocumentCard: Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.",
             "J3DocumentGallery: Browse, filter and multi-select hundreds of documents in grid or list view using virtual scrolling and lazy thumbnails.",
-            "J3DocumentViewer: Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare, and a page and zoom kept with the browser history entry.",
+            "J3DocumentViewer: Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
             "J3FileBrowser: Browse nested files beside a detail pane.",
             "J3ImageViewer: Inspect photos and receipts with wheel, pinch and double-tap zoom, drag pan with inertia, a zoomed minimap, rotate, swipe navigation and an info panel.",
             "J3Lightbox: Inspect an image at a larger size without losing the current page.",

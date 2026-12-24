@@ -298,6 +298,35 @@ test("J3Breadcrumbs Focused link: Tab draws the C0 link ring and the full underl
   await expect(page.locator("#picked")).toHaveText(JSON.stringify({ label: "Home", href: "#home" }));
 });
 
+test("J3Breadcrumbs link keeps a LinkText underline under the pointer and on focus in forced colours", verification({
+  component: "j3breadcrumbs", category: "appearance",
+  states: ["default-trail", "focused-link"], variants: ["forced-colours"],
+  note: "Chromium forcedColors: active emulation with a real pointer and real focus: the link has a real underline in the system LinkText at rest, on hover and on focus, because forced colours drop the gradient strip. No Windows High Contrast run.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const system = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "color: LinkText; forced-color-adjust: none";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  expect(system, "LinkText differs from v5 link").not.toBe(V138.link);
+  const link = root.locator("#crumbs a");
+  const underline = () => link.evaluate(el => {
+    const { textDecorationLine: line, textDecorationColor: color, backgroundImage: image } = getComputedStyle(el);
+    return { line, color, image };
+  });
+  const expected = { line: "underline", color: system, image: "none" };
+  expect(await underline(), "at rest").toEqual(expected);
+  await link.hover();
+  expect(await underline(), "hover").toEqual(expected);
+  await page.mouse.move(0, 0);
+  await link.focus();
+  expect(await underline(), "focus").toEqual(expected);
+});
+
 test("J3Breadcrumbs External link: renders inline arrow with link-icon gap, shortens underline before the arrow, and keeps accessible suffix", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["external-link"],

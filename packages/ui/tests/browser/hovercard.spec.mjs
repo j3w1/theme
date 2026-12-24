@@ -18,6 +18,15 @@ const colour = (root, name) => root.evaluate((el, token) => {
   return value;
 }, name);
 
+/** The system's LinkText as the browser computes it. */
+const linkText = page => page.evaluate(() => {
+  const probe = document.body.appendChild(document.createElement("i"));
+  probe.style.cssText = "color: LinkText; forced-color-adjust: none";
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+});
+
 const rect = locator => locator.evaluate(el => {
   const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
   return { left, top, right, bottom, width, height };
@@ -231,6 +240,57 @@ test("J3HoverCard brightens a plain bold title and leaves the tone of a J3Text a
   await expect(card.locator("#tone-title")).toHaveCSS("color", await colour(root, "--color-v5-heading"));
   await expect(card.locator("#tone-text")).toHaveCSS("color", await colour(root, "--color-v5-text"));
   await expect(card.locator("#tone-stat > strong")).toHaveCSS("color", await colour(root, "--color-v5-danger"));
+});
+
+test("J3HoverCard lets a normal, bright or violet J3Text paragraph or code keep its own tone", verification({
+  component: "j3hovercard",
+  category: "appearance",
+  states: ["open"],
+  variants: ["text-tones"],
+  note: "Chromium computed colours inside an open card, against v1.38's cascade: .j3-text.normal, .bright and .violet (html:1046, 1047, 3044) beat the card's own p and code colours (html:2560, 2546); a status tone does not (html:498), and a plain p or code takes the card's colour.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  const card = cardOf(root, "hc-tones");
+  await root.locator("#trigger-tones").focus();
+  await expect.poll(() => isOpen(card)).toBe(true);
+  const ink = { text: "--color-v5-text", heading: "--color-v5-heading", violet: "--color-v5-violet" };
+  for (const name of Object.keys(ink)) ink[name] = await colour(root, ink[name]);
+  const expected = {
+    p: { plain: ink.text, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.text },
+    code: { plain: ink.heading, normal: ink.text, bright: ink.heading, violet: ink.violet, ok: ink.heading },
+  };
+  for (const [kind, tones] of Object.entries(expected)) {
+    for (const [tone, value] of Object.entries(tones)) {
+      await expect(card.locator(`#tone-${kind}-${tone}`), `${kind} ${tone}`).toHaveCSS("color", value);
+    }
+  }
+});
+
+test("J3HoverCard's trigger link keeps a LinkText underline under the pointer and on focus in forced colours", verification({
+  component: "j3hovercard",
+  category: "appearance",
+  states: ["closed", "open"],
+  variants: ["forced-colours"],
+  note: "Chromium forcedColors: active emulation with a real pointer and real focus: the link has a real underline in the system LinkText at rest, on hover and on focus, because forced colours drop the gradient strip. No Windows High Contrast run.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const system = await linkText(page);
+  expect(system, "LinkText differs from v5 link").not.toBe(await colour(root, "--color-v5-link"));
+  const link = root.locator("#trigger-accent");
+  const underline = () => link.evaluate(el => {
+    const { textDecorationLine: line, textDecorationColor: color, backgroundImage: image } = getComputedStyle(el);
+    return { line, color, image };
+  });
+  const expected = { line: "underline", color: system, image: "none" };
+  expect(await underline(), "at rest").toEqual(expected);
+  await link.hover();
+  expect(await underline(), "hover").toEqual(expected);
+  await page.mouse.move(0, 0);
+  await link.focus();
+  expect(await underline(), "focus").toEqual(expected);
 });
 
 test.describe("reduced motion", () => {
@@ -529,6 +589,20 @@ test.describe("touch phone sheet scrolling and focus", () => {
     await expect(card).toHaveCount(0);
     expect(await swipe()).toBeGreaterThan(0);
     await cdp.detach();
+  });
+
+  test("J3HoverCard phone sheet opened through its open prop has its own padding from its first frame under reduced motion", verification({
+    component: "j3hovercard",
+    category: "motion",
+    states: ["open"],
+    variants: ["sheet", "reduced-motion", "open-prop"],
+    note: "Chromium mobile emulation (412x900, hasTouch, isMobile), J3Provider motion reduce: a new card opened through its open prop is shown before it is marked as a sheet. Its computed padding, frame by frame. The same opening with every property transitioning again shows the anchored card's 10 px first, so the check can see the fault.",
+  }), async ({ page }) => {
+    await fixture(page);
+    expect(await page.evaluate(() => window.hcOpenByProp())).toEqual(Array(6).fill("12px"));
+    await page.addStyleTag({ content: ".j3-hovercard { transition-property: all; }" });
+    const old = await page.evaluate(() => window.hcOpenByProp());
+    expect([old[0], old.at(-1)]).toEqual(["10px", "12px"]);
   });
 
   test("J3HoverCard phone sheet: keyboard focus opens the same sheet as a tap", verification({

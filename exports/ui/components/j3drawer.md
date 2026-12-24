@@ -44,6 +44,12 @@ The panel opens from the end on desktop and from the bottom on a phone. Escape r
 
 Swipe the header to dismiss or tap Close. The content scrolls independently.
 
+### Anatomy
+
+1. **Title** and close action stay at the top.
+2. **Body** scrolls independently.
+3. **Footer keeps** actions within reach.
+
 ## States
 
 - Right side (320 px)
@@ -51,7 +57,7 @@ Swipe the header to dismiss or tap Close. The content scrolls independently.
 
 ## Keyboard
 
-Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.
+Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.
 
 ## Accessibility
 
@@ -66,25 +72,25 @@ A full-height modal side panel built on J3Dialog (role dialog, aria-modal true, 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `side` | `"right" \| "left"` | No | `"right"` |
-| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
-| `persistent` | `boolean` | No | `false` |
-| `busy` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `busy` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `header-actions` | `scope: { close: () => void }` |
-| `footer` | `scope: { close: () => void }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `header-actions` | `scope: { close: () => void }` | — |
+| `footer` | `scope: { close: () => void }` | Content below the main body. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
 
 | Method | Parameters | Returns |
 | --- | --- | --- |
@@ -105,3 +111,6 @@ Import from `@j3w1/ui`.
 - [J3Dialog](https://j3w1.github.io/theme/components/j3dialog/)
 - [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
 - [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
+- [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
+- [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
+- [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)

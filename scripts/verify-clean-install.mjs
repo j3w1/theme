@@ -149,6 +149,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
   J3FxConverter: 33 * 1024, // measured 30488 B (+10 % = 33537 B, next KiB; composes J3Select, J3Button, J3CurrencyCoin, J3Money, J3Skeleton, and J3ErrorState)
   J3AssetRow: 9 * 1024, // measured 8067 B (+10 % = 8874 B, next KiB; composes J3CurrencyCoin, J3Money, J3Status change pill, mini sparkline, and J3Skeleton)
+  J3Watchlist: 26 * 1024, // measured 23930 B (+10 % = 26323 B, next KiB; composes J3Tabs, J3AssetRow, J3Status change pill, J3Skeleton, and J3ErrorState)
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
   J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
   J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
@@ -165,6 +166,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
   J3DataTable: 42 * 1024, // measured 39100 B in hosted clean-install-proof (run 51464255825); the theme lead kept 42 KiB, although +10 % = 43010 B would round up to 43 KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match
   J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
+  J3ChatRow: 15 * 1024, // measured 13913 B (+10 % = 15305 B, next KiB): composes J3Button, J3Icon, J3Status, J3Tooltip, row-url and useRowActions
+  J3Composer: 17 * 1024, // measured 15364 B (+10 % = 16901 B, next KiB): composes J3Button, J3Icon, J3ScrollArea and useTextModel
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
   J3BarcodeLabel: 11 * 1024, // measured 9724 B (+10 % = 10697 B, next KiB): includes zero-dependency CODE128 auto encoder, pHYs PNG dpi writer, SVG recorder and local logo crop
@@ -172,8 +175,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   J3DocumentViewer: 36 * 1024, // measured 33137 B in hosted clean-install-proof (run 51483703339, single import, gzip 9; +10 % = 36450.7 B, next KiB); composes J3ShortcutsDialog, J3Card, J3Button, J3CopyButton, J3SearchField, J3ScrollArea, J3Badge, J3Match, J3EmptyState, J3ErrorState, J3Skeleton and the shared viewer motion
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
-  J3ImageViewer: 30 * 1024, // measured 27718 B hosted CI 159018037433 (+10 % = 30489.8 B, next KiB); composes J3Card, J3Button, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
-  J3Lightbox: 23 * 1024, // measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); composes J3Dialog -> J3ScrollArea, J3Button and J3Icon
+  J3ImageViewer: 30 * 1024, // measured 27770 B hosted on e354f302 (+10 % = 30547 B, next KiB), before J3IconButton (about 176 B more); composes J3Card, J3Button, J3IconButton, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
+  J3Lightbox: 23 * 1024, // measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); 21474 B hosted on e354f302, before J3IconButton (about 176 B more); composes J3Dialog -> J3ScrollArea, J3IconButton -> J3Button and J3Icon
   J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
   J3TextViewer: 31 * 1024, // measured 28612 B hosted CI 158989406032 (+10 % = 31473.2 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState, J3ErrorState and J3ShortcutsDialog
   // C6 components (C5/C6 coordinator).
@@ -784,6 +787,8 @@ export default defineConfig({
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
       <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
+      <J3ChatRow name="Lin · Yiwu supplier" time="10:31" preview="今天可以发货。" unread :count="2" pinned @select="() => undefined" @activate="() => undefined" />
+      <J3Composer model-value="Las cajas salen hoy." label="Reply" state="draft" emoji attach camera voice @send="(text: string) => text.length" @attach="() => undefined" @record="() => undefined" />
     </J3Stack>
   </J3Provider>
 </template>
@@ -1020,6 +1025,8 @@ import {
 // C4 components: one import type statement each (C4 coordinator).
 import type { J3MessageBubbleProps, J3MessageBubbleState, J3MessagePosition } from "@j3w1/ui";
 import type { J3MessageItem, J3MessageListProps } from "@j3w1/ui";
+import type { J3ChatRowDelivery, J3ChatRowEvents, J3ChatRowMedia, J3ChatRowProps, J3ChatRowSlots } from "@j3w1/ui";
+import type { J3ComposerEvents, J3ComposerMethods, J3ComposerProps, J3ComposerSlots, J3ComposerState } from "@j3w1/ui";
 
 declare module "@j3w1/ui" {
   interface J3ProviderProps {
@@ -1681,6 +1688,19 @@ export const messageItem: J3MessageItem = { id: 1, day: "Today", sender: "Ana", 
 export const messageListProps: J3MessageListProps = { messages: [messageItem], typing: "Ana", unread: 1, unreadCount: 1, height: 240, selection: true, selected: [1] };
 // @ts-expect-error J3MessageList height is a number.
 export const messageListBadHeight: J3MessageListProps = { height: "240px" };
+export const chatRowMedia: J3ChatRowMedia = "photo";
+export const chatRowDelivery: J3ChatRowDelivery = "read";
+export const chatRowProps: J3ChatRowProps = { name: "Lin", time: "10:31", preview: "Ships today", own: true, delivery: chatRowDelivery, media: chatRowMedia, unread: true, count: 2, pinned: true, muted: false, selected: false, archived: false };
+export type ChatRowCheck = [J3ChatRowEvents, J3ChatRowSlots];
+// @ts-expect-error J3ChatRow media is a closed list.
+export const chatRowBadMedia: J3ChatRowProps = { media: "audio" };
+// @ts-expect-error J3ChatRow delivery is a closed list.
+export const chatRowBadDelivery: J3ChatRowProps = { delivery: "failed" };
+export const composerState: J3ComposerState = "proposed";
+export const composerProps: J3ComposerProps = { modelValue: "Reply", label: "Reply", state: composerState, placeholder: "Message", disabled: false, loading: false, attach: true, camera: true, emoji: true, voice: true, readonly: false, lang: "es" };
+export type ComposerCheck = [J3ComposerEvents, J3ComposerSlots, J3ComposerMethods];
+// @ts-expect-error J3Composer attach is a boolean.
+export const composerBadAttach: J3ComposerProps = { attach: "yes" };
 // @ts-expect-error Layout justify takes CSS keywords, not the shorthand "between".
 export const shorthand: J3LayoutJustify = "between";
 // @ts-expect-error J3Icon has no colour of its own; its container supplies the role.

@@ -96,6 +96,7 @@
   { "id": "j3fxrate", "group": "Finance > Markets", "route": "/components/j3fxrate/" },
   { "id": "j3fxconverter", "group": "Finance > Markets", "route": "/components/j3fxconverter/" },
   { "id": "j3assetrow", "group": "Finance > Markets", "route": "/components/j3assetrow/" },
+  { "id": "j3watchlist", "group": "Finance > Markets", "route": "/components/j3watchlist/" },
   { "id": "j3timerange", "group": "Finance > Markets", "route": "/components/j3timerange/" },
   { "id": "j3ledger", "group": "Finance > Ledger", "route": "/components/j3ledger/" },
   { "id": "j3reconcile", "group": "Finance > Ledger", "route": "/components/j3reconcile/" },
@@ -146,5 +147,7 @@
   { "id": "j3hovercard", "group": "Overlays > Floating", "route": "/components/j3hovercard/" },
   { "id": "j3shortcutsdialog", "group": "Overlays > Dialogs", "route": "/components/j3shortcutsdialog/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
-  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
+  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" },
+  { "id": "j3chatrow", "group": "Messaging > Conversations", "route": "/components/j3chatrow/" },
+  { "id": "j3composer", "group": "Messaging > Conversations", "route": "/components/j3composer/" }
 ]

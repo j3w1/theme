@@ -108,6 +108,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3fxrate brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fxrate.md)
 - [j3fxconverter brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3fxconverter.md)
 - [j3assetrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3assetrow.md)
+- [j3watchlist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3watchlist.md)
 - [j3timerange brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3timerange.md)
 - [j3ledger brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3ledger.md)
 - [j3reconcile brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3reconcile.md)
@@ -159,5 +160,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3shortcutsdialog brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3shortcutsdialog.md)
 - [j3messagelist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagelist.md)
 - [j3messagebubble brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagebubble.md)
+- [j3chatrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chatrow.md)
+- [j3composer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3composer.md)
 
 Run `j3w1-ui check` before finishing consumer work.
