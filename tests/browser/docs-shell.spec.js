@@ -798,6 +798,30 @@ test(
   },
 );
 
+test(
+  "a still picture beside the main example is drawn in place and is not in Show code",
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
+    const frame = page.locator("#example .docs-example");
+    const still = frame.locator("> .docs-stage");
+    await expect(still).toHaveCount(1);
+    await expect(still).toHaveAttribute("inert", "");
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    await frame.locator(".docs-example-live button").first().click();
+    await expect(page.locator(":popover-open")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    await frame.getByRole("button", { name: "Show code" }).click();
+    const code = frame.locator(".j3-example-frame-code");
+    await expect(code).toContainText("J3Popover");
+    await expect(code).not.toContainText("Stage");
+  },
+);
+
 // The part of a component that a held cell paints, and the element that takes the focus when that is another one.
 const HELD_PARTS = [
   [".j3-split-button-main"],

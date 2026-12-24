@@ -18,6 +18,9 @@ const stateModules = import.meta.glob<ExampleModule>("../../../packages/ui/examp
 // A gallery page's own sample, where it differs from the one on the component's page.
 const galleryModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/gallery/*.vue");
 
+// v1.38's still, open picture beside a page's main example (A357). "Show code" prints the main example only.
+const stillModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/still/*.vue");
+
 function byName(found: Record<string, () => Promise<ExampleModule>>): Record<string, Component> {
   const components: Record<string, Component> = {};
   for (const [filePath, load] of Object.entries(found)) {
@@ -29,6 +32,7 @@ function byName(found: Record<string, () => Promise<ExampleModule>>): Record<str
 
 const EXAMPLE_COMPONENTS = byName(modules);
 const GALLERY_COMPONENTS = byName(galleryModules);
+const STILL_COMPONENTS = byName(stillModules);
 const SECTION_COMPONENTS = { context: byName(contextModules), states: byName(stateModules) };
 
 export interface ExampleContext {
@@ -44,6 +48,11 @@ export function resolveExampleComponent(name: string): Component | null {
 export function resolveSectionExample(name: string, section: "context" | "states"): Component | null {
   const components = SECTION_COMPONENTS[section];
   return Object.hasOwn(components, name) ? components[name] : null;
+}
+
+/** Return the still picture beside a component page's main example, if it has one. */
+export function resolveStillExample(name: string): Component | null {
+  return Object.hasOwn(STILL_COMPONENTS, name) ? STILL_COMPONENTS[name] : null;
 }
 
 /** Return the sample a gallery page shows for a component: its own one, or else the component page's. */
