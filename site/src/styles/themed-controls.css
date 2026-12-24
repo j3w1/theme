@@ -7,10 +7,10 @@
    each rule at its old specificity and away from component classes. */
 :where([data-j3w1-controls] *)[hidden] { display:none!important; }
 :where([data-j3w1-controls] *):where(button,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea):where(:not([class])) { min-height:var(--density-control-height,24px); padding:var(--space-8) var(--density-control-padding-x,8px); border:var(--border-width-default) solid var(--color-border-control); border-radius:var(--radius-none); background:var(--color-surface-input); color:var(--color-text-default); font:inherit; }
-/* Single-line controls take their height from density.<mode>.control-height, so
+/* Single-line controls take their height from density.compact.control-height, so
    the block padding has to yield to it. Fixed block padding plus the line box
-   already exceeded both control heights, which made compact render identically
-   to comfortable and left density.<mode>.control-padding-x unread. A textarea
+   already exceeds the control height, which would leave
+   density.compact.control-padding-x unread. A textarea
    keeps its padding: it is multi-line and has no single control height to sit in. */
 :where([data-j3w1-controls] *):where(button,input:not([type="checkbox"]):not([type="radio"]):not([type="range"])):where(:not([class])) { padding-block:0; }
 :where([data-j3w1-controls] *):where(button,input,textarea):where(:not([class])):focus-visible { outline:var(--focus-ring); outline-offset:var(--focus-offset); }

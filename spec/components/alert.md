@@ -24,7 +24,7 @@ variants:
     name: Neutral
   - id: dismissible
     name: Dismissible
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

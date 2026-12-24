@@ -2729,31 +2729,6 @@
       "surface": "interface-colours",
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
-    "density.comfortable.control-height": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
-    },
-    "density.comfortable.gap": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
-    },
-    "density.comfortable.icon": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
-    },
-    "density.comfortable.row-height": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (geometry, spacing, motion, layout or breakpoints)."
-    },
     "density.compact.control-height": {
       "state": "out-of-scope",
       "surface": "outside-chatgpt",

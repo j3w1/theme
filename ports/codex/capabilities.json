@@ -2709,31 +2709,6 @@
       "surface": "outside-codex",
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
-    "density.comfortable.control-height": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "density.comfortable.gap": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "density.comfortable.icon": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "density.comfortable.row-height": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
     "density.compact.control-height": {
       "state": "out-of-scope",
       "surface": "outside-codex",

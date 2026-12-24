@@ -22,7 +22,7 @@ variants:
   - id: with-meta
     name: With metadata
     description: A trailing metadata column in text.muted that switches to the on-fill text when selected.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

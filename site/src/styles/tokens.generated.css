@@ -580,11 +580,6 @@
     --density-compact-control-padding-x: 8px;
     --density-compact-icon: 12px;
     --density-compact-gap: 2px;
-    --density-comfortable-control-height: 32px;
-    --density-comfortable-row-height: 36px;
-    --density-comfortable-control-padding-x: 12px;
-    --density-comfortable-icon: 16px;
-    --density-comfortable-gap: 4px;
     --focus-ring: 1px dashed #e53935;
     --focus-ring-container: 2px solid #ffa2a7;
     --focus-ring-contrast: 1px dashed #ffa2a7;
@@ -1088,12 +1083,5 @@
     --density-control-padding-x: 8px;
     --density-icon: 12px;
     --density-gap: 2px;
-  }
-  [data-density="comfortable"] {
-    --density-control-height: 32px;
-    --density-row-height: 36px;
-    --density-control-padding-x: 12px;
-    --density-icon: 16px;
-    --density-gap: 4px;
   }
 }

@@ -2705,31 +2705,6 @@
       "surface": "outside-claude",
       "reason": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
     },
-    "density.comfortable.control-height": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.gap": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.icon": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
-    "density.comfortable.row-height": {
-      "state": "out-of-scope",
-      "surface": "outside-claude",
-      "reason": "Not a colour; a Claude Code theme carries colours only."
-    },
     "density.compact.control-height": {
       "state": "out-of-scope",
       "surface": "outside-claude",

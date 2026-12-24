@@ -59,8 +59,6 @@ SOFTWARE.
   --color-text-disabled: #a3676b;
   --color-text-muted: #d4868b;
   --color-text-placeholder: #bd787d;
-  --density-comfortable-control-height: 32px;
-  --density-comfortable-control-padding-x: 12px;
   --density-compact-control-height: 24px;
   --density-compact-control-padding-x: 8px;
   --focus-offset: -2px;
@@ -79,8 +77,4 @@ SOFTWARE.
 .j3w1-recipe, .j3w1-recipe[data-density="compact"] {
   --density-control-height: var(--density-compact-control-height);
   --density-control-padding-x: var(--density-compact-control-padding-x);
-}
-.j3w1-recipe[data-density="comfortable"] {
-  --density-control-height: var(--density-comfortable-control-height);
-  --density-control-padding-x: var(--density-comfortable-control-padding-x);
 }

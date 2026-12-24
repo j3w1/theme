@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-PzwDWowwF1F8aygGPufaF/RHRBx6ESxIXO2OrBFjJYQ=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-n4OKdBMGT0UgfBLbbqTCFictpnf8PR6cSYx3jpGF3pw=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -481,11 +481,6 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `density.compact.control-padding-x` | `--density-compact-control-padding-x` | `8px` | observed | use |
 | `density.compact.icon` | `--density-compact-icon` | `12px` | observed | use |
 | `density.compact.gap` | `--density-compact-gap` | `2px` | observed | use |
-| `density.comfortable.control-height` | `--density-comfortable-control-height` | `32px` | observed | use |
-| `density.comfortable.row-height` | `--density-comfortable-row-height` | `36px` | observed | use |
-| `density.comfortable.control-padding-x` | `--density-comfortable-control-padding-x` | `12px` | observed | use |
-| `density.comfortable.icon` | `--density-comfortable-icon` | `16px` | observed | use |
-| `density.comfortable.gap` | `--density-comfortable-gap` | `4px` | observed | use |
 
 ## focus
 

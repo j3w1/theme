@@ -345,7 +345,7 @@
       ".theme-dark .prompt input.prompt-input | padding-inline-start",
       ".theme-dark .prompt .suggestion-item | padding-inline"
     ],
-    "density.comfortable.control-height": [
+    "space.32": [
       ".theme-dark .prompt input.prompt-input | min-height"
     ],
     "focus.ring": [
@@ -904,10 +904,6 @@
     "color.v5.xiaohongshu": "color.v5.xiaohongshu: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.yape": "color.v5.yape: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.zebra": "color.v5.zebra: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "density.comfortable.control-padding-x": "density.comfortable.control-padding-x: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
-    "density.comfortable.gap": "density.comfortable.gap: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
-    "density.comfortable.icon": "density.comfortable.icon: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
-    "density.comfortable.row-height": "density.comfortable.row-height: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "density.compact.control-height": "density.compact.control-height: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "density.compact.gap": "density.compact.gap: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "density.compact.icon": "density.compact.icon: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
@@ -958,7 +954,6 @@
     "space.16": "space.16: native spacing retained except the explicitly mapped compact prompt padding.",
     "space.2": "space.2: native spacing retained except the explicitly mapped compact prompt padding.",
     "space.24": "space.24: native spacing retained except the explicitly mapped compact prompt padding.",
-    "space.32": "space.32: native spacing retained except the explicitly mapped compact prompt padding.",
     "space.48": "space.48: native spacing retained except the explicitly mapped compact prompt padding.",
     "space.8": "space.8: native spacing retained except the explicitly mapped compact prompt padding.",
     "v5.motion.busy-turn": "v5.motion.busy-turn: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",

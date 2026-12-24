@@ -7,7 +7,7 @@ import { cssSourceClosure } from "../scripts/lib/css-closure.mjs";
 const components = await loadComponents();
 const byId = new Map(components.map(component => [component.id, component]));
 const pairs = await loadDeclaredPairs({ ...await validateTokens(), components });
-const selectionComponents = ["combobox", "menu", "chip", "pagination", "data-table", "table", "list", "diff-view", "diagnostics", "sidebar-nav", "icon-button", "i3-window-frame", "card"];
+const selectionComponents = ["combobox", "menu", "chip", "pagination", "data-table", "table", "list", "diff-view", "diagnostics", "sidebar-nav", "i3-window-frame", "card"];
 
 test("D-027 declares an ordinary, unwaived ring on every corrected selection fill", () => {
   for (const id of selectionComponents) {

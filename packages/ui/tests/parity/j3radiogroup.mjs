@@ -25,6 +25,8 @@ export default {
     // The usage specimen's options, choice and help; the legend comes from each v1.38 specimen.
     props: { id: "parity-radio", items: sortOrder, modelValue: "Newest first", hint: "Arrow keys move and choose. Tab leaves the group." },
     copy: { legend: { part: "legend", text: true } },
+    // The help line wraps at the specimen's container width, so the kit gets the same (A15, A248).
+    width: "container",
   },
   parts: {
     root: ":scope",
@@ -46,14 +48,5 @@ export default {
       props: { items: ["Release now", "Schedule for later"], modelValue: null, hint: null, error: "Choose when to publish." },
     },
   },
-  allow: [
-    {
-      id: "a69-wrapped-label-row-growth",
-      kind: "named",
-      ruling: "Analyst A69(1) (WCAG 1.4.4): single-line radio rows stay 24 px at every text scale matching v1.38; wrapped long labels at scale 2 on narrow widths grow by each extra line so lines never overlap neighbours",
-      cause: "WCAG 1.4.4 wrapped label grows; v1.38 overlaps neighbours",
-      removalTrigger: "permanent",
-      scope: { states: ["rest", "hover", "pressed", "focus", "error"], widths: [412], scales: [2] },
-    },
-  ],
+  allow: [],
 };

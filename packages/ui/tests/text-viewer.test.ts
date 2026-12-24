@@ -31,7 +31,7 @@ describe("J3TextViewer states", () => {
     expect(wrapper!.findAll('.j3-text-viewer-number[aria-hidden="true"]')).toHaveLength(4);
     expect(wrapper!.get(".j3-text-viewer-scroll [aria-label]").attributes("aria-label")).toBe("note.txt text");
     expect(wrapper!.get(".j3-text-viewer-body").classes()).toContain("j3-text-viewer-body--wrap");
-    expect(wrapper!.text()).not.toContain("?");
+    expect(button("?").attributes("aria-label")).toBe("Keyboard shortcuts");
   });
 
   it("shows loading, then the error, then the empty card, in that order of precedence", async () => {
@@ -125,7 +125,8 @@ describe("J3TextViewer controls", () => {
     }
     const input = wrapper!.get("input").element;
     expect((await key("f", {}, input)).defaultPrevented).toBe(false);
-    expect((await key("?")).defaultPrevented).toBe(false);
+    expect((await key("?", { ctrlKey: true })).defaultPrevented).toBe(false);
+    expect((await key("?", {}, input)).defaultPrevented).toBe(false);
     await key("w", { repeat: true });
     expect(button("Wrap").attributes("aria-pressed")).toBe("true");
     expect(wrapper!.classes()).not.toContain("j3-text-viewer--fullscreen");
@@ -137,6 +138,54 @@ describe("J3TextViewer controls", () => {
     await wrapper!.setProps({ loading: true });
     await wrapper!.setProps({ loading: false });
     expect(wrapper!.classes()).not.toContain("j3-text-viewer--fullscreen");
+  });
+
+  const sheet = () => wrapper!.get<HTMLDialogElement>("dialog.j3-shortcuts-dialog");
+
+  it("opens the shortcuts sheet from its button and with ?, and closes it with ? and Close", async () => {
+    show();
+    const help = wrapper!.get<HTMLElement>("button.j3-text-viewer-help");
+    expect(help.attributes()).toMatchObject({ "aria-label": "Keyboard shortcuts", "aria-haspopup": "dialog", "aria-keyshortcuts": "?" });
+    expect(sheet().find(".j3-dialog-content").exists()).toBe(false);
+    help.element.focus();
+    await help.trigger("click");
+    await vi.waitFor(() => expect(sheet().element.contains(document.activeElement)).toBe(true));
+    expect(sheet().findAll(".j3-shortcuts-dialog-row").map(row => [
+      row.get(".j3-shortcuts-dialog-label").text(), ...row.findAll("kbd").map(item => item.text()),
+    ])).toEqual([
+      ["Adjust text size", "+", "−"], ["Toggle word wrap", "W"], ["Toggle full screen", "F"], ["Show keyboard shortcuts", "?"],
+    ]);
+    expect((await key("?", {}, document.activeElement!)).defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(sheet().element.open).toBe(false));
+    expect(document.activeElement).toBe(help.element);
+    expect((await key("?", { shiftKey: true })).defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(sheet().element.open).toBe(true));
+    await key("?", { repeat: true }, document.activeElement!);
+    expect(sheet().element.open).toBe(true);
+    await sheet().get(".j3-dialog-close").trigger("click");
+    await vi.waitFor(() => expect(sheet().element.open).toBe(false));
+  });
+
+  it("keeps the viewer still behind the sheet", async () => {
+    show();
+    await key("?");
+    await vi.waitFor(() => expect(sheet().element.open).toBe(true));
+    for (const name of ["w", "f", "+", "-"]) {
+      expect((await key(name, {}, document.activeElement!)).defaultPrevented).toBe(false);
+    }
+    expect(button("Wrap").attributes("aria-pressed")).toBe("true");
+    expect(size()).toBe("0.75rem");
+    expect(wrapper!.classes()).not.toContain("j3-text-viewer--fullscreen");
+  });
+
+  it("does not bring the sheet back when the text goes away and returns", async () => {
+    show();
+    await key("?");
+    await vi.waitFor(() => expect(sheet().element.open).toBe(true));
+    await wrapper!.setProps({ loading: true });
+    await wrapper!.setProps({ loading: false });
+    expect(sheet().find(".j3-dialog-content").exists()).toBe(false);
+    expect(document.documentElement.style.getPropertyValue("overflow")).toBe("");
   });
 
   it("copies the whole text", async () => {

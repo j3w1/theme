@@ -778,6 +778,53 @@ Import from `@j3w1/ui`.
 | `select` | `option: J3SplitButtonOption` |
 | `update:open` | `open: boolean` |
 
+## J3IconButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `label` | `string` | Yes | — |
+| `icon` | `string` | No | — |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) |
+
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
+
+## J3Link
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `href` | `string` | No | — |
+| `to` | `J3RouteLocation` | No | — |
+| `label` | `string` | No | — |
+| `external` | `boolean` | No | `false` |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `click` | `event: MouseEvent` |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -870,6 +917,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — |
 | `open` | `boolean` | No | — |
 | `disabled` | `boolean` | No | `false` |
+| `icon` | `string` | No | — |
 | `count` | `string \| number` | No | — |
 | `selectable` | `boolean \| "all"` | No | — |
 

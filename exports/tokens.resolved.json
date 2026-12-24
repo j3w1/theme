@@ -13564,96 +13564,6 @@
             "decisionIds": []
           }
         },
-        "density.comfortable.control-height": {
-          "type": "dimension",
-          "value": {
-            "value": 32,
-            "unit": "px"
-          },
-          "css": "32px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.row-height": {
-          "type": "dimension",
-          "value": {
-            "value": 36,
-            "unit": "px"
-          },
-          "css": "36px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.control-padding-x": {
-          "type": "dimension",
-          "value": {
-            "value": 12,
-            "unit": "px"
-          },
-          "css": "12px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.icon": {
-          "type": "dimension",
-          "value": {
-            "value": 16,
-            "unit": "px"
-          },
-          "css": "16px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.gap": {
-          "type": "dimension",
-          "value": {
-            "value": 4,
-            "unit": "px"
-          },
-          "css": "4px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
-          }
-        },
         "focus.ring": {
           "type": "border",
           "value": {
@@ -14079,7 +13989,7 @@
           "value": 1.8,
           "css": "1.8",
           "aliasOf": null,
-          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact and 1.2px at the 16px comfortable density icon size), stroke=currentColor, no fill.",
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact density icon size), stroke=currentColor, no fill.",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-051",
@@ -29023,96 +28933,6 @@
             "decisionIds": []
           }
         },
-        "density.comfortable.control-height": {
-          "type": "dimension",
-          "value": {
-            "value": 32,
-            "unit": "px"
-          },
-          "css": "32px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "historical-only",
-            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.row-height": {
-          "type": "dimension",
-          "value": {
-            "value": 36,
-            "unit": "px"
-          },
-          "css": "36px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "historical-only",
-            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.control-padding-x": {
-          "type": "dimension",
-          "value": {
-            "value": 12,
-            "unit": "px"
-          },
-          "css": "12px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "historical-only",
-            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.icon": {
-          "type": "dimension",
-          "value": {
-            "value": 16,
-            "unit": "px"
-          },
-          "css": "16px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "historical-only",
-            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.gap": {
-          "type": "dimension",
-          "value": {
-            "value": 4,
-            "unit": "px"
-          },
-          "css": "4px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "historical-only",
-            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
-            "decisionIds": []
-          }
-        },
         "focus.ring": {
           "type": "border",
           "value": {
@@ -29538,7 +29358,7 @@
           "value": 1.8,
           "css": "1.8",
           "aliasOf": null,
-          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact and 1.2px at the 16px comfortable density icon size), stroke=currentColor, no fill.",
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact density icon size), stroke=currentColor, no fill.",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-051",
@@ -44558,96 +44378,6 @@
             "decisionIds": []
           }
         },
-        "density.comfortable.control-height": {
-          "type": "dimension",
-          "value": {
-            "value": 32,
-            "unit": "px"
-          },
-          "css": "32px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "blocked",
-            "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.row-height": {
-          "type": "dimension",
-          "value": {
-            "value": 36,
-            "unit": "px"
-          },
-          "css": "36px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "blocked",
-            "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.control-padding-x": {
-          "type": "dimension",
-          "value": {
-            "value": 12,
-            "unit": "px"
-          },
-          "css": "12px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "blocked",
-            "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.icon": {
-          "type": "dimension",
-          "value": {
-            "value": 16,
-            "unit": "px"
-          },
-          "css": "16px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "blocked",
-            "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": []
-          }
-        },
-        "density.comfortable.gap": {
-          "type": "dimension",
-          "value": {
-            "value": 4,
-            "unit": "px"
-          },
-          "css": "4px",
-          "aliasOf": null,
-          "description": null,
-          "status": "observed",
-          "deprecated": false,
-          "decisionId": null,
-          "eligibility": {
-            "action": "blocked",
-            "reason": "Proposed profile: preview only, not downstream delivery.",
-            "decisionIds": []
-          }
-        },
         "focus.ring": {
           "type": "border",
           "value": {
@@ -45073,7 +44803,7 @@
           "value": 1.8,
           "css": "1.8",
           "aliasOf": null,
-          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact and 1.2px at the 16px comfortable density icon size), stroke=currentColor, no fill.",
+          "description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact density icon size), stroke=currentColor, no fill.",
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-051",
