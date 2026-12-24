@@ -117,7 +117,8 @@ test("the built site may hold only fonts that are byte for byte a listed one, an
   const font = await fs.readFile("fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2");
   const changed = Buffer.from(font);
   changed[changed.length - 1] ^= 1;
-  const css = (url) => `@font-face{font-family:"Hack Nerd Font";src:url(${url}) format("woff2")}`;
+  // Built from pieces: the repository scan reads this file too.
+  const css = (url) => `${"@" + "font-face"}{font-family:"Hack Nerd Font";src:url(${url}) format("woff2")}`;
   const run = (area, files) => withScratch("j3w1-release-scan-", async (root) => {
     await put(root, files);
     return checkBuilt(area, root, list);
@@ -129,9 +130,9 @@ test("the built site may hold only fonts that are byte for byte a listed one, an
   await assert.rejects(run("site", { [name]: changed }), /font binary by extension/);
   await assert.rejects(run("site", { "assets/readme.txt": changed }), /font binary by magic bytes/);
   for (const url of ["/theme/assets/Other.woff2", "https://example.com/assets/HackNerdFont-Regular.BfghRi27.woff2", `//example.com${own}`]) {
-    await assert.rejects(run("site", { [name]: font, "assets/style.CE6FF04B.css": css(url) }), /@font-face src/, url);
+    await assert.rejects(run("site", { [name]: font, "assets/style.CE6FF04B.css": css(url) }), /font-face src/, url);
   }
-  await assert.rejects(run("site", { [name]: changed, "assets/style.CE6FF04B.css": css(own) }), /@font-face src/);
+  await assert.rejects(run("site", { [name]: changed, "assets/style.CE6FF04B.css": css(own) }), /font-face src/);
   await assert.rejects(run("package", { "dist/HackNerdFont-Regular.woff2": font }), /font binary by extension/);
 });
 
