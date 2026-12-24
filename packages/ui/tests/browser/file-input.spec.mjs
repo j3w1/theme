@@ -616,3 +616,89 @@ test("compact Remove stays outside the action row scan alone and inside J3Field 
     await expect(remove).not.toHaveAttribute("data-j3-in-row");
   }
 });
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? "own width, touch" : "own width, mouse", () => {
+    test.use({ hasTouch, viewport: { width: 1000, height: 900 } });
+
+    test("Browse ends the row from 480 px of the field's own width (A298, A300)", verification({
+      component: "j3fileinput", category: "structure", states: ["idle", "disabled", "focus-visible", "truncated"],
+      variants: ["default", "compact", hasTouch ? "touch" : "mouse"],
+      note: "Chromium layout boxes at 448, 479, 479.5, 480 and 520 px, and in a flex row and an inline grid.",
+    }), async ({ page }) => {
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/file-input.ts").then(module => module.mountWidths()));
+      const area = name => page.locator(`[data-case="${name}"]`);
+      const resize = (name, width) => area(name).evaluate((el, width) => { el.style.width = `${width}px`; }, width);
+      const layout = name => area(name).evaluate(el => {
+        const box = selector => el.querySelector(selector).getBoundingClientRect();
+        const card = box(".j3-file-input-drop"), text = box(".j3-file-input-text"), browse = box(".j3-file-input-picker");
+        return {
+          columns: getComputedStyle(el.querySelector(".j3-file-input-drop")).gridTemplateColumns.split(" ").length,
+          beside: browse.left >= text.right && browse.top < text.bottom,
+          below: browse.top >= text.bottom,
+          end: Math.round(card.right - browse.right),
+          inside: browse.right <= card.right && text.right <= card.right,
+        };
+      });
+      const narrow = { columns: 2, beside: false, below: true, inside: true };
+      const wide = { columns: 3, beside: true, below: false, end: 13, inside: true };
+
+      for (const name of ["sized", "disabled"]) {
+        for (const [width, expected] of [[448, narrow], [479, narrow], [479.5, narrow], [480, wide], [520, wide]]) {
+          await resize(name, width);
+          await expect.poll(() => layout(name), `${name} at ${width} px`).toMatchObject(expected);
+        }
+      }
+
+      // Back and forth gives the same layout, and the focused chooser keeps its focus.
+      const chooser = page.getByLabel("Sized");
+      await chooser.focus();
+      const before = await layout("sized");
+      await resize("sized", 460);
+      await expect.poll(() => layout("sized")).toMatchObject(narrow);
+      await expect(chooser).toBeFocused();
+      await resize("sized", 520);
+      await expect.poll(() => layout("sized")).toEqual(before);
+      await expect(chooser).toBeFocused();
+
+      // A long file name stays inside the field and leaves the card as it was.
+      await chooser.setInputFiles({ name: "notes".repeat(30) + ".png", mimeType: "image/png", buffer: Buffer.from("x") });
+      await expect(area("sized").getByRole("listitem")).toHaveCount(1);
+      expect(await layout("sized")).toEqual(before);
+      expect(await area("sized").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+
+      // The compact field keeps its one row.
+      const compact = () => area("compact").locator(".j3-file-input-drop").evaluate(el => [getComputedStyle(el).display, el.offsetHeight]);
+      await resize("compact", 448);
+      const row = await compact();
+      expect(row[0]).toBe("inline-flex");
+      await resize("compact", 520);
+      await expect(area("compact").locator(".j3-file-input--wide")).toHaveCount(1);
+      expect(await compact()).toEqual(row);
+
+      // The default cap never reaches the wide form.
+      expect(await area("capped").locator(".j3-file-input").evaluate(el => el.getBoundingClientRect().width)).toBe(448);
+      expect(await layout("capped")).toMatchObject(narrow);
+
+      // A parent that shrinks to its content still gets the content's width: icon, gap, text, padding and border.
+      for (const name of ["flex", "inline-grid"]) {
+        const [field, text] = await area(name).evaluate(el => [".j3-file-input", ".j3-file-input-text"]
+          .map(selector => el.querySelector(selector).getBoundingClientRect().width));
+        expect(text, name).toBeGreaterThan(100);
+        expect(Math.abs(field - (32 + 12 + text + 24 + 2)), `${name}: ${field} px`).toBeLessThan(1);
+      }
+    });
+  });
+}
+
+test("without ResizeObserver the field stays narrow", verification({
+  component: "j3fileinput", category: "structure", states: ["idle"],
+  variants: ["no-resize-observer"], note: "Chromium with ResizeObserver removed before the page loads.",
+}), async ({ page }) => {
+  await page.addInitScript(() => { delete window.ResizeObserver; });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/file-input.ts").then(module => module.mountWidths()));
+  await expect(page.locator('[data-case="sized"] .j3-file-input')).toBeVisible();
+  await expect(page.locator(".j3-file-input--wide")).toHaveCount(0);
+});

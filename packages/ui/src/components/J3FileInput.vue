@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useModel, useTemplateRef, watch, watchPostEffect, type ButtonHTMLAttributes } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useModel, useTemplateRef, watch, watchPostEffect, type ButtonHTMLAttributes } from "vue";
 import { useSelectable } from "../config";
 import { fileInputDefaults, type J3FileInputProps, type J3FileInputEvents } from "../metadata/file-input";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -21,6 +21,22 @@ const fieldsetDisabled = useFieldsetDisabled();
 const disabled = computed(() => wiring.value.disabled || fieldsetDisabled.value);
 const locked = computed(() => disabled.value || props.readonly);
 const input = useTemplateRef<HTMLInputElement>("input");
+const root = useTemplateRef<HTMLElement>("root");
+// From 480 px of its own width the card puts Browse at the end of the row, like v1.38. A container query would take
+// the field's width away in a parent that shrinks to its content, so the field measures itself (Analyst A300).
+const wide = ref(false);
+let observer: ResizeObserver | undefined;
+function measure() {
+  // The used width, unrounded: 479.5 px is still narrow.
+  if (root.value) wide.value = parseFloat(getComputedStyle(root.value).width) >= 480;
+}
+onMounted(() => {
+  if (!root.value || typeof ResizeObserver === "undefined") return;
+  measure();
+  observer = new ResizeObserver(measure);
+  observer.observe(root.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
 // Native attributes fall through J3Button. The file input owns the picker's single Tab stop.
 const browseAttrs: ButtonHTMLAttributes = { tabindex: -1 };
 const model = useModel(props, "modelValue");
@@ -207,7 +223,8 @@ const rows = computed(() => files.value.map((file, i) => {
 
 <template>
   <div
-    :class="['j3-field', 'j3-file-input', { 'j3-file-input--disabled': disabled }]"
+    ref="root"
+    :class="['j3-field', 'j3-file-input', { 'j3-file-input--disabled': disabled, 'j3-file-input--wide': wide }]"
     data-j3-cmp="J3FileInput" :data-j3-selectable="String(selectable)" v-bind="attrs.root.value"
     @paste="add($event.clipboardData?.files)"
   >

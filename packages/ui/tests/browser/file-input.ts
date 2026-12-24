@@ -80,3 +80,19 @@ export function mountRowErrors() {
     h("div", { dir, "data-dir": dir }, [h(J3FileInput, { label: `Upload ${dir}`, multiple: true, modelValue: failed() })]),
   ))).use(UI).mount(host);
 }
+
+// Fields whose page lifts the 448 px cap, at a width the test sets, and fields in parents that shrink to their content.
+export function mountWidths() {
+  const host = document.body.appendChild(document.createElement("section"));
+  host.id = "widths";
+  host.style.width = "900px";
+  const uncapped = { style: "max-width: none" };
+  createApp(() => h(J3Provider, null, () => [
+    h("div", { "data-case": "sized" }, [h(J3FileInput, { ...types, ...uncapped, label: "Sized", multiple: true })]),
+    h("div", { "data-case": "disabled" }, [h(J3FileInput, { ...types, ...uncapped, label: "Off", disabled: true })]),
+    h("div", { "data-case": "compact" }, [h(J3FileInput, { ...uncapped, label: "Small", compact: true })]),
+    h("div", { "data-case": "capped" }, [h(J3FileInput, { ...types, label: "Capped" })]),
+    h("div", { "data-case": "flex", style: "display: flex" }, [h(J3FileInput, { ...types, label: "Flex" })]),
+    h("div", { "data-case": "inline-grid", style: "display: inline-grid" }, [h(J3FileInput, { ...types, label: "Grid" })]),
+  ])).use(UI).mount(host);
+}
