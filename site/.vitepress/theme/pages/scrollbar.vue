@@ -45,9 +45,11 @@ const css = (rows: readonly (readonly string[])[]) =>
           <div class="docs-held" role="img" :aria-label="`Scrollbar state: ${state}`">
             <div v-for="n in 7" :key="n" class="docs-log-row">Row {{ n }}</div>
             <div v-if="state !== 'Rest'" :class="['docs-held-gutter', { 'is-expanded': state !== 'Indicator' }]">
-              <svg v-for="end in 2" :key="end" viewBox="0 0 11 9" width="11" height="9">
-                <path d="M.8 7.7 5.5 1l4.7 6.7Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" />
-              </svg>
+              <span v-for="end in 2" :key="end" class="docs-held-arrow">
+                <svg viewBox="0 0 11 9" width="11" height="9">
+                  <path d="M.8 7.7 5.5 1l4.7 6.7Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" />
+                </svg>
+              </span>
               <i />
             </div>
           </div>
@@ -71,12 +73,12 @@ const css = (rows: readonly (readonly string[])[]) =>
         @scroll.capture="measure"
       >
         <div v-for="n in direction === 'Vertical' ? 32 : 4" :key="n" class="docs-log-row">
-          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" :size="16" class="docs-log-icon" />{{ steps[(n - 1) % steps.length] }}
+          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" :size="14" class="docs-log-icon" />{{ steps[(n - 1) % steps.length] }}
           <span v-if="direction === 'Horizontal'"> · {{ steps.join(" → ") }} · Completed</span>
         </div>
       </J3ScrollArea>
       <div class="docs-log-position">
-        <J3Icon name="scroll" :size="16" class="docs-log-icon" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
+        <J3Icon name="scroll" :size="14" class="docs-log-icon" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
       </div>
       <h3>2. Horizontal strip ({{ section.tables[0].rows[1][1] }})</h3>
       <J3ScrollArea horizontal label="Long command" class="docs-strip">
@@ -171,7 +173,7 @@ h3 > small {
 }
 
 .docs-state-table.docs-table-fit :deep(td) {
-  font-size: 0.71875rem;
+  font-size: var(--v5-type-font-ui);
 }
 
 .docs-state-name {
@@ -204,6 +206,7 @@ h3 > small {
   height: 26px;
   padding-inline: 14px;
   font-size: 0.75rem;
+  line-height: 18px;
 }
 
 .docs-log-row > .docs-log-icon {
@@ -241,17 +244,19 @@ h3 > small {
   translate: -50%;
 }
 
-.docs-held-gutter > svg {
+/* Built like the arrows of J3ScrollArea, so both ends are drawn on the same pixels. */
+.docs-held-arrow {
   position: absolute;
-  top: 0;
-  left: 0.5px;
+  display: grid;
+  place-items: center;
+  width: var(--v5-size-gutter);
+  height: 9px;
   opacity: 0;
 }
 
-.docs-held-gutter > svg + svg {
-  top: auto;
+.docs-held-arrow + .docs-held-arrow {
   bottom: 0;
-  rotate: 180deg;
+  transform: rotate(180deg);
 }
 
 .docs-held-gutter.is-expanded > i {
@@ -259,7 +264,7 @@ h3 > small {
   background: var(--color-v5-thumb-expanded);
 }
 
-.docs-held-gutter.is-expanded > svg {
+.docs-held-gutter.is-expanded > .docs-held-arrow {
   opacity: 1;
 }
 
