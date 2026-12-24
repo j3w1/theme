@@ -44,9 +44,9 @@ Never tint photos, video, document content or user-defined data colours.
 | `text.accent-strong` | red emphasis suitable for raised surfaces |
 | `text.link` | underlined links; hover uses `text.link-hover` on `interaction.hover.bg` |
 
-D-041 uses rose for ordinary application text and terminal/agent prose
-(`text.default`, `#e99499`); terminal prose and prompts use bright rose
-(`terminal.fg`, `#ffa2a7`) for clearer small text. White is limited to document
+D-041 uses rose for ordinary application text (`text.default`, `#e99499`).
+Terminal and agent prose uses `terminal.fg` (`#f2d6d8`, D-089); prompts keep
+bright rose (`terminal.prompt-text`, `#ffa2a7`). White is limited to document
 headings, exceptional highlights and contrast-critical roles. Exact values
 and ratios per surface are in the token and contrast reports. Metadata and
 comments people need to read use `text.subtle`, never a decorative border or
@@ -217,9 +217,10 @@ Terminal slots:
 - `heritage-ansi` carries the sixteen `Xresources` slots exactly.
   `color.primitive.ansi.*` remains byte-for-byte historical; the heritage
   profile explicitly restores its historical slot and background assignments.
-- `default` uses the semantic sixteen (D-041): black, red, green, amber,
-  blue, violet, cyan and rose, followed by their bright variants.
-  Slots 7 and 15 both use bright rose `#ffa2a7` for readable terminal text.
+- `default` uses the semantic sixteen (D-089): black, red, green, amber,
+  blue, violet, cyan and light rose, followed by their bright variants.
+  Slot 7 (`#f2d6d8`) is also the terminal text; slot 15 (`#f4eeee`) is bright
+  white. The cursor is `#e53935`.
   Slot 0 is the true-black background; slots 1–15, including neutral bright
   black, target at least 4.5:1 on it. Slots 2 and 10 remain green so programs
   using ANSI additions can be read correctly.
@@ -231,8 +232,8 @@ bypass them. A theme cannot repair host dimming or independently recolour
 text that shares a host theme key with a background. Port guides record
 those limits; Claude Code's shared word-highlight and edit-summary keys are
 one example. Their dedicated `v5.diff-word-add-shared` and
-`v5.diff-word-remove-shared` roles balance summary-on-black and ordinary
-rose-on-highlight at about 3:1. These roles apply only where a host combines
+`v5.diff-word-remove-shared` roles reach about 3:1 for the summary on
+black and about 5:1 for terminal text on the highlight. These roles apply only where a host combines
 those two uses; they do not replace standard diff emphasis or relax the
 ordinary-text contrast floor. Syntax foregrounds require separate host review.
 

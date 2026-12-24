@@ -5,11 +5,11 @@
 .theme-dark {
   --background-primary: #000000;
   --background-primary-alt: #0d0707;
-  --background-secondary: #0d0707;
-  --settings-background: #0d0707;
-  --setting-items-background: #0d0707;
-  --modal-sidebar-background: #0d0707;
-  --search-result-background: #0d0707;
+  --background-secondary: #000000;
+  --settings-background: #000000;
+  --setting-items-background: #000000;
+  --modal-sidebar-background: #000000;
+  --search-result-background: #000000;
   --background-secondary-alt: #070303;
   --menu-background: #070303;
   --suggestion-background: #070303;
@@ -126,7 +126,7 @@
   --callout-info: #8ac4ff;
   --code-background: #000000;
   --caret-color: #ffa2a7;
-  --text-highlight-bg: #503b10;
+  --text-highlight-bg: #2a2210;
   --indentation-guide-color: #482b2b;
   --indentation-guide-color-active: #482b2b;
   --code-normal: #d8bbbe;
@@ -212,21 +212,21 @@
 
 /* Preserve mapped roles where native dark mobile roots redeclare them. */
 .theme-dark.is-mobile {
-  --search-result-background: #0d0707;
+  --search-result-background: #000000;
   --background-modifier-form-field: #000000;
   --background-modifier-cover: rgb(0 0 0 / 65%);
   --background-modifier-hover: #0d0707;
   --background-modifier-message: #070303;
   --modal-border-color: #c81a1a;
-  --settings-background: #0d0707;
-  --setting-items-background: #0d0707;
+  --settings-background: #000000;
+  --setting-items-background: #000000;
   --modal-background: #070303;
   --interactive-normal: #000000;
   --interactive-hover: #0d0707;
 }
 
 .theme-dark.is-mobile.is-tablet {
-  --settings-background: #0d0707;
+  --settings-background: #000000;
 }
 
 .theme-dark.is-tablet {
@@ -235,7 +235,7 @@
 }
 
 .theme-dark.is-phone {
-  --modal-sidebar-background: #0d0707;
+  --modal-sidebar-background: #000000;
 }
 
 
@@ -411,20 +411,18 @@
   --text-color: #f07178;
 }
 
-/* Destructive hover takes the quiet hover fill with heading text; recolor the single native focus shadow on that fill. */
+/* Destructive hover takes the quiet hover fill with heading text; the focus ring keeps its global color. */
 @media (hover: hover) {
 .theme-dark button.mod-destructive:hover {
   background-color: #0d0707;
   --text-color: #f4eeee;
-  --background-modifier-border-focus: #f4eeee;
 }
 }
 
-/* Native mobile-tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair, as under a pointer. */
+/* Native mobile-tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair, as under a pointer. The focus ring keeps its global color. */
 .theme-dark button.mod-destructive.mobile-tap {
   background-color: #0d0707;
   --text-color: #f4eeee;
-  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Native warning buttons keep desktop error fills and the mobile neutral fill; recolor desktop text and the existing focus shadow. */
@@ -514,8 +512,6 @@
 .theme-dark button.mod-cta,
 .theme-dark button.mod-warning,
 .theme-dark button.mod-destructive.mod-cta,
-.theme-dark button.mod-destructive:hover,
-.theme-dark button.mod-destructive.mobile-tap,
 .theme-dark .checkbox-container.is-enabled,
 .theme-dark input[type="checkbox"]:checked,
 .theme-dark input[type="radio"]:checked {

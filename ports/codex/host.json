@@ -34,7 +34,7 @@
     "invisibles": "color.v5.edge",
     "gutter": "color.v5.canvas",
     "gutterForeground": "color.v5.subtle",
-    "findHighlight": "color.v5.search-hit"
+    "findHighlight": "color.v5.diff-change"
   },
   "scopes": [
     {

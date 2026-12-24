@@ -98,9 +98,9 @@ Claude Code's own; `test` prints them.
 - **Edit-summary `+N` / `-N` counts:** Claude Code 2.1.303 shares
   `diffAddedWord` / `diffRemovedWord` between summary foreground and word
   background. The `color.v5.diff-word-add-shared` and `-remove-shared` roles (D-091) use muted green and red:
-  each remains above 3:1 on black and beneath rose text. These reduce the glaring fills without returning
+  each reaches about 3:1 as text on black and about 5:1 under the terminal text. These reduce the glaring fills without returning
   the summary to nearly black. Both uses cannot reach 4.5:1 with the same
-  colour; the best balanced ratio is about 3.03:1. This is a documented host
+  colour; the best balanced ratio is about 3.92:1. This is a documented host
   compromise, not a generic text waiver or a syntax-wide contrast pass.
   There is no independent summary or word-text foreground setting.
 - Dimmed/rejected diff rows retain their added/removed line tint; those theme
