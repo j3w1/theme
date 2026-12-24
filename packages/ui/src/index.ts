@@ -137,6 +137,7 @@ import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
 import J3AssetRow from "./components/J3AssetRow.vue";
+import J3Watchlist from "./components/J3Watchlist.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
 import J3BalanceHero from "./components/J3BalanceHero.vue";
@@ -511,6 +512,15 @@ export type {
   J3AssetRowSelectPayload,
   J3AssetRowSlots,
 } from "./components/J3AssetRow.vue";
+export { J3Watchlist };
+export type {
+  J3WatchlistEvents,
+  J3WatchlistItem,
+  J3WatchlistProps,
+  J3WatchlistSlots,
+  J3WatchlistSummaryTile,
+  J3WatchlistTab,
+} from "./components/J3Watchlist.vue";
 export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
@@ -823,6 +833,7 @@ export const components: {
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
   readonly J3AssetRow: typeof J3AssetRow;
+  readonly J3Watchlist: typeof J3Watchlist;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
   readonly J3BalanceHero: typeof J3BalanceHero;
@@ -967,6 +978,7 @@ export const components: {
   J3FxConverter,
   J3TimeRange,
   J3AssetRow,
+  J3Watchlist,
   J3Ledger,
   J3Reconcile,
   J3BalanceHero,
@@ -1136,6 +1148,7 @@ declare module "vue" {
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;
     J3AssetRow: typeof J3AssetRow;
+    J3Watchlist: typeof J3Watchlist;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
     J3BalanceHero: typeof J3BalanceHero;

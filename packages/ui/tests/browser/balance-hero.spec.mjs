@@ -219,6 +219,34 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(fixedRoot.locator('[data-j3-cmp="J3CurrencyCoin"]')).toBeVisible();
 });
 
+test("J3AmountField draws a disabled field in GrayText at full opacity in forced colours", verification({
+  component: "j3amountfield",
+  category: "appearance",
+  states: ["disabled"],
+  variants: ["forced-colors"],
+  note: "Chromium forcedColors: active emulation: the disabled field and its currency select are at full opacity, and the label, symbol, amount, currency and both borders are the system GrayText, as J3Select draws its own disabled trigger. No Windows High Contrast run.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const gray = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "color: GrayText; forced-color-adjust: none";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  const field = root.locator('#af-disabled-wrap > [data-j3-cmp="J3AmountField"]');
+  const trigger = field.locator(".j3-select-trigger");
+  await expect.soft(field).toHaveCSS("opacity", "1");
+  await expect.soft(trigger).toHaveCSS("opacity", "1");
+  await expect.soft(trigger).toHaveCSS("border-top-color", gray);
+  await expect.soft(trigger.locator(".j3-select-value")).toHaveCSS("color", gray);
+  await expect.soft(field.locator(".j3-amount-field-box")).toHaveCSS("border-top-color", gray);
+  for (const part of ["label", "sym", "input"]) {
+    await expect.soft(field.locator(`.j3-amount-field-${part}`), part).toHaveCSS("color", gray);
+  }
+});
+
 test("J3QuickActions renders circular icons, emits select via click and keyboard, respects disabled, and sticks at 412 px", verification({
   component: "j3quickactions",
   category: "keyboard",

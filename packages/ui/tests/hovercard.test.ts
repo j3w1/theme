@@ -432,6 +432,36 @@ it("stays open while the pointer is over the trigger or card after focus leaves,
   expect(panelOf()).toBeNull();
 });
 
+it("forgets a tap's pin when the open prop closes the card, so a card opened again by the prop closes on leave (#594)", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const open = ref(false);
+  const wrapper = mount(defineComponent(() => () => h(J3HoverCard, {
+    label: "Token accent", open: open.value, "onUpdate:open": (value: boolean) => { open.value = value; },
+  }, {
+    default: () => h("a", { href: "#tokens", class: "trigger-link" }, "--accent"),
+    card: cardSlot,
+  })), { attachTo: document.body });
+  const link = wrapper.get("a.trigger-link").element;
+  link.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+  link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  await wait(0);
+  enter(wrapper.element);
+  leave(wrapper.element);
+  await wait(HOVERCARD_GRACE + 10);
+  expect(panelOf(), "a tapped card stays").not.toBeNull();
+
+  open.value = false;
+  await wait(0);
+  expect(panelOf()).toBeNull();
+  open.value = true;
+  await wait(0);
+  expect(panelOf()).not.toBeNull();
+  enter(wrapper.element);
+  leave(wrapper.element);
+  await wait(HOVERCARD_GRACE + 10);
+  expect(panelOf(), "the reopened card is not pinned").toBeNull();
+});
+
 it("takes Escape before the dialog that owns it when focus is on another control of that dialog", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const closed = vi.fn();

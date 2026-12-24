@@ -2203,6 +2203,28 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `select` | `payload: J3AssetRowSelectPayload` | Emits the chosen entry. |
 
+## J3Watchlist
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3WatchlistItem[]` | No | — | Ordered entries to display. |
+| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — | Summary displayed before the details. |
+| `tab` | `string` | No | `"Watchlist"` | Parent value for tab. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | `"Delayed 10 min"` | Origin of the displayed data. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:tab` | `value: J3WatchlistTab` | Write the new value to tab. |
+| `select` | `payload: J3AssetRowSelectPayload` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
+
 ## J3TimeRange
 
 Import from `@j3w1/ui`.

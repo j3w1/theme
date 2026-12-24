@@ -4,6 +4,7 @@ import { composite, contrastHex, evaluatePair, luminance, ratio, round2 } from "
 import { readJson } from "../scripts/lib/fs.mjs";
 import { hexToColor } from "../scripts/lib/tokens.mjs";
 import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/lib/validators.mjs";
+import { assertInventory, legacyPairs, readInventoryManifest } from "./helpers/inventory.mjs";
 
 const c = (hex, alpha) => hexToColor(hex, alpha);
 
@@ -88,8 +89,11 @@ test("every declared pair passes or carries a waiver, and waivers are decorative
 test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0 contrast floors", async () => {
   const report = await readJson("exports/contrast.json");
   const resolved = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
-  // Lowered from 1100 per A128: rule-238 deletion of spec/components/icon-button.md (#220); J3IconButton replaces it.
-  assert.ok(Array.isArray(report.pairs) && report.pairs.length >= 1088);
+  assert.ok(Array.isArray(report.pairs));
+  const legacy = legacyPairs(report.pairs);
+  assertInventory("pairs", legacy.length, await readInventoryManifest());
+  // The former floor of 1100 pairs in total left at least 158 beside the 942 of 4.x.
+  assert.ok(report.pairs.length - legacy.length >= 158, "expected at least 158 Theme 5.0 pairs");
 
   for (const pair of report.pairs) {
     if (!pair.pass) {
