@@ -18,7 +18,7 @@ test("J3VersionSwitch has one border inside J3AppBar and keeps its frame elsewhe
   await expect(button).toHaveCSS("border-top-width", "1px");
   await expect(button).toHaveCSS("padding-left", "6px");
   await expect(button).toHaveCSS("color", "rgb(255, 162, 167)");
-  await expect(button.locator(".j3-menu-trigger-label")).toHaveCSS("font-size", "11px");
+  await expect(button.locator(".j3-menu-trigger-label")).toHaveCSS("font-size", "11.5px");
   if (await page.evaluate(() => matchMedia("(pointer: fine)").matches)) {
     expect(await bar.evaluate((el) => el.getBoundingClientRect().height)).toBe(24);
   }

@@ -26,7 +26,6 @@
 
   .j3-app-bar .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button {
     padding-inline: var(--v5-size-space-6);
-    font-size: var(--v5-type-font-caption);
   }
 
   .j3-app-bar .j3-menu.j3-version-switch > .j3-menu-popup > .j3-popover-trigger > .j3-button:not(:disabled):not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
