@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { J3Text, J3VirtualList } from "@j3w1/ui";
 
-const queue = Array.from({ length: 1000 }, (_, index) => `Queue item ${index + 1}`);
+const queue = Array.from({ length: 1000 }, (_, i) => `Queue item ${i + 1}`);
 </script>
 
 <template>
