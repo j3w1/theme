@@ -3,7 +3,7 @@ import { computed, customRef, h, inject, onDeactivated, onMounted, provide, ref,
 import { useSelectable } from "../config";
 import { buttonGroupKey } from "../primitives/button-row";
 import { returnFocus } from "../primitives/interaction";
-import { popupAnchorKey, popupOwnScrollKey, usePopup } from "../primitives/popup";
+import { headOf, isFramedTrigger, popupAnchorKey, popupOwnScrollKey, usePopup } from "../primitives/popup";
 import J3Badge from "./J3Badge.vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -13,6 +13,9 @@ export type { J3PopoverProps } from "../metadata/popover";
 
 const props = withDefaults(defineProps<J3PopoverProps>(), popoverDefaults);
 const emit = defineEmits<J3PopoverEvents>();
+// The docs' specimen mode, as in J3Dialog: an open panel is drawn in place, under its trigger. It is never in the top
+// layer, takes no focus and has no sheet or scrim, so the popup script does not run.
+const specimen = inject<boolean>("j3-specimen", false);
 defineSlots<J3PopoverSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 // A popover in a J3ButtonGroup is not a joined-row member: its trigger's chevron stays directly inside
@@ -37,7 +40,12 @@ const resolveAnchor = inject(popupAnchorKey, null);
 const anchorOverride = resolveAnchor
   ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
   : undefined;
-const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false), true, anchorOverride);
+const { id, anchor } = usePopup(specimen ? ref(false) : isOpen, trigger, panel, () => set(false), true, anchorOverride);
+// A framed trigger shares its border with the panel here too, as it does when usePopup places the panel.
+if (specimen) watch(panel, el => {
+  const head = anchorOverride?.value ?? headOf(trigger.value);
+  head?.toggleAttribute("data-j3-join", !!el && isFramedTrigger(head));
+}, { flush: "post" });
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {
@@ -86,7 +94,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
 </script>
 
 <template>
-  <div class="j3-popover" data-j3-cmp="J3Popover">
+  <div :class="['j3-popover', specimen && isOpen && 'j3-popover--inline']" data-j3-cmp="J3Popover">
     <div ref="trigger" class="j3-popover-trigger">
       <slot name="trigger" :toggle="toggle" :open="isOpen">
         <DefaultTrigger />
@@ -97,7 +105,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
         v-if="isOpen"
         :id="id"
         ref="panel"
-        v-bind="manual"
+        v-bind="specimen ? { 'data-side': 'below' } : manual"
         class="j3-popover-panel"
         role="group"
         :aria-label="label"
@@ -106,7 +114,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
       >
         <slot v-if="ownScroll" :close="close" />
         <J3ScrollArea v-else :label="label || 'Details'"><slot :close="close" /></J3ScrollArea>
-        <div v-bind="scrim" class="j3-popover-scrim" aria-hidden="true" />
+        <div v-if="!specimen" v-bind="scrim" class="j3-popover-scrim" aria-hidden="true" />
       </div>
     </Transition>
   </div>

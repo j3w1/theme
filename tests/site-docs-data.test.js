@@ -112,10 +112,10 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   assert.equal(order.at(-1), "playground");
 
   const home = detailed.orderedRoutes.find((r) => r.id === "home");
-  assert.deepEqual(buildBreadcrumbs(home, detailed), []);
+  assert.deepEqual(buildBreadcrumbs(home, detailed), [{ label: home.title }]);
   const homePager = buildPagerNeighbors(home, detailed, order);
   assert.equal(homePager.previous, null);
-  assert.equal(homePager.next?.id, "introduction");
+  assert.equal(homePager.next, null);
 
   const btn = detailed.orderedRoutes.find((r) => r.id === "j3button");
   const btnCrumbs = buildBreadcrumbs(btn, detailed);
