@@ -2578,23 +2578,23 @@ Import from `@j3w1/ui`.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `docId` | `string` | No | — |
-| `title` | `string` | No | `"Document"` |
-| `pages` | `readonly J3DocumentViewerPage[]` | No | — |
-| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — |
-| `initialPage` | `number` | No | `1` |
-| `initialZoom` | `number` | No | `100` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `docId` | `string` | No | — | Stable id for the page and zoom history. |
+| `title` | `string` | No | `"Document"` | Heading for the content. |
+| `pages` | `readonly J3DocumentViewerPage[]` | No | — | Ordered pages with a heading and selectable text blocks. |
+| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — | Earlier pages shown alongside the current document. |
+| `initialPage` | `number` | No | `1` | Page to show when no position has been saved. |
+| `initialZoom` | `number` | No | `100` | Starting zoom percentage. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `page-change` | `page: number` |
-| `zoom-change` | `zoom: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `page-change` | `page: number` | Fires when the user requests page change. |
+| `zoom-change` | `zoom: number` | Fires when the user requests zoom change. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3ImageViewer
 

@@ -15756,43 +15756,52 @@
       "props": {
         "docId": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Stable id for the page and zoom history."
         },
         "title": {
           "required": false,
           "type": "string",
-          "default": "Document"
+          "default": "Document",
+          "description": "Heading for the content."
         },
         "pages": {
           "required": false,
-          "type": "readonly J3DocumentViewerPage[]"
+          "type": "readonly J3DocumentViewerPage[]",
+          "description": "Ordered pages with a heading and selectable text blocks."
         },
         "comparePages": {
           "required": false,
-          "type": "readonly J3DocumentViewerPage[]"
+          "type": "readonly J3DocumentViewerPage[]",
+          "description": "Earlier pages shown alongside the current document."
         },
         "initialPage": {
           "required": false,
           "type": "number",
-          "default": 1
+          "default": 1,
+          "description": "Page to show when no position has been saved."
         },
         "initialZoom": {
           "required": false,
           "type": "number",
-          "default": 100
+          "default": 100,
+          "description": "Starting zoom percentage."
         },
         "loading": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show a loading state until content is available."
         },
         "error": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Display the supplied error message."
         },
         "selectable": {
           "required": false,
-          "type": "boolean | \"all\""
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
         }
       },
       "slots": {},
@@ -15800,15 +15809,18 @@
         "page-change": {
           "payload": [
             "page: number"
-          ]
+          ],
+          "description": "Fires when the user requests page change."
         },
         "zoom-change": {
           "payload": [
             "zoom: number"
-          ]
+          ],
+          "description": "Fires when the user requests zoom change."
         },
         "retry": {
-          "payload": []
+          "payload": [],
+          "description": "Emits the request to retry the operation."
         }
       },
       "methods": {},
@@ -15818,20 +15830,63 @@
       "usage": "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.",
       "onPhones": "Pinch or double-tap to zoom. Pan after zooming and release to settle the page.",
       "doAndDont": {
-        "do": [],
-        "dont": []
+        "do": [
+          "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
       },
+      "anatomy": {
+        "parts": [],
+        "note": "Page previews navigate the document. The toolbar controls zoom, search and comparison."
+      },
+      "examplesTitle": "In context",
       "states": [
         "Ready · multi-page PDF",
         "Loading",
         "Error"
       ],
       "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
         "j3imageviewer",
         "j3lightbox",
-        "j3sheetviewer"
+        "j3sheetviewer",
+        "j3textviewer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between pages."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3documentviewer",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
