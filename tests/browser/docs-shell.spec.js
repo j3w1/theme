@@ -385,6 +385,34 @@ test(
 );
 
 test(
+  "Usage and Accessibility on a component page keep v1.38's text and spacing",
+  scope(["default"], "J3Callout, J3Alert and J3Funnel at 1440 and 412 px; computed styles and boxes."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // The Do card repeats this page's summary, so the summary is left out.
+    await page.goto(`${origin}components/j3callout/`, { waitUntil: "networkidle" });
+    const advice = await page.locator('#usage [data-j3-cmp="J3DosAndDonts"] p').first().innerText();
+    await expect(page.locator("#usage").getByText(advice, { exact: true })).toHaveCount(1);
+
+    await page.goto(`${origin}components/j3alert/`, { waitUntil: "networkidle" });
+    const parts = await page.locator("#usage .docs-anatomy-list > li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts[1][0] - parts[0][1]).toBeCloseTo(6, 1);
+    await expect(page.locator("#usage .docs-anatomy-list b").first()).toHaveCSS("color", "rgb(233, 148, 153)");
+
+    await page.goto(`${origin}components/j3funnel/`, { waitUntil: "networkidle" });
+    const row = page.locator("#accessibility .docs-key-row").first();
+    const look = () => row.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.paddingTop, style.paddingBottom, style.rowGap, style.columnGap, style.gridTemplateColumns.split(" ").length];
+    });
+    expect(await look()).toEqual(["9px", "9px", "12px", "12px", 2]);
+    await page.setViewportSize({ width: 412, height: 900 });
+    expect(await look()).toEqual(["9px", "9px", "8px", "8px", 1]);
+  },
+);
+
+test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
   async ({ page }) => {
