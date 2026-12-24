@@ -466,6 +466,37 @@ test("J3Menu in a shadow root judges where focus lands after an item blurred to 
   }
 });
 
+test("the default trigger is v1.38's picker button, and its structure frame stays under the pointer (A308)", verification({
+  component: "j3menu", category: "appearance",
+  states: ["closed", "hover", "open"], variants: ["default", "custom-trigger"],
+  note: "Chromium desktop: the default trigger's canvas fill, 1 px structure frame, 400 rose label at rest and its frame under a hovering pointer, against v1.38 html:709 and html:3504; the open trigger leaves this look and a custom trigger slot never takes it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const structure = await root.evaluate(el => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-v5-structure)";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  expect(structure).not.toBe(V138.line);
+  const trigger = root.locator("#menu-full button.j3-button");
+  await page.mouse.move(0, 0);
+  await settle(page);
+  const frame = ["background-color", "border-top-color", "border-top-width", "border-bottom-color", "color", "font-weight"];
+  expect(await styleOf(trigger, frame)).toEqual({
+    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: V138.text, "font-weight": "400",
+  });
+  await trigger.hover();
+  await settle(page);
+  expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).toBe(structure);
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await settle(page);
+  expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).not.toBe(structure);
+  await expect(root.locator("#custom-trigger")).not.toHaveClass(/j3-menu-trigger/);
+});
+
 for (const [id, variant] of [["menu-new-tab", "with-filter"], ["menu-new-tab-slot", "item-slot"]]) {
   test(`J3Menu marks a row that opens a new tab with an arrow after its label and in its name (${variant}, #795)`, verification({
     component: "j3menu", category: "appearance",

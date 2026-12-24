@@ -25,7 +25,7 @@
   "proofs": {
     "check": "pnpm run generate && changes=$(git status --porcelain --untracked-files=all) && printf '%s\\n' \"$changes\" && test -z \"$changes\" && pnpm run validate && pnpm run check && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
     "clean-install-proof": "node scripts/verify-clean-install.mjs",
-    "linux-core": "pnpm --filter @j3w1/ui build && node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-core": "pnpm --filter @j3w1/ui build && node scripts/ci/shards.mjs \"$GITHUB_JOB\" ${{ matrix.shard }}/${{ strategy.job-total }}",
     "linux-exports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-host": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-orca": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",

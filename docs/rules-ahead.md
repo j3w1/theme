@@ -18,7 +18,6 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | live component pages, gallery pages | #376 to #381, #682 |
 | docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
-| shell.sidebar-tree, text.keycaps | the count pill in a flat sidebar, and the full lit key | #683 (own kit PR) |
 | chart.style | series without hatches or dashes outside forced colours | #755 (PR #758) |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |

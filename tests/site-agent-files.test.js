@@ -209,6 +209,16 @@ test("the built site publishes the licence of every font it serves", async () =>
   }
 });
 
+test("every built page preloads the regular and bold text fonts", async () => {
+  for (const page of ["introduction/index.html", "components/j3button/index.html"]) {
+    const html = await fs.readFile(path.join(distDir, page), "utf8");
+    const hrefs = [...html.matchAll(/<link [^>]*>/g)].map(([tag]) => tag)
+      .filter((tag) => tag.includes('rel="preload"') && tag.includes('as="font"')).map((tag) => tag.match(/href="([^"]+)"/)[1]);
+    assert.deepEqual(hrefs.map((href) => href.match(/HackNerdFont-(\w+)\./)?.[1]).sort(), ["Bold", "Regular"], page);
+    for (const href of hrefs) await fs.access(path.join(distDir, href.replace(/^\/theme\//, "")));
+  }
+});
+
 test("the built site has no retired value, stale exception or private material (platform.release-scan)", async () => {
   const { scanned } = await checkBuilt("site", distDir, await loadRetired());
   assert.ok(scanned > 100, `files scanned: ${scanned}`);
@@ -1335,3 +1345,13 @@ test("the built CSS keeps the exact sizes of its sources", async () => {
   assert.deepEqual([...sources].filter((number) => !built.has(number)), []);
 });
 
+test("a styled underline carries Safari's prefix in the sources, and the build keeps it", async () => {
+  const cssIn = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".css")).map((name) => path.join(dir, name));
+  const read = async (files) => (await Promise.all(files.map((file) => fs.readFile(file, "utf8")))).join("\n");
+  const source = await read([...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))), path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css")]);
+  const styled = [...source.matchAll(/(?<!-webkit-)\btext-decoration:\s*([^;}]+)/g)].map(([, value]) => value.trim()).filter((value) => /var\(|wavy|dotted|dashed|double|\d/.test(value));
+  assert.ok(styled.length >= 3, "J3CodeEditor marks errors, warnings and notes");
+  assert.deepEqual(styled.filter((value) => !source.includes(`-webkit-text-decoration: ${value};\n    text-decoration: ${value};`)), []);
+  const built = await read(await cssIn(distDir));
+  assert.ok((built.match(/-webkit-text-decoration:underline (?:wavy|dotted)/g) ?? []).length >= 3);
+});

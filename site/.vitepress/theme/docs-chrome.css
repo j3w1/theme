@@ -669,7 +669,9 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.docs-shell--wide :is(.docs-side, .docs-outline) {
+/* Without the empty column the article takes the one full-height row. */
+.docs-shell--wide > aside,
+.docs-shell--wide .docs-outline {
   display: none;
 }
 
@@ -734,7 +736,9 @@ body {
 
 .docs-not-found-nav a {
   color: var(--color-v5-bright);
-  text-decoration: underline 1px var(--color-v5-control);
+  text-decoration: underline;
+  text-decoration-color: var(--color-v5-control);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
