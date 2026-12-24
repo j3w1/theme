@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import path from "node:path";
-import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
 import { scratchDirSync } from "./helpers/scratch.mjs";
@@ -193,6 +193,104 @@ test("generated doc tables and UI references stay on core", () => {
   verifyGate(results(p), "pull_request");
 });
 
+// Kit-only and docs-site-only inputs, each with a neighbour that no rule names.
+const KIT_ONLY = [
+  ["exports/llms-full.txt", "exports/llms-other.txt"],
+  [".changeset/button-mark-slot.md", ".changeset/hooks/run.mjs"],
+  [".changeset/config.json", ".changeset/config.mjs"],
+  ["packages/ui/examples/J3Ledger.vue", "packages/ui/vite.config.ts"],
+  ["packages/ui/cli/metadata.generated.json", "packages/ui/vitest.config.ts"],
+  ["scripts/lib/ui-metadata.mjs", "scripts/lib/ui-rules.mjs"],
+  ["scripts/lib/ui-cli-metadata.mjs", "scripts/lib/ui-cli-metadata.json"],
+  ["scripts/lib/ui-page-text.mjs", "scripts/lib/ui-new.mjs"],
+  ["scripts/lib/ui-skill.mjs", "scripts/lib/skill.mjs"],
+  ["scripts/lib/retired-values.json", "scripts/lib/release-scan.mjs"],
+  ["scripts/verify-clean-install.mjs", "scripts/verify-other.mjs"],
+  ["schemas/ui-contract.mjs", "schemas/ui-other.mjs"],
+  ["schemas/json/ui-contract.schema.json", "schemas/json/ui-other.schema.json"],
+  ["tests/site-docs-layout.test.js", "tests/site-docs-layout.mjs"],
+  ["tests/ui-docs.test.js", "tests/helpers/ui-docs.mjs"],
+  ["tests/browser/docs-shell.spec.js", "tests/browser/docs-other.spec.js"],
+  ["tests/page-allow/_frame.json", "tests/page-allow/_frame.mjs"],
+  ["tests/page-leak/j3button.json", "tests/page-other/j3button.json"],
+];
+
+for (const [file, neighbour] of KIT_ONLY) {
+  test(`${file} stays on core, and everything runs with ${neighbour}, in a batch, on v5 and on a tag`, () => {
+    const p = run("pull_request", [file], { headRef: "theme5/703-docs-pages" });
+    assert.deepEqual(p.ports, []);
+    assert.deepEqual(p.proofs, EXPECTED_MANDATORY);
+    verifyGate(results(p), "pull_request", "refs/pull/1/merge", "theme5/703-docs-pages");
+    for (const [event, paths, extra] of [
+      ["pull_request", [file, neighbour], {}],
+      ["pull_request", [file], { headRef: "theme5/batch-34" }],
+      ["push", [file], { ref: "refs/heads/v5" }],
+      ["push", [file], { ref: "refs/tags/v5.0.0" }],
+      ["workflow_dispatch", [file], {}],
+    ]) assert.deepEqual(run(event, paths, extra).proofs, ALL, `${event} ${JSON.stringify(extra)}`);
+  });
+}
+
+test("no port, host, Orca, Telegram or Windows suite imports or names a kit-only input", () => {
+  // Every module those suites and the installers they start can load. The generator and validate.mjs are not among
+  // them: only the Telegram publisher starts those, and its tests replace that command.
+  const portJobs = linuxJobs(PORTS).filter(job => !EXPECTED_MANDATORY.includes(job));
+  const todo = [
+    ...portJobs.flatMap(job => shardFiles(job, PORTS)),
+    ...readdirSync("ports", { recursive: true }).map(f => path.posix.join("ports", f.replaceAll("\\", "/"))).filter(f => /\.[cm]?js$/.test(f)),
+    "setup.mjs",
+  ];
+  const seen = new Set();
+  while (todo.length) {
+    const file = todo.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    if (!/\.[cm]?js$/.test(file)) continue;
+    for (const m of readFileSync(file, "utf8").matchAll(/(?:from\s*|import\s*\(\s*|import\s+|new URL\(\s*)["'`](\.{1,2}\/[^"'`]+)["'`]/g)) {
+      const target = path.posix.join(path.posix.dirname(file), m[1]);
+      if (existsSync(target) && statSync(target).isFile()) todo.push(target);
+    }
+  }
+  assert.ok(seen.has("scripts/lib/validators.mjs") && seen.has("scripts/lib/host-install/cli.mjs"), "the walk follows imports");
+  assert.ok(seen.has("scripts/lib/ui-rules.mjs"), "ui-rules.mjs is a port input and must not be listed as kit-only");
+  assert.deepEqual(KIT_ONLY.map(([file]) => file).filter(file => seen.has(file)), []);
+
+  const names = /llms-full|\.changeset|packages\/ui\/(?:examples|cli)|ui-(?:cli-metadata|metadata|page-text|skill|contract)|retired-values|verify-clean-install|docs-shell|page-(?:allow|leak)|tests\/(?:site|ui)-/;
+  const naming = [...seen].filter(file => names.test(readFileSync(file, "utf8")));
+  // The compact export's text links to exports/llms-full.txt; no port suite builds that export.
+  assert.deepEqual(naming, ["scripts/lib/exports.mjs"]);
+});
+
+test("v5 pushes and batch pull requests run everything, and the gate refuses a narrow one", () => {
+  const narrow = results(run("pull_request", ["docs/ci.md"]));
+  const batch = run("pull_request", ["docs/ci.md"], { headRef: "theme5/batch-34" });
+  assert.deepEqual(batch.proofs, ALL);
+  assert.ok(batch.reasons.includes("batch pull request"));
+  verifyGate(results(batch), "pull_request", "refs/pull/1/merge", "theme5/batch-34");
+  assert.throws(() => verifyGate(narrow, "pull_request", "refs/pull/1/merge", "theme5/batch-34"), /Invalid port selection/);
+  const push = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
+  assert.ok(push.reasons.includes("push to v5"));
+  verifyGate(results(push), "push", "refs/heads/v5");
+  assert.throws(() => verifyGate(narrow, "push", "refs/heads/v5"), /Invalid port selection/);
+  // A documentation generator alone skips the native Windows jobs; a batch may not.
+  const generators = results(run("pull_request", ["scripts/lib/generators.mjs"]));
+  assert.throws(() => verifyGate(generators, "pull_request", undefined, "theme5/batch-34"), /Invalid native Windows/);
+  assert.deepEqual(run("pull_request", ["scripts/lib/generators.mjs"], { headRef: "theme5/batch-34" }).proofs, ALL);
+  for (const headRef of ["theme5/batch", "theme5/batch-34-fix", "x/theme5/batch-34", "", undefined]) {
+    assert.deepEqual(run("pull_request", ["docs/ci.md"], { headRef }).proofs, EXPECTED_MANDATORY, String(headRef));
+    verifyGate(narrow, "pull_request", "refs/pull/1/merge", headRef);
+  }
+
+  // The commands read the branch name that GitHub sets for a pull request.
+  const env = { ...process.env, GITHUB_EVENT_NAME: "pull_request", GITHUB_REF: "refs/pull/1/merge", GITHUB_HEAD_REF: "theme5/batch-34" };
+  for (const name of ["GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY"]) delete env[name];
+  const cli = (args, extra) => spawnSync(process.execPath, ["scripts/ci/select.mjs", ...args], { encoding: "utf8", env: { ...env, ...extra } });
+  const selected = JSON.parse(cli(["--event", "pull_request", "--base", "HEAD", "--head", "HEAD"], {}).stdout);
+  assert.deepEqual(selected.proofs, ALL);
+  assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(narrow) }).status, 1);
+  assert.equal(cli(["--gate"], { NEEDS: JSON.stringify(results(batch)) }).status, 0);
+});
+
 test("documentation generators run every Linux shard and widen to Windows for qualifying changes", () => {
   const generators = ["scripts/generate.mjs", "scripts/lib/exports.mjs", "scripts/lib/generators.mjs"];
   for (const file of generators) {
@@ -326,7 +424,7 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
   assert.deepEqual(pushMain.conditional, ["telegram", "telegram-gate"]);
 
   const pushBranch = run("push", ["docs/ci.md"], { ref: "refs/heads/v5" });
-  assert.deepEqual(pushBranch.proofs, EXPECTED_MANDATORY);
+  assert.deepEqual(pushBranch.proofs, ALL);
   assert.deepEqual(pushBranch.conditional, []);
 
   const manual = run("workflow_dispatch", null, { full: true });
