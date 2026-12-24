@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, useTemplateRef } from "vue";
+import { computed, inject, onMounted, shallowRef, useTemplateRef } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { SCROLL, scrollAreaDefaults, type J3ScrollAreaProps } from "../metadata/scroll-area";
 import { useScrollMemory } from "../primitives/memory";
@@ -27,6 +27,9 @@ const bar = useScrollBar({
   measured: () => reserve(),
 });
 const { tracks, small, inside } = bar;
+// An area that stops overflowing while it has the focus stays a tab stop until the focus moves on. Without its
+// tabindex the browser would drop the focus to the page, out of a dialog or a full-screen viewer.
+const held = shallowRef(false);
 
 // Only a scrollKey makes an area remember its position, so the key never
 // depends on which other areas are mounted. A later area with a key another
@@ -79,9 +82,11 @@ defineExpose({ view, measure: bar.measure, toTop: bar.toTop, restored: memory.re
     <div
       ref="view"
       class="j3-scroll-area-viewport"
-      :tabindex="embedded === true ? -1 : tracks.length ? 0 : undefined"
+      :tabindex="embedded === true ? -1 : tracks.length || held ? 0 : undefined"
       :role="label ? 'region' : undefined"
       :aria-label="label"
+      @focus="held = true"
+      @blur="held = false"
       @scroll.passive="bar.onScroll"
       @scrollend="bar.settle"
       @wheel.passive="bar.edgeWheel"
