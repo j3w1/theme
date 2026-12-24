@@ -83,10 +83,19 @@ function follow() {
   active.value = atEnd ? items[items.length - 1].id : current;
 }
 
-watch([active, () => props.page?.id], () => nextTick(() => {
+// The list changes its height when a label wraps later, for example once the web font is there. The Markdown view
+// has no list, so the one drawn after it is a new element.
+watch([active, () => props.page?.id, markdown], (_now, _before, onCleanup) => {
   const link = document.querySelector<HTMLElement>('.docs-outline a[data-active="true"]');
-  marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
-}));
+  const place = () => {
+    marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
+  };
+  place();
+  if (!link?.parentElement || typeof ResizeObserver === "undefined") return;
+  const list = new ResizeObserver(place);
+  list.observe(link.parentElement);
+  onCleanup(() => list.disconnect());
+}, { flush: "post" });
 
 function keepPlace() {
   if (shown && !restoring && article.value?.view) positions.set(shown, article.value.view.scrollTop);
