@@ -16,10 +16,10 @@ import { J3Button, J3Cluster, J3CopyButton, J3Stack } from "@j3w1/ui";
 defineProps<{ markdown: string }>();
 
 // Simulate a failed copy, then return to the resting button.
-const state = ref<"idle" | "error">("idle");
+const state = ref<"error" | undefined>();
 function fail() {
   state.value = "error";
-  setTimeout(() => (state.value = "idle"), 1600);
+  setTimeout(() => (state.value = undefined), 1600);
 }
 </script>
 

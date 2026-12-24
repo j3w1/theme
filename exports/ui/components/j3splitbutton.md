@@ -11,7 +11,7 @@ Keep a common command one click away and place its alternatives in a menu.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3SplitButton, J3Text } from "@j3w1/ui";
+import { J3Cluster, J3SplitButton } from "@j3w1/ui";
 
 const message = ref("");
 </script>
@@ -40,7 +40,7 @@ const message = ref("");
       @click="message = 'Study requested'"
       @select="message = String($event)"
     />
-    <J3Text role="status" :text="message" />
+    <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
 ```
