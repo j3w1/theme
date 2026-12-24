@@ -9142,23 +9142,25 @@
           "value": {
             "colorSpace": "srgb",
             "components": [
-              1,
-              0.6353,
-              0.6549
+              0.9569,
+              0.9333,
+              0.9333
             ],
             "alpha": 1,
-            "hex": "#ffa2a7"
+            "hex": "#f4eeee"
           },
-          "css": "#ffa2a7",
-          "aliasOf": "color.primitive.rose.800",
-          "description": "D-041 bright ANSI foreground: brighter rose; near-white reserved for exceptional highlights.",
-          "status": "approved",
+          "css": "#f4eeee",
+          "aliasOf": "color.primitive.modern.bright",
+          "description": "D-089 bright white: the heading near-white, so it is told apart from ANSI 7.",
+          "status": "proposed",
           "deprecated": false,
-          "decisionId": "D-041",
+          "decisionId": "D-089",
           "eligibility": {
-            "action": "use",
-            "reason": "Use within the role's documented scope and restrictions.",
-            "decisionIds": []
+            "action": "use-and-report",
+            "reason": "Use the pinned value and disclose every pending decision ID; approval statuses are unchanged.",
+            "decisionIds": [
+              "D-089"
+            ]
           }
         },
         "color.chart.series-1": {

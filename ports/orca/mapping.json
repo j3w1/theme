@@ -92,7 +92,7 @@
       "selection-foreground",
       "terminal.selectionForeground"
     ],
-    "font.family.mono": [
+    "v5.type.mono": [
       "font-family"
     ],
     "font.size.terminal": [
@@ -164,19 +164,19 @@
     "color.status.info.text": [
       "app.tokens.--chart-5"
     ],
-    "color.code.syntax.comment": [
+    "color.v5.syntax-comment": [
       "app.tokenColors.comment.foreground"
     ],
-    "color.code.syntax.keyword": [
+    "color.v5.syntax-keyword": [
       "app.tokenColors.keyword.foreground"
     ],
-    "color.code.syntax.variable": [
+    "color.v5.syntax-plain": [
       "app.tokenColors.variable.foreground"
     ],
-    "color.code.syntax.tag": [
+    "color.v5.syntax-tag": [
       "app.tokenColors.tag.foreground"
     ],
-    "color.code.syntax.punctuation": [
+    "color.v5.syntax-punctuation": [
       "app.tokenColors.punctuation.foreground"
     ],
     "color.text.heading": [
@@ -206,32 +206,26 @@
     "color.diagnostic.error.text": [
       "app.tokenColors.invalid.foreground"
     ],
-    "color.code.syntax.operator": [
+    "color.v5.syntax-operator": [
       "app.tokenColors.operator.foreground"
     ],
-    "color.code.syntax.string": [
-      "app.tokenColors.string.foreground"
-    ],
-    "color.code.syntax.number": [
+    "color.v5.syntax-number": [
+      "app.tokenColors.constant.foreground",
       "app.tokenColors.number.foreground"
     ],
-    "color.code.syntax.constant": [
-      "app.tokenColors.constant.foreground"
-    ],
-    "color.code.syntax.function": [
+    "color.v5.syntax-function": [
       "app.tokenColors.function.foreground"
     ],
-    "color.code.syntax.type": [
+    "color.v5.syntax-type": [
       "app.tokenColors.type.foreground"
     ],
-    "color.code.syntax.property": [
+    "color.v5.syntax-property": [
+      "app.tokenColors.attribute.foreground",
       "app.tokenColors.property.foreground"
     ],
-    "color.code.syntax.attribute": [
-      "app.tokenColors.attribute.foreground"
-    ],
-    "color.code.syntax.escape": [
-      "app.tokenColors.escape.foreground"
+    "color.v5.syntax-string": [
+      "app.tokenColors.escape.foreground",
+      "app.tokenColors.string.foreground"
     ],
     "color.text.bright": [
       "app.tokens.--sidebar-primary-foreground",
@@ -748,17 +742,6 @@
     "color.v5.subtle": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.surface": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.syntax-bracket": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-comment": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-function": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-keyword": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-number": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-operator": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-plain": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-property": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-punctuation": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-string": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-tag": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-type": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.taobao": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.telegram": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.text": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -904,13 +887,27 @@
     "v5.type.leading-reading": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.leading-ui": "Not a mapped Orca key prior to the 5.0 release.",
     "v5.type.measure": "Not a mapped Orca key prior to the 5.0 release.",
-    "v5.type.mono": "Not a mapped Orca key prior to the 5.0 release.",
     "z.canvas": "Not a colour; a terminal theme file carries colours only.",
     "z.dialog": "Not a colour; a terminal theme file carries colours only.",
     "z.drawer": "Not a colour; a terminal theme file carries colours only.",
     "z.popover": "Not a colour; a terminal theme file carries colours only.",
     "z.raised": "Not a colour; a terminal theme file carries colours only.",
     "z.skip-link": "Not a colour; a terminal theme file carries colours only.",
-    "z.toast": "Not a colour; a terminal theme file carries colours only."
+    "z.toast": "Not a colour; a terminal theme file carries colours only.",
+    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.keyword": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.punctuation": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.tag": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.variable": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.attribute": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.constant": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.escape": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.function": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.number": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.operator": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.type": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "font.family.mono": "Replaced by v5.type.mono: app themes that set a font set Hack Nerd Font (platform.app-themes)."
   }
 }

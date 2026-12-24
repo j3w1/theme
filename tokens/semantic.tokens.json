@@ -1916,13 +1916,13 @@
           }
         },
         "15": {
-          "$value": "{color.primitive.rose.800}",
-          "$description": "D-041 bright ANSI foreground: brighter rose; near-white reserved for exceptional highlights.",
+          "$value": "{color.primitive.modern.bright}",
+          "$description": "D-089 bright white: the heading near-white, so it is told apart from ANSI 7.",
           "$extensions": {
             "io.github.j3w1.theme": {
-              "status": "approved",
+              "status": "proposed",
               "approval": {
-                "decision": "D-041"
+                "decision": "D-089"
               }
             }
           }

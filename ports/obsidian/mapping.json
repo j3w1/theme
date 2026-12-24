@@ -236,40 +236,38 @@
       "--indentation-guide-color",
       "--indentation-guide-color-active"
     ],
-    "color.code.syntax.variable": [
+    "color.v5.syntax-plain": [
       "--code-normal"
     ],
-    "color.code.syntax.comment": [
+    "color.v5.syntax-comment": [
       "--code-comment"
     ],
-    "color.code.syntax.function": [
+    "color.v5.syntax-function": [
       "--code-function"
     ],
-    "color.code.syntax.escape": [
-      "--code-important"
-    ],
-    "color.code.syntax.keyword": [
-      "--code-keyword"
-    ],
-    "color.code.syntax.operator": [
-      "--code-operator"
-    ],
-    "color.code.syntax.property": [
-      "--code-property"
-    ],
-    "color.code.syntax.punctuation": [
-      "--code-punctuation"
-    ],
-    "color.code.syntax.string": [
+    "color.v5.syntax-string": [
+      "--code-important",
       "--code-string"
     ],
-    "color.code.syntax.tag": [
+    "color.v5.syntax-keyword": [
+      "--code-keyword"
+    ],
+    "color.v5.syntax-operator": [
+      "--code-operator"
+    ],
+    "color.v5.syntax-property": [
+      "--code-property"
+    ],
+    "color.v5.syntax-punctuation": [
+      "--code-punctuation"
+    ],
+    "color.v5.syntax-tag": [
       "--code-tag"
     ],
-    "color.code.syntax.number": [
+    "color.v5.syntax-number": [
       "--code-value"
     ],
-    "font.family.mono": [
+    "v5.type.mono": [
       "--font-interface-theme",
       "--font-text-theme",
       "--font-monospace-theme"
@@ -875,16 +873,6 @@
     "color.v5.subtle": "color.v5.subtle: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.surface": "color.v5.surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.syntax-bracket": "color.v5.syntax-bracket: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-comment": "color.v5.syntax-comment: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-function": "color.v5.syntax-function: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-keyword": "color.v5.syntax-keyword: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-number": "color.v5.syntax-number: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-operator": "color.v5.syntax-operator: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-plain": "color.v5.syntax-plain: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-property": "color.v5.syntax-property: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-punctuation": "color.v5.syntax-punctuation: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-string": "color.v5.syntax-string: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
-    "color.v5.syntax-tag": "color.v5.syntax-tag: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.syntax-type": "color.v5.syntax-type: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.taobao": "color.v5.taobao: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
     "color.v5.telegram": "color.v5.telegram: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release.",
@@ -1023,13 +1011,24 @@
     "v5.type.leading-reading": "v5.type.leading-reading: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
     "v5.type.leading-ui": "v5.type.leading-ui: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
     "v5.type.measure": "v5.type.measure: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
-    "v5.type.mono": "v5.type.mono: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release.",
     "z.canvas": "z.canvas: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "z.dialog": "z.dialog: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "z.drawer": "z.drawer: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "z.popover": "z.popover: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "z.raised": "z.raised: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
     "z.skip-link": "z.skip-link: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
-    "z.toast": "z.toast: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
+    "z.toast": "z.toast: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host.",
+    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.keyword": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.punctuation": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.tag": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.variable": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.escape": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.function": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.number": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.operator": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.property": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.string": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "font.family.mono": "Replaced by v5.type.mono: app themes that set a font set Hack Nerd Font (platform.app-themes)."
   }
 }

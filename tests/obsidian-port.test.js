@@ -122,7 +122,7 @@ test("native semantic families keep surfaces, text, controls, status, focus and 
     "--background-modifier-hover": "color.interaction.hover.bg", "--interactive-accent": "color.action.primary.bg",
     "--text-error": "color.status.danger.text", "--text-warning": "color.status.warning.text",
     "--text-success": "color.status.success.text", "--callout-info": "color.status.info.text",
-    "--code-background": "color.code.bg", "--code-keyword": "color.code.syntax.keyword"
+    "--code-background": "color.code.bg", "--code-keyword": "color.v5.syntax-keyword"
   })) assertRole(key, role);
   for (const selector of [
     ".theme-dark.is-phone .search-input-container.mod-raised input",
@@ -153,7 +153,7 @@ test("rose reading scopes, semantic headings and inherited bold, compact command
   for (const key of declarations.keys()) if (key.endsWith(" | outline")) assert.equal(key, ".theme-dark .prompt input.prompt-input:focus-visible | outline");
 });
 test("native font hooks preserve all fallback families and user sizing/overrides", () => {
-  for (const key of ["--font-interface-theme", "--font-text-theme", "--font-monospace-theme"]) assertRole(key, "font.family.mono");
+  for (const key of ["--font-interface-theme", "--font-text-theme", "--font-monospace-theme"]) assertRole(key, "v5.type.mono");
   assert.doesNotMatch(css, /--font-(?:interface|text|monospace)(?:-override)?\s*:|--font-ui-[a-z-]+\s*:|--font-text-size\s*:|font-size\s*:|zoom\s*:|@font-face/);
   for (const r of ["font.size.reading", "font.size.code", "font.size.ui-sm"]) assert.equal(capabilities.roles[r].state, "inherited");
 });

@@ -825,11 +825,10 @@ function Test-J3w1FontInstalled {
 
 function Get-J3w1FontFix {
   param([string]$Family)
-  $long = if ($Family -match '^(.+) NFM$') { "$($Matches[1]) Nerd Font Mono" } else { $Family }
   return @(
     "The terminal font '$Family' is not installed.",
-    'Fix: download SourceCodePro.zip from the Nerd Fonts releases (https://github.com/ryanoasis/nerd-fonts/releases/latest),',
-    "install the '$long' files (SauceCodeProNerdFontMono-*.ttf; right-click > Install for all users),",
+    'Fix: run fonts\install-windows.ps1 from the theme checkout, or download Hack.zip from the Nerd Fonts releases',
+    '(https://github.com/ryanoasis/nerd-fonts/releases/latest) and install the HackNerdFont-*.ttf files (right-click > Install),',
     "then rerun. Windows lists that family as '$Family'. To continue without it, rerun with -SkipFontCheck."
   ) -join [Environment]::NewLine
 }

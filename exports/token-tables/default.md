@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-8OLg4LA1cvgOXn/8bTmDQQOgHgGntZZXfvFYEcoiPPA=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-lFNDwfG6cv4g+qEXRz59C1sSQ46EsWkVJhCK4HtY1SA=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -245,7 +245,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.terminal.ansi.12` | `--color-terminal-ansi-12` | `#a4caff` | approved | use |
 | `color.terminal.ansi.13` | `--color-terminal-ansi-13` | `#dec0f4` | approved | use |
 | `color.terminal.ansi.14` | `--color-terminal-ansi-14` | `#a0e7e7` | approved | use |
-| `color.terminal.ansi.15` | `--color-terminal-ansi-15` | `#ffa2a7` | approved | use |
+| `color.terminal.ansi.15` | `--color-terminal-ansi-15` | `#f4eeee` | proposed | use-and-report (D-089) |
 
 ## color.chart
 
