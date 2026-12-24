@@ -501,8 +501,9 @@ test("#664: J3CashFlow keeps the focus and its period readout while Tab moves th
     await page.evaluate(() => import("/tests/browser/money-totals.ts").then(() => undefined));
     await expect(page.locator("#money-totals .j3-money")).toHaveCount(24);
   };
-  await load("100%", false);
-  for (const dir of ["ltr", "rtl"]) {
+  // Only an amount wider than the card scrolls and takes the focus: the first one at 100 % text, both at 200 %.
+  for (const [text, dir, amounts] of [["100%", "ltr", 1], ["100%", "rtl", 1], ["200%", "ltr", 2], ["200%", "rtl", 2]]) {
+    await load(text, false);
     const room = page.locator(`#money-totals .room[data-name="${dir} 64"]`), readout = room.locator(".j3-cash-flow-inspect");
     // Where the focus is: the period, one of the readout's amounts, elsewhere in the card, outside it, or lost.
     const at = () => room.evaluate(el => {
@@ -515,19 +516,17 @@ test("#664: J3CashFlow keeps the focus and its period readout while Tab moves th
     const press = async key => { await page.keyboard.press(key); return [await at(), await readout.count()]; };
     await room.locator(".j3-cash-flow-col").focus();
     await expect(readout.locator(".j3-money")).toHaveCount(2);
-    expect(await press("Tab")).toEqual(["amount 1", 1]);
-    expect(await press("Tab")).toEqual(["amount 2", 1]);
+    for (let n = 1; n <= amounts; n += 1) expect(await press("Tab")).toEqual([`amount ${n}`, 1]);
     // The pointer leaving the period does not take the readout away from the focus.
     await room.locator(".j3-cash-flow-col").dispatchEvent("pointerleave");
-    expect([await at(), await readout.count()]).toEqual(["amount 2", 1]);
-    expect(await press("Shift+Tab")).toEqual(["amount 1", 1]);
+    expect([await at(), await readout.count()]).toEqual([`amount ${amounts}`, 1]);
+    for (let n = amounts - 1; n >= 1; n -= 1) expect(await press("Shift+Tab")).toEqual([`amount ${n}`, 1]);
     expect(await press("Shift+Tab")).toEqual(["period", 1]);
     expect(await press("Shift+Tab")).toEqual(["card", 0]);
     expect(await press("Tab")).toEqual(["period", 1]);
     // Leaving from the last amount closes the readout. The last card has nothing after it, so put a button there.
     await room.evaluate(el => el.after(Object.assign(document.createElement("button"), { textContent: "after" })));
-    await press("Tab");
-    await press("Tab");
+    for (let n = 1; n <= amounts; n += 1) await press("Tab");
     expect(await press("Tab")).toEqual(["outside", 0]);
   }
   const read = () => page.locator("#money-totals .room").evaluateAll(rooms => rooms.map(room => {
