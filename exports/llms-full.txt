@@ -16918,7 +16918,7 @@ const message = ref("");
 </script>
 
 <template>
-  <J3Stack>
+  <J3Stack class="composers">
     <J3Composer
       v-for="state in states"
       :key="state"
@@ -16935,6 +16935,13 @@ const message = ref("");
     {{ message }}
   </J3Stack>
 </template>
+
+<style scoped>
+.composers {
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+</style>
 ```
 
 ## Usage
@@ -17396,8 +17403,14 @@ function onSelect(option: J3VersionOptionObject): void {
 </script>
 
 <template>
-  <J3VersionSwitch :label="current" :options="options" @select="onSelect" />
+  <J3VersionSwitch class="version" :label="current" :options="options" @select="onSelect" />
 </template>
+
+<style scoped>
+.version {
+  justify-self: start;
+}
+</style>
 ```
 
 ## Usage
