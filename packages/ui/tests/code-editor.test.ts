@@ -682,6 +682,7 @@ describe("J3CodeEditor", () => {
         this.url = url;
         this.opts = opts;
         spawned.push(this);
+        queueMicrotask(() => this.onmessage?.({ data: { started: true } } as MessageEvent));
       }
       postMessage(data: unknown) {
         this.posted.push(data);
@@ -949,5 +950,50 @@ describe("J3CodeEditor", () => {
     expect(document.activeElement).toBe(editor.find("textarea.j3-code-editor-input").element);
     editor.unmount();
     host.remove();
+  });
+
+  it("counts the regex deadline from the worker's start, so a slow start ends no search (#869)", () => {
+    class SlowWorker {
+      static last: SlowWorker;
+      onmessage: ((e: { data: unknown }) => void) | null = null;
+      onerror: ((e: Event) => void) | null = null;
+      terminated = false;
+      constructor() {
+        SlowWorker.last = this;
+      }
+      postMessage() {}
+      terminate() {
+        this.terminated = true;
+      }
+    }
+    vi.useFakeTimers();
+    vi.stubGlobal("Worker", SlowWorker);
+    try {
+      const search = () => {
+        const onResult = vi.fn();
+        runEditorRegexAsync("a 日 b", "日+", [".*"], { onResult });
+        return { onResult, worker: SlowWorker.last };
+      };
+      const slow = search();
+      vi.advanceTimersByTime(500);
+      expect(slow.onResult).not.toHaveBeenCalled();
+      expect(slow.worker.terminated).toBe(false);
+      slow.worker.onmessage?.({ data: { started: true } });
+      vi.advanceTimersByTime(49);
+      slow.worker.onmessage?.({ data: { matches: [[2, 1]], incomplete: false } });
+      expect(slow.onResult.mock.calls).toEqual([[{ matches: [[2, 1]], incomplete: false }]]);
+      expect(slow.worker.terminated).toBe(true);
+
+      const hanging = search();
+      hanging.worker.onmessage?.({ data: { started: true } });
+      vi.advanceTimersByTime(49);
+      expect(hanging.onResult).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(hanging.onResult.mock.calls).toEqual([[{ matches: [], incomplete: true }]]);
+      expect(hanging.worker.terminated).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });

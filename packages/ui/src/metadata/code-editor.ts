@@ -1286,7 +1286,8 @@ function fallbackBoundedRegex(
 /**
  * Runs native non-u RegExp search off the UI thread inside a same-origin module Web Worker
  * (`worker-src 'self'` compatible, no Blob URLs) with a hard `worker.terminate()` deadline so
- * in-flight slow exec calls can be interrupted without blocking UI. When Workers are unavailable
+ * in-flight slow exec calls can be interrupted without blocking UI. The deadline counts from the
+ * worker's start, not from its fetch (#869). When Workers are unavailable
  * or fail to start, falls back strictly to the linear-time bounded Pike VM (never unrestricted
  * native exec on the UI thread).
  */
@@ -1366,9 +1367,14 @@ export function runEditorRegexAsync(
     options.onResult(result);
   };
 
-  worker.onmessage = (event: MessageEvent<EditorSearchResult>) => {
+  worker.onmessage = (event: MessageEvent<Partial<EditorSearchResult> & { started?: true }>) => {
     const data = event.data;
-    if (data && Array.isArray(data.matches)) {
+    if (data?.started) {
+      if (settled || timer !== null) return;
+      timer = setTimeout(() => {
+        finish({ matches: [], incomplete: true });
+      }, deadlineMs);
+    } else if (data && Array.isArray(data.matches)) {
       finish({ matches: data.matches, incomplete: Boolean(data.incomplete) });
     } else {
       finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
@@ -1377,10 +1383,6 @@ export function runEditorRegexAsync(
   worker.onerror = () => {
     finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
   };
-
-  timer = setTimeout(() => {
-    finish({ matches: [], incomplete: true });
-  }, deadlineMs);
 
   try {
     worker.postMessage({ source, effective, flags, maxMatches, maxSteps, deadlineMs });
