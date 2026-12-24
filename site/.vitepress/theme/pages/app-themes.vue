@@ -196,7 +196,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   line-height: 1.25rem;
 }
 
-.docs-theme-card-picture.is-chat > .is-own {
+.docs-theme-card-picture.is-chat > span.is-own {
   border-color: var(--color-v5-frame-hover);
   background: var(--color-v5-message-own);
 }
