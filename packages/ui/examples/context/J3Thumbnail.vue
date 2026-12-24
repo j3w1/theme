@@ -43,7 +43,7 @@ figure > :first-child {
 
 figcaption {
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: calc(1.230769rem * 0.8125);
   background: var(--color-v5-canvas);
   padding: var(--v5-size-space-4);
   text-align: center;
