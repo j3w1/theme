@@ -1,4 +1,4 @@
 {
   "state": "primary-rest",
-  "selector": "#states .docs-state-unit:nth-child(1) [data-j3-cmp=\"J3SplitButton\"]"
+  "selector": "#states [data-j3-cmp=\"J3SplitButton\"]:nth-child(1)"
 }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { J3CopyButton } from "@j3w1/ui";
-import HeldNote from "../parts/HeldNote.vue";
 import StateGrid from "../parts/StateGrid.vue";
 </script>
 
@@ -79,5 +78,4 @@ import StateGrid from "../parts/StateGrid.vue";
       </div>
     </div>
   </StateGrid>
-  <HeldNote />
 </template>

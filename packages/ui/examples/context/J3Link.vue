@@ -5,3 +5,11 @@ import { J3Link } from "@j3w1/ui";
 <template>
   <p>Check the <J3Link label="colour contrast table" href="../../contrast/" /> before changing the palette.</p>
 </template>
+
+<style scoped>
+p {
+  max-width: 100%;
+  margin: 0;
+  line-height: 20px;
+}
+</style>

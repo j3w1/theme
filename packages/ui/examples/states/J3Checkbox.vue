@@ -43,7 +43,7 @@ const pulse = ref(0);
 
 <style scoped>
 .docs-states-heading {
-  margin: 0;
+  margin: 0 0 calc(-1 * var(--v5-size-space-4));
 }
 
 .docs-state-action {
