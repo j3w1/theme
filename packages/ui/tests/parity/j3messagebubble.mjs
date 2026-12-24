@@ -2,7 +2,11 @@
 // Inventory C4 row 3 draws Incoming (#070303 via html:3420, Analyst A43.1), Sent and read (own #1a0908 + #6b2a28),
 // and Square (controls: #actions slot with Approve/Hold and held status) in #states.
 // The first bubble of the live example (Usage.vue:77) is the page's only one with reactions (A406).
+// The sender's note and the link preview are in the sample conversation on J3MessageList's page (A417).
 const unit = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-message`;
+
+// The picture of the link preview in v1.38's sample conversation.
+const PLATE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#141010"/><ellipse cx="100" cy="110" rx="70" ry="28" fill="none" stroke="#f2c672" stroke-width="4"/><ellipse cx="100" cy="106" rx="40" ry="14" fill="none" stroke="#f2c672" stroke-width="3"/></svg>')}`;
 
 const A411 = "Analyst A411 (permanent)";
 const A411_LINE = "A411: the live example around v1.38's sample passes on an 18 px line; its #states samples, like the kit, have 20.8. All boxes are equal.";
@@ -57,6 +61,46 @@ export default {
         time: "09:12",
         state: "edited",
         reactions: ["✓ 3", "🔥 1"],
+      },
+    },
+    "sender-note": {
+      inventory: "Incoming, with a note beside the sender",
+      drive: "rest",
+      parts: { note: ":is(.j3-sender, .j3-message-bubble-sender) > small" },
+      v138Hash: "j3messagelist",
+      v138: "#example .chat-thread.solo .j3-message:has(.j3-sender > small)",
+      kit: "#pm-bubble-sender-note",
+      props: {
+        id: "pm-bubble-sender-note",
+        sender: "+51 900 000 123",
+        senderNote: "~ Cliente nuevo",
+        text: "¿Tienen el set de 6 en stock?",
+        time: "18:20",
+      },
+    },
+    "link-preview": {
+      inventory: "Sent, with a link preview: picture, title, text and address",
+      drive: "rest",
+      parts: {
+        text: ":is(.j3-link-card, .j3-message-bubble-link-card) small:not(.j3-link-host, .j3-message-bubble-link-host)",
+        address: ":is(.j3-link-host, .j3-message-bubble-link-host)",
+      },
+      v138Hash: "j3messagelist",
+      v138: "#example .chat-thread.solo .j3-message:has(.j3-link-card)",
+      kit: "#pm-bubble-link-preview",
+      props: {
+        id: "pm-bubble-link-preview",
+        own: true,
+        text: "Catálogo actualizado:",
+        link: {
+          url: "https://example.com/catalogo",
+          title: "Catálogo de cerámica",
+          description: "Tazas, platos y juegos de mesa · precios en soles",
+          image: PLATE,
+        },
+        time: "09:03",
+        state: "delivered",
+        position: "last",
       },
     },
   },

@@ -1086,8 +1086,21 @@ function scrollToEnd(emitEvent: boolean): void {
   }
 }
 
+/** Every day label sticks to the same place, so an earlier one stays under the next: only the last one there shows (A418). */
+function showLastDayLabel(): void {
+  if (!viewportEl || !itemsRef.value || viewportEl.clientHeight === 0) return;
+  const labels = Array.from(itemsRef.value.children).filter(
+    (el) => el.classList.contains("j3-message-list-day") && !el.classList.contains("j3-message-list-day--unread"),
+  );
+  const tops = labels.map((el) => el.getBoundingClientRect().top);
+  labels.forEach((el, i) => {
+    el.classList.toggle("j3-message-list-day--past", i + 1 < tops.length && tops[i + 1] - tops[i] < 1);
+  });
+}
+
 function onViewportScroll(): void {
   if (!viewportEl) return;
+  showLastDayLabel();
   if (programmaticScrollTop !== null && Math.abs(viewportEl.scrollTop - programmaticScrollTop) < 1) {
     programmaticScrollTop = null;
     return;
@@ -1235,6 +1248,7 @@ onMounted(() => {
               scrollToEnd(false);
             }
           }
+          showLastDayLabel();
         });
         observeElement(view);
         if (contentEl) observeElement(contentEl);
@@ -1247,6 +1261,7 @@ onMounted(() => {
       }
       syncMountedRowHeights();
       restoreInitialScroll();
+      showLastDayLabel();
       if (isWindowed.value && !restoringAnchor) {
         const epoch = restoreEpoch;
         const expectedKey = rawScrollKey();
@@ -1265,6 +1280,8 @@ watch(
   },
   { flush: "pre" },
 );
+
+watch([renderedRows, carriedDay], showLastDayLabel, { flush: "post" });
 
 onBeforeUnmount(() => {
   invalidatePendingScroll();

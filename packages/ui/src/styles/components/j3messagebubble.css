@@ -201,6 +201,7 @@
     overflow-wrap: anywhere;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-sender {
     padding: 3px 5px 0;
@@ -253,7 +254,7 @@
   }
   .j3-message-bubble .j3-message-bubble-media-grid {
     display: grid;
-    gap: 3px;
+    gap: var(--v5-size-space-4);
     border-radius: 6px;
     overflow: hidden;
     width: min(280px, 100%);
@@ -262,6 +263,11 @@
   .j3-message-bubble .j3-message-bubble-media-grid--n3,
   .j3-message-bubble .j3-message-bubble-media-grid--n4 {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(70px, 45%)), 1fr));
+  }
+  @media (pointer: coarse) {
+    .j3-message-bubble .j3-message-bubble-media-grid {
+      gap: 3px;
+    }
   }
   .j3-message-bubble .j3-message-bubble-media-grid--n3 > .j3-message-bubble-media-cell:first-child {
     grid-column: 1 / -1;
@@ -320,6 +326,7 @@
     margin-left: auto;
     color: var(--color-v5-muted);
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-link-tip {
     display: flex;
@@ -369,6 +376,8 @@
   }
   .j3-message-bubble .j3-message-bubble-link-card small {
     color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -630,6 +639,7 @@
   .j3-message-bubble .j3-message-bubble-failed-reason {
     color: var(--color-v5-money-out);
     font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
   }
   .j3-message-bubble .j3-message-bubble-lightbox {
     position: fixed;
