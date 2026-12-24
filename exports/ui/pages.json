@@ -7839,10 +7839,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "ChatGPT preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7895,10 +7893,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Claude Code preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7951,10 +7947,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Codex preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -8007,10 +8001,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Ghostty preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -8064,10 +8056,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Obsidian preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -8120,10 +8110,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Orca preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -8176,10 +8164,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Telegram preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -8245,19 +8231,19 @@
                 ],
                 [
                   "Obsidian",
-                  "Theme for notes and commands"
+                  "Obsidian theme stylesheet"
                 ],
                 [
                   "Ghostty",
-                  "Terminal colours"
+                  "Ghostty colour file"
                 ],
                 [
                   "Warp",
-                  "Terminal theme file"
+                  "Warp theme YAML"
                 ],
                 [
                   "Claude Code",
-                  "Command line theme"
+                  "Claude Code palette"
                 ],
                 [
                   "Codex",
@@ -8274,12 +8260,10 @@
         {
           "id": "install-any",
           "title": "Use an app profile",
-          "paragraphs": [
-            "The setup takes several names at once, separated by commas."
-          ],
+          "paragraphs": [],
           "bullets": [
             "Check out the release in a clone of the theme repository, with Node 24 and Git installed.",
-            "Run `node setup.mjs --ports <app>`, or `node setup.mjs` to pick from a list.",
+            "Run `node setup.mjs --ports <app>`, with commas between several names, or `node setup.mjs` to pick from a list.",
             "Follow the last step on the app's page: most apps need you to select the theme."
           ]
         }
@@ -8309,10 +8293,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Warp preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -8365,10 +8347,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Windows preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -11290,7 +11270,7 @@
           "id": "requirements",
           "title": "Requirements",
           "paragraphs": [
-            "Vue 3.5 or later and a current Chromium, Firefox or Safari. The package is `@j3w1/ui`; it needs no other dependency."
+            "Vue 3.5 or later and a current Chromium, Firefox or Safari. The package is `@j3w1/ui`; it has no other runtime dependency."
           ],
           "bullets": []
         },
@@ -11364,7 +11344,7 @@
           "title": "Install fonts",
           "paragraphs": [
             "Run the command for your system from the root of the theme repository. It checks the manifest and file hashes, then installs any missing or changed fonts for your account.",
-            "Keep the fonts folder next to the stylesheet for the web version."
+            "For a website, copy the fonts folder into your app and link its `fonts.css`."
           ],
           "bullets": [],
           "tables": [
@@ -11398,8 +11378,8 @@
             "`locale`: the locale amounts are formatted in.",
             "`timeZone`: the time zone dates are shown in. Set it when the server and the browser differ.",
             "`motion`: `reduce` turns motion off for the subtree.",
-            "`icons`: your own icons by name, for artwork the package does not ship.",
-            "`dev`: development messages in the console, off by default. Leave it off in production."
+            "`icons`: your own icons by name, for platform artwork the package does not ship.",
+            "`dev`: development messages in the console, off by default. J3Graph reports when it adjusts a region for contrast. Leave it off in production."
           ]
         },
         {
@@ -11578,16 +11558,14 @@
         {
           "id": "component",
           "title": "Component",
-          "paragraphs": [
-            "Choose any component. The address keeps your choice, so you can share it."
-          ],
+          "paragraphs": [],
           "bullets": []
         },
         {
           "id": "props",
           "title": "Props",
           "paragraphs": [
-            "Change the props under the preview. The code below follows each change. Where an example shows a component more than once, the controls change the first one."
+            "Change props under the preview; the generated Vue updates below it."
           ],
           "bullets": []
         }
