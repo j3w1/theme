@@ -4,9 +4,8 @@ import { useField, useFieldsetDisabled } from "./field";
 // The wiring every C1 field control shares (J3TextField, J3Textarea and the later fields). Inside a J3Field the control
 // takes the field's id, describing line, invalid, required and disabled state (useField) and drops its own visible
 // label; alone it keeps its own label and error line. Either way its own error marks it invalid and describes it.
-// One control per J3Field is the supported use: every field control under a J3Field takes its wiring, so a control
-// swapped for another in any order (v-if/v-else, sibling v-ifs, a new key) is wired as soon as it sets up. Giving one
-// owner to a field that holds two controls at once is #224.
+// One control owns a J3Field at a time (useField), so a control swapped for another in any order (v-if/v-else, sibling
+// v-ifs, a new key) is wired in the same render, and a second control beside the owner stands alone.
 
 interface ControlProps {
   label?: string;
@@ -16,11 +15,11 @@ interface ControlProps {
 }
 
 export interface FieldControlWiring {
-  /** True inside a J3Field: the field draws the label, so the control drops its own. */
+  /** True when the control owns its J3Field: the field draws the label, so the control drops its own. */
   inField: boolean;
   /** The input's id: the field's, an id attribute, else a server-stable useId. */
   id: string;
-  /** The enclosing J3Field's label id, inside a J3Field. */
+  /** The owned J3Field's label id. */
   labelId: string | undefined;
   /** The action names itself first, then the same label or label references as the input. */
   action(part: string, verb: string): { id: string; "aria-label": string; "aria-labelledby"?: string };
@@ -32,14 +31,14 @@ export interface FieldControlWiring {
   disabled: boolean;
 }
 
-export function useFieldControl(props: ControlProps, name: string): ComputedRef<FieldControlWiring> {
-  const field = useField();
+export function useFieldControl(props: ControlProps, name: string, options?: { share?: boolean }): ComputedRef<FieldControlWiring> {
+  const field = useField(options);
   const fieldsetDisabled = useFieldsetDisabled();
   const attrs = useAttrs();
   const own = useId();
   // A control alone needs a name: development builds warn after mount, when the attributes it was given are known.
   onMounted(() => {
-    if (!field && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
+    if (!field?.value && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
       warn(`${name}: give it a label, an aria-label or aria-labelledby, or put it in a J3Field, so it has an accessible name.`);
     }
   });
