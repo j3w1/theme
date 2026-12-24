@@ -37,6 +37,9 @@ run whole root test files in parallel jobs. Each selected shard needs both
 
 ## Selection and gate
 
+Pushes to `v5` and pull requests from a batch branch named `theme5/batch-<number>` always run
+everything, and `release-gate` refuses a narrower selection for them. Name a batch branch that way.
+
 Pull requests compare the merge base with the PR head. Pushes compare the
 before and after commits directly. Both sides of renames and deleted paths
 count. The selector takes the union over all paths. Docs and UI changes
@@ -44,7 +47,9 @@ stay on core. Port files select their owner, with Orca also selected for
 Claude Code and Codex host maps. Dedicated generators follow their ports.
 Shared setup, host-install code, tokens, shared generators and CI controls
 select every port. Changes to the contrast source or report select Telegram
-because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
+because its suite checks the report for peer-name contrast. Kit-only and
+docs-site inputs stay on core only when no port suite reads them; a test in
+`tests/ci-select.test.js` follows those suites' imports to prove it. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
 Generated documentation in `exports/token-tables/` and `exports/ui/` stays
