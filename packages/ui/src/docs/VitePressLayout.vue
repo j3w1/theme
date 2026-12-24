@@ -308,7 +308,7 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
           v-for="tab in theme.tabs"
           :key="tab.id"
           :href="withBase(tab.path)"
-          :aria-shownPage="tab.label === shownPage?.tab ? 'page' : undefined"
+          :aria-current="tab.label === shownPage?.tab ? 'page' : undefined"
         >{{ tab.label }}</a>
       </nav>
       <template #actions>
