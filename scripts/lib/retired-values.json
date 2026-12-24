@@ -80,13 +80,6 @@
       "reason": "The CLI's palette is generated from the 4.x tokens",
       "until": "#746",
       "values": ["#140b0b", "#1c1010", "#2b0e0d", "#3d0c0a", "#630f0d", "#a3676b", "#dc282e", "#f9faf9"]
-    },
-    {
-      "area": "site",
-      "file": "favicon.svg",
-      "reason": "Placeholder icon",
-      "until": "#721",
-      "values": ["#0c0909"]
     }
   ]
 }
