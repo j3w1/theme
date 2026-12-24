@@ -48,6 +48,11 @@
     animation: none;
   }
 
+  /* A closed specimen has no content, so its frame goes too. */
+  .j3-command-palette.j3-command-palette--inline:empty {
+    display: none;
+  }
+
   .j3-command-palette *,
   .j3-command-palette *::before,
   .j3-command-palette *::after {
@@ -381,10 +386,6 @@
     padding: 0;
   }
 
-  .j3-command-palette .j3-command-palette-scroll:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-    padding-inline-end: var(--v5-size-gutter);
-  }
-
   .j3-command-palette .j3-command-palette-results {
     margin: 0;
   }
@@ -519,24 +520,19 @@
     padding-inline-start: 0;
   }
 
-  .j3-command-palette .j3-command-palette-key {
+  /* The keys are J3Kbd at its row height, 16 px, on a 14 px line. They share a third of the row, so a long one ends
+     in "…", which needs a block box. */
+  .j3-command-palette .j3-command-palette-option-keys .j3-kbd {
     display: block;
     flex: 0 1 auto;
-    box-sizing: border-box;
     min-width: 0;
     height: 16px;
-    min-height: 0;
     padding: 0 3px;
-    border: var(--v5-size-hair) solid var(--color-v5-line);
-    border-radius: var(--v5-size-key-radius);
-    background: var(--color-v5-canvas);
-    color: var(--color-v5-text);
-    font: 400 var(--v5-type-font-caption) / 0.8749999375rem var(--v5-type-mono);
+    line-height: 0.8749999375rem;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     text-align: center;
-    user-select: none;
   }
 
   .j3-command-palette .j3-command-palette-empty {

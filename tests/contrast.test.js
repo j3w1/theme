@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { composite, contrastHex, evaluatePair, luminance, ratio, round2 } from "../scripts/lib/contrast.mjs";
-import { readJson } from "../scripts/lib/fs.mjs";
+import { readJson, readText } from "../scripts/lib/fs.mjs";
 import { hexToColor } from "../scripts/lib/tokens.mjs";
 import { loadDeclaredPairs, validateContrast, validateTokens } from "../scripts/lib/validators.mjs";
 import { assertInventory, legacyPairs, readInventoryManifest } from "./helpers/inventory.mjs";
@@ -73,7 +73,7 @@ test("translucent colours are composited over the surface before measuring", () 
 
 test("every declared pair passes or carries a waiver, and waivers are decorative only", async () => {
   const tokens = await validateTokens();
-  const pairs = await validateContrast({ ...tokens, components: [] });
+  const pairs = await validateContrast(tokens);
   assert.ok(pairs.length >= 50);
   for (const pair of pairs) {
     if (!pair.pass) {
@@ -81,8 +81,24 @@ test("every declared pair passes or carries a waiver, and waivers are decorative
       assert.equal(pair.kind, "ui", "only decorative graphics may be waived");
     }
   }
-  const declared = await loadDeclaredPairs({ ...tokens, components: [] });
+  const declared = await loadDeclaredPairs(tokens);
   assert.equal(declared.length, pairs.length);
+});
+
+test("D-046 the scrollbar thumb passes on its track; only its hover is waived, under D-052", async () => {
+  // The 5.0 track is transparent, so the thumb is measured on the canvas.
+  const pairs = await loadDeclaredPairs(await validateTokens());
+  const onTrack = (role) => pairs.find((pair) => pair.fgPath === `color.v5.${role}` && pair.bgPath === "color.v5.canvas");
+  const thumb = onTrack("thumb-indicator");
+  assert.ok(thumb && thumb.pass && thumb.waiver === null, "scrollbar thumb on track passes without a waiver");
+  const hover = onTrack("thumb-expanded");
+  assert.ok(hover && /D-052/.test(hover.waiver ?? ""), "scrollbar thumb hover on track is below the floor only under the D-052 waiver");
+});
+
+test("waiver reasons carry no computed ratios that can become stale", async () => {
+  const waived = (await loadDeclaredPairs(await validateTokens())).filter((pair) => pair.waiver);
+  assert.ok(waived.length > 0);
+  for (const pair of waived) assert.doesNotMatch(pair.waiver, /\d+\.\d+:1/, `${pair.label}: computed measurements belong in the report`);
 });
 
 test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0 contrast floors", async () => {
@@ -91,8 +107,6 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   assert.ok(Array.isArray(report.pairs));
   const legacy = legacyPairs(report.pairs);
   assertInventory("pairs", legacy.length, await readInventoryManifest());
-  // The former floor of 1100 pairs in total left at least 158 beside the 942 of 4.x.
-  assert.ok(report.pairs.length - legacy.length >= 158, "expected at least 158 Theme 5.0 pairs");
 
   for (const pair of report.pairs) {
     if (!pair.pass) {
@@ -105,7 +119,7 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
 
   // Theme 5.0 body text >= 7:1 on all five surfaces and status tints, all other v5 pairs pass.
   const v5Pairs = report.pairs.filter((p) => p.fg.startsWith("color.v5."));
-  assert.ok(v5Pairs.length >= 140, `expected >= 140 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
+  assert.ok(v5Pairs.length >= 241, `expected >= 241 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
   assertV5Pairs(v5Pairs);
   assert.deepEqual(
     v5Pairs.filter(isV5WaivedPair).map((pair) => pair.fg),
@@ -242,5 +256,22 @@ test("the D-059 v5 waiver covers only the time underline on the canvas", () => {
   ];
   for (const pair of rejected) {
     assert.throws(() => assertV5Pairs([pair]), assert.AssertionError, pair.label);
+  }
+});
+
+test("every code colour J3Code keeps in a selection reaches 4.5:1 on both selection fills", async () => {
+  const { tokens } = (await readJson("exports/tokens.resolved.json")).profiles.default;
+  const css = await readText("packages/ui/src/styles/components/j3code.css");
+  const bound = [...css.matchAll(/--j3-code-(foreground|token-[a-z-]+): var\(--color-v5-([a-z0-9-]+)\);/g)].map(([, name, role]) => [name, `color.v5.${role}`]);
+  assert.ok(bound.length >= 18, `${bound.length} bound colours`);
+  assert.equal(bound.length, [...css.matchAll(/--j3-code-(?:foreground|token-[a-z-]+):/g)].length, "every code colour is bound to a v5 role");
+  const turned = new Set([...css.matchAll(/\[style\*="--j3-code-(token-[a-z-]+)"\]/g)].map(([, name]) => name));
+  assert.deepEqual([...turned].sort(), ["token-bracket", "token-comment"]);
+  for (const fill of ["color.v5.selection", "color.v5.selection-inactive"]) {
+    for (const [name, role] of bound) {
+      const kept = turned.has(name) ? "color.v5.heading" : role;
+      const value = contrastHex(tokens[kept].css, tokens[fill].css);
+      assert.ok(value >= 4.5, `${name} (${kept}) on ${fill}: ${value.toFixed(2)}`);
+    }
   }
 });

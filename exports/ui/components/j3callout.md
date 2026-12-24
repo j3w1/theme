@@ -58,7 +58,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | — |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | Choose note, tip, warning, danger or error. It sets the tone, the default glyph and the default title. |
 | `title` | `string` | No | — | Optional heading. |
 | `text` | `string` | No | — | Message body. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

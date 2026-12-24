@@ -353,25 +353,31 @@
 
   .j3-ex-pane .j3-scroll-area-content {
     display: grid;
-    gap: var(--v5-size-space-2);
+    gap: var(--v5-size-space-4);
     padding: var(--v5-size-space-6) var(--v5-size-space-4);
   }
 
   .j3-ex-tree-level {
-    display: block;
-    padding: var(--v5-size-space-2) var(--v5-size-space-8);
-    font-size: var(--v5-type-font-caption);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    font-size: calc(0.923077rem * 0.8125);
     font-weight: var(--font-weight-bold);
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
   }
 
   .j3-ex-caption {
-    display: block;
-    padding: var(--v5-size-space-4) var(--v5-size-space-8) var(--v5-size-space-2);
-    font-size: var(--v5-type-font-caption);
-    color: var(--color-v5-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--v5-size-space-16) 0 var(--v5-size-space-4);
+    padding: 0 var(--v5-size-space-8);
+    font: 700 calc(0.769231rem * 0.8125) / calc(1.076923rem * 0.8125) var(--v5-type-mono);
+    color: var(--color-v5-subtle);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
   }
 
   .j3-ex-place {
@@ -380,6 +386,7 @@
     gap: var(--v5-size-space-8);
     height: 26px;
     padding: 0 var(--v5-size-space-8);
+    padding-inline-start: var(--v5-size-space-16);
     border: 0;
     background: none;
     color: var(--color-v5-text);
@@ -403,8 +410,9 @@
   }
 
   .j3-ex-place[aria-current="page"] {
-    background-color: var(--color-v5-select);
+    background-color: var(--color-v5-hover);
     color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
   }
 
   .j3-ex-place:focus-visible {
@@ -548,8 +556,9 @@
     padding: 0 var(--v5-size-space-4);
     border: 0;
     background: none;
-    color: var(--color-v5-heading);
+    color: var(--color-v5-text);
     font: inherit;
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
     text-align: start;
   }
@@ -580,7 +589,8 @@
   }
 
   .j3-ex-row {
-    height: 26px;
+    min-height: 26px;
+    padding-block: var(--v5-size-space-4);
     border: var(--v5-size-hair) solid transparent;
     cursor: default;
     color: var(--color-v5-text);
@@ -590,8 +600,9 @@
     padding: 0 var(--v5-size-space-8);
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: calc(1.230769rem * 0.8125);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .j3-ex-row > .j3-ex-cell-name {
@@ -604,11 +615,13 @@
   .j3-ex-row > .j3-ex-cell-name > span {
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
   }
 
   .j3-ex-row > .j3-ex-cell-num {
     text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
@@ -685,7 +698,8 @@
 
     .j3-ex-head,
     .j3-ex-row {
-      grid-template-columns: minmax(96px, 1fr) minmax(0, min(92px, 32%)) minmax(0, min(64px, 24%));
+      /* v1.38's date and size widths; the name keeps 96 px when the text is scaled (A337). */
+      grid-template-columns: minmax(96px, 1fr) minmax(0, calc(114rem / 13 * 0.8125)) minmax(0, calc(72rem / 13 * 0.8125));
     }
 
     .j3-ex-resize {

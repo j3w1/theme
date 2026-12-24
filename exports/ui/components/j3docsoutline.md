@@ -87,7 +87,6 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-rose`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`

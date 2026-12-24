@@ -29,7 +29,8 @@
       },
       "color": {
         "type": "J3ChartColorRole",
-        "required": false
+        "required": false,
+        "description": "Theme colour role of the line or bars. Other CSS colours are ignored."
       },
       "loading": {
         "type": "boolean",

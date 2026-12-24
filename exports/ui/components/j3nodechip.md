@@ -89,9 +89,9 @@ Import from `@j3w1/ui`.
 | `meta` | `props: J3NodeChipSlotProps` | Supporting information for the entry. |
 | `counts` | `props: J3NodeChipSlotProps` | Summary counts below the title. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when the chip is pressed. |
 
 ## Tokens
 

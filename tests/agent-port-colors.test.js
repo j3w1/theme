@@ -51,7 +51,7 @@ test("Codex accent remains readable on both actual diff line tints", () => {
 
 test("Claude shared permission color keeps inline code readable and borders red", () => {
   const theme = claudeTheme(ctx).overrides;
-  for (const role of ["color.terminal.bg", "color.surface.default", "color.surface.overlay"]) {
+  for (const role of ["color.terminal.bg", "color.v5.strip", "color.v5.raised"]) {
     assert.ok(contrast(theme.permission, color(role)) >= 4.5, role);
   }
   const [r, g, b] = rgb(theme.permission);

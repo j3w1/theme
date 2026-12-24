@@ -106,13 +106,13 @@ Import from `@j3w1/ui`.
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Extra header content between the label and the tabs or actions. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `copy` | `value: string` | — |
+| `copy` | `value: string` | Emits the copied text when an inline value or the code block is copied. |
 | `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## Tokens

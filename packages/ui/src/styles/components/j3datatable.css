@@ -1,7 +1,7 @@
 /* J3DataTable (C3 row 13): interactive sortable, filterable, selectable and paginated table matching v1.38 final
    cascade. Interactive non-disabled rows lift to v5 hover under hover pointers (A31: disabled rows keep their rest
-   look under pointer). Sort header buttons add zero horizontal inset. Private internal pagination follows v1.38
-   joined group framing until C2-09 J3Pagination ships. */
+   look under pointer). Sort header buttons add zero horizontal inset. The pager is
+   J3Pagination. */
 @layer j3.components {
   .j3-data-table {
     display: grid;

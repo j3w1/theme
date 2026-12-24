@@ -29,816 +29,6 @@
     }
   },
   "roles": {
-    "border.width.default": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "border.width.emphasis": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "breakpoint.lg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "breakpoint.md": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "breakpoint.sm": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "breakpoint.xs": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "color.action.destructive.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.destructive.filled-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.destructive.filled-text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.destructive.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.destructive.hover-text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.destructive.pressed-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.destructive.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.primary.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.primary.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.primary.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.primary.pressed-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.primary.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.secondary.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.secondary.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.secondary.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.secondary.pressed-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.secondary.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.tertiary.hover-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.action.tertiary.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.active": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.control": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.default": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.disabled": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.divider": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.overlay": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.quote-bar": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Telegram-only decorative quote-bar role (D-043); a Codex tmTheme colours code only."
-    },
-    "color.border.selected-indicator": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.selected-indicator-inactive": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.border.strong": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.axis": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.grid": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.label": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.series-1": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.series-2": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.series-3": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.chart.series-4": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.code.bg": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.background; Codex paints no code background from a tmTheme and keeps the terminal background."
-    },
-    "color.code.bracket-match": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
-    },
-    "color.code.caret": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.caret; Codex paints no caret from a tmTheme and keeps the terminal background."
-    },
-    "color.code.current-line": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.lineHighlight; Codex paints no current-line highlight from a tmTheme and keeps the terminal background."
-    },
-    "color.code.gutter-bg": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.gutter; Codex paints no gutter from a tmTheme and keeps the terminal background."
-    },
-    "color.code.gutter-rule": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
-    },
-    "color.code.hued.attribute": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.constant": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.escape": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.function": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.number": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.operator": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.property": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.string": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.hued.type": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.indent-guide": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
-    },
-    "color.code.line-number": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.gutterForeground; Codex paints no line numbers from a tmTheme and keeps the terminal background."
-    },
-    "color.code.line-number-active": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
-    },
-    "color.code.search-current-bg": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
-    },
-    "color.code.search-current-text": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
-    },
-    "color.code.search-match-bg": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.findHighlight; Codex paints no find highlight from a tmTheme and keeps the terminal background."
-    },
-    "color.code.selection-bg": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background."
-    },
-    "color.code.syntax.attribute": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.comment": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.constant": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.deprecated": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.escape": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.function": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.heading": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Heading.foreground setting."
-    },
-    "color.code.syntax.invalid": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Invalid.foreground setting."
-    },
-    "color.code.syntax.keyword": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.number": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.operator": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.property": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.punctuation": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.string": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.tag": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.type": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.syntax.variable": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
-    },
-    "color.code.whitespace": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background."
-    },
-    "color.diagnostic.error.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.error.stripe": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.error.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.error.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.hint.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.info.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.info.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.unused.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.warning.stripe": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.warning.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diagnostic.warning.underline": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.diff.added.bg": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Inserted.background setting."
-    },
-    "color.diff.added.emphasis": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme."
-    },
-    "color.diff.added.gutter": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme."
-    },
-    "color.diff.added.shared-word": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.diff.conflict-border": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme."
-    },
-    "color.diff.header-bg": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme."
-    },
-    "color.diff.modified.bg": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "The file carries it as Changed.background; Codex reads backgrounds only for markup.inserted and markup.deleted, so modified lines get no tint."
-    },
-    "color.diff.modified.gutter": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Changed.foreground setting."
-    },
-    "color.diff.removed.bg": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Deleted.background setting."
-    },
-    "color.diff.removed.emphasis": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme."
-    },
-    "color.diff.removed.gutter": {
-      "state": "unsupported",
-      "surface": "fixed-ansi",
-      "reason": "Codex draws diff signs in fixed ANSI slots and no word emphasis; only the added and removed line tints come from the tmTheme."
-    },
-    "color.diff.removed.shared-word": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Host-specific shared diff foreground/background compromise; this port has no such shared role."
-    },
-    "color.icon.decorative": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.icon.default": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.disabled.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.drop-target": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.focus.ring": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.focus.ring-container": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.hover.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.hover.bg-strong": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.marquee": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.pressed.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.scrollbar.thumb": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.scrollbar.thumb-hover": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.scrollbar.track": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.selection.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.selection.inactive-bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.selection.inactive-text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.selection.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.text-selection.bg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.text-selection.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.interaction.text-selection.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.primitive.alpha.black-55": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.alpha.black-65": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.alpha.red-12": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.alpha.red-50": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.alpha.red-6": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.alpha.transparent": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.amber.500": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.amber.600": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.amber.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.1": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.10": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.12": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.13": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.14": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.15": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.4": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.8": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi-readable.9": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.0": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.1": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.10": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.11": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.12": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.13": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.14": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.15": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.2": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.3": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.4": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.5": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.6": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.7": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.8": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ansi.9": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.blue.500": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.blue.600": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.blue.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
     "color.primitive.brand.1688-brand": {
       "state": "out-of-scope",
       "surface": "outside-codex",
@@ -905,211 +95,6 @@
       "reason": "Primitive; ports consume roles, never primitives."
     },
     "color.primitive.brand.yape": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.coral.700": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.green.500": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.green.600": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.green.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.0": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.14": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.15": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.20": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.25": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.28": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.30": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.40": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.52": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.ink.60": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.amber": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.blue": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-amber": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-blue": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-cyan": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-green": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-red": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.bright-violet": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.control": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.cyan": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.diff-shared-green": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.diff-shared-red": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.disabled": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.divider": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.green": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.hover": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.muted": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.overlay": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.panel": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.raised": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.red": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.modern.violet": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.paper.100": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.paper.90": {
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Primitive; ports consume roles, never primitives."
@@ -1454,346 +439,6 @@
       "surface": "outside-codex",
       "reason": "Primitive; ports consume roles, never primitives."
     },
-    "color.primitive.red.100": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.150": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.200": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.250": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.300": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.350": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.40": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.400": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.450": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.50": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.500": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.550": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.650": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.750": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.760": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.770": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.800": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.810": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.850": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.red.860": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.200": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.300": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.320": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.350": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.450": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.550": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.600": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.650": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.700": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.primitive.rose.800": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Primitive; ports consume roles, never primitives."
-    },
-    "color.status.danger.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.danger.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.danger.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.danger.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.danger.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.info.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.info.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.info.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.info.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.info.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.neutral.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.neutral.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.neutral.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.neutral.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.neutral.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.success.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.success.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.success.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.success.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.success.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.warning.border": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.warning.fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.warning.on-fill": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.warning.text": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.status.warning.tint": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.accent": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.backdrop": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.canvas": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.chrome": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.chrome-alt": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.code": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.default": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.desktop": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.input": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.overlay": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.raised": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.sunken": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.surface.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
     "color.terminal.ansi.0": {
       "state": "inherited",
       "surface": "terminal-palette",
@@ -1909,106 +554,6 @@
       "surface": "terminal-palette",
       "reason": "The terminal draws this; a tmTheme has no key for it, so it comes from the terminal's own palette (the Orca port sets it)."
     },
-    "color.text.accent": {
-      "state": "out-of-scope",
-      "surface": "theme-scopes",
-      "reason": "The strong accent is used for Codex accent.foreground because code may appear on diff tints."
-    },
-    "color.text.accent-strong": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Mapped to Codex accent.foreground; strong accent supports diff-tinted code."
-    },
-    "color.text.bright": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.default": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.disabled": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.heading": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.text.highlight": {
-      "state": "unsupported",
-      "surface": "editor-surfaces",
-      "reason": "Host exposes no separately mapped content heading/highlight foreground in this port."
-    },
-    "color.text.inverse": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.link": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Link.foreground setting."
-    },
-    "color.text.link-hover": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.link-underline": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.muted": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.on-action": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.on-danger": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.on-light": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.on-selection": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.peer-name": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Telegram-only Desktop sender-name role (D-044); a Codex tmTheme colours code only."
-    },
-    "color.text.placeholder": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.prose": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
-    "color.text.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Interface colour role; a Codex tmTheme colours code only."
-    },
     "color.v5.1688-brand": {
       "state": "out-of-scope",
       "surface": "outside-codex",
@@ -2037,7 +582,7 @@
     "color.v5.bright": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.caret; Codex paints no caret from a tmTheme and keeps the terminal background."
     },
     "color.v5.callout-warning": {
       "state": "out-of-scope",
@@ -2047,7 +592,7 @@
     "color.v5.canvas": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.background and globals.gutter; Codex paints no code background or gutter from a tmTheme and keeps the terminal background."
     },
     "color.v5.cap": {
       "state": "out-of-scope",
@@ -2075,24 +620,24 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.danger": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Invalid.foreground key."
     },
     "color.v5.diff-add": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Inserted.background key."
     },
     "color.v5.diff-change": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as Changed.background and globals.findHighlight; Codex reads backgrounds only for markup.inserted and markup.deleted, and paints no find highlight from a tmTheme."
     },
     "color.v5.diff-remove": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Deleted.background key."
     },
     "color.v5.disabled-border": {
       "state": "out-of-scope",
@@ -2117,12 +662,12 @@
     "color.v5.edge": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.invisibles; Codex paints no whitespace marks from a tmTheme and keeps the terminal background."
     },
     "color.v5.ember": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Codex accent.foreground, Bracket.foreground settings."
     },
     "color.v5.facebook": {
       "state": "out-of-scope",
@@ -2195,9 +740,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.heading": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Heading.foreground key."
     },
     "color.v5.icon": {
       "state": "out-of-scope",
@@ -2212,7 +757,7 @@
     "color.v5.hover": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.lineHighlight; Codex paints no current-line highlight from a tmTheme and keeps the terminal background."
     },
     "color.v5.inline-frame": {
       "state": "out-of-scope",
@@ -2252,7 +797,7 @@
     "color.v5.link": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "Links in code take color.v5.sky, as in the kit's code components."
     },
     "color.v5.message-own": {
       "state": "out-of-scope",
@@ -2342,12 +887,12 @@
     "color.v5.search-hit": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "This fill is made for its own gold text, which a tmTheme cannot set on a match; globals.findHighlight takes color.v5.diff-change."
     },
     "color.v5.select": {
       "state": "out-of-scope",
       "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "reason": "The file carries it as globals.selection; Codex paints no selection from a tmTheme and keeps the terminal background."
     },
     "color.v5.selected": {
       "state": "out-of-scope",
@@ -2494,6 +1039,31 @@
       "surface": "outside-codex",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
+    "color.v5.diff-word-add-shared": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.diff-word-add-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.diff-word-remove-shared: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.message-own-app": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "color.v5.message-own-app: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+    },
+    "color.v5.quote-bar-app": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Telegram-only decorative quote-bar role (D-094); a Codex tmTheme colours code only."
+    },
+    "color.v5.peer-name-app": {
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Telegram-only Desktop sender-name role (D-094); a Codex tmTheme colours code only."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "outside-codex",
@@ -2505,9 +1075,9 @@
       "reason": "color.v5.busy-ring: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.sky": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Link.foreground setting."
     },
     "color.v5.sky-line": {
       "state": "out-of-scope",
@@ -2550,9 +1120,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.status-warn": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Changed.foreground key."
     },
     "color.v5.string": {
       "state": "out-of-scope",
@@ -2565,9 +1135,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Comment.foreground and Deprecated.foreground settings. The file also carries it as globals.gutterForeground, which Codex does not paint."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -2575,14 +1145,14 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.syntax-bracket": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Bracket.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Brackets take color.v5.ember here, which also reads on diff lines."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Comment.foreground, Deprecated.foreground settings."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines."
     },
     "color.v5.syntax-function": {
       "state": "mapped",
@@ -2744,166 +1314,6 @@
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."
     },
-    "focus.offset": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "focus.offset-container": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "focus.offset-invalid": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "focus.ring": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "focus.ring-container": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "focus.ring-contrast": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.family.mono": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.letter-spacing.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.caption": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.code": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.display": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.h1": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.h2": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.h3": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.reading": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.title": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.ui-lg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.ui-md": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.line-height.ui-sm": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.caption": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.code": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.display": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.h1": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.h2": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.h3": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.reading": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.terminal": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.title": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.ui-lg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.ui-md": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "font.size.ui-sm": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
     "font.weight.bold": {
       "state": "out-of-scope",
       "surface": "outside-codex",
@@ -2914,117 +1324,7 @@
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."
     },
-    "icon.size.lg": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "icon.size.md": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "icon.size.sm": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "icon.stroke": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "icon.stroke-action": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "layout.app-max": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "layout.content-max": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "layout.measure": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "motion.duration.base": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "motion.duration.fast": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "motion.duration.slow": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
     "radius.none": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "shadow.floating": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.0": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.1": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.12": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.16": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.2": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.24": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.32": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.4": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.48": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "space.8": {
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."
@@ -3370,41 +1670,6 @@
       "reason": "Not a colour; a tmTheme carries colours only."
     },
     "v5.type.mono": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.canvas": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.dialog": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.drawer": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.popover": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.raised": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.skip-link": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Not a colour; a tmTheme carries colours only."
-    },
-    "z.toast": {
       "state": "out-of-scope",
       "surface": "outside-codex",
       "reason": "Not a colour; a tmTheme carries colours only."

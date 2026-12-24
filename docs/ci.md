@@ -19,8 +19,8 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | --- | --- | --- |
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
 | `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
-| `linux-core` | Always | Build `@j3w1/ui`, then the remaining root tests including CI, private material, components, forms, styling and new unassigned files |
-| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility, recipes and references |
+| `linux-core` | Always | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Build `@j3w1/ui`, then the remaining root tests including CI, private material, components, forms, styling and new unassigned files. Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
+| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
 | `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
 | `linux-orca` | Orca | Orca installation and theme |
@@ -112,6 +112,7 @@ and ref. Runtime checks still decide publication and Dependabot eligibility.
 
 To run a single shard after generation and a UI build, use
 `REQUIRE_UI_DIST=1 node scripts/ci/shards.mjs linux-core` with its job name.
+Add `1/2` or `2/2` for one half of `linux-core`; without it the whole job runs.
 The local default selects all ports. Set `PORTS='["warp"]'` to reproduce a
 Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
@@ -165,9 +166,10 @@ For `j3graph`, `j3documentgallery`, the five operations charts (`j3heatmap`, `j3
 `j3milestonetrack`, `j3uptimebar`), `j3chatrow` and `j3composer` only, the parity browser uses
 `--disable-skia-runtime-opts` for both pages: the first two because their D-082 references were confirmed in runs that
 used it, the others because their pins come from such runs (A170, A236). Every other component runs without it: the
-switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer` and
-`j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round edges of the first
-two between runs (A251, A253) and drew the search icon of the third in two forms (A256). The arguments are recorded in
+switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer`,
+`j3sheetviewer` and `j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round
+edges of the first two (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
+viewer's search icon in two forms (A256). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
@@ -311,7 +313,8 @@ description is refused otherwise:
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
-  `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). A pin on
+  `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). Where the count
+  belongs to the form, `changed` is a list of two different counts in the same order (A264). A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
   checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
@@ -353,6 +356,11 @@ description is refused otherwise:
   profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
   moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
   itself again. Without the key nothing changes.
+  A state may also name v1.38 scroll viewports in `v138Remeasure: "<selector>"`. The tool makes them 1 px narrower for
+  two frames and restores them before it measures, so v1.38 sizes their thumb from the final content width. Without it
+  the thumb can keep the width from before the last font arrived, which changes bytes between runs (J3SheetViewer).
+  The report records each thumb's length before and after beside v1.38's own formula. The capture fails when the length
+  after differs from the formula, or when the viewport, the scroll position, a value or a box has changed (A245).
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
@@ -387,6 +395,13 @@ comparable, and are listed by name with their own count: the result line reads `
 state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
 profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
 also covers applicable ones stays valid.
+
+A state may have its own size instead of the run's matrix: `at: { width: 412 | 384, ruling: "A267" }` (A267). It is
+captured once, with a fine pointer at that width, DPR 1 and text scale 1, whatever `--widths`, `--dpr`, `--scale` and
+`--touch` say, and `summary.md` names its size apart from the matrix. It takes no `pointer` limit, and a run in which it
+compares nothing fails. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. `j3appbar-gallery`
+uses it to compare the full app bar of v1.38's Shell gallery page in the bar's two tightest layouts.
+
 J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
 show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
 card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.

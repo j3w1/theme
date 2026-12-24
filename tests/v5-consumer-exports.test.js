@@ -18,14 +18,14 @@ test("a pinned CSS consumer can read the compact role table, verify digests and 
   assert.equal(digestIndex.schemaVersion, 1);
   assert.equal(digestIndex.algorithm, "sha256 over the file bytes with LF line endings, base64");
 
-  const textRole = compact.split("\n").find(line => line.startsWith("| `color.text.default` |"));
+  const textRole = compact.split("\n").find(line => line.startsWith("| `color.v5.text` |"));
   const [role, value, alias, use] = textRole.slice(1, -1).split("|").map(cell => cell.trim());
-  assert.equal(role, "`color.text.default`");
-  assert.equal(alias, "`{color.primitive.rose.700}`");
+  assert.equal(role, "`color.v5.text`");
+  assert.equal(alias, "`{color.primitive.ramp.rose-350}`");
   assert.equal(value, "`#e99499`");
   assert.match(use, /; use$/);
   assert.match(compact, /^\| Role \| Value \| Alias of \| Use \|$/m);
-  assert.match(css, /--color-text-default: #e99499;/);
+  assert.match(css, /--color-v5-text: #e99499;/);
   assert.equal(digestIndex.files[paths[0]], sha256(css));
   assert.equal(digestIndex.files[paths[1]], sha256(compact));
 
@@ -76,7 +76,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
   assert.equal(winManifest.tokenDigest, digests.files[resolvedPath]);
 
   const profile = resolved.profiles.default;
-  keys(profile, "default overlay status tokens");
+  keys(profile, "default status tokens");
   const { tokens } = profile;
   const danger = tokens["color.v5.danger"];
   keys(danger, "aliasOf css decisionId deprecated description eligibility status type value");
@@ -114,6 +114,9 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.diff-remove-text" ? "D-066"
         : name === "color.v5.diff-word-add" ? "D-067"
         : name === "color.v5.diff-word-remove" ? "D-068"
+        : ["color.v5.diff-word-add-shared", "color.v5.diff-word-remove-shared"].includes(name) ? "D-091"
+        : name === "color.v5.message-own-app" ? "D-093"
+        : ["color.v5.quote-bar-app", "color.v5.peer-name-app"].includes(name) ? "D-094"
         : name === "color.v5.terminal-text" ? "D-069"
         : name === "color.v5.typing-pill" ? "D-070"
         : name === "color.v5.latest-count" ? "D-071"
@@ -150,15 +153,12 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
   assert.equal(artifact.digest, await sha256File(path.join(repoRoot, artifact.source)));
 });
 
-test("proposed roles remain ineligible for unconditional use after v5 approval", async () => {
+test("every 5.0 role is ready to use and reports no open decision; primitives stay blocked", async () => {
   const { profiles } = await readJson("exports/tokens.resolved.json");
-  const backdrop = profiles.default.tokens["color.surface.backdrop"];
-  assert.equal(backdrop.status, "proposed");
-  assert.equal(backdrop.eligibility.action, "use-and-report");
-  assert.deepEqual(backdrop.eligibility.decisionIds, ["D-008"]);
-
-  const string = profiles.extended.tokens["color.code.syntax.string"];
-  assert.equal(string.status, "proposed");
-  assert.equal(string.eligibility.action, "blocked");
-  assert.deepEqual(string.eligibility.decisionIds, ["D-001"]);
+  for (const [name, token] of Object.entries(profiles.default.tokens)) {
+    assert.ok(["approved", "observed"].includes(token.status), `${name}: ${token.status}`);
+    assert.equal(token.deprecated, false, name);
+    assert.equal(token.eligibility.action, name.startsWith("color.primitive.") ? "blocked" : "use", name);
+    assert.deepEqual(token.eligibility.decisionIds, [], name);
+  }
 });

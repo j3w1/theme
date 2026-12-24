@@ -128,6 +128,33 @@ it("updates the model, then emits select with the original item; a disabled item
   expect(wrapper.findAll("[aria-current]").map((row) => row.text())).toEqual(["Overview"]);
 });
 
+it("draws the arrow and says that an item opens a new tab, only on external links (#799)", () => {
+  const said = " (opens in a new tab)";
+  const items = [
+    { label: "Site", href: "https://example.com/x", count: 3 },
+    { label: "Docs", href: "/docs" },
+    { label: "Script", href: "javascript:alert(1)" },
+    { label: "Locked", href: "https://example.com/locked", disabled: true },
+  ];
+  const item = ({ item }: { item: unknown }) => h("b", (item as { label: string }).label);
+  for (const props of [{ items }, { groups: [{ id: "g", label: "Group", items }] }]) {
+    for (const slots of [{}, { item }]) {
+      const wrapper = mount(J3SidebarNav, { props, slots });
+      const rows = wrapper.findAll(".j3-sidebar-nav-item");
+      expect(rows.map((row) => row.findAll("svg.j3-sidebar-nav-out").length)).toEqual([1, 0, 0, 0]);
+      expect(rows.map((row) => row.findAll(".j3-sidebar-nav-sr").length)).toEqual([1, 0, 0, 0]);
+      expect(rows[0]!.get(".j3-sidebar-nav-out").attributes("aria-hidden")).toBe("true");
+      expect(rows[0]!.get(".j3-sidebar-nav-sr").element.textContent).toBe(said);
+      const order = [...rows[0]!.element.children].map((el) => el.classList[0] ?? el.tagName);
+      expect(order).toEqual([
+        "item" in slots ? "B" : "j3-sidebar-nav-label", "j3-sidebar-nav-out", "j3-sidebar-nav-sr",
+        ...("groups" in props && !("item" in slots) ? ["j3-sidebar-nav-meta"] : []),
+      ]);
+      wrapper.unmount();
+    }
+  }
+});
+
 it("renders links for safe hrefs, buttons for refused ones, and leaves modified link clicks native", async () => {
   const wrapper = mount(J3SidebarNav, {
     props: {
@@ -244,12 +271,14 @@ it("renders the same markup on the server and hydrates without mismatch warnings
   const tree = () => h("div", [
     h(J3SidebarNav, { label: "Workspace", groups, modelValue: "y2024", scrollKey: "ssr/sidebar" }),
     h(J3SidebarNav, { label: "Views", items: ["Overview", { label: "Tasks", disabled: true }], modelValue: "Overview" }),
+    h(J3SidebarNav, { label: "Sites", items: [{ label: "Site", href: "https://example.com/x" }] }),
   ]);
   vi.stubGlobal("window", undefined);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(await renderToString(createSSRApp(tree).use(UI))).toBe(html);
   vi.unstubAllGlobals();
   expect(html).toContain('aria-current="page"');
+  expect(html).toContain('<span class="j3-sidebar-nav-sr"> (opens in a new tab)</span>');
   const controls = Array.from(html.matchAll(/aria-controls="([^"]+)"/g), (match) => match[1]);
   expect(controls).toHaveLength(3);
   for (const id of controls) expect(html).toContain(`id="${id}"`);
@@ -462,7 +491,7 @@ it("keeps the scroll position under a scrollKey only, and never stores open grou
     await titleOf(first, "Workspace").trigger("click");
     first.get("nav").element.scrollTop = 40;
     await first.get("nav").trigger("scroll");
-    expect(history.state).toEqual({ router: 1, "j3:scroll:app/sidebar": { top: 40, left: 0 } });
+    expect(history.state).toEqual({ router: 1, "j3:entry": "key-1", "j3:scroll:app/sidebar": { top: 40, left: 0 } });
     first.unmount();
 
     // A later mount keeps the position; its groups start from the defaults with the current branch open.

@@ -260,8 +260,8 @@ export default {
     },
     {
       "id": "a124-default-s2-w412-fine-edge-height",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one. Equal bytes in hosted runs 51530739152 and 51537419402",
+      "cause": "A124 + A344: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one",
       "removalTrigger": "permanent",
       "state": "default",
       "width": 412,
@@ -270,12 +270,12 @@ export default {
       "part": "edge",
       "property": "height",
       "v138": 168.13336181640625,
-      "kit": 148.73333740234375
+      "kit": 21.01666259765625
     },
     {
       "id": "a124-default-s2-w412-fine-edge-width",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one. Equal bytes in hosted runs 51530739152 and 51537419402",
+      "cause": "A124 + A344: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one",
       "removalTrigger": "permanent",
       "state": "default",
       "width": 412,
@@ -284,7 +284,7 @@ export default {
       "part": "edge",
       "property": "width",
       "v138": 52.541664123535156,
-      "kit": 52.54168701171875
+      "kit": 63.85833740234375
     },
     {
       "id": "a124-default-s2-w1024-fine-edge-height",
@@ -456,8 +456,8 @@ export default {
     },
     {
       "id": "a124-default-s2-w412-fine-pixels",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one. Equal bytes in hosted runs 51530739152 and 51537419402",
+      "cause": "A124 + A344: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one",
       "removalTrigger": "permanent",
       "state": "default",
       "width": 412,
@@ -468,29 +468,29 @@ export default {
           "v138Size": "370x731",
           "kitSize": "370x731",
           "v138Sha256": "24145df62471d0c666da1864c2ffb3c650dcbbfafeec2ca02e6a2c23bde03ce0",
-          "kitSha256": "105ca38587c7cc150680160875f34f81ee7838d58e49badb5538dd770f98f133",
-          "changed": 31210
+          "kitSha256": "70e0bf38a389977e911a09bde1107ace729e3b9fb3a3671e55c808e4d1fb6b09",
+          "changed": 31781
         },
         "w412-dpr1.25-s2": {
           "v138Size": "463x914",
           "kitSize": "463x914",
           "v138Sha256": "6cf6b9c2d0655446fac2b86b129256e4995627e3ebcbe6531681981d419da400",
-          "kitSha256": "f42df727c953edb4a8a956aed27bc30feae2c5015145d51d6a8f9eab5ec6092b",
-          "changed": 45300
+          "kitSha256": "5be4c565d4cfdd20319f08378bf0640f66c671b80a7ed367cd601f097b3aaf54",
+          "changed": 46135
         },
         "w412-dpr1.5-s2": {
           "v138Size": "555x1097",
           "kitSize": "555x1097",
           "v138Sha256": "9c4b0823b5bb4d4300fcd27d5cde04473e9697d6d51a28322a1704598d0b02d6",
-          "kitSha256": "ad9940d96e674f681f62218e6fcd42d9417811baf2f9c5abfabe3409fc9fe47d",
-          "changed": 62323
+          "kitSha256": "f43e295a5f61b1439aa098d52f8a5d16e327cc834275f9c28af404954c97b210",
+          "changed": 63429
         },
         "w412-dpr2-s2": {
           "v138Size": "740x1462",
           "kitSize": "740x1462",
           "v138Sha256": "fd50f2f41e92357edcbf16fa3f9712be7381ad7eda17955c33a686bed1fbf9b6",
-          "kitSha256": "c5f0c02306108652b6ed3dcf887451ebdf2e7b370776f027561a30cd5f69b10b",
-          "changed": 106455
+          "kitSha256": "a76fea3443b3b8b7be85af1fef3e1f8a5a4c58dc3e80fae889e54cbe58eb880c",
+          "changed": 108393
         }
       }
     },
@@ -616,8 +616,8 @@ export default {
     },
     {
       "id": "a124-edge-hot-s2-w412-fine-edge-height",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one. Equal bytes in hosted runs 51530739152 and 51537419402",
+      "cause": "A124 + A344: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one",
       "removalTrigger": "permanent",
       "state": "edge-hot",
       "width": 412,
@@ -626,12 +626,12 @@ export default {
       "part": "edge",
       "property": "height",
       "v138": 168.13336181640625,
-      "kit": 148.73333740234375
+      "kit": 21.01666259765625
     },
     {
       "id": "a124-edge-hot-s2-w412-fine-edge-width",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one. Equal bytes in hosted runs 51530739152 and 51537419402",
+      "cause": "A124 + A344: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one",
       "removalTrigger": "permanent",
       "state": "edge-hot",
       "width": 412,
@@ -640,7 +640,7 @@ export default {
       "part": "edge",
       "property": "width",
       "v138": 52.541664123535156,
-      "kit": 52.54168701171875
+      "kit": 63.85833740234375
     },
     {
       "id": "a124-edge-hot-s2-w1024-fine-edge-height",
@@ -812,8 +812,8 @@ export default {
     },
     {
       "id": "a124-edge-hot-s2-w412-fine-pixels",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one. Equal bytes in hosted runs 51530739152 and 51537419402",
+      "cause": "A124 + A344: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one",
       "removalTrigger": "permanent",
       "state": "edge-hot",
       "width": 412,
@@ -824,29 +824,29 @@ export default {
           "v138Size": "370x731",
           "kitSize": "370x731",
           "v138Sha256": "e2756e65dc0b6368d476465ffa4a325732ce3bfb0d814f27ff38263c321d3d58",
-          "kitSha256": "5a60175ea5544f8037b3dd14776b0c16391c1826391eee3a93f38b861b37f08f",
-          "changed": 92279
+          "kitSha256": "1c1485ed37b2048a05d2d6545d2c5b3fec39b6f426f25a519f6de116e5eda498",
+          "changed": 109853
         },
         "w412-dpr1.25-s2": {
           "v138Size": "463x914",
           "kitSize": "463x914",
           "v138Sha256": "93f9fd41c4b00d0a79d5b369cd7e458780683dcb67cda05c36298621b251cb41",
-          "kitSha256": "4aa5f6fcf6a20a70a31ddf2fbd79fee7da35edd027ef03e8493090461862d249",
-          "changed": 140532
+          "kitSha256": "8a52ff3900be517167b00513c0d6e62784cfd226bfc973713a5caa792c5f38a0",
+          "changed": 168641
         },
         "w412-dpr1.5-s2": {
           "v138Size": "555x1097",
           "kitSize": "555x1097",
           "v138Sha256": "4b5e3d47fc44efa27fe55ea35d6261b5bf04b84454314f8f490fe2a25f36b1d1",
-          "kitSha256": "0c05dd8d892978e8669e912d744189f400c56843bbc8a12e71812d64b31486f3",
-          "changed": 201963
+          "kitSha256": "e73603337131c50956945f119a3df4b37b20239e6239be679d902543f49d19a7",
+          "changed": 241532
         },
         "w412-dpr2-s2": {
           "v138Size": "740x1462",
           "kitSize": "740x1462",
           "v138Sha256": "d3e2531ddea6cdf685c80d89e6edcd96616c9867472b89ddb7eba3530b2ecc3b",
-          "kitSha256": "ddc8c77252d83165ae1810cc44d197d7c4dd0c124709942d6d2f9e9de89b094c",
-          "changed": 356339
+          "kitSha256": "fd05b610e7ac70801277fe4beb61baa5ce55b7af9c70b8c1c7e6866ed4a02125",
+          "changed": 426938
         }
       }
     },
