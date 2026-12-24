@@ -466,10 +466,10 @@ test(
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       }, [width, scale]);
       await expect(plot.locator("svg")).toHaveAttribute("viewBox", `0 0 ${width} 180`);
-      const expected = width === 275 && scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"];
-      await expect(dates).toHaveText(expected);
+      // Narrow plots shorten their prices, which leaves room for both dates.
+      await expect(dates).toHaveText(["Nov 15", "Dec 14"]);
       const boxes = await dates.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-      if (boxes.length === 2) expect(boxes[0].right).toBeLessThan(boxes[1].left);
+      expect(boxes[0].right).toBeLessThan(boxes[1].left);
     }
   },
 );
