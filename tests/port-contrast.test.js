@@ -99,6 +99,14 @@ test("codex port colours meet contrast floors across globals and syntax scopes",
       assertContrast(`codex scope ${scope.name}`, scope.settings.foreground, scope.settings.background ?? bg, 4.5);
     }
   }
+  // Codex keeps code colours on added and removed lines.
+  for (const name of ["Inserted", "Deleted"]) {
+    const fill = scopes.find((scope) => scope.name === name).settings.background;
+    for (const scope of scopes) {
+      if (!scope.settings.foreground || scope.settings.background) continue;
+      assertContrast(`codex scope ${scope.name} on ${name}`, scope.settings.foreground, fill, 4.5);
+    }
+  }
 });
 
 test("ghostty port colours meet contrast floors", async () => {
@@ -151,6 +159,9 @@ test("orca port colours meet contrast floors across app, syntax, terminal, and p
   for (const rule of app.tokenColors) {
     if (rule.settings?.foreground) {
       assertContrast(`orca syntax ${rule.name}`, rule.settings.foreground, app.tokens["--editor-surface"], 4.5);
+      for (const key of ["--diff-added-background", "--diff-removed-background"]) {
+        assertContrast(`orca syntax ${rule.name} on ${key}`, rule.settings.foreground, app.tokens[key], 4.5);
+      }
     }
   }
   assertContrast("orca terminal fg/bg", term.foreground, term.background, 7);
