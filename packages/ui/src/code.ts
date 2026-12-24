@@ -28,14 +28,14 @@ interface CodeToHtmlOptions {
 
 export interface ShikiHighlighterLike {
   codeToHtml: (code: string, options: CodeToHtmlOptions) => string;
-  loadLanguage?: (...langs: string[]) => Promise<void>;
+  loadLanguage?: (...langs: unknown[]) => Promise<void>;
   getLoadedLanguages?: () => string[];
   dispose?: () => void;
 }
 
 export interface ShikiLike {
   createCssVariablesTheme?: (options: { name: string; variablePrefix: string }) => unknown;
-  createHighlighter: (options: { themes: unknown[]; langs: string[] }) => Promise<ShikiHighlighterLike>;
+  createHighlighter: (options: { themes: unknown[]; langs: unknown[] }) => Promise<ShikiHighlighterLike>;
   bundledLanguages?: Record<string, unknown>;
 }
 
@@ -308,6 +308,18 @@ const defaultLoadShiki = async (): Promise<ShikiLike | null> => {
   }
 };
 
+/**
+ * The grammars Shiki loads for a language. Its grammars for {{ }} in Vue name `source.vue` as their host, but the Vue
+ * grammar is called `text.html.vue`, so the code between the braces stays plain. This can go once Shiki names the host.
+ */
+async function grammarsOf(shiki: ShikiLike, lang: string): Promise<unknown[]> {
+  const load = shiki.bundledLanguages?.[lang];
+  if (typeof load !== "function") return [lang];
+  const { default: grammars } = (await load()) as { default: { injectTo?: string[] }[] };
+  return grammars.map((grammar) =>
+    grammar.injectTo?.includes("source.vue") ? { ...grammar, injectTo: [...grammar.injectTo, "text.html.vue"] } : grammar);
+}
+
 let cachedShiki: Promise<ShikiLike | null> | null = null;
 let cachedHighlighter: Promise<ShikiHighlighterLike | null> | null = null;
 const loadingLangs = new Map<string, Promise<void>>();
@@ -354,8 +366,8 @@ export async function highlightCode(
       if (!loadedLangAliases.has(normalized) && !loaded.includes(normalized) && highlighter.loadLanguage) {
         let pending = loadingLangs.get(normalized);
         if (!pending) {
-          pending = highlighter
-            .loadLanguage(normalized)
+          pending = grammarsOf(shiki, normalized)
+            .then((grammars) => highlighter.loadLanguage!(...grammars))
             .then(() => {
               loadedLangAliases.add(normalized);
             })
@@ -394,7 +406,7 @@ export async function highlightCode(
       : THEME_NAME;
     highlighter = await shiki.createHighlighter({
       themes: [theme],
-      langs: [normalized],
+      langs: await grammarsOf(shiki, normalized),
     });
     const html = highlighter.codeToHtml(code, highlightOptions(code, normalized));
     return {

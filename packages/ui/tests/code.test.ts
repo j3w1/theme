@@ -168,6 +168,28 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect(part[1].find(({ char }) => /[A-Z]/.test(char))!.color).toBe("var(--j3-code-token-tag)");
   });
 
+  // Shiki registers these grammars for a host the Vue grammar does not have; `grammarsOf` adds the right one (A496).
+  it.each([
+    ["a whole file", (part: string) => `<script setup>\nconst orders = []\n</script>\n\n<template>\n${part}\n</template>`],
+    ["a part of a template", (part: string) => part],
+  ])("colours the code between braces and in v-for in %s", async (_, wrap) => {
+    const source = wrap(`<ul>\n  <li v-for="order in orders">{{ order.count === 1 ? 'one' : 'more' }}</li>\n</ul>`);
+    const direct = (await highlightCode(source, "vue")).html;
+    const loaded = (await highlightCode(source, "vue", { loadShiki: async () => (await import("shiki")) as never })).html;
+    expect(loaded).toBe(direct);
+    const line = parseShikiHtmlLines(direct, source.split("\n"))!.find((parts) => parts.some(({ text }) => text.includes("v-for")))!;
+    const chars = line.flatMap(({ text, color }) => Array.from(text, () => color));
+    const text = line.map((part) => part.text).join("");
+    const colorOf = (word: string) => chars[text.indexOf(word)];
+    expect(colorOf("v-for")).toBe("var(--j3-code-token-keyword)");
+    expect(colorOf("in orders")).toBe("var(--j3-code-token-operator)");
+    expect(colorOf("count")).toBe("var(--j3-code-token-property)");
+    expect(colorOf("===")).toBe("var(--j3-code-token-operator)");
+    expect(colorOf("1 ?")).toBe("var(--j3-code-token-constant)");
+    expect(colorOf("'more'")).toBe("var(--j3-code-token-string)");
+    expect(colorOf("{{")).toBe("var(--j3-code-token-bracket)");
+  });
+
   it.each([
     ["a whole file", '<script setup>\nconst a = 1\n</script>\n\n<template>\n  <p>{{ a }}</p>\n</template>', undefined],
     ["a template block", "<template>\n  <p>Ready</p>\n</template>", undefined],
