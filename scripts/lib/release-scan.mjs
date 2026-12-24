@@ -73,8 +73,8 @@ export function retiredIn(file, buffer, list) {
   if (COMPRESSED_FILES.has(ext)) return found;
 
   const text = buffer.toString("latin1").toLowerCase();
-  /* #rrggbb, #rrggbbaa and #aarrggbb. */
-  for (const [, hex] of text.matchAll(/#([0-9a-f]{8}|[0-9a-f]{6})(?![0-9a-z])/g)) {
+  /* #rrggbb, #rrggbbaa and #aarrggbb; %23 is the # of a data: address. */
+  for (const [, hex] of text.matchAll(/(?:#|%23)([0-9a-f]{8}|[0-9a-f]{6})(?![0-9a-z])/g)) {
     add(hex.slice(0, 6));
     add(hex.slice(-6));
   }
@@ -87,6 +87,10 @@ export function retiredIn(file, buffer, list) {
   }
   /* rgb(1, 2, 3), rgba(1 2 3 / 50%), RGB(1,2,3) and FromArgb(255, 1, 2, 3). */
   for (const m of text.matchAll(/(?:rgba?\(|argb\(\s*\d{1,3}\s*,)\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?!\d)/g)) add(hexOf(m.slice(1, 4)));
+  /* The Windows mods write brushes as {alpha,red,green,blue}. */
+  for (const m of text.matchAll(/\{\s*\d{1,3}\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\}/g)) add(hexOf(m.slice(1, 4)));
+  /* Terminal settings may leave out the #: background = 1a2b3c. */
+  for (const [, hex] of text.matchAll(/^[\w-]+[ \t]*=[ \t]*([0-9a-f]{6})\s*$/gm)) add(hex);
   /* Windows .theme lines: Background=1 2 3. */
   for (const m of text.matchAll(/^\w+=(\d{1,3}) (\d{1,3}) (\d{1,3})\s*$/gm)) add(hexOf(m.slice(1, 4)));
   /* Telegram for Android: key=-14938096 is a signed 32-bit ARGB number. */
@@ -154,8 +158,9 @@ export async function checkBuilt(area, root, list) {
   return { scanned: files.length };
 }
 
-/* exports/ and the port files. They are reported on every run and fail only for
-   a release, together with every exception that names an end. */
+/* exports/ and the port files. Hits are reported on every run and fail only for a
+   release, together with every exception that names an end. A stale exception
+   always fails. */
 export async function checkSources(list, { release = false, root = repoRoot } = {}) {
   const exported = await readTree(path.join(root, "exports"), { prefix: "exports/" });
   const ports = await readTree(path.join(root, "ports"), { prefix: "ports/", keep: (f) => /^ports\/[^/]+\/dist\//.test(f) });
@@ -170,17 +175,15 @@ export async function checkSources(list, { release = false, root = repoRoot } = 
       groups.set(group, (groups.get(group) ?? 0) + 1);
     }
     const detail = [...groups].map(([g, n]) => `${g} ${n}`).join(", ");
-    return `${r.area}: ${r.scanned} files, ${r.hits.length} retired values left${detail ? ` (${detail})` : ""}${r.stale.length ? `, ${r.stale.length} stale exceptions` : ""}`;
+    return `${r.area}: ${r.scanned} files, ${r.hits.length} retired values left${detail ? ` (${detail})` : ""}`;
   });
   summary.push(`exceptions with an end: ${open.length}${open.length ? ` (${[...new Set(open.map((e) => e.until))].join(", ")})` : ""}`);
-  if (release) {
-    const problems = [];
-    for (const r of results) {
-      if (r.hits.length) problems.push(`Retired values in ${r.area}:\n${lines(r.hits)}`);
-      if (r.stale.length) problems.push(`Exceptions that match nothing any more:\n${lines(r.stale)}`);
-    }
-    if (open.length) problems.push(`A release cannot keep an exception that has an end:\n${open.map((e) => `  ${e.area}: ${e.file} until ${e.until}`).join("\n")}`);
-    if (problems.length) throw new Error(problems.join("\n"));
+  const problems = [];
+  for (const r of results) {
+    if (release && r.hits.length) problems.push(`Retired values in ${r.area}:\n${lines(r.hits)}`);
+    if (r.stale.length) problems.push(`Exceptions that match nothing any more; delete them from scripts/lib/retired-values.json:\n${lines(r.stale)}`);
   }
+  if (release && open.length) problems.push(`A release cannot keep an exception that has an end:\n${open.map((e) => `  ${e.area}: ${e.file} until ${e.until}`).join("\n")}`);
+  if (problems.length) throw new Error(problems.join("\n"));
   return summary;
 }

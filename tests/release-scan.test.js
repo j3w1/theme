@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { parseCliArgs } from "../scripts/ci/release-dry-run.mjs";
-import { checkBuilt, checkSources, loadRetired, publishedName, retiredIn, scanArea, validateRetired } from "../scripts/lib/release-scan.mjs";
+import { parse as parseYaml } from "yaml";
+import { parseCliArgs, scanRelease } from "../scripts/ci/release-dry-run.mjs";
+import { checkBuilt, checkSources, loadRetired, MAX_PACKAGE_BYTES, publishedName, retiredIn, scanArea, validateRetired } from "../scripts/lib/release-scan.mjs";
 import { withScratch } from "./helpers/scratch.mjs";
 
 const list = {
@@ -36,6 +37,9 @@ test("a retired colour is found in every format the release writes", () => {
     ["a.css", "a{color:rgba(255 122 102 / 50%)}"],
     ["a.cpp", "RGB(255,122,102)"],
     ["a.cpp", "Color::FromArgb(255, 255, 122, 102)"],
+    ["a.cpp", "{L\"SolidBackgroundFillColorBaseBrush\",{255,255,122,102},L\"x\"}"],
+    ["a.css", "a{background:url(\"data:image/svg+xml,%3Csvg fill='%23FF7A66'/%3E\")}"],
+    ["config", "background = ff7a66\n"],
     ["a.cpp", "0xFFFF7A66"],
     ["a.cpp", "0x00667aff"],
     ["a.reg", "\"Accent\"=dword:ff667aff"],
@@ -51,6 +55,7 @@ test("other colours, longer hex strings and image data are not hits", () => {
     ["a.css", "a{color:#667aff}"],
     ["a.js", "const id = \"#ff7a66ab12\""],
     ["a.js", "const digest = \"ff7a66\""],
+    ["a.cpp", "RECT r{0,122,102,255};"],
     ["a.svg", "<path d=\"M12 9 9 3\"/>"],
     ["a.png", "#ff7a66"],
   ]) assert.deepEqual(has(file, text), [], `${file}: ${text}`);
@@ -116,9 +121,32 @@ test("exports and ports are reported on a normal run and fail a release, as does
       { area: "ports", file: "ports/x/dist/a.json", values: ["#0c0909"], reason: "test" },
     ];
     await assert.doesNotReject(checkSources({ ...list, exceptions: kept }, { root, release: true }));
+    await assert.rejects(
+      checkSources({ ...list, exceptions: [{ ...kept[0], values: ["#0c0909"] }] }, { root }),
+      /match nothing any more[^]*exports: exports\/a\.json #0c0909/,
+      "a stale exception fails on a normal run too",
+    );
     const temporary = { area: "package", file: "dist/a.css", values: ["#0c0909"], reason: "test", until: "#12" };
     await assert.rejects(checkSources({ ...list, exceptions: [...kept, temporary] }, { root, release: true }), /cannot keep an exception that has an end[^]*dist\/a\.css until #12/);
   });
+});
+
+test("a package over the size limit fails", async () => {
+  await withScratch("j3w1-release-scan-", async (root) => {
+    const tarballPath = path.join(root, "big.tgz");
+    await fs.writeFile(tarballPath, Buffer.alloc(MAX_PACKAGE_BYTES + 1));
+    await assert.rejects(scanRelease({ tarballPath }), /the limit is 2097152/);
+  });
+});
+
+test("the release job names its tag, so its scan is strict and cannot be skipped", async () => {
+  const { jobs } = parseYaml(await fs.readFile(".github/workflows/ci.yml", "utf8"));
+  const steps = jobs.release.steps;
+  const verify = steps.findIndex((s) => /release-dry-run\.mjs --tag "\$\{GITHUB_REF_NAME\}"/.test(s.run ?? "") && !s.run.includes("--sync-github-release"));
+  assert.ok(verify >= 0, "the release job verifies the pack with --tag");
+  assert.equal(steps[verify].if, undefined);
+  assert.equal(steps[verify]["continue-on-error"], undefined);
+  assert.ok(verify < steps.findIndex((s) => s.run?.includes("npm publish")), "it runs before the publish");
 });
 
 test("only a named tag makes the scan a release check, also in the release job's dry run", () => {
