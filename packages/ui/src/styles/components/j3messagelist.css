@@ -65,12 +65,15 @@
     margin-top: var(--v5-size-space-2);
   }
   .j3-message-list .j3-message-list-slot--can-select {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    align-items: end;
+    display: flex;
+    align-items: flex-end;
     gap: var(--v5-size-space-8);
   }
+  .j3-message-list .j3-message-list-slot--can-select > .j3-checkbox {
+    flex: 0 0 24px;
+  }
   .j3-message-list .j3-message-list-slot--can-select > .j3-message-bubble {
+    flex: 1;
     min-width: 0;
   }
   /* With a mouse, an unchecked message's box shows while the pointer or the focus is in its row; a checked one stays.

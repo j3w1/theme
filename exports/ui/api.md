@@ -3007,7 +3007,7 @@ Import from `@j3w1/ui`.
 | `hasMore` | `boolean` | No | `false` | More records can be requested. |
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `selection` | `boolean` | No | `false` | Show selection controls. |
+| `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

@@ -59,8 +59,8 @@ const transcript: J3MessageItem[] = [
 
 .thread > small,
 .older small {
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--v5-type-font-caption);
+  line-height: calc(1.230769rem * 0.8125);
 }
 
 .older small {

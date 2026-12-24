@@ -687,7 +687,7 @@
       "height": "Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width.",
       "messages": "Conversation entries in time order.",
       "scrollKey": "Unique key for restoring a scroll position.",
-      "selection": "Show selection controls.",
+      "selection": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all.",
       "unreadCount": "Number of unread messages."
     },
     "J3MilestoneTrack": {
