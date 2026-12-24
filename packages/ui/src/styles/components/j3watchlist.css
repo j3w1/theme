@@ -89,6 +89,13 @@
     max-width: 100%;
   }
 
+  /* The full-width strip of J3Tabs would push the freshness line to a row of its own even where both fit. */
+  @media (pointer: coarse) {
+    .j3-watchlist .j3-watchlist-bar > .j3-tabs {
+      width: auto;
+    }
+  }
+
   .j3-watchlist .j3-watchlist-fresh {
     display: inline-flex;
     align-items: center;
