@@ -4268,7 +4268,7 @@
       "name": "J3PageActions",
       "group": "Docs kit > Page content",
       "purpose": "Copy a page, read its Markdown or propose an edit.",
-      "usage": "Offer edit and playground links only when they have a destination.",
+      "usage": "Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).",
       "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
       "doAndDont": {
         "do": [
