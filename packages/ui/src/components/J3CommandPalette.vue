@@ -402,12 +402,7 @@ function onBodyScroll(event: Event): void {
                     </small>
                   </span>
                   <span v-if="row.shortcuts" class="j3-command-palette-option-keys">
-                    <kbd
-                      v-for="(k, ki) in row.shortcuts"
-                      :key="ki"
-                      class="j3-command-palette-key"
-                      data-j3-selectable="false"
-                    >{{ k }}</kbd>
+                    <J3Kbd v-for="(k, ki) in row.shortcuts" :key="ki" :selectable="false">{{ k }}</J3Kbd>
                   </span>
                 </slot>
               </div>

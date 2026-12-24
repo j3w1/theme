@@ -177,14 +177,12 @@ static void ApplyPage() {
     titleBar.BackgroundColor(canvas);titleBar.InactiveBackgroundColor(canvas);
     titleBar.ButtonBackgroundColor(canvas);titleBar.ButtonInactiveBackgroundColor(canvas);
 }
-enum class PropertyKind { Background, Foreground, Border, FocusPrimary, FocusSecondary };
-static bool Matches(Rule const& rule,PropertyKind kind) {
-    if(kind==PropertyKind::FocusPrimary)return wcscmp(rule.key,L"SystemControlFocusVisualPrimaryBrush")==0;
-    if(kind==PropertyKind::FocusSecondary)return wcscmp(rule.key,L"SystemControlFocusVisualSecondaryBrush")==0;
-    if(wcsstr(rule.key,L"FocusVisual"))return false;
-    if(kind==PropertyKind::Foreground)return wcsncmp(rule.role,L"color.text.",11)==0;
-    if(kind==PropertyKind::Border)return wcsncmp(rule.role,L"color.border.",13)==0;
-    return wcsncmp(rule.role,L"color.surface.",14)==0 || wcsstr(rule.role,L".bg")!=nullptr;
+// Ordinary, bright, secondary and disabled labels. Selected and checked labels
+// use the heading role and stay with their controls' own state resources.
+static bool TextRule(Rule const& rule) {
+    for(auto role:{L"color.v5.text",L"color.v5.bright",L"color.v5.muted",L"color.v5.subtle",L"color.v5.hint"})
+        if(wcscmp(rule.role,role)==0)return true;
+    return false;
 }
 @THEME_REFRESH@
 
@@ -454,13 +452,13 @@ static void ApplyPopupFrame(DependencyObject const& object) {
  ApplyOwnedBrush(object,Control::BorderBrushProperty(),L"SystemControlTransientBorderBrush");
 }
 static void BridgeStaticText(DependencyObject const& object) {
- auto set=[&](DependencyProperty const& property,PropertyKind kind) {
+ auto set=[&](DependencyProperty const& property) {
   for(auto const& prior:visualsChanged)if(prior.property==property&&Identity(prior.object.get(),object))return;
   auto local=object.ReadLocalValue(property);
   if(local&&!Identity(local,DependencyProperty::UnsetValue())&&!local.try_as<Brush>())return;
   auto current=object.GetValue(property).try_as<Brush>();if(!current)return;
   Rule const* matched=nullptr;
-  for(auto const& resource:resourcesChanged)if(Matches(*resource.rule,kind))for(auto const& alias:resource.aliases)if(Identity(alias,current)) {
+  for(auto const& resource:resourcesChanged)if(TextRule(*resource.rule))for(auto const& alias:resource.aliases)if(Identity(alias,current)) {
    if(matched&&!Same(matched->color,resource.rule->color))return;matched=resource.rule;
   }
   if(!matched)return;
@@ -474,8 +472,8 @@ static void BridgeStaticText(DependencyObject const& object) {
   ApplyOwnedBrush(object,FrameworkElement::FocusVisualSecondaryBrushProperty(),L"SystemControlFocusVisualSecondaryBrush");
  }
  // Only stable textual leaves; template backgrounds stay state-driven.
- if(object.try_as<TextBlock>())set(TextBlock::ForegroundProperty(),PropertyKind::Foreground);
- if(object.try_as<IconElement>())set(IconElement::ForegroundProperty(),PropertyKind::Foreground);
+ if(object.try_as<TextBlock>())set(TextBlock::ForegroundProperty());
+ if(object.try_as<IconElement>())set(IconElement::ForegroundProperty());
 }
 
 static void PruneRetiredControls() {

@@ -38,14 +38,14 @@
   },
   "roles": {
     "border.width.default": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by v5.size.hair, the 5.0 role for what these keys paint."
     },
     "border.width.emphasis": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Written as a plain 2px on the selection indicators; 5.0 has no width token of this size."
     },
     "breakpoint.lg": {
       "state": "inherited",
@@ -68,29 +68,29 @@
       "reason": "breakpoint.xs: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
     },
     "color.action.destructive.border": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.active, the 5.0 role for what these keys paint."
     },
     "color.action.destructive.filled-bg": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "Native desktop warning/confirmation fills and their hover/mobile-tap variants consume background-modifier-error/error-hover, owned by status.danger.fill; mobile warning uses interactive-normal. No independent filled-bg assignment is claimed."
+      "reason": "Native desktop warning/confirmation fills and their hover/mobile-tap variants consume background-modifier-error/error-hover, owned by color.v5.red-solid; mobile warning uses interactive-normal. No independent filled-bg assignment is claimed."
     },
     "color.action.destructive.filled-text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.action.destructive.hover-bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.hover, the 5.0 role for what these keys paint."
     },
     "color.action.destructive.hover-text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.action.destructive.pressed-bg": {
       "state": "inherited",
@@ -98,24 +98,24 @@
       "reason": "Native pressed destructive behavior is retained; no independent native pressed variable is exposed."
     },
     "color.action.destructive.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.danger, the 5.0 role for what these keys paint."
     },
     "color.action.primary.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.primary, the 5.0 role for what these keys paint."
     },
     "color.action.primary.border": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.active, the 5.0 role for what these keys paint."
     },
     "color.action.primary.hover-bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.primary-hover, the 5.0 role for what these keys paint."
     },
     "color.action.primary.pressed-bg": {
       "state": "inherited",
@@ -123,24 +123,24 @@
       "reason": "Native primary buttons conflate pressed/mobile-tap with interactive-accent-hover; preserve that model without claiming a distinct pressed fill."
     },
     "color.action.primary.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.bright, the 5.0 role for what these keys paint."
     },
     "color.action.secondary.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint."
     },
     "color.action.secondary.border": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.edge, the 5.0 role for what these keys paint."
     },
     "color.action.secondary.hover-bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.hover, the 5.0 role for what these keys paint."
     },
     "color.action.secondary.pressed-bg": {
       "state": "inherited",
@@ -148,49 +148,49 @@
       "reason": "Native secondary buttons conflate pressed/mobile-tap with interactive-hover; preserve that model without claiming a distinct pressed fill."
     },
     "color.action.secondary.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.bright, the 5.0 role for what these keys paint."
     },
     "color.action.tertiary.hover-bg": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native clickable icons share background-modifier-hover with generic hover; interaction.hover.bg owns that key, without separate tertiary-hover coverage."
+      "reason": "Native clickable icons share background-modifier-hover with generic hover; color.v5.hover owns that key, without separate tertiary-hover coverage."
     },
     "color.action.tertiary.text": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native clickable icons use --icon-color, owned by icon.default; no second independent tertiary-text assignment is claimed."
+      "reason": "Native clickable icons use --icon-color, owned by color.v5.text; no second independent tertiary-text assignment is claimed."
     },
     "color.border.active": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.active, the 5.0 role for what these keys paint."
     },
     "color.border.control": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.control, the 5.0 role for what these keys paint."
     },
     "color.border.default": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
     },
     "color.border.disabled": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.disabled-border, the 5.0 role for what these keys paint."
     },
     "color.border.divider": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
     },
     "color.border.overlay": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.control, the 5.0 role for what these keys paint."
     },
     "color.border.quote-bar": {
       "state": "out-of-scope",
@@ -198,14 +198,14 @@
       "reason": "Telegram-only decorative quote-bar role (D-043); Obsidian blockquotes keep their existing border role."
     },
     "color.border.selected-indicator": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.active, the 5.0 role for what these keys paint."
     },
     "color.border.selected-indicator-inactive": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.muted, which passes 3:1 on the inactive selection fill."
     },
     "color.border.strong": {
       "state": "inherited",
@@ -248,9 +248,9 @@
       "reason": "color.chart.series-4: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
     "color.code.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint."
     },
     "color.code.bracket-match": {
       "state": "inherited",
@@ -258,9 +258,9 @@
       "reason": "Native bracket matching uses its background model; no canonical one-pixel bracket border replacement is installed."
     },
     "color.code.caret": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.bright, the 5.0 role for what these keys paint."
     },
     "color.code.current-line": {
       "state": "inherited",
@@ -323,9 +323,9 @@
       "reason": "color.code.hued.type: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
     "color.code.indent-guide": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.line, the 5.0 role for what these keys paint."
     },
     "color.code.line-number": {
       "state": "inherited",
@@ -348,19 +348,19 @@
       "reason": "Native search matches preserve syntax text; no independent current-match text inversion is installed."
     },
     "color.code.search-match-bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.diff-change, the 5.0 role for what these keys paint."
     },
     "color.code.selection-bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.select, the 5.0 role for what these keys paint."
     },
     "color.code.syntax.attribute": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native --code-property also styles attributes; property owns that key without claiming distinct attribute coverage."
+      "reason": "Native --code-property also styles attributes; color.v5.syntax-property owns that key without claiming distinct attribute coverage."
     },
     "color.code.syntax.comment": {
       "state": "out-of-scope",
@@ -370,7 +370,7 @@
     "color.code.syntax.constant": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native --code-tag/--code-value conflate constants with tags/values; tag and number own those keys."
+      "reason": "Native --code-tag/--code-value conflate constants with tags/values; color.v5.syntax-tag and color.v5.syntax-number own those keys."
     },
     "color.code.syntax.deprecated": {
       "state": "unsupported",
@@ -390,7 +390,7 @@
     "color.code.syntax.heading": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native Markdown headings use h1\u2013h6 color variables, owned by text.heading; no separate code syntax heading channel."
+      "reason": "Native Markdown headings use h1\u2013h6 color variables, owned by color.v5.heading; no separate code syntax heading channel."
     },
     "color.code.syntax.invalid": {
       "state": "unsupported",
@@ -435,7 +435,7 @@
     "color.code.syntax.type": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native --code-function conflates types/classes with functions; function owns that key."
+      "reason": "Native --code-function conflates types/classes with functions; color.v5.syntax-function owns that key."
     },
     "color.code.syntax.variable": {
       "state": "out-of-scope",
@@ -565,17 +565,17 @@
     "color.icon.decorative": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native icon-color is used by meaningful controls; it takes icon.default rather than the decorative-only role."
+      "reason": "Native icon-color is used by meaningful controls; it takes color.v5.text rather than the decorative-only role."
     },
     "color.icon.default": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.text, the 5.0 role for what these keys paint."
     },
     "color.interaction.disabled.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Disabled buttons have a transparent fill in 5.0, written as a plain value in the port."
     },
     "color.interaction.drop-target": {
       "state": "inherited",
@@ -583,24 +583,24 @@
       "reason": "Host drag/drop affordances and native data colors remain; no dashed drop-target replacement is installed."
     },
     "color.interaction.focus.ring": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.focus, the 5.0 role for what these keys paint."
     },
     "color.interaction.focus.ring-container": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.heading, the 5.0 ring colour on a primary or red fill."
     },
     "color.interaction.hover.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.hover, the 5.0 role for what these keys paint."
     },
     "color.interaction.hover.bg-strong": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.hover, the 5.0 role for what these keys paint."
     },
     "color.interaction.marquee": {
       "state": "out-of-scope",
@@ -608,49 +608,49 @@
       "reason": "Canvas/Graph marquee and user data selection are outside this Markdown/chrome port."
     },
     "color.interaction.pressed.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.select, the 5.0 role for what these keys paint."
     },
     "color.interaction.scrollbar.thumb": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.thumb-indicator, the 5.0 role for what these keys paint."
     },
     "color.interaction.scrollbar.thumb-hover": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.thumb-expanded, the 5.0 role for what these keys paint."
     },
     "color.interaction.scrollbar.track": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint."
     },
     "color.interaction.selection.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.select, the 5.0 role for what these keys paint."
     },
     "color.interaction.selection.inactive-bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.selection-inactive, the 5.0 role for what these keys paint."
     },
     "color.interaction.selection.inactive-text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.text, the 5.0 role for what these keys paint."
     },
     "color.interaction.selection.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.interaction.text-selection.bg": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.select, the 5.0 role for what these keys paint."
     },
     "color.interaction.text-selection.text": {
       "state": "inherited",
@@ -660,7 +660,7 @@
     "color.interaction.text-selection.tint": {
       "state": "unsupported",
       "surface": "interface",
-      "reason": "Obsidian preserves text colour inside a selection. D-041 darkens the opaque text-selection.bg so ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role."
+      "reason": "Obsidian preserves text colour inside a selection. The opaque color.v5.select fill lets ordinary, muted and faint rose text pass 4.5:1 without a translucent alternative; --text-selection keeps that canonical opaque role."
     },
     "color.primitive.alpha.black-55": {
       "state": "out-of-scope",
@@ -1618,19 +1618,19 @@
       "reason": "Native danger callout background/border is computed with color-mix from its text color and host opacity, not an independent exact border role; no second assignment is claimed."
     },
     "color.status.danger.fill": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.red-solid, the 5.0 role for what these keys paint."
     },
     "color.status.danger.on-fill": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.status.danger.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.danger, the 5.0 role for what these keys paint."
     },
     "color.status.danger.tint": {
       "state": "unsupported",
@@ -1653,9 +1653,9 @@
       "reason": "No separate filled info status badge is styled in v1; do not reuse generic interactive/on-accent keys as info on-fill coverage."
     },
     "color.status.info.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.status-info, the 5.0 role for what these keys paint."
     },
     "color.status.info.tint": {
       "state": "unsupported",
@@ -1703,14 +1703,14 @@
       "reason": "No separate filled success status badge is styled in v1; do not reuse generic interactive/on-accent keys as success on-fill coverage."
     },
     "color.status.success.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.status-ok, the 5.0 role for what these keys paint."
     },
     "color.status.success.tint": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.green-tint, the 5.0 role for what these keys paint."
     },
     "color.status.warning.border": {
       "state": "unsupported",
@@ -1728,9 +1728,9 @@
       "reason": "No separate filled warning status badge is styled in v1; do not reuse generic interactive/on-accent keys as warning on-fill coverage."
     },
     "color.status.warning.text": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.status-warn, the 5.0 role for what these keys paint."
     },
     "color.status.warning.tint": {
       "state": "unsupported",
@@ -1743,34 +1743,34 @@
       "reason": "Obsidian has no surface for the user's own messages."
     },
     "color.surface.backdrop": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.backdrop, the 5.0 role for what these keys paint."
     },
     "color.surface.canvas": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint."
     },
     "color.surface.chrome": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint."
     },
     "color.surface.chrome-alt": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.raised, the 5.0 role for what these keys paint."
     },
     "color.surface.code": {
       "state": "inherited",
       "surface": "host-behavior",
-      "reason": "The Markdown editor canvas shares --background-primary with Reading View; fenced/inline code uses color.code.bg. No independent surface.code assignment is claimed."
+      "reason": "The Markdown editor canvas shares --background-primary with Reading View; fenced/inline code uses color.v5.canvas. No independent surface.code assignment is claimed."
     },
     "color.surface.default": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.strip, the 5.0 role for what these keys paint."
     },
     "color.surface.desktop": {
       "state": "out-of-scope",
@@ -1778,19 +1778,19 @@
       "reason": "color.surface.desktop: terminal, diff, chart, hued syntax or desktop specimen semantics are outside this Markdown/application port."
     },
     "color.surface.input": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.canvas, the 5.0 role for what these keys paint."
     },
     "color.surface.overlay": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.raised, the 5.0 role for what these keys paint."
     },
     "color.surface.raised": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.raised, the 5.0 role for what these keys paint."
     },
     "color.surface.sunken": {
       "state": "inherited",
@@ -1920,32 +1920,32 @@
     "color.text.accent": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native text-accent is also used on raised layers, where this role misses the text floor; the safe text.accent-strong role owns that key instead."
+      "reason": "Native text-accent is also used on raised layers, where this role misses the text floor; color.v5.accent, which passes there, owns that key instead."
     },
     "color.text.accent-strong": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.accent, the 5.0 role for what these keys paint."
     },
     "color.text.bright": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Bright rose remains on italic note emphasis and interface setting-group headings; source-audited in Obsidian 1.13.4 and 1.13.7."
+      "reason": "Replaced by color.v5.bright, the 5.0 role for what these keys paint."
     },
     "color.text.default": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Rose for interface text and scoped Reading View/CM6 note bodies; source-audited in Obsidian 1.13.4 and 1.13.7, not verified by a recorded import."
+      "reason": "Replaced by color.v5.text, the 5.0 role for what these keys paint."
     },
     "color.text.disabled": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.hint, the 5.0 role for what these keys paint."
     },
     "color.text.heading": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Content title and H1\u2013H6 use the canonical heading role (D-033)."
+      "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.text.highlight": {
       "state": "unsupported",
@@ -1958,14 +1958,14 @@
       "reason": "No inverse-surface widget is installed in this dark-only port."
     },
     "color.text.link": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.link, the 5.0 role for what these keys paint."
     },
     "color.text.link-hover": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.heading, the 5.0 role for what these keys paint."
     },
     "color.text.link-underline": {
       "state": "inherited",
@@ -1973,19 +1973,19 @@
       "reason": "Native link underlines use currentColor and remain present; their independent canonical underline color is not imposed."
     },
     "color.text.muted": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.muted, the 5.0 role for what these keys paint."
     },
     "color.text.on-action": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native text-on-accent is owned by action.primary.text; there is no second independent generic on-action assignment."
+      "reason": "Native text-on-accent is owned by color.v5.bright; there is no second independent generic on-action assignment."
     },
     "color.text.on-danger": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Error tooltips and destructive fills use their status.danger.on-fill/action.destructive.filled-text roles; no separate generic on-danger key."
+      "reason": "Error tooltips and destructive fills use color.v5.heading; no separate generic on-danger key."
     },
     "color.text.on-light": {
       "state": "out-of-scope",
@@ -1995,7 +1995,7 @@
     "color.text.on-selection": {
       "state": "unsupported",
       "surface": "unsupported-hooks",
-      "reason": "Native selected-row text keys are owned by interaction.selection.text; there is no second independent generic on-selection assignment."
+      "reason": "Native selected-row text keys are owned by color.v5.heading; there is no second independent generic on-selection assignment."
     },
     "color.text.peer-name": {
       "state": "out-of-scope",
@@ -2003,19 +2003,19 @@
       "reason": "Telegram-only Desktop sender-name role (D-044); Obsidian has no peer-name colour role."
     },
     "color.text.placeholder": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.subtle, the 5.0 role for what these keys paint."
     },
     "color.text.prose": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "markdown",
-      "reason": "Canonical rose prose in Reading View and CM6 (D-033)."
+      "reason": "Replaced by color.v5.text, the 5.0 role for what these keys paint."
     },
     "color.text.subtle": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by color.v5.subtle, the 5.0 role for what these keys paint."
     },
     "color.v5.1688-brand": {
       "state": "out-of-scope",
@@ -2023,14 +2023,14 @@
       "reason": "color.v5.1688-brand: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.accent": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.accent: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.active": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.active: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.alipay": {
       "state": "out-of-scope",
@@ -2038,14 +2038,14 @@
       "reason": "color.v5.alipay: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.backdrop": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.backdrop: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.bright": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.bright: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Bright rose remains on italic note emphasis and interface setting-group headings; source-audited in Obsidian 1.13.4 and 1.13.7."
     },
     "color.v5.callout-warning": {
       "state": "out-of-scope",
@@ -2053,9 +2053,9 @@
       "reason": "color.v5.callout-warning: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.canvas": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.canvas: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.cap": {
       "state": "out-of-scope",
@@ -2078,14 +2078,14 @@
       "reason": "color.v5.code-surface: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.control": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.control: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.danger": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.danger: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.diff-add": {
       "state": "out-of-scope",
@@ -2093,9 +2093,9 @@
       "reason": "color.v5.diff-add: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.diff-change": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.diff-change: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.diff-remove": {
       "state": "out-of-scope",
@@ -2103,9 +2103,9 @@
       "reason": "color.v5.diff-remove: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.disabled-border": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.disabled-border: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.divider": {
       "state": "out-of-scope",
@@ -2123,9 +2123,9 @@
       "reason": "color.v5.divider-start: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.edge": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.edge: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.ember": {
       "state": "out-of-scope",
@@ -2138,9 +2138,9 @@
       "reason": "color.v5.facebook: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.focus": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.focus: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.frame-hover": {
       "state": "out-of-scope",
@@ -2188,9 +2188,9 @@
       "reason": "color.v5.green-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.green-tint": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.green-tint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.hairline": {
       "state": "out-of-scope",
@@ -2203,9 +2203,9 @@
       "reason": "color.v5.header-separator: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.heading": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.heading: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "markdown",
+      "reason": "Content title and H1\u2013H6 use the canonical heading role (D-033)."
     },
     "color.v5.icon": {
       "state": "out-of-scope",
@@ -2213,14 +2213,14 @@
       "reason": "color.v5.icon: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.hint": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.hint: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.hover": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.inline-frame": {
       "state": "out-of-scope",
@@ -2258,14 +2258,14 @@
       "reason": "color.v5.keyword: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.line": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.link": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.link: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.message-own": {
       "state": "out-of-scope",
@@ -2303,9 +2303,9 @@
       "reason": "color.v5.money-out-fill: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.muted": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.muted: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.panel": {
       "state": "out-of-scope",
@@ -2318,19 +2318,19 @@
       "reason": "color.v5.pinduoduo: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.primary": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.primary: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.primary-hover": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.primary-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.raised": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.raised: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.red-line": {
       "state": "out-of-scope",
@@ -2338,9 +2338,9 @@
       "reason": "color.v5.red-line: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.red-solid": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.red-solid: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.red-tint": {
       "state": "out-of-scope",
@@ -2354,13 +2354,13 @@
     },
     "color.v5.search-hit": {
       "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.search-hit: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "surface": "markdown",
+      "reason": "Obsidian keeps each text colour on a match, and this fill is made for its own gold text; the port uses color.v5.diff-change there."
     },
     "color.v5.select": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.select: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.selected": {
       "state": "out-of-scope",
@@ -2373,9 +2373,9 @@
       "reason": "color.v5.selection: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.selection-inactive": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.selection-inactive: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.skeleton": {
       "state": "out-of-scope",
@@ -2393,9 +2393,9 @@
       "reason": "color.v5.time-rule: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.strip": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.strip: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.on-hover": {
       "state": "out-of-scope",
@@ -2507,6 +2507,21 @@
       "surface": "extended-content",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
+    "color.v5.diff-word-add-shared": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-word-add-shared: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.diff-word-remove-shared: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
+    "color.v5.message-own-app": {
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "color.v5.message-own-app: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+    },
     "color.v5.document-page": {
       "state": "out-of-scope",
       "surface": "extended-content",
@@ -2543,14 +2558,14 @@
       "reason": "color.v5.status-danger: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.status-info": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.status-info: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.status-ok": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.status-ok: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.status-quiet": {
       "state": "out-of-scope",
@@ -2563,9 +2578,9 @@
       "reason": "color.v5.status-violet: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.status-warn": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.status-warn: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.string": {
       "state": "out-of-scope",
@@ -2575,12 +2590,12 @@
     "color.v5.structure": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.v5.structure: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "reason": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.subtle: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -2658,19 +2673,19 @@
       "reason": "color.v5.telegram: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.text": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.text: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Rose for interface text and scoped Reading View/CM6 note bodies; source-audited in Obsidian 1.13.4 and 1.13.7, not verified by a recorded import."
     },
     "color.v5.thumb-expanded": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.thumb-expanded: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.thumb-indicator": {
-      "state": "out-of-scope",
-      "surface": "extended-content",
-      "reason": "color.v5.thumb-indicator: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "color.v5.tiktok": {
       "state": "out-of-scope",
@@ -2758,9 +2773,9 @@
       "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "focus.offset": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Written as a plain -2px on the prompt field, whose host clips an outside ring; 5.0 has no token for this offset."
     },
     "focus.offset-container": {
       "state": "inherited",
@@ -2773,9 +2788,9 @@
       "reason": "focus.offset-invalid: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
     },
     "focus.ring": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by a solid ring: v5.size.hair wide in color.v5.focus. 5.0 draws no dashed ring."
     },
     "focus.ring-container": {
       "state": "inherited",
@@ -3023,14 +3038,14 @@
       "reason": "space.24: native spacing retained except the explicitly mapped compact prompt padding."
     },
     "space.32": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Written as a plain 32px minimum height on the prompt field; 5.0 has no size token of this value."
     },
     "space.4": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "reason": "Replaced by v5.size.space-4, the 5.0 role for what these keys paint."
     },
     "space.48": {
       "state": "inherited",
@@ -3168,9 +3183,9 @@
       "reason": "v5.size.gutter: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
     "v5.size.hair": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "v5.size.hair: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+      "state": "mapped",
+      "surface": "interface",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "v5.size.icon-size": {
       "state": "inherited",
@@ -3258,9 +3273,9 @@
       "reason": "v5.size.space-24: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
     },
     "v5.size.space-4": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "v5.size.space-4: accepted 5.0 foundation token; preserve user sizes, fonts, motion, and host behavior prior to release."
+      "state": "mapped",
+      "surface": "commands",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "v5.size.space-6": {
       "state": "inherited",
