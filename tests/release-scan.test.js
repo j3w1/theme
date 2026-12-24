@@ -153,7 +153,7 @@ test("the built site may hold only fonts that are byte for byte a listed one, an
   assert.deepEqual(await run("site", { [name]: font, "assets/style.CE6FF04B.css": css("./HackNerdFont-Regular.BfghRi27.woff2") }), { scanned: 2 });
   await assert.rejects(run("site", { [name]: changed }), /font binary by extension/);
   await assert.rejects(run("site", { "assets/readme.txt": changed }), /font binary by magic bytes/);
-  for (const url of ["/theme/assets/Other.woff2", "https://example.com/assets/HackNerdFont-Regular.BfghRi27.woff2", `//example.com${own}`]) {
+  for (const url of ["/theme/assets/Other.woff2", "/other/assets/HackNerdFont-Regular.BfghRi27.woff2", `/\t/example.com${own}`, "https://example.com/assets/HackNerdFont-Regular.BfghRi27.woff2", `//example.com${own}`]) {
     await assert.rejects(run("site", { [name]: font, "assets/style.CE6FF04B.css": css(url) }), /font-face src/, url);
   }
   await assert.rejects(run("site", { [name]: changed, "assets/style.CE6FF04B.css": css(own) }), /font-face src/);

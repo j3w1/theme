@@ -123,6 +123,7 @@ function settle(to: string) {
   const sameEntry = shown !== "" && shown === entry && new URL(to, window.location.origin).hash === hash;
   shownPath = route.path;
   shown = entry;
+  const leftCrown = crown.value && !showsCrown();
   crown.value = showsCrown();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
@@ -145,8 +146,8 @@ function settle(to: string) {
       restoring = false;
       if (view && atTop) view.scrollTop = 0;
     }
-    // VitePress itself moves the focus to a #section.
-    if (!samePage && atTop) focusTitle();
+    // VitePress itself moves the focus to a #section. Leaving the full-width view removes the link that had it.
+    if ((!samePage && atTop) || leftCrown) focusTitle();
     follow();
   });
 }
@@ -170,7 +171,8 @@ function openResult(item: unknown) {
 const translateLegacyHash = () => {
   if (typeof window === "undefined") return;
   if (page.value.isNotFound) return;
-  applyLegacyHashTranslation(theme.value?.routeIndex);
+  // The old address of the full-width view, typed on its own page, becomes #crown without a navigation.
+  if (applyLegacyHashTranslation(theme.value?.routeIndex)?.samePage) crown.value = showsCrown();
 };
 
 // v1.38 trims the empty sides of a text link's icon: its box becomes the drawing plus half its line, set against the text.
