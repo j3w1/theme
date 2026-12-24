@@ -5,9 +5,10 @@ import type { J3DocsPage, J3DocsThemeConfig } from "../src/docs/vitepress-types"
 
 const site = ref({ title: "Acme", base: "/docs/" });
 const theme = shallowRef<J3DocsThemeConfig>({});
-const page = shallowRef({ relativePath: "start.md", isNotFound: false });
-const router = { go: vi.fn(), onBeforeRouteChange: undefined, onAfterRouteChange: undefined as undefined | ((to: string) => unknown) };
+const page = shallowRef<Record<string, unknown>>({ relativePath: "start.md", isNotFound: false });
+const router = { go: vi.fn(), onBeforeRouteChange: undefined as undefined | ((to: string) => unknown), onAfterRouteChange: undefined as undefined | ((to: string) => unknown) };
 vi.mock("vitepress", () => ({
+  Content: { render: () => h("div", [h("p", { id: "markdown" }, "From Markdown")]) },
   useData: () => ({ site, theme, page }),
   useRoute: () => ({ path: window.location.pathname }),
   useRouter: () => router,
@@ -59,10 +60,10 @@ it("the docs theme draws the app's own name, tabs, versions and links around a p
 
 it("the docs theme leaves out what the app does not set", async () => {
   theme.value = {};
-  wrapper = draw({ page: { id: "start", title: "Start", markdown: "# Start" } });
+  wrapper = draw({ page: { id: "start", title: "Start" } });
   await flushPromises();
   expect(wrapper.get(".docs-brand").text()).toBe("Acme");
-  for (const part of [".docs-brand-mark", ".docs-tabs", ".docs-version", ".docs-github-link", ".docs-side-foot", ".docs-lead", ".docs-rail-link", ".docs-contents-menu", ".docs-search", ".docs-nav-toggle"]) {
+  for (const part of [".docs-brand-mark", ".docs-tabs", ".docs-version", ".docs-github-link", ".docs-side-foot", ".docs-lead", ".docs-rail-link", ".docs-contents-menu", ".docs-search", ".docs-nav-toggle", ".j3-page-actions"]) {
     expect(wrapper.find(part).exists(), part).toBe(false);
   }
 });
@@ -103,15 +104,45 @@ it("the docs theme asks for the wide view on mount, after a navigation and on up
 it("the docs theme keeps the app's own route hook and gives it back", async () => {
   const own = vi.fn();
   router.onAfterRouteChange = own;
+  router.onBeforeRouteChange = () => false;
   wrapper = draw({ page: start });
   await flushPromises();
   expect(router.onAfterRouteChange).not.toBe(own);
   router.onAfterRouteChange?.("/docs/start/");
   expect(own).toHaveBeenCalledWith("/docs/start/");
+  expect(router.onBeforeRouteChange?.("/docs/start/"), "the app can still stop a navigation").toBe(false);
   wrapper.unmount();
   wrapper = undefined;
   expect(router.onAfterRouteChange).toBe(own);
   router.onAfterRouteChange = undefined;
+  router.onBeforeRouteChange = undefined;
+});
+
+it("the docs theme draws a plain Markdown page from its own data and the themeConfig", async () => {
+  theme.value = {
+    ...theme.value,
+    editLink: { pattern: "https://github.com/acme/ui/edit/main/docs/:path" },
+    sidebarGroups: [{ id: "guide", label: "Guide", items: [
+      { id: "home", label: "Home", href: "/docs/" },
+      { caption: "Basics" },
+      { id: "basics", label: "Basics", open: true, items: [{ id: "begin", label: "Start", href: "/docs/start.html" }, { id: "use", label: "Usage", href: "/docs/usage/" }] },
+    ] }],
+  };
+  page.value = {
+    relativePath: "start.md", filePath: "start.md", isNotFound: false, title: "Start here", description: "First steps.", markdown: "# Start here",
+    headers: [{ level: 2, slug: "install", title: "Install", link: "#install", children: [] }], lastUpdated: Date.UTC(2026, 11, 24, 23, 30),
+  };
+  wrapper = draw();
+  await flushPromises();
+  expect(wrapper.get("h1").text()).toBe("Start here");
+  expect(wrapper.get(".docs-lead").text()).toBe("First steps.");
+  expect(wrapper.get("#markdown").text()).toBe("From Markdown");
+  expect(wrapper.get('.docs-tabs [aria-current="page"]').text()).toBe("Docs");
+  expect(wrapper.get(".docs-side-nav [aria-current]").text()).toBe("Start");
+  expect(wrapper.get(".docs-page-head").text()).toMatch(/Guide.*Basics.*Start here/s);
+  expect(wrapper.findAll(".docs-footer a").map((link) => link.attributes("href"))).toEqual(["/docs/", "/docs/usage/"]);
+  expect(wrapper.get(".j3-page-actions-edit").attributes("href")).toBe("https://github.com/acme/ui/edit/main/docs/start.md");
+  expect(wrapper.get(".docs-footer-meta").text()).toContain("Last updated Dec 24");
 });
 
 it("the docs theme says when the version switch opens and draws the list it gets then", async () => {
@@ -130,6 +161,8 @@ it("the docs theme says when the version switch opens and draws the list it gets
 
 it("the docs theme installs the kit", () => {
   const use = vi.fn();
-  void DocsTheme.enhanceApp?.({ app: { use } } as never);
+  const component = vi.fn();
+  void DocsTheme.enhanceApp?.({ app: { use, component } } as never);
   expect(use).toHaveBeenCalledTimes(1);
+  expect(component).toHaveBeenCalledWith("J3Callout", expect.anything());
 });
