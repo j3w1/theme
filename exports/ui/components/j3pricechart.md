@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3PriceChart
+# @j3w1/ui 5.0.0 — J3PriceChart
 
-Theme 5.0.0-alpha.0 · Finance > Markets
+Theme 5.0.0 · Finance > Markets
 
 [Documentation](https://j3w1.github.io/theme/components/j3pricechart/)
 

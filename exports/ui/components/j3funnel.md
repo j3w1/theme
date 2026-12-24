@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Funnel
+# @j3w1/ui 5.0.0 — J3Funnel
 
-Theme 5.0.0-alpha.0 · Charts > Flows and pipelines
+Theme 5.0.0 · Charts > Flows and pipelines
 
 [Documentation](https://j3w1.github.io/theme/components/j3funnel/)
 

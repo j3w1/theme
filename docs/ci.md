@@ -447,7 +447,7 @@ Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 ma
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
 `cause` (required when `removalTrigger === "permanent"` or `kind === "named"`), and both `v138Sha256` and `kitSha256` on
 every pinned profile (missing `v138Sha256` is tolerated only while `removalTrigger` points at an open issue, never on
-`"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (Job F release gate)
+`"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (a release gate)
 to list every machine-data entry, fail while any trigger issue is open (via `gh issue view`), and write
 `exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate`). Pass
 `--evidence <dir>` to verify paired `v138.png` and `kit.png` SHA-256 bytes against the pinned hashes (failing on mismatch)

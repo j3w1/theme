@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Graph brief
+# @j3w1/ui 5.0.0 — J3Graph brief
 
-Theme 5.0.0-alpha.0 · Charts > Flows and pipelines
+Theme 5.0.0 · Charts > Flows and pipelines
 
 Import `J3Graph` from `@j3w1/ui`.
 

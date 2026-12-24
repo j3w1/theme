@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3UptimeBar
+# @j3w1/ui 5.0.0 — J3UptimeBar
 
-Theme 5.0.0-alpha.0 · Charts > Status
+Theme 5.0.0 · Charts > Status
 
 [Documentation](https://j3w1.github.io/theme/components/j3uptimebar/)
 

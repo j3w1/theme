@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { verifyPackageModules } from "../scripts/lib/package-modules.mjs";
+import { assertSizeLimit, verifyPackageModules } from "../scripts/lib/package-modules.mjs";
 
 const dist = (changes = {}) => new Map(Object.entries({
   "index.js": 'import a from "./components/J3A.vue.js";\nexport { a as J3A };',
@@ -59,4 +59,9 @@ test("core cannot hide an import from the check (#556)", () => {
     "components/J3Doc.vue.js": "export default {};",
     "metadata/editor.js": 'import d from "../components/J3Doc.vue.js";\nnew Worker(new URL("../regex-worker.js", import.meta.url));',
   }), /must not reach dist\/components\/J3Doc\.vue\.js/);
+});
+
+test("a part of the package passes at its size limit and fails one byte above it (A46, A51)", () => {
+  assert.doesNotThrow(() => assertSizeLimit("dist/styles.css", 1000, 1000));
+  assert.throws(() => assertSizeLimit("dist/styles.css", 1001, 1000), /dist\/styles\.css is 1001 B gzip, over its limit of 1000 B/);
 });

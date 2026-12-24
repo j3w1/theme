@@ -25,8 +25,8 @@ const fence = (lang, lines, indent = "") => [`${indent}\`\`\`${lang}`, ...lines.
 const cloneNote = `In your clone of this repository (\`~/dev/theme\` on the CE devbox; if you have none, run \`git clone ${CLONE} ~/dev/theme\` and \`cd\` into it), paste:`;
 
 const windowsScript = commit => `& "$env:LOCALAPPDATA\\j3w1-theme\\windows\\releases\\${commit}\\install.ps1"`;
-export const firstInstallerTag = file => file === 'ports/windows/README.md' ? 'v4.0.0' : FIRST_INSTALLER_TAG;
-const windowsPending = 'Install commands appear here once v4.0.0 is released.';
+export const firstInstallerTag = file => file === 'ports/windows/README.md' ? 'v5.0.0' : FIRST_INSTALLER_TAG;
+const windowsPending = 'Install commands appear here once v5.0.0 is released.';
 const windowsReleased = release => Number(release.tag.match(/^v(\d+)/)?.[1] ?? 0) >= 4;
 const blocks = {
   "ports/windows/README.md": {
