@@ -69,8 +69,7 @@
       "--v5-size-expanded",
       "--v5-size-gutter",
       "--v5-size-hair",
-      "--v5-size-indicator",
-      "--v5-size-option-inset"
+      "--v5-size-indicator"
     ],
     "purpose": "Bound a scrolling region and keep the same scrollbar as the page.",
     "usage": "Give the scrolling region a name. Back, Forward and reload restore the reading position.",

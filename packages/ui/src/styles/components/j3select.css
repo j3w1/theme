@@ -113,7 +113,7 @@
 
   /* The popup owns placement, the sheet and scrolling. Keep the filter above a scrolling list. */
   .j3-select > .j3-select-popup > .j3-popover-panel:not([data-sheet]) { padding: var(--v5-size-space-2); }
-  .j3-select .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport { max-height: calc(min(240px, 48dvh) + 2 * var(--v5-size-space-2)); }
+  .j3-select .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport { max-height: min(240px, 48dvh); }
   .j3-select .j3-select-search {
     position: sticky;
     top: 0;

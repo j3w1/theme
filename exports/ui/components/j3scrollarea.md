@@ -82,7 +82,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-indicator`
-- `--v5-size-option-inset`
 
 ## Related
 

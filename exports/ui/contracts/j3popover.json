@@ -68,7 +68,6 @@
       "--v5-size-hair",
       "--v5-size-option-inset",
       "--v5-size-panel-padding",
-      "--v5-size-space-2",
       "--v5-type-font-ui"
     ],
     "purpose": "Reveal short contextual details beside a trigger.",
