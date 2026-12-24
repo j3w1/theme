@@ -987,9 +987,7 @@ onBeforeUnmount(() => {
                 :disabled="colIndex === 0 || isDisabled"
                 :aria-label="`Move ${entry.task.label} to previous column`"
                 @click="moveEntry(entry.key, colIndex - 1, $event.currentTarget)"
-              >
-                ←
-              </J3Button>
+              >←</J3Button>
               <J3Button
                 variant="tertiary"
                 class="j3-board-move"
@@ -997,9 +995,7 @@ onBeforeUnmount(() => {
                 :disabled="colIndex === localColumns.length - 1 || isDisabled"
                 :aria-label="`Move ${entry.task.label} to next column`"
                 @click="moveEntry(entry.key, colIndex + 1, $event.currentTarget)"
-              >
-                →
-              </J3Button>
+              >→</J3Button>
             </div>
           </div>
           <small v-if="!column.entries.length" class="j3-board-empty">No tasks</small>
@@ -1047,9 +1043,7 @@ onBeforeUnmount(() => {
               :disabled="colIndex === 0 || isDisabled"
               :aria-label="`Move ${entry.task.label} to previous column`"
               @click="moveEntry(entry.key, colIndex - 1, $event.currentTarget)"
-            >
-              ←
-            </J3Button>
+            >←</J3Button>
             <J3Button
               variant="tertiary"
               class="j3-board-move"
@@ -1057,9 +1051,7 @@ onBeforeUnmount(() => {
               :disabled="colIndex === localColumns.length - 1 || isDisabled"
               :aria-label="`Move ${entry.task.label} to next column`"
               @click="moveEntry(entry.key, colIndex + 1, $event.currentTarget)"
-            >
-              →
-            </J3Button>
+            >→</J3Button>
           </div>
         </div>
         <small v-if="!column.entries.length" class="j3-board-empty">No tasks</small>

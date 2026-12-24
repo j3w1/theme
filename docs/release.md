@@ -35,7 +35,8 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   registry install, and `release` verifies the `sha256` before publishing the
   exact same `.tgz` to npm and attaching it to the GitHub release.
 - **Trusted publishing:** `release` runs in the GitHub `npm` environment
-  (restricted to `v*` tags) with `id-token: write` (granted to `release` only)
+  (restricted to `v*` tags) with `id-token: write` (granted to `release`, and to
+  `deploy` for GitHub Pages)
   and publishes with `npm publish --provenance --access public`.
 - **First-publish bootstrap token (Job F only):** npm trusted publishing
   requires the package to exist on npm before an OIDC publisher can be bound to
@@ -47,6 +48,34 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   `node scripts/ci/release-dry-run.mjs --dry-run`) verifies the single pack,
   digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
   without publishing to npm or creating a GitHub release.
+
+## Site deploy
+
+- `release-dry-run` builds the docs site once per run, checks it and packs it as
+  `site-<version>.tar.gz`. `release` attaches that file to the GitHub release, and
+  `deploy` publishes it, so the site and the package come from one tested commit.
+- `deploy` puts the packed sites of all releases together: the newest stable
+  release at `/theme/`, each one at `/theme/v/<version>/`. A release without a site
+  file (before 5.0.0) is left out. While no stable release has one, the newest
+  prerelease is at `/theme/`: a tag such as `v5.0.0-rc.1` replaces the live 4.0 site.
+- The version menu of every release reads `/theme/versions.json` when it opens, so
+  an older release also lists the later ones.
+- Set `NPM_PUBLISH_DRY_RUN` as a repository variable, not in the `npm` environment:
+  `deploy` reads it too.
+- To deploy again, rerun the failed `deploy` job of the tag. It changes no release.
+
+## GitHub settings before the first tag (j3w1 only)
+
+Both are under <https://github.com/j3w1/theme/settings/environments>. Without the
+first, GitHub refuses `deploy`. Without the second, GitHub creates `npm` by itself
+with no limit to tags, so create it before the first tag.
+
+1. **`github-pages`:** open it. Under "Deployment branches and tags" choose "Add
+   deployment branch or tag rule", ref type "Tag", name pattern `v*`, "Add rule".
+2. **`npm`:** "New environment", name `npm`, "Configure environment". Under
+   "Deployment branches and tags" choose "Selected branches and tags", then "Add
+   deployment branch or tag rule", ref type "Tag", name pattern `v*`, "Add rule".
+   For the first publish only, add the environment secret `NPM_BOOTSTRAP_TOKEN`.
 
 ## Pre-tag release gates (A61)
 

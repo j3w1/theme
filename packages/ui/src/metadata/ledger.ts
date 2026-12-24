@@ -226,7 +226,7 @@ export interface J3ReconcileProps {
   left?: J3ReconcileRecord | null;
   /** Counterpart receipt or right-hand record to compare. */
   right?: J3ReconcileRecord | null;
-  /** Match status driving the link line colour, glyph, default note, and actions. */
+  /** Match status driving the link line colour, glyph, default note, and actions. Without it the pair reads as Unmatched and has no default note, so a missing status never claims a match. */
   state?: J3ReconcileState;
   /** Optional reconciliation note; shown in the footer alongside state actions. */
   note?: string;
@@ -247,7 +247,7 @@ export interface J3ReconcileEvents {
 export const reconcileDefaults = {
   left: undefined,
   right: undefined,
-  state: "matched",
+  state: undefined,
   note: undefined,
   loading: false,
   error: undefined,
@@ -258,7 +258,7 @@ export const reconcileMetadata = {
   props: {
     left: { required: false, type: "J3ReconcileRecord | null" },
     right: { required: false, type: "J3ReconcileRecord | null" },
-    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"', default: "matched" },
+    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"' },
     note: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },

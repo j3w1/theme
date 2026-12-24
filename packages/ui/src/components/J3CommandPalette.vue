@@ -74,7 +74,7 @@ const results = computed(() =>
 const formattedCount = computed(() => textOf(results.value.length, config.value.locale));
 const countAriaLabel = computed(() => countResultsLabel(results.value.length, formattedCount.value));
 const activeDescendant = computed(() =>
-  results.value.length ? `${listId}-${active.value}` : undefined,
+  results.value.length ? `${listId}-o${active.value}` : undefined,
 );
 
 const rows = computed(() => {
@@ -98,7 +98,7 @@ const rows = computed(() => {
     return {
       item,
       index,
-      optionId: `${listId}-${index}`,
+      optionId: `${listId}-o${index}`,
       showGroup,
       group: group ?? "",
       groupCount,
@@ -202,7 +202,7 @@ onBeforeUnmount(() => {
 
 function scrollActiveIntoView(index: number): void {
   void nextTick(() => {
-    const el = surface.value?.ownerDocument.getElementById(`${listId}-${index}`);
+    const el = surface.value?.ownerDocument.getElementById(`${listId}-o${index}`);
     if (el && typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ block: "nearest" });
     }

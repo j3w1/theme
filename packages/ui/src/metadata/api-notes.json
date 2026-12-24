@@ -169,6 +169,7 @@
     "J3AssetRow": {
       "code": "Short identifier shown beside the value.",
       "initials": "Short text used when the image is unavailable.",
+      "name": "Name of the account or instrument. Without it the row shows its code.",
       "subtitle": "Supporting text beneath the title."
     },
     "J3Avatar": {
@@ -218,9 +219,10 @@
       "v-model:columns": "Ordered stages with a label, limit and task list."
     },
     "J3Budget": {
-      "limit": "Maximum allowed amount.",
+      "label": "Name of the budget. Without it the card is named “Budget”.",
+      "limit": "Maximum allowed amount. Without it the card shows “No budget cap set”.",
       "pacePct": "Expected usage by this point in the period.",
-      "period": "Reporting interval.",
+      "period": "Reporting interval. Without it the line under the name is left out.",
       "spent": "Amount already used."
     },
     "J3Button": {
@@ -528,20 +530,26 @@
       "@update:amount": "Write the new value to amount.",
       "@update:from": "Write the new value to from.",
       "@update:to": "Write the new value to to.",
-      "feePct": "Fee charged as a percentage of the source amount.",
-      "rates": "Exchange rates indexed by currency pair.",
-      "v-model:amount": "Numeric amount in the selected currency.",
+      "ageMinutes": "Age of the quote in minutes. Without it only stale marks the quote as old.",
+      "asOf": "Time of the quote. Without it the “As of” part is left out.",
+      "feePct": "Fee charged as a percentage of the source amount. Without it no fee is taken and the fee line is left out.",
+      "rates": "Exchange rates indexed by currency pair, such as USD/CNY. Without them, or without the chosen pair, the rate shows “—” and the convert button is off.",
+      "source": "Origin of the quote. Without it the card names no source.",
+      "v-model:amount": "Numeric amount in the selected currency. Without it the amount is 0 and the convert button is off.",
       "v-model:from": "Parent value for from.",
       "v-model:to": "Target currency code. The default is CNY."
     },
     "J3FxRate": {
+      "ageMinutes": "Age of the quote in minutes. Without it only stale marks the quote as old.",
+      "asOf": "Time of the quote. Without it the “As of” part is left out.",
       "ask": "Current price to buy the base currency.",
       "base": "First currency in the pair.",
       "bid": "Current price to sell the base currency.",
       "decimals": "Number of decimal places shown in the rate.",
       "empty": "Show the “No rate quoted” block instead of the rate.",
       "quote": "Currency used to price one unit of the base.",
-      "rate": "Exchange rate between the selected currencies."
+      "rate": "Exchange rate between the selected currencies. Without it the card shows “No rate quoted”.",
+      "source": "Origin of the quote. Without it the card names no source."
     },
     "J3Gantt": {
       "items": "Tasks with a label, start, end and optional progress from zero to one.",
@@ -753,15 +761,17 @@
     },
     "J3PnLCalendar": {
       "days": "Days included in the view.",
-      "month": "Month shown in the calendar.",
-      "startOffset": "Number of empty cells before the first day."
+      "month": "Month shown in the calendar. Without it no month shows and a day has only its number.",
+      "startOffset": "Number of empty cells before the first day. Without it day 1 sits under Sunday."
     },
     "J3PriceChart": {
       "@update:range": "Write the new value to range.",
+      "asOf": "Time of the latest price. Without it the “As of” part is left out.",
       "baseline": "Reference level for gains and losses.",
       "mode": "Use area for closing values or candlestick for open, high, low and close.",
       "points": "Time-ordered prices or OHLC records.",
       "ranges": "Available time windows.",
+      "title": "Heading and accessible name of the chart. Without it no heading shows and the accessible name is “Price chart”.",
       "v-model:range": "Selected period for the displayed series."
     },
     "J3Progress": {
@@ -793,7 +803,8 @@
       "@resolve": "Fires when the user requests resolve.",
       "@unlink": "Fires when the user requests unlink.",
       "left": "Source record to reconcile.",
-      "right": "Counterpart record to reconcile."
+      "right": "Counterpart record to reconcile.",
+      "state": "Match status of the two records. Without it the pair reads as Unmatched, without a note."
     },
     "J3RelativeTime": {
       "time": "The moment to show, as a date, a timestamp or a date string."
@@ -976,6 +987,8 @@
     },
     "J3Watchlist": {
       "@update:tab": "Write the new value to tab.",
+      "asOf": "Time of the latest quotes. Without it the “As of” part is left out.",
+      "source": "Origin or delay of the quotes. Without it the list names no source.",
       "summary": "Summary displayed before the details.",
       "v-model:tab": "Parent value for tab."
     },

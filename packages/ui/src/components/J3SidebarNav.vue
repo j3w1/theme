@@ -62,7 +62,8 @@ const tree = computed(() => {
     const depth = parents.length;
     if (isGroup(entry)) {
       const path = `${at}/${encodeURIComponent(entry.id)}`;
-      const dom = `${uid}-${++seq}`;
+      // The letter matters: Vue itself names ids "v-9-2" inside an async part of the page.
+      const dom = `${uid}-g${++seq}`;
       // As v1.38: a top-level group starts open, a nested one closed, unless the group says otherwise.
       defaults[path] = entry.open ?? !depth;
       return { kind: "group", entry, path, depth, dom, rows: walk(entry.items, [...parents, path]) };

@@ -41,7 +41,9 @@
   margin: 0;
 }
 
-.docs-section > :is(p, ul):where(:not([data-j3-cmp])),
+/* A list has the whole column and its items the reading width, so the indent takes nothing from them. */
+.docs-section > p:where(:not([data-j3-cmp])),
+.docs-section > ul:where(:not([data-j3-cmp])) > li,
 .docs-phone-note > p {
   max-width: var(--measure);
 }

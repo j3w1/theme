@@ -55,12 +55,15 @@ map; a budget bar and ring; a score gauge; "as of" freshness on market values; s
 phones. J3AmountField and J3FxConverter take pasted amounts in the kit's number format, and in the format
 named by `pasteLocale`; anything else, or a text with two readings, keeps the old amount and shows an example
 of the right format. In J3AmountField a negative one becomes 0. A total never adds different currencies: with
-a mixed list it shows "—", read as "Mixed currencies", and J3Ledger shows one total per currency. Examples use
-invented data only.
+a mixed list it shows "—", read as "Mixed currencies", and J3Ledger shows one total per currency. A component
+never fills in a missing rate, fee, time, source, period or state: it leaves the part out or shows its empty
+state. Examples use invented data only.
 
 **Why:** a complete finance set built from the same base.
 
 **Do / Don't:** Do mask every amount on the page with the eye. Don't use real account data in docs.
+Don't give a prop a sample value as its default.
 
 **Check:** `browser/finance-planning.spec.mjs`, `browser/ledger-reconcile.spec.mjs`,
-`browser/balance-hero.spec.mjs`, `browser/markets.spec.mjs`.
+`browser/balance-hero.spec.mjs`, `browser/markets.spec.mjs`, `ui/markets.test.ts`,
+`ui/finance-planning.test.ts`, `ui/reconcile.test.ts`.

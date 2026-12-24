@@ -63,6 +63,11 @@
     line-height: calc(1.384615rem * 0.8125);
   }
 
+  /* Without a title the toggle stands alone and keeps its place at the end. */
+  .j3-price-chart .j3-price-chart-toggle:only-child {
+    margin-inline-start: auto;
+  }
+
   .j3-price-chart .j3-price-chart-key {
     display: flex;
     flex-wrap: wrap;

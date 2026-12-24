@@ -129,7 +129,7 @@ const DOC_PAGES = Object.freeze([
   { id: "editor-terminal", kind: "doc", path: "/editor-terminal/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("terminal-output", "Terminal output")] },
   { id: "editor-exports", kind: "doc", path: "/editor-exports/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("role-mapping", "Role mapping")] },
   { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("all-apps", "Nine apps, one palette"), section("install-any", "Use an app profile")] },
-  { id: "changelog", kind: "doc", path: "/changelog/", group: "Resources", subgroup: null, tab: "Docs", sections: [section("releases", "5.0.0 · Vue components")] },
+  { id: "changelog", kind: "doc", path: "/changelog/", group: "Resources", subgroup: null, tab: "Docs", sections: [section("v5-0-0", "5.0.0 · Vue components")] },
   { id: "playground", kind: "doc", path: "/playground/", group: "Playground", subgroup: null, tab: "Playground", sections: [section("component", "Component"), section("props", "Props")] },
 ]);
 

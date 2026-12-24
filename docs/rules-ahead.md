@@ -23,4 +23,4 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
-| docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
+| docs.sync, pkg.distribution | the site deploy and the npm publish exist but have not run for a release | Job F |

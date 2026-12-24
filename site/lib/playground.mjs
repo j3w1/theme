@@ -13,19 +13,20 @@ export function findTag(source, name) {
   return match ? { start: Math.max(from, 0) + match.index, text: match[0] } : null;
 }
 
-/** The attributes of a tag, by prop name. A value the page cannot read, such as a variable, has `fixed` set. */
+/** The attributes of a tag, by prop name, and where each starts. A value the page cannot read, such as a variable, has `fixed` set. */
 export function readAttributes(tag) {
   const found = new Map();
   for (const match of tag.matchAll(/\s([:@#\w][\w:.@-]*)(?:=(?:"([^"]*)"|'([^']*)'))?/g)) {
     const [text, raw] = match;
+    const { index } = match;
     const value = match[2] ?? match[3];
     if (raw.startsWith("v-model")) {
-      found.set(camel(raw.split(":")[1] ?? "modelValue"), { text, fixed: true });
+      found.set(camel(raw.split(":")[1] ?? "modelValue"), { index, text, fixed: true });
     } else if (raw.startsWith(":")) {
       const literal = /^(?:true|false|-?\d+(?:\.\d+)?)$/.test(value ?? "") ? JSON.parse(value) : undefined;
-      found.set(camel(raw.slice(1)), { text, value: literal, fixed: literal === undefined });
+      found.set(camel(raw.slice(1)), { index, text, value: literal, fixed: literal === undefined });
     } else if (/^[a-z]/.test(raw) && !raw.startsWith("v-")) {
-      found.set(camel(raw), { text, value: value ?? true });
+      found.set(camel(raw), { index, text, value: value ?? true });
     }
   }
   return found;
@@ -67,16 +68,17 @@ export function writeProps(source, name, changes) {
   if (!tag) return source;
   let text = tag.text;
   const attributes = readAttributes(text);
-  for (const [prop, value] of Object.entries(changes)) {
+  // The last attribute first, so the places of the others stay right.
+  const present = Object.keys(changes).filter((prop) => attributes.has(prop));
+  for (const prop of present.sort((a, b) => attributes.get(b).index - attributes.get(a).index)) {
     const old = attributes.get(prop);
-    const next = attributeText(prop, value);
-    if (old) {
-      text = text.replace(old.text, () => old.text[0] + next);
-      continue;
-    }
+    text = text.slice(0, old.index) + old.text[0] + attributeText(prop, changes[prop]) + text.slice(old.index + old.text.length);
+  }
+  for (const [prop, value] of Object.entries(changes)) {
+    if (attributes.has(prop)) continue;
     // A new prop goes last, on its own line where the others have one.
-    const indent = /\n[ \t]+(?=\S)/.exec(text)?.[0] ?? " ";
-    text = text.replace(/\s*\/?>$/, (end) => `${indent}${next}${end}`);
+    const indent = /\n[ \t]+(?=\S)/.exec(tag.text)?.[0] ?? " ";
+    text = text.replace(/\s*\/?>$/, (end) => `${indent}${attributeText(prop, value)}${end}`);
   }
   return source.slice(0, tag.start) + text + source.slice(tag.start + tag.text.length);
 }

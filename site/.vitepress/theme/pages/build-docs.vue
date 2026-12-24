@@ -10,17 +10,15 @@ import MarkedText from "../components/MarkedText.vue";
 const props = defineProps<{ model: DocPageModel }>();
 
 const END = `</${"script"}>`;
-const shell = `<script setup lang="ts">
-import { J3DocsLayout, J3DocsOutline } from "@j3w1/ui/docs";
-
-const outline = [{ id: "start", text: "First shipment" }];
+const shell = `<script setup>
+import { J3DocsLayout, J3DocsOutline } from '@j3w1/ui/docs'
+const outline = [{ id: 'start', text: 'First shipment' }]
 ${END}
-
 <template>
   <J3DocsLayout>
     <template #navigation>Portlight</template>
-    <h2 id="start">First shipment</h2>
-    <template #outline><J3DocsOutline :items="outline" /></template>
+    <main><h2 id='start'>First shipment</h2></main>
+    <template #outline><J3DocsOutline :items='outline' /></template>
   </J3DocsLayout>
 </template>`;
 const saved = '<J3Status state="ok" label="Saved" />';
@@ -32,26 +30,26 @@ const heading = (section: DocPageSection) => section.paragraphs[0].replaceAll("*
 const parts: Record<string, { from: string; core?: string; data?: string; markup: string }> = {
   "getting-started": {
     from: "J3ExampleFrame", core: "J3Prose, J3Status",
-    data: `const code = '${saved}';`,
-    markup: `<J3ExampleFrame :code="code">\n      ${saved}\n    </J3ExampleFrame>`,
+    markup: `<J3ExampleFrame code="${saved.replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")}">
+      ${saved}
+    </J3ExampleFrame>`,
   },
   guides: { from: "J3Callout", markup: '<J3Callout kind="tip" text="Pin the container for updates." />' },
   reference: {
-    from: "J3ApiTable, type J3ApiTableRow",
-    data: `const rows: J3ApiTableRow[] = [\n${rows.map((row) => `  ${JSON.stringify(row).replaceAll('","', '", "')},`).join("\n")}\n];`,
+    from: "J3ApiTable", data: `const rows = ${JSON.stringify(rows, null, 2)}\n`,
     markup: '<J3ApiTable name="Shipment" :rows="rows" />',
   },
   changelog: {
     from: "J3Pager",
-    markup: `<J3Pager :previous="{ href: '/guides/', label: 'Tracking guide' }" />`,
+    markup: `<J3Pager :previous="{ id: 'build-docs-guides', label: 'Tracking guide' }" />`,
   },
 };
 function source(section: DocPageSection) {
-  const { from, core = "J3Prose", data, markup } = parts[section.id];
-  return `<script setup lang="ts">
-import { ${core} } from "@j3w1/ui";
-import { ${from} } from "@j3w1/ui/docs";
-${data ? `\n${data}\n` : ""}${END}
+  const { from, core = "J3Prose", data = "", markup } = parts[section.id];
+  return `<script setup>
+import { ${from} } from '@j3w1/ui/docs'
+import { ${core} } from '@j3w1/ui'
+${data}${END}
 
 <template>
   <J3Prose>
@@ -64,10 +62,10 @@ ${data ? `\n${data}\n` : ""}${END}
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="none">
+  <DocPageTemplate :model="model" related="none" reading>
     <template #body-setup="{ section }">
       <p><MarkedText :text="section.paragraphs[0]" /></p>
-      <J3Code lang="vue" label="vue · Layout.vue" :text="shell" />
+      <J3Code class="docs-code" lang="vue" label="Layout.vue" :text="shell" />
       <p>{{ section.paragraphs[1] }}</p>
     </template>
 
@@ -76,7 +74,7 @@ ${data ? `\n${data}\n` : ""}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3ExampleFrame :code="saved"><J3Status state="ok" label="Saved" /></J3ExampleFrame>
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`${section.title}.vue`" :text="source(section)" />
     </template>
 
     <template #body-guides="{ section }">
@@ -84,7 +82,7 @@ ${data ? `\n${data}\n` : ""}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3Callout kind="tip" text="Pin the container for updates." />
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`${section.title}.vue`" :text="source(section)" />
     </template>
 
     <template #body-reference="{ section }">
@@ -92,7 +90,7 @@ ${data ? `\n${data}\n` : ""}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3ApiTable name="Shipment" :rows="rows" />
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`${section.title}.vue`" :text="source(section)" />
     </template>
 
     <template #body-changelog="{ section }">
@@ -100,15 +98,20 @@ ${data ? `\n${data}\n` : ""}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3Pager :previous="{ href: withBase('/build-docs/#guides'), label: 'Tracking guide' }" />
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`${section.title}.vue`" :text="source(section)" />
     </template>
   </DocPageTemplate>
 </template>
 
 <style scoped>
+/* v1.38 leaves this room around the code of a reading page. */
+.docs-code {
+  margin-block: 14px;
+}
+
 .docs-template-text {
   max-width: var(--measure);
-  margin: 0;
+  margin: var(--v5-size-space-10) 0;
   font-size: var(--v5-type-font-reading);
   line-height: var(--v5-type-leading-reading);
 }

@@ -145,6 +145,20 @@ it("the docs theme draws a plain Markdown page from its own data and the themeCo
   expect(wrapper.get(".docs-footer-meta").text()).toContain("Last updated Dec 24");
 });
 
+it("the docs theme says when the version switch opens and draws the list it gets then", async () => {
+  const later = [{ id: "1.3.0", label: "1.3.0 · current", href: "/docs/" }, { id: "1.2.0", label: "1.2.0", href: "/docs/v/1.2.0/" }];
+  wrapper = draw({ page: start });
+  await flushPromises();
+  const options = () => wrapper?.getComponent({ name: "J3VersionSwitch" }).props("options");
+  expect(options()).toEqual(theme.value.versions);
+  expect(wrapper.emitted("openVersions")).toBeUndefined();
+  await wrapper.get(".docs-version button").trigger("click");
+  expect(wrapper.emitted("openVersions")).toHaveLength(1);
+  await wrapper.setProps({ versions: later });
+  expect(options()).toEqual(later);
+  expect(wrapper.get(".docs-side-foot").text()).toBe("1.2.0");
+});
+
 it("the docs theme installs the kit", () => {
   const use = vi.fn();
   const component = vi.fn();

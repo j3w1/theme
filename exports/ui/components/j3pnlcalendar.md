@@ -91,10 +91,10 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `month` | `string` | No | `"Dec 2026"` | Month shown in the calendar. |
+| `month` | `string` | No | — | Month shown in the calendar. Without it no month shows and a day has only its number. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `days` | `readonly J3PnLDay[]` | No | — | Days included in the view. |
-| `startOffset` | `number` | No | `2` | Number of empty cells before the first day. |
+| `startOffset` | `number` | No | `0` | Number of empty cells before the first day. Without it day 1 sits under Sunday. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

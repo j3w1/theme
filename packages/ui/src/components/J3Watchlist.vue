@@ -10,7 +10,7 @@ import {
   type J3WatchlistSummaryTile,
   type J3WatchlistTab,
 } from "../metadata/markets";
-import { changePill, numberText } from "../primitives/money";
+import { changePill, freshnessLine, numberText } from "../primitives/money";
 import type { J3ChoiceValue } from "../primitives/options";
 import J3AssetRow from "./J3AssetRow.vue";
 import J3ErrorState from "./J3ErrorState.vue";
@@ -71,8 +71,8 @@ const props = withDefaults(defineProps<J3WatchlistProps>(), {
   items: undefined,
   summary: undefined,
   tab: "Watchlist",
-  asOf: "14:02",
-  source: "Delayed 10 min",
+  asOf: undefined,
+  source: undefined,
   stale: false,
   loading: false,
   error: undefined,
@@ -163,7 +163,7 @@ const accounts = computed<AccountRow[]>((previous = []) => {
   const next = cleanItems.value.map((item) => {
     // Match J3AssetRow defaults. Badge initials and selection are presentation.
     const code = item.code ?? "USD";
-    const name = item.name ?? "US Dollar Reserve";
+    const name = item.name || code;
     const currency = String(item.currency || "USD").trim().toUpperCase() || "USD";
     return {
       item,
@@ -226,9 +226,7 @@ const rows = computed(() => {
   return arr;
 });
 
-const freshText = computed(() =>
-  props.stale ? `⚠ Stale · as of ${props.asOf}` : `As of ${props.asOf} · ${props.source}`,
-);
+const freshText = computed(() => freshnessLine(props.stale, props.asOf, props.source));
 
 const emptyTitle = computed(() => `No ${curTab.value.toLowerCase()} items`);
 
@@ -330,7 +328,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         :selectable="selectable"
         @update:model-value="onTabChange"
       />
-      <span :class="['j3-watchlist-fresh', { 'j3-watchlist-fresh--stale': stale }]">{{ freshText }}</span>
+      <span v-if="freshText" :class="['j3-watchlist-fresh', { 'j3-watchlist-fresh--stale': stale }]">{{ freshText }}</span>
     </div>
     <div v-if="rows.length" ref="rowsEl" class="j3-watchlist-rows">
       <J3AssetRow

@@ -65,7 +65,7 @@ onBeforeUnmount(() => clearTimeout(timer));
               <J3Text v-else text="The labels are ready." />
             </template>
             <template v-else-if="id === 'people-and-agents'">
-              <template v-if="good"><J3Icon name="file" /><J3Link :href="withBase('/type.md')" label="Typography.md" /></template>
+              <template v-if="good"><J3Icon name="file" /><J3Link :href="`${withBase('/')}type.md`" label="Typography.md" /></template>
               <J3Text v-else text="Ask someone for the font sizes." />
             </template>
           </div>

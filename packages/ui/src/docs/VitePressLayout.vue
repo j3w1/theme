@@ -32,6 +32,12 @@ const props = defineProps<{
   wide?: () => boolean;
   /** A class for the article's main element. */
   mainClass?: string;
+  /** A list for the version switch that is known only at run time; it replaces the one in themeConfig. */
+  versions?: J3DocsThemeConfig["versions"];
+}>();
+const emit = defineEmits<{
+  /** The version switch was opened. */
+  openVersions: [];
 }>();
 defineSlots<{
   /** The article, by default the Markdown page. */
@@ -321,7 +327,7 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
         >{{ tab.label }}</a>
       </nav>
       <template #actions>
-        <J3VersionSwitch v-if="shownPage && theme.versions?.length" class="docs-version" :options="theme.versions" :label="version" />
+        <J3VersionSwitch v-if="shownPage && theme.versions?.length" class="docs-version" :options="props.versions ?? theme.versions" :label="version" @update:open="$event && emit('openVersions')" />
         <a v-if="theme.repository" class="docs-github-link" :href="theme.repository" aria-label="GitHub">
           <J3PlatformMark platform="github" :size="14" />
         </a>

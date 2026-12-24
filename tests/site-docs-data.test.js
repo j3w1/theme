@@ -54,7 +54,7 @@ test("docs-data builds deterministic chrome and page models for every canonical 
   }
 });
 
-test("the Components overview's outline starts with its groups and their counts", async () => {
+test("the Components overview's outline starts with its groups and their counts, and Home's leaves out its opening", async () => {
   const detailed = await buildDetailedRoutes();
   const { chrome } = await loadDocsData({ detailed });
   const groups = Map.groupBy(detailed.componentEntries, ({ group }) => group);
@@ -64,6 +64,16 @@ test("the Components overview's outline starts with its groups and their counts"
     COMPONENT_TREE.map(({ name }) => `${name} ${groups.get(name).length}`),
   );
   assert.deepEqual(outline.slice(COMPONENT_TREE.length).map(({ id }) => id), ["live-specimens", "all-apis", "theme-tokens", "interaction-rules"]);
+  // The first section of Home has no heading to list.
+  assert.deepEqual(chrome.home.outline.map(({ id }) => id), ["whats-new", "start-here", "try"]);
+});
+
+test("Home names as many pages as search finds", async () => {
+  const detailed = await buildDetailedRoutes();
+  const { searchItems } = await loadDocsData({ detailed });
+  const found = new Set(searchItems.map(({ href }) => href.split(/[#?]/)[0]));
+  const news = detailed.pageText.pages.home.sections.find(({ id }) => id === "whats-new").bullets;
+  assert.ok(news.some((line) => line.startsWith(`Search by task or name across ${found.size} pages.`)), news.join("\n"));
 });
 
 test("sidebar groups match J3SidebarNav contract with real base-prefixed hrefs and full route coverage", async () => {
