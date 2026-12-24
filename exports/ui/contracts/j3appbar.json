@@ -114,6 +114,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Workspace, agents and shared actions",
     "examplesTitle": "Clipped status tooltip (shown only when status overflows)",
     "states": [
       "Idle (no route bar)",

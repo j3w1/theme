@@ -38,6 +38,8 @@ export const componentPageTextFieldsSchema = (zod = z) => {
       parts: zod.array(text),
       note: text.nullable(),
     }).strict(),
+    // v1.38's small heading above the main example, for the components that have one.
+    exampleTitle: text.optional(),
     examplesTitle: text,
     states: zod.array(text).min(1),
     related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
@@ -157,9 +159,10 @@ export function getComponentPageText(pageText, id) {
   if (!Object.hasOwn(pageText.components, key)) {
     throw new Error(`Missing page-text.json entry for component ${id}`);
   }
-  const { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y, usageNote, stylingHooks, apiContract } = pageText.components[key];
+  const { purpose, usage, onPhones, doAndDont, anatomy, exampleTitle, examplesTitle, states, related, change, a11y, usageNote, stylingHooks, apiContract } = pageText.components[key];
   return {
     purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y,
+    ...(exampleTitle && { exampleTitle }),
     ...(usageNote && { usageNote }),
     ...(stylingHooks && { stylingHooks }),
     ...(apiContract && { apiContract }),

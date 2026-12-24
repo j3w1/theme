@@ -135,6 +135,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Vertical layout (default)",
     "examplesTitle": "One-row layout",
     "states": [
       "Focus and error states",

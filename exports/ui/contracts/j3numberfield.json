@@ -149,6 +149,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Interactive example and states",
     "examplesTitle": "Bounded concurrency stepper",
     "states": [
       "Default",
