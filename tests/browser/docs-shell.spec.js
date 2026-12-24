@@ -380,6 +380,33 @@ test(
 );
 
 test(
+  "long types leave the API descriptions room to read",
+  scope(["default"], "The three component pages with the longest types, at 1440 and 1024 px."),
+  async ({ page }) => {
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const id of ["j3graph", "j3datatable", "j3filebrowser"]) {
+        await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+        const table = page.locator("#api .j3-api-table").first();
+        await expect(table).toBeVisible();
+        const facts = await table.evaluate((el) => {
+          const rail = el.closest(".j3-scroll-area-viewport");
+          return {
+            sideways: rail.scrollWidth - rail.clientWidth,
+            description: el.querySelector(".j3-api-table-note").getBoundingClientRect().width,
+            cut: [...el.querySelectorAll(".j3-api-table-name, .j3-api-table-type")]
+              .filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
+          };
+        });
+        expect(facts.sideways, `${id} at ${width}`).toBeLessThanOrEqual(0);
+        expect(facts.cut, `${id} at ${width}`).toEqual([]);
+        if (width === 1440) expect(facts.description, id).toBeGreaterThanOrEqual(300);
+      }
+    }
+  },
+);
+
+test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
   async ({ page }) => {

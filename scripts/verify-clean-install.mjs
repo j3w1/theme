@@ -72,7 +72,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CopyButton: 16 * 1024, // measured 14810 B including J3Button, J3Icon and the optional value’s J3ScrollArea
   J3ToggleButton: 9 * 1024, // measured 8067 B
   J3ButtonGroup: 7 * 1024, // measured 5748 B with the kit scrollbar (#734) (+10 % = 6323 B, next KiB)
-  J3Select: 23 * 1024, // measured 21030 B including J3Popover and its scroll area
+  J3Select: 26 * 1024, // measured 23880 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 26268.0 B, next KiB); before, 23 KiB: measured 21030 B including J3Popover and its scroll area
   J3TimePicker: 24 * 1024, // measured 21443 B in hosted clean-install-proof (+10 % = 23588 B, next KiB; composes J3Popover and J3ScrollArea)
   J3Range: 5 * 1024, // measured 3930 B (+10 % = 4323 B, next KiB)
   J3RangeSlider: 5 * 1024, // measured 4442 B (+10 % = 4887 B, next KiB)
@@ -80,8 +80,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TagInput: 20 * 1024, // measured 18186 B (+10 % = 20005 B, next KiB; composes J3Chip, J3Match, J3Icon, J3ScrollArea and usePopup)
   J3InlineEdit: 14 * 1024, // measured 12912 B (+10 % = 14204 B, next KiB; composes J3TextField, J3Button, J3Chip and J3Tooltip)
   J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
-  J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
-  J3SplitButton: 24 * 1024, // measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
+  J3ColorField: 31 * 1024, // measured 28658 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31523.8 B, next KiB); before, 28 KiB: measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
+  J3SplitButton: 27 * 1024, // measured 24934 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 27427.4 B, next KiB); before, 24 KiB: measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
   J3IconButton: 8 * 1024, // measured 7228 B in hosted clean-install-proof (CI 51429968689; +10 % = 7951 B, next KiB), a J3Button underneath
   J3Link: 3 * 1024, // measured 1921 B in hosted clean-install-proof (CI 51429968689; +10 % = 2114 B, next KiB)
   // C2 components (C2 coordinator).
@@ -100,7 +100,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3WorkspaceSwitcher: 24 * 1024, // measured 22942 B in hosted clean-install-proof (single import, gzip 9; job 158950582131 on 02d3f77e), J3SearchField of #524 included; the limit stays below +10 %; it is J3Select plus a thin wrapper
   J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
   J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
-  J3Menu: 24 * 1024, // measured 23373 B in hosted clean-install-proof (batch 13, run 51508086256); +158 B for the v1.38 icon set (#656, run 51496904743) and the modal focus loop (#693) forecast 23567 B, 15 B over 23 KiB; next KiB
+  J3Menu: 26 * 1024, // measured 24026 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 26428.6 B, next KiB); before, 24 KiB: measured 23373 B in hosted clean-install-proof (batch 13, run 51508086256); +158 B for the v1.38 icon set (#656, run 51496904743) and the modal focus loop (#693) forecast 23567 B, 15 B over 23 KiB; next KiB
   J3Panel: 18 * 1024, // measured 16463 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 18109.3 B, next KiB; includes J3PageHeader's J3Badge -> J3Button + J3Icon and v-j3-scroll)
   J3Card: 11 * 1024, // measured 9990 B in hosted clean-install-proof (job 156705224896 on fc2da4d4; +10 % = 10989.0 B, next KiB; includes J3PageHeader's J3Badge and J3Skeleton)
   J3Dialog: 20 * 1024, // measured 18466 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20312.6 B, next KiB; composes J3ScrollArea, J3Button/J3Icon and shared modal primitive)
@@ -155,7 +155,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
   J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
   J3BalanceHero: 17 * 1024, // measured 15556 B (+10 % = 17112 B, next KiB; composes J3PageHeader, J3Button, J3Money, J3Skeleton and J3ErrorState)
-  J3AmountField: 28 * 1024, // measured 27632 B in hosted clean-install-proof (run 51504764852) with the shared paste reader of #705, 27114 B without it (run 51508086256); 27 KiB = 27648 B left 16 B; next KiB only, not +10 % (composes J3Select, J3CurrencyCoin, J3Button, J3Skeleton and J3NumberField groupDraft)
+  J3AmountField: 31 * 1024, // measured 28288 B in hosted clean-install-proof (run 51534281613; #583 keeps scroll places per page entry; +10 % = 31116.8 B, next KiB); before, 28 KiB: measured 27632 B in hosted clean-install-proof (run 51504764852) with the shared paste reader of #705, 27114 B without it (run 51508086256); 27 KiB = 27648 B left 16 B; next KiB only, not +10 % (composes J3Select, J3CurrencyCoin, J3Button, J3Skeleton and J3NumberField groupDraft)
   J3QuickActions: 10 * 1024, // measured 9008 B (+10 % = 9909 B, next KiB; composes J3Button and finIcon)
   J3AllocationSplit: 26 * 1024, // measured 23304 B (+10 % = 25635 B, next KiB; composes J3Table, J3Button, J3Money, J3Skeleton and J3ErrorState)
   J3CashFlow: 26 * 1024, // measured 23621 B (+10 % = 25984 B, next KiB; composes J3Table, J3ScrollArea, J3Button, J3Money, J3Skeleton and J3ErrorState)
@@ -179,6 +179,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ImageViewer: 30 * 1024, // measured 27770 B hosted on e354f302 (+10 % = 30547 B, next KiB), before J3IconButton (about 176 B more); composes J3Card, J3Button, J3IconButton, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
   J3Lightbox: 23 * 1024, // measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); 21474 B hosted on e354f302, before J3IconButton (about 176 B more); composes J3Dialog -> J3ScrollArea, J3IconButton -> J3Button and J3Icon
   J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
+  J3SheetViewer: 34 * 1024, // measured 31556 B hosted CI 51455074030 (+10 % = 34711.6 B, next KiB); composes J3Card, J3ScrollArea, J3CopyButton, J3Tabs, J3Chip, J3EmptyState, J3ErrorState, J3Skeleton and J3ShortcutsDialog
   J3TextViewer: 31 * 1024, // measured 28612 B hosted CI 158989406032 (+10 % = 31473.2 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState, J3ErrorState and J3ShortcutsDialog
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
@@ -576,7 +577,7 @@ export default defineConfig({
 </script>
 
 <template>
-  <J3Provider time-zone="America/Lima">
+  <J3Provider time-zone="America/Lima" selectable>
     <J3Stack :gap="4">
       <J3Cluster justify="end">
         <J3Icon name="incoming" brand :size="18" />
@@ -625,7 +626,7 @@ export default defineConfig({
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
-      <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
+      <J3CopyButton label="Copy token" text="var(--color-v5-primary)" />
       <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
       <J3ButtonGroup label="Review">
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
@@ -743,6 +744,7 @@ export default defineConfig({
       <J3Lightbox :open="false" title="Parcel preview" src="./parcel.png" alt="Parcel outline" :index="0" :total="3" :preload="['./next.png']" @next="() => {}" />
       <J3RemoteFrame device="phone" state="connected" label="Pixel 8" quality="good" :latency="42" :status="['16:18', '5G 87 %']" @pause="() => undefined">Simulated screen</J3RemoteFrame>
       <J3RemoteFrame label="Office PC" device="desktop" @connect="() => undefined" />
+      <J3SheetViewer title="Goods.xlsx" :sheets="[{ name: 'Goods', columns: ['SKU', 'Cartons'], rows: [['NP-101', 14], ['NP-102', 10]] }]" @select="(selection) => selection.ref" />
       <J3TextViewer title="payment-instruction.txt" :text="'Amount due\\nReference'" :wrap="false" @retry="() => undefined" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
@@ -973,6 +975,7 @@ import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3Barco
 import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
 import type { J3DocumentViewerBlock, J3DocumentViewerEvents, J3DocumentViewerPage, J3DocumentViewerProps } from "@j3w1/ui";
 import { readPdfPages, type J3PdfReadOptions } from "@j3w1/ui/documents";
+import type { J3Sheet, J3SheetRange, J3SheetSelection, J3SheetValue, J3SheetViewerProps } from "@j3w1/ui";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
 import type { J3ImageViewerEvents, J3ImageViewerItem, J3ImageViewerProps, J3LightboxEvents, J3LightboxProps } from "@j3w1/ui";
 import type { J3RemoteFrameDevice, J3RemoteFrameEvents, J3RemoteFrameProps, J3RemoteFrameQuality, J3RemoteFrameSlots, J3RemoteFrameState } from "@j3w1/ui";
@@ -1561,6 +1564,13 @@ export const pdfReadOptions: J3PdfReadOptions = { workerSrc: "/pdf.worker.min.mj
 export const readPdf: (source: string) => Promise<J3DocumentViewerPage[]> = (source) => readPdfPages(source, pdfReadOptions);
 // @ts-expect-error J3DocumentViewer pages are structured pages, not a file address.
 export const badDocumentViewerPages: J3DocumentViewerProps = { pages: "/files/w12.pdf" };
+export const sheetValue: J3SheetValue = 14;
+export const sheetRange: J3SheetRange = { top: 0, bottom: 1, left: 0, right: 1 };
+export const sheet: J3Sheet = { name: "Goods", columns: ["SKU", "Cartons"], rows: [["NP-101", sheetValue], ["NP-102", null]] };
+export const sheetSelection: J3SheetSelection = { sheet: "Goods", row: 0, col: 1, ref: "B1", value: sheetValue, ranges: [sheetRange] };
+export const sheetViewerProps: J3SheetViewerProps = { title: "Goods.xlsx", sheets: [sheet], loading: false, selectable: true };
+// @ts-expect-error J3SheetViewer rows are arrays of cell values.
+export const badSheetRows: J3SheetViewerProps = { sheets: [{ name: "Goods", columns: ["SKU"], rows: ["NP-101"] }] };
 export const fileBrowserKind: J3FileBrowserRowKind = "folder";
 export const fileBrowserTimeUnit: J3FileBrowserTimeUnit = "s";
 export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", time: 946684800, timeUnit: fileBrowserTimeUnit, type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };
@@ -1790,7 +1800,8 @@ async function verifyRealBrowserMount(distDir) {
 
     const primary = page.locator("button.j3-button--primary").filter({ hasText: /^Save proof \(/ });
     assert.equal((await primary.textContent())?.trim(), "Save proof (0)");
-    assert.equal(await primary.getAttribute("data-j3-selectable"), "true");
+    // #714: a button's label is not selectable unless its own prop or the app turns it on, though page text is.
+    assert.equal(await primary.getAttribute("data-j3-selectable"), "false");
 
     const styles = await primary.evaluate((el) => {
       const s = getComputedStyle(el);
@@ -1800,7 +1811,7 @@ async function verifyRealBrowserMount(distDir) {
         densityHeight: s.getPropertyValue("--density-control-height").trim(),
       };
     });
-    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-action-primary-bg (#7d1310)");
+    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-v5-primary (#7d1310)");
     assert.equal(styles.borderRadius, "0px", "built CSS must apply --radius-none");
     assert.equal(styles.densityHeight, "24px", "compact density must be the default");
 
@@ -1809,7 +1820,7 @@ async function verifyRealBrowserMount(distDir) {
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
     assert.equal(comfortableHeight, "24px", "data-density=comfortable is removed and must stay compact");
 
-    // Verify nested provider in GlobalUsage inherited selectable=true.
+    // GlobalUsage's nested provider asks for selectable text, and that reaches its buttons (#714).
     const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button').first();
     assert.equal(await globalButton.getAttribute("data-j3-selectable"), "true");
 
@@ -1885,7 +1896,7 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
     if (name === "J3TextField") {
       assert.doesNotMatch(
         codeText,
-        /M-0\.19 5\.78L3\.88|Preview unavailable|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
+        /M-0\.19 5\.78L3\.88|Preview unavailable|No items|zebraFrom:|shortInset:|new Intl\.NumberFormat\(/,
         "J3TextField must not retain status glyphs, thumbnail, list or scroll settings, or numeric formatters (#536)",
       );
     }
@@ -1975,7 +1986,7 @@ async function main(argv) {
     assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
     writeFileSync(
       path.join(tmpDir, "src/CliCleanCheck.vue"),
-      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
+      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-v5-text); transition: opacity var(--motion-fast); }</style>\n',
     );
     const cliCheckRaw = await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir });
     const cliCheck = JSON.parse(cliCheckRaw);
@@ -2015,7 +2026,7 @@ async function main(argv) {
       assert.ok(initCssFile, "initialized empty Vite app build must emit a CSS bundle");
       const initCss = readFileSync(path.join(initAssetsDir, initCssFile), "utf8");
       assert.match(initCss, /\.j3-button/, "initialized empty Vite app CSS must include J3Button styles");
-      assert.match(initCss, /--color-action-primary-bg/, "initialized empty Vite app CSS must include theme tokens");
+      assert.match(initCss, /--color-v5-primary/, "initialized empty Vite app CSS must include theme tokens");
     } finally {
       rmSync(initDir, { recursive: true, force: true });
     }
@@ -2037,7 +2048,7 @@ async function main(argv) {
     assert.ok(jsFile, "vite build must emit a JS bundle");
     const builtCss = readFileSync(path.join(assetsDir, cssFile), "utf8");
     assert.match(builtCss, /\.j3-button/, "built CSS must include J3Button styles");
-    assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
+    assert.match(builtCss, /--color-v5-primary/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
     await verifyComponentBudgets(tmpDir, stylesGzip);

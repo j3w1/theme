@@ -10,26 +10,15 @@ Show a balance or movement in four sizes with tabular digits and smaller decimal
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Money, J3Stack } from "@j3w1/ui";
+import { J3Cluster, J3Money } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <J3Cluster>
-      <J3Money :amount="1240" signed />
-      <J3Money :amount="-318.5" signed />
-      <J3Money :amount="0" signed />
-    </J3Cluster>
-    <J3Money
-      :amount="1234567.89"
-      currency="CNY"
-      size="hero"
-      kind="balance"
-      code
-      :change="{ pct: 2.4, amount: 1240, currency: 'CNY' }"
-      :sparkline="[118200, 119450, 121300, 126480.5]"
-    />
-  </J3Stack>
+  <J3Cluster>
+    <J3Money :amount="1240" signed />
+    <J3Money :amount="-318.5" signed />
+    <J3Money :amount="0" signed />
+  </J3Cluster>
 </template>
 ```
 
@@ -85,10 +74,10 @@ Import from `@j3w1/ui`.
 | `note` | `string` | No | — | Supporting note shown with the value. |
 | `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
 | `masked` | `boolean` | No | — | Hide the value while preserving its width. |
-| `tint` | `boolean` | No | `false` | — |
-| `disabled` | `boolean` | No | `false` | — |
+| `tint` | `boolean` | No | `false` | Add side padding for a tinted table cell. |
+| `disabled` | `boolean` | No | `false` | Dim the amount and stop its change flash. |
 | `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
-| `flash` | `boolean` | No | `false` | — |
+| `flash` | `boolean` | No | `false` | Accepted for compatibility and has no effect. Amount changes flash on their own. |
 | `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

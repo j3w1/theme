@@ -27,9 +27,11 @@ with [the Windows update procedure](ports/windows/UPDATE.md).
    approved and what is only proposed).
 3. The token files the profile lists, and `schemas/roles.mjs` for the required
    role set.
-4. The component you are touching: `spec/components/<id>.md`, its
-   `<id>.demo.html`, `site/src/styles/components/<id>.css`, and its browser
-   spec if one exists.
+4. The component you are touching: `packages/ui/src/components/<Name>.vue`, its
+   styles in `packages/ui/src/styles/components/`, its brief
+   `exports/ui/briefs/<id>.md` and contract `exports/ui/contracts/<id>.json`,
+   the rules in `spec/rules/` that name it, and its browser spec in
+   `packages/ui/tests/browser/`.
 
 Historical material under `references/` is evidence of origin, not authority.
 Images never override tokens.
@@ -41,7 +43,7 @@ keys in port mappings, test facts in evidence records (D-000). A contradiction
 between spec and tokens is a defect to resolve, not a choice to make.
 
 Generated, never edited by hand: `exports/`, `schemas/json/`,
-`site/src/styles/tokens.generated.css`, the port files under `ports/*/dist/`,
+the port files under `ports/*/dist/`,
 `ports/orca/install/specimen.json`, and the marker blocks in `README.md`,
 `agents/consume.md` and the port guides. Edit their sources and run
 `nice -n 15 node scripts/generate.mjs`. Built (gitignored, never committed): `packages/ui/dist/`
@@ -138,8 +140,7 @@ parser and the helpers.
 
 ## Execution evidence
 
-- `tested` stays the compatibility alias for `testImplemented`; it is never a
-  pass. A test in the matrix proves rendering coverage only.
+- A test file that exists, or a state listed in a contract, is never a pass.
 - Every browser test needs an explicit `verification` annotation naming its
   component, category, states, variants and limits, and uses the shared
   evidence fixture for the real environment metadata.

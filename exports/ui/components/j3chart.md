@@ -10,24 +10,28 @@ Compare quantities, track trends and explain changes in a total.
 
 ```vue
 <script setup lang="ts">
-import { J3Chart, J3Stack, type J3ChartItem } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Chart, type J3ChartItem } from "@j3w1/ui";
 
-const orders: J3ChartItem[] = [
-  { label: "Mon", value: 14 },
-  { label: "Tue", value: 27 },
-  { label: "Wed", value: null },
-  { label: "Thu", value: 33 },
-  { label: "Fri", value: 22 },
-  { label: "Sat", value: 36 },
+// A null value is a day without a reading; series picks the bar's colour.
+const shipped: J3ChartItem[] = [
+  { label: "Mon", value: 14, series: 0 },
+  { label: "Tue", value: 27, series: 0 },
+  { label: "Wed", value: null, series: 0 },
+  { label: "Thu", value: 33, series: 0 },
+  { label: "Fri", value: 22, series: 0 },
+  { label: "Sat", value: 36, series: 0 },
   { label: "Sun", value: 40, series: 1 },
 ];
+const picked = ref("");
+function pick(item: J3ChartItem): void {
+  picked.value = item !== null && typeof item === "object" && "label" in item ? (item.label ?? "") : "";
+}
 </script>
 
 <template>
-  <J3Stack>
-    <J3Chart label="Daily orders" type="bar" :items="orders" :height="130" />
-    <J3Chart label="Weekly trend" type="line" :items="[8, 13, 12, 24, 15, 17, 22]" axis />
-  </J3Stack>
+  <J3Chart label="Components shipped per batch" type="bar" :items="shipped" values="all" :height="125" @select="pick" />
+  <small v-if="picked" role="status">{{ picked }}</small>
 </template>
 ```
 
@@ -88,10 +92,10 @@ Import from `@j3w1/ui`.
 | `forecastFrom` | `number` | No | — | First point drawn as a forecast. |
 | `unit` | `string` | No | — | Unit printed beside the value. |
 | `height` | `number` | No | — | Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets. |
-| `compact` | `boolean` | No | `false` | — |
+| `compact` | `boolean` | No | `false` | Draw a small inline chart without the header, table toggle, frame or axis row. |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
-| `values` | `"all" \| "none"` | No | — | — |
+| `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
@@ -99,9 +103,9 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

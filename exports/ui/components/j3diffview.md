@@ -70,7 +70,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `lines` | `readonly J3DiffLine[]` | No | — | Lines to display. |
 | `label` | `string` | No | `"Difference"` | Visible or accessible name of the control. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own. |
 | `split` | `boolean` | No | `false` | Show separate before and after columns with numbered rows. Narrow layouts stack the panes. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

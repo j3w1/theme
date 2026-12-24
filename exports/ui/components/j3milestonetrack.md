@@ -13,11 +13,11 @@ Trace a shipment from supplier pickup to delivery.
 import { J3MilestoneTrack, type J3MilestoneTrackItem } from "@j3w1/ui";
 
 const stops: J3MilestoneTrackItem[] = [
-  { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", state: "ok" },
-  { label: "Port · Yantian", planned: "Apr 07", actual: "Apr 08", delay: 1, state: "warning" },
-  { label: "Vessel · MSC Alma", planned: "Apr 09", actual: "Apr 10", delay: 1, state: "warning" },
-  { label: "Port · Callao", planned: "Apr 28", eta: "Apr 30", delay: 2, state: "warning" },
-  { label: "Warehouse · Lima", planned: "May 02", eta: "May 04", delay: 2, state: "idle" },
+  { label: "Supplier pickup", planned: "Apr 2", actual: "Apr 2", state: "ok" },
+  { label: "Port arrival", planned: "Apr 4", actual: "Apr 5", delay: 1, state: "warning" },
+  { label: "Vessel departure", planned: "Apr 7", actual: "Apr 7", state: "ok" },
+  { label: "Destination port", planned: "Apr 26", eta: "Apr 27", delay: 1, state: "warning" },
+  { label: "Delivery", planned: "Apr 30", eta: "Apr 30", state: "idle" },
 ];
 </script>
 

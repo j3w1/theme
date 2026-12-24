@@ -59,8 +59,9 @@ const shared = (key: string) =>
  * is empty or another mounted area holds it. onChange runs whenever the area
  * gets a key after mount: a changed name, or a key handed on by another area.
  * message is the development warning for an area still waiting for its key.
+ * onClose runs as the area unmounts, while it still holds its key.
  */
-export function useAreaKey(name: () => string, onChange: () => void, message: (key: string) => string = shared) {
+export function useAreaKey(name: () => string, onChange: () => void, message: (key: string) => string = shared, onClose?: () => void) {
   const holder: Holder = { want: "", key: "", got: onChange };
   function ask(next: string): boolean {
     holder.want = next;
@@ -88,6 +89,7 @@ export function useAreaKey(name: () => string, onChange: () => void, message: (k
     });
   });
   onBeforeUnmount(() => {
+    onClose?.();
     unwait(holder);
     release(holder);
     holder.want = "";

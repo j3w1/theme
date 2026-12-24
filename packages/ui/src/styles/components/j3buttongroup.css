@@ -75,8 +75,8 @@
     visibility: hidden;
     font-weight: var(--font-weight-bold);
   }
-  .j3-button-group > .j3-button:disabled { opacity: 1; }
-  .j3-button-group > .j3-button:disabled > * { opacity: var(--v5-state-disabled-opacity); }
+  .j3-button-group > .j3-button:is(:disabled, .j3-button--disabled) { opacity: 1; }
+  .j3-button-group > .j3-button:is(:disabled, .j3-button--disabled) > * { opacity: var(--v5-state-disabled-opacity); }
 
   /* A14: the more specific v1.38 group rule wins at -3 px, including on a toggle. */
   .j3-button-group > .j3-button:focus-visible { z-index: 4; outline-offset: -3px; }
@@ -100,22 +100,22 @@
     transition: opacity var(--v5-motion-motion-regular) ease-out;
   }
 
-  .j3-button-group > :not(:disabled):is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not([data-j3-press-cancelled]))::before,
-  .j3-button-group > :not(:disabled):is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not([data-j3-press-cancelled])) + .j3-button::before {
+  .j3-button-group > :not(:disabled, .j3-button--disabled):is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not([data-j3-press-cancelled]))::before,
+  .j3-button-group > :not(:disabled, .j3-button--disabled):is(.j3-button--primary, .j3-button--danger:not([aria-pressed="false"]), [aria-pressed="true"], :active:not([data-j3-press-cancelled])) + .j3-button::before {
     opacity: 0;
   }
 
   @media (hover: hover) {
-    .j3-button-group > .j3-button:hover:not(:disabled)::before,
-    .j3-button-group > .j3-button:hover:not(:disabled) + .j3-button::before { opacity: 0; }
+    .j3-button-group > .j3-button:hover:not(:disabled, .j3-button--disabled)::before,
+    .j3-button-group > .j3-button:hover:not(:disabled, .j3-button--disabled) + .j3-button::before { opacity: 0; }
 
-    .j3-button-group > .j3-button[data-j3-in-row]:hover:not(:disabled, .j3-button--primary, [aria-pressed="true"]) {
+    .j3-button-group > .j3-button[data-j3-in-row]:hover:not(:disabled, .j3-button--disabled, .j3-button--primary, [aria-pressed="true"]) {
       background-color: var(--color-v5-selected);
       color: var(--color-v5-bright);
     }
   }
 
-  .j3-button-group > .j3-button[data-j3-in-row]:active:not(:disabled, .j3-button--primary, [aria-pressed="true"], [data-j3-press-cancelled]) {
+  .j3-button-group > .j3-button[data-j3-in-row]:active:not(:disabled, .j3-button--disabled, .j3-button--primary, [aria-pressed="true"], [data-j3-press-cancelled]) {
     background-color: var(--color-v5-select);
   }
 }
