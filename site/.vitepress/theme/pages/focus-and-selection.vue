@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { J3Button, J3Cluster, J3Code, J3ListRow, J3Segmented, J3Text, J3TextField } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Code, J3ListRow, J3Segmented, J3TextField } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 import MarkedText from "../components/MarkedText.vue";
@@ -48,9 +48,10 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
     </template>
     <template #body-per-component-selectable="{ section }">
       <p><MarkedText :text="section.paragraphs[0]" /></p>
-      <small>Live selectable mode:</small>
+      <small class="docs-mode">Live selectable mode:</small>
       <J3Segmented v-model="mode" class="docs-start" label="Selection" :items="['True', 'False', 'All']" />
-      <J3Text kind="code" text="release/queue/R14" :selectable="selectable" />
+      <!-- Reading text: inline code keeps the look it has in every paragraph. -->
+      <code v-j3-selectable="selectable">release/queue/R14</code>
       <div class="docs-field"><J3TextField v-model="draft" label="Editable value" :selectable="selectable" /></div>
       <p v-for="paragraph in section.paragraphs.slice(1)" :key="paragraph"><MarkedText :text="paragraph" /></p>
       <J3Code lang="vue" label="Four ways to set selectable" :text="ways" />
@@ -72,6 +73,11 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
   .docs-frame {
     padding: var(--v5-size-space-10);
   }
+}
+
+/* Shorter than small text on the reading pages. */
+p + small.docs-mode {
+  line-height: 1rem;
 }
 
 .docs-start {
