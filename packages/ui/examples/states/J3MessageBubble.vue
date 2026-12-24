@@ -6,7 +6,7 @@ import StateGrid from "../parts/StateGrid.vue";
 <template>
   <StateGrid>
     <div class="docs-state-unit">
-      <small>Incoming (#0d0707)</small>
+      <small>Incoming</small>
       <div class="docs-state-render">
         <J3MessageBubble text="Please confirm." time="15:20" data-j3-component="J3MessageBubble" data-j3-state="incoming" />
       </div>
