@@ -1651,23 +1651,19 @@ Identify the source platform while keeping its approved brand colour.
 
 ```vue
 <script setup lang="ts">
-import { J3Chip, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
+import { J3Chip, J3Cluster, J3PlatformMark, J3Text, registerMarks } from "@j3w1/ui";
 
 registerMarks({
-  north: {
-    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
-    color: "#ffa2a7",
-  },
+  north: { svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>', color: "#ffa2a7" },
+  east: { svg: '<svg viewBox="0 0 16 16"><path d="M3 1 15 8 3 15V10L8 8 3 6Z"/></svg>', color: "#07c160" },
+  studio: { svg: '<svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>', color: "#d9a6ff" },
 });
 </script>
 
 <template>
   <J3Cluster>
-    <J3Chip><J3PlatformMark platform="north" /> north</J3Chip>
-    <J3Chip><J3PlatformMark platform="aliwangwang" /> AliWangwang</J3Chip>
-    <J3Chip><J3PlatformMark platform="telegram" /> Telegram</J3Chip>
-    <J3Chip><J3PlatformMark platform="wechat" :brand="false" /> WeChat mono</J3Chip>
-    <J3Chip><J3PlatformMark platform="github" :brand="false" /> GitHub</J3Chip>
+    <J3Chip v-for="name in ['north', 'east', 'studio']" :key="name"><J3PlatformMark :platform="name" />{{ name }}</J3Chip>
+    <J3Text kind="small" text="Local example marks registered by the docs" />
   </J3Cluster>
 </template>
 ```
@@ -2354,7 +2350,7 @@ Tab and Shift+Tab visit independent buttons in source order, skipping disabled m
 
 ## Accessibility
 
-Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Labelled group members take 16 px icons; larger slot content is not sized by the group and grows on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.
+Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame, under the kit scrollbar. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Labelled group members take 16 px icons; larger slot content is not sized by the group and grows on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.
 
 ## Focus ring
 
@@ -2389,6 +2385,7 @@ Import from `@j3w1/ui`.
 - `--mono`
 - `--v5-motion-motion-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-state-disabled-opacity`
 - `--v5-type-font-panel`
@@ -6585,7 +6582,7 @@ Tab reaches the trigger button. Enter, Space, Arrow Down or Arrow Up opens the m
 
 ## Accessibility
 
-Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, its rows capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea under any filter) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button (at the secondary level a black fill in a 1 px v5 structure frame, also under the pointer, with a v5 text label) with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, draw the external arrow right after the label and add " (opens in a new tab)" to the name, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
+Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button (at the secondary level a black fill in a 1 px v5 structure frame, also under the pointer, with a v5 text label) with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, draw the external arrow right after the label and add " (opens in a new tab)" to the name, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -6620,6 +6617,7 @@ Import from `@j3w1/ui`.
 ## Tokens
 
 - `--color-v5-bright`
+- `--color-v5-canvas`
 - `--color-v5-danger`
 - `--color-v5-focus`
 - `--color-v5-heading`
@@ -7191,10 +7189,9 @@ import { J3Avatar, J3Cluster } from "@j3w1/ui";
 
 <template>
   <J3Cluster>
-    <J3Avatar name="Ana" :size="24" presence="online" />
-    <J3Avatar name="J3" :size="32" presence="away" />
-    <J3Avatar name="Ming" :size="32" presence="busy" />
-    <J3Avatar name="Rafael" :size="40" presence="offline" />
+    <J3Avatar name="AK" :size="24" />
+    <J3Avatar name="J3" :size="32" />
+    <J3Avatar name="MR" :size="40" />
   </J3Cluster>
 </template>
 ```
@@ -8548,7 +8545,7 @@ Keep ids stable across sorting. The header checkbox targets the filtered set. Li
 
 ### Do and don't
 
-- Do: Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.
+- Do: Give every row a unique, stable ID. Without one, a row is known by its object: replace the object and its tick and unsaved edit are gone.
 - Do: Keep every candidate row in columnSet when filtering outside the table.
 - Don't: Avoid sizing a column from the current page alone.
 - Don't: Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead.
@@ -8814,6 +8811,7 @@ Use arrows to inspect marks. Choose View as table for the source values.
 
 - Do: Label series directly and leave the plot frameless.
 - Don't: Avoid blue series and decorative borders.
+- Don't: Avoid a compact chart for several series unless the text next to it names them.
 
 ### On phones
 
@@ -8833,11 +8831,11 @@ Tap a mark to inspect it. Switch to the table for exact values.
 
 ## Keyboard
 
-Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
+Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region shows the kit scrollbar, takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
 
 ## Accessibility
 
-Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.
+Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), solid bars and lines with round 8 px legend dots (hatching and dashes mark a forecast), series numbers in every mode when two series have the same colour, or the two nearly equal reds accent and money-out-fill (on plotted marks and legend entries, plus a compact visible series key on compact grouped, stacked, combo and multi-line charts), and under forced colours SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series and matching legend swatches, tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -8915,6 +8913,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-regular`
 - `--radius-none`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -9288,6 +9287,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -9410,6 +9410,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -9443,10 +9444,15 @@ Inspect relationships between labelled nodes and directed links.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Graph, type J3GraphGroup, type J3GraphLink, type J3GraphNode } from "@j3w1/ui";
+import { ref, useTemplateRef } from "vue";
+import {
+  J3Button, J3Cluster, J3Graph, J3Stack, J3Text,
+  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
+} from "@j3w1/ui";
 
-const selected = ref<string | number>("plan");
+const graph = useTemplateRef<J3GraphMethods>("graph");
+const selected = ref<J3GraphNodeId>("plan");
+const note = ref("One pulse per click");
 const groups: J3GraphGroup[] = [
   { id: "lead", label: "Routing", nodes: ["plan"] },
   { id: "work", label: "Workspace", nodes: ["review"] },
@@ -9462,10 +9468,38 @@ const links: J3GraphLink[] = [
   { id: "publish", from: "review", to: "docs", label: "Check" },
   { id: "draft", from: "plan", to: "docs", label: "Draft", pulse: true },
 ];
+const legend: J3GraphLegendItem[] = [
+  { state: "working", label: "Working" },
+  { state: "review", label: "Review" },
+  { state: "queued", label: "Queued" },
+];
+
+function pulse(): void {
+  note.value = graph.value?.pulse("review") ? "Signal sent" : "Reduced motion · Review selected";
+}
 </script>
 
 <template>
-  <J3Graph v-model="selected" label="Review handoffs" :nodes="nodes" :groups="groups" :links="links" :height="420" />
+  <J3Stack>
+    <J3Graph
+      ref="graph"
+      v-model="selected"
+      :nodes="nodes"
+      :groups="groups"
+      :links="links"
+      :legend="legend"
+      :height="520"
+    >
+      <template #title="{ node }">{{ node.label }}</template>
+      <template #time="{ node }">{{ node.time }}</template>
+      <template #meta="{ node }">{{ node.model }} · {{ node.role }}</template>
+      <template #counts="{ node }">{{ node.counts }}</template>
+    </J3Graph>
+    <J3Cluster>
+      <J3Button @click="pulse">Pulse Review</J3Button>
+      <J3Text :text="note" />
+    </J3Cluster>
+  </J3Stack>
 </template>
 ```
 
@@ -9832,6 +9866,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -9952,6 +9987,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -10285,6 +10321,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -12479,6 +12516,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-out`
 - `--color-v5-surface`
 - `--color-v5-text`
+- `--color-v5-thumb-indicator`
 - `--j3-money-end-room`
 - `--j3-money-out-dec-mix`
 - `--j3-money-start-room`
@@ -12513,15 +12551,11 @@ Mark a currency in a circular badge, or overlap two coins for an FX pair.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3CurrencyCoin } from "@j3w1/ui";
+import { J3CurrencyCoin } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster>
-    <J3CurrencyCoin code="USD" :size="24" />
-    <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
-    <J3CurrencyCoin code="XTS" quote="XXX" :size="32" />
-  </J3Cluster>
+  <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
 </template>
 ```
 
@@ -12608,7 +12642,7 @@ Lead a treasury screen with the primary balance, an approximate conversion, toda
 
 ```vue
 <script setup lang="ts">
-import { J3BalanceHero, J3QuickActions } from "@j3w1/ui";
+import { J3BalanceHero } from "@j3w1/ui";
 </script>
 
 <template>
@@ -12619,13 +12653,9 @@ import { J3BalanceHero, J3QuickActions } from "@j3w1/ui";
     :approx-amount="916793.9"
     approx-currency="CNY"
     :change="{ pct: 2.4, amount: 2960 }"
-    :sparkline="[118200, 119450, 121300, 126480.5]"
+    :sparkline="[118200, 119450, 117100, 121300, 124250, 126480.5]"
     as-of="14:02"
-  >
-    <template #actions>
-      <J3QuickActions />
-    </template>
-  </J3BalanceHero>
+  />
 </template>
 ```
 
@@ -12751,7 +12781,7 @@ const currency = ref("USD");
     label="Transfer amount"
     :max="50000"
     :quick-amounts="[2500, 10000, 25000]"
-    hint="Same-day settlement cut-off is 16:00."
+    hint="Enter or paste an amount."
   />
 </template>
 ```
@@ -12873,7 +12903,7 @@ import { J3QuickActions } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3QuickActions sticky-mobile />
+  <J3QuickActions />
 </template>
 ```
 
@@ -13894,7 +13924,7 @@ Compare an outgoing wire and counterpart receipt side by side with a link line a
 <script setup lang="ts">
 import { J3Reconcile, type J3ReconcileRecord } from "@j3w1/ui";
 
-const left: J3ReconcileRecord = {
+const wire: J3ReconcileRecord = {
   kind: "Wire W12",
   ref: "MT103-8821",
   title: "Bramblequay deposit wire",
@@ -13904,7 +13934,7 @@ const left: J3ReconcileRecord = {
   currency: "USD",
 };
 
-const right: J3ReconcileRecord = {
+const receipt: J3ReconcileRecord = {
   kind: "Receipt R12",
   ref: "RCPT-4409",
   title: "Bramblequay incoming credit",
@@ -13917,8 +13947,8 @@ const right: J3ReconcileRecord = {
 
 <template>
   <J3Reconcile
-    :left="left"
-    :right="right"
+    :left="wire"
+    :right="receipt"
     state="matched"
     note="Exact amount and reference verified across both statements."
   />
@@ -14039,7 +14069,7 @@ Break one total amount into proportional segments paired with a right-aligned ta
 <script setup lang="ts">
 import { J3AllocationSplit, type J3AllocationSplitItem } from "@j3w1/ui";
 
-const items: readonly J3AllocationSplitItem[] = [
+const costs: readonly J3AllocationSplitItem[] = [
   { id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" },
   { id: "freight", label: "Ocean freight", amount: 18400, color: "gold" },
   { id: "customs", label: "Duties & customs", amount: 9850, color: "violet" },
@@ -14049,7 +14079,7 @@ const items: readonly J3AllocationSplitItem[] = [
 </script>
 
 <template>
-  <J3AllocationSplit title="December settlement split" currency="USD" :items="items" />
+  <J3AllocationSplit title="December settlement split" currency="USD" :items="costs" />
 </template>
 ```
 
@@ -14302,9 +14332,10 @@ import { J3Budget } from "@j3w1/ui";
 <template>
   <J3Budget
     label="Monthly freight budget"
-    :spent="13200"
+    :spent="18400"
     :limit="26000"
     currency="USD"
+    period="Dec 2026 · day 14 of 31"
     :pace-pct="55"
   />
 </template>
@@ -14432,6 +14463,20 @@ const days: readonly J3PnLDay[] = [
   { day: 12, amount: -260 },
   { day: 13, amount: 0 },
   { day: 14, amount: 2480 },
+  { day: 15, amount: 510 },
+  { day: 16, amount: -690 },
+  { day: 17, amount: 1190 },
+  { day: 18, amount: 830 },
+  { day: 19, amount: 0 },
+  { day: 20, amount: 0 },
+  { day: 21, amount: 1640 },
+  { day: 22, amount: -410 },
+  { day: 23, amount: 980 },
+  { day: 24, amount: 1520 },
+  { day: 25, amount: 0 },
+  { day: 26, amount: 420 },
+  { day: 27, amount: -890 },
+  { day: 28, amount: 2110 },
 ];
 </script>
 
@@ -14547,22 +14592,111 @@ Browse nested files beside a detail pane.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3FileBrowser } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Button, J3Cluster, J3FileBrowser, J3TextField, type J3FileBrowserRow } from "@j3w1/ui";
 
-const current = ref<string | number>("tokens.css");
-const items = [
-  { id: "tokens.css", label: "tokens.css" },
-  { id: "styles.css", label: "styles.css" },
-];
+const folders = ["Apps", "Attachments", "Audiobooks", "Desktop", "Documents", "Music", "Pictures", "Settings", "Videos"];
+const tree = [{
+  id: "personal",
+  label: "Personal",
+  children: folders.map((label) => ({
+    id: label.toLowerCase(), label, children: [{ id: `${label.toLowerCase()}-archive`, label: "Archive" }],
+  })),
+}];
+const file = (
+  name: string, date: string, time: number, type: string, size: string, bytes: number, group: string,
+  kind: J3FileBrowserRow["kind"] = "file",
+): J3FileBrowserRow => ({ id: name, name, date, time, timeUnit: "mmdd", type, size, bytes, group, kind });
+
+const rows = ref<J3FileBrowserRow[]>([
+  file("release-notes-5.0.md", "Dec 12, 06:55", 1212.0655, "MD File", "341 KB", 349184, "Today"),
+  file("theme-renovation-prompt.md", "Dec 12, 05:08", 1212.0508, "MD File", "15.0 KB", 15360, "Today"),
+  file("j3w1 theme 5.0 docs.html", "Dec 12, 04:55", 1212.0455, "HTML Document", "2.74 MB", 2873098, "Today"),
+  file("handoff-2026-12-12.md", "Dec 12, 04:41", 1212.0441, "MD File", "42.7 KB", 43725, "Today"),
+  file("carton-marks.zip", "Dec 12, 03:35", 1212.0335, "Compressed (zipped) Folder", "286 KB", 292864, "Today", "zip"),
+  file("Screenshot 2026-12-09 102647.png", "Dec 9, 10:27", 1209.1027, "PNG File", "525 KB", 537600, "Earlier this week", "image"),
+  file("label-sheet-preview.png", "Dec 9, 10:26", 1209.1026, "PNG File", "259 KB", 265216, "Earlier this week", "image"),
+  file("actions-bolt.png", "Dec 5, 17:31", 1205.1731, "PNG File", "4.54 KB", 4649, "Last week", "image"),
+  file("setup_x64.exe", "Dec 5, 11:50", 1205.115, "Application", "35.7 MB", 37434163, "Last week"),
+  file("carton-front.jpg", "Dec 4, 16:43", 1204.1643, "JPG File", "187 KB", 191488, "Last week", "image"),
+  file("carton-side.jpg", "Dec 4, 16:42", 1204.1642, "JPG File", "736 KB", 753664, "Last week", "image"),
+  file("pallet-label.jpg", "Dec 4, 16:42", 1204.16421, "JPG File", "183 KB", 187392, "Last week", "image"),
+  file("customs-form.jpg", "Dec 4, 16:41", 1204.1641, "JPG File", "116 KB", 118784, "Last week", "image"),
+  file("Shipment photos", "Dec 4, 23:51", 1204.2351, "File folder", "", 0, "Last week", "folder"),
+  file("Supplier invoices", "Dec 3, 09:35", 1203.0935, "File folder", "", 0, "Last week", "folder"),
+]);
+const folder = ref<string | number>("personal");
+const expanded = ref<(string | number)[]>(["personal"]);
+const selected = ref<string | number>("handoff-2026-12-12.md");
+const clipboard = ref<J3FileBrowserRow | null>(null);
+const renaming = ref(false);
+const newName = ref("");
+const note = ref("");
+const current = computed(() => rows.value.find((row) => row.id === selected.value));
+
+function add(pattern: string, type: string, size: string, bytes: number, kind: J3FileBrowserRow["kind"]): void {
+  let number = 1;
+  while (rows.value.some((row) => row.id === pattern.replace("#", String(number)))) number += 1;
+  const name = pattern.replace("#", String(number));
+  rows.value.unshift(file(name, "Dec 12, 19:02", 1212.1902, type, size, bytes, "Today", kind));
+  selected.value = name;
+}
+
+function run(command: string): void {
+  const row = current.value;
+  const copied = clipboard.value;
+  if (command === "New Folder") add("New folder (#)", "File folder", "", 0, "folder");
+  else if (command === "New Markdown file") add("Untitled-#.md", "MD File", "0 KB", 0, "file");
+  else if (command === "New Text document") add("Untitled-#.txt", "Text Document", "0 KB", 0, "file");
+  else if (command === "Paste" && copied) {
+    add(copied.name.replace(/(\.[^.]+)?$/, " - Copy (#)$1"), copied.type ?? "", copied.size ?? "", copied.bytes ?? 0, copied.kind);
+  } else if (row) {
+    if (command === "Copy" || command === "Cut") clipboard.value = row;
+    if (command === "Cut" || command === "Delete") {
+      rows.value = rows.value.filter((item) => item !== row);
+      selected.value = "";
+    }
+    if (command === "Rename") {
+      newName.value = row.name;
+      renaming.value = true;
+    }
+  }
+  note.value = `${command} · local preview`;
+}
+
+function rename(): void {
+  const name = newName.value.trim();
+  const from = selected.value;
+  if (!name || rows.value.some((row) => row.id === name && row.id !== from)) return;
+  rows.value = rows.value.map((row) => (row.id === from ? { ...row, id: name, name } : row));
+  selected.value = name;
+  renaming.value = false;
+}
 </script>
 
 <template>
-  <J3FileBrowser v-model="current" :items="items" footer="2 items · 1 selected">
-    <template #detail="{ id }">
-      <span>{{ id }} · 18 KB</span>
-    </template>
-  </J3FileBrowser>
+  <J3FileBrowser
+    v-model="folder"
+    v-model:expanded="expanded"
+    v-model:selected="selected"
+    explorer
+    :tabs="[{ label: 'Downloads', icon: 'download' }]"
+    :path="['Downloads']"
+    :items="tree"
+    :rows="rows"
+    :pinned="[{ label: 'Desktop', icon: 'pc' }, { label: 'Downloads', icon: 'download' }]"
+    :total="531 + rows.length"
+    :clipboard="clipboard !== null"
+    @command="run"
+  />
+  <form v-if="renaming" @submit.prevent="rename">
+    <J3Cluster>
+      <J3TextField v-model="newName" label="New name" />
+      <J3Button variant="primary" type="submit">Rename</J3Button>
+      <J3Button @click="renaming = false">Cancel</J3Button>
+    </J3Cluster>
+  </form>
+  <p v-if="note" role="status">{{ note }}</p>
 </template>
 ```
 
@@ -14704,46 +14838,34 @@ Browse, filter and multi-select hundreds of documents in grid or list view using
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3DocumentGallery, type J3DocumentCardView, type J3DocumentGalleryItem } from "@j3w1/ui";
+import { J3DocumentGallery, type J3DocumentGalleryItem, type J3DocumentCardView } from "@j3w1/ui";
+import photo from "./assets/carton-photo.svg";
+import pdf from "./assets/document-pdf.svg";
+import receipt from "./assets/document-receipt.svg";
+import sheet from "./assets/document-sheet.svg";
+import text from "./assets/document-text.svg";
+
+const documents: readonly J3DocumentGalleryItem[] = [
+  { id: "doc-w12", type: "PDF", kind: "wire", title: "W12 · SWIFT transfer acknowledgment", parties: "Alderstone Sample Bank · Bramblequay Freight Ltd", date: "Dec 14", account: "•••• 4812", amount: 18400, currency: "USD", status: "ok", statusLabel: "Matched · R12", thumb: pdf, redacted: true, version: "v1", pages: 3 },
+  { id: "doc-r12", type: "PNG", kind: "receipt", title: "R12 · Incoming bank credit slip", parties: "Coralbay Sample Bank · Bramblequay Freight Ltd", date: "Dec 14", account: "•••• 9034", amount: 18400, currency: "USD", status: "ok", statusLabel: "Linked to W12", thumb: receipt, redacted: true, version: "v1" },
+  { id: "doc-w15", type: "PDF", kind: "wire", title: "W15 · Customs prepayment debit advice", parties: "Alderstone Sample Bank · Larkspur Port Clearing", date: "Dec 14", account: "•••• 4812", amount: 9200, currency: "USD", status: "waiting", statusLabel: "Awaiting receipt", thumb: pdf, redacted: true, version: "v1", pages: 2 },
+  { id: "doc-st2", type: "JPG", kind: "statement", title: "Bramblequay settlement statement (rev 2)", parties: "M. Soto · Bramblequay · Case HL-2026-14", date: "Dec 13", account: "•••• 4812", amount: 64200, currency: "USD", status: "ok", statusLabel: "Consistent · 4 wires", thumb: receipt, redacted: true, version: "v2" },
+  { id: "doc-st1", type: "PNG", kind: "statement", title: "Bramblequay settlement statement (rev 1)", parties: "M. Soto · Bramblequay · Case HL-2026-14", date: "Dec 11", account: "•••• 4812", amount: 63800, currency: "USD", status: "idle", statusLabel: "Superseded by rev 2", supersededBy: "rev 2 (doc-st2)", thumb: receipt, redacted: true, version: "v1" },
+  { id: "doc-xl1", type: "XLSX", kind: "sheet", title: "December container goods workbook", parties: "Tallowbox Packaging Co · Case HL-2026-14", date: "Dec 13", account: "•••• 7710", amount: 226350, currency: "CNY", status: "ok", statusLabel: "Goods base confirmed", thumb: sheet, redacted: true, version: "v1" },
+  { id: "doc-tx1", type: "TEXT", kind: "note", title: "Supplier payment instruction · Tallowbox", parties: "Tallowbox Packaging Co · R. Chen", date: "Dec 12", account: "•••• 7710", amount: 4320.5, currency: "USD", status: "warning", statusLabel: "Partial · $25 fee", thumb: text, redacted: true, version: "v1" },
+  { id: "doc-im1", type: "JPG", kind: "photo", title: "Carton lot HL-14 warehouse intake photo", parties: "North Pier Logistics · Bay 4", date: "Dec 14", account: "•••• 4812", amount: 0, currency: "USD", status: "ok", statusLabel: "42 cartons verified", thumb: photo, redacted: false, version: "v1" },
+];
 
 const selected = ref<string[]>(["doc-w12"]);
 const view = ref<J3DocumentCardView>("grid");
-const items: readonly J3DocumentGalleryItem[] = [
-  {
-    id: "doc-w12",
-    type: "PDF",
-    title: "W12 · SWIFT transfer acknowledgment",
-    parties: "Alderstone Sample Bank · Bramblequay Freight Ltd",
-    date: "Dec 14",
-    account: "•••• 4812",
-    amount: 18400,
-    currency: "USD",
-    status: "ok",
-    statusLabel: "Matched · R12",
-    redacted: true,
-  },
-  {
-    id: "doc-w15",
-    type: "PDF",
-    title: "W15 · Customs prepayment debit advice",
-    parties: "Alderstone Sample Bank · Larkspur Port Clearing",
-    date: "Dec 14",
-    account: "•••• 4812",
-    amount: 9200,
-    currency: "USD",
-    status: "waiting",
-    statusLabel: "Awaiting receipt",
-    redacted: true,
-  },
-];
 </script>
 
 <template>
   <J3DocumentGallery
     v-model:selected="selected"
     v-model:view="view"
-    :items="items"
-    :height="320"
+    :items="documents"
+    :height="340"
   />
 </template>
 ```
@@ -14853,6 +14975,7 @@ Represent one financial or trade document with a redaction-safe thumbnail, type 
 <script setup lang="ts">
 import { ref } from "vue";
 import { J3DocumentCard } from "@j3w1/ui";
+import thumb from "./assets/document-pdf.svg";
 
 const selected = ref(false);
 </script>
@@ -14869,6 +14992,7 @@ const selected = ref(false);
     currency="USD"
     status="ok"
     status-label="Matched · R12"
+    :thumb="thumb"
     redacted
     :selected="selected"
     @select="selected = !selected"
@@ -14989,23 +15113,58 @@ Give an attachment a compact preview and an explicit fallback.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Thumbnail } from "@j3w1/ui";
+import { J3Cluster, J3Lightbox, J3Thumbnail } from "@j3w1/ui";
+import parcel from "./assets/parcel.svg";
 
-// A tiny grey image as a data URL; use your own image URL in an app.
-const receipt = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAAAAADbboAnAAAADklEQVR42mNYAAUMpDAAKmMeAdTuzdEAAAAASUVORK5CYII=";
-const opened = ref("");
+const open = ref(false);
 </script>
 
 <template>
-  <p>
-    <J3Thumbnail :src="receipt" alt="Receipt 4471" @zoom="opened = $event" />
-    <J3Thumbnail :src="receipt" alt="Receipt 4471, whole" fit="contain" />
-    <J3Thumbnail empty="No scan yet" />
-    <J3Thumbnail :src="receipt" state="failed" />
-    <J3Thumbnail state="loading" />
-  </p>
-  <p>{{ opened ? "Opened the receipt" : "Press a thumbnail to open it" }}</p>
+  <J3Cluster>
+    <figure>
+      <J3Thumbnail class="picture" :src="parcel" alt="Parcel" @zoom="open = true" />
+      <figcaption>Parcel</figcaption>
+    </figure>
+    <figure>
+      <J3Thumbnail class="picture" state="loading" />
+      <figcaption>Loading</figcaption>
+    </figure>
+    <figure>
+      <J3Thumbnail class="picture" state="failed" />
+      <figcaption>Unavailable</figcaption>
+    </figure>
+    <figure>
+      <J3Thumbnail class="picture" />
+      <figcaption>Missing</figcaption>
+    </figure>
+    <J3Lightbox v-model:open="open" :src="parcel" title="Parcel" />
+  </J3Cluster>
 </template>
+
+<style scoped>
+figure {
+  position: relative;
+  width: 84px;
+  margin: 0;
+}
+
+.picture {
+  width: 84px;
+  height: 84px;
+}
+
+figcaption {
+  padding: 4px;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+figure:first-child figcaption {
+  margin-top: 4px;
+}
+</style>
 ```
 
 ## Usage
@@ -15107,41 +15266,90 @@ import { J3DocumentViewer, type J3DocumentViewerPage } from "@j3w1/ui";
 
 const pages: readonly J3DocumentViewerPage[] = [
   {
-    page: 1,
-    label: "Settlement cover",
-    header: "BRAMBLEQUAY FREIGHT LTD · SETTLEMENT PACK",
-    ref: "CASE HL-2026-14 · REV 2",
+    page: 1, label: "Settlement cover & wire summary",
+    header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK",
+    ref: "CASE HL-2026-14 · REV 2 · DEC 14, 2026",
     blocks: [
-      {
-        title: "Parties & accounts",
-        lines: [
-          "Sender: North Pier Trading LLC · Acct •••• 4812",
-          "Beneficiary: Bramblequay Freight Ltd · Acct •••• 9034",
-        ],
-      },
+      { title: "Parties & accounts", lines: [
+        "Sender: North Pier Trading LLC · Alderstone Sample Bank · Acct •••• 4812",
+        "Beneficiary: Bramblequay Freight Ltd · Coralbay Sample Bank · Acct •••• 9034",
+        "Reference: MT-8821 · Ocean Container Batch HL-Alpha (42 cartons)",
+      ] },
+      { title: "Amount breakdown", lines: [
+        "Container deposit wire (W12): $18,400.00 USD · Matched to Receipt R12",
+        "Customs prepayment (W15): $9,200.00 USD · Awaiting beneficiary slip",
+        "Total confirmed to date: $64,200.00 USD (FX reference 7.2485 CNY/USD)",
+      ] },
     ],
-    footer: "Page 1 of 2 · Invented sample document",
+    footer: "Page 1 of 3 · Invented sample document · j3w1/theme 5.0",
   },
   {
-    page: 2,
-    label: "Container manifest",
-    header: "NORTH PIER LOGISTICS · PACKING ANNEX",
-    ref: "MANIFEST HL-14 · 42 CARTONS",
-    blocks: [{ title: "Carton lots", lines: ["Lot A (Cartons 01–24): Ceramic display ware"] }],
-    footer: "Page 2 of 2 · Invented sample document",
+    page: 2, label: "Wire MT103 fields & bank stamp",
+    header: "ALDERSTONE SAMPLE BANK · OUTGOING WIRE ACKNOWLEDGMENT (W12)",
+    ref: "MT103-8821 · VALUE DATE DEC 14, 2026",
+    blocks: [
+      { title: "SWIFT field extract", lines: [
+        ":20: Sender Reference: HL20261214-W12",
+        ":32A: Value Date / Currency / Amount: Dec 14 · USD 18,400.00",
+        ":50K: Ordering Customer: NORTH PIER TRADING LLC · ACCT •••• 4812",
+        ":59: Beneficiary: BRAMBLEQUAY FREIGHT LTD · ACCT •••• 9034",
+        ":71A: Details of Charges: OUR (sender covers lifting fee)",
+      ] },
+      { title: "Verification check", lines: [
+        "Beneficiary credit confirmed 14:08 local time (Receipt RCPT-4409).",
+        "Zero variance between wire debit and credited settlement.",
+      ] },
+    ],
+    footer: "Page 2 of 3 · Invented sample document · j3w1/theme 5.0",
+  },
+  {
+    page: 3, label: "Container manifest & sign-off",
+    header: "NORTH PIER LOGISTICS · PACKING & CLEARANCE ANNEX",
+    ref: "MANIFEST HL-14 · 42 CARTONS · 1,480 KG",
+    blocks: [
+      { title: "Carton lot summary", lines: [
+        "Lot A (Cartons 01–24): Ceramic display ware · Tallowbox Packaging Co",
+        "Lot B (Cartons 25–42): Retail shelving hardware · Larkspur Port Clearing",
+        "Inspection note: Seals intact at Bay 4 intake check, 14:02.",
+      ] },
+      { title: "Sign-off", lines: [
+        "Prepared by: M. Soto · Reviewed by: D. Paredes · Status: Ready for dispatch",
+      ] },
+    ],
+    footer: "Page 3 of 3 · Invented sample document · j3w1/theme 5.0",
   },
 ];
-const earlier: readonly J3DocumentViewerPage[] = [
-  { ...pages[0], ref: "CASE HL-2026-14 · REV 1" },
+
+const earlierPages: readonly J3DocumentViewerPage[] = [
+  {
+    page: 1, label: "Settlement cover (rev 1 · superseded)",
+    header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK (REV 1)",
+    ref: "CASE HL-2026-14 · REV 1 · DEC 11, 2026 · SUPERSEDED",
+    blocks: [
+      { title: "Parties & accounts", lines: [
+        "Sender: North Pier Trading LLC · Alderstone Sample Bank · Acct •••• 4812",
+        "Beneficiary: Bramblequay Freight Ltd · Coralbay Sample Bank · Acct •••• 9034",
+        "Reference: MT-8821 · Ocean Container Batch HL-Alpha (40 cartons)",
+      ] },
+      { title: "Amount breakdown (rev 1)", lines: [
+        "Container deposit wire (W12): $18,000.00 USD (updated +$400 in rev 2)",
+        "Customs prepayment (W15): $9,200.00 USD · Pending",
+        "Total stated in rev 1: $63,800.00 USD",
+      ] },
+    ],
+    footer: "Page 1 of 3 · Superseded draft · j3w1/theme 5.0",
+  },
+  pages[1],
+  pages[2],
 ];
 </script>
 
 <template>
   <J3DocumentViewer
-    doc-id="settlement-pack"
+    doc-id="doc-w12"
     title="W12 · Commercial settlement pack.pdf"
     :pages="pages"
-    :compare-pages="earlier"
+    :compare-pages="earlierPages"
   />
 </template>
 ```
@@ -15276,22 +15484,40 @@ Inspect photos and receipts with wheel, pinch and double-tap zoom, drag pan with
 <script setup lang="ts">
 import { ref } from "vue";
 import { J3ImageViewer, type J3ImageViewerItem } from "@j3w1/ui";
-
-const drawing = (path: string) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><path d="${path}" fill="none" stroke="white" stroke-width="2"/></svg>`)}`;
+import cartons from "./assets/carton-photo.svg";
+import cover from "./assets/document-pdf.svg";
+import receipt from "./assets/document-receipt.svg";
 
 const images: J3ImageViewerItem[] = [
   {
+    id: "img-1",
     title: "Carton lot HL-14 · Bay 4 intake",
-    src: drawing("M120 140 320 68 520 140 320 212ZM120 140V304L320 376V212M520 140V304L320 376"),
-    alt: "Outline of carton lot HL-14",
-    meta: { Dimensions: "640 × 420 px", Format: "SVG", Source: "North Pier Bay 4" },
+    src: cartons,
+    alt: "Warehouse carton lot HL-14 outline with 42 cartons tag",
+    meta: {
+      Dimensions: "1,920 × 1,260 px", Size: "318 KB", Format: "JPG (simulated)",
+      Captured: "Dec 14 · 14:02", Source: "North Pier Bay 4", Redaction: "None required",
+    },
   },
   {
+    id: "img-2",
     title: "Receipt R12 · Bank credit slip",
-    src: drawing("M120 60H520V360H120ZM160 120H480M160 180H480M160 240H360"),
-    alt: "Outline of a bank credit slip",
-    meta: { Dimensions: "640 × 420 px", Format: "SVG", Source: "Coralbay Sample Bank" },
+    src: receipt,
+    alt: "Incoming bank credit slip preview for Bramblequay Freight Ltd",
+    meta: {
+      Dimensions: "1,600 × 1,000 px", Size: "214 KB", Format: "PNG (simulated)",
+      Captured: "Dec 14 · 14:08", Source: "Coralbay Sample Bank", Redaction: "Account masked •••• 9034",
+    },
+  },
+  {
+    id: "img-3",
+    title: "Settlement summary · Cover page",
+    src: cover,
+    alt: "Settlement summary cover page preview",
+    meta: {
+      Dimensions: "1,240 × 1,754 px", Size: "186 KB", Format: "PNG preview",
+      Captured: "Dec 14 · 13:55", Source: "Case HL-2026-14", Redaction: "Safe preview",
+    },
   },
 ];
 const shown = ref(0);
@@ -15419,17 +15645,17 @@ Inspect an image at a larger size without losing the current page.
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { J3Button, J3Lightbox } from "@j3w1/ui";
-
-const drawing = (path: string) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="270"><path d="${path}" fill="none" stroke="white" stroke-width="2"/></svg>`)}`;
+import labelSheet from "./assets/label-sheet.svg";
+import parcel from "./assets/parcel.svg";
+import reviewPlan from "./assets/review-plan.svg";
 
 const images = [
-  { alt: "Parcel outline", src: drawing("M80 92 180 48 280 92 180 136ZM80 92V188L180 232V136M280 92V188L180 232") },
-  { alt: "Whiteboard review plan", src: drawing("M40 30H320V220H40ZM64 60H152V104H64ZM208 60H296V104H208Z") },
-  { alt: "Packing list", src: drawing("M110 30H250V240H110ZM130 70H230M130 110H230M130 150H190") },
+  { alt: "Whiteboard review plan", src: reviewPlan },
+  { alt: "Parcel outline", src: parcel },
+  { alt: "Label sheet", src: labelSheet },
 ];
 const open = ref(false);
-const at = ref(1);
+const at = ref(0);
 const neighbours = computed(() => [images[at.value - 1]?.src, images[at.value + 1]?.src].filter((src) => src !== undefined));
 </script>
 
@@ -15559,10 +15785,8 @@ Select cells or entire rows and columns in a read-only workbook.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3SheetViewer, type J3Sheet, type J3SheetSelection } from "@j3w1/ui";
+import { J3SheetViewer, type J3Sheet } from "@j3w1/ui";
 
-const active = ref("");
 const sheets: readonly J3Sheet[] = [
   {
     name: "Container Goods",
@@ -15570,27 +15794,27 @@ const sheets: readonly J3Sheet[] = [
     rows: [
       ["NP-101", "Ceramic mug set 350 ml", "Tallowbox Packaging Co", 14, 420, 5880, "Confirmed"],
       ["NP-102", "Display tray matte black", "Tallowbox Packaging Co", 10, 615, 6150, "Confirmed"],
-      ["NP-104", "Shelf bracket steel pair", "Larkspur Port Clearing", 18, 310.5, 5589, "Checking"],
+      ["NP-104", "Shelf bracket steel pair", "Larkspur Port Clearing", 18, 310.5, 5589, "Confirmed"],
+      ["NP-108", "Thermal label roll 40 × 20", "North Pier Logistics", 24, 88, 2112, "Confirmed"],
+      ["NP-112", "Reinforced export carton", "Tallowbox Packaging Co", 42, 46, 1932, "Checking"],
+      ["NP-115", "Moisture silica pack 500 g", "Larkspur Port Clearing", 12, 64, 768, "Confirmed"],
+      ["TOTAL", "All 6 line items", "Case HL-2026-14", 120, "—", 22431, "Ready"],
     ],
   },
   {
     name: "FX Splits",
-    columns: ["Wire", "Date", "Sent (USD)", "Rate", "Received (CNY)"],
+    columns: ["Wire", "Date", "Sent (USD)", "Rate", "Received (CNY)", "Fee (USD)", "Match"],
     rows: [
-      ["W12", "Dec 14", 18400, 7.2485, 133372.4],
-      ["W14", "Dec 13", 4320.5, 7.241, 31284.74],
+      ["W12", "Dec 14", 18400, 7.2485, 133372.4, 0, "Matched · R12"],
+      ["W14", "Dec 13", 4320.5, 7.241, 31284.74, 25, "Partial · R14"],
+      ["W15", "Dec 14", 9200, 7.2485, 66686.2, 0, "Awaiting"],
     ],
   },
 ];
-
-function onSelect(selection: J3SheetSelection): void {
-  active.value = `${selection.sheet} ${selection.ref}`;
-}
 </script>
 
 <template>
-  <J3SheetViewer title="December container goods workbook.xlsx" :sheets="sheets" @select="onSelect" />
-  <p>Active cell: {{ active || "Container Goods A1" }}</p>
+  <J3SheetViewer title="December container goods workbook.xlsx" :sheets="sheets" />
 </template>
 ```
 
@@ -15709,18 +15933,24 @@ import { J3TextViewer } from "@j3w1/ui";
 
 const text = [
   "SUPPLIER PAYMENT INSTRUCTION · CASE HL-2026-14",
-  "Supplier: Tallowbox Packaging Co",
+  "Date: Dec 12, 2026 · 16:40 local time",
+  "Supplier: Tallowbox Packaging Co (contact: R. Chen)",
+  "Invoice: INV-SP-441 · Carton printing & export box balance",
+  "------------------------------------------------------------",
+  "Beneficiary Bank: East Bay Bank · Branch 042",
+  "Account (masked): •••• 7710",
   "Amount due: $4,320.50 USD",
   "Expected intermediary lifting fee: $25.00 USD",
-  "",
+  "------------------------------------------------------------",
   "Verification log:",
-  "1. Verified invoice line count against the workbook.",
-  "2. Wire W14 initiated Dec 13 via Alderstone Sample Bank.",
+  '1. Verified invoice line count against workbook sheet "Container Goods".',
+  "2. Wire W14 initiated Dec 13 via Alderstone Sample Bank (MT103-8910).",
+  "3. Receipt R14 credited $4,295.50 USD — flagged Partial ($25.00 fee).",
 ].join("\n");
 </script>
 
 <template>
-  <J3TextViewer title="payment-instruction.txt" :text="text" />
+  <J3TextViewer title="tallowbox-payment-instruction.txt" :text="text" />
 </template>
 ```
 
@@ -15830,25 +16060,37 @@ Show a remote phone or desktop in a device frame with its connection state, qual
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3RemoteFrame, type J3RemoteFrameState } from "@j3w1/ui";
+import { J3RemoteFrame, J3Segmented, J3Stack, type J3RemoteFrameState } from "@j3w1/ui";
+import phone from "./assets/screen-phone.svg";
 
 const state = ref<J3RemoteFrameState>("connected");
+const states = [
+  "connected",
+  "connecting",
+  { label: "failed", value: "lost" },
+  "paused",
+  "disconnected",
+];
 </script>
 
 <template>
-  <J3RemoteFrame
-    device="phone"
-    :state="state"
-    label="Pixel 8"
-    quality="good"
-    :latency="42"
-    :status="['16:18', '5G 87 %']"
-    @connect="state = 'connected'"
-    @reconnect="state = 'connected'"
-    @pause="state = 'paused'"
-  >
-    Simulated screen
-  </J3RemoteFrame>
+  <J3Stack>
+    <J3Segmented :model-value="state" label="State" :items="states" @update:model-value="state = $event as J3RemoteFrameState" />
+    <J3RemoteFrame
+      device="phone"
+      :state="state"
+      label="Pixel 8 · Warehouse"
+      :src="phone"
+      quality="good"
+      :latency="42"
+      resolution="1,080 × 2,340"
+      step="Starting the stream"
+      reason="The device stopped answering 12 s ago."
+      @connect="state = 'connecting'"
+      @reconnect="state = 'connecting'"
+      @pause="state = 'paused'"
+    />
+  </J3Stack>
 </template>
 ```
 
@@ -15977,26 +16219,17 @@ Print a product barcode or carton mark with the carton label layout.
 
 ```vue
 <script setup lang="ts">
-import { J3BarcodeLabel, J3Cluster } from "@j3w1/ui";
+import { J3BarcodeLabel } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster :gap="16" align="start">
-    <J3BarcodeLabel
-      kind="barcode"
-      code="NP00012345A"
-      name="Taza de cerámica roja 350 ml"
-      category="陶瓷杯"
-      language="zh"
-    />
-    <J3BarcodeLabel
-      kind="mark"
-      code="NP00012345"
-      name="Taza de cerámica roja 350 ml"
-      category="陶瓷杯"
-      language="es"
-    />
-  </J3Cluster>
+  <J3BarcodeLabel
+    kind="barcode"
+    code="NP00012345A"
+    name="Taza de cerámica roja 350 ml"
+    category="陶瓷杯"
+    language="zh"
+  />
 </template>
 ```
 
@@ -16126,28 +16359,21 @@ Show the sender, latest message and unread count in a conversation list.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3ChatRow } from "@j3w1/ui";
+import { J3Avatar, J3ChatRow } from "@j3w1/ui";
 
-const selected = ref(false);
+const active = ref(false);
 const unread = ref(true);
 
 function openChat(): void {
-  selected.value = true;
+  active.value = true;
   unread.value = false;
 }
 </script>
 
 <template>
-  <J3ChatRow
-    name="Lin · Yiwu supplier"
-    time="10:31"
-    preview="今天可以发货。"
-    :unread="unread"
-    :count="unread ? 2 : 0"
-    :selected="selected"
-    pinned
-    @select="openChat"
-  />
+  <J3ChatRow title="Lin" detail="请确认标签的数量。" time="09:11" :count="2" :unread="unread" :active="active" interactive @select="openChat">
+    <template #leading><J3Avatar name="Li" /></template>
+  </J3ChatRow>
 </template>
 ```
 
@@ -16289,29 +16515,89 @@ Group a chronological conversation by day and sender.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3MessageList, type J3MessageId, type J3MessageItem } from "@j3w1/ui";
+import {
+  J3Avatar, J3LoadingIndicator, J3MessageBubble, J3MessageList, J3Stack,
+  type J3MessageId, type J3MessageItem,
+} from "@j3w1/ui";
 
-const selected = ref<J3MessageId[]>([]);
+const selected = ref<J3MessageId[]>([5]);
 const unreadCount = ref(2);
 const transcript: J3MessageItem[] = [
-  { id: 1, day: "Dec 11", sender: "Ana", text: "Grouped messages sit 2 px apart.", time: "09:12" },
-  { id: 2, day: "Dec 11", sender: "Ana", text: "First bubble carries the tail.", time: "09:12" },
-  { id: 3, day: "Dec 12", sender: "Lin", text: "Ships today.", time: "09:11" },
-  { id: 4, day: "Dec 12", text: "Confirmed.", own: true, state: "read", time: "09:14" },
+  { id: 1, day: "Dec 11", sender: "Ana", text: "Grouped messages sit 2 px apart with 6 px sender-side joins.", time: "09:12" },
+  { id: 2, day: "Dec 11", sender: "Ana", text: "Avatar sits beside the group’s last bubble; 12 px separates groups.", time: "09:12" },
+  { id: 3, day: "Dec 11", sender: "Ana", text: "Stage 1 checks passed.", time: "09:14" },
+  { id: 4, day: "Dec 11", sender: "Ana", text: "Tarball signed.", time: "09:14" },
+  { id: 5, day: "Dec 11", text: "Ready to publish stage 1.", time: "09:15", state: "read", own: true },
 ];
 </script>
 
 <template>
-  <J3MessageList
-    :messages="transcript"
-    selection
-    v-model:selected="selected"
-    :unread="3"
-    :unread-count="unreadCount"
-    typing="Ana"
-    @latest="unreadCount = 0"
-  />
+  <J3Stack class="thread">
+    <div class="older"><J3LoadingIndicator size="sm" label="Loading older messages" /><small>1,420 messages</small></div>
+    <J3MessageList
+      v-model:selected="selected"
+      :messages="transcript"
+      selection
+      :unread="3"
+      :unread-count="unreadCount"
+      typing="Ana"
+      :height="480"
+      @latest="unreadCount = 0"
+    >
+      <template #message="{ message, position }">
+        <div class="line" :class="{ own: message.own }">
+          <span v-if="!message.own" class="slot">
+            <J3Avatar v-if="position === 'last' || position === 'single'" name="AN" :size="24" />
+          </span>
+          <J3MessageBubble v-bind="message" class="bubble" :position="position" />
+        </div>
+      </template>
+    </J3MessageList>
+    <small role="status">{{ selected.length }} selected</small>
+  </J3Stack>
 </template>
+
+<style scoped>
+.thread {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.older {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.older small {
+  color: var(--color-v5-muted);
+  font-size: 11px;
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.line.own {
+  justify-content: flex-end;
+}
+
+.slot {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+}
+
+.bubble {
+  flex: 1;
+  min-width: 0;
+}
+</style>
 ```
 
 ## Usage
@@ -16437,25 +16723,81 @@ Represent one message, its translation and its delivery state.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3MessageBubble, J3Stack } from "@j3w1/ui";
+import { J3Button, J3Card, J3Link, J3MessageBubble } from "@j3w1/ui";
+import parcel from "./assets/parcel.svg";
 
-const state = ref<"failed" | "sending">("failed");
+const note = ref("");
+const upload = ref<"failed" | "sent">("failed");
 </script>
 
 <template>
-  <J3Stack :gap="8">
-    <J3MessageBubble sender="Ana" text="Please confirm the carton count." time="15:20" />
-    <J3MessageBubble text="Confirmed, 14 cartons." own state="read" time="15:21" />
-    <J3MessageBubble
-      text="Uploading build"
-      :state="state"
-      own
-      time="15:22"
-      error="Network timeout"
-      @retry="state = 'sending'"
-    />
-  </J3Stack>
+  <div class="variants">
+    <div role="list" aria-label="Message bubble variants">
+      <small class="caption">Edited message</small>
+      <J3MessageBubble
+        text="Updated the Ember syntax contrast ratios on #000000."
+        time="09:12"
+        state="edited"
+        :reactions="['✓ 3', '🔥 1']"
+        @react="note = 'Reaction selected'"
+      />
+      <small class="caption own">Reply</small>
+      <J3MessageBubble
+        text="Checked every token."
+        reply="Ana · Updated the Ember syntax contrast ratios on #000000."
+        time="09:14"
+        state="read"
+        own
+      />
+      <small class="caption">Link preview &amp; file attachment</small>
+      <J3MessageBubble text="Release notes" time="09:15" position="first">
+        Release notes · <J3Link href="#main" label="docs/changelog" />
+        <J3Card title="Release 5.0.0">Components, motion tokens, Ember scheme.</J3Card>
+      </J3MessageBubble>
+      <J3MessageBubble text="Signed tarball" file="j3w1-ui-5.0.0.tgz" size="412 KB" time="09:16" position="last" />
+      <small class="caption">Review an image</small>
+      <J3MessageBubble text="Review the package" :image="parcel" alt="Packing slip" time="09:17">
+        <template #actions>
+          <J3Button variant="primary" @click="note = 'Approved locally'">Approve</J3Button>
+          <J3Button @click="note = 'On hold'">Hold</J3Button>
+        </template>
+      </J3MessageBubble>
+      <small class="caption own">Delivery exceptions</small>
+      <J3MessageBubble
+        text="Uploading build"
+        :state="upload"
+        error="Network timeout"
+        time="09:18"
+        own
+        @retry="upload = 'sent'"
+      />
+      <J3MessageBubble state="deleted" time="09:19" own />
+    </div>
+    <small role="status">{{ note }}</small>
+  </div>
 </template>
+
+<style scoped>
+.variants {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.caption {
+  display: block;
+  margin-block: 12px 4px;
+  color: var(--color-v5-subtle);
+  font-size: 11px;
+}
+
+.caption:first-child {
+  margin-top: 0;
+}
+
+.caption.own {
+  text-align: end;
+}
+</style>
 ```
 
 ## Usage
@@ -16611,26 +16953,41 @@ Review and send a multi-line reply without losing a local draft.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Composer } from "@j3w1/ui";
+import { J3Composer, J3Stack } from "@j3w1/ui";
 
-const reply = ref("");
-const sent = ref<string[]>([]);
-
-function onSend(text: string): void {
-  sent.value.push(text);
-  reply.value = "";
-}
+const states = ["draft", "proposed", "approved", "held"] as const;
+const reply = ref("Confirm the packing list.");
+const empty = ref("");
+const lines = ref("First line of the draft\nSecond line\nThird line");
+const long = ref(Array.from({ length: 14 }, (_, index) => `Line ${index + 1} of the draft`).join("\n"));
+const message = ref("");
 </script>
 
 <template>
-  <J3Composer
-    v-model="reply"
-    label="Reply"
-    state="draft"
-    attach
-    @send="onSend"
-  />
+  <J3Stack class="composers">
+    <J3Composer
+      v-for="state in states"
+      :key="state"
+      v-model="reply"
+      :state="state"
+      label="Reply"
+      attach
+      @attach="message = 'Attachment selected locally'"
+      @send="message = 'Simulated send'"
+    />
+    <J3Composer v-model="empty" label="Empty reply" attach />
+    <J3Composer v-model="lines" label="Multi-line draft" attach />
+    <J3Composer v-model="long" label="Long draft" attach />
+    {{ message }}
+  </J3Stack>
 </template>
+
+<style scoped>
+.composers {
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+</style>
 ```
 
 ## Usage
@@ -16969,14 +17326,17 @@ import { ref } from "vue";
 import { J3DocsSearch } from "@j3w1/ui/docs";
 
 const open = ref(false);
+const last = ref("");
 const items = [
-  { label: "Tokens", group: "Foundations", details: "Colours, typography and spacing" },
-  { label: "J3Button", group: "Components", details: "Actions and forms" },
+  { id: "start", label: "Add a shipment", group: "Getting started", icon: "plus" },
+  { id: "export", label: "Export the manifest", group: "Guides", icon: "download" },
+  { id: "status", label: "Delivery states", group: "Reference", icon: "file" },
 ];
 </script>
 
 <template>
-  <J3DocsSearch v-model:open="open" :items="items" title="Search docs" />
+  <J3DocsSearch v-model:open="open" :items="items" title="Search Portlight" @select="last = typeof $event === 'object' ? $event.label ?? '' : String($event)" />
+  <small v-if="last" role="status">{{ last }}</small>
 </template>
 ```
 
@@ -16986,7 +17346,7 @@ Keep the current page open until the reader selects a result.
 
 ### Styling hooks
 
-A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).
+A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).
 
 ### Do and don't
 
@@ -17043,6 +17403,7 @@ Import from `@j3w1/ui/docs`.
 - `--j3-docs-search-height`
 - `--j3-docs-search-icon-color`
 - `--j3-docs-search-key-padding-x`
+- `--j3-docs-search-padding-x`
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 
@@ -17073,12 +17434,12 @@ import { computed, ref } from "vue";
 import { J3VersionSwitch, type J3VersionOptionObject } from "@j3w1/ui/docs";
 
 const releases = [
-  { id: "latest", short: "5.0", label: "5.0 · latest" },
-  { id: "previous", short: "2.1", label: "2.1 · archive" },
+  { id: "current", short: "2.3", label: "2.3 · current" },
+  { id: "previous", short: "2.2", label: "2.2 · archive" },
 ];
 
-const selectedId = ref("latest");
-const current = computed(() => releases.find((r) => r.id === selectedId.value)?.short ?? "5.0");
+const selectedId = ref("current");
+const current = computed(() => releases.find((r) => r.id === selectedId.value)?.short ?? "2.3");
 const options = computed(() =>
   releases.map((r) => ({ id: r.id, label: r.label, checked: r.id === selectedId.value })),
 );
@@ -17089,8 +17450,14 @@ function onSelect(option: J3VersionOptionObject): void {
 </script>
 
 <template>
-  <J3VersionSwitch :label="current" :options="options" @select="onSelect" />
+  <J3VersionSwitch class="version" :label="current" :options="options" @select="onSelect" />
 </template>
+
+<style scoped>
+.version {
+  justify-self: start;
+}
+</style>
 ```
 
 ## Usage
@@ -17808,7 +18175,7 @@ Present a readable, copyable source example in the Ember palette.
 ```vue
 <script setup lang="ts">
 import { onMounted } from "vue";
-import { J3Code, type J3CodeTab } from "@j3w1/ui";
+import { J3Code, J3Link, J3Stack, type J3CodeTab } from "@j3w1/ui";
 
 // Optional lazy syntax highlighting when the `shiki` peer is installed.
 onMounted(() => {
@@ -17819,28 +18186,70 @@ const tabs: J3CodeTab[] = [
   {
     label: "Script",
     lang: "ts",
-    text: `import { ref } from "vue";
+    text: `import { ref } from 'vue'
+import { J3Status } from '@j3w1/ui'
 
-const count = ref(18);
+// Count parcels ready for pickup
+const count = ref(18)
 function collect(boxes: number) {
-  count.value -= boxes;
+  count.value -= boxes
 }`,
-    highlights: [3, 4],
+    highlights: [5, 6],
   },
   {
     label: "Template",
     lang: "vue",
     text: `<section class="pickup">
+  <J3Status state="ok" label="Ready" :count="count"/>
   <button @click="collect(1)" :disabled="!count">Collect</button>
 </section>`,
   },
+  {
+    label: "Style",
+    lang: "css",
+    text: `.pickup {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}`,
+  },
 ];
+const order = '{ "order": "R22", "boxes": [4, 8] }';
+const stops: [string, number][] = [
+  ["Arequipa", 18], ["Lima", 6], ["Cusco", 25], ["Piura", 12], ["Tacna", 4], ["Iquitos", 16], ["Trujillo", 9], ["Chiclayo", 21],
+];
+const routes = `export const routes = [\n${
+  stops.map(([city, boxes], index) => `  {\n    id: 'R${14 + index}', city: '${city}', boxes: ${boxes}\n  }`).join(",\n")
+}\n]`;
 </script>
 
 <template>
-  <J3Code lang="vue" language="Vue" label="Pickup.vue" :tabs="tabs" line-numbers />
-  <p>Call <J3Code lang="ts" inline text="collect(1)" /> to update the count.</p>
+  <J3Stack :gap="16">
+    <J3Code lang="vue" language="Vue" label="Pickup.vue" :tabs="tabs" line-numbers />
+    <div class="links">
+      <p>Copy <J3Code lang="ts" inline text="count" /> or select a range of lines.</p>
+      <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
+    </div>
+    <p>Call <J3Code lang="ts" inline text="collect(1)" /> to update the count.</p>
+    <J3Code lang="json" language="JSON" label="pickup.json" :text="order" />
+    <J3Code lang="ts" language="TypeScript" label="routes.ts" :text="routes" line-numbers :highlights="[3, 6]" />
+  </J3Stack>
 </template>
+
+<style scoped>
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v5-size-space-12) var(--v5-size-space-16);
+}
+p {
+  margin: 0;
+  font-size: var(--v5-type-font-reading);
+  line-height: 1.6;
+}
+</style>
 ```
 
 ## Usage
@@ -18006,16 +18415,18 @@ Edit a small source file while keeping search and copy nearby.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3CodeEditor, type J3CodeEditorMarkers } from "@j3w1/ui";
+import { J3CodeEditor, J3Stack, J3Tabs, type J3ChoiceValue, type J3CodeEditorMarkers } from "@j3w1/ui";
 
+const file = ref<J3ChoiceValue>("clamp.ts");
 const source = ref([
   "export function clamp(n: number, lo: number, hi: number) {",
-  "  const val = Math.min(hi, Math.max(lo, n));",
-  "  if (Number.isNaN(val)) return lo; // warning",
-  "  return unknownSym; // error",
-  "  // info hint",
+  "  const val = Math.min(hi, Math.max(lo, n))",
+  "  if (Number.isNaN(val)) return lo  // warning + other find match",
+  "  return unknownSym  // error squiggle + gutter mark",
+  "  // info hint · indent guide · whitespace",
   "}",
 ].join("\n"));
+const styles = ref(":root {\n  --canvas: #000000;\n  --text: #f4eeee;\n}");
 
 const markers: J3CodeEditorMarkers = {
   3: "warning",
@@ -18025,14 +18436,18 @@ const markers: J3CodeEditorMarkers = {
 </script>
 
 <template>
-  <J3CodeEditor
-    v-model="source"
-    language="ts"
-    label="clamp.ts"
-    :rows="7"
-    :active-line="2"
-    :markers="markers"
-  />
+  <J3Stack :gap="12">
+    <J3Tabs v-model="file" label="Open files" :items="['clamp.ts', 'tokens.css']" />
+    <J3CodeEditor
+      v-if="file === 'clamp.ts'"
+      v-model="source"
+      label="clamp.ts"
+      :rows="9"
+      :active-line="2"
+      :markers="markers"
+    />
+    <J3CodeEditor v-else v-model="styles" label="tokens.css" :rows="7" />
+  </J3Stack>
 </template>
 ```
 
@@ -18172,7 +18587,7 @@ Move between matches without replacing the current document.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3EditorSearch, type J3EditorSearchMode } from "@j3w1/ui";
+import { J3EditorSearch, J3Stack, type J3EditorSearchMode } from "@j3w1/ui";
 
 const query = ref("radius");
 const replacement = ref("border-radius");
@@ -18187,19 +18602,49 @@ function step(delta: number): void {
 </script>
 
 <template>
-  <J3EditorSearch
-    v-model="query"
-    v-model:replace-text="replacement"
-    v-model:replace-open="replaceOpen"
-    :count="query ? count : 0"
-    :index="index"
-    :modes="modes"
-    @options="modes = $event"
-    @next="step(1)"
-    @previous="step(-1)"
-    @close="query = ''"
-  />
+  <J3Stack class="bars">
+    <strong>Find</strong>
+    <J3EditorSearch
+      v-model="query"
+      :count="query ? count : 0"
+      :index="index"
+      :modes="modes"
+      @options="modes = $event"
+      @next="step(1)"
+      @previous="step(-1)"
+      @close="query = ''"
+    />
+    <strong>Replace</strong>
+    <J3EditorSearch
+      v-model="query"
+      v-model:replace-text="replacement"
+      v-model:replace-open="replaceOpen"
+      :count="query ? count : 0"
+      :index="index"
+      :modes="modes"
+      @options="modes = $event"
+      @next="step(1)"
+      @previous="step(-1)"
+      @close="query = ''"
+    />
+  </J3Stack>
 </template>
+
+<style scoped>
+/* The column may shrink, so a bar wraps inside its frame on phones. */
+.bars {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+strong {
+  color: var(--color-v5-rose);
+  font-size: 11.5px;
+}
+
+strong:not(:first-child) {
+  margin-top: 8px;
+}
+</style>
 ```
 
 ## Usage
@@ -18329,12 +18774,13 @@ const lines: J3DiffLine[] = [
   { kind: "context", line: 12, text: "--tab-height: 24px;" },
   { kind: "remove", line: 13, text: "--scrollbar-thumb: 6px;", mark: "6px" },
   { kind: "add", line: 13, text: "--scrollbar-thumb: 4px;", mark: "4px" },
-  { kind: "change", line: 14, text: "--scrollbar-zone: 16px;" },
+  { kind: "remove", line: 14, text: "--scrollbar-zone: 12px;", mark: "12px" },
+  { kind: "add", line: 14, text: "--scrollbar-zone: 16px;", mark: "16px" },
 ];
 </script>
 
 <template>
-  <J3DiffView label="Token diff" language="css" :lines="lines" split />
+  <J3DiffView :lines="lines" split />
 </template>
 ```
 
@@ -18456,35 +18902,53 @@ Display recorded command output with restrained severity colours.
 <script setup lang="ts">
 import { J3Terminal, type J3TerminalLine } from "@j3w1/ui";
 
-const lines: J3TerminalLine[] = [
-  { prompt: { user: "j3w1@workstation", path: "~/dev/theme", branch: "v5" }, cmd: "pnpm run test:ui" },
-  {
-    parts: [
-      " ", ["✓", "ok"], " ", ["diff-terminal.test.ts", "hi"], " ", ["+12", "add"], " ", ["−2", "del"], " ", ["0 skipped", "skip"], " ", ["(140 ms)", "dim"],
-    ],
-  },
-  {
-    parts: [
-      " ", ["warn", "warn"], " ", ["fail", "fail"], " ", ["err", "err"], " ", ["error", "error"], " ",
-      ["target", "key"], "=", ['"v5"', "str"], " ", ["jobs", "key"], "=", ["4", "num"], " ", ["strict", "key"], "=", ["true", "bool"], " ",
-      ["https://j3w1.github.io/theme/", "link"],
-    ],
-  },
-  {
-    parts: [
-      " ", ["bold", "bold"], " · ", ["dim", "dim"], " · ", ["italic", "italic"], " · ",
-      ["underline", "underline"], " · ", ["inverse", "inverse"], " · ", ["select", "select"], " · ", ["strikethrough", "strikethrough"],
-    ],
-  },
+const session: J3TerminalLine[] = [
+  { prompt: { branch: "main ●2 ↑1" }, cmd: "ls -la" },
+  { parts: [["drwxr-xr-x", "dim"], "  ", ["packages/", "hi"], "   ", ["lrwxrwxrwx", "dim"], "  latest -> v5.0.0   ", ["-rwxr-xr-x", "dim"], "  ", ["scripts/release.sh", "add"]] },
+  { parts: [["-rw-r--r--", "dim"], "  j3w1-ui-5.0.0.tgz   ", ["-rw-r--r--", "dim"], "  package.json   ", ["README.md", "key"]] },
+  { blank: true },
+  { prompt: { branch: "main" }, cmd: "git status -sb && git diff packages/ui/src/tokens.css" },
+  { parts: [["## main..origin/main [ahead 1]", "dim"]] },
+  { parts: [" ", ["M", "warn"], " packages/ui/src/tokens.css"] },
+  { parts: [" ", ["??", "dim"], " packages/ui/src/J3CopyButton.vue"] },
+  { parts: [["@@ -18,2 +18,2 @@", "key"]] },
+  { parts: [["-  --scrollbar-thumb: 6px;", "del"]] },
+  { parts: [["+  --scrollbar-thumb: 4px;", "add"]] },
+  { blank: true },
+  { prompt: { branch: "main" }, cmd: "pnpm test --run" },
+  { parts: [" ", ["✓", "ok"], " packages/ui/src/J3Checkbox.spec.ts ", ["(6 tests, 14 ms)", "dim"]] },
+  { parts: [" ", ["○ packages/ui/src/J3DatePicker.spec.ts (1 skipped)", "skip"]] },
+  { parts: [" ", ["× packages/ui/src/J3Button.spec.ts > keeps width while busy", "fail"]] },
+  { parts: ["   ", ["AssertionError: expected 112 to equal 108", "del"]] },
+  { parts: ["   ", ["at Object.<anonymous> (", "dim"], ["src/components/J3Button.vue:42:9", "link"], [")", "dim"]] },
+  { blank: true },
+  { prompt: { branch: "main" }, cmd: "pnpm build" },
+  { parts: [["warning", "warn"], " css bundle approaching 55 KB gzip budget"] },
+  { parts: [["error", "err"], "   banned element <select> found at ", ["docs/states.vue:19:5", "link"]] },
   { progress: 75, label: "Packing", detail: "1.4 s" },
   { blank: true },
-  { level: "ok", text: "Ready for review" },
+  { parts: [["Package       Size (gz)  Status", "bold"]] },
+  { parts: ["@j3w1/ui css    41.2 KB  ", ["✓ pass", "ok"]] },
+  { parts: ["@j3w1/ui js     38.6 KB  ", ["✓ pass", "ok"]] },
+  { parts: ["docs preview    ", ["https://example.org/docs", "link"]] },
+  { blank: true },
+  { parts: ["{", ["\"ts\"", "key"], ":", ["\"09:42:11\"", "str"], ",", ["\"level\"", "key"], ":", ["\"warning\"", "warn"], ",", ["\"code\"", "key"], ":", ["429", "num"], ",", ["\"retry\"", "key"], ":", ["true", "bool"], "}"] },
+  { parts: ["Styles: ", ["bold", "bold"], "  ", ["dim", "dim"], "  ", ["italic", "italic"], "  ", ["underline", "underline"], "  ", ["inverse", "inverse"], "  ", ["selection #420f0c", "select"]] },
+  { parts: [["[sudo] password for j3w1:", "dim"], " ", ["^C", "err"]] },
 ];
 </script>
 
 <template>
-  <J3Terminal label="Build output" :lines="lines" :height="240" cursor />
+  <J3Terminal class="session" label="Realistic session" :lines="session" :height="460" cursor />
 </template>
+
+<style scoped>
+.session {
+  width: max-content;
+  max-width: 100%;
+  max-height: 54vh;
+}
+</style>
 ```
 
 ## Usage
@@ -18595,16 +19059,18 @@ Inspect a stream of timestamped events without mounting every line.
 ```vue
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { J3LogViewer, J3Segmented, type J3ChoiceValue, type J3LogViewerItem } from "@j3w1/ui";
+import { J3LogViewer, J3Segmented, J3Stack, type J3LogViewerItem, type J3ChoiceValue } from "@j3w1/ui";
+
+const levels = ["info", "ok", "warning", "error"] as const;
+const events = ["Read design tokens", "Finished rendering", "Source unavailable", "Missing metadata"];
+const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
+  id: index + 1,
+  level: levels[index % 4],
+  text: `19:01:${12 + index}  ${events[index % 4]}`,
+}));
 
 const choice = ref<J3ChoiceValue>("All");
 const follow = ref(true);
-const logs: J3LogViewerItem[] = Array.from({ length: 18 }, (_, index) => ({
-  id: index + 1,
-  level: index % 5 === 0 ? "warning" : index % 7 === 0 ? "error" : "ok",
-  text: `19:01:${String(12 + index).padStart(2, "0")}  Batch ${index + 1}`,
-}));
-
 const visible = computed(() =>
   logs.filter(
     (entry) =>
@@ -18617,8 +19083,10 @@ const visible = computed(() =>
 </script>
 
 <template>
-  <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
-  <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+  <J3Stack>
+    <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
+    <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+  </J3Stack>
 </template>
 ```
 
@@ -18723,26 +19191,30 @@ Inspect a nested record and copy an exact property path or value.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3JsonViewer, type J3JsonSelectPayload } from "@j3w1/ui";
+import { J3JsonViewer } from "@j3w1/ui";
 
-const order = {
-  id: "R14",
-  items: 18,
-  shipment: { origin: "Yiwu", verified: true },
+const manifest = {
+  name: "@j3w1/ui",
+  components: 153,
+  tokens: { canvas: "#000000", accent: "#f73f35" },
 };
-const selected = ref<J3JsonSelectPayload | null>(null);
 </script>
 
 <template>
   <J3JsonViewer
+    class="tree"
     label="order"
-    :value="order"
+    :value="manifest"
     :expand-depth="2"
     selectable
-    @select="(payload) => { selected = payload; }"
   />
 </template>
+
+<style scoped>
+.tree {
+  width: 100%;
+}
+</style>
 ```
 
 ## Usage
@@ -18775,7 +19247,7 @@ Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus 
 
 ## Accessibility
 
-Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
+Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable under the kit scrollbar for long literals; on touch each branch arrow has a 24 px target) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -18813,6 +19285,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-syntax-string`
 - `--color-v5-text`
 - `--v5-size-gap`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -18849,19 +19322,28 @@ import { ref } from "vue";
 import { J3Diagnostics, type J3DiagnosticItem } from "@j3w1/ui";
 
 const items: J3DiagnosticItem[] = [
-  { state: "warning", message: "Check worker limit", file: "queue.js", line: 8 },
-  { state: "error", message: "Missing label", file: "orders.js", line: 12 },
+  { state: "error", message: "Replace the native select.", file: "states.vue", line: 19 },
+  { state: "warning", message: "Check the stylesheet budget.", file: "styles.css", line: 1 },
+  { state: "info", message: "Inspect the keyboard path.", file: "menu.vue", line: 8 },
 ];
 const last = ref("");
 </script>
 
 <template>
   <J3Diagnostics
+    class="problems"
     :items="items"
     selectable
     @select="(item) => { last = `${item.file} · ${item.line}`; }"
   />
+  <small v-if="last" role="status">{{ last }}</small>
 </template>
+
+<style scoped>
+.problems {
+  width: 100%;
+}
+</style>
 ```
 
 ## Usage
@@ -18972,32 +19454,48 @@ Organise settings into a two-pane searchable panel or a compact list of rows.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3SettingsPanel, type J3SettingsChange, type J3SettingsSection, type J3SettingsValue } from "@j3w1/ui";
+import { reactive } from "vue";
+import {
+  J3NumberField, J3RadioGroup, J3Select, J3SettingsPanel, J3Switch, J3TextField, type J3ChoiceValue, type J3SettingsItem,
+} from "@j3w1/ui";
 
-// The caller owns the values: these are applied at once. Pass unsaved, and handle save and reset, to hold them as drafts.
-const values = ref<Record<string, J3SettingsValue>>({
-  "file-tools": true, "file-network": true, language: "English", "workspace-name": "North Pier Desk",
+const items: J3SettingsItem[] = [
+  { label: "Smart gaps", help: "Collapse outer gaps for a single window." },
+  { label: "Wallpaper", help: "Choose the canvas." },
+  { label: "Workspaces", help: "Limit open views." },
+  { label: "Colour", help: "Choose an editor palette." },
+  { label: "Layout", help: "Choose the view." },
+  { label: "Config", help: "Local configuration folder." },
+];
+const values = reactive({
+  gaps: true,
+  wallpaper: "Black",
+  workspaces: 14,
+  colour: "Ember",
+  layout: "Short" as J3ChoiceValue,
+  config: "~/.config/j3w1-theme",
 });
-const section = ref("capabilities");
-const sections = computed<J3SettingsSection[]>(() => [
-  { id: "general", group: "workspace", label: "General", rows: [
-    { id: "workspace-name", title: "Workspace name", help: "Shown in exported ledgers.", control: "text", value: values.value["workspace-name"] },
-  ] },
-  { id: "capabilities", group: "workspace", label: "Capabilities", icon: "grid", rows: [
-    { id: "file-tools", title: "Create and edit files", tag: "Local only", help: "Export packing lists and invoices to disk.", control: "switch", value: values.value["file-tools"] },
-    { id: "file-network", title: "Fetch reference rates while exporting", help: "Pull the latest quotes into workbooks.", control: "switch", value: values.value["file-network"], parent: "file-tools" },
-    { id: "language", title: "Spoken language", help: "Used for voice summaries.", control: "select", value: values.value.language, options: ["English", "Spanish", "Mandarin"] },
-  ] },
-]);
-
-function apply({ id, value }: J3SettingsChange) {
-  values.value = { ...values.value, [id]: value };
-}
+// The slot also serves the two-pane panel, whose rows have a title instead of a label.
+const isRow = (item: object, label: string): boolean => "label" in item && item.label === label;
 </script>
 
 <template>
-  <J3SettingsPanel v-model:active-section="section" :sections="sections" :footer-link="{ label: 'API keys', href: '#main' }" @change="apply" />
+  <J3SettingsPanel title="Appearance" :items="items">
+    <template #control="{ item }">
+      <J3Switch v-if="isRow(item, 'Smart gaps')" v-model="values.gaps" label="Smart gaps" />
+      <J3Select v-else-if="isRow(item, 'Wallpaper')" v-model="values.wallpaper" label="Wallpaper" :options="['Black', 'Solid']" />
+      <J3NumberField v-else-if="isRow(item, 'Workspaces')" v-model="values.workspaces" label="Count" :min="1" :max="20" />
+      <J3Select v-else-if="isRow(item, 'Colour')" v-model="values.colour" label="Scheme" :options="['Ember']" />
+      <J3RadioGroup
+        v-else-if="isRow(item, 'Layout')"
+        v-model="values.layout"
+        label="Layout"
+        orientation="horizontal"
+        :items="['Short', 'Full', 'Hidden']"
+      />
+      <J3TextField v-else-if="isRow(item, 'Config')" v-model="values.config" label="Folder" />
+    </template>
+  </J3SettingsPanel>
 </template>
 ```
 
