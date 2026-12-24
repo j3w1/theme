@@ -210,6 +210,17 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     expect(wrapper.get("button > span.j3-button-label").element.firstElementChild?.classList.contains("own-icon")).toBe(true);
   });
 
+  it("draws the mark slot first, then the icon, then the text; a mark alone is icon-only", () => {
+    const mark = () => h("svg", { class: "own-mark" });
+    const wrapper = mount(J3Button, { props: { icon: "save" }, slots: { default: () => h("b", "Send"), mark } });
+    const label = wrapper.get("button > span.j3-button-label");
+    expect([...label.element.children].map(child => child.getAttribute("class") ?? child.tagName)).toEqual(["own-mark", expect.stringContaining("j3-icon"), "B"]);
+    expect(wrapper.get("button").classes()).not.toContain("j3-button--icon-only");
+    const only = mount(J3Button, { slots: { mark }, attrs: { "aria-label": "Send to North" } });
+    expect(only.get("button").classes()).toContain("j3-button--icon-only");
+    expect(only.get("button > span.j3-button-label").element.firstElementChild?.classList.contains("own-mark")).toBe(true);
+  });
+
   it("exposes focus()", () => {
     const wrapper = mount(J3Button, { slots: { default: "Focus me" }, attachTo: document.body });
     (wrapper.vm as unknown as { focus(): void }).focus();

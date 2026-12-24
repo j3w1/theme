@@ -85,11 +85,11 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
 | `modelValue` | `number` | No | `0` | Parent value for modelValue. |
-| `disabled` | `boolean` | No | `false` | — |
+| `disabled` | `boolean` | No | `false` | Block the Next and Finish button. Back still works. |
 | `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
-| `backLabel` | `string` | No | `"Back"` | — |
-| `nextLabel` | `string` | No | `"Next"` | — |
-| `finishLabel` | `string` | No | `"Finish"` | — |
+| `backLabel` | `string` | No | `"Back"` | Text of the Back button. |
+| `nextLabel` | `string` | No | `"Next"` | Text of the Next button. |
+| `finishLabel` | `string` | No | `"Finish"` | Text of the forward button on the last step. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

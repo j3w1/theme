@@ -22,8 +22,10 @@ import {
   validateComponent,
   WIDTHS,
 } from "./parity-lib.mjs";
+import { validateFrameList } from "../../site/lib/page-check.mjs";
 
 export const DEFAULT_PARITY_DIR = path.join(repoRoot, "packages/ui/tests/parity");
+export const DEFAULT_FRAME_FILE = path.join(repoRoot, "tests/page-allow/_frame.json");
 export const DEFAULT_OUT_PATH = path.join(repoRoot, "exports/parity/permanent-differences.md");
 export const DEFAULT_REPO = "j3w1/theme";
 
@@ -350,10 +352,61 @@ export function normalizeEntry(spec, entry, fileRel) {
   };
 }
 
+const FRAME_ID = "docs-page-frame";
+
+/** The accepted differences of the docs pages' top bar (A396), as entries of the same shape. */
+function frameEntries(file, root) {
+  const fileRel = inside(file, root) ? path.relative(root, file) : file;
+  let list;
+  try {
+    list = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`Cannot read ${fileRel}: ${error.message}`);
+  }
+  return validateFrameList(list, { file: fileRel }).map((entry) => {
+    const pins = Object.keys(entry.profiles).sort().map((profile) => {
+      const { rect, changed, v138Sha256, kitSha256 } = entry.profiles[profile];
+      const size = `${rect[2]}x${rect[3]}`;
+      return { profile, v138Size: size, kitSize: size, v138Sha256, kitSha256, changed, maxChannelDelta: null };
+    });
+    const profiles = pins.map(({ profile }) => parseProfileName(profile));
+    const each = (key) => [...new Set(profiles.map((profile) => profile[key]))];
+    return {
+      id: `${FRAME_ID}/${entry.id}`,
+      entryId: entry.id,
+      file: fileRel.split(path.sep).join("/"),
+      component: FRAME_ID,
+      componentName: "Docs page top bar",
+      kind: "pixels",
+      ruling: entry.ruling,
+      rulings: [entry.ruling],
+      rulingText: entry.ruling,
+      cause: entry.cause.trim(),
+      removalTrigger: entry.removalTrigger,
+      scope: {
+        states: ["page"],
+        widths: each("width").sort(numAsc),
+        dprs: each("dpr").sort(numAsc),
+        scales: each("scale").sort(numAsc),
+        touch: each("touch").sort(),
+      },
+      count: pins.length,
+      pins,
+      missingV138Sha256Count: 0,
+      representative: pickRepresentativePin(pins, "page"),
+      detail: null,
+    };
+  });
+}
+
 let importNonce = 0;
 
-/** Loads, strictly validates, and normalizes every parity allow entry in `dir`. */
-export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoRoot } = {}) {
+/** Loads, strictly validates, and normalizes every parity allow entry in `dir`, and those of the frame file. */
+export async function collectAllowances({
+  dir = DEFAULT_PARITY_DIR,
+  root = repoRoot,
+  frameFile = path.resolve(dir) === DEFAULT_PARITY_DIR ? DEFAULT_FRAME_FILE : null,
+} = {}) {
   const resolvedDir = path.resolve(dir);
   if (!existsSync(resolvedDir) || !statSync(resolvedDir).isDirectory()) {
     throw new Refusal(`Parity directory does not exist: ${resolvedDir}`);
@@ -390,6 +443,14 @@ export async function collectAllowances({ dir = DEFAULT_PARITY_DIR, root = repoR
     commentOnlyErrors.push(...commentHits);
     for (const entry of spec.allow) {
       entries.push(normalizeEntry(spec, entry, fileRel));
+    }
+  }
+
+  if (frameFile && existsSync(frameFile)) {
+    try {
+      entries.push(...frameEntries(frameFile, root));
+    } catch (error) {
+      schemaErrors.push(error.message);
     }
   }
 
@@ -771,7 +832,7 @@ export function renderPermanentDifferencesMarkdown({ entries, version, imagesByE
   const lines = [
     "# Permanent parity differences",
     "",
-    `Generated from \`packages/ui/tests/parity/*.mjs\` for \`@j3w1/ui\` \`${version}\` (A61.1).`,
+    `Generated from \`packages/ui/tests/parity/*.mjs\` and \`tests/page-allow/_frame.json\` for \`@j3w1/ui\` \`${version}\` (A61.1).`,
     "",
     // No totals here: a count changes with every entry and conflicts on every merge (#607).
     "Temporary issue-triggered allowances are excluded and block release until their trigger issues close.",
@@ -805,6 +866,7 @@ export async function runAllowances({
   checkIssueState = defaultCheckIssueState,
   version = readUiVersion(),
   root = repoRoot,
+  frameFile = undefined,
 } = {}) {
   if (imagesOut && !evidence) {
     throw new Refusal("--images-out requires --evidence <dir>");
@@ -816,7 +878,7 @@ export async function runAllowances({
       throw new Refusal(`--images-out ${resolvedImages} must be outside exports/ (no PNGs in exports/)`);
     }
   }
-  const collected = await collectAllowances({ dir, root });
+  const collected = await collectAllowances({ dir, root, frameFile });
   const { filesChecked, entries, schemaErrors, commentOnlyErrors } = collected;
   const permanentEntries = entries.filter(e => e.removalTrigger === "permanent");
   const temporaryEntries = entries.filter(e => typeof e.removalTrigger === "number");
@@ -865,7 +927,8 @@ export async function runAllowances({
   let evidenceErrors = [];
   if (evidence) {
     const resolved = resolvePairedImages({
-      permanentEntries,
+      // The frame file pins the pixels of a place on a page, not an image file.
+      permanentEntries: permanentEntries.filter(({ component }) => component !== FRAME_ID),
       evidenceDir: evidence,
       imagesOutDir: imagesOut,
       outPath: out,

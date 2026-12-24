@@ -34,7 +34,8 @@
       },
       "timeZone": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used."
       },
       "icons": {
         "type": "Readonly<Record<string, Component>>",

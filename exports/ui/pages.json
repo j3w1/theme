@@ -813,7 +813,7 @@
         "j3link",
         "forms"
       ],
-      "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -1909,7 +1909,7 @@
       "name": "J3Dialog",
       "group": "Overlays > Dialogs",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.",
+      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -1942,7 +1942,7 @@
         "j3hovercard",
         "scrollbar"
       ],
-      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4424,7 +4424,7 @@
         "j3checkbox",
         "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4440,7 +4440,9 @@
             "Close and return to the trigger."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
+        ]
       },
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "shipped": true,
@@ -4530,7 +4532,7 @@
         "j3switch",
         "forms"
       ],
-      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4542,7 +4544,9 @@
             "Jump to the first or last allowed step."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Hold a side button for 400 ms to repeat the step every 80 ms."
+        ]
       },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3numberfield/",
@@ -5754,7 +5758,7 @@
         "j3checkbox",
         "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -5770,7 +5774,9 @@
             "Close and return to the trigger."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter."
+        ]
       },
       "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "shipped": true,
@@ -6892,7 +6898,7 @@
         "j3switch",
         "forms"
       ],
-      "change": "Use one labelled input. Pass external validation through error.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -9532,13 +9538,17 @@
       "lead": "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output.",
       "sections": [
         {
-          "id": "chrome-layout",
-          "title": "Chrome layout",
+          "id": "chrome-sample",
+          "title": "All chrome roles together",
           "paragraphs": [
-            "Edit the source below. Find moves through matches and the read-only preview reflects every change. Copy excludes the line-number gutter.",
-            "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output."
+            "Edit the source below. Find moves through matches and the read-only preview reflects every change. Copy excludes the line-number gutter."
           ],
-          "bullets": []
+          "bullets": [],
+          "code": {
+            "lang": "js",
+            "label": "jobs.js",
+            "text": "const jobs = 24\nconst workers = 4\nconst batches = Math.ceil(jobs / workers)"
+          }
         }
       ],
       "related": [
@@ -9557,13 +9567,100 @@
       "lead": "Use the Ember palette to distinguish syntax without competing with a red error state.",
       "sections": [
         {
-          "id": "syntax-roles",
-          "title": "Syntax roles",
+          "id": "candidates",
+          "title": "Ember in use",
           "paragraphs": [
-            "Use red for brackets and keywords. Sky marks functions, violet marks types, mint marks strings and gold marks values.",
-            "Use the Ember palette to distinguish syntax without competing with a red error state."
+            "Use red for brackets and keywords. Sky marks functions, violet marks types, mint marks strings and gold marks values."
           ],
-          "bullets": []
+          "bullets": [],
+          "code": {
+            "lang": "ts",
+            "label": "TypeScript",
+            "text": "type Queue = { jobs: number, workers: number }\nfunction batches(q: Queue) {\n  return Math.ceil(q.jobs / q.workers)\n}"
+          }
+        },
+        {
+          "id": "tokens",
+          "title": "Ember token roles",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Ember token roles",
+              "columns": [
+                "Role",
+                "Hex",
+                "Ratio on black"
+              ],
+              "rows": [
+                [
+                  "plain",
+                  "#d8bbbe",
+                  "11.77:1"
+                ],
+                [
+                  "property",
+                  "#ffa2a7",
+                  "10.98:1"
+                ],
+                [
+                  "tag",
+                  "#f07178",
+                  "7.34:1"
+                ],
+                [
+                  "keyword",
+                  "#ff5e73",
+                  "7.10:1"
+                ],
+                [
+                  "function",
+                  "#82b4ff",
+                  "9.92:1"
+                ],
+                [
+                  "type",
+                  "#d9a6ff",
+                  "10.85:1"
+                ],
+                [
+                  "string",
+                  "#7ee3a8",
+                  "13.44:1"
+                ],
+                [
+                  "number",
+                  "#f2c672",
+                  "13.10:1"
+                ],
+                [
+                  "bracket",
+                  "#f73f35",
+                  "5.72:1"
+                ],
+                [
+                  "operator",
+                  "#d4868b",
+                  "7.58:1"
+                ],
+                [
+                  "punctuation",
+                  "#d4868b",
+                  "7.58:1"
+                ],
+                [
+                  "comment",
+                  "#b06f73",
+                  "5.37:1"
+                ],
+                [
+                  "background",
+                  "#070303",
+                  "1.02:1"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -9582,13 +9679,16 @@
       "lead": "Read a patch by its line sign and marker as well as its tint.",
       "sections": [
         {
-          "id": "diff-markers",
-          "title": "Diff markers",
+          "id": "side-by-side",
+          "title": "Side by side",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "inline",
+          "title": "Inline",
           "paragraphs": [
-            "Reserve the saturated tints for changed lines. Show nearby context on black. Keep the source line number available to someone reviewing a patch by keyboard.",
-            "Read a patch by its line sign and marker as well as its tint.",
-            "Keep removed lines on the left and additions on the right. Use line signs with the tinted backgrounds.",
-            "const jobs = 24"
+            "Reserve the saturated tints for changed lines. Show nearby context on black. Keep the source line number available to someone reviewing a patch by keyboard."
           ],
           "bullets": []
         }
@@ -9609,13 +9709,74 @@
       "lead": "Inspect the mapping between theme colours and editor roles before preparing a port.",
       "sections": [
         {
-          "id": "role-mapping",
-          "title": "Role mapping",
+          "id": "targets",
+          "title": "Export targets",
           "paragraphs": [
-            "Read the resolved palette, map only supported roles and check the result against sample files. Keep each port’s token digest aligned with the source. The excerpt below is generated from this preview.",
-            "Inspect the mapping between theme colours and editor roles before preparing a port."
+            "Read the resolved palette, map only supported roles and check the result against sample files. Keep each port’s token digest aligned with the source. The values below are read from the theme's tokens."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Export targets",
+              "columns": [
+                "Target",
+                "File",
+                "Mapped roles"
+              ],
+              "rows": [
+                [
+                  "Windows",
+                  "`ports/windows/dist/windows-settings.json`, `ports/windows/dist/terminal-fragment.json`, `ports/windows/dist/terminal-theme.json`, `ports/windows/dist/fancyzones-layouts.json`, `ports/windows/dist/windows-11-taskbar-styler.json`, `ports/windows/dist/windows-11-start-menu-styler.json`, `ports/windows/dist/windows-11-file-explorer-styler.json`, `ports/windows/dist/windows-11-notification-center-styler.json`, `ports/windows/dist/windows-11-settings-styler.json`, `ports/windows/dist/j3w1-wallpaper.bmp`, `ports/windows/dist/j3w1.theme`, `ports/windows/dist/j3w1-arrow.cur`, `ports/windows/dist/j3w1-help.cur`, `ports/windows/dist/j3w1-appstarting.cur`, `ports/windows/dist/j3w1-wait.cur`, `ports/windows/dist/j3w1-crosshair.cur`, `ports/windows/dist/j3w1-ibeam.cur`, `ports/windows/dist/j3w1-nwpen.cur`, `ports/windows/dist/j3w1-no.cur`, `ports/windows/dist/j3w1-sizens.cur`, `ports/windows/dist/j3w1-sizewe.cur`, `ports/windows/dist/j3w1-sizenwse.cur`, `ports/windows/dist/j3w1-sizenesw.cur`, `ports/windows/dist/j3w1-sizeall.cur`, `ports/windows/dist/j3w1-uparrow.cur`, `ports/windows/dist/j3w1-hand.cur`, `ports/windows/dist/j3w1-pin.cur`, `ports/windows/dist/j3w1-person.cur`, `ports/windows/dist/runtime.cjs`, `ports/windows/dist/install-manifest.json`, `ports/windows/dist/j3w1-explorer-native.wh.cpp`, `ports/windows/dist/j3w1-explorer-native.json`, `ports/windows/dist/j3w1-powertoys-preview.wh.cpp`, `ports/windows/dist/j3w1-powertoys-preview.json`, `ports/windows/dist/j3w1-calculator.wh.cpp`, `ports/windows/dist/j3w1-calculator.json`, `ports/windows/dist/j3w1-powertoys-markdown.wh.cpp`, `ports/windows/dist/j3w1-powertoys-markdown.json`, `ports/windows/dist/markdown-theme.css`, `ports/windows/dist/j3w1-folder.ico`, `ports/windows/dist/j3w1-folder-open.ico`, `ports/windows/dist/j3w1-notepad-native.wh.cpp`, `ports/windows/dist/j3w1-notepad-native.json`, `ports/windows/dist/j3w1-notepad-chrome.wh.cpp`, `ports/windows/dist/j3w1-notepad-chrome.json`, `ports/windows/dist/j3w1-paint-chrome.wh.cpp`, `ports/windows/dist/j3w1-paint-chrome.json`, `ports/windows/dist/j3w1-terminal-chrome.wh.cpp`, `ports/windows/dist/j3w1-terminal-chrome.json`",
+                  "16 ANSI colours, desktop, taskbar, Start menu, File Explorer, PowerToys"
+                ],
+                [
+                  "Telegram",
+                  "`ports/telegram/dist/j3w1.attheme`, `ports/telegram/dist/j3w1.tdesktop-theme`",
+                  "Chat bubbles, composer, links"
+                ],
+                [
+                  "Orca",
+                  "`ports/orca/dist/config.ghostty`, `ports/orca/dist/orca-plugin.json`, `ports/orca/dist/app-theme.json`, `ports/orca/dist/terminal-theme.json`, `ports/orca/dist/agnoster.zsh`",
+                  "16 ANSI colours, app chrome, code editor, shell prompt"
+                ],
+                [
+                  "Obsidian",
+                  "`ports/obsidian/dist/manifest.json`, `ports/obsidian/dist/theme.css`",
+                  "Markdown prose, code fences, callouts"
+                ],
+                [
+                  "Ghostty",
+                  "`ports/ghostty/dist/j3w1`",
+                  "16 ANSI colours, cursor, selection"
+                ],
+                [
+                  "Warp",
+                  "`ports/warp/dist/j3w1.yaml`",
+                  "16 ANSI colours, cursor, accent"
+                ],
+                [
+                  "Claude Code",
+                  "`ports/claude-code/dist/j3w1.json`",
+                  "Messages, diffs, status words"
+                ],
+                [
+                  "Codex",
+                  "`ports/codex/dist/j3w1.tmTheme`",
+                  "Syntax scopes, changed lines"
+                ],
+                [
+                  "ChatGPT",
+                  "`ports/chatgpt/dist/presets.json`",
+                  "Accent, background, text, font sizes"
+                ]
+              ]
+            }
+          ],
+          "code": {
+            "lang": "json",
+            "label": "Ember · resolved roles",
+            "text": "{\n  \"plain\": \"#d8bbbe\",\n  \"property\": \"#ffa2a7\",\n  \"tag\": \"#f07178\",\n  \"keyword\": \"#ff5e73\",\n  \"function\": \"#82b4ff\",\n  \"type\": \"#d9a6ff\",\n  \"string\": \"#7ee3a8\",\n  \"number\": \"#f2c672\",\n  \"bracket\": \"#f73f35\",\n  \"operator\": \"#d4868b\",\n  \"punctuation\": \"#d4868b\",\n  \"comment\": \"#b06f73\",\n  \"background\": \"#070303\"\n}"
+          }
         }
       ],
       "related": [
@@ -9634,13 +9795,136 @@
       "lead": "Compare the same order calculation across twelve languages on a single black canvas.",
       "sections": [
         {
-          "id": "language-samples",
-          "title": "Language samples",
-          "paragraphs": [
-            "These snippets share the lightweight Ember highlighter. It identifies common punctuation, names, literals and keywords. It does not parse a complete language grammar.",
-            "Compare the same order calculation across twelve languages on a single black canvas."
-          ],
-          "bullets": []
+          "id": "typescript",
+          "title": "TypeScript",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "text": "type Queue = { jobs: number, workers: number }\nfunction batches(q: Queue) {\n  return Math.ceil(q.jobs / q.workers)\n}"
+          }
+        },
+        {
+          "id": "vue",
+          "title": "Vue",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "vue",
+            "label": "Vue",
+            "text": "<script setup>\nimport { computed } from \"vue\"\nconst { jobs, workers } = defineProps([\"jobs\", \"workers\"])\nconst batches = computed(() => Math.ceil(jobs / workers))\n</script>\n<template><output>{{ batches }}</output></template>"
+          }
+        },
+        {
+          "id": "css",
+          "title": "CSS",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "css",
+            "label": "CSS",
+            "text": ".batch-count {\n  color: var(--heading);\n  font-variant-numeric: tabular-nums;\n}"
+          }
+        },
+        {
+          "id": "html",
+          "title": "HTML",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "html",
+            "label": "HTML",
+            "text": "<output aria-live=\"polite\">6 batches</output>"
+          }
+        },
+        {
+          "id": "json",
+          "title": "JSON",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "json",
+            "label": "JSON",
+            "text": "{\n  \"jobs\": 24,\n  \"workers\": 4,\n  \"batches\": 6\n}"
+          }
+        },
+        {
+          "id": "yaml",
+          "title": "YAML",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "yaml",
+            "label": "YAML",
+            "text": "queue:\n  jobs: 24\n  workers: 4\n  name: \"Packing list\""
+          }
+        },
+        {
+          "id": "python",
+          "title": "Python",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "python",
+            "label": "Python",
+            "text": "from math import ceil\n\ndef batches(jobs, workers):\n    return ceil(jobs / workers)"
+          }
+        },
+        {
+          "id": "rust",
+          "title": "Rust",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "rust",
+            "label": "Rust",
+            "text": "fn batches(jobs: u32, workers: u32) -> u32 {\n    jobs.div_ceil(workers)\n}"
+          }
+        },
+        {
+          "id": "shell",
+          "title": "Shell",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "shell",
+            "label": "Shell",
+            "text": "jobs=24\nworkers=4\necho \"$(( (jobs + workers - 1) / workers )) batches\""
+          }
+        },
+        {
+          "id": "markdown",
+          "title": "Markdown",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "markdown",
+            "label": "Markdown",
+            "text": "# Packing list\n\n- 24 jobs\n- 4 workers\n- **6 batches**"
+          }
+        },
+        {
+          "id": "javascript",
+          "title": "JavaScript",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "text": "// Schedule the next batch\nconst queue = { jobs: 24, workers: 4, active: true }\nconst count = Math.ceil(queue.jobs / queue.workers)\nconsole.log(`Ready: ${count}`)"
+          }
+        },
+        {
+          "id": "sql",
+          "title": "SQL",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "sql",
+            "label": "SQL",
+            "text": "-- Count open batches\nSELECT orders.city, COUNT(*) AS batches\nFROM orders\nWHERE orders.ready = TRUE AND orders.jobs > 0\nGROUP BY orders.city"
+          }
         }
       ],
       "related": [
@@ -9659,11 +9943,76 @@
       "lead": "Use the prompt and severity words to guide attention through a recorded session.",
       "sections": [
         {
-          "id": "terminal-output",
-          "title": "Terminal output",
+          "id": "ansi-16",
+          "title": "16 ANSI colours",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "16 ANSI colours",
+              "columns": [
+                "Normal",
+                "Colour",
+                "Bright",
+                "Colour"
+              ],
+              "rows": [
+                [
+                  "0 · Black (canvas)",
+                  "#000000",
+                  "8 · Bright black (rose dim)",
+                  "#bd7178"
+                ],
+                [
+                  "1 · Red (errors)",
+                  "#ff6e75",
+                  "9 · Bright red",
+                  "#ff999e"
+                ],
+                [
+                  "2 · Mint (✓ / added)",
+                  "#7ee3a8",
+                  "10 · Bright mint",
+                  "#a4f0c4"
+                ],
+                [
+                  "3 · Amber (warning)",
+                  "#f2c672",
+                  "11 · Bright amber",
+                  "#fae0a2"
+                ],
+                [
+                  "4 · Sky blue (links)",
+                  "#8ac4ff",
+                  "12 · Bright sky",
+                  "#b3d9ff"
+                ],
+                [
+                  "5 · Lavender (types)",
+                  "#d9a6ff",
+                  "13 · Bright lavender",
+                  "#e8c7ff"
+                ],
+                [
+                  "6 · Aqua (info)",
+                  "#7de0d6",
+                  "14 · Bright aqua",
+                  "#a8efe8"
+                ],
+                [
+                  "7 · Warm rose (fg)",
+                  "#f2d6d8",
+                  "15 · Bright white",
+                  "#f4eeee"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "session",
+          "title": "Realistic terminal session",
           "paragraphs": [
-            "Keep ordinary output quiet. Put warnings next to the reason and errors next to a recovery step. Terminal text stays selectable.",
-            "Use the prompt and severity words to guide attention through a recorded session.",
             "Simulated output. Commands are shown as text only."
           ],
           "bullets": []

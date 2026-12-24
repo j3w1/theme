@@ -47,6 +47,7 @@
       "variant": {
         "type": "\"primary\" | \"outline\" | \"danger\"",
         "required": false,
+        "description": "Choose primary, outline or danger.",
         "default": "primary"
       },
       "open": {
@@ -62,7 +63,8 @@
     },
     "slots": {
       "icon": {
-        "props": []
+        "props": [],
+        "description": "Draw your own symbol in the main half. It replaces the icon prop."
       }
     },
     "events": {
