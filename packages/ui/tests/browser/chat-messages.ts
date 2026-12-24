@@ -86,6 +86,8 @@ createApp({
           h(J3MessageBubble, { id: "mb-incoming", sender: "Ana", senderNote: "+51 999 000", text: "Please confirm.", time: "15:20" }),
           h(J3MessageBubble, { id: "mb-own-read", text: "Confirmed.", own: true, state: "read", time: "15:21" }),
           h(J3MessageBubble, { id: "mb-sending", text: "Thank you.", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sending", images: [sampleImg], alt: "Label", own: true, state: "sending", time: "09:17" }),
+          h(J3MessageBubble, { id: "mb-media-sent", images: [sampleImg], alt: "Label", own: true, state: "sent", time: "09:17" }),
           h(J3MessageBubble, { id: "mb-sending-long", text: "Thank you. The cartons left the warehouse this morning and the labels are already on all of them.", own: true, state: "sending", time: "09:17" }),
           h(J3MessageBubble, {
             id: "mb-failed",

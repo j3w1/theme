@@ -467,6 +467,11 @@
     pointer-events: none;
     user-select: none;
   }
+  /* The ring has no text baseline of its own: centre the indicator, so it neither moves the time nor raises the bubble. */
+  .j3-message-bubble .j3-message-bubble-meta > .j3-loading-indicator {
+    align-self: center;
+    line-height: inherit;
+  }
   /* Room for the whole loading indicator drawn over it: 16 px ring, gap and word (A328). */
   .j3-message-bubble .j3-message-bubble-sending-ghost {
     align-self: center;
