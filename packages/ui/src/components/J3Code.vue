@@ -17,6 +17,7 @@ import {
 } from "../primitives/code-highlight";
 import { beginCopy, copyHold } from "../primitives/copy";
 import { pushOverlayLayer } from "../primitives/interaction";
+import { useHeldFocus } from "../primitives/held-focus";
 import { useLiveStatus } from "../primitives/live-status";
 import { numberText } from "../primitives/number";
 import {
@@ -51,6 +52,7 @@ const dialogEl = ref<HTMLDialogElement | null>(null);
 const rail = ref<{ view?: HTMLElement | null; measure?: () => void } | null>(null);
 const popupEl = ref<HTMLElement | null>(null);
 const viewportFocusable = ref(false);
+const { held, hold, release } = useHeldFocus();
 let viewportObserver: MutationObserver | null = null;
 let observedViewport: HTMLElement | null = null;
 let lastScroll = { top: 0, left: 0 };
@@ -788,7 +790,9 @@ const lineNumberAttr = (index: number): Record<string, number> | undefined =>
         :role="tabs?.length ? 'tabpanel' : undefined"
         :aria-labelledby="tabs?.length ? tabId(clampedTab) : undefined"
         :aria-label="tabs?.length ? undefined : (current?.label || label)"
-        :tabindex="tabs?.length && !viewportFocusable ? 0 : undefined"
+        :tabindex="tabs?.length && (!viewportFocusable || held) ? 0 : undefined"
+        @focus="hold"
+        @blur="release"
       ><code><span
         v-for="(tokens, i) in displayLines"
         :key="i"
