@@ -662,7 +662,7 @@ body {
 .docs-section > .docs-gallery-note {
   margin: calc(-1 * var(--v5-size-space-4)) 0 0;
   color: var(--color-v5-muted);
-  font-size: var(--v5-type-font-ui);
+  font-size: calc(0.923077rem * 0.8125);
   line-height: 18px;
 }
 
@@ -684,6 +684,19 @@ body {
 @media screen {
   .docs-shell--wide .docs-main-wrap {
     padding-inline-end: max(0px, calc(100% - 100vw + var(--v5-size-space-12)));
+  }
+}
+
+/* With a mouse a page too short to scroll keeps v1.38's whole margin; Layout.vue decides which page is. */
+@media screen and (pointer: fine) {
+  .docs-main-wrap.docs-main-wrap--short {
+    padding-inline-end: 32px;
+  }
+}
+
+@media screen and (pointer: fine) and (max-width: 840px) {
+  .docs-main-wrap.docs-main-wrap--short {
+    padding-inline-end: var(--v5-size-space-16);
   }
 }
 

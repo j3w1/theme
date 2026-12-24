@@ -190,7 +190,39 @@ const trimIcon = (link: unknown) => {
   svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
 };
 
+// With a mouse, v1.38 keeps a wider margin beside a page too short to scroll. That margin can itself make the page long
+// enough to scroll, so it stays only if the page still fits with it.
+const short = ref(false);
+const wrap = useTemplateRef<HTMLDivElement>("wrap");
+let sizes: ResizeObserver | undefined;
+let fitting = 0;
+async function fit() {
+  fitting = 0;
+  const view = article.value?.view;
+  if (!view) return;
+  const scrolls = () => view.scrollHeight - view.clientHeight > 1;
+  if (short.value !== scrolls()) return;
+  if (short.value) {
+    short.value = false;
+    return;
+  }
+  short.value = true;
+  await nextTick();
+  if (scrolls()) short.value = false;
+}
+function refit() {
+  fitting ||= requestAnimationFrame(() => void fit());
+}
+watch([wrap, () => article.value?.view], (seen) => {
+  sizes?.disconnect();
+  for (const el of seen) if (el) sizes?.observe(el);
+});
+
 onMounted(() => {
+  if (typeof ResizeObserver !== "undefined") {
+    sizes = new ResizeObserver(refit);
+    for (const el of [wrap.value, article.value?.view]) if (el) sizes.observe(el);
+  }
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
@@ -202,6 +234,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  sizes?.disconnect();
+  if (fitting) cancelAnimationFrame(fitting);
   router.onBeforeRouteChange = undefined;
   router.onAfterRouteChange = undefined;
   if (typeof window !== "undefined") {
@@ -311,7 +345,7 @@ watch(
         </div>
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
-        <div class="docs-main-wrap">
+        <div ref="wrap" :class="['docs-main-wrap', { 'docs-main-wrap--short': short }]">
           <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
