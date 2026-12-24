@@ -556,6 +556,12 @@
     outline: 0;
   }
 
+  /* Room for the kit bars beside the numbers and below the last row, only while they are drawn. */
+  @media (forced-colors: none) {
+    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) { padding-inline-end: var(--v5-size-gutter); }
+    .j3-plot-table-wrap:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) { padding-block-end: var(--v5-size-gutter); }
+  }
+
   .j3-plot-table-wrap:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -2px;

@@ -52,7 +52,7 @@ Tap a mark to inspect it. Switch to the table for exact values.
 
 ## Keyboard
 
-Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
+Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region shows the kit scrollbar, takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.
 
 ## Accessibility
 
@@ -134,6 +134,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-regular`
 - `--radius-none`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`

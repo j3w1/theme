@@ -15,6 +15,12 @@
     font: var(--font-weight-regular) var(--v5-type-font-panel) / calc(1.384615rem * 0.8125) var(--mono);
   }
 
+  /* Room for the kit bar below the buttons, only while it is drawn, so it never takes a press meant for one. On touch
+     the bar is only an indicator that shows while scrolling, and lets presses through. */
+  @media (forced-colors: none) and (not (pointer: coarse)) {
+    .j3-button-group:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) { padding-block-end: var(--v5-size-gutter); }
+  }
+
   /* A106: v1.38's members keep white-space normal (the label keeps its own pre), its pressed toggles are isolated, and
      its resting members keep the initial outline width (medium, with no outline style). The focus ring is unchanged. */
   .j3-button-group > .j3-button { border: 0; min-width: 0; white-space: normal; }

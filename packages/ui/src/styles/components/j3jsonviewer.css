@@ -30,6 +30,13 @@
     text-decoration-line: none;
   }
 
+  /* Room for the kit bar below the last line, only while it is drawn. */
+  @media (forced-colors: none) {
+    .j3-json-viewer:has(+ .j3-scroll-overlay > .j3-scroll-area-gutter--across) {
+      padding-block-end: calc(var(--v5-size-space-8) + var(--v5-size-gutter));
+    }
+  }
+
   .j3-json-viewer .j3-json-line {
     position: relative;
     display: flex;
@@ -90,6 +97,18 @@
     outline: 0;
     user-select: none;
     touch-action: manipulation;
+  }
+
+  /* The mobile.reach rule: a 24 px target. It grows into the row's own indent, so it covers no text, and 1 px over the
+     rows above and below. */
+  @media (pointer: coarse) {
+    .j3-json-viewer .j3-json-toggle { position: relative; }
+    .j3-json-viewer .j3-json-toggle::before {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - 24px) / 2));
+      inset-inline: calc(var(--v5-size-space-16) - 24px) 0;
+    }
   }
 
   .j3-json-viewer .j3-json-key {
