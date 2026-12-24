@@ -5,6 +5,7 @@ import {
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
+import { vTrimIcons } from "../trim-icons";
 import { matchesAll, matchesAny, searchWords } from "../search";
 import icons from "./icons.json";
 
@@ -47,10 +48,11 @@ const tags = (icon: IconEntry) => {
         <J3Switch v-model="brand" label="Brand colour" />
       </J3Cluster>
       <div v-if="shown.length" class="docs-icon-set">
-        <div v-for="icon in shown" :id="`icon-${icon.name}`" :key="icon.name">
+        <div v-for="icon in shown" :id="`icon-${icon.name}`" :key="icon.name" :class="{ 'is-rose': ROSE_NAMES.includes(icon.name) }">
           <J3HoverCard :label="`Icon ${icon.name}`">
-            <a :href="`#icon-${icon.name}`" :class="['docs-icon-name', { 'is-rose': ROSE_NAMES.includes(icon.name) }]">
-              <J3Icon :name="icon.name" :brand="brand" :size="16" /><code><J3Match :text="icon.name" :query="query" /></code>
+            <!-- Without a class: the hover card then gives the link its underline. -->
+            <a v-trim-icons :href="`#icon-${icon.name}`">
+              <J3Icon :name="icon.name" :brand="brand" class="docs-icon-mark" /><code><J3Match :text="icon.name" :query="query" /></code>
             </a>
             <template #card>
               <dl class="docs-icon-card">
@@ -72,7 +74,7 @@ const tags = (icon: IconEntry) => {
 
     <!-- The sentence about the control is for the Markdown version, which has no control. -->
     <template #body-sizes>
-      <J3Cluster>
+      <J3Cluster align="end">
         <J3NumberField v-model="size" label="Size in px" :min="12" :max="24" :step="2" />
         <J3Icon v-for="name in ['search', 'clock', 'save', 'chat']" :key="name" :name="name" :size="size" />
       </J3Cluster>
@@ -102,38 +104,41 @@ const tags = (icon: IconEntry) => {
 .docs-icon-set > div {
   display: flex;
   align-items: center;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   min-height: 28px;
   border-bottom: 1px solid var(--color-v5-line);
 }
 
 .docs-icon-set small {
   color: var(--color-v5-rose);
-  font-size: var(--v5-type-font-caption);
+  font-size: 0.6875rem;
 }
 
-.docs-icon-name {
+.docs-icon-set a {
   display: inline-flex;
   align-items: center;
   gap: var(--v5-size-link-icon-gap);
-  color: var(--color-v5-rose);
-  text-decoration: none;
+  padding-block: 0;
+  /* The underline starts at the name, after the icon and the gap. */
+  background-position-x: 1.375em;
+  background-size: calc(100% - 1.5em) 8px;
 }
 
-.docs-icon-name > code {
+.docs-icon-mark {
+  width: 1em;
+  height: 1em;
+  color: var(--color-v5-rose);
+}
+
+.docs-icon-set a > code {
+  flex: none;
   color: var(--color-v5-link);
   font-family: var(--v5-type-mono);
   font-size: var(--v5-type-font-inline);
-  text-decoration: underline 1px var(--color-v5-control);
-  text-underline-offset: 3px;
 }
 
-.docs-icon-name.is-rose > code {
+.docs-icon-set .is-rose a > code {
   color: var(--color-v5-rose);
-}
-
-.docs-icon-name:hover > code {
-  color: var(--color-v5-heading);
 }
 
 .docs-frame {
