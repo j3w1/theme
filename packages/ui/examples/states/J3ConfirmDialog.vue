@@ -5,7 +5,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid :min="310">
+  <StateGrid>
     <div class="docs-state-unit">
       <small>Standard confirm</small>
       <div class="docs-state-render">
