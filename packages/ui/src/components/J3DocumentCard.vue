@@ -113,7 +113,6 @@ function onRevealKeyup(event: KeyboardEvent): void {
 }
 const cardBind = computed<Record<string, unknown>>(() => ({
   tabindex: 0,
-  "aria-selected": props.selected ? "true" : "false",
   "data-j3-cmp": "J3DocumentCard",
   "data-j3-selectable": String(resolvedSelectable.value),
   onClick: () => emit("open", props.id),
@@ -160,6 +159,7 @@ const revealBind = computed<Record<string, unknown>>(() => ({
     v-bind="cardBind"
   >
     <div :class="['j3-doc-card-thumb', { 'j3-doc-card-thumb--redacted': isHidden }]">
+      <span v-if="selected" class="j3-doc-card-sr">Selected</span>
       <img
         v-if="validThumb"
         :src="validThumb"

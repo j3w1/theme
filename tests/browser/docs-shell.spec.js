@@ -561,7 +561,7 @@ test(
     for (const width of [1024, 412]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
-      const search = page.getByRole("button", { name: "Search docs" });
+      const search = page.getByRole("button", { name: "Search Ctrl K" });
       await page.locator(".docs-brand").focus();
       await page.keyboard.press("Tab");
       await expect(search).toBeFocused();
