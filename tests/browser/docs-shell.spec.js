@@ -1040,6 +1040,29 @@ test(
 );
 
 test(
+  "the link to the graph gallery's full-width view lands where its address does, at the graph",
+  scope(["gallery-crown"], "The link followed on a fresh page, against a direct visit, at 1440 and 412 px. v1.38 lands at one place for both."),
+  async ({ browser }) => {
+    for (const width of [1440, 412]) {
+      const tops = [];
+      for (const path of ["gallery-graph/#crown", "gallery-graph/"]) {
+        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+        if (!path.includes("#")) await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+        await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        const top = () => page.locator("#crown").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+        await expect.poll(top, { message: `${width} ${path}` }).toBeGreaterThanOrEqual(0);
+        tops.push(await top());
+        await context.close();
+      }
+      expect(Math.abs(tops[0] - tops[1]), `${width}: ${tops}`).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+test(
   "the Components overview draws its two long tables before they are reached and moves nothing",
   scope(["default"], "The API table and the token rows are absent until they come near. A link to the interaction rules lands on them, and the layout shift stays within the limit."),
   async ({ page }) => {
