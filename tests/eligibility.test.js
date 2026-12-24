@@ -29,7 +29,7 @@ test("release numbering does not alter consumption policy", () => {
   assert.equal(releaseOf("0.1.0").policy, releaseOf("0.1.0-beta.1").policy);
 });
 
-test("every exported token and component value agrees with the policy; decision references exist", async () => {
+test("every exported token agrees with the policy; decision references exist", async () => {
   const manifest = await readJson("theme.json");
   const exported = await readJson("exports/tokens.resolved.json");
   const decisions = await readText("spec/decisions.md");
@@ -40,9 +40,5 @@ test("every exported token and component value agrees with the policy; decision 
       for (const id of entry.eligibility.decisionIds) assert.ok(decisions.includes(`| ${id} |`), id);
     }
   }
-  const component = await readJson("exports/components/button.json");
-  for (const entry of [...Object.values(component.tokens), ...component.stateRules.flatMap((state) => Object.values(state.tokens))]) {
-    assert.deepEqual(entry.eligibility, exported.profiles.default.tokens[entry.alias].eligibility);
-  }
-  for (const file of ["README.md", "agents/consume.md", "exports/theme.compact.md", "exports/theme.full.md", "exports/components/button.brief.txt"]) assert.ok((await readText(file)).includes(POLICY_TEXT), file);
+  for (const file of ["README.md", "agents/consume.md", "exports/theme.compact.md", "exports/theme.full.md"]) assert.ok((await readText(file)).includes(POLICY_TEXT), file);
 });

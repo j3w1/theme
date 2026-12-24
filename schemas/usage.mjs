@@ -26,7 +26,7 @@ export const usageSchema = (z) => z.object({
       provenance: provenanceExtensionSchema(z).nullable(), aliases: z.array(z.string()), usedByAliases: z.array(z.string()),
       unmappedPorts: z.array(z.object({ port: z.string(), reason: z.string(), source: sourceLocationSchema(z) }).strict()),
       uses: z.array(z.object({
-        kind: z.enum(["part", "state", "prose", "contrast", "port"]),
+        kind: z.enum(["contrast", "port"]),
         component: z.string().nullable(), part: z.string().nullable(), state: z.string().nullable(), variant: z.string().nullable(),
         surface: z.string().nullable(), nativeKey: z.string().nullable(), port: z.string().nullable(),
         source: sourceLocationSchema(z),

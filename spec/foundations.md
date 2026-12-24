@@ -108,7 +108,7 @@ This table describes the 4.x tokens. For 5.0, the rules in `spec/rules/` apply w
 | expanded / collapsed | SVG chevron rotated 0 / 90° within the motion budget | `aria-expanded` |
 | current | 2px `border.selected-indicator` and `text.bright` | indicator bar |
 | drop-target / dragging | dashed `interaction.drop-target` border; `interaction.marquee` fill | dashed pattern |
-| scrollbar (D-046) | `interaction.scrollbar.track` (`#000000`) with `interaction.scrollbar.thumb` (`#c81a1a`) and `interaction.scrollbar.thumb-hover` (`#9e231f`, darker, D-047) on hover/active where the engine exposes thumb states; the rest thumb meets the 3:1 non-text floor on the track and the hover colour is a waived supplementary cue; 12px square bar in engines without `scrollbar-color` and `scrollbar-width: thin` (`spec/components/scrollbar.md`) | native scroll thumb geometry, keyboard scroll and system colours under `forced-colors: active` |
+| scrollbar (D-046) | `interaction.scrollbar.track` (`#000000`) with `interaction.scrollbar.thumb` (`#c81a1a`) and `interaction.scrollbar.thumb-hover` (`#9e231f`, darker, D-047) on hover/active where the engine exposes thumb states; the rest thumb meets the 3:1 non-text floor on the track and the hover colour is a waived supplementary cue; 12px square bar in engines without `scrollbar-color` and `scrollbar-width: thin` (rule `scroll.bar`) | native scroll thumb geometry, keyboard scroll and system colours under `forced-colors: active` |
 
 Rules that apply everywhere:
 
@@ -303,7 +303,7 @@ reveals) behaves the same way (D-042):
   Ctrl+wheel and pinch stay the browser's zoom.
 - **A click pins it.** A click, tap or Enter on a trigger whose helper
   overflows or holds a link or control pins it. A pinned helper is a popover
-  (`spec/components/popover.md`): it stops following, takes pointer events and
+  (`J3Popover`): it stops following, takes pointer events and
   text selection, its links work, it shows a close button (×) and focus moves
   into it, drawing the container focus ring for keyboard focus. Escape and
   the close button close it and return focus to the trigger (or, for a

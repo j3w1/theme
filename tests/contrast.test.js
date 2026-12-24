@@ -74,7 +74,7 @@ test("translucent colours are composited over the surface before measuring", () 
 
 test("every declared pair passes or carries a waiver, and waivers are decorative only", async () => {
   const tokens = await validateTokens();
-  const pairs = await validateContrast({ ...tokens, components: [] });
+  const pairs = await validateContrast(tokens);
   assert.ok(pairs.length >= 50);
   for (const pair of pairs) {
     if (!pair.pass) {
@@ -82,8 +82,23 @@ test("every declared pair passes or carries a waiver, and waivers are decorative
       assert.equal(pair.kind, "ui", "only decorative graphics may be waived");
     }
   }
-  const declared = await loadDeclaredPairs({ ...tokens, components: [] });
+  const declared = await loadDeclaredPairs(tokens);
   assert.equal(declared.length, pairs.length);
+});
+
+test("D-046 the scrollbar thumb passes on its track; only its hover is waived, under D-047", async () => {
+  const pairs = await loadDeclaredPairs(await validateTokens());
+  const onTrack = (role) => pairs.find((pair) => pair.fgPath === `color.interaction.scrollbar.${role}` && pair.bgPath === "color.interaction.scrollbar.track");
+  const thumb = onTrack("thumb");
+  assert.ok(thumb && thumb.pass && thumb.waiver === null, "scrollbar thumb on track passes without a waiver");
+  const hover = onTrack("thumb-hover");
+  assert.ok(hover && /D-047/.test(hover.waiver ?? ""), "scrollbar thumb hover on track is below the floor only under the D-047 waiver");
+});
+
+test("waiver reasons carry no computed ratios that can become stale", async () => {
+  const waived = (await loadDeclaredPairs(await validateTokens())).filter((pair) => pair.waiver);
+  assert.ok(waived.length > 0);
+  for (const pair of waived) assert.doesNotMatch(pair.waiver, /\d+\.\d+:1/, `${pair.label}: computed measurements belong in the report`);
 });
 
 test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0 contrast floors", async () => {

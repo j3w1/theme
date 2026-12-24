@@ -227,12 +227,8 @@
         "decisions": {
           "type": "string"
         },
-        "families": {
+        "rules": {
           "type": "string"
-        },
-        "componentsDir": {
-          "type": "string",
-          "pattern": "\\/$"
         }
       },
       "required": [
@@ -241,8 +237,7 @@
         "accessibility",
         "portability",
         "decisions",
-        "families",
-        "componentsDir"
+        "rules"
       ],
       "additionalProperties": false
     },

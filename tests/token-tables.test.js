@@ -129,7 +129,7 @@ test("write-mode preflight leaves every output untouched when a font is rejected
       return encoding ? bytes.toString(encoding) : bytes;
     };
     const outputs = gitFiles().filter((path) =>
-      /^(exports\/|schemas\/json\/|ports\/|site\/src\/styles\/tokens.generated.css$|README.md$|agents\/consume.md$)/.test(path));
+      /^(exports\/|schemas\/json\/|ports\/|README.md$|agents\/consume.md$)/.test(path));
     const hashes = new Map();
     for (const path of outputs) {
       const full = join(repoRoot, path);

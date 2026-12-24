@@ -46,6 +46,26 @@ test("semantic syntax stays readable inside an editor selection", () => {
   }
 });
 
+test("D-041 comments and types stay readable inside an editor selection", () => {
+  const selection = hexOf("default", "color.code.selection-bg");
+  for (const role of ["comment", "type"]) {
+    const ratio = contrast(hexOf("default", `color.code.syntax.${role}`), selection);
+    assert.ok(ratio >= 4.5, `${role} in the selection: ${ratio.toFixed(2)}:1`);
+  }
+});
+
+test("D-027 the ordinary focus ring reaches 3:1 on a selection fill, and the container ring on the primary fill", () => {
+  for (const [ring, fill] of [
+    ["color.interaction.focus.ring", "color.interaction.selection.bg"],
+    ["color.interaction.focus.ring-container", "color.action.primary.bg"],
+    ["color.v5.focus", "color.v5.selected"],
+    ["color.v5.focus", "color.v5.selection"],
+  ]) {
+    const ratio = contrast(hexOf("default", ring), hexOf("default", fill));
+    assert.ok(ratio >= 3, `${ring} on ${fill}: ${ratio.toFixed(2)}:1`);
+  }
+});
+
 test("D-041 prompt uses true black and rose text, while heritage keeps its original pair", () => {
   assert.equal(hexOf("default", "color.terminal.prompt-bg"), "#000000");
   assert.equal(hexOf("default", "color.terminal.prompt-text"), "#ffa2a7");

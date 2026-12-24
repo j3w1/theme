@@ -394,12 +394,10 @@ test("the shared privacy guard is opt-in and keeps unhydrated markup in layout",
   assert.deepEqual(rules[0].nodes.map(({ prop, value }) => [prop, value]), [["visibility", "hidden"]]);
 });
 
-test("generated token stylesheets are fully layered inside @layer j3.tokens", async () => {
-  for (const rel of ["exports/tokens.css", "site/src/styles/tokens.generated.css"]) {
-    const css = await readText(rel);
-    assert.deepEqual(collectLayers(css), ["j3.tokens"], `${rel} layers`);
-    assert.deepEqual(findPrefixViolations(css), [], `${rel} violations`);
-  }
+test("the generated token stylesheet is fully layered inside @layer j3.tokens", async () => {
+  const css = await readText("exports/tokens.css");
+  assert.deepEqual(collectLayers(css), ["j3.tokens"], "exports/tokens.css layers");
+  assert.deepEqual(findPrefixViolations(css), [], "exports/tokens.css violations");
 });
 
 const distStylesPath = "packages/ui/dist/styles.css";

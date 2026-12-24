@@ -100,7 +100,7 @@ function results(p) {
 
 for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
   ["docs", ["AGENTS.md", "docs/ci.md"], []],
-  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/components/button.md", "exports/components/button.json", "exports/digests.json", "exports/theme.full.md"], []],
+  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/rules/actions.md", "exports/ui/contracts/j3button.json", "exports/digests.json", "exports/theme.full.md"], []],
   ["one port", ["ports/warp/dist/j3w1.yaml"], ["warp"]],
   ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"]],
   ["agent host map", ["ports/codex/host.json"], ["codex", "orca"]],
