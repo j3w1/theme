@@ -195,8 +195,11 @@ watch(
   { immediate: true, flush: "post" },
 );
 
-// A page kept by KeepAlive takes its open palette along, so the page shown next must scroll.
-onDeactivated(hideDialog);
+// A page kept by KeepAlive takes its open palette along, so the page shown next must scroll and keep its own focus.
+onDeactivated(() => {
+  previousFocus = null;
+  hideDialog();
+});
 onActivated(() => {
   if (props.open && !specimen) void showDialog();
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useModel, useTemplateRef, watch } from "vue";
+import { computed, onUnmounted, ref, useModel, useTemplateRef, watch, watchPostEffect } from "vue";
 import { useSelectable } from "../config";
 import {
   gridPoint, groupDraft, numberFieldDefaults, numberText, ungroup,
@@ -28,7 +28,6 @@ const formId = computed(() => attrs.control.value.form as string | undefined);
 // v-model as defineModel does it: a bound value follows the parent, an unbound one keeps its own.
 const model = useModel(props, "modelValue");
 const value = computed(() => model.value ?? props.min);
-const initial = value.value;
 const configurationError = computed(() => {
   if (!Number.isFinite(props.min) || !Number.isFinite(props.max)) return "Bounds must be finite.";
   if (props.min > props.max) return "Minimum must not exceed maximum.";
@@ -40,7 +39,7 @@ const draft = ref(numberText(value.value));
 const problem = ref(false);
 const read = computed(() => point(draft.value));
 const valid = computed(() => read.value !== undefined);
-const plain = computed(() => String(read.value ?? ungroup(draft.value)));
+const plain = computed(() => ungroup(read.value === undefined ? draft.value : numberText(read.value)));
 const decimal = computed(() => !Number.isInteger(props.min) || !Number.isInteger(props.step));
 const digits = computed(() => {
   const places = Math.max(...[props.min, props.step].map(n => numberText(n).split(".")[1]?.length ?? 0));
@@ -105,23 +104,26 @@ function set(next: number | undefined) {
   syncNative();
   model.value = next;
 }
-// The browser would only empty the visible text. Its reset follows this event and writes defaultValue.
-function reset(event: Event) {
-  const el = input.value;
-  if (!el || event.defaultPrevented || event.target !== el.form) return;
-  const next = point(numberText(initial)) ?? value.value;
-  draft.value = el.defaultValue = numberText(next);
-  problem.value = false;
-  syncNative();
-  model.value = next;
-}
-// Listening at the root finds the form also when a form attribute names it, and after the app's own reset listeners.
-let root: Node | undefined;
-onMounted(() => {
-  root = input.value?.getRootNode();
-  root?.addEventListener("reset", reset);
+// A native reset only empties the visible text. After it a bound field shows its model again, which is also the app's own
+// answer to the reset; an unbound one goes back to its first value. Capture and the task let every listener act first.
+watchPostEffect(onCleanup => {
+  const root = input.value?.getRootNode();
+  if (!root) return;
+  function reset(event: Event) {
+    const form = input.value?.form;
+    // A scripted "reset" event resets nothing.
+    if (!form || event.target !== form || !event.isTrusted) return;
+    setTimeout(() => {
+      if (event.defaultPrevented || !input.value) return;
+      if (props.modelValue === undefined) model.value = point(numberText(props.min));
+      draft.value = numberText(value.value);
+      problem.value = false;
+      syncNative();
+    });
+  }
+  root.addEventListener("reset", reset, true);
+  onCleanup(() => root.removeEventListener("reset", reset, true));
 });
-onUnmounted(() => root?.removeEventListener("reset", reset));
 // A stepper is available exactly when one step in its direction changes the value that way.
 function canStep(direction: number) {
   const next = point(numberText(value.value), direction);

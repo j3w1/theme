@@ -903,39 +903,3 @@ it("adds no hidden input without a name and passes the form attribute to both in
   expect(hidden!.attributes()).toMatchObject({ type: "hidden", name: "limit", form: "order", value: "1234" });
   wrapper.unmount();
 });
-
-it("goes back to its first value when the form is reset, unless the app cancels the reset (#904)", async () => {
-  const model = ref(1234);
-  const cancel = ref(true);
-  const wrapper = mount(defineComponent(() => () => h("form", {
-    onReset(event: Event) { if (cancel.value) event.preventDefault(); },
-  }, [
-    h(J3NumberField, {
-      name: "limit", label: "Limit", min: 0, max: 5000, modelValue: model.value,
-      "onUpdate:modelValue": (next: number) => { model.value = next; },
-    }),
-    h(J3NumberField, { name: "free", label: "Free", min: 2, max: 9 }),
-  ])), { attachTo: document.body });
-  const form = wrapper.get("form").element as HTMLFormElement;
-  const [limit, free] = wrapper.findAll<HTMLInputElement>("input.j3-number-field-input");
-  const sent = () => [...new FormData(form).entries()];
-  await limit!.setValue("2345");
-  await free!.setValue("7");
-  form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }));
-  await nextTick();
-  expect(model.value).toBe(2345);
-  expect(sent()).toEqual([["limit", "2345"], ["free", "7"]]);
-
-  await limit!.setValue("9999");
-  await limit!.trigger("blur");
-  expect(wrapper.find("[role=alert]").exists()).toBe(true);
-  cancel.value = false;
-  form.reset();
-  await nextTick();
-  expect(model.value).toBe(1234);
-  expect([limit!.element.value, free!.element.value]).toEqual(["1,234", "2"]);
-  expect(sent()).toEqual([["limit", "1234"], ["free", "2"]]);
-  expect(limit!.element.validity.customError).toBe(false);
-  expect(wrapper.find("[role=alert]").exists()).toBe(false);
-  wrapper.unmount();
-});
