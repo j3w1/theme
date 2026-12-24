@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import {
   J3Code, J3DiffView, J3List, J3MessageList, J3Panel, J3Prose, J3Status, J3Tabs, J3Terminal,
   type J3DiffLine, type J3MessageItem, type J3TerminalLine,
@@ -47,6 +47,8 @@ const orders = [
   { id: "R16", label: "Shelf markers", count: 42, state: "ok" },
 ];
 const tab = ref("Queue");
+// As v1.38: a code block, terminal, panel or diff has its own frame, so the sample around it has none.
+const framed = computed(() => ["chat", "note"].includes(sample) || (sample === "workspace" && tab.value === "Queue"));
 </script>
 
 <template>
@@ -62,7 +64,7 @@ const tab = ref("Queue");
     </template>
 
     <template #section-preview>
-      <div :class="['docs-theme-sample', { 'is-framed': ['chat', 'reply', 'workspace', 'note'].includes(sample) }]">
+      <div :class="['docs-theme-sample', { 'is-framed': framed }]">
         <template v-if="sample === 'chat' || sample === 'reply'">
           <J3MessageList :messages="messages" label="Sample conversation" :height="220" />
           <J3Code v-if="sample === 'reply'" lang="js" label="js" :text="code" />
