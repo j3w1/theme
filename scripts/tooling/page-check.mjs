@@ -1326,11 +1326,20 @@ export function diffImages(v138Png, sitePng, { PNG, scrollLayerRegion = null }) 
   };
 }
 
+/** The first v1.38 value a fixture needs and did not get. An enabled control has no `disabled` attribute, so null is its value. */
+export function missingCopyInput(copySpec, copy) {
+  for (const [name, { attribute, text }] of Object.entries(copySpec ?? {})) {
+    if ((copy[name] ?? null) !== null || (!text && attribute === "disabled")) continue;
+    return `kit.copy.${name} produced null (${text ? "textContent" : `attribute ${attribute}`})`;
+  }
+  return null;
+}
+
 /**
  * Extract and strictly validate kit.copy and kit.width values from a loaded v1.38 page (a2.6).
  */
 async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline) {
-  return withDeadline(
+  const extracted = await withDeadline(
     page.evaluate(
       ({ selector, parts, copySpec, wantWidth, hash }) => {
         const root = document.querySelector(selector);
@@ -1363,14 +1372,6 @@ async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining,
             };
           }
           const val = (text ? node.textContent : node.getAttribute(attribute)) ?? null;
-          if (val === null) {
-            return {
-              ok: false,
-              error: `kit.copy.${name} produced null (${text ? "textContent" : `attribute ${attribute}`}) on #${hash}`,
-              copy: {},
-              containerWidth: null,
-            };
-          }
           copy[name] = val;
         }
         let containerWidth = null;
@@ -1414,6 +1415,8 @@ async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining,
     remaining(),
     "v138-extract-inputs",
   );
+  const missing = extracted.ok ? missingCopyInput(extractSpec.copySpec, extracted.copy) : null;
+  return missing ? { ...extracted, ok: false, error: `${missing} on #${v138Hash}` } : extracted;
 }
 
 /**
