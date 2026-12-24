@@ -218,9 +218,9 @@ export default {
           "v138Size": "1536x332",
           "kitSize": "1536x332",
           "v138Sha256": "2c672b4ff1a0a751f00527c467e994950998ea26270f19af1cc361760dd323a5",
-          "kitSha256": "0e5877a581a85eb0534ea0df5ce191879cd7eb2d20dd28397377051dcd596a18",
-          "changed": 317,
-          "maxChannelDelta": 31
+          "kitSha256": "43d5897524ed32cd508ecce62d03dc4780e66c9a228d8def25faa6af76ed7f4f",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1440-dpr2-s1": {
           "v138Size": "1536x390",
@@ -378,9 +378,9 @@ export default {
           "v138Size": "1536x332",
           "kitSize": "1536x332",
           "v138Sha256": "2c672b4ff1a0a751f00527c467e994950998ea26270f19af1cc361760dd323a5",
-          "kitSha256": "0e5877a581a85eb0534ea0df5ce191879cd7eb2d20dd28397377051dcd596a18",
-          "changed": 317,
-          "maxChannelDelta": 31
+          "kitSha256": "43d5897524ed32cd508ecce62d03dc4780e66c9a228d8def25faa6af76ed7f4f",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1280-dpr2-s1": {
           "v138Size": "1536x390",
@@ -538,9 +538,9 @@ export default {
           "v138Size": "1496x332",
           "kitSize": "1496x332",
           "v138Sha256": "ae790f9a2201a2c7a3881ac275b92e70eeed7ebb61af987264979fc97895988f",
-          "kitSha256": "984bbab0f3ace632a8c4d8fa740d2e0017c806e51264252e88f4877c43ceaa2e",
-          "changed": 317,
-          "maxChannelDelta": 31
+          "kitSha256": "bfea629908eab0d7d1999781632d2af44b34a5a54e55f6c47daba0377789abd5",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1024-dpr2-s1": {
           "v138Size": "1496x390",
@@ -698,9 +698,9 @@ export default {
           "v138Size": "784x578",
           "kitSize": "784x578",
           "v138Sha256": "36d6b662f8657cf0cefa9ccd04c0bb4ceaba14f59251b4b9ec415f4aea93b9ad",
-          "kitSha256": "9e66595d07cf8383f328c62ac181063fd8c9b635b910cd51e64293583a716a37",
-          "changed": 317,
-          "maxChannelDelta": 31
+          "kitSha256": "7d4592eeebfb169d077a746f6a88768420657b45a0fa6374794333b8fce89f63",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w412-dpr2-s1": {
           "v138Size": "784x678",
@@ -858,9 +858,9 @@ export default {
           "v138Size": "792x578",
           "kitSize": "792x578",
           "v138Sha256": "d9422f94b029ac35d916099ecf2cad4f23a2f8449030a6c0e6224da138849d1a",
-          "kitSha256": "fd5aa462170802da19c615e6cb5fee1150f53db7781f1070c1493d3af452e042",
-          "changed": 317,
-          "maxChannelDelta": 31
+          "kitSha256": "4bdd4612f2198c23a86fb71c39fe885381ff8b1e8bb20655de58ecb9702dd3d0",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w412-touch-dpr2-s1": {
           "v138Size": "792x678",
@@ -2399,9 +2399,9 @@ export default {
           "v138Size": "1536x354",
           "kitSize": "1536x354",
           "v138Sha256": "f89a2f27eb2075e5141d6b78228e74fbdea235bad511183a6ac06b4d539559cf",
-          "kitSha256": "c5dc2420c0f402be7c29213df71113d54e4efad0ca216b3a06688416120a0b5a",
-          "changed": 500,
-          "maxChannelDelta": 31
+          "kitSha256": "6aaf148dea5b75b492790803231b6e7a4c0b61769c45812890a9a42a7888ddaa",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1440-dpr2-s1": {
           "v138Size": "1536x406",
@@ -2527,9 +2527,9 @@ export default {
           "v138Size": "1536x354",
           "kitSize": "1536x354",
           "v138Sha256": "f89a2f27eb2075e5141d6b78228e74fbdea235bad511183a6ac06b4d539559cf",
-          "kitSha256": "c5dc2420c0f402be7c29213df71113d54e4efad0ca216b3a06688416120a0b5a",
-          "changed": 500,
-          "maxChannelDelta": 31
+          "kitSha256": "6aaf148dea5b75b492790803231b6e7a4c0b61769c45812890a9a42a7888ddaa",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1280-dpr2-s1": {
           "v138Size": "1536x406",
@@ -2655,9 +2655,9 @@ export default {
           "v138Size": "1496x354",
           "kitSize": "1496x354",
           "v138Sha256": "8c4c75a8f71a69320188b1db49a8640ae7734d9c1a929491c18b79ecb8229545",
-          "kitSha256": "49291817ce286b3a2249001337626b8598dc8d8ffe519f2538d959138eecf685",
-          "changed": 500,
-          "maxChannelDelta": 31
+          "kitSha256": "8603f01d015e58fff2dbabbb135760516e166bca9c430997beb266e09fba4dfb",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1024-dpr2-s1": {
           "v138Size": "1496x406",
@@ -2783,9 +2783,9 @@ export default {
           "v138Size": "784x716",
           "kitSize": "784x716",
           "v138Sha256": "15e0f001edadcf11c53129dcbea600f41858c609ce0fe761738e6024626ccdcf",
-          "kitSha256": "a182c747441a0ba149ec3ef7d75fe3cf894cd9831d81d8ee5713740b537a1f53",
-          "changed": 500,
-          "maxChannelDelta": 31
+          "kitSha256": "e2327ab7700fe34b4c5e76c09c2eac362cc8ae80903139eb4376ee8bfa313fb6",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w412-dpr2-s1": {
           "v138Size": "784x794",
@@ -2919,9 +2919,9 @@ export default {
           "v138Size": "792x716",
           "kitSize": "792x716",
           "v138Sha256": "3258fc54c3dfe84d47b81574c0b309ac48c3f9fe91a098267fe7e7d9bcab74ad",
-          "kitSha256": "66b3b2fd20c3f895a71044722477b9530493b89c68ec5e5feea93cd778149b6d",
-          "changed": 500,
-          "maxChannelDelta": 31
+          "kitSha256": "4beac5a0a2f6fae2e352c290c394315c5ad8cb2458b7f3f2f94acee5d4ff592a",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w412-touch-dpr2-s1": {
           "v138Size": "792x794",
@@ -3241,9 +3241,9 @@ export default {
           "v138Size": "1536x354",
           "kitSize": "1536x354",
           "v138Sha256": "8be4af327220708d3e130cd1a00c5ca65709d5de8679092372bebabac938dfe2",
-          "kitSha256": "1a3c3f1382d93dfa3e7c2d019b1da78fcb5e16ac7a36088fb4fdd703a45a3570",
-          "changed": 568,
-          "maxChannelDelta": 31
+          "kitSha256": "258d43e64c2629a02c5f3206205987274592667ee2e60f0cceb2d0c612bdc7d8",
+          "changed": 291,
+          "maxChannelDelta": 5
         },
         "w1440-dpr2-s1": {
           "v138Size": "1536x406",
@@ -3401,9 +3401,9 @@ export default {
           "v138Size": "1536x354",
           "kitSize": "1536x354",
           "v138Sha256": "8be4af327220708d3e130cd1a00c5ca65709d5de8679092372bebabac938dfe2",
-          "kitSha256": "1a3c3f1382d93dfa3e7c2d019b1da78fcb5e16ac7a36088fb4fdd703a45a3570",
-          "changed": 568,
-          "maxChannelDelta": 31
+          "kitSha256": "258d43e64c2629a02c5f3206205987274592667ee2e60f0cceb2d0c612bdc7d8",
+          "changed": 291,
+          "maxChannelDelta": 5
         },
         "w1280-dpr2-s1": {
           "v138Size": "1536x406",
@@ -3561,9 +3561,9 @@ export default {
           "v138Size": "1496x354",
           "kitSize": "1496x354",
           "v138Sha256": "b8e77966333d5f816fa77afd0fb538adc866d9b4b1e898c2535592da12f9d94d",
-          "kitSha256": "83f88dc02abaefdb68df0d957221044f9da83599b1b2ff660ed0af0040b09ef6",
-          "changed": 568,
-          "maxChannelDelta": 31
+          "kitSha256": "9324ce4fc0defd6872c71dd6e921b67ad55983a133b0c1c681bcef0fcf24dd3c",
+          "changed": 291,
+          "maxChannelDelta": 5
         },
         "w1024-dpr2-s1": {
           "v138Size": "1496x406",
@@ -3721,9 +3721,9 @@ export default {
           "v138Size": "784x716",
           "kitSize": "784x716",
           "v138Sha256": "cb7eba30d18299146a28237d2832e7bfc352b53ef1545f805820d955147fc78c",
-          "kitSha256": "03a887f17d7f5f40385d5fc81932b5e390b6e423ce964c552aec6b2ca35d8759",
-          "changed": 568,
-          "maxChannelDelta": 31
+          "kitSha256": "f3f8c81a8cf412c208f85642a60ba1751d60d46ab6efa4eb9edbb1cb20d60ef4",
+          "changed": 291,
+          "maxChannelDelta": 5
         },
         "w412-dpr2-s1": {
           "v138Size": "784x796",
@@ -3881,9 +3881,9 @@ export default {
           "v138Size": "792x716",
           "kitSize": "792x716",
           "v138Sha256": "0f897a3aefc530aadcea0096eed4057692bfe478a5d1b28b8e560587035ff516",
-          "kitSha256": "9e4402cea52fd7c5e9f9bdcfbc0bcaf2a26bcd586f5ab8de20253e030e9f412c",
-          "changed": 568,
-          "maxChannelDelta": 31
+          "kitSha256": "12ab704016925796e788ae56323973e3fe9a1f364b6bcbf62c5cf621e9aba8de",
+          "changed": 291,
+          "maxChannelDelta": 5
         },
         "w412-touch-dpr2-s1": {
           "v138Size": "792x764",
@@ -4026,9 +4026,9 @@ export default {
           "v138Size": "1536x354",
           "kitSize": "1536x354",
           "v138Sha256": "8a904d2ebebe652686d97826a758ddcaecb7f4233a9f410eba291f3bc1f52a91",
-          "kitSha256": "f9b74a421462ba35a559b43b9bc8e0db290d809c5559abc6a7b5da6d46ca3005",
-          "changed": 405,
-          "maxChannelDelta": 31
+          "kitSha256": "eb6015889ba4afea69dc3399eeb70067c1c5ed36517b5d10ab5a261a0d01b147",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1440-dpr2-s1": {
           "v138Size": "1536x406",
@@ -4154,9 +4154,9 @@ export default {
           "v138Size": "1536x354",
           "kitSize": "1536x354",
           "v138Sha256": "8a904d2ebebe652686d97826a758ddcaecb7f4233a9f410eba291f3bc1f52a91",
-          "kitSha256": "f9b74a421462ba35a559b43b9bc8e0db290d809c5559abc6a7b5da6d46ca3005",
-          "changed": 405,
-          "maxChannelDelta": 31
+          "kitSha256": "eb6015889ba4afea69dc3399eeb70067c1c5ed36517b5d10ab5a261a0d01b147",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1280-dpr2-s1": {
           "v138Size": "1536x406",
@@ -4282,9 +4282,9 @@ export default {
           "v138Size": "1496x354",
           "kitSize": "1496x354",
           "v138Sha256": "df65f33bf8cf018a40eb4600dd114576ec6cc43fedb27fe0bfe4877465de3ee4",
-          "kitSha256": "54d87b81241f6667599e463a784911b5e52f453396a79be4fdb9083bd9f5f099",
-          "changed": 405,
-          "maxChannelDelta": 31
+          "kitSha256": "498f772bb6ddee28cbf86ef60af044cf469d3b94312662bafe9a126e9b3883eb",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w1024-dpr2-s1": {
           "v138Size": "1496x406",
@@ -4434,9 +4434,9 @@ export default {
           "v138Size": "784x716",
           "kitSize": "784x716",
           "v138Sha256": "c97c5c7fe379f23f50040c0e52dd1ea250e53fd64563dbed08e6e5a2a0e0cab1",
-          "kitSha256": "82b2f0301e47296db39728e4dc21168bb6b5e9a466df3e9f8880de3e86546099",
-          "changed": 405,
-          "maxChannelDelta": 31
+          "kitSha256": "debd92c7c98816485b0951519fc51c7c4bd6d8919b719312651dcfe94eda828c",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w412-dpr2-s1": {
           "v138Size": "784x764",
@@ -4594,9 +4594,9 @@ export default {
           "v138Size": "792x716",
           "kitSize": "792x716",
           "v138Sha256": "15ee312066e19bde05b81fd265a9261b703ff31c95ea20ee2a6409b93e387106",
-          "kitSha256": "17ffeb719349d2940074c9f94f74584ac34400cb06273fff5308bc8154e8a3b5",
-          "changed": 405,
-          "maxChannelDelta": 31
+          "kitSha256": "5b39f3464594bff450be8c9c6dd4ea7802c92f614e95d5b394a5aa4e9cfe4991",
+          "changed": 172,
+          "maxChannelDelta": 5
         },
         "w412-touch-dpr2-s1": {
           "v138Size": "792x764",

@@ -72,6 +72,8 @@
   .j3-stat-list .j3-sl-dl {
     margin: 0;
     display: grid;
+    /* Rows never grow past the card: an amount wider than it scrolls inside (issue 587, as Analyst A268 for the cash flow totals). */
+    grid-template-columns: minmax(0, 1fr);
   }
   .j3-stat-list .j3-sl-row {
     display: flex;
