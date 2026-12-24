@@ -93,6 +93,9 @@ describe("J3CommandPalette", () => {
     expect(options[0]!.find(".j3-command-palette-label").text()).toBe("Open tokens");
     expect(options[0]!.find(".j3-command-palette-details").text()).toBe("Foundations › Tokens");
     expect(options[0]!.findAll(".j3-command-palette-option-keys kbd").map(k => k.text())).toEqual(["↵"]);
+    // Every key in the palette is the kit's own, never copied markup.
+    expect(root.findAll("kbd").map(k => k.attributes("data-j3-cmp"))).toEqual(Array(5).fill("J3Kbd"));
+    expect(options[0]!.get("kbd").attributes("data-j3-selectable")).toBe("false");
 
     expect(root.find("[role='status']").exists()).toBe(false);
     expect(root.find(".j3-command-palette-footer .j3-command-palette-keys").text()).toContain("Move");

@@ -24,17 +24,17 @@ const fill=page=>page.locator('.suggestion, .details, .iconContainer, .title, .s
 test('Search result fill follows hover and selection without separate child rectangles',verification({component:'list',category:'appearance',states:['default','hover','selected'],variants:[],note:'Generated Search WebView CSS on synthetic markup. Covers hover exit, selection, selected hover and deselection; does not exercise native Search admission or host navigation.'}),async({page})=>{
  await page.setContent(specimen);
  const row=page.getByRole('option'),outside=page.getByRole('button',{name:'Outside'});
- await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.surface.canvas')));
- await row.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.interaction.hover.bg')));
- await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.surface.canvas')));
+ await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.canvas')));
+ await row.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.hover')));
+ await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.canvas')));
  await row.evaluate(element=>element.setAttribute('aria-selected','true'));
- expect(await fill(page)).toEqual(Array(5).fill(color('color.interaction.selection.bg')));
- await row.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.interaction.selection.bg')));
+ expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.select')));
+ await row.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.select')));
  for(const selector of ['.title','.secondaryText'])
-  expect(await page.locator(selector).evaluate(element=>getComputedStyle(element).color)).toBe(color('color.interaction.selection.text'));
+  expect(await page.locator(selector).evaluate(element=>getComputedStyle(element).color)).toBe(color('color.v5.heading'));
  expect(await row.evaluate(element=>getComputedStyle(element,'::before').content)).toBe('none');
  await row.evaluate(element=>element.setAttribute('aria-selected','false'));
- await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.surface.canvas')));
+ await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.canvas')));
  await expect(row).toHaveAttribute('aria-selected','false');await expect(row).toHaveAttribute('tabindex','0');
 });
 
@@ -43,14 +43,14 @@ test('Search selection retains the control focus ring and preview retains its co
  const row=page.getByRole('option');await row.evaluate(element=>element.setAttribute('aria-selected','true'));
  await page.keyboard.press('Tab');await expect(row).toBeFocused();
  const outline=locator=>locator.evaluate(element=>{const style=getComputedStyle(element);return {color:style.outlineColor,width:style.outlineWidth,offset:style.outlineOffset,style:style.outlineStyle};});
- expect(await outline(row)).toEqual({color:color('color.interaction.focus.ring'),width:dimension('border.width.default'),offset:dimension('focus.offset'),style:'dashed'});
- expect(await fill(page)).toEqual(Array(5).fill(color('color.interaction.selection.bg')));
+ expect(await outline(row)).toEqual({color:color('color.v5.focus'),width:dimension('v5.size.hair'),offset:'-2px',style:'solid'});
+ expect(await fill(page)).toEqual(Array(5).fill(color('color.v5.select')));
  await page.keyboard.press('Tab');await expect(page.getByRole('button',{name:'Outside'})).toBeFocused();
  await page.keyboard.press('Tab');const preview=page.locator('.previewContainer');await expect(preview).toBeFocused();
- expect(await outline(preview)).toEqual({color:color('color.interaction.focus.ring-container'),width:dimension('border.width.emphasis'),offset:dimension('focus.offset-container'),style:'solid'});
+ expect(await outline(preview)).toEqual({color:color('color.v5.focus'),width:dimension('v5.size.hair'),offset:'-2px',style:'solid'});
  await page.emulateMedia({forcedColors:'active'});
  expect(await preview.evaluate(element=>getComputedStyle(element).forcedColorAdjust)).toBe('auto');
- expect((await outline(preview)).color).not.toBe(color('color.interaction.focus.ring-container'));
+ expect((await outline(preview)).color).not.toBe(color('color.v5.focus'));
 });
 
 for(const layout of ['outer-container','inner-container','class-selection']) {
@@ -68,26 +68,26 @@ for(const layout of ['outer-container','inner-container','class-selection']) {
   const backgrounds=()=>page.locator('#result,#inner,.details,.iconContainer,.title,.secondaryText').evaluateAll(elements=>elements.map(element=>getComputedStyle(element).backgroundColor));
   const frame=()=>row.evaluate(element=>{const style=getComputedStyle(element);return {width:style.borderTopWidth,leadingWidth:style.borderInlineStartWidth,color:style.borderTopColor,leadingColor:style.borderInlineStartColor,style:style.borderTopStyle,radius:style.borderRadius};});
   await outside.hover();
-  expect(await backgrounds()).toEqual(Array(6).fill(color('color.surface.canvas')));
+  expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.canvas')));
   const before=await row.boundingBox();
-  await row.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.interaction.hover.bg')));
-  await outside.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.surface.canvas')));
+  await row.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.hover')));
+  await outside.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.canvas')));
   await row.evaluate((element,kind)=>{if(kind==='class-selection')element.classList.add('leftPill');else element.setAttribute('aria-selected','true');},layout);
-  expect(await backgrounds()).toEqual(Array(6).fill(color('color.interaction.selection.bg')));
-  expect(await frame()).toEqual({width:dimension('border.width.default'),leadingWidth:dimension('border.width.emphasis'),color:color('color.border.control'),leadingColor:color('color.border.selected-indicator'),style:'solid',radius:dimension('radius.none')});
+  expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.select')));
+  expect(await frame()).toEqual({width:dimension('v5.size.hair'),leadingWidth:'2px',color:color('color.v5.control'),leadingColor:color('color.v5.active'),style:'solid',radius:dimension('radius.none')});
   expect(await row.boundingBox()).toEqual(before);
   expect(await page.locator('#inner').evaluate(element=>getComputedStyle(element).borderTopStyle)).toBe('none');
-  await row.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.interaction.selection.bg')));
+  await row.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.select')));
   await row.evaluate(element=>element.classList.add('leftPill'));
   expect(await row.evaluate(element=>getComputedStyle(element,'::before').content)).toBe('none');
-  for(const selector of ['.title','.secondaryText'])expect(await page.locator(selector).evaluate(element=>getComputedStyle(element).color)).toBe(color('color.interaction.selection.text'));
+  for(const selector of ['.title','.secondaryText'])expect(await page.locator(selector).evaluate(element=>getComputedStyle(element).color)).toBe(color('color.v5.heading'));
   await page.keyboard.press('Tab');await expect(row).toBeFocused();
-  expect(await row.evaluate(element=>{const style=getComputedStyle(element);return {color:style.outlineColor,width:style.outlineWidth,offset:style.outlineOffset,style:style.outlineStyle};})).toEqual({color:color('color.interaction.focus.ring'),width:dimension('border.width.default'),offset:dimension('focus.offset'),style:'dashed'});
-  expect(await backgrounds()).toEqual(Array(6).fill(color('color.interaction.selection.bg')));
+  expect(await row.evaluate(element=>{const style=getComputedStyle(element);return {color:style.outlineColor,width:style.outlineWidth,offset:style.outlineOffset,style:style.outlineStyle};})).toEqual({color:color('color.v5.focus'),width:dimension('v5.size.hair'),offset:'-2px',style:'solid'});
+  expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.select')));
   // Explicit ARIA deselection defeats a stale host pill class.
   await row.evaluate(element=>element.setAttribute('aria-selected','false'));
-  await outside.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.surface.canvas')));
-  expect((await frame()).color).toBe(color('color.surface.canvas'));
+  await outside.hover();expect(await backgrounds()).toEqual(Array(6).fill(color('color.v5.canvas')));
+  expect((await frame()).color).toBe(color('color.v5.canvas'));
   expect(await row.boundingBox()).toEqual(before);
  });
 }
@@ -99,14 +99,14 @@ test('Search nested paint layers follow their result state',verification({compon
  );
  const row=page.getByRole('option'),outside=page.getByRole('button',{name:'Outside'});
  const fills=()=>page.locator('.suggestion,.hostPaintLayer,.iconContainer,.title,.secondaryText').evaluateAll(elements=>elements.map(element=>getComputedStyle(element).backgroundColor));
- await outside.hover();expect(await fills()).toEqual(Array(6).fill(color('color.surface.canvas')));
- await row.hover();expect(await fills()).toEqual(Array(6).fill(color('color.interaction.hover.bg')));
- await outside.hover();expect(await fills()).toEqual(Array(6).fill(color('color.surface.canvas')));
+ await outside.hover();expect(await fills()).toEqual(Array(6).fill(color('color.v5.canvas')));
+ await row.hover();expect(await fills()).toEqual(Array(6).fill(color('color.v5.hover')));
+ await outside.hover();expect(await fills()).toEqual(Array(6).fill(color('color.v5.canvas')));
  await row.evaluate(element=>element.setAttribute('aria-selected','true'));
- expect(await fills()).toEqual(Array(6).fill(color('color.interaction.selection.bg')));
- await row.hover();expect(await fills()).toEqual(Array(6).fill(color('color.interaction.selection.bg')));
+ expect(await fills()).toEqual(Array(6).fill(color('color.v5.select')));
+ await row.hover();expect(await fills()).toEqual(Array(6).fill(color('color.v5.select')));
  await row.evaluate(element=>element.setAttribute('aria-selected','false'));
- await outside.hover();expect(await fills()).toEqual(Array(6).fill(color('color.surface.canvas')));
+ await outside.hover();expect(await fills()).toEqual(Array(6).fill(color('color.v5.canvas')));
  await page.emulateMedia({forcedColors:'active'});
  expect(await row.evaluate(element=>getComputedStyle(element).forcedColorAdjust)).toBe('auto');
 });
@@ -127,8 +127,8 @@ for(const direction of ['ltr','rtl'])test('Search result frame stays inside a cl
  await row.evaluate(element=>element.setAttribute('aria-selected','true'));await assertVisible();
  const frame=await row.evaluate(element=>{const s=getComputedStyle(element);return {left:s.borderLeftStyle,right:s.borderRightStyle,leftColor:s.borderLeftColor,rightColor:s.borderRightColor,leftWidth:s.borderLeftWidth,rightWidth:s.borderRightWidth};});
  expect(frame.left).toBe('solid');expect(frame.right).toBe('solid');
- expect(frame[direction==='ltr'?'rightColor':'leftColor']).toBe(color('color.border.control'));
- expect(frame[direction==='ltr'?'rightWidth':'leftWidth']).toBe(dimension('border.width.default'));
+ expect(frame[direction==='ltr'?'rightColor':'leftColor']).toBe(color('color.v5.control'));
+ expect(frame[direction==='ltr'?'rightWidth':'leftWidth']).toBe(dimension('v5.size.hair'));
  await row.hover();await assertVisible();await outside.hover();await assertVisible();
  await row.focus();await assertVisible();await expect(row).toHaveAttribute('tabindex','0');
  await row.evaluate(element=>element.setAttribute('aria-selected','false'));await outside.hover();await assertVisible();
@@ -154,13 +154,13 @@ for(const direction of ['ltr','rtl'])test('Search nested host layer leaves the t
    const y=r.top+r.height/2;
    return {owner:document.elementFromPoint(x,y)===element,margin:getComputedStyle(element.querySelector('.suggContainer')).marginInlineStart};
   },direction);
-  expect(edge.owner).toBe(true);expect(edge.margin).toBe(dimension('space.0'));
+  expect(edge.owner).toBe(true);expect(edge.margin).toBe('0px');
  };
  const fills=()=>page.locator('.suggestion,.suggContainer,.suggDetailsContainer,.details,.title,.secondaryText,.iconContainer').evaluateAll(elements=>elements.map(element=>getComputedStyle(element).backgroundColor));
- await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.surface.canvas')));
- await row.hover();await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.interaction.hover.bg')));
- await outside.hover();await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.surface.canvas')));
- await row.evaluate(element=>element.setAttribute('aria-selected','true'));await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.interaction.selection.bg')));
+ await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.v5.canvas')));
+ await row.hover();await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.v5.hover')));
+ await outside.hover();await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.v5.canvas')));
+ await row.evaluate(element=>element.setAttribute('aria-selected','true'));await assertPainted();expect(await fills()).toEqual(Array(7).fill(color('color.v5.select')));
  const bounds=await row.boundingBox();
  const edgePng=await page.screenshot({scale:'css',clip:{x:direction==='ltr'?bounds.x+bounds.width-1:bounds.x,y:bounds.y+bounds.height/2,width:1,height:1}});
  const pixel=await page.evaluate(async data=>{
@@ -169,12 +169,12 @@ for(const direction of ['ltr','rtl'])test('Search nested host layer leaves the t
   const context=canvas.getContext('2d');context.drawImage(image,0,0);
   return [...context.getImageData(0,0,1,1).data];
  },'data:image/png;base64,'+edgePng.toString('base64'));
- expect(pixel).toEqual([...tokens['color.border.control'].value.components.map(x=>Math.round(x*255)),255]);
+ expect(pixel).toEqual([...tokens['color.v5.control'].value.components.map(x=>Math.round(x*255)),255]);
  await row.hover();await assertPainted();await outside.hover();await assertPainted();
  await page.keyboard.press('Tab');await expect(row).toBeFocused();await assertPainted();
- expect(await row.evaluate(element=>getComputedStyle(element).outlineStyle)).toBe('dashed');
+ expect(await row.evaluate(element=>getComputedStyle(element).outlineStyle)).toBe('solid');
  await row.evaluate(element=>element.setAttribute('aria-selected','false'));await outside.hover();await assertPainted();
- expect(await fills()).toEqual(Array(7).fill(color('color.surface.canvas')));
+ expect(await fills()).toEqual(Array(7).fill(color('color.v5.canvas')));
  expect(await outside.evaluate(element=>getComputedStyle(element).marginInlineStart)).toBe('1px');
  await page.emulateMedia({forcedColors:'active'});await assertPainted();
  expect(await row.evaluate(element=>getComputedStyle(element).forcedColorAdjust)).toBe('auto');
