@@ -1,11 +1,12 @@
 // J3RouteProgress against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
-// Inventory C3 row 31: on #j3routeprogress, the live J3RouteProgress specimen sits inside #example .route-bar-host
-// (idle at rest, inline, 2 px tall, opacity 0); #states renders J3Progress .held-route placeholders instead of
-// J3RouteProgress itself. With P5 (#221) kit.width: "container", parity-progress.ts sizes the relative host to the
-// v1.38 host's measured width across viewports. Because the v1.38 #example specimen is idle at rest and parity.mjs has
-// no click-drive for its external trigger button, active and trickle lack paired v1.38 visual captures here (their
-// active, trickle, finishing, error and reduced-motion phases are verified behaviourally in progress.spec.mjs).
+// Inventory C3 row 31: the live J3RouteProgress specimen sits inside #example .route-bar-host (inline, 2 px tall);
+// #states renders J3Progress .held-route placeholders instead of J3RouteProgress itself. With P5 (#221) kit.width:
+// "container", parity-progress.ts sizes the relative host to the v1.38 host's measured width across viewports.
+// A514: v1.38's "Start route" button starts the bar for trickle; with reduced motion both sides stand still at 48 %.
+// v1.38's page has no J3RouteProgress with a fixed progress, so that isn't compared; progress.spec.mjs covers its
+// behaviour. The error colour isn't compared either: with reduced motion v1.38 hides it again at once.
 const host = "#example .usage-spec[data-example=J3RouteProgress] .route-bar-host > .j3-route-progress";
+const start = "#example .usage-spec[data-example=J3RouteProgress] .j3-cluster > .btn:nth-child(1)";
 const kit = "#parity-route-progress";
 
 export default {
@@ -24,8 +25,10 @@ export default {
   },
   states: {
     idle: { inventory: "Idle (hidden)", drive: "rest", v138: host, kit, props: { state: "idle" } },
-    active: { inventory: "Active (explicit progress)", drive: "rest", v138: host, kit, props: { progress: 54 } },
-    trickle: { inventory: "Trickle (loading)", drive: "rest", v138: host, kit, props: { loading: true } },
+    trickle: {
+      inventory: "Trickle (loading)", drive: "rest", v138: host, kit, props: { loading: true },
+      v138Open: { trigger: start, whenHidden: true },
+    },
   },
   allow: [],
 };
