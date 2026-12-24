@@ -291,6 +291,10 @@ test("component page models load live example source, API rows, and all seven ca
   assert.equal(tabs?.length, 2);
   assert.equal(tabs[0].label, "Script");
   assert.equal(tabs[1].label, "Template");
+
+  const styled = splitExampleTabs(data.pages.j3stat.example.source);
+  assert.deepEqual(styled.map(({ label, lang }) => [label, lang]), [["Script", "ts"], ["Template", "vue"], ["Style", "css"]]);
+  assert.ok(data.pages.j3stat.example.source.includes(styled[2].text) && !/<\/?style/.test(styled[2].text));
 });
 
 test("A60 findLeakedComponentSelectors flags any .j3-* selector and allows pure chrome selectors", () => {
@@ -390,13 +394,14 @@ test("the Icons page lists each icon the kit draws once, with search words in th
   for (const word of ["box", "caja", "纸箱"]) assert.ok(`${carton.en} ${carton.es} ${carton.zh}`.includes(word), word);
 });
 
-test("every example has one script block, so its Script tab is complete", async () => {
+test("every example has one script and one style block, so its Script and Style tabs are complete", async () => {
   const dir = path.join(repoRoot, "packages/ui/examples");
   const files = (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".vue"));
   assert.ok(files.length > 150);
   for (const name of files) {
     const source = await fs.readFile(path.join(dir, name), "utf8");
     assert.ok((source.match(/^<script\b/gm) ?? []).length <= 1, `${name}: a second <script> is missing from the Script tab`);
+    assert.ok((source.match(/^<style\b/gm) ?? []).length <= 1, `${name}: a second <style> is missing from the Style tab`);
   }
   const [script] = splitExampleTabs(await fs.readFile(path.join(dir, "J3Ledger.vue"), "utf8"));
   assert.match(script.text, /import \{ J3Ledger, .*"@j3w1\/ui"/);

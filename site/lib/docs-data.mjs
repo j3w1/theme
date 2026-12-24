@@ -347,8 +347,8 @@ export function buildSearchItems(detailed) {
 }
 
 /**
- * Split a Vue SFC example file into optional Script + Template code tabs for
- * J3ExampleFrame / J3Code (preserving the exact source verbatim).
+ * Split a Vue SFC example file into optional Script + Template code tabs, and a Style tab when it has styles,
+ * for J3ExampleFrame / J3Code (preserving the exact source verbatim).
  */
 export function splitExampleTabs(source) {
   const text = String(source ?? "").trim();
@@ -360,9 +360,11 @@ export function splitExampleTabs(source) {
   const scriptText = scriptMatch[1].trim();
   const templateText = templateMatch[1].trim();
   if (!scriptText || !templateText) return undefined;
+  const styleText = text.match(/^<style\b[^>]*>([\s\S]*?)^<\/style>/m)?.[1].trim();
   return [
     { label: "Script", lang: "ts", text: scriptText },
     { label: "Template", lang: "vue", text: templateText },
+    ...(styleText ? [{ label: "Style", lang: "css", text: styleText }] : []),
   ];
 }
 
