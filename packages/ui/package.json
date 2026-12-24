@@ -85,7 +85,7 @@
   },
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit && vue-tsc -p tsconfig.vitepress.json --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test --config playwright.config.mjs"
   },
