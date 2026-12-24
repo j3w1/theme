@@ -29,7 +29,7 @@ registerMarks({
 
 ## Usage
 
-Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.
+Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks.
 
 ### Do and don't
 

@@ -1656,7 +1656,7 @@ registerMarks({
 
 ## Usage
 
-Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.
+Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks.
 
 ### Do and don't
 
@@ -3733,7 +3733,11 @@ async function save(value: boolean): Promise<void> {
 
 ## Usage
 
-Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.
+Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.
+
+### Styling hooks
+
+Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.
 
 ### Do and don't
 
@@ -3978,7 +3982,11 @@ const options: J3SelectOption<number>[] = [
 
 ## Usage
 
-Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape. Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.
+Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.
+
+### Styling hooks
+
+Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.
 
 ### Do and don't
 
@@ -4118,7 +4126,11 @@ const options = ["Releases", "Components", "Guides", "App themes"];
 
 ## Usage
 
-The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.
+The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.
+
+### Styling hooks
+
+It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.
 
 ### Do and don't
 
@@ -5407,7 +5419,11 @@ const loading = ref(true);
 
 ## Usage
 
-Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).
+Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.
+
+### Styling hooks
+
+As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).
 
 ### Do and don't
 
@@ -5634,7 +5650,11 @@ const sections: J3SidebarNavGroup[] = [
 
 ## Usage
 
-Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset). Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).
+Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open.
+
+### Styling hooks
+
+In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).
 
 ### Do and don't
 
@@ -5866,7 +5886,11 @@ const items = [
 
 ## Usage
 
-Arrow keys move between enabled tabs. Preserve the selected key when counts change. Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.
+Arrow keys move between enabled tabs. Preserve the selected key when counts change.
+
+### Styling hooks
+
+Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.
 
 ### Do and don't
 
@@ -9568,6 +9592,12 @@ function pulse(): void {
 ## Usage
 
 Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.
+
+### Identity colours
+
+Use app colours for graph and map identities. Exclude orange, peach and salmon from 5° to 50°. Exclude blue from 190° to 250°.
+
+Keep Working light blue beside its glyph. Reserve gold for warnings and questions.
 
 ### Do and don't
 
@@ -15880,6 +15910,19 @@ Import from `@j3w1/ui`.
 | `toBlob` | — | `Promise<Blob \| null>` | Resolve a PNG blob at print resolution. |
 | `toSVG` | — | `string` | Return the print-ready SVG string for this label (physical size in mm). |
 
+### Print and export
+
+| Name | Contract |
+| --- | --- |
+| owns | Drawing only. The component never fetches, stores, counts prints or exports files. The parent owns the data, code history, print count and export. A src image is an ordinary image that the browser loads. |
+| print size | barcode: 40 × 20 mm. mark: 148.5 × 105 mm, A6 landscape. widthMm and heightMm override both. |
+| resolution | dpi, 300 by default. The canvas is widthMm × dpi / 25.4 px wide: 472 × 236 px for barcode and 1,754 × 1,240 px for mark. |
+| SVG output | toSVG() returns one SVG string per label, with its size in mm and its viewBox in print pixels. It draws the same bars, text and logo as the canvas. The logo is embedded, so the file needs nothing else. |
+| PNG output | toBlob() resolves a PNG at print resolution with its dpi written in the file, so print dialogs size the label correctly. It resolves null when no label is drawn, and rejects a dpi outside 1 to 1,200. |
+| @media print | The canvas prints at exactly widthMm × heightMm, without its caption. |
+| errors | Invalid input shows its message and emits it with @error. Nothing is drawn. |
+| symbology | CODE128 only. Any other value shows an error. |
+
 ## Tokens
 
 - `--color-v5-danger`
@@ -16896,7 +16939,11 @@ const items = [
 
 ## Usage
 
-Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).
+Keep the current page open until the reader selects a result.
+
+### Styling hooks
+
+A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).
 
 ### Do and don't
 
@@ -17207,7 +17254,11 @@ const text = "# Track parcels\n\nChoose an open shipment.";
 
 ## Usage
 
-Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).
+Offer edit and playground links only when they have a destination.
+
+### Styling hooks
+
+A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).
 
 ### Do and don't
 

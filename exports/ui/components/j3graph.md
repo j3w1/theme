@@ -73,6 +73,12 @@ function pulse(): void {
 
 Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.
 
+### Identity colours
+
+Use app colours for graph and map identities. Exclude orange, peach and salmon from 5° to 50°. Exclude blue from 190° to 250°.
+
+Keep Working light blue beside its glyph. Reserve gold for warnings and questions.
+
 ### Do and don't
 
 - Do: Fit the whole map on first load and keep labels legible.
