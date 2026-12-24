@@ -698,7 +698,8 @@
 
     .j3-ex-head,
     .j3-ex-row {
-      grid-template-columns: minmax(96px, 1fr) minmax(0, min(92px, 32%)) minmax(0, min(64px, 24%));
+      /* v1.38's date and size widths; the name keeps 96 px when the text is scaled (A337). */
+      grid-template-columns: minmax(96px, 1fr) minmax(0, calc(114rem / 13 * 0.8125)) minmax(0, calc(72rem / 13 * 0.8125));
     }
 
     .j3-ex-resize {

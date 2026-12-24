@@ -248,3 +248,34 @@ test("J3FileBrowser has zero horizontal overflow at 1440 px and 412 px and hydra
     await ssrContext.close();
   }
 });
+
+test("J3FileBrowser explorer keeps v1.38's date and size widths on phones and room for the name at 200% text", verification({
+  component: "j3filebrowser",
+  category: "reflow",
+  states: ["explorer", "narrow-container"],
+  variants: ["explorer"],
+  note: "Chromium used grid tracks at 412 and 360 px viewports: date 114 px and size 72 px at normal text; at 200% root text the name keeps at least 96 px and no cell passes the row's edge (A337).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const row = root.locator("#fb-explorer .j3-ex-row").first();
+  const measure = () => row.evaluate((el) => ({
+    columns: getComputedStyle(el).gridTemplateColumns.split(" ").map(parseFloat),
+    overflow: el.scrollWidth - el.clientWidth,
+    past: Math.max(...[...el.children].map((cell) => cell.getBoundingClientRect().right)) - el.getBoundingClientRect().right,
+  }));
+  for (const width of [412, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    const normal = await measure();
+    expect(normal.columns, `${width} px tracks`).toHaveLength(3);
+    expect(normal.columns[0], `${width} px name`).toBeGreaterThanOrEqual(96);
+    expect(normal.columns[1], `${width} px date`).toBeCloseTo(114, 1);
+    expect(normal.columns[2], `${width} px size`).toBeCloseTo(72, 1);
+
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const scaled = await measure();
+    expect(scaled.columns[0], `${width} px name at 200%`).toBeGreaterThanOrEqual(96);
+    expect(scaled.overflow, `${width} px row overflow at 200%`).toBeLessThanOrEqual(0);
+    expect(scaled.past, `${width} px cells past the row at 200%`).toBeLessThanOrEqual(0);
+  }
+});
