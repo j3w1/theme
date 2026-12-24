@@ -119,7 +119,7 @@ function openDocument(document: J3DocumentGalleryItem) {
 .documents,
 .split {
   display: grid;
-  gap: 12px;
+  gap: var(--v5-size-space-12);
 }
 
 .documents {
