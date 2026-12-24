@@ -1,7 +1,7 @@
-<script lang="ts">
-import type { J3ReconcileRecord } from "@j3w1/ui";
+<script setup lang="ts">
+import { J3Reconcile, type J3ReconcileRecord } from "@j3w1/ui";
 
-export const wire: J3ReconcileRecord = {
+const wire: J3ReconcileRecord = {
   kind: "Wire W12",
   ref: "MT103-8821",
   title: "Bramblequay deposit wire",
@@ -11,7 +11,7 @@ export const wire: J3ReconcileRecord = {
   currency: "USD",
 };
 
-export const receipt: J3ReconcileRecord = {
+const receipt: J3ReconcileRecord = {
   kind: "Receipt R12",
   ref: "RCPT-4409",
   title: "Bramblequay incoming credit",
@@ -20,10 +20,6 @@ export const receipt: J3ReconcileRecord = {
   amount: 18400,
   currency: "USD",
 };
-</script>
-
-<script setup lang="ts">
-import { J3Reconcile } from "@j3w1/ui";
 </script>
 
 <template>

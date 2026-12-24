@@ -13912,10 +13912,10 @@ Compare an outgoing wire and counterpart receipt side by side with a link line a
 ## Example
 
 ```vue
-<script lang="ts">
-import type { J3ReconcileRecord } from "@j3w1/ui";
+<script setup lang="ts">
+import { J3Reconcile, type J3ReconcileRecord } from "@j3w1/ui";
 
-export const wire: J3ReconcileRecord = {
+const wire: J3ReconcileRecord = {
   kind: "Wire W12",
   ref: "MT103-8821",
   title: "Bramblequay deposit wire",
@@ -13925,7 +13925,7 @@ export const wire: J3ReconcileRecord = {
   currency: "USD",
 };
 
-export const receipt: J3ReconcileRecord = {
+const receipt: J3ReconcileRecord = {
   kind: "Receipt R12",
   ref: "RCPT-4409",
   title: "Bramblequay incoming credit",
@@ -13934,10 +13934,6 @@ export const receipt: J3ReconcileRecord = {
   amount: 18400,
   currency: "USD",
 };
-</script>
-
-<script setup lang="ts">
-import { J3Reconcile } from "@j3w1/ui";
 </script>
 
 <template>
@@ -14061,20 +14057,16 @@ Break one total amount into proportional segments paired with a right-aligned ta
 ## Example
 
 ```vue
-<script lang="ts">
-import type { J3AllocationSplitItem } from "@j3w1/ui";
+<script setup lang="ts">
+import { J3AllocationSplit, type J3AllocationSplitItem } from "@j3w1/ui";
 
-export const costs: readonly J3AllocationSplitItem[] = [
+const costs: readonly J3AllocationSplitItem[] = [
   { id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" },
   { id: "freight", label: "Ocean freight", amount: 18400, color: "gold" },
   { id: "customs", label: "Duties & customs", amount: 9850, color: "violet" },
   { id: "fx", label: "FX reserve buffer", amount: 6100, color: "rose" },
   { id: "fees", label: "Bank & desk fees", amount: 1450, color: "accent" },
 ];
-</script>
-
-<script setup lang="ts">
-import { J3AllocationSplit } from "@j3w1/ui";
 </script>
 
 <template>
@@ -14835,15 +14827,16 @@ Browse, filter and multi-select hundreds of documents in grid or list view using
 ## Example
 
 ```vue
-<script lang="ts">
-import type { J3DocumentGalleryItem } from "@j3w1/ui";
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3DocumentGallery, type J3DocumentGalleryItem, type J3DocumentCardView } from "@j3w1/ui";
 import photo from "./assets/carton-photo.svg";
 import pdf from "./assets/document-pdf.svg";
 import receipt from "./assets/document-receipt.svg";
 import sheet from "./assets/document-sheet.svg";
 import text from "./assets/document-text.svg";
 
-export const documents: readonly J3DocumentGalleryItem[] = [
+const documents: readonly J3DocumentGalleryItem[] = [
   { id: "doc-w12", type: "PDF", kind: "wire", title: "W12 · SWIFT transfer acknowledgment", parties: "Alderstone Sample Bank · Bramblequay Freight Ltd", date: "Dec 14", account: "•••• 4812", amount: 18400, currency: "USD", status: "ok", statusLabel: "Matched · R12", thumb: pdf, redacted: true, version: "v1", pages: 3 },
   { id: "doc-r12", type: "PNG", kind: "receipt", title: "R12 · Incoming bank credit slip", parties: "Coralbay Sample Bank · Bramblequay Freight Ltd", date: "Dec 14", account: "•••• 9034", amount: 18400, currency: "USD", status: "ok", statusLabel: "Linked to W12", thumb: receipt, redacted: true, version: "v1" },
   { id: "doc-w15", type: "PDF", kind: "wire", title: "W15 · Customs prepayment debit advice", parties: "Alderstone Sample Bank · Larkspur Port Clearing", date: "Dec 14", account: "•••• 4812", amount: 9200, currency: "USD", status: "waiting", statusLabel: "Awaiting receipt", thumb: pdf, redacted: true, version: "v1", pages: 2 },
@@ -14853,11 +14846,6 @@ export const documents: readonly J3DocumentGalleryItem[] = [
   { id: "doc-tx1", type: "TEXT", kind: "note", title: "Supplier payment instruction · Tallowbox", parties: "Tallowbox Packaging Co · R. Chen", date: "Dec 12", account: "•••• 7710", amount: 4320.5, currency: "USD", status: "warning", statusLabel: "Partial · $25 fee", thumb: text, redacted: true, version: "v1" },
   { id: "doc-im1", type: "JPG", kind: "photo", title: "Carton lot HL-14 warehouse intake photo", parties: "North Pier Logistics · Bay 4", date: "Dec 14", account: "•••• 4812", amount: 0, currency: "USD", status: "ok", statusLabel: "42 cartons verified", thumb: photo, redacted: false, version: "v1" },
 ];
-</script>
-
-<script setup lang="ts">
-import { ref } from "vue";
-import { J3DocumentGallery, type J3DocumentCardView } from "@j3w1/ui";
 
 const selected = ref<string[]>(["doc-w12"]);
 const view = ref<J3DocumentCardView>("grid");
@@ -15264,10 +15252,10 @@ Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and v
 ## Example
 
 ```vue
-<script lang="ts">
-import type { J3DocumentViewerPage } from "@j3w1/ui";
+<script setup lang="ts">
+import { J3DocumentViewer, type J3DocumentViewerPage } from "@j3w1/ui";
 
-export const pages: readonly J3DocumentViewerPage[] = [
+const pages: readonly J3DocumentViewerPage[] = [
   {
     page: 1, label: "Settlement cover & wire summary",
     header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK",
@@ -15323,7 +15311,7 @@ export const pages: readonly J3DocumentViewerPage[] = [
   },
 ];
 
-export const earlierPages: readonly J3DocumentViewerPage[] = [
+const earlierPages: readonly J3DocumentViewerPage[] = [
   {
     page: 1, label: "Settlement cover (rev 1 · superseded)",
     header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK (REV 1)",
@@ -15345,10 +15333,6 @@ export const earlierPages: readonly J3DocumentViewerPage[] = [
   pages[1],
   pages[2],
 ];
-</script>
-
-<script setup lang="ts">
-import { J3DocumentViewer } from "@j3w1/ui";
 </script>
 
 <template>
@@ -19065,21 +19049,17 @@ Inspect a stream of timestamped events without mounting every line.
 ## Example
 
 ```vue
-<script lang="ts">
-import type { J3LogViewerItem } from "@j3w1/ui";
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { J3LogViewer, J3Segmented, J3Stack, type J3LogViewerItem, type J3ChoiceValue } from "@j3w1/ui";
 
 const levels = ["info", "ok", "warning", "error"] as const;
 const events = ["Read design tokens", "Finished rendering", "Source unavailable", "Missing metadata"];
-export const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
+const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
   id: index + 1,
   level: levels[index % 4],
   text: `19:01:${12 + index}  ${events[index % 4]}`,
 }));
-</script>
-
-<script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3LogViewer, J3Segmented, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
 
 const choice = ref<J3ChoiceValue>("All");
 const follow = ref(true);
