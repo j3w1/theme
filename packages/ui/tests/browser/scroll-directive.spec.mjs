@@ -96,7 +96,8 @@ test("the overlay of an element as wide as its page or pane never widens it when
 
   await page.evaluate(() => { window.holdResize = false; });
   const ends = async (id, side) => {
-    await root.locator("#" + id).hover();
+    // At its top left: the shown bar covers the middle of an element of one line.
+    await root.locator("#" + id).hover({ position: { x: 10, y: 2 } });
     const inner = await root.locator("#" + id).evaluate(el => { const r = el.getBoundingClientRect(); return r.right - parseFloat(getComputedStyle(el).borderRightWidth); });
     const gutter = root.locator(`#${id} + .j3-scroll-overlay > .j3-scroll-area-gutter${side}`);
     await expect.poll(async () => { const r = await rect(gutter); return Math.abs(r.x + r.width - inner); }, { message: `${id}: the bar ends where its element ends, to the layout unit` }).toBeLessThanOrEqual(1 / 64 + 0.001);
@@ -108,7 +109,8 @@ test("the overlay of an element as wide as its page or pane never widens it when
   await page.setViewportSize({ width: 150, height: 900 });
   await ends("log", "");
   // Away from it, and its bar hidden: a shown bar is placed again in every frame.
-  await page.mouse.move(1, 899);
+  const over = await rect(root.locator("#log"));
+  await page.mouse.move(10, over.y > 20 ? over.y - 10 : over.y + over.height + 10);
   await expect(root.locator("#log + .j3-scroll-overlay > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)")).not.toHaveClass(/j3-scroll-area-gutter--shown/, { timeout: 3000 });
   await page.setViewportSize({ width: 800, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "overflow back at 800 px").toBeLessThanOrEqual(0);
