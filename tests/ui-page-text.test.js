@@ -85,7 +85,7 @@ test("the Components overview counts the shipped components and carries every in
   const pageText = await loadPageText();
   const { components } = await readJson("exports/ui/components.json");
   const section = (id) => pageText.pages.components.sections.find((entry) => entry.id === id);
-  assert.match(section("component-reference").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
+  assert.match(section("all-apis").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
   const { rows } = section("interaction-rules").tables[0];
   assert.deepEqual(rows.map(([name]) => name), ["Selection", "Disabled", "Focus", "Busy", "Scroll", "Motion", "Shape", "Print"]);
   const route = { id: "components", kind: "components-index", title: "Components", sections: pageText.pages.components.sections };

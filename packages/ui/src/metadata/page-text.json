@@ -8346,7 +8346,7 @@
     "components": {
       "id": "components",
       "title": "Components",
-      "description": "Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "{n} Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
@@ -8644,7 +8644,7 @@
           "bullets": []
         },
         {
-          "id": "component-reference",
+          "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
             "Search all {n} Vue components. The props, defaults, events and slots come from the components in this version."

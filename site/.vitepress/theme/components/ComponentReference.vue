@@ -1,25 +1,24 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { withBase } from "vitepress";
-import { J3ErrorState, J3Select, J3Skeleton } from "@j3w1/ui";
+import { J3ErrorState, J3Select } from "@j3w1/ui";
 import { J3ApiTable } from "@j3w1/ui/docs";
 import { buildApiTableRows } from "../../../lib/api-rows.mjs";
 import type { ComponentPageModel } from "../types";
 import ArrowLinks from "./ArrowLinks.vue";
 
-/* The API table of any component. Each contract is its own file, read when the table comes into view or when its
-   component is chosen. */
+/* The API table of any component. The page holds the first one, so nothing moves when it loads; each other contract is
+   its own file, read when its component is chosen. */
 type Api = ComponentPageModel["api"];
 /* `interfaces` holds the second table of the components that have one, by component name. */
-defineProps<{ names: readonly string[]; interfaces: Readonly<Record<string, Api["contract"]>> }>();
+const { first } = defineProps<{ names: readonly string[]; first: { name: string; rows: Api["rows"] }; interfaces: Readonly<Record<string, Api["contract"]>> }>();
 
 const contracts = import.meta.glob<object>("../../../../exports/ui/contracts/*.json", { import: "component" });
 
-const name = ref("J3Button");
+const name = ref(first.name);
 const id = computed(() => name.value.toLowerCase());
-const shown = shallowRef<{ name: string; rows: Api["rows"] }>();
+const shown = shallowRef(first);
 const error = ref("");
-const root = useTemplateRef<HTMLElement>("root");
 
 async function load() {
   const wanted = name.value;
@@ -32,32 +31,20 @@ async function load() {
   }
 }
 watch(name, load);
-
-let observer: IntersectionObserver | undefined;
-onMounted(() => {
-  observer = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    observer?.disconnect();
-    if (!shown.value) load();
-  }, { rootMargin: "200px" });
-  observer.observe(root.value!);
-});
-onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div ref="root" class="docs-reference">
+  <div class="docs-reference">
     <J3Select v-model="name" searchable label="Component" :options="names" class="docs-reference-pick" />
     <ArrowLinks :links="[{ label: `View ${name} in the gallery`, href: withBase(`/components/${id}/`) }]" />
     <J3ErrorState v-if="error" title="API unavailable" :message="error" retry @retry="load" />
-    <template v-else-if="shown">
+    <template v-else>
       <J3ApiTable :name="shown.name" :rows="shown.rows" />
       <template v-if="interfaces[shown.name]">
         <h3>{{ interfaces[shown.name]!.title }}</h3>
         <J3ApiTable :name="interfaces[shown.name]!.title" :rows="interfaces[shown.name]!.rows" contract />
       </template>
     </template>
-    <J3Skeleton v-else :lines="8" />
   </div>
 </template>
 
@@ -69,8 +56,14 @@ onBeforeUnmount(() => observer?.disconnect());
 }
 
 .docs-reference-pick {
+  --j3-select-trigger-min-width: min(225px, 100%);
+
   justify-self: start;
-  width: min(225px, 100%);
+  margin-top: -1px;
+}
+
+.docs-reference > .docs-arrow-links {
+  margin-top: -3px;
 }
 
 h3 {
