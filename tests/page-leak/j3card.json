@@ -1,4 +1,4 @@
 {
   "state": "static",
-  "selector": "#states .docs-state-unit:nth-child(1) [data-j3-cmp=\"J3Card\"]"
+  "selector": "#example [data-j3-cmp=\"J3Card\"]:nth-child(1)"
 }

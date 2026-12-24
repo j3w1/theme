@@ -19,7 +19,10 @@ import Stage from "../parts/Stage.vue";
 <style>
 .docs-drawer-still {
   justify-items: end;
+  align-items: stretch;
   max-width: 540px;
+  box-sizing: border-box;
+  min-height: 210px;
   border: 1px solid var(--color-v5-line);
 }
 </style>
