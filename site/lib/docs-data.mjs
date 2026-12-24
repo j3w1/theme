@@ -103,7 +103,7 @@ export function buildSidebarGroups(detailed) {
     const members = componentsByCat.get(cat.name) ?? [];
     if (!members.length) continue;
     if (cat.kit && !addedKitsCaption) {
-      componentItems.push({ caption: "Kits" });
+      componentItems.push({ caption: "Kits", divider: true });
       addedKitsCaption = true;
     }
     const children = [];
