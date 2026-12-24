@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { J3Chip, J3CopyButton, J3HoverCard, J3Icon } from "@j3w1/ui";
+import { useCardLink } from "../card-link";
 import type { RelatedComponentLink } from "../types";
 
 /* The name of a related component. As in v1.38 it opens a card with what the component is for and its import line. */
 defineProps<{ item: RelatedComponentLink }>();
+
+const cardLink = useCardLink();
 </script>
 
 <template>
   <J3HoverCard :label="`Component ${item.label}`">
     <!-- Without a class: the hover card then gives the link its underline. -->
-    <a :href="item.href" data-related>{{ item.label }}</a>
+    <a :href="item.href" v-bind="cardLink" data-related>{{ item.label }}</a>
     <template #card>
       <div class="docs-component-card">
         <div class="docs-card-name"><strong>{{ item.label }}</strong><J3Chip :label="item.group" /></div>

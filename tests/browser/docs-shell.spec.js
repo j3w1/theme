@@ -83,7 +83,7 @@ const markerFits = (page) =>
 
 test(
   "a related component's name opens a card with its purpose, first props and import line",
-  scope(["hover", "focus-visible"], "J3Button's page at 1440 px, with a mouse and with the keyboard. No touch and no screen reader."),
+  scope(["hover", "focus-visible"], "J3Button's page at 1440 px, with a mouse and with the keyboard. No screen reader."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
@@ -94,7 +94,8 @@ test(
     await expect(card).toBeVisible();
     await expect(card).toContainText("Overlays");
     await expect(card).toContainText("Pause a workflow for one decision.");
-    await expect(card.locator("dd").first().locator("code")).not.toHaveCount(0);
+    await expect(card.locator("dt")).toHaveText(["Key props", "Import"]);
+    await expect(card.locator("dd").first().locator("code").first()).toBeVisible();
     await expect(card).toContainText("import { J3Dialog } from '@j3w1/ui'");
     await expect(card.getByRole("button", { name: "Copy import" })).toBeVisible();
     await expect(card.getByRole("link", { name: "Open J3Dialog" })).toHaveAttribute("href", "/theme/components/j3dialog/");
@@ -103,8 +104,42 @@ test(
     await page.mouse.move(0, 0);
     await link.focus();
     await expect(card).toBeVisible();
+    const copy = card.getByRole("button", { name: "Copy import" });
+    for (let stop = 0; stop < 5 && !(await copy.evaluate((el) => el === document.activeElement)); stop++) await page.keyboard.press("Tab");
+    await expect(copy).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    // A click still opens the page, and inside the site: the document is not loaded again.
+    await page.evaluate(() => { window.sameDocument = true; });
+    await link.click();
+    await arrived(page, `${origin}components/j3dialog/`, "J3Dialog");
+    expect(await page.evaluate(() => window.sameDocument)).toBe(true);
   },
 );
+
+test.describe("cards on links, with touch", () => {
+  test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+
+  test(
+    "a tap on a related component or an icon opens its card and stays on the page",
+    scope(["pressed"], "J3Button's page and Icons at 412 px with touch. No screen reader."),
+    async ({ page }) => {
+      const url = `${origin}components/j3button/`;
+      await page.goto(url, { waitUntil: "networkidle" });
+      await page.locator("#related").getByRole("link", { name: "J3Dialog", exact: true }).tap();
+      const card = page.getByRole("dialog", { name: "Component J3Dialog" });
+      await expect(card.getByRole("button", { name: "Copy import" })).toBeVisible();
+      await expect(page).toHaveURL(url);
+      await card.getByRole("link", { name: "Open J3Dialog" }).tap();
+      await arrived(page, `${origin}components/j3dialog/`, "J3Dialog");
+
+      await page.goto(`${origin}icons/`, { waitUntil: "networkidle" });
+      await page.locator("#icon-search a").tap();
+      await expect(page.getByRole("dialog", { name: "Icon search" })).toBeVisible();
+      await expect(page).toHaveURL(`${origin}icons/`);
+    },
+  );
+});
 
 test(
   "the outline marker follows a label that wraps to two lines after the page has loaded",

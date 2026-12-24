@@ -211,6 +211,13 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
     }
   }
 
+  const contract = await readJson("exports/ui/contracts/j3dialog.json");
+  const { components } = await readJson("packages/ui/src/metadata/page-text.json");
+  const dialog = data.pages.j3button.related.components.find((card) => card.id === "j3dialog");
+  assert.deepEqual(dialog.props, Object.keys((contract.component ?? contract).props).filter((name) => name !== "selectable").slice(0, 5));
+  assert.ok(dialog.props.length > 0);
+  assert.equal(dialog.purpose, components.j3dialog.purpose);
+
   const index = data.pages.components.sections.find((section) => section.title === "Live specimens");
   assert.ok(index, "the overview links the gallery pages");
   assert.deepEqual(index.links.map(({ label, href }) => [label, href]), galleries.map((r) => [r.title, r.fullPath]));
