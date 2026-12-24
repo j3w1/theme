@@ -22,7 +22,7 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
 
   assert.deepEqual(Object.keys(workflow.on), ["workflow_dispatch"]);
   const inputs = workflow.on.workflow_dispatch?.inputs ?? {};
-  assert.deepEqual(Object.keys(inputs).sort(), ["components", "ref", "scales"]);
+  assert.deepEqual(Object.keys(inputs).sort(), ["components", "pages", "ref", "scales"]);
 
   assert.deepEqual(workflow.permissions, { contents: "read" });
   const job = workflow.jobs["ui-parity"];
@@ -73,6 +73,66 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
   assert.equal(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-upload/");
   assert.notEqual(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-ref/");
   assert.notEqual(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-out/");
+});
+
+test("parity.yml builds the docs site only for a page compare, and hosted-parity.mjs runs each named page once", async t => {
+  const { steps } = parseYaml(readFileSync(PARITY_WORKFLOW, "utf8")).jobs["ui-parity"];
+  const build = steps.findIndex(s => s.run === "pnpm run site:build");
+  assert.equal(steps[build]?.if, "inputs.pages != ''");
+  assert.ok(build > steps.findIndex(s => s.run === "pnpm --filter @j3w1/ui build"));
+  assert.ok(build < steps.findIndex(s => s.id === "parity"));
+  assert.equal(steps.find(s => s.id === "parity").env.PARITY_PAGES, "${{ inputs.pages }}");
+
+  const mod = await import("../scripts/ci/hosted-parity.mjs");
+  assert.deepEqual(mod.parsePages(" introduction, j3badge introduction "), ["introduction", "j3badge"]);
+  assert.deepEqual(mod.parsePages(""), []);
+  for (const bad of ["../x", "--json", "/introduction/", "J3Badge"]) assert.throws(() => mod.parsePages(bad), /not kebab-case/);
+
+  const tmp = scratchDirSync(t, "hosted-pages-");
+  const repoDir = path.join(tmp, "repo");
+  const dirs = { repoDir, outDir: path.join(tmp, "out"), uploadDir: path.join(tmp, "upload"), refDir: path.join(tmp, "ref") };
+  mkdirSync(path.join(repoDir, "scripts/tooling"), { recursive: true });
+  mkdirSync(path.join(repoDir, mod.PAGE_ALLOW_DIR), { recursive: true });
+  writeFileSync(path.join(repoDir, "scripts/tooling/page-check.mjs"), "");
+  writeFileSync(path.join(repoDir, mod.PAGE_ALLOW_DIR, "j3badge.json"), "[]");
+  const source = path.join(tmp, "source.html");
+  writeFileSync(source, "<!doctype html><html></html>");
+  const expectedSha256 = createHash("sha256").update(readFileSync(source)).digest("hex");
+  const referenceFile = mod.stageReference({ ...dirs, sourceFile: source, expectedSha256 });
+
+  const calls = [];
+  const run = (outcomes) => mod.runHostedPages({
+    ...dirs, referenceFile, expectedSha256, pages: Object.keys(outcomes),
+    stepSummaryPath: path.join(tmp, "summary.md"), githubOutputPath: path.join(tmp, "output.txt"),
+    env: { PATH: process.env.PATH, PARITY_PAGES: "x", V138_REFERENCE_DEPLOY_KEY: "x", GH_TOKEN: "x" },
+    spawnSyncImpl: (cmd, args, opts) => {
+      const value = flag => args[args.indexOf(flag) + 1];
+      const page = value("--route");
+      calls.push({ page, mode: value("--mode"), allow: args.includes("--allow"), env: opts.env });
+      const { status, summary } = outcomes[page];
+      const capture = path.join(value("--out"), "page/w1440-dpr1-s1");
+      mkdirSync(capture, { recursive: true });
+      for (const name of ["v138.png", "site.png", "diff.png"]) writeFileSync(path.join(capture, name), TINY_PNG);
+      if (summary) writeFileSync(path.join(value("--out"), "summary.json"), JSON.stringify(summary));
+      return { status };
+    },
+  });
+
+  const result = run({
+    introduction: { status: 0, summary: { ok: true, captures: [{ pass: true }], leakCheck: null } },
+    j3badge: { status: 1, summary: { ok: false, captures: [{ pass: true }, { pass: false }], leakCheck: { ok: true } } },
+    j3unknown: { status: 2, summary: null },
+  });
+  assert.deepEqual(calls.map(({ page, mode, allow }) => [page, mode, allow]), [
+    ["introduction", "both", false], ["j3badge", "both", true], ["j3unknown", "both", false],
+  ]);
+  for (const { env } of calls) assert.deepEqual(Object.keys(env), ["PATH"]);
+  assert.equal(result.exitCode, 1);
+  assert.deepEqual(result.report.pages.map(({ page, pass, counts, leak }) => [page, pass, counts.passed, counts.total, leak]), [
+    ["introduction", true, 1, 1, "not run"], ["j3badge", false, 1, 2, "pass"], ["j3unknown", false, 0, 0, "not run"],
+  ]);
+  assert.ok(result.uploadedFiles.includes("j3badge/page/w1440-dpr1-s1/diff.png"));
+  assert.ok(!result.uploadedFiles.some(file => /v138\.png|site\.png/.test(file)));
 });
 
 test("select.mjs selects changes to parity.yml and hosted-parity.mjs without making ui-parity a required gate", () => {

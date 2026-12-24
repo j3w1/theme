@@ -29,6 +29,8 @@ export const REFERENCE_FILENAME = "docs-site-v1.38.html";
 export const ALLOWED_SCALES = ["0.8", "1", "1.15", "1.3", "2"];
 export const DEFAULT_WIDTHS = "1440,1280,1024,412";
 export const DEFAULT_DPRS = "1,1.25,1.5,2";
+export const PAGE_ALLOW_DIR = "tests/page-allow";
+export const PAGE_TIMEOUT_MS = 600_000;
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const OPEN_TRIGGER_PROBLEM_RE = /^Temporary allowance .+ waits on issue #(\d+) \(OPEN\)/;
@@ -253,6 +255,15 @@ export function parseComponents(raw, { repoDir = process.cwd() } = {}) {
     }
   }
   return unique;
+}
+
+// Page ids are the site's route ids; page-check.mjs refuses one its page map does not know.
+export function parsePages(raw) {
+  const ids = String(raw ?? "").split(/[\s,]+/).filter(Boolean);
+  for (const id of ids) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`Page id "${id}" is not kebab-case.`);
+  }
+  return [...new Set(ids)];
 }
 
 export function resolveChangedComponents(changedPaths, { repoDir = process.cwd() } = {}) {
@@ -645,6 +656,80 @@ export async function runHostedParity({
   return { ok, exitCode: ok ? 0 : 1, report, uploadedFiles };
 }
 
+function formatPagesSummary(report) {
+  return [
+    "### Hosted v1.38 page compare and leak check",
+    "",
+    `- Widths: \`${DEFAULT_WIDTHS}\` · DPR: \`1\` · Scale: \`1\``,
+    "",
+    "| Page | Exit | Captures | Pass | Fail | Leak check |",
+    "| --- | ---: | ---: | ---: | ---: | --- |",
+    ...report.pages.map(({ page, exitCode, counts, leak }) =>
+      `| \`${page}\` | ${exitCode} | ${counts.total} | ${counts.passed} | ${counts.total - counts.passed} | ${leak} |`),
+    "",
+  ].join("\n");
+}
+
+// The page compare and the A61 leak check of page-check.mjs for named docs pages, one after the other,
+// against the site already built into dist/. A page's declared differences live in tests/page-allow/<id>.json.
+export function runHostedPages({
+  repoDir = process.cwd(),
+  outDir,
+  uploadDir,
+  refDir,
+  referenceFile,
+  pages,
+  expectedSha256 = REFERENCE_SHA256,
+  stepSummaryPath = null,
+  githubOutputPath = null,
+  env = process.env,
+  spawnSyncImpl = spawnSync,
+}) {
+  assertSafeDirs({ repoDir, outDir, refDir, uploadDir });
+  verifyStagedReference(referenceFile, expectedSha256);
+  if (!pages.length) throw new Error("No pages selected.");
+  const entry = path.join(repoDir, "scripts/tooling/page-check.mjs");
+  if (!existsSync(entry)) throw new Error(`Missing page compare script at ${entry}.`);
+  mkdirSync(outDir, { recursive: true });
+  assertNoSymlinks(outDir);
+
+  const results = pages.map((page) => {
+    const pageOut = path.join(outDir, page);
+    const allowFile = path.join(repoDir, PAGE_ALLOW_DIR, `${page}.json`);
+    const child = spawnSyncImpl(process.execPath, [
+      entry,
+      "--mode", "both",
+      "--route", page,
+      "--v138", referenceFile,
+      "--dist", path.join(repoDir, "dist"),
+      "--out", pageOut,
+      "--widths", DEFAULT_WIDTHS,
+      "--timeout", String(PAGE_TIMEOUT_MS),
+      ...(existsSync(allowFile) ? ["--allow", allowFile] : []),
+    ], { cwd: repoDir, env: cleanChildEnv(env), stdio: "inherit" });
+    const exitCode = child.status ?? 1;
+    let summary = null;
+    try { summary = JSON.parse(readFileSync(path.join(pageOut, "summary.json"), "utf8")); } catch { summary = null; }
+    const captures = Array.isArray(summary?.captures) ? summary.captures : [];
+    const passed = captures.filter((capture) => capture?.pass === true).length;
+    return {
+      page,
+      exitCode,
+      pass: exitCode === 0 && summary?.ok === true,
+      counts: { total: captures.length, passed },
+      leak: summary?.leakCheck ? (summary.leakCheck.ok === true ? "pass" : "FAIL") : "not run",
+    };
+  });
+
+  const ok = results.every((result) => result.pass);
+  const report = { schemaVersion: 1, ok, pages: results };
+  writeFileSync(path.join(outDir, "parity-report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  const uploadedFiles = stageUploadArtifacts({ outDir, uploadDir, components: pages, referenceSha256: expectedSha256 });
+  if (githubOutputPath) appendFileSync(githubOutputPath, "has_artifacts=true\n");
+  if (stepSummaryPath) appendFileSync(stepSummaryPath, formatPagesSummary(report));
+  return { ok, exitCode: ok ? 0 : 1, report, uploadedFiles };
+}
+
 async function main(argv = process.argv.slice(2)) {
   const repoDir = process.cwd();
   if (argv.includes("--stage-reference")) {
@@ -666,6 +751,21 @@ async function main(argv = process.argv.slice(2)) {
   assertSafeDirs({ repoDir, outDir, refDir, uploadDir });
 
   const explicit = String(process.env.PARITY_COMPONENTS ?? "").trim();
+  const pages = parsePages(process.env.PARITY_PAGES);
+  if (pages.length) {
+    if (explicit) throw new Error("Pass either inputs.pages or inputs.components, not both.");
+    process.exitCode = runHostedPages({
+      repoDir,
+      outDir,
+      uploadDir,
+      refDir,
+      referenceFile: verifyStagedReference(path.join(refDir, REFERENCE_FILENAME), REFERENCE_SHA256),
+      pages,
+      stepSummaryPath: process.env.GITHUB_STEP_SUMMARY || null,
+      githubOutputPath: process.env.GITHUB_OUTPUT || null,
+    }).exitCode;
+    return;
+  }
   const components = explicit
     ? parseComponents(explicit, { repoDir })
     : resolveChangedComponents(changedPathsAgainstBase(repoDir), { repoDir });
