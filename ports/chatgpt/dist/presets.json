@@ -25,27 +25,27 @@
         {
           "setting": "Accent",
           "value": "#e53935",
-          "source": "color.interaction.focus.ring"
+          "source": "color.v5.focus"
         },
         {
           "setting": "Background",
           "value": "#000000",
-          "source": "color.surface.canvas"
+          "source": "color.v5.canvas"
         },
         {
           "setting": "Foreground",
           "value": "#ffa2a7",
-          "source": "color.text.bright"
+          "source": "color.v5.bright"
         },
         {
           "setting": "UI font size",
-          "value": "15 px",
-          "source": "font.size.reading"
+          "value": "13 px",
+          "source": "v5.type.font-reading"
         },
         {
           "setting": "Code font size",
           "value": "13 px",
-          "source": "font.size.code"
+          "source": "v5.type.font-panel"
         },
         {
           "setting": "Reduce motion",
@@ -73,7 +73,7 @@
           "source": "calibration"
         }
       ],
-      "importString": "codex-theme-v1:{\"codeThemeId\":\"chatgpt\",\"theme\":{\"accent\":\"#e53935\",\"contrast\":46,\"fonts\":{\"code\":null,\"ui\":null},\"ink\":\"#ffa2a7\",\"opaqueWindows\":true,\"semanticColors\":{\"diffAdded\":\"#82d9a0\",\"diffRemoved\":\"#f07178\",\"skill\":\"#e53935\"},\"surface\":\"#000000\"},\"variant\":\"dark\"}"
+      "importString": "codex-theme-v1:{\"codeThemeId\":\"chatgpt\",\"theme\":{\"accent\":\"#e53935\",\"contrast\":46,\"fonts\":{\"code\":null,\"ui\":null},\"ink\":\"#ffa2a7\",\"opaqueWindows\":true,\"semanticColors\":{\"diffAdded\":\"#82d9a0\",\"diffRemoved\":\"#ff9d99\",\"skill\":\"#e53935\"},\"surface\":\"#000000\"},\"variant\":\"dark\"}"
     },
     {
       "id": "reading",
@@ -94,27 +94,27 @@
         {
           "setting": "Accent",
           "value": "#e53935",
-          "source": "color.interaction.focus.ring"
+          "source": "color.v5.focus"
         },
         {
           "setting": "Background",
           "value": "#000000",
-          "source": "color.surface.canvas"
+          "source": "color.v5.canvas"
         },
         {
           "setting": "Foreground",
           "value": "#e99499",
-          "source": "color.text.default"
+          "source": "color.v5.text"
         },
         {
           "setting": "UI font size",
-          "value": "15 px",
-          "source": "font.size.reading"
+          "value": "13 px",
+          "source": "v5.type.font-reading"
         },
         {
           "setting": "Code font size",
           "value": "13 px",
-          "source": "font.size.code"
+          "source": "v5.type.font-panel"
         },
         {
           "setting": "Reduce motion",
@@ -142,7 +142,7 @@
           "source": "calibration"
         }
       ],
-      "importString": "codex-theme-v1:{\"codeThemeId\":\"chatgpt\",\"theme\":{\"accent\":\"#e53935\",\"contrast\":52,\"fonts\":{\"code\":null,\"ui\":null},\"ink\":\"#e99499\",\"opaqueWindows\":true,\"semanticColors\":{\"diffAdded\":\"#82d9a0\",\"diffRemoved\":\"#f07178\",\"skill\":\"#e53935\"},\"surface\":\"#000000\"},\"variant\":\"dark\"}"
+      "importString": "codex-theme-v1:{\"codeThemeId\":\"chatgpt\",\"theme\":{\"accent\":\"#e53935\",\"contrast\":52,\"fonts\":{\"code\":null,\"ui\":null},\"ink\":\"#e99499\",\"opaqueWindows\":true,\"semanticColors\":{\"diffAdded\":\"#82d9a0\",\"diffRemoved\":\"#ff9d99\",\"skill\":\"#e53935\"},\"surface\":\"#000000\"},\"variant\":\"dark\"}"
     }
   ]
 }

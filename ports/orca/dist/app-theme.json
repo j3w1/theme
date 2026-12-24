@@ -17,14 +17,14 @@
     "--muted-foreground": "#d4868b",
     "--accent": "#7d1310",
     "--accent-foreground": "#ffa2a7",
-    "--border": "#9e231f",
+    "--border": "#482b2b",
     "--input": "#000000",
     "--ring": "#e53935",
-    "--chart-1": "#ffa2a7",
-    "--chart-2": "#f73f35",
-    "--chart-3": "#bd787d",
-    "--chart-4": "#a3676b",
-    "--chart-5": "#82b4ff",
+    "--chart-1": "#82d9a0",
+    "--chart-2": "#f07178",
+    "--chart-3": "#d9a6ff",
+    "--chart-4": "#e99499",
+    "--chart-5": "#f4eeee",
     "--sidebar": "#000000",
     "--sidebar-foreground": "#e99499",
     "--sidebar-primary": "#000000",
@@ -54,16 +54,16 @@
     "--chat-user-message": "#000000",
     "--text-link": "#f73f35",
     "--diff-added": "#82d9a0",
-    "--diff-added-background": "#0f1a0e",
-    "--diff-added-emphasis": "#0f1a0e",
+    "--diff-added-background": "#0f2a17",
+    "--diff-added-emphasis": "#0f2a17",
     "--diff-added-gutter": "#82d9a0",
-    "--diff-removed": "#e53935",
-    "--diff-removed-background": "#2b0e0d",
-    "--diff-removed-emphasis": "#2b0e0d",
-    "--diff-removed-gutter": "#e53935",
+    "--diff-removed": "#ff9d99",
+    "--diff-removed-background": "#3a1110",
+    "--diff-removed-emphasis": "#3a1110",
+    "--diff-removed-gutter": "#ff9d99",
     "--git-decoration-added": "#82d9a0",
     "--git-decoration-modified": "#e5c07b",
-    "--git-decoration-deleted": "#e53935",
+    "--git-decoration-deleted": "#ff9d99",
     "--git-decoration-renamed": "#ffa2a7",
     "--git-decoration-untracked": "#82d9a0",
     "--git-decoration-copied": "#ffa2a7",
@@ -74,7 +74,7 @@
       "name": "comment",
       "scope": "comment",
       "settings": {
-        "foreground": "#b06f73",
+        "foreground": "#bd787d",
         "fontStyle": "italic"
       }
     },
@@ -196,7 +196,7 @@
         "punctuation.definition.tag"
       ],
       "settings": {
-        "foreground": "#f73f35"
+        "foreground": "#ff5e73"
       }
     },
     {
@@ -211,7 +211,7 @@
       "name": "link",
       "scope": "markup.underline.link",
       "settings": {
-        "foreground": "#f73f35",
+        "foreground": "#82b4ff",
         "fontStyle": "underline"
       }
     },
@@ -226,7 +226,7 @@
       "name": "deleted",
       "scope": "markup.deleted",
       "settings": {
-        "foreground": "#e53935"
+        "foreground": "#ff9d99"
       }
     },
     {
@@ -240,7 +240,7 @@
       "name": "invalid",
       "scope": "invalid",
       "settings": {
-        "foreground": "#f73f35",
+        "foreground": "#f07178",
         "fontStyle": "underline"
       }
     }

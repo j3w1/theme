@@ -1,57 +1,82 @@
 {
   "schemaVersion": 1,
   "mappings": {
-    "color.border.active": [
+    "color.v5.active": [
       "bashBorder",
-      "promptBorder"
+      "promptBorder",
+      "briefLabelClaude",
+      "claude",
+      "clawd_body",
+      "rainbow_blue",
+      "rainbow_green",
+      "rainbow_indigo",
+      "rainbow_orange",
+      "rainbow_red",
+      "rainbow_violet",
+      "rainbow_yellow"
     ],
-    "color.chart.grid": [
+    "color.v5.track": [
       "rate_limit_empty"
     ],
-    "color.chart.series-2": [
-      "rate_limit_fill"
+    "color.v5.accent": [
+      "rate_limit_fill",
+      "claudeShimmer",
+      "effortUltra",
+      "fastMode",
+      "permission",
+      "permissionShimmer",
+      "promptBorderShimmer",
+      "rainbow_blue_shimmer",
+      "rainbow_green_shimmer",
+      "rainbow_indigo_shimmer",
+      "rainbow_orange_shimmer",
+      "rainbow_red_shimmer",
+      "rainbow_violet_shimmer",
+      "rainbow_yellow_shimmer",
+      "suggestion"
     ],
-    "color.code.selection-bg": [
+    "color.v5.select": [
       "selectionBg"
     ],
-    "color.diff.added.bg": [
+    "color.v5.selection": [
+      "userMessageBackgroundHover"
+    ],
+    "color.v5.diff-add": [
       "diffAdded",
       "diffAddedDimmed"
     ],
-    "color.diff.removed.bg": [
+    "color.v5.diff-remove": [
       "diffRemoved",
       "diffRemovedDimmed"
     ],
-    "color.interaction.hover.bg-strong": [
-      "userMessageBackgroundHover"
-    ],
-    "color.interaction.selection.bg": [
+    "color.v5.message-own-app": [
       "userMessageBackground"
     ],
-    "color.status.danger.text": [
+    "color.v5.danger": [
       "error"
     ],
-    "color.status.info.text": [
+    "color.v5.status-info": [
       "merged",
       "planMode",
       "professionalBlue"
     ],
-    "color.status.success.text": [
+    "color.v5.status-ok": [
       "success"
     ],
-    "color.status.warning.text": [
+    "color.v5.status-warn": [
       "autoAccept",
       "autoAcceptShimmer",
       "warning",
       "warningShimmer"
     ],
-    "color.surface.chrome": [
-      "composerSidebarBackground"
+    "color.v5.canvas": [
+      "composerSidebarBackground",
+      "inverseText"
     ],
-    "color.surface.default": [
+    "color.v5.strip": [
       "bashMessageBackgroundColor"
     ],
-    "color.surface.overlay": [
+    "color.v5.raised": [
       "memoryBackgroundColor"
     ],
     "color.terminal.ansi.10": [
@@ -81,34 +106,7 @@
     "color.terminal.bg": [
       "clawd_background"
     ],
-    "color.text.accent": [
-      "briefLabelClaude",
-      "claude",
-      "clawd_body",
-      "rainbow_blue",
-      "rainbow_green",
-      "rainbow_indigo",
-      "rainbow_orange",
-      "rainbow_red",
-      "rainbow_violet",
-      "rainbow_yellow"
-    ],
-    "color.text.accent-strong": [
-      "claudeShimmer",
-      "effortUltra",
-      "fastMode",
-      "permission",
-      "permissionShimmer",
-      "promptBorderShimmer",
-      "rainbow_blue_shimmer",
-      "rainbow_green_shimmer",
-      "rainbow_indigo_shimmer",
-      "rainbow_orange_shimmer",
-      "rainbow_red_shimmer",
-      "rainbow_violet_shimmer",
-      "rainbow_yellow_shimmer"
-    ],
-    "color.text.bright": [
+    "color.v5.bright": [
       "background",
       "briefLabelYou",
       "chromeYellow",
@@ -116,32 +114,26 @@
       "remember",
       "skill"
     ],
-    "color.text.default": [
+    "color.v5.text": [
       "claudeBlueShimmer_FOR_SYSTEM_SPINNER",
       "inactiveShimmer"
     ],
-    "color.text.inverse": [
-      "inverseText"
-    ],
-    "color.text.muted": [
+    "color.v5.muted": [
       "claudeBlue_FOR_SYSTEM_SPINNER",
       "ide",
       "inactive"
     ],
-    "color.text.subtle": [
+    "color.v5.subtle": [
       "subtle"
     ],
     "color.terminal.fg": [
       "text"
     ],
-    "color.diff.added.shared-word": [
+    "color.v5.diff-word-add-shared": [
       "diffAddedWord"
     ],
-    "color.diff.removed.shared-word": [
+    "color.v5.diff-word-remove-shared": [
       "diffRemovedWord"
-    ],
-    "color.v5.accent": [
-      "suggestion"
     ]
   },
   "unmapped": {
@@ -471,7 +463,7 @@
     "color.status.warning.fill": "Interface colour role that no Claude Code theme key takes.",
     "color.status.warning.on-fill": "Interface colour role that no Claude Code theme key takes.",
     "color.status.warning.tint": "Interface colour role that no Claude Code theme key takes.",
-    "color.surface.accent": "Claude Code's userMessageBackground keeps color.interaction.selection.bg; adopting color.surface.accent there is a separate change for this port.",
+    "color.surface.accent": "Not used: this port takes 5.0 roles only (issue 746).",
     "color.surface.backdrop": "Interface colour role that no Claude Code theme key takes.",
     "color.surface.canvas": "Interface colour role that no Claude Code theme key takes.",
     "color.surface.chrome-alt": "Interface colour role that no Claude Code theme key takes.",
@@ -508,21 +500,15 @@
     "color.text.placeholder": "Interface colour role that no Claude Code theme key takes.",
     "color.text.prose": "No longer consumed by a Claude Code theme key; the host retains its other uses.",
     "color.v5.1688-brand": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.active": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.alipay": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.backdrop": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.bright": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.callout-warning": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.canvas": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.cap": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.chip-remove": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.code-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.code-surface": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.control": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.danger": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.diff-add": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.diff-change": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.diff-remove": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.disabled-border": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.divider": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.divider-accent": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -546,7 +532,6 @@
     "color.v5.heading": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.icon": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.hint": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.inline-frame": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.inline-tint": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.instagram": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -556,32 +541,26 @@
     "color.v5.keyword": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.link": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.message-own": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.money-in": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.money-label": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.money-neutral": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.money-note": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.money-out": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.money-out-fill": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.muted": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.panel": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.pinduoduo": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.primary": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.primary-hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.raised": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.red-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.red-solid": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.red-tint": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.rose": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.search-hit": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.select": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.selected": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.selection": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.selection-inactive": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.skeleton": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.title-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.time-rule": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.strip": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.on-hover": "color.v5.on-hover: accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.on-press": "color.v5.on-press: accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.print-surface": "color.v5.print-surface: accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -611,14 +590,10 @@
     "color.v5.sky-solid": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.sky-tint": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.status-danger": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.status-info": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.status-ok": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.status-quiet": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.status-violet": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.status-warn": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.string": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.structure": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.subtle": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.surface": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.syntax-bracket": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.syntax-comment": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -634,12 +609,10 @@
     "color.v5.syntax-type": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.taobao": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.telegram": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.text": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.thumb-expanded": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.thumb-indicator": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.tiktok": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.tmall": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
-    "color.v5.track": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.violet": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.violet-line": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
     "color.v5.violet-solid": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
@@ -786,6 +759,32 @@
     "z.popover": "Not a colour; a Claude Code theme carries colours only.",
     "z.raised": "Not a colour; a Claude Code theme carries colours only.",
     "z.skip-link": "Not a colour; a Claude Code theme carries colours only.",
-    "z.toast": "Not a colour; a Claude Code theme carries colours only."
+    "z.toast": "Not a colour; a Claude Code theme carries colours only.",
+    "color.border.active": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.chart.grid": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.chart.series-2": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.code.selection-bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.added.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.removed.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.interaction.hover.bg-strong": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.interaction.selection.bg": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.danger.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.info.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.success.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.status.warning.text": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.surface.chrome": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.surface.default": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.surface.overlay": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.accent": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.accent-strong": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.bright": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.default": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.inverse": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.muted": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.text.subtle": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.added.shared-word": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.diff.removed.shared-word": "Not used: this port takes 5.0 roles only (issue 746).",
+    "color.v5.hover": "Accepted 5.0 colour role not mapped to a Claude Code theme key.",
+    "color.v5.message-own": "Accepted 5.0 colour role not mapped to a Claude Code theme key."
   }
 }
