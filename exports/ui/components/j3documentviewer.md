@@ -4,7 +4,7 @@ Theme 5.0.0-alpha.0 · Documents and media > Viewers
 
 [Documentation](https://j3w1.github.io/theme/components/j3documentviewer/)
 
-Read multi-page PDF documents with a thumbnail rail, zoom around pointer, drag pan with inertia, J3Match search, version compare, and a page and zoom kept with the browser history entry.
+Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.
 
 ## Example
 
