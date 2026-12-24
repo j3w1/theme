@@ -610,4 +610,110 @@ describe("data table rows without an ID, and rows listed more than once", () => 
       expect(table.emitted("update:selected")).toHaveLength(1);
     } finally { table.unmount(); }
   });
+
+  const ticks = (table: { findAll: (selector: string) => Array<{ attributes: (name: string) => string | undefined }> }) =>
+    table.findAll("tbody tr").map((row) => row.attributes("aria-selected"));
+
+  it("keeps a tick when a removed row comes back with an ID, or after a row with its number as ID", async () => {
+    const [a, c]: J3TableRow[] = [{ name: "A" }, { name: "C" }];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [a!], selectRows: true, selected: [] as number[] } });
+    try {
+      await table.setProps({ rows: [c!] });
+      await table.setProps({ selected: [0] });
+      a!.id = 10;
+      await table.setProps({ rows: [c!, a!] });
+      expect(ticks(table)).toEqual(["true", undefined]);
+      expect(table.emitted("update:selected")).toBeUndefined();
+    } finally { table.unmount(); }
+    const b = { name: "B" };
+    const second = mount(J3DataTable, { props: { columns: ["name"], rows: [b] as J3TableRow[], selectRows: true, selected: [] as number[] } });
+    try {
+      await second.setProps({ rows: [] });
+      await second.setProps({ rows: [{ id: 0, name: "X" }] });
+      await second.setProps({ selected: [0] });
+      await second.setProps({ rows: [b] });
+      expect(ticks(second)).toEqual([undefined]);
+    } finally { second.unmount(); }
+  });
+
+  it.each([
+    { ticked: 0, shown: undefined, reported: [] },
+    { ticked: 2, shown: "true", reported: [10] },
+  ])("follows the listed copy when a repeated object gets an ID (copy $ticked ticked)", async ({ ticked, shown, reported }) => {
+    const same = ref<J3TableRow>({ name: "Same" });
+    const other = { id: "B", name: "Other" };
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: [same.value, other, same.value], selectRows: true, selected: [ticked] },
+    });
+    try {
+      await table.setProps({ rows: [other, same.value] });
+      same.value.id = 10;
+      await nextTick();
+      expect(ticks(table)).toEqual([undefined, shown]);
+      expect(table.emitted("update:selected")?.at(-1)).toEqual([reported]);
+    } finally { table.unmount(); }
+  });
+
+  it("reads a late answer as meant for the rows of its report", async () => {
+    const a = { name: "A" };
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [a] as J3TableRow[], selectRows: true, selected: [] as number[] } });
+    try {
+      await table.get("tbody button.j3-checkbox-control").trigger("click");
+      expect(table.emitted("update:selected")).toEqual([[[0]]]);
+      await table.setProps({ rows: [a, { id: 0, name: "New" }] });
+      await table.setProps({ selected: [0] });
+      expect(ticks(table)).toEqual(["true", undefined]);
+      expect(table.emitted("update:selected")?.at(-1)).toEqual([[1]]);
+      await table.setProps({ selected: [1] });
+      expect(ticks(table)).toEqual(["true", undefined]);
+      expect(table.emitted("update:selected")).toHaveLength(2);
+    } finally { table.unmount(); }
+  });
+
+  it("does not tick a row that came between a click and its answer", async () => {
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [{ name: "A" }], selectRows: true, selected: [] as number[] } });
+    try {
+      await table.get("tbody button.j3-checkbox-control").trigger("click");
+      await table.setProps({ rows: [{ name: "C" }] });
+      await table.setProps({ selected: [0] });
+      expect(ticks(table)).toEqual([undefined]);
+      expect(table.emitted("update:selected")?.at(-1)).toEqual([[]]);
+    } finally { table.unmount(); }
+  });
+
+  it("keeps both ticks when the parent answers two quick clicks one after the other", async () => {
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: [{ name: "A" }, { name: "B" }] as J3TableRow[], selectRows: true, selected: [] as number[] },
+    });
+    try {
+      await table.findAll("tbody button.j3-checkbox-control")[0]!.trigger("click");
+      await table.setProps({ selected: [0] });
+      await table.findAll("tbody button.j3-checkbox-control")[1]!.trigger("click");
+      await table.setProps({ selected: [0, 1] });
+      expect(ticks(table)).toEqual(["true", "true"]);
+      expect(table.emitted("update:selected")).toEqual([[[0]], [[0, 1]]]);
+    } finally { table.unmount(); }
+  });
+
+  it("reports the number that a ticked row gets when it loses its ID", async () => {
+    const rows = ref<J3TableRow[]>([{ id: 5, name: "A" }]);
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: rows.value, selectRows: true, selected: [5] } });
+    try {
+      delete rows.value[0]!.id;
+      await nextTick();
+      expect(ticks(table)).toEqual(["true"]);
+      expect(table.emitted("update:selected")).toEqual([[[0]]]);
+    } finally { table.unmount(); }
+  });
+
+  it("keeps the selection while the list is empty and the same rows come back", async () => {
+    const rows = [{ name: "A" }];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows, selectRows: true, selected: [0] } });
+    try {
+      await table.setProps({ rows: [] });
+      await table.setProps({ rows });
+      expect(ticks(table)).toEqual(["true"]);
+      expect(table.emitted("update:selected")).toBeUndefined();
+    } finally { table.unmount(); }
+  });
 });
