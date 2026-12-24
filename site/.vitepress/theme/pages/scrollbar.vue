@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import { J3Code, J3Grid, J3Icon, J3ListRow, J3ScrollArea, J3Segmented, J3Stack } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 import DocTable from "../components/DocTable.vue";
 
 /* The scrollbar's four looks held side by side, then live areas to scroll, and its timings. */
-defineProps<{ model: DocPageModel }>();
+const props = defineProps<{ model: DocPageModel }>();
+const page = computed(() => ({
+  ...props.model,
+  related: props.model.related.map((link) => ({ ...link, label: `Scrolling inside ${link.label}` })),
+}));
 
 const direction = ref("Vertical");
 const position = ref(0);
@@ -27,7 +31,7 @@ const css = (rows: readonly (readonly string[])[]) =>
 </script>
 
 <template>
-  <DocPageTemplate :model="model" class="docs-scrollbar" related="links">
+  <DocPageTemplate :model="page" class="docs-scrollbar" related="links">
     <template #intro>
       <p class="docs-intro">{{ model.sections[0].paragraphs[0] }}</p>
     </template>
@@ -67,12 +71,12 @@ const css = (rows: readonly (readonly string[])[]) =>
         @scroll.capture="measure"
       >
         <div v-for="n in direction === 'Vertical' ? 32 : 4" :key="n" class="docs-log-row">
-          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" :size="16" />{{ steps[(n - 1) % steps.length] }}
+          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" :size="16" class="docs-log-icon" />{{ steps[(n - 1) % steps.length] }}
           <span v-if="direction === 'Horizontal'"> · {{ steps.join(" → ") }} · Completed</span>
         </div>
       </J3ScrollArea>
       <div class="docs-log-position">
-        <J3Icon name="scroll" :size="16" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
+        <J3Icon name="scroll" :size="16" class="docs-log-icon" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
       </div>
       <h3>2. Horizontal strip ({{ section.tables[0].rows[1][1] }})</h3>
       <J3ScrollArea horizontal label="Long command" class="docs-strip">
@@ -87,7 +91,8 @@ const css = (rows: readonly (readonly string[])[]) =>
     <template #body-state-table="{ section }">
       <DocTable v-bind="section.tables[0]" class="docs-state-table" stacked>
         <template #cell="{ column, value }">
-          <code v-if="column === 'State'">{{ value }}</code>
+          <code v-if="column === 'State'" class="docs-state-name">{{ value }}</code>
+          <span v-else-if="column === 'Value'" class="docs-state-value">{{ value }}</span>
           <template v-else>{{ value }}</template>
         </template>
       </DocTable>
@@ -126,12 +131,14 @@ h3 > small {
 }
 
 .docs-state-label {
-  line-height: 1.5;
+  font-size: 0.6875rem;
+  line-height: 1rem;
 }
 
 /* v1.38 leaves 30 px above this row; the page gap already gives 24. */
 .docs-scrollbar > :deep(.docs-next-links) {
   margin-top: var(--v5-size-space-6);
+  line-height: 1.125rem;
 }
 
 /* The direction control stands beside its heading. */
@@ -163,6 +170,27 @@ h3 > small {
   }
 }
 
+.docs-state-table.docs-table-fit :deep(td) {
+  font-size: 0.71875rem;
+}
+
+.docs-state-name {
+  display: block;
+  width: fit-content;
+  padding: 0.1em 0.3em;
+  line-height: 1.125rem;
+}
+
+.docs-state-value {
+  color: var(--color-v5-muted);
+}
+
+@media (max-width: 700px) {
+  .docs-state-table.docs-table-fit :deep(td:first-child) {
+    padding-block: 0;
+  }
+}
+
 @media (min-width: 701px) {
   .docs-state-table.docs-table-fit :deep(td) {
     padding-block: 15px;
@@ -175,15 +203,17 @@ h3 > small {
   gap: var(--v5-size-space-12);
   height: 26px;
   padding-inline: 14px;
-  font-size: var(--v5-type-font-ui);
+  font-size: 0.75rem;
 }
 
-.docs-log-row > svg {
+.docs-log-row > .docs-log-icon {
   color: var(--color-v5-green);
 }
 
 .docs-log-row > small {
   color: var(--color-v5-muted);
+  font-size: 0.6875rem;
+  line-height: 1rem;
 }
 
 .docs-held {
@@ -205,7 +235,7 @@ h3 > small {
   top: var(--v5-size-space-16);
   left: 50%;
   width: var(--v5-size-indicator);
-  height: 44px;
+  height: 43.2px;
   border-radius: 999px;
   background: var(--color-v5-thumb-indicator);
   translate: -50%;
@@ -250,11 +280,11 @@ h3 > small {
   border: 1px solid var(--color-v5-line);
   border-top: 0;
   color: var(--color-v5-muted);
-  font-size: var(--v5-type-font-ui);
+  font-size: 0.75rem;
   line-height: 18px;
 }
 
-.docs-log-position > svg {
+.docs-log-position > .docs-log-icon {
   color: var(--color-v5-accent);
 }
 
