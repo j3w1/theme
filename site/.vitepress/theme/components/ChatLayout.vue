@@ -286,7 +286,7 @@ function send(text: string) {
 .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) {
   width: 14px !important;
   height: 14px !important;
-  margin-inline-end: var(--v5-size-space-8);
+  margin-inline-end: 9px;
   color: var(--color-v5-rose);
 }
 

@@ -165,7 +165,7 @@ const KIT_PARTS = {
   "A382: the chat screens' search pill": [
     `${CHAT}: .docs-chat-search > :deep(div) { height: 34px; gap: 0; padding-inline: 11px 0; border-radius: 17px; background: var(--color-v5-track) }`,
     `${CHAT}: .docs-chat-search > :deep(div:not(:hover, :focus-within)) { border-color: var(--color-v5-line) }`,
-    `${CHAT}: .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) { width: 14px; height: 14px; margin-inline-end: var(--v5-size-space-8); color: var(--color-v5-rose) }`,
+    `${CHAT}: .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) { width: 14px; height: 14px; margin-inline-end: 9px; color: var(--color-v5-rose) }`,
     `${CHAT}: .docs-chat-search :deep(input) { padding-inline: 0 var(--v5-size-space-12); font-size: var(--v5-type-font-panel) }`,
     `${CHAT}: .docs-chat-search :deep(input)::placeholder { color: var(--color-v5-muted) }`,
     `${CHAT}: .docs-chat-search :deep(button) { border-radius: 0 16px 16px 0 }`,
