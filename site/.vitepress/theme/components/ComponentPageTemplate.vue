@@ -19,6 +19,12 @@ const summary = computed(() => {
   const { summary: text, doAndDont } = props.model.usage;
   return text === doAndDont.do.join(" ") && doAndDont.dont.length ? null : text;
 });
+/* Samples that draw a card of their own: v1.38 puts no second box around them. */
+const OWN_BOX = new Set([
+  "J3AllocationSplit", "J3BalanceHero", "J3Budget", "J3CashFlow", "J3Diagnostics", "J3FxConverter", "J3FxRate",
+  "J3JsonViewer", "J3Ledger", "J3PnlCalendar", "J3PriceChart", "J3SettingsPanel", "J3StatList", "J3Watchlist",
+]);
+
 const liveProps = computed(() =>
   examplePropsFor(props.model.name, { markdown: props.markdownText }),
 );
@@ -30,7 +36,7 @@ const liveProps = computed(() =>
       <h2>Example</h2>
       <h3 v-if="model.exampleTitle">{{ model.exampleTitle }}</h3>
       <J3ExampleFrame
-        class="docs-example"
+        :class="['docs-example', { 'docs-example--bare': OWN_BOX.has(model.name) }]"
         :playground="model.example.playgroundHref"
         :code="model.example.source"
         :tabs="model.example.tabs"
