@@ -12,50 +12,50 @@
     "composed": {
       "specified": 6,
       "demonstrated": 6,
-      "tested": 1,
-      "testImplemented": 1,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 6
     },
     "feedback": {
       "specified": 10,
       "demonstrated": 10,
-      "tested": 1,
-      "testImplemented": 1,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 10
     },
     "display": {
       "specified": 11,
       "demonstrated": 11,
-      "tested": 1,
-      "testImplemented": 1,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 11
     },
     "navigation": {
       "specified": 10,
       "demonstrated": 10,
-      "tested": 2,
-      "testImplemented": 2,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 10
     },
     "actions": {
       "specified": 2,
       "demonstrated": 2,
-      "tested": 1,
-      "testImplemented": 1,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 2
     },
     "forms-basic": {
       "specified": 7,
       "demonstrated": 7,
-      "tested": 4,
-      "testImplemented": 4,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 7
     },
     "developer": {
       "specified": 5,
       "demonstrated": 5,
-      "tested": 1,
-      "testImplemented": 1,
+      "tested": 0,
+      "testImplemented": 0,
       "total": 5
     },
     "forms-advanced": {
@@ -73,8 +73,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 4
     },
     "alert": {
@@ -133,8 +133,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 6
     },
     "card": {
@@ -163,8 +163,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 10
     },
     "chip": {
@@ -183,8 +183,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 6
     },
     "combobox": {
@@ -263,8 +263,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 7
     },
     "diff-view": {
@@ -383,8 +383,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 8
     },
     "multiselect": {
@@ -433,8 +433,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 8
     },
     "range": {
@@ -483,8 +483,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 7
     },
     "settings-panel": {
@@ -533,8 +533,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 8
     },
     "tabs": {
@@ -543,8 +543,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 7
     },
     "terminal": {
@@ -563,8 +563,8 @@
       "maturity": "stable",
       "specified": true,
       "demonstrated": true,
-      "tested": true,
-      "testImplemented": true,
+      "tested": false,
+      "testImplemented": false,
       "states": 14
     },
     "textarea": {
