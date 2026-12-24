@@ -1121,7 +1121,7 @@ test(
 
 test(
   "the tables page keeps checked rows through a filter, and the chat page filters its list",
-  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, and the pressed chat filter with an empty search."),
+  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, the letters and name of the open chat's avatar, and the pressed chat filter with an empty search."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}tables-and-filters/`, { waitUntil: "networkidle" });
@@ -1137,6 +1137,8 @@ test(
     await expect(selected).toBeVisible();
 
     await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
+    // The thread's avatar shows the open chat's letters, and speaks its whole name.
+    await expect(page.locator(".is-thread").getByRole("img", { name: "Pedidos Arequipa", exact: true }).first()).toHaveText("PA");
     const list = page.getByRole("group", { name: "Chat list", exact: true });
     await list.getByRole("button", { name: /^Groups/ }).click();
     await expect(list.getByText("Quality checks")).toBeVisible();

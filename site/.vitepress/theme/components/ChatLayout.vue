@@ -40,6 +40,8 @@ const FILTERS: { label: string; counted?: boolean; test: (chat: Chat) => boolean
 const filters = FILTERS.map(({ label, counted, test }) => ({ label, test, count: counted ? chats.filter(test).length : 0 }));
 const filter = ref(filters[0]);
 const open = ref(chats[0]);
+// J3ChatRow's letters: the first of the first two words. J3Avatar takes the first two of the name.
+const initials = computed(() => open.value.row.name.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join(""));
 const searching = computed(() => query.value.trim() !== "");
 const shown = computed(() => {
   const words = query.value.trim().toLowerCase().split(/\s+/);
@@ -111,7 +113,7 @@ function send(text: string) {
     <div class="docs-chat-screen is-thread" role="group" :aria-label="view === 'desktop' ? open.row.name : 'Phone thread'">
       <div class="docs-chat-head">
         <J3IconButton v-if="view === 'phones'" icon="back" label="Back" />
-        <J3Avatar class="docs-chat-avatar" :name="open.row.name" :size="36" />
+        <J3Avatar class="docs-chat-avatar" :name="initials" :aria-label="open.row.name" :size="36" />
         <span class="docs-chat-who">
           <strong>{{ open.row.name }}</strong>
           <J3Status variant="plain" state="online" size="sm" />
