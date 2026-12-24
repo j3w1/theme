@@ -62,6 +62,7 @@ createApp(() => {
       h("section", { id: "dk-callouts", style: "display: grid; gap: 8px" }, [
         h(J3Callout, { id: "dk-callout-tip", kind: "tip", title: "Track a shipment", text: "Pin the container to receive ETA changes." }),
         h(J3Callout, { id: "dk-callout-error", kind: "error", text: "Check the destination." }),
+        h(J3Prose, { id: "dk-callout-prose" }, () => "Pin the container to receive ETA changes."),
       ]),
       h("section", { id: "dk-pager" }, [
         h(J3Pager, {
