@@ -558,6 +558,9 @@ test.describe("touch phone sheet scrolling and focus", () => {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] });
         await page.waitForTimeout(20);
       }
+      // The finger rests before it lifts. Lifted in motion, the page glides on, and the next tap only stops the glide.
+      await page.waitForTimeout(100);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [points.at(-1)] });
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await page.waitForTimeout(300);
       const moved = await page.evaluate(() => scrollY) - before;

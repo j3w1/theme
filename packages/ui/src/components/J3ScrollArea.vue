@@ -2,6 +2,7 @@
 import { computed, inject, onMounted, useTemplateRef } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { SCROLL, scrollAreaDefaults, type J3ScrollAreaProps } from "../metadata/scroll-area";
+import { useHeldFocus } from "../primitives/held-focus";
 import { useScrollMemory } from "../primitives/memory";
 import { embeddedScroll, useScrollBar } from "../primitives/scroll-bar";
 import { useAreaKey } from "../primitives/scroll-keys";
@@ -27,6 +28,7 @@ const bar = useScrollBar({
   measured: () => reserve(),
 });
 const { tracks, small, inside } = bar;
+const { held, hold, release } = useHeldFocus();
 
 // Only a scrollKey makes an area remember its position, so the key never
 // depends on which other areas are mounted. A later area with a key another
@@ -79,9 +81,11 @@ defineExpose({ view, measure: bar.measure, toTop: bar.toTop, restored: memory.re
     <div
       ref="view"
       class="j3-scroll-area-viewport"
-      :tabindex="embedded === true ? -1 : tracks.length ? 0 : undefined"
+      :tabindex="embedded === true ? -1 : tracks.length || held ? 0 : undefined"
       :role="label ? 'region' : undefined"
       :aria-label="label"
+      @focus="hold"
+      @blur="release"
       @scroll.passive="bar.onScroll"
       @scrollend="bar.settle"
       @wheel.passive="bar.edgeWheel"
