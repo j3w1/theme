@@ -1326,3 +1326,20 @@ for (const touchscreen of [false, true]) {
     });
   });
 }
+
+test("A panel drawn in place stays inside a narrow column with 200 % text", verification({
+  component: "j3popover", category: "rendering",
+  states: ["open-trigger"], variants: ["specimen-360-text-200"],
+  note: "Chromium: J3Popover with a long sentence, J3Menu and J3Select inside j3-specimen at 360 px with a 32 px root. The server HTML only; the sentence wraps instead of widening the panel.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  await page.evaluate(() => import("/tests/browser/popover-specimen.ts").then(() => undefined));
+  const room = await page.evaluate(() => ["wide-popover", "in-popover", "in-menu", "in-select"].map(id => {
+    const box = document.getElementById(id);
+    const panel = box.querySelector(".j3-popover-panel").getBoundingClientRect();
+    return { id, inside: panel.width > 0 && panel.right <= box.getBoundingClientRect().right + 0.5 };
+  }));
+  expect(room).toEqual(["wide-popover", "in-popover", "in-menu", "in-select"].map(id => ({ id, inside: true })));
+});

@@ -515,7 +515,8 @@ export function useModalDialog(options: UseModalDialogOptions) {
       return;
     }
     const el = options.surface.value;
-    if (event.key === "Tab" && el) {
+    // Something inside may use Tab itself, such as the cells of a spreadsheet.
+    if (event.key === "Tab" && el && !event.defaultPrevented) {
       // An open dialog inside this one, such as J3Code's full screen, keeps its own focus.
       const inner = (event.target as Element | null)?.closest?.("dialog[open]");
       if (inner && inner !== el && el.contains(inner)) return;

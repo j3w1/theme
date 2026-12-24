@@ -178,10 +178,11 @@ For `j3graph`, `j3documentgallery`, the five operations charts (`j3heatmap`, `j3
 `j3milestonetrack`, `j3uptimebar`), `j3chatrow` and `j3composer` only, the parity browser uses
 `--disable-skia-runtime-opts` for both pages: the first two because their D-082 references were confirmed in runs that
 used it, the others because their pins come from such runs (A170, A236). Every other component runs without it: the
-switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer`,
-`j3sheetviewer` and `j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round
-edges of the first two (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
-viewer's search icon in two forms (A256). The arguments are recorded in
+switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chart`, `j3chatrow`,
+`j3composer`, `j3sheetviewer` and `j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round
+edges of the chat pair (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
+viewer's search icon in two forms (A256); the chart is drawn in full
+for its donut ring (A478); the ring's soft edge still differs in three pictures, which are recorded. The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
@@ -215,11 +216,14 @@ gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit
 ```
 
 `pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
-412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
-on it. Component pages also get the leak check, except the 11
-components without a parity file (`NO_PARITY_FILE` in `page-check.mjs`): theirs is reported as not run. If a page's States block does not mark the component for
-it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
-state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`.
+412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect on
+it. Component pages also get the leak check, except the 11 components without a parity file (`NO_PARITY_FILE` in
+`page-check.mjs`): theirs is reported as not run. Guide pages are reported as not run too: they are covered by the leak
+checks of the component pages, by the source test that page styles change no kit part except the listed ones, and by
+the page comparison itself, where live components must equal v1.38 except for differences with an entry. If a page's
+States block does not mark the component for it, `tests/page-leak/<id>.json` names the parity `state` and a `selector`
+that finds the one live component in that state. A page's declared differences live in `tests/page-allow/<id>.json`, in
+the allow format of `page-check.mjs`.
 Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
 ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
 rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is

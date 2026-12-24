@@ -238,7 +238,7 @@ const rows = computed(() => files.value.map((file, i) => {
   <div
     ref="root"
     :class="['j3-field', 'j3-file-input', { 'j3-file-input--disabled': disabled, 'j3-file-input--wide': wide }]"
-    data-j3-cmp="J3FileInput" :data-j3-selectable="String(selectable)" v-bind="attrs.root.value"
+    data-j3-cmp="J3FileInput" :data-j3-selectable="String(selectable)" :aria-disabled="disabled || undefined" v-bind="attrs.root.value"
     @paste="add($event.clipboardData?.files)"
   >
     <!-- v1.38's field root supplies selection and keeps picker actions out of the A18 B1 row scan. -->

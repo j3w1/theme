@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useHeldFocus } from "../primitives/held-focus";
 import J3Tooltip from "./J3Tooltip.vue";
 
 const props = defineProps<{ name: string; disabled: boolean }>();
 const text = useTemplateRef<HTMLElement>("text");
 const display = ref(props.name);
+const { held, hold, release } = useHeldFocus();
 let observer: ResizeObserver | undefined;
 
 // Like v1.38, shorten in the middle by grapheme (code point on older engines) to preserve the extension.
@@ -50,7 +52,8 @@ onBeforeUnmount(() => {
 
 <template>
   <J3Tooltip class="j3-file-input-name" :text="display === name ? undefined : name">
-    <span ref="text" :tabindex="!disabled && display !== name ? 0 : undefined"
+    <span ref="text" :tabindex="!disabled && (display !== name || held) ? 0 : undefined"
+      @focus="hold" @blur="release"
       :aria-label="display !== name ? name : undefined">{{ display }}</span>
   </J3Tooltip>
 </template>
