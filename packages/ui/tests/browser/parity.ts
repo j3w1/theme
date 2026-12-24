@@ -21,6 +21,14 @@ if (!component || !componentName.startsWith("J3")) throw new Error(`No shipped c
 const props = assertParityProps(componentName, input.props);
 const slot = input.slot;
 
+// v1.38's docs page draws its numbered charts without frame and visible caption (html:6096-6098, A371). The donut state
+// is taken from there, so its kit side gets the same page rules; nothing inside the chart is touched.
+if (componentName === "J3Chart" && props.type === "donut") {
+  document.head.appendChild(document.createElement("style")).textContent =
+    ".j3-chart.j3-chart--donut { border: 0; padding: 0; background: none }" +
+    ".j3-chart.j3-chart--donut > figcaption { position: absolute; white-space: nowrap; clip-path: inset(50%) }";
+}
+
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
 target.id = "parity";
