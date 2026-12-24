@@ -46,6 +46,10 @@
       "types": "./dist/docs/vitepress.d.ts",
       "import": "./dist/docs/vitepress.js"
     },
+    "./docs/vitepress-config": {
+      "types": "./dist/docs/vitepress-config.d.ts",
+      "import": "./dist/docs/vitepress-config.js"
+    },
     "./docs/vitepress.css": "./dist/docs/vitepress.css",
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css"

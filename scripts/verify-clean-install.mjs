@@ -144,7 +144,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Gantt: 28 * 1024, // measured 25621 B (+10 % = 28184 B, next KiB; composes useOperationsPlot -> J3Table, J3ScrollArea, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3MilestoneTrack: 28 * 1024, // measured 25352 B (+10 % = 27888 B, next KiB; composes useOperationsPlot -> J3Table, J3Status, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
   J3UptimeBar: 28 * 1024, // measured 25404 B (+10 % = 27945 B, next KiB; composes useOperationsPlot -> J3Table, J3Button, J3Skeleton, J3EmptyState, J3ErrorState)
-  J3Graph: 26 * 1024, // measured 23328 B (+10 % = 25661 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
+  J3Graph: 29 * 1024, // measured 26766 B in run 51619328655 (+10 % = 29443 B, next KiB; composes J3Button, J3NodeChip, J3Status, rectilinear visibility-grid router, comet animation, pan/zoom/touch, and contrast-enforced region colours)
   J3NodeChip: 13 * 1024, // measured 11235 B (+10 % = 12359 B, next KiB; composes J3Icon, J3Status, J3Tooltip, compact/default densities, and strict identity colour validation)
   J3FxRate: 15 * 1024, // measured 13946 B (+10 % = 15341 B, next KiB; composes J3CurrencyCoin, J3Status change pill, mini sparkline, J3Skeleton, and J3ErrorState)
   J3FxConverter: 34 * 1024, // measured 33778 B in hosted clean-install-proof (run 51504764852) with the shared paste reader of #705, 33064 B without it (run 51508086256); 33 KiB = 33792 B left 14 B; next KiB only, not +10 % (composes J3Select, J3Button, J3CurrencyCoin, J3Money, J3Skeleton, and J3ErrorState)
@@ -165,7 +165,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 31 * 1024, // measured 30746 B in hosted clean-install-proof (run 51563089473) with J3EmptyState for the empty thread (#823, A376), 26 B over 30 KiB; next KiB only, not +10 %: includes J3MessageBubble, J3EmptyState, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
-  J3DataTable: 42 * 1024, // measured 39100 B in hosted clean-install-proof (run 51464255825); the theme lead kept 42 KiB, although +10 % = 43010 B would round up to 43 KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match
+  J3DataTable: 43 * 1024, // measured 43035 B in hosted clean-install-proof (run 51593835756) with a height for each row (#538), 27 B over 42 KiB; without it v5 ff8f7839 had 66 B left (42942 B); next KiB only, not +10 % (theme lead); composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match
   J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   J3ChatRow: 15 * 1024, // measured 13913 B (+10 % = 15305 B, next KiB): composes J3Button, J3Icon, J3Status, J3Tooltip, row-url and useRowActions
   J3Composer: 17 * 1024, // measured 15364 B (+10 % = 16901 B, next KiB): composes J3Button, J3Icon, J3ScrollArea and useTextModel
@@ -319,7 +319,7 @@ export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET
   assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
 }
 
-function resolveTarball(argv) {
+export function resolveTarball(argv) {
   const idx = argv.indexOf("--tarball");
   if (idx >= 0) {
     const provided = argv[idx + 1];
@@ -373,7 +373,7 @@ function resolveVersion(argv, fallback) {
   return provided;
 }
 
-async function startLocalRegistry(tarball, pkg) {
+export async function startLocalRegistry(tarball, pkg) {
   const tarballBytes = readFileSync(tarball);
   const tarballName = path.basename(tarball);
   const shasum = createHash("sha1").update(tarballBytes).digest("hex");
@@ -449,7 +449,7 @@ export function verifyTarballContract(tarball) {
     "packed cli/metadata.generated.json must match generated metadata",
   );
 
-  for (const name of ["documents", "docs", "docs/vitepress"]) {
+  for (const name of ["documents", "docs", "docs/vitepress", "docs/vitepress-config"]) {
     const entry = pkg.exports[`./${name}`];
     for (const [condition, extension] of [["types", "d.ts"], ["import", "js"]]) {
       const file = `dist/${name}.${extension}`;
@@ -781,16 +781,16 @@ export default defineConfig({
       <J3UptimeBar label="Dispatch API" :items="[{ label: 'Check #1', state: 'up', value: 120 }, { label: 'Check #2', state: 'degraded', value: 410 }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3Graph label="Review handoffs" :height="280" :nodes="[{ id: 'plan', label: 'Planner', state: 'working', x: 0, y: 0 }, { id: 'review', label: 'Verifier', state: 'review', x: 300, y: 0 }]" :links="[{ id: 'r1', from: 'plan', to: 'review', label: 'Review' }]" model-value="plan" @select="(node) => node.id" />
       <J3NodeChip label="Verifier" role="Scout" model="Neon" state="review" density="compact" :selected="false" @select="() => undefined" />
-      <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
-      <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
+      <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" as-of="14:02" source="Interbank mid" :age-minutes="2" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
+      <J3FxConverter :amount="10000" from="USD" to="CNY" :rates="{ 'USD/CNY': 7.2485 }" :fee-pct="0.25" as-of="14:02" source="Desk quote" :age-minutes="3" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
       <J3BalanceHero label="Treasury balance" :amount="126480.5" currency="USD" :approx-amount="916793.9" approx-currency="CNY" :change="{ pct: 2.4, amount: 2960 }" :sparkline="[118200, 126480.5]" as-of="14:02" @privacy="(masked: boolean) => masked" @retry="() => undefined" />
       <J3AmountField :model-value="12500" currency="USD" label="Transfer amount" :max="50000" :quick-amounts="[2500, 10000]" @update:model-value="(value: number) => value" @update:currency="(code: string) => code" />
       <J3QuickActions sticky-mobile @select="(item) => item.id" />
       <J3AllocationSplit title="December settlement split" currency="USD" :items="[{ id: 'goods', label: 'Inventory goods', amount: 64200, color: 'money-in' }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3CashFlow title="6-month cash flow" currency="USD" :periods="[{ label: 'Dec', in: 53400, out: 32700 }]" @select="(period) => period.label" @retry="() => undefined" />
-      <J3Budget label="Monthly freight budget" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
-      <J3PnLCalendar month="Dec 2026" currency="USD" :days="[{ day: 1, amount: 1420 }, { day: 2, amount: -380 }]" @select="(day) => day.day" />
+      <J3Budget label="Monthly freight budget" period="Dec 2026 · day 14 of 31" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
+      <J3PnLCalendar month="Dec 2026" currency="USD" :start-offset="2" :days="[{ day: 1, amount: 1420 }, { day: 2, amount: -380 }]" @select="(day) => day.day" />
       <!-- C4 components (C4 coordinator). -->
       <J3MessageBubble sender="Ana" text="Please confirm." time="15:20" :reactions="['✓ 2']" @retry="() => undefined" />
       <J3MessageList :messages="[{ id: 1, day: 'Today', sender: 'Ana', text: 'Ships today.', time: '09:11' }]" :height="120" :unread-count="1" typing="Ana" />
@@ -1756,7 +1756,7 @@ const MIME = {
   ".svg": "image/svg+xml",
 };
 
-function startDistServer(distDir) {
+export function startDistServer(distDir) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const reqPath = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
@@ -1780,6 +1780,89 @@ function startDistServer(distDir) {
       resolve({ server, url: `http://127.0.0.1:${address.port}/` });
     });
   });
+}
+
+// A docs site of two Markdown pages, as an app would write it (#703): the theme, its config helper and the themeConfig.
+function writeDocsSite(dir, { version, registryUrl }) {
+  const put = (rel, content) => {
+    const full = path.join(dir, rel);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  };
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
+  const { devDependencies } = JSON.parse(readFileSync(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+  put("package.json", `${JSON.stringify({
+    name: "j3w1-docs-site-proof", private: true, type: "module",
+    dependencies: { "@j3w1/ui": version, vitepress: devDependencies.vitepress, vue: devDependencies.vue },
+  }, null, 2)}\n`);
+  put("docs/.vitepress/config.mts", `import { defineDocsConfig } from "@j3w1/ui/docs/vitepress-config";
+
+export default defineDocsConfig({
+  title: "Acme",
+  description: "The Acme kit.",
+  themeConfig: {
+    brand: { name: "Acme / docs" },
+    tabs: [{ id: "docs", label: "Docs", path: "/" }],
+    sidebarGroups: [{ id: "guide", label: "Guide", items: [
+      { id: "home", label: "Welcome", href: "/" },
+      { id: "start", label: "Start", href: "/guide/start.html" },
+    ] }],
+    searchItems: [{ id: "start", label: "Start", group: "Guide", href: "/guide/start.html" }],
+    versions: [{ id: "1.0.0", label: "1.0.0" }],
+    editLink: { pattern: "https://github.com/acme/ui/edit/main/docs/:path" },
+    repository: "https://github.com/acme/ui",
+  },
+});
+`);
+  put("docs/.vitepress/theme/index.ts", 'export { default } from "@j3w1/ui/docs/vitepress";\n');
+  put("docs/index.md", "---\ndescription: What Acme is.\n---\n\n# Welcome\n\n## Overview\n\nRead [the start page](./guide/start.md).\n");
+  put("docs/guide/start.md", "# Start\n\n## Install\n\n```sh\npnpm add acme\n```\n\n::: tip\nOne import is enough.\n:::\n");
+}
+
+async function verifyDocsSite(distDir) {
+  assert.equal(readFileSync(path.join(distDir, "guide/start.md"), "utf8"), "# Start\n\n## Install\n\n```sh\npnpm add acme\n```\n\n::: tip\nOne import is enough.\n:::\n");
+  assert.equal(
+    readFileSync(path.join(distDir, "llms.txt"), "utf8"),
+    "# Acme\n\n> The Acme kit.\n\n## Guide\n\n- [Welcome](/index.md): What Acme is.\n- [Start](/guide/start.md)\n",
+  );
+  assert.match(readFileSync(path.join(distDir, "guide/start.html"), "utf8"), /pnpm add acme/, "the page's code must be in the built HTML");
+  const { server, url } = await startDistServer(distDir);
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || /hydration/i.test(msg.text())) errors.push(msg.text());
+    });
+    await page.goto(url, { waitUntil: "networkidle" });
+    assert.deepEqual(await page.locator("h1").allTextContents(), ["Welcome"], "a page has one title");
+    assert.equal(await page.locator(".docs-lead").textContent(), "What Acme is.");
+    assert.equal((await page.locator(".docs-brand").textContent())?.trim(), "Acme / docs");
+    await page.evaluate(() => { window.sameDocument = true; });
+    await page.locator("#main").getByRole("link", { name: "the start page" }).click();
+    await page.waitForURL("**/guide/start.html");
+    await page.locator("h1", { hasText: /^Start$/ }).waitFor();
+    assert.equal(await page.evaluate(() => window.sameDocument), true, "a link must open the page without loading the site again");
+    assert.equal((await page.locator('.docs-side-nav [aria-current="page"]').textContent())?.trim(), "Start");
+    assert.match(await page.locator("#main .docs-code").innerText(), /pnpm add acme/);
+    assert.match(await page.locator("#main .docs-note").innerText(), /Tip\s+One import is enough\./);
+    assert.equal(await page.locator(".docs-outline a").first().getAttribute("href"), "#install");
+    assert.equal(await page.locator(".j3-page-actions-edit").getAttribute("href"), "https://github.com/acme/ui/edit/main/docs/guide/start.md");
+    const frame = await page.evaluate(() => ({
+      sidebar: document.querySelector(".docs-side").getBoundingClientRect().width,
+      main: document.querySelector("#main").getBoundingClientRect().width,
+      gap: getComputedStyle(document.querySelector("#main .docs-note")).marginTop,
+    }));
+    assert.ok(frame.sidebar > 200 && frame.sidebar <= 240 && frame.main > 400 && frame.main <= 760, `the docs columns must be drawn: ${JSON.stringify(frame)}`);
+    assert.equal(frame.gap, "12px", "the parts of a Markdown page must keep their distance");
+    assert.deepEqual(errors, [], `The docs site must run with zero browser errors: ${errors.join("; ")}`);
+    console.log("Two-page docs site built from the packed package OK");
+  } finally {
+    await browser?.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
 }
 
 async function verifyRealBrowserMount(distDir) {
@@ -2033,6 +2116,17 @@ async function main(argv) {
       assert.match(initCss, /--color-v5-primary/, "initialized empty Vite app CSS must include theme tokens");
     } finally {
       rmSync(initDir, { recursive: true, force: true });
+    }
+
+    // Its own folder: VitePress brings Shiki, which the app above must not find.
+    const docsDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-docs-site-proof-"));
+    try {
+      writeDocsSite(docsDir, { version: installedPkg.version, registryUrl });
+      await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], { cwd: docsDir, stdio: "inherit" });
+      await execPnpmAsync(["exec", "vitepress", "build", "docs"], { cwd: docsDir, stdio: "inherit" });
+      await verifyDocsSite(path.join(docsDir, "docs/.vitepress/dist"));
+    } finally {
+      rmSync(docsDir, { recursive: true, force: true });
     }
     console.log(`Installed j3w1-ui bin (check + empty-dir init + Vite 8 build) verified (${cliVersion})`);
     await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {

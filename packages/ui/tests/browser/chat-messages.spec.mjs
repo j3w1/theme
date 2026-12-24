@@ -33,6 +33,35 @@ const fixture = async (page, { reduced = false } = {}) => {
   return root;
 };
 
+// In the page: the words of the time row whose letters lie inside the bubble, without the word beside a loading ring.
+// A text's box also holds empty space above and below its letters; the letters fill about 0.8em around its middle.
+const wordsInside = (card) => {
+  const box = card.getBoundingClientRect();
+  const walk = document.createTreeWalker(card.querySelector(".j3-message-bubble-meta"), NodeFilter.SHOW_TEXT);
+  const seen = [];
+  while (walk.nextNode()) {
+    const parent = walk.currentNode.parentElement;
+    const word = walk.currentNode.data.trim();
+    if (!word || parent.closest(".j3-loading-indicator")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walk.currentNode);
+    const { left, right, top, bottom, width } = range.getBoundingClientRect();
+    const middle = (top + bottom) / 2;
+    const half = 0.4 * parseFloat(getComputedStyle(parent).fontSize);
+    if (width > 0 && left >= box.left && right <= box.right && middle - half >= box.top && middle + half <= box.bottom) seen.push(word);
+  }
+  return seen;
+};
+// In the page: the ring turns, and a turned square's box is larger than the circle in it, so take its centre and own size.
+// It is 16 px, or a little less where the line has no room for 16.
+const ringInside = (card) => {
+  const box = card.getBoundingClientRect();
+  const ring = card.querySelector(".j3-loading-indicator-ring");
+  const turned = ring.getBoundingClientRect();
+  const [x, y, r] = [(turned.left + turned.right) / 2, (turned.top + turned.bottom) / 2, ring.offsetWidth / 2];
+  return r >= 7 && x - r >= box.left && x + r <= box.right && y - r >= box.top && y + r <= box.bottom;
+};
+
 // The size of a picture-only bubble depends on its row alone: not on the picture, the time or "Sending" (A374).
 async function expectSteadyPictures(page, root) {
   await expect.poll(() => root.locator('[id^="mb-"][id$="-sent"] img').evaluateAll((all) => all.every((img) => img.complete && img.naturalWidth > 0))).toBe(true);
@@ -43,18 +72,35 @@ async function expectSteadyPictures(page, root) {
       const column = card.closest('[id^="mb-"]').parentElement.getBoundingClientRect().width;
       return [card.closest('[id^="mb-"]').id, { width, height, row: Math.min(0.78 * column, 520) }];
     })));
-    for (const column of ["wide", "narrow", "rtl"]) {
+    for (const column of ["wide", "narrow", "rtl", "tight", "tightrtl", "group", "forward"]) {
       for (const picture of [40, 160, 320]) {
         const sending = cards[`mb-${column}-${picture}-sending`];
         const sent = cards[`mb-${column}-${picture}-sent`];
         const name = `${column} column, ${picture} px picture, ${scale}% text`;
         expect(Math.abs(sending.width - sent.width), `width: ${name}`).toBeLessThanOrEqual(0.1);
         expect(Math.abs(sending.height - sent.height), `height: ${name}`).toBeLessThanOrEqual(0.1);
-        expect(Math.abs(sent.width - Math.min(288, sent.row)), `288 px or its row: ${name}`).toBeLessThanOrEqual(0.1);
+        // Beside a forward button the bubble has less than its row.
+        if (column !== "forward") expect(Math.abs(sent.width - Math.min(288, sent.row)), `288 px or its row: ${name}`).toBeLessThanOrEqual(0.1);
       }
+      const words = column === "group" ? ["general", "09:17"] : ["09:17"];
+      const card = (state) => root.locator(`#mb-${column}-160-${state} .j3-message-bubble-card`);
+      expect(await card("sending").evaluate(wordsInside), `words while sending: ${column} column, ${scale}% text`).toEqual(words);
+      expect(await card("sent").evaluate(wordsInside), `words once sent: ${column} column, ${scale}% text`).toEqual([...words, "✓"]);
+      expect(await card("sending").evaluate(ringInside), `ring: ${column} column, ${scale}% text`).toBe(true);
     }
   }
+  // "Sending" shows whole or not at all: at 200% text the tight column has no room for it, at 100% it has.
+  const sendingWord = () => root.locator("#mb-tight-160-sending .j3-loading-indicator").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents([...el.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim()));
+    const word = range.getBoundingClientRect();
+    if (word.top >= box.bottom - 0.5) return "hidden";
+    return word.top >= box.top - 0.5 && word.bottom <= box.bottom + 0.5 && word.left >= box.left - 0.5 && word.right <= box.right + 0.5 ? "whole" : "cut";
+  });
+  expect(await sendingWord(), "tight column, 200% text").toBe("hidden");
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  expect(await sendingWord(), "tight column, 100% text").toBe("whole");
   for (const id of ["mb-forward-own", "mb-forward-other"]) {
     const gap = await root.locator(`#${id}`).evaluate((el) => {
       const card = el.querySelector(".j3-message-bubble-card").getBoundingClientRect();
@@ -65,14 +111,35 @@ async function expectSteadyPictures(page, root) {
   }
 }
 
+// Only "Sending" may drop its word (A414): a failed or edited picture shows every word, and Retry, at every text size.
+async function expectWholeWords(root, page) {
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    for (const [id, words] of [["mb-tight-failed", ["09:17", "Failed"]], ["mb-tight-edited", ["edited", "09:17"]]]) {
+      const shown = await root.locator(`#${id} .j3-message-bubble-card`).evaluate(wordsInside);
+      expect(shown, `${id}, ${scale}% text`).toEqual(words);
+    }
+    const retry = root.locator("#mb-tight-failed").getByRole("button", { name: "Retry", exact: true });
+    await expect(retry, `Retry, ${scale}% text`).toBeVisible();
+    const cut = await retry.evaluate((el) => {
+      const column = el.closest("#mb-tight-failed").parentElement.getBoundingClientRect();
+      const { left, right } = el.getBoundingClientRect();
+      return left < column.left - 0.5 || right > column.right + 0.5;
+    });
+    expect(cut, `Retry inside its column, ${scale}% text`).toBe(false);
+  }
+}
+
 test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
   component: "j3messagebubble",
   category: "rendering",
-  states: ["sending", "sent"],
-  variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
-  note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
+  states: ["sending", "sent", "failed", "edited"],
+  variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "group-label", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
+  note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
 }), async ({ page }) => {
-  await expectSteadyPictures(page, await fixture(page));
+  const root = await fixture(page);
+  await expectSteadyPictures(page, root);
+  await expectWholeWords(root, page);
 });
 
 test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
@@ -441,6 +508,46 @@ test("J3MessageList shows one day label at the top, without a band behind it (A4
   }
 });
 
+test("J3MessageList hides the label of a day whose first rows are gone when the next day touches it (A432)", verification({
+  component: "j3messagelist",
+  category: "rendering",
+  states: ["before-touch", "half-over", "back-to-first-day"],
+  variants: ["windowed"],
+  note: "Chromium geometry and computed styles at the default desktop size: the label a windowed list draws for a day whose first message it no longer renders follows the same rule as the others. Set scroll positions only, no touch scrolling and no screen reader.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const list = root.locator("#ml-days-carried");
+  const view = list.locator(".j3-scroll-area-viewport");
+  const carried = list.locator(".j3-message-list-day--carried");
+  const today = list.locator(".j3-message-list-day:not(.j3-message-list-day--carried)", { hasText: "Today" });
+  await view.evaluate((el) => { el.scrollTop = 0; });
+  await expect(carried).toHaveCount(0);
+  // Down in steps until the second day comes near and the list draws its label.
+  await expect.poll(async () => {
+    if (await today.count()) return true;
+    await view.evaluate((el) => { el.scrollTop += 100; });
+    return false;
+  }, { intervals: [50], timeout: 15000 }).toBe(true);
+  const gap = () => view.evaluate((el) => {
+    const [first, next] = [".j3-message-list-day--carried", ".j3-message-list-day:not(.j3-message-list-day--carried)"].map((name) => el.querySelector(name));
+    return next.firstElementChild.getBoundingClientRect().top - first.firstElementChild.getBoundingClientRect().bottom;
+  });
+  // Rows are measured as they appear, so step to the place instead of computing it once.
+  const place = async (distance) => {
+    await expect.poll(async () => {
+      const off = await gap() - distance;
+      if (Math.abs(off) >= 1) await view.evaluate((el, by) => { el.scrollTop += by; }, off);
+      return Math.abs(off) < 1;
+    }, { intervals: [50], timeout: 10000 }).toBe(true);
+  };
+  for (const [distance, opacity] of [[4, "1"], [-10, "0"], [4, "1"]]) {
+    await place(distance);
+    await expect(carried).toHaveText("Wednesday, December 9");
+    await expect(carried).toHaveCSS("opacity", opacity);
+    await expect(today).toHaveCSS("opacity", "1");
+  }
+});
+
 for (const hasTouch of [false, true]) {
   test.describe(hasTouch ? "picture gap, touch" : "picture gap, mouse", () => {
     test.use({ hasTouch });
@@ -581,10 +688,12 @@ test.describe("J3MessageBubble on a touch device", () => {
 
   test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
     component: "j3messagebubble", category: "rendering",
-    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
-    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px column and right to left; the forward button stands beside the bubble.",
+    states: ["sending", "sent", "failed", "edited"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "group-label", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
+    note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
   }), async ({ page }) => {
-    await expectSteadyPictures(page, await fixture(page));
+    const root = await fixture(page);
+    await expectSteadyPictures(page, root);
+    await expectWholeWords(root, page);
   });
 
   test("tapped J3MessageBubble controls keep no hover look", verification({

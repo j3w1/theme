@@ -200,11 +200,14 @@ jobs:
           path: .cache/packages
       - name: Verify clean install outside the workspace
         run: node scripts/verify-clean-install.mjs
+      - name: Verify server rendering in a Nuxt app and a VitePress site
+        run: node scripts/verify-ssr-consumers.mjs
 
+  # Also builds, checks and packs the site once; a release publishes exactly that file (#731).
   release-dry-run:
     needs: [pack]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -222,6 +225,19 @@ jobs:
           path: .cache/packages
       - name: Dry-run release pack, digest, and notices verification
         run: node scripts/ci/release-dry-run.mjs --dry-run
+      - name: Build the site, check it, pack it and assemble it as the deploy job does
+        run: |
+          pnpm --filter @j3w1/ui build
+          pnpm run site:build
+          node scripts/site-check.mjs
+          node scripts/ci/site-release.mjs --pack
+          node scripts/ci/site-release.mjs --assemble
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-package
+          path: .cache/packages/site-*.tar.gz
+          retention-days: 7
+          if-no-files-found: error
 
   # Playwright shards in parallel, each with its own 15-minute limit (#624).
   # release-gate sees one ui-browser result: success only when every shard passes.
@@ -458,6 +474,10 @@ jobs:
         with:
           name: ui-package-tarball
           path: .cache/packages
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-package
+          path: .cache/packages
       - name: Verify single pack, digest, notices, version alignment, and main reachability
         run: node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}" ${{ vars.NPM_PUBLISH_DRY_RUN == 'true' && '--dry-run' || '' }}
       - name: Verify the tagged commit carries the full digest ledger
@@ -484,7 +504,7 @@ jobs:
           else
             npm publish "$tarball" --provenance --access public
           fi
-      - name: Create GitHub release and upload the exact same tarball (idempotent on retry)
+      - name: Create GitHub release and upload the exact same tarball and site (idempotent on retry)
         if: ${{ vars.NPM_PUBLISH_DRY_RUN != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -496,9 +516,59 @@ jobs:
             gh release create "${GITHUB_REF_NAME}" \
               "$tarball" \
               .cache/packages/release.json \
+              .cache/packages/site-*.tar.gz \
               --verify-tag \
               --generate-notes
           fi
+
+  # The site goes live after its package. Every release keeps its built site as a release file, so the
+  # deployment holds all of them: the newest at /theme/, each one at /theme/v/<version>/ (docs.sync).
+  deploy:
+    needs: [release]
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success' && vars.NPM_PUBLISH_DRY_RUN != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - *pnpm
+      - *node
+      - *store
+      - *cache
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Collect the packed site of every published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .cache/sites
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | select(any(.assets[]; .name | startswith("site-"))) | .tag_name' > .cache/site-tags.txt
+          while read -r tag; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "site-${tag#v}.tar.gz" --dir .cache/sites
+          done < .cache/site-tags.txt
+          test -f ".cache/sites/site-${GITHUB_REF_NAME#v}.tar.gz"
+      - name: Put all releases together
+        run: node scripts/ci/site-release.mjs --assemble --sites .cache/sites
+      # A rerun adds a second artifact to the same run, so each attempt has its own name.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: .cache/site
+          include-hidden-files: true
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # Owner opt-in only. Telegram artifacts can change without a Pages deployment.
   # The decision runs in a job without an environment, so a refusal or a no-op

@@ -5,7 +5,7 @@ import { J3CopyButton, J3HoverCard, J3Match } from "@j3w1/ui";
 import type { Token } from "../pages/tokens.data";
 
 /* One row of the token list. Its name opens a card with the token's contrast, its source and the components that use
-   it. The page holds every row and starts each one when it comes into view, so the list costs little to open. */
+   it. The page holds every row and starts them in blocks as they come into view, so the list costs little to open. */
 defineProps<{ token: Token; query: string }>();
 
 // The copy button needs the script, so it is not in the served page. Its place keeps the row's height.

@@ -4,6 +4,7 @@ import { useSelectable } from "../config";
 import {
   normalizeCurrency,
   reconcileDiff,
+  knownReconcileState,
   reconcileNote,
   resolveReconcileState,
   type J3ReconcileEvents,
@@ -28,7 +29,7 @@ export type {
 const props = withDefaults(defineProps<J3ReconcileProps>(), {
   left: undefined,
   right: undefined,
-  state: "matched",
+  state: undefined,
   note: undefined,
   loading: false,
   error: undefined,
@@ -45,7 +46,10 @@ const isPrivacyMasked = computed(() => {
   return Boolean(sessionPrivacy.value);
 });
 
-const cfg = computed(() => resolveReconcileState(props.state));
+// A missing or unknown state reads as Unmatched, but the default note about receipts needs the app to say so.
+const givenState = computed(() => knownReconcileState(props.state));
+const shownState = computed(() => givenState.value ?? "unmatched");
+const cfg = computed(() => resolveReconcileState(shownState.value));
 const leftCurrency = computed(() => normalizeCurrency(props.left?.currency));
 const rightCurrency = computed(() => normalizeCurrency(props.right?.currency));
 const diff = computed(() => reconcileDiff(props.left, props.right));
@@ -53,10 +57,10 @@ const resolvedNote = computed(() => {
   if (isPrivacyMasked.value && props.note) {
     return "Details hidden in privacy mode.";
   }
-  return reconcileNote(props.state, props.note);
+  return givenState.value || props.note ? reconcileNote(givenState.value, props.note) : "";
 });
-const showFooter = computed(() => Boolean(props.note) || props.state !== "matched");
-const stateAttr = computed<Record<string, string>>(() => ({ "data-state": props.state }));
+const showFooter = computed(() => Boolean(props.note) || shownState.value !== "matched");
+const stateAttr = computed<Record<string, string>>(() => ({ "data-state": shownState.value }));
 const statusRoleAttr: Record<string, string> = { role: "status" };
 
 function recordMeta(rec: J3ReconcileRecord): string {
@@ -178,12 +182,12 @@ function recordMeta(rec: J3ReconcileRecord): string {
     </div>
 
     <div v-if="showFooter" class="j3-reconcile-foot">
-      <small class="j3-reconcile-note">{{ resolvedNote }}</small>
+      <small v-if="resolvedNote" class="j3-reconcile-note">{{ resolvedNote }}</small>
       <div class="j3-reconcile-actions">
-        <J3Button v-if="state === 'matched'" variant="tertiary" :selectable="selectable" @click="emit('unlink')">Unlink</J3Button>
-        <J3Button v-if="state === 'partial' || state === 'unmatched'" variant="secondary" :selectable="selectable" @click="emit('resolve')">Resolve</J3Button>
-        <J3Button v-if="state === 'partial' && right" variant="primary" :selectable="selectable" @click="emit('confirm')">Confirm match</J3Button>
-        <J3Button v-if="state === 'unmatched'" variant="primary" :selectable="selectable" @click="emit('resolve')">Find match</J3Button>
+        <J3Button v-if="shownState === 'matched'" variant="tertiary" :selectable="selectable" @click="emit('unlink')">Unlink</J3Button>
+        <J3Button v-if="shownState === 'partial' || shownState === 'unmatched'" variant="secondary" :selectable="selectable" @click="emit('resolve')">Resolve</J3Button>
+        <J3Button v-if="shownState === 'partial' && right" variant="primary" :selectable="selectable" @click="emit('confirm')">Confirm match</J3Button>
+        <J3Button v-if="shownState === 'unmatched'" variant="primary" :selectable="selectable" @click="emit('resolve')">Find match</J3Button>
       </div>
     </div>
   </div>

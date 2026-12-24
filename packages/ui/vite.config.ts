@@ -134,12 +134,13 @@ export default defineConfig({
         documents: path.resolve(pkgRoot, "src/documents.ts"),
         docs: path.resolve(pkgRoot, "src/docs.ts"),
         "docs/vitepress": path.resolve(pkgRoot, "src/docs/vitepress.ts"),
+        "docs/vitepress-config": path.resolve(pkgRoot, "src/docs/vitepress-config.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
-      external: ["vue", "vitepress", /^@j3w1\/ui\/.*\.css$/, /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
+      external: ["vue", "vitepress", /^node:/, /^@j3w1\/ui\/.*\.css$/, /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
       // Metadata modules define top-level *Metadata objects that read *Defaults.<prop>; without this,
       // Rollup retains dead *Defaults objects and bare property reads in dist/index.js, bloating single-component imports.
       treeshake: { propertyReadSideEffects: false },

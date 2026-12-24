@@ -269,6 +269,16 @@ describe("J3SheetViewer", () => {
     expect(wrapper.classes()).toContain("j3-sheet-viewer--full");
   });
 
+  it.each([{ loading: true }, { error: "The file could not be read." }])("stays out of full screen after %o", async (state) => {
+    const wrapper = viewer();
+    await key(wrapper, "f");
+    expect(wrapper.classes()).toContain("j3-sheet-viewer--full");
+    await wrapper.setProps(state);
+    await wrapper.setProps({ loading: false, error: undefined });
+    expect(wrapper.find('tr[data-row="0"]').exists()).toBe(true);
+    expect(wrapper.classes()).not.toContain("j3-sheet-viewer--full");
+  });
+
   const help = (wrapper: VueWrapper) => wrapper.get<HTMLDialogElement>("dialog.j3-shortcuts-dialog");
   const send = async (target: Element, name: string, init: KeyboardEventInit = {}) => {
     const event = new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init });

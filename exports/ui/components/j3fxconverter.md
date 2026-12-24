@@ -16,6 +16,17 @@ import { J3FxConverter } from "@j3w1/ui";
 const amount = ref(10000);
 const from = ref("USD");
 const to = ref("CNY");
+// Sample rates. Your app passes its own quotes.
+const rates = {
+  "USD/CNY": 7.2485,
+  "CNY/USD": 0.13796,
+  "USD/PEN": 3.742,
+  "PEN/USD": 0.26724,
+  "EUR/USD": 1.0842,
+  "USD/EUR": 0.9223,
+  "CNY/PEN": 0.5162,
+  "PEN/CNY": 1.9371,
+};
 </script>
 
 <template>
@@ -23,6 +34,7 @@ const to = ref("CNY");
     v-model:amount="amount"
     v-model:from="from"
     v-model:to="to"
+    :rates="rates"
     :fee-pct="0.25"
     as-of="14:02"
     source="Desk quote"
@@ -61,7 +73,7 @@ Tab moves in source order across the send amount input (whose 1 px box border tu
 
 ## Accessibility
 
-Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—"Amount out of range" on input or converted-result overflow, or "Quote unavailable" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as "Use digits like 1,234.56" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
+Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—"Amount out of range" on input or converted-result overflow, or "Quote unavailable" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown when feePct is set, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as "Use digits like 1,234.56" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -77,14 +89,14 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
+| `amount` | `number` | No | `0` | Numeric amount in the selected currency. Without it the amount is 0 and the convert button is off. |
 | `from` | `string` | No | `"USD"` | Parent value for from. |
 | `to` | `string` | No | `"CNY"` | Target currency code. The default is CNY. |
-| `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
-| `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
-| `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
+| `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair, such as USD/CNY. Without them, or without the chosen pair, the rate shows “—” and the convert button is off. |
+| `feePct` | `number` | No | — | Fee charged as a percentage of the source amount. Without it no fee is taken and the fee line is left out. |
+| `asOf` | `string` | No | — | Time of the quote. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
+| `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |

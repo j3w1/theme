@@ -1982,3 +1982,36 @@ test("a frame rectangle comes off only on an exact match, and one that does not 
   assert.match(formatPageCheckMarkdown({ ok: false, mode: "page", route: "/introduction/", pageCompare: stale }), /\| page \| w412-dpr1-s1 \|.*\| FAIL \(top bar\) \|/);
   assert.match(stale.problems.join(), /"mark" does not match at w412-dpr1-s1 \[2, 1, 2, 2\]: found 0 changed px/);
 });
+
+test("the mark may have exactly two forms of ours, each with the one count (A424)", async () => {
+  const { PNG } = await import("pngjs");
+  const picture = (points, red = 200) => {
+    const png = new PNG({ width: 8, height: 6 });
+    for (let at = 0; at < png.data.length; at += 4) png.data.set([10, 20, 30, 255], at);
+    for (const [x, y] of points) png.data.set([red, 0, 0, 255], (y * 8 + x) * 4);
+    return PNG.sync.write(png);
+  };
+  const profile = { width: 412, touch: false, dpr: 1, scale: 1 };
+  const old = picture([]);
+  const spots = [[2, 1], [3, 1], [2, 2]];
+  const [first, second, third] = [200, 199, 198].map((red) => picture(spots, red));
+  const [one, two] = [first, second].map((site) => takeOffFrame(old, site, [frameEntry()], profile).checks[0].found);
+  const listed = (pin = {}, entry = {}) => [frameEntry({ profiles: { "w412-dpr1-s1": framePin({ ...one, kitSha256: [one.kitSha256, two.kitSha256], ...pin }) }, ...entry })];
+  validateFrameList(listed());
+  const removed = (site, frame) => takeOffFrame(old, site, frame, profile).checks[0].removed;
+  assert.deepEqual([first, second].map((site) => removed(site, listed())), [true, true]);
+  assert.equal(removed(third, listed()), false, "a third form fails");
+  assert.deepEqual([first, second].map((site) => removed(site, listed({ changed: 2 }))), [false, false], "another count fails");
+  assert.equal(removed(second, listed({ v138Sha256: "c".repeat(64) })), false, "another v1.38 picture fails");
+
+  const [a, b, c] = ["a", "b", "c"].map((digit) => digit.repeat(64));
+  for (const [list, message] of [
+    [listed({ kitSha256: [a] }), /exactly two different/], [listed({ kitSha256: [a, b, c] }), /exactly two different/],
+    [listed({ kitSha256: [a, a] }), /exactly two different/], [listed({ kitSha256: [a, "b"] }), /64-hex/],
+    [listed({ v138Sha256: [a, b] }), /64-hex/], [listed({}, { removalTrigger: 848 }), /needs removalTrigger "permanent"/],
+  ]) assert.throws(() => validateFrameList(list, { file: "f.json" }), message);
+
+  const committed = await readJson("tests/page-allow/_frame.json");
+  const twoForms = committed.flatMap(({ id, profiles }) => Object.entries(profiles).filter(([, pin]) => Array.isArray(pin.kitSha256)).map(([name]) => `${id} ${name}`));
+  assert.deepEqual(twoForms, ["j3w1-mark w1440-dpr1-s1", "j3w1-mark w1280-dpr1-s1", "j3w1-mark w1024-dpr1-s1"]);
+});

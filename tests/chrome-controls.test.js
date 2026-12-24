@@ -127,7 +127,8 @@ test("the guard recognises button selectors", () => {
    the page's own elements (a .docs- class, an id, or a guard that skips components) and the pure placement of a whole
    component. */
 const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?)$/;
-const GUARD = /:where\(:not\(\[data-j3-cmp\]\)\)$/;
+// The second form also takes the page's own .docs-note.
+const GUARD = /:(?:where\(:not\(\[data-j3-cmp\]\)\)|is\(:not\(\[data-j3-cmp\], button\), \.docs-note\))$/;
 const PAGE_OWN = /^(\.docs-|#)/;
 const compounds = (selector) => {
   const parts = [];
@@ -146,11 +147,12 @@ const reachesKit = (selector, props) => {
     let depth = 0, end = deep.index + deep[0].length;
     for (depth = 1; depth && end < selector.length; end++) depth += selector[end] === "(" ? 1 : selector[end] === ")" ? -1 : 0;
     path = selector.slice(deep.index + deep[0].length, end - 1) + selector.slice(end);
-  } else if (!/\.j3-|\[data-j3-cmp/.test(selector.replace(GUARD, ""))) return false;
+  } else if (!/\.j3-|\[data-j3-cmp/.test(selector.replace(/:where\(:not\(\[data-j3-cmp\]\)\)/g, "").replace(GUARD, ""))) return false;
   const parts = compounds(path);
   const target = parts.at(-1);
   if (GUARD.test(target) || PAGE_OWN.test(target)) return false;
-  const whole = parts.length === 1 || PAGE_OWN.test(parts.at(-2));
+  // A bare element such as span or label is a part of a component; a component as a whole is named by an attribute or class.
+  const whole = (parts.length === 1 && !/^[a-z]/.test(target)) || PAGE_OWN.test(parts.at(-2) ?? "");
   return !(whole && props.every((prop) => PLACEMENT.test(prop)));
 };
 const PAGES = "site/.vitepress/theme/pages";
@@ -165,7 +167,7 @@ const KIT_PARTS = {
   "A382: the chat screens' search pill": [
     `${CHAT}: .docs-chat-search > :deep(div) { height: 34px; gap: 0; padding-inline: 11px 0; border-radius: 17px; background: var(--color-v5-track) }`,
     `${CHAT}: .docs-chat-search > :deep(div:not(:hover, :focus-within)) { border-color: var(--color-v5-line) }`,
-    `${CHAT}: .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) { width: 14px; height: 14px; margin-inline-end: var(--v5-size-space-8); color: var(--color-v5-rose) }`,
+    `${CHAT}: .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) { width: 14px; height: 14px; margin-inline-end: 9px; color: var(--color-v5-rose) }`,
     `${CHAT}: .docs-chat-search :deep(input) { padding-inline: 0 var(--v5-size-space-12); font-size: var(--v5-type-font-panel) }`,
     `${CHAT}: .docs-chat-search :deep(input)::placeholder { color: var(--color-v5-muted) }`,
     `${CHAT}: .docs-chat-search :deep(button) { border-radius: 0 16px 16px 0 }`,
@@ -182,7 +184,7 @@ const KIT_PARTS = {
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
   ],
   "The page's own table, drawn by the site's table component": [
-    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: 0.71875rem }`,
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: var(--v5-type-font-ui) }`,
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td:first-child) { padding-block: 0 }`,
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { padding-block: 15px }`,
   ],
@@ -203,9 +205,14 @@ test("the kit part guard recognises what reaches into a component", () => {
   for (const [selector, prop] of [
     [".x :deep(button)", "color"], [".x > :deep(small)", "line-height"], [".x :deep([data-j3-cmp=\"J3Stat\"] strong)", "width"],
     [".docs-x .j3-button", "color"], [".x :deep([data-j3-cmp=\"J3Panel\"])", "padding-bottom"], [".docs-section > :deep(p)", "margin-top\ncolor"],
+    [".x :deep(label)", "margin-bottom"], [".x > :last-child > :deep(span:first-child)", "margin-bottom"],
+    [".docs-x > :is(:not([data-j3-cmp], button), .j3-callout)", "color"],
+    [".docs-x > ul:where(:not([data-j3-cmp])) .j3-badge", "color"],
   ]) assert.equal(reachesKit(selector, prop.split("\n")), true, selector);
   for (const [selector, prop] of [
     [".x > :deep(small:where(:not([data-j3-cmp])))", "line-height"], [".x :deep(.docs-section)", "gap"], [".x :deep(#a)", "position"],
-    [".x > :deep([data-j3-cmp=\"J3Panel\"])", "margin-top"], [".x :deep(#a > *)", "min-width"], [".docs-section > p", "color"],
+    [".x > :deep([data-j3-cmp=\"J3Panel\"])", "margin-top"], [".x > :deep([role=\"radiogroup\"])", "margin-block"], [".x :deep(#a > *)", "min-width"], [".docs-section > p", "color"],
+    [".docs-x > * + :is(:not([data-j3-cmp], button), .docs-note)", "margin-block-start"],
+    [".docs-section > ul:where(:not([data-j3-cmp])) > li", "max-width"],
   ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 });

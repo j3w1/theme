@@ -5,7 +5,8 @@
 **Rule:** `@j3w1/ui` 5.0.0 is a pnpm workspace package: Vue 3.5 + TypeScript single-file components, one
 `styles.css` imported once (tokens + component CSS), Vue `^3.5` as a peer, public and MIT. The package's built
 output (`packages/ui/dist`) never lives in git; the `pack` job builds it once. Optional subpaths:
-`@j3w1/ui/code` (Shiki peer), `@j3w1/ui/documents` (pdf.js peer) and `@j3w1/ui/docs` (VitePress peer);
+`@j3w1/ui/code` (Shiki peer), `@j3w1/ui/documents` (pdf.js peer), `@j3w1/ui/docs` (no extra peer), and
+`@j3w1/ui/docs/vitepress` with `@j3w1/ui/docs/vitepress-config` (VitePress peer);
 `@j3w1/ui/tokens.css` holds the tokens alone.
 
 **Why:** one import gives an app the whole look, and nobody edits a build by hand.

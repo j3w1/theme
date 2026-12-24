@@ -8,6 +8,7 @@ import {
 } from "../metadata/sidebar-nav";
 import { externalLinkChildren } from "../primitives/external-link";
 import { useScrollMemory } from "../primitives/memory";
+import { plainNumber } from "../primitives/number";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
 import { vJ3Scroll } from "../scroll";
@@ -62,7 +63,8 @@ const tree = computed(() => {
     const depth = parents.length;
     if (isGroup(entry)) {
       const path = `${at}/${encodeURIComponent(entry.id)}`;
-      const dom = `${uid}-${++seq}`;
+      // The letter matters: Vue itself names ids "v-9-2" inside an async part of the page.
+      const dom = `${uid}-g${++seq}`;
       // As v1.38: a top-level group starts open, a nested one closed, unless the group says otherwise.
       defaults[path] = entry.open ?? !depth;
       return { kind: "group", entry, path, depth, dom, rows: walk(entry.items, [...parents, path]) };
@@ -250,9 +252,7 @@ function choose(item: J3SidebarNavItem) {
   emit("select", item);
 }
 
-const counts = new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
-const countText = (n: number) => (Number.isFinite(n) ? counts.format(n || 0).replace(/^-/, "−") : String(n));
-const badge = (count: number | undefined) => count == null ? null : h("small", { class: "j3-sidebar-nav-count" }, countText(count));
+const badge = (count: number | undefined) => count == null ? null : h("small", { class: "j3-sidebar-nav-count" }, plainNumber(count));
 const meta = (count: number | undefined) => count == null ? null : h("span", { class: "j3-sidebar-nav-meta" }, [badge(count)]);
 
 const resolveHrefUrl = (href?: string): string | null => {

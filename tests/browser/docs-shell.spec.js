@@ -71,6 +71,46 @@ test(
   },
 );
 
+// The marker and the active entry as [top, height] each, measured from the outline.
+const markerAndLink = (page) =>
+  page.locator(".docs-outline").evaluate((outline) => {
+    const box = (part) => outline.querySelector(part)?.getBoundingClientRect() ?? { top: 0, height: 0 };
+    return [".j3-docs-outline-marker", 'a[data-active="true"]'].map(box).map(({ top, height }) => [Math.round(top), Math.round(height)]);
+  });
+const markerFits = (page) =>
+  expect.poll(async () => { const [marker, link] = await markerAndLink(page); return link[1] > 0 && marker.every((value, i) => Math.abs(value - link[i]) <= 1); }).toBe(true);
+
+test(
+  "the outline marker follows a label that wraps to two lines after the page has loaded",
+  scope(["default"], "The first entry's text made longer by the test, at 1440 px. A late web font has the same effect."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await markerFits(page);
+    const [, before] = await markerAndLink(page);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines in this narrow list"; });
+    expect((await markerAndLink(page))[1][1]).toBeGreaterThan(before[1]);
+    await markerFits(page);
+  },
+);
+
+test(
+  "the outline marker is there again after View as Markdown and back, and still follows its entry",
+  scope(["default"], "At the top of a page, without scrolling, at 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await markerFits(page);
+    await page.getByRole("button", { name: "View as Markdown" }).click();
+    await expect(page.locator(".j3-docs-outline-marker")).toHaveCount(0);
+    await page.getByRole("button", { name: "View page" }).click();
+    await markerFits(page);
+    expect(await articleTop(page)).toBe(0);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines in this narrow list"; });
+    await markerFits(page);
+  },
+);
+
 test(
   "a new page opens at its top and Back returns to the same place, also after a section link",
   scope(["default"], "Pager link then browser Back from an address with a #section, at 1440 px."),
@@ -1048,6 +1088,10 @@ test(
     await page.goto(`${origin}tokens/`, { waitUntil: "networkidle" });
     const rows = page.locator(".docs-token:not(.is-head)");
     await expect(rows).toHaveCount(served);
+    // Every second row is shaded, also where one block of rows ends and the next begins.
+    const shades = await rows.evaluateAll((all) => all.slice(0, 20).map((row) => getComputedStyle(row).backgroundColor));
+    expect(new Set(shades).size).toBe(2);
+    shades.forEach((shade, index) => { expect(shade, `row ${index + 1}`).toBe(shades[index % 2]); });
 
     const last = rows.last().locator(".docs-token-name");
     const name = (await last.textContent()).trim();
@@ -1138,7 +1182,7 @@ test(
 
 test(
   "the tables page keeps checked rows through a filter, and the chat page filters its list",
-  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, and the pressed chat filter with an empty search."),
+  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, the letters and name of the open chat's avatar, and the pressed chat filter with an empty search."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}tables-and-filters/`, { waitUntil: "networkidle" });
@@ -1154,6 +1198,8 @@ test(
     await expect(selected).toBeVisible();
 
     await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
+    // The thread's avatar shows the open chat's letters, and speaks its whole name.
+    await expect(page.locator(".is-thread").getByRole("img", { name: "Pedidos Arequipa", exact: true }).first()).toHaveText("PA");
     const list = page.getByRole("group", { name: "Chat list", exact: true });
     await list.getByRole("button", { name: /^Groups/ }).click();
     await expect(list.getByText("Quality checks")).toBeVisible();
@@ -1320,5 +1366,30 @@ test(
       return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
     });
     expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
+  },
+);
+
+test(
+  "the version menu lists the releases of the deployed site and opens another one as its own page",
+  scope(["expanded"], "Menu items from a stubbed versions.json, then a full page load of a stubbed 5.0.0, at 1440 px."),
+  async ({ page }) => {
+    await page.route("**/theme/versions.json", (route) => route.fulfill({
+      json: {
+        current: "5.1.0",
+        base: "/theme/",
+        versions: [
+          { version: "5.1.0", path: "/theme/v/5.1.0/", isCurrent: true },
+          { version: "5.0.0", path: "/theme/v/5.0.0/", isCurrent: false },
+        ],
+      },
+    }));
+    await page.route("**/theme/v/5.0.0/", (route) => route.fulfill({ contentType: "text/html", body: "<title>Older release</title>" }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-version").getByRole("button").click();
+    await expect(page.getByRole("menuitem")).toHaveText(["5.1.0 · current", "5.0.0", "Changelog"]);
+    await page.getByRole("menuitem", { name: "5.0.0", exact: true }).click();
+    await expect(page).toHaveTitle("Older release");
+    await expect(page).toHaveURL(/\/theme\/v\/5\.0\.0\/$/);
   },
 );

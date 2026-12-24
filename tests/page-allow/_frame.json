@@ -1,7 +1,7 @@
 [
   {
     "id": "j3w1-mark",
-    "cause": "Every use of the j3w1 mark is drawn from the one traced SVG; v1.38 has a small PNG here. Position and size are equal.",
+    "cause": "Every use of the j3w1 mark is drawn from the one traced SVG; v1.38 has a small PNG here. Position and size are equal. The browser draws ours in two forms, 2 edge pixels apart, red by at most 4 of 255 (A424, A430).",
     "ruling": "A389",
     "removalTrigger": "permanent",
     "profiles": {
@@ -14,7 +14,10 @@
         ],
         "changed": 139,
         "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
-        "kitSha256": "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117"
+        "kitSha256": [
+          "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117",
+          "ba403c51c7c2c9e83c32b2a6b89e4a43cad6c95a4e08f1efbbe0ca8b9a8fb7a7"
+        ]
       },
       "w1280-dpr1-s1": {
         "rect": [
@@ -25,7 +28,10 @@
         ],
         "changed": 139,
         "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
-        "kitSha256": "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117"
+        "kitSha256": [
+          "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117",
+          "ba403c51c7c2c9e83c32b2a6b89e4a43cad6c95a4e08f1efbbe0ca8b9a8fb7a7"
+        ]
       },
       "w1024-dpr1-s1": {
         "rect": [
@@ -36,7 +42,10 @@
         ],
         "changed": 139,
         "v138Sha256": "c104ce8c40bd236269ddda75b2be032c1f6cc9e5d804850cd8ad9c8ef792807f",
-        "kitSha256": "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117"
+        "kitSha256": [
+          "a78f847385cf8024cbc4f2e73b7324afabe8c8a77ef8e237b0fd013068f36117",
+          "ba403c51c7c2c9e83c32b2a6b89e4a43cad6c95a4e08f1efbbe0ca8b9a8fb7a7"
+        ]
       },
       "w412-dpr1-s1": {
         "rect": [

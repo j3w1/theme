@@ -13,7 +13,7 @@ import {
   watch,
   type ComponentPublicInstance,
 } from "vue";
-import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { selectionKey, useSelectable } from "../config";
 import {
   messageListDefaults,
   type J3MessageId,
@@ -24,6 +24,7 @@ import {
   type J3MessagePosition,
 } from "../metadata/chat-messages";
 import { useMessageAnchorMemory, type MessageScrollAnchor } from "../primitives/memory";
+import { numberText } from "../primitives/number";
 import { useAreaKey } from "../primitives/scroll-keys";
 import {
   MESSAGE_DAY_ESTIMATE,
@@ -64,7 +65,6 @@ const emit = defineEmits<J3MessageListEvents>();
 defineSlots<J3MessageListSlots>();
 const slots = useSlots();
 const hasCustomMessageSlot = () => Boolean(slots.message);
-const config = useJ3Config();
 const instance = getCurrentInstance();
 const zoomTracker = createZoomListenerTracker();
 const selectable = useSelectable("content", () => props.selectable);
@@ -1510,7 +1510,7 @@ watch(
   { flush: "pre" },
 );
 
-const unreadDividerText = computed(() => unreadText(props.unreadCount, config.value.locale));
+const unreadDividerText = computed(() => unreadText(props.unreadCount));
 const showJumpButton = computed(() => below.value || (props.unreadCount ?? 0) > 0);
 const latestAriaLabel = computed(() =>
   "Jump to latest" + ((props.unreadCount ?? 0) > 0 ? ` · ${unreadDividerText.value}` : ""),
@@ -1606,9 +1606,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
         class="j3-message-list-older"
         variant="secondary"
         @click="emit('older')"
-      >
-        Load earlier
-      </J3Button>
+      >Load earlier</J3Button>
 
       <div
         ref="logRef"
@@ -1732,7 +1730,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
           <path d="M4.5 6.2L8 9.8l3.5-3.6" />
         </svg>
       </button>
-      <span v-if="(unreadCount ?? 0) > 0" class="j3-message-list-latest-count" aria-hidden="true">{{ unreadCount }}</span>
+      <span v-if="(unreadCount ?? 0) > 0" class="j3-message-list-latest-count" aria-hidden="true">{{ numberText(unreadCount) }}</span>
     </div>
   </div>
 </template>

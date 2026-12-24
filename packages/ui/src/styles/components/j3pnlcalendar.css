@@ -48,6 +48,11 @@
     color: var(--color-v5-subtle);
   }
 
+  /* Without a month the net stands alone and keeps its place at the end. */
+  .j3-pnl-calendar .j3-pnl-cal-net:only-child {
+    margin-inline-start: auto;
+  }
+
   .j3-pnl-calendar .j3-pnl-cal-net > small {
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);

@@ -27,8 +27,8 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
-| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium. Then run `node scripts/verify-ssr-consumers.mjs`: build a Nuxt app and a VitePress site from the same tarball with every component in `exports/ui/components.json`, check the served HTML, and hydrate both in Chromium with no mismatch, Vue warning, console error or page error. A new component needs an entry in `scripts/ssr-consumers-entries.mjs` |
+| `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets. It also builds the docs site, runs `scripts/site-check.mjs` on it (links and anchors, outside hosts, `data:` links, script paths, ids, `.nojekyll`), packs it with `scripts/ci/site-release.mjs --pack` and assembles it as `deploy` does |
 | `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test, then build `@j3w1/ui`. Shard 1 also runs `pnpm run test:browser:ports` for generated Markdown and Search CSS, the site speed checks and the docs shell, which each build the site |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
@@ -37,6 +37,9 @@ run whole root test files in parallel jobs. Each selected shard needs both
 
 ## Selection and gate
 
+Pushes to `v5` and pull requests from a batch branch named `theme5/batch-<number>` always run
+everything, and `release-gate` refuses a narrower selection for them. Name a batch branch that way.
+
 Pull requests compare the merge base with the PR head. Pushes compare the
 before and after commits directly. Both sides of renames and deleted paths
 count. The selector takes the union over all paths. Docs and UI changes
@@ -44,7 +47,9 @@ stay on core. Port files select their owner, with Orca also selected for
 Claude Code and Codex host maps. Dedicated generators follow their ports.
 Shared setup, host-install code, tokens, shared generators and CI controls
 select every port. Changes to the contrast source or report select Telegram
-because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
+because its suite checks the report for peer-name contrast. Kit-only and
+docs-site inputs stay on core only when no port suite reads them; a test in
+`tests/ci-select.test.js` follows those suites' imports to prove it. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
 Generated documentation in `exports/token-tables/` and `exports/ui/` stays
@@ -85,8 +90,13 @@ None of these jobs contributes to the gate.
   packed `.tgz` digest from `release.json`, requires the full
   `exports/digests.json` ledger and a clean parity allowances check, publishes that exact tarball to npm
   via trusted publishing (`id-token: write`, `--provenance --access public`),
-  and creates the GitHub release with the same `.tgz` and `release.json`. Only
-  this job has write access to `contents` and `id-token`. See `docs/release.md`.
+  and creates the GitHub release with the same `.tgz`, `release.json` and the
+  packed site. Only this job has write access to `contents`. See `docs/release.md`.
+- `deploy` runs only on `v*` tag pushes after `release` succeeds, in the
+  `github-pages` environment, and never when `vars.NPM_PUBLISH_DRY_RUN == 'true'`.
+  It downloads the packed site of every published release, puts the newest one at
+  `/theme/` and each one at `/theme/v/<version>/`, and deploys the result
+  (`pages: write`, `id-token: write`). It builds nothing.
 - `telegram-gate` runs on successful gated pushes to `main` with
   `vars.TELEGRAM_PUBLISH == 'enabled'`. It permits only the current tip and
   either a first deployment or changed `ports/telegram/dist` bytes relative to
@@ -362,8 +372,9 @@ description is refused otherwise:
   failing if zero comparable captures remain). A state may name another v1.38 page with
   `v138Hash` when only that page draws it (A308). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
-  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
-  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  After the click a rest state waits until v1.38's briefly shown scrollbars are gone (A447). With `pointer: "touch"` in
+  `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a click, both dispatched in the
+  page, instead of a mouse click, which would follow a trigger that is a link. Touch
   profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
   moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
   itself again. Without the key nothing changes.

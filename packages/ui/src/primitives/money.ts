@@ -1,6 +1,9 @@
 import { computed, getCurrentInstance, h, onMounted, ref, type InjectionKey, type Ref, type VNode } from "vue";
 import J3Status from "../components/J3Status.vue";
 import type { J3MoneyChange, J3MoneyChangeDirection } from "../metadata/money";
+import { numberText } from "./number";
+
+export { numberText };
 
 // Shared finance helpers ported from frozen v1.38 money.js and numbers.js for J3Money and later C3 finance slices.
 
@@ -21,25 +24,7 @@ const CURRENCY_NAMES: Readonly<Record<string, string>> = {
   SGD: "Singapore dollars",
 };
 
-const numberFormats = new Map<string, Intl.NumberFormat>();
 const currencyFormats = new Map<string, Intl.NumberFormat | null>();
-
-/** Rulebook §20 number display: comma thousands (no spaces), dot decimal, true minus, never "−0". */
-export function numberText(value: unknown, digits?: number): string {
-  if (typeof value !== "number" || !Number.isFinite(value)) return String(value ?? "—");
-  const key = digits == null ? "auto" : String(digits);
-  let nf = numberFormats.get(key);
-  if (!nf) {
-    nf = new Intl.NumberFormat(
-      "en-US",
-      digits == null
-        ? { maximumFractionDigits: 15 }
-        : { minimumFractionDigits: digits, maximumFractionDigits: digits },
-    );
-    numberFormats.set(key, nf);
-  }
-  return nf.format(value || 0).replace(/^-(?=0(?:\.0+)?$)/, "").replace(/^-/, "−");
-}
 
 /** Keep the insertion point next to the same digit as commas appear and disappear during live amount editing. */
 export function groupDraft(input: HTMLInputElement, decimal = false): string {
@@ -436,6 +421,12 @@ export function resetPrivacyMode(): void {
   clearStorageWriteFallback();
   applyPrivacyDocumentAttr(false);
   if (sessionPrivacyRef) sessionPrivacyRef.value = false;
+}
+
+/** Freshness line of a quote. A part with no value is left out with its dot; with neither time nor source it is empty. */
+export function freshnessLine(stale: boolean | undefined, asOf: string | undefined, source: string | undefined): string {
+  const parts = stale ? ["⚠ Stale", asOf ? `as of ${asOf}` : source] : [asOf && `As of ${asOf}`, source];
+  return parts.filter(Boolean).join(" · ");
 }
 
 export interface J3PrivacyMode {

@@ -15,7 +15,6 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | finance.kit | the Finance patterns page | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | live component pages, gallery pages | #376 to #381, #682 |
-| docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
 
@@ -23,4 +22,4 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
-| docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
+| docs.sync, pkg.distribution | the site deploy and the npm publish exist but have not run for a release | Job F |
