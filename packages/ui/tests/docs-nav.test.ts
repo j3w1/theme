@@ -77,8 +77,10 @@ describe("J3DocsSearch", () => {
     });
 
     const trigger = wrapper.get("button.j3-docs-search-trigger");
-    expect(trigger.attributes("aria-label")).toBe("Search a new workspace");
+    expect(trigger.attributes("aria-label")).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-label").text()).toBe("Search");
+    // One line in the template keeps the space between the two words; without it the text is "SearchCtrl K".
+    expect(trigger.element.textContent?.trim()).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-kbd").text()).toBe("Ctrl K");
     expect(wrapper.get("[data-j3-cmp='J3DocsSearch']").attributes("data-j3-selectable")).toBe("false");
 
@@ -116,16 +118,24 @@ describe("J3DocsSearch", () => {
   });
 
   it("falls back to Search docs for whitespace-only titles, restores focus on committed controlled close, and routes shortcuts to the active instance", async () => {
-    // Whitespace-only title falls back to "Search docs" on trigger, dialog heading, and combobox label.
+    // Whitespace-only title falls back to "Search docs" on the dialog heading and the combobox label. The trigger is named by what it shows.
     const blank = mount(J3DocsSearch, {
       attachTo: document.body,
       props: { title: "   \t  ", items: [], open: true },
       global: { plugins: [UI] },
     });
-    expect(blank.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search docs");
+    expect(blank.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search Ctrl K");
     expect(blank.get(".j3-command-palette-title").text()).toBe("Search docs");
     expect(blank.get("label.j3-command-palette-sr").text()).toBe("Search docs");
     blank.unmount();
+    const titled = mount(J3DocsSearch, {
+      attachTo: document.body,
+      props: { title: "Search a new workspace", items: [], open: true },
+      global: { plugins: [UI] },
+    });
+    expect(titled.get("button.j3-docs-search-trigger").attributes("aria-label")).toBe("Search Ctrl K");
+    expect(titled.get(".j3-command-palette-title").text()).toBe("Search a new workspace");
+    titled.unmount();
 
     // Delayed / declined controlled close restores focus to trigger only when open actually commits false.
     const controlled = mount(J3DocsSearch, {
@@ -294,7 +304,9 @@ describe("J3DocsSearch", () => {
     }).use(UI);
     const html = await renderToString(app);
     expect(html).toContain('data-j3-cmp="J3DocsSearch"');
-    expect(html).toContain("Search a new workspace");
+    expect(html).toContain('aria-label="Search Ctrl K"');
+    // The dialog, which carries the title, is not rendered while it is closed.
+    expect(html).not.toContain("Search a new workspace");
     expect(html).toContain("Ctrl K");
   });
 });

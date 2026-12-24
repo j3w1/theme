@@ -236,6 +236,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Interactive explorer (click rows, search, or toggle Details / Grid)",
     "examplesTitle": "Grid view with selection summary footer",
     "states": [
       "Selected row",

@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
@@ -579,7 +580,7 @@ test(
     for (const width of [1024, 412]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
-      const search = page.getByRole("button", { name: "Search docs" });
+      const search = page.getByRole("button", { name: "Search Ctrl K" });
       await page.locator(".docs-brand").focus();
       await page.keyboard.press("Tab");
       await expect(search).toBeFocused();
@@ -968,6 +969,42 @@ test(
 );
 
 test(
+  "the main example has v1.38's small heading, 12 px around J3Fieldset's sample, and no second box around a card",
+  scope(["default"], "J3Button (a heading), J3Badge (none), J3Fieldset (a kit component as the sample's root) and J3Ledger (a card) at 1280 px."),
+  async ({ page }) => {
+    const heading = page.locator("#example > h3");
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await expect(heading).toHaveText("Save a draft");
+    await page.goto(`${origin}components/j3badge/`, { waitUntil: "networkidle" });
+    await expect(heading).toHaveCount(0);
+
+    await page.goto(`${origin}components/j3fieldset/`, { waitUntil: "networkidle" });
+    const room = await page.locator("#example .docs-example").evaluate((frame) => {
+      const outer = frame.getBoundingClientRect();
+      const inner = frame.querySelector(".j3-fieldset").getBoundingClientRect();
+      const border = parseFloat(getComputedStyle(frame).borderLeftWidth);
+      return { left: inner.left - outer.left - border, right: outer.right - inner.right - border, top: inner.top - outer.top - border };
+    });
+    expect(room.left).toBeCloseTo(12, 1);
+    expect(room.right).toBeCloseTo(12, 1);
+    expect(room.top).toBeCloseTo(12, 1);
+
+    // The sample's own text setting (13 px on 18 px), not the article's.
+    const sample = page.locator("#example .docs-example-live");
+    await expect(sample).toHaveCSS("font-size", "13px");
+    await expect(sample).toHaveCSS("line-height", "18px");
+
+    // A sample that is a card itself: no second box, and the bar under it keeps its line.
+    await page.goto(`${origin}components/j3ledger/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#example .docs-example")).toHaveCSS("border-top-width", "0px");
+    await expect(sample).toHaveCSS("padding", "0px");
+    const bar = page.locator("#example .docs-example-live + div");
+    await expect(bar).toHaveCSS("padding-left", "0px");
+    await expect(bar).toHaveCSS("border-top-width", "1px");
+  },
+);
+
+test(
   "the Playground opens the component in the address, changes its props and writes them into the code",
   scope(["playground"], "A changed prop reaches the live example and the code, Reset clears both, and another component starts clean."),
   async ({ page }) => {
@@ -1160,6 +1197,118 @@ test(
 );
 
 test(
+  "the forms page keeps a draft through a failed save and moves focus to each result",
+  scope(["pattern-forms"], "Invalid tag, failed save, retry and confirmation on the simulated release form, Reset with an emptied number field, and focus after a repeated row is removed."),
+  async ({ page }) => {
+    await page.goto(`${origin}forms/`, { waitUntil: "networkidle" });
+    const tag = page.getByRole("textbox", { name: "Release tag" });
+    const saveDraft = page.getByRole("button", { name: "Save draft" });
+    await tag.fill("5.1");
+    await saveDraft.click();
+    await expect(tag).toBeFocused();
+    await expect(page.getByText("Enter a version such as v5.0.0.")).toBeVisible();
+
+    await tag.fill("v5.1.0");
+    await saveDraft.click();
+    const retry = page.getByRole("button", { name: "Retry" });
+    await expect(retry).toBeFocused();
+    await expect(tag).toHaveValue("v5.1.0");
+    await retry.click();
+    // The button that shows the progress takes the focus until the result is there.
+    await expect(saveDraft).toBeFocused();
+    const saved = page.getByRole("status").filter({ hasText: "Draft v5.1.0 saved with 4 workers." });
+    await expect(saved).toBeFocused();
+
+    // Reset also replaces a field that was emptied and never became a number.
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    const workers = page.getByRole("spinbutton", { name: "Workers", exact: true });
+    await workers.fill("");
+    await workers.blur();
+    await expect(workers).toHaveAttribute("aria-invalid", "true");
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(workers).toHaveValue("4");
+    await expect(workers).not.toHaveAttribute("aria-invalid", "true");
+
+    const add = page.getByRole("button", { name: "Add check" });
+    await add.click();
+    await add.click();
+    // The last row has none after it, so the row before it takes the focus.
+    await page.getByRole("button", { name: "Remove check 3" }).press("Enter");
+    await expect(page.getByRole("button", { name: "Remove check 2" })).toBeFocused();
+    await page.getByRole("button", { name: "Remove check 1" }).press("Enter");
+    await expect(page.getByRole("button", { name: "Remove check 2" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(add).toBeFocused();
+  },
+);
+
+test(
+  "the tables page keeps checked rows through a filter, and the chat page filters its list",
+  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, focus after the table's Retry, the letters and name of the open chat's avatar, and the pressed chat filter with an empty search."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}tables-and-filters/`, { waitUntil: "networkidle" });
+    const queue = page.locator("#sorting-and-filtering");
+    const order = queue.getByRole("row", { name: /Shelf markers/ });
+    for (const text of ["Shelf markers", "42", "ok"]) await expect(order.getByText(text, { exact: true })).toBeVisible();
+    // The table's own bar shows the count too; this is the page's status line, which stays through a filter.
+    const selected = queue.getByRole("status").filter({ hasText: /^1 selected item$/ });
+    await order.getByRole("checkbox").click();
+    await expect(selected).toBeVisible();
+    // The line about the review ends with the next change of the selection.
+    await queue.getByRole("button", { name: "Review selected" }).click();
+    await expect(queue.getByRole("status").filter({ hasText: /^Reviewing R16$/ })).toBeVisible();
+    const other = queue.getByRole("row", { name: /Return labels/ }).getByRole("checkbox");
+    await other.click();
+    await expect(queue.getByRole("status").filter({ hasText: /^2 selected items$/ })).toBeVisible();
+    await other.click();
+    await expect(selected).toBeVisible();
+    await queue.getByRole("tab", { name: "Failed" }).click();
+    await expect(queue.getByRole("row", { name: /Shelf markers/ })).toHaveCount(0);
+    await expect(selected).toBeVisible();
+
+    const states = page.getByRole("radiogroup", { name: "Table state" });
+    await states.getByRole("radio", { name: "Error" }).click();
+    await page.getByRole("button", { name: "Retry" }).press("Enter");
+    await expect(states.getByRole("radio", { name: "Ready" })).toBeFocused();
+    await expect(states.getByRole("radio", { name: "Ready" })).toBeChecked();
+
+    await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
+    // The thread's avatar shows the open chat's letters, and speaks its whole name.
+    await expect(page.locator(".is-thread").getByRole("img", { name: "Pedidos Arequipa", exact: true }).first()).toHaveText("PA");
+    const list = page.getByRole("group", { name: "Chat list", exact: true });
+    // Text typed for one chat does not follow into another.
+    const reply = page.locator(".docs-chat-desktop .is-thread").getByRole("textbox", { name: "Message", exact: true });
+    await reply.fill("hola");
+    await list.getByText("Mei Chen").first().click();
+    await expect(page.getByRole("group", { name: "Mei Chen", exact: true })).toBeVisible();
+    await expect(reply).toHaveValue("");
+    await list.getByRole("button", { name: /^Groups/ }).click();
+    await expect(list.getByText("Quality checks")).toBeVisible();
+    await expect(list.getByText("Mei Chen")).toHaveCount(0);
+    await list.getByRole("textbox", { name: "Search chats" }).fill("no such chat");
+    await expect(list.getByText("No chats match.")).toBeVisible();
+  },
+);
+
+test(
+  "the finance page gives its converter, budget and calendar the values they show",
+  scope(["pattern-finance"], "The converter's fee and received amount, the budget's period and the weekday column of December 1, 2026."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}finance-patterns/`, { waitUntil: "networkidle" });
+    // 10,000 less the 0.25% fee, at 7.2485.
+    await expect(page.locator(".j3-fxc-result-val")).toContainText("72,303.79");
+    await expect(page.locator(".j3-fxc-fee")).toContainText("25.00");
+    await expect(page.getByText("Dec 2026 · day 14 of 31")).toBeVisible();
+    const calendar = page.locator('[data-j3-cmp="J3PnLCalendar"]');
+    const first = await calendar.locator(".j3-heat-cell").first().boundingBox();
+    const tuesday = await calendar.getByText("Tue", { exact: true }).boundingBox();
+    expect(Math.abs(first.x + first.width / 2 - tuesday.x - tuesday.width / 2)).toBeLessThan(2);
+  },
+);
+
+test(
   "the header's icons sit where v1.38 puts them on a narrow window and a phone",
   scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn. Pixels are compared by the page compare."),
   async ({ page }) => {
@@ -1284,6 +1433,207 @@ test(
     } finally {
       await phone.close();
     }
+  },
+);
+
+test(
+  "J3SkipLink's page shows the real link on Tab, Enter moves to Usage, and the picture takes no focus",
+  scope(["default", "focus-visible"], "The main example at 1280 px and at 412 px: a held picture and a working link in one box."),
+  async ({ page }) => {
+    for (const width of [1280, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3skiplink/`, { waitUntil: "networkidle" });
+      const real = page.locator("#example .docs-example-live a.j3-skip-link");
+      const picture = page.locator("#example .docs-stage a.j3-skip-link");
+      await expect(picture).toBeVisible();
+      expect(await picture.evaluate((el) => { el.focus(); return el === document.activeElement; })).toBe(false);
+      await expect(real).toHaveCSS("clip-path", "inset(50%)");
+
+      // Start from the last control before the link, as a keyboard user does.
+      await real.evaluate((link) => {
+        const stops = [...document.querySelectorAll("a[href], button")]
+          .filter((el) => el.tabIndex >= 0 && !el.disabled && !el.closest("[inert]") && el.checkVisibility({ visibilityProperty: true }));
+        stops[stops.indexOf(link) - 1].focus();
+      });
+      await page.keyboard.press("Tab");
+      await expect(real).toBeFocused();
+      await expect(real).toHaveCSS("clip-path", "none");
+      const box = (locator) => locator.boundingBox();
+      const [link, held, text] = await Promise.all([box(real), box(picture), box(page.locator("#example .docs-example-live p"))]);
+      expect(link.x, `${width}: beside the picture`).toBeGreaterThan(held.x + held.width);
+      expect(link.y + link.height, `${width}: over the sentence`).toBeLessThanOrEqual(text.y);
+
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#usage")).toBeFocused();
+    }
+  },
+);
+
+test(
+  "the Usage sentence stands under the Do and Don't card on J3Status, J3Dialog, J3Code and J3Table, and over it elsewhere",
+  scope(["default"], "Order of the sentence and the card on these four pages and on J3Badge."),
+  async ({ page }) => {
+    for (const [id, below] of [["j3status", true], ["j3dialog", true], ["j3code", true], ["j3table", true], ["j3badge", false]]) {
+      await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+      const sentence = page.locator("#usage > p");
+      await expect(sentence, id).toHaveCount(1);
+      const [text, card] = await Promise.all([sentence.boundingBox(), page.locator("#usage .j3-dos-and-donts").boundingBox()]);
+      expect(text.y > card.y, id).toBe(below);
+    }
+  },
+);
+
+test(
+  "a still picture beside the main example is drawn in place and is not in Show code",
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
+    const frame = page.locator("#example .docs-example");
+    const still = frame.locator("> .docs-stage");
+    await expect(still).toHaveCount(1);
+    await expect(still).toHaveAttribute("inert", "");
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    // The scrim behind the panel is a popover as well, so only panels are counted.
+    await frame.locator(".docs-example-live button").first().click();
+    await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+
+    await frame.getByRole("button", { name: "Show code" }).click();
+    const code = frame.locator(".j3-example-frame-code");
+    await expect(code).toContainText("J3Popover");
+    await expect(code).not.toContainText("Stage");
+  },
+);
+
+// The part of a component that a held cell paints, and the element that takes the focus when that is another one.
+const HELD_PARTS = [
+  // Before the checkbox: a table with row selection holds checkboxes too.
+  [".j3-data-table tbody td"],
+  [".j3-split-button-main"],
+  [".j3-text-field-box", "input"],
+  [".j3-textarea-box", "textarea"],
+  [".j3-range-thumb"],
+  [".j3-checkbox-control"],
+  [".j3-radio"],
+  [".j3-splitter-handle"],
+  [".j3-breadcrumbs-link"],
+  [".j3-tree-option"],
+  [".j3-sidebar-nav-item"],
+  [".j3-list-row.j3-row-has-action", ".j3-row-action"],
+  [".j3-menu-item"],
+  ["a.j3-card"],
+  ["button.j3-thumbnail"],
+  ["button.j3-chip"],
+  [".j3-skip-link"],
+  [".j3-link"],
+  [".j3-button"],
+];
+// These two pages show one state at a time, chosen with a button that carries the state's name.
+const HELD_PICKERS = { J3Button: ["hover", "focus-visible", "pressed"], J3DatePicker: ["focus-visible"] };
+
+// One test for each page with held cells, so that a fault on one page does not hide the others.
+const HELD_DIR = path.join(repoRoot, "packages/ui/examples/states");
+const HELD_PAGES = readdirSync(HELD_DIR).sort()
+  .filter((file) => /docs-state-render--(hover|focus|pressed)/.test(readFileSync(path.join(HELD_DIR, file), "utf8")))
+  .map((file) => file.slice(0, -4));
+if (!HELD_PAGES.length) throw new Error("No page has a held cell, so the held looks would go untested.");
+
+const look = (part) => part.evaluate((el) => {
+  const css = getComputedStyle(el);
+  const sides = ["top", "right", "bottom", "left"].map((side) =>
+    ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
+  const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
+  // J3Link draws its underline as the background of an inner span, and dims while pressed.
+  const ink = el.querySelector(".j3-link-ink");
+  const underline = ink ? getComputedStyle(ink).backgroundImage : "none";
+  return { color: css.color, fill: css.backgroundColor, border: sides, outline, opacity: css.opacity, underline };
+});
+
+async function compareHeld(page, cell, label) {
+  const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
+  let part;
+  let target;
+  for (const [selector, inner] of HELD_PARTS) {
+    if (!(await cell.locator(selector).count())) continue;
+    part = cell.locator(selector).first();
+    target = inner ? part.locator(inner).first() : part;
+    break;
+  }
+  expect(part, `${label}: no known part in the held cell`).toBeTruthy();
+  await page.mouse.move(0, 0);
+  const held = await look(part);
+  await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
+  const rest = await look(part);
+  expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
+  if (kind === "focus") {
+    // A Tab first, so that the browser treats the focus as keyboard focus.
+    await page.keyboard.press("Tab");
+    await target.focus();
+    expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
+  } else {
+    // An open menu is drawn as a picture that takes no input, so the real pointer needs it switched back on.
+    await cell.evaluate((el) => el.querySelectorAll("[inert]").forEach((picture) => picture.removeAttribute("inert")));
+    await target.hover();
+    if (kind === "pressed") await page.mouse.down();
+  }
+  const real = await look(part);
+  if (kind === "pressed") {
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  expect.soft(held, `${label}: held ${kind}`).toEqual(real);
+}
+
+for (const name of HELD_PAGES) {
+  test(
+    `the held looks in ${name}'s States equal the real hover, keyboard focus and press`,
+    scope(["default"], "Text colour, fill, border, outline, opacity and link underline of every held cell at 1280 px with a mouse (ruling A286)."),
+    async ({ page }) => {
+      page.setDefaultTimeout(10_000);
+      await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+      const section = page.locator("#states");
+      const held = section.locator('[class*="docs-state-render--hover"], [class*="docs-state-render--focus"], [class*="docs-state-render--pressed"]');
+      if (HELD_PICKERS[name]) {
+        for (const state of HELD_PICKERS[name]) {
+          await section.getByRole("button", { name: state, exact: true }).click();
+          await expect(held).toHaveCount(1);
+          // Comparing removes the class that finds the cell, so the cell gets its own mark first.
+          await held.evaluate((el) => el.setAttribute("data-held", "picked"));
+          const cell = section.locator('[data-held="picked"]');
+          await compareHeld(page, cell, `${name} ${state}`);
+          await cell.evaluate((el) => el.removeAttribute("data-held"));
+        }
+        return;
+      }
+      await expect(held.first(), name).toBeVisible();
+      for (const [index, cell] of (await held.elementHandles()).entries()) {
+        // Comparing a cell removes its class, so each cell gets its own mark first.
+        await cell.evaluate((el, at) => el.setAttribute("data-held", String(at)), index);
+      }
+      const total = await section.locator("[data-held]").count();
+      for (let index = 0; index < total; index += 1) {
+        await compareHeld(page, section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
+      }
+    },
+  );
+}
+
+test(
+  "J3ShortcutsDialog's sample opens its list on ? and shows the shortcut it registered",
+  scope(["default"], "useHotkeys on the component page at 1280 px: the key, the registered row and Escape. No screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3shortcutsdialog/`, { waitUntil: "networkidle" });
+    const list = page.locator("dialog[open]");
+    await expect(list).toHaveCount(0);
+    await page.keyboard.press("?");
+    await expect(list).toHaveCount(1);
+    await expect(list.getByText("Open shortcuts", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(list).toHaveCount(0);
   },
 );
 

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { J3Button, J3Code, J3Kbd } from "@j3w1/ui";
 import { J3ApiTable, J3DosAndDonts, J3ExampleFrame } from "@j3w1/ui/docs";
-import { examplePropsFor, resolveExampleComponent, resolveSectionExample } from "../examples";
+import { examplePropsFor, resolveExampleComponent, resolveSectionExample, resolveStillExample } from "../examples";
 import type { ComponentPageModel } from "../types";
 
 const props = defineProps<{
@@ -11,6 +11,7 @@ const props = defineProps<{
 }>();
 
 const liveExample = computed(() => resolveExampleComponent(props.model.name));
+const still = computed(() => resolveStillExample(props.model.name));
 const context = computed(() => resolveSectionExample(props.model.name, "context"));
 const states = computed(() => resolveSectionExample(props.model.name, "states"));
 // v1.38 shows the summary only where the Do card says something else.
@@ -18,6 +19,16 @@ const summary = computed(() => {
   const { summary: text, doAndDont } = props.model.usage;
   return text === doAndDont.do.join(" ") && doAndDont.dont.length ? null : text;
 });
+/* v1.38 puts the Usage sentence of these pages under the Do and Don't card, not over it. */
+const SENTENCE_BELOW = new Set(["J3Code", "J3Dialog", "J3Status", "J3Table"]);
+
+/* Samples that draw a card of their own: v1.38 puts no second box around them. */
+const OWN_BOX = new Set([
+  "J3AllocationSplit", "J3BalanceHero", "J3Budget", "J3CashFlow", "J3Diagnostics", "J3DocumentCard",
+  "J3DocumentGallery", "J3DocumentViewer", "J3FxConverter", "J3FxRate", "J3ImageViewer", "J3JsonViewer", "J3Ledger",
+  "J3PnLCalendar", "J3PriceChart", "J3SheetViewer", "J3StatList", "J3TextViewer", "J3Watchlist",
+]);
+
 const liveProps = computed(() =>
   examplePropsFor(props.model.name, { markdown: props.markdownText }),
 );
@@ -27,20 +38,25 @@ const liveProps = computed(() =>
   <div class="docs-component-body">
     <section id="example" class="docs-section" tabindex="-1">
       <h2>Example</h2>
+      <h3 v-if="model.exampleTitle">{{ model.exampleTitle }}</h3>
       <J3ExampleFrame
-        class="docs-example"
+        :class="['docs-example', { 'docs-example--bare': OWN_BOX.has(model.name) }]"
         :playground="model.example.playgroundHref"
         :code="model.example.source"
         :tabs="model.example.tabs"
         :label="model.example.label"
       >
-        <component
-          :is="liveExample"
+        <!-- A box of its own: a sample whose root is a kit component, such as J3Fieldset, would keep that component's padding. -->
+        <div
           v-if="liveExample"
-          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar' }]"
-          v-bind="liveProps"
-        />
+          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar', 'docs-live-grid': model.name === 'J3HoverCard' }]"
+        >
+          <!-- v1.38 frames the side navigation on its own page only (A415). -->
+          <div v-if="model.name === 'J3SidebarNav'" class="docs-nav-box"><component :is="liveExample" v-bind="liveProps" /></div>
+          <component :is="liveExample" v-else v-bind="liveProps" />
+        </div>
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
+        <component :is="still" v-if="still" />
       </J3ExampleFrame>
     </section>
 
@@ -51,12 +67,13 @@ const liveProps = computed(() =>
         <h3>{{ model.usage.note.title }}</h3>
         <p v-for="paragraph in model.usage.note.paragraphs" :key="paragraph">{{ paragraph }}</p>
       </template>
-      <p v-if="summary">{{ summary }}</p>
+      <p v-if="summary && !SENTENCE_BELOW.has(model.name)">{{ summary }}</p>
       <J3DosAndDonts
         v-if="model.usage.doAndDont.do.length && model.usage.doAndDont.dont.length"
         :good="model.usage.doAndDont.do.join(' ')"
         :bad="model.usage.doAndDont.dont.join(' ')"
       />
+      <p v-if="summary && SENTENCE_BELOW.has(model.name)">{{ summary }}</p>
       <div class="docs-phone-note">
         <strong>On phones</strong>
         <p>{{ model.usage.onPhones }}</p>

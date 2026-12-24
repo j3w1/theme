@@ -63,15 +63,16 @@ withDefaults(defineProps<{
 
 <style scoped>
 /* A page's own component draws part of these sections, so the rules reach its content too. */
-.docs-section > :deep(:is(ul, ol)) {
+/* The page's own text only: a kit component keeps its look when it stands directly in a section. */
+.docs-section > :deep(:is(ul, ol):where(:not([data-j3-cmp]))) {
   padding-inline-start: 3ch;
 }
 
-.docs-section > :deep(small) {
+.docs-section > :deep(small:where(:not([data-j3-cmp]))) {
   line-height: 1.5;
 }
 
-.is-reading > .docs-section > :deep(p) {
+.is-reading > .docs-section > :deep(p:where(:not([data-j3-cmp]))) {
   margin-top: var(--v5-size-space-10);
 }
 
