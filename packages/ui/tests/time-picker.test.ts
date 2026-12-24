@@ -668,3 +668,11 @@ it("ignores IME composition keys in the filter and confirms the current value on
   expect(timeWrapper.find(".j3-time-pop").exists()).toBe(false);
   timeWrapper.unmount();
 });
+
+it("labels a phone keyboard's Enter key done in the filter, where Enter picks the time", async () => {
+  const wrapper = mount(J3TimePicker, { props: { label: "Start", modelValue: "09:00" }, attachTo: document.body });
+  await wrapper.get("button.j3-time-picker-trigger").trigger("click");
+  await nextTick();
+  expect(wrapper.get("input.j3-time-filter").attributes("enterkeyhint")).toBe("done");
+  wrapper.unmount();
+});

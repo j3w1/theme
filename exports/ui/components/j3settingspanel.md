@@ -92,7 +92,7 @@ Import from `@j3w1/ui`.
 | `sections` | `readonly J3SettingsSection[]` | No | — | Groups of settings and their controls. |
 | `activeSection` | `string` | No | — | Parent value for activeSection. |
 | `footerLink` | `J3SettingsFooterLink` | No | — | Destination placed below the navigation. |
-| `unsaved` | `number` | No | — | — |
+| `unsaved` | `number` | No | — | Number of changes waiting for Save. Above 0 a bar offers Reset and Save, and the browser warns before leaving. Omit it when changes apply at once. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -106,7 +106,7 @@ Import from `@j3w1/ui`.
 | `change` | `change: J3SettingsChange` | Fires when the user requests change. |
 | `action` | `row: J3SettingsAction` | Fires when the user requests action. |
 | `save` | — | Fires when the user requests save. |
-| `reset` | — | — |
+| `reset` | — | Fires when the user presses Reset. Discard the unsaved changes. |
 
 ## Tokens
 

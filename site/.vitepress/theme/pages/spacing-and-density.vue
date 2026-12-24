@@ -18,7 +18,7 @@ const term = ref("");
     <template #body-spacing-steps>
       <div class="docs-steps">
         <div v-for="step in STEPS" :key="step">
-          <code>--space-{{ step }}</code><small>{{ step }} px</small>
+          <code>--v5-size-space-{{ step }}</code><small>{{ step }} px</small>
           <i :style="{ width: `calc(var(--v5-size-space-${step}) * 12)` }" />
         </div>
       </div>

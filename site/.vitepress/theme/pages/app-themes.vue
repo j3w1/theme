@@ -1,0 +1,191 @@
+<script setup lang="ts">
+import type { DocPageModel } from "../types";
+import DocPageTemplate from "../components/DocPageTemplate.vue";
+import MarkedText from "../components/MarkedText.vue";
+
+/* A card for each app, with a small picture of it in the theme's colours. The pictures are drawings: a screen reader
+   hears only the name and what the theme is. */
+defineProps<{ model: DocPageModel }>();
+
+const PICTURES: Record<string, string> = {
+  "app-telegram": "chat", "app-chatgpt": "chat", "app-claude-code": "diff", "app-orca": "work", "app-obsidian": "work",
+};
+const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
+</script>
+
+<template>
+  <DocPageTemplate :model="model" related="none">
+    <template #body-all-apps="{ section }">
+      <p>{{ section.paragraphs[0] }}</p>
+      <div class="docs-theme-cards">
+        <a v-for="(link, index) in section.links" :key="link.id" :href="link.href" class="docs-theme-card">
+          <span :class="['docs-theme-card-picture', `is-${pictureOf(link.id)}`]" aria-hidden="true">
+            <span class="docs-theme-card-bar"><i /><i /><i /><span>{{ link.label }}</span></span>
+            <template v-if="pictureOf(link.id) === 'terminal'">
+              <span><b>$</b> pnpm build</span><span class="is-ok">✓ built the bundle</span><span class="is-warn">! one preview out of date</span><span><b>$</b> <u /></span>
+            </template>
+            <template v-else-if="pictureOf(link.id) === 'chat'">
+              <span lang="zh-CN">请确认标签数量</span><span class="is-own">18 labels, sending now ✓✓</span><span lang="zh-CN">谢谢</span>
+            </template>
+            <template v-else-if="pictureOf(link.id) === 'diff'">
+              <span class="is-removed">- <b>const</b> workers = <em>2</em></span><span class="is-added">+ <b>const</b> workers = <em>4</em></span><span>&nbsp; queue.start()</span>
+            </template>
+            <template v-else>
+              <span class="docs-theme-card-tabs"><span>Queue 8</span><span>Active 2</span></span><span><b>const</b> jobs = <em>24</em></span><span>Dispatch checklist</span>
+            </template>
+          </span>
+          <strong>{{ link.label }}</strong>
+          <small>{{ section.tables[0].rows[index][1] }}</small>
+        </a>
+      </div>
+    </template>
+    <template #body-install-any="{ section }">
+      <ol>
+        <li v-for="step in section.bullets" :key="step"><MarkedText :text="step" /></li>
+      </ol>
+      <p>{{ section.paragraphs[0] }}</p>
+    </template>
+  </DocPageTemplate>
+</template>
+
+<style scoped>
+.docs-theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--v5-size-space-8);
+}
+
+.docs-theme-card {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-v5-line);
+  color: var(--color-v5-rose);
+  text-decoration: none;
+}
+
+.docs-theme-card:hover {
+  border-color: var(--color-v5-active);
+}
+
+.docs-theme-card:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: -1px;
+}
+
+.docs-theme-card strong {
+  color: var(--color-v5-heading);
+  font-size: 0.75rem;
+}
+
+.docs-theme-card small {
+  font-size: var(--v5-type-font-caption);
+}
+
+.docs-theme-card-picture {
+  display: block;
+  height: 104px;
+  margin-bottom: 4px;
+  overflow: hidden;
+  border: 1px solid var(--color-v5-line);
+  background: var(--color-v5-canvas);
+  color: var(--color-v5-text);
+  font-size: 0.625rem;
+  line-height: 15px;
+}
+
+.docs-theme-card-picture > span:not(.docs-theme-card-bar) {
+  display: block;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+.docs-theme-card-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  margin-bottom: 4px;
+  padding-inline: 6px;
+  border-bottom: 1px solid var(--color-v5-line);
+  color: var(--color-v5-rose);
+}
+
+.docs-theme-card-bar > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-v5-line);
+}
+
+.docs-theme-card-bar > i:first-child {
+  background: var(--color-v5-active);
+}
+
+.docs-theme-card-picture b {
+  color: var(--color-v5-syntax-keyword);
+  font-weight: 400;
+}
+
+.docs-theme-card-picture em {
+  color: var(--color-v5-syntax-number);
+  font-style: normal;
+}
+
+.is-terminal b {
+  color: var(--color-v5-accent);
+}
+
+.is-terminal .is-ok {
+  color: var(--color-v5-green);
+}
+
+.is-terminal .is-warn {
+  color: var(--color-v5-gold);
+}
+
+.is-terminal u {
+  display: inline-block;
+  width: 6px;
+  height: 10px;
+  background: var(--color-v5-bright);
+  vertical-align: middle;
+}
+
+.docs-theme-card-picture.is-chat > span:not(.docs-theme-card-bar) {
+  width: max-content;
+  max-width: 80%;
+  margin: 3px 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-v5-line);
+  border-radius: 6px;
+  font-family: var(--v5-type-font-sans);
+}
+
+.docs-theme-card-picture.is-chat > .is-own {
+  margin-inline-start: auto;
+  border-color: var(--color-v5-frame-hover);
+  background: var(--color-v5-message-own);
+}
+
+.is-diff .is-removed {
+  background: var(--color-v5-diff-remove);
+}
+
+.is-diff .is-added {
+  background: var(--color-v5-diff-add);
+  color: var(--color-v5-heading);
+}
+
+.docs-theme-card-picture > .docs-theme-card-tabs {
+  display: flex;
+  gap: var(--v5-size-space-8);
+}
+
+.docs-theme-card-tabs > span:first-child {
+  border-bottom: 1px solid var(--color-v5-active);
+  color: var(--color-v5-heading);
+}
+</style>

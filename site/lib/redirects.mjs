@@ -1,15 +1,11 @@
 /* Build-time redirect table and HTML generator for VitePress buildEnd.
    Never hand-writes redirect pages under site/pages/; every redirect is
-   derived dynamically from site/lib/routes.mjs and spec/components/*.md. */
+   derived from site/lib/routes.mjs and the pinned 4.x component slugs below. */
 
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildDetailedRoutes } from "./routes.mjs";
 import { LEGACY_HASH_DATA, resolveLegacyComponentPath } from "./legacy-hash.mjs";
-
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const defaultSpecComponentsDir = path.join(rootDir, "spec/components");
 
 export const STATIC_REDIRECTS = Object.freeze([
   Object.freeze({ from: "/reference/", to: "/introduction/", reason: "legacy-reference" }),
@@ -57,9 +53,8 @@ function safeJsonForScript(value) {
     .replaceAll("\u2029", "\\u2029");
 }
 
-/* Complete historical 4.x component slug inventory pinned from origin/main:spec/components/.
-   Kept pinned so already-retired 4.x component specs still generate redirects
-   even after their spec/components/<slug>.md file is removed in v5. */
+/* Every 4.x component slug, pinned from the 4.x specs on main. The specs are
+   gone from v5, so this list alone keeps the old addresses redirecting. */
 export const HISTORICAL_4X_COMPONENT_SLUGS = Object.freeze([
   "admin-form",
   "alert",
@@ -132,30 +127,17 @@ export const HISTORICAL_4X_COMPONENT_SLUGS = Object.freeze([
 ]);
 
 /**
- * Return the sorted union of the pinned historical 4.x component slug
- * inventory and any remaining spec/components/*.md files.
+ * Return the pinned 4.x component slugs, sorted.
  *
- * @param {string} [specComponentsDir]
- * @returns {Promise<string[]>}
+ * @returns {string[]}
  */
-export async function listLegacyComponentSlugs(specComponentsDir = defaultSpecComponentsDir) {
-  const slugs = new Set(HISTORICAL_4X_COMPONENT_SLUGS);
-  try {
-    const entries = await fs.readdir(specComponentsDir, { withFileTypes: true });
-    for (const entry of entries) {
-      if (entry.isFile() && entry.name.endsWith(".md")) {
-        slugs.add(entry.name.slice(0, -3));
-      }
-    }
-  } catch (err) {
-    if (/** @type {{ code?: string }} */ (err)?.code !== "ENOENT") throw err;
-  }
-  return [...slugs].sort((a, b) => a.localeCompare(b));
+export function listLegacyComponentSlugs() {
+  return [...HISTORICAL_4X_COMPONENT_SLUGS].sort((a, b) => a.localeCompare(b));
 }
 
 /**
  * Build the complete redirect table and browser routeIndex from canonical
- * routes and legacy 4.x component specs.
+ * routes and the legacy 4.x component slugs.
  *
  * @param {{
  *   manifest?: any,
@@ -165,12 +147,10 @@ export async function listLegacyComponentSlugs(specComponentsDir = defaultSpecCo
  * }} [inputs={}]
  */
 export async function buildRedirectContext(inputs = {}) {
-  const [detailed, legacySlugs] = await Promise.all([
-    buildDetailedRoutes(inputs),
-    inputs.legacyComponentSlugs
-      ? Promise.resolve([...inputs.legacyComponentSlugs].sort((a, b) => a.localeCompare(b)))
-      : listLegacyComponentSlugs(),
-  ]);
+  const detailed = await buildDetailedRoutes(inputs);
+  const legacySlugs = inputs.legacyComponentSlugs
+    ? [...inputs.legacyComponentSlugs].sort((a, b) => a.localeCompare(b))
+    : listLegacyComponentSlugs();
 
   const { siteBase, siteOrigin, orderedRoutes, componentEntries, portEntries } = detailed;
   const canonicalByPath = new Map(orderedRoutes.map((route) => [route.path, route]));

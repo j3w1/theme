@@ -171,11 +171,11 @@ defineExpose({ focus: () => input.value?.focus() });`,
 
 <template>
   <DocPageTemplate :model="model" related="links">
-    <template #section-start-a-project>
+    <template #section-start-a-vue-project>
       <J3Code lang="sh" label="Terminal" :text="code.project" />
     </template>
 
-    <template #section-release-summary>
+    <template #section-render-a-release-summary>
       <div class="docs-sample">
         <J3NumberField v-model="workers" label="Workers" :min="1" :max="12" />
         <output>{{ JOBS }} jobs · {{ plural(workers, "worker") }} · {{ plural(batches, "batch", "batches") }}</output>

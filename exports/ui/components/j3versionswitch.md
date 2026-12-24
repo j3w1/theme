@@ -94,6 +94,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-line`
 - `--color-v5-structure`
 - `--color-v5-text`
+- `--j3-button-secondary-row-color`
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-type-font-caption`

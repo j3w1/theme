@@ -12,7 +12,11 @@ const PAGES: Record<string, Component> = Object.fromEntries(
   ]),
 );
 
+// The nine app pages share one component.
+const APP_THEME = defineAsyncComponent(() => import("./components/AppThemePage.vue"));
+
 /** Return the component of a doc page, or null when DocPageTemplate draws it. */
 export function resolveDocPage(id: string): Component | null {
-  return Object.hasOwn(PAGES, id) ? PAGES[id] : null;
+  if (Object.hasOwn(PAGES, id)) return PAGES[id];
+  return id.startsWith("app-") ? APP_THEME : null;
 }

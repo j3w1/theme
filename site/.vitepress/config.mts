@@ -6,6 +6,7 @@ import { emitFontLicences } from "../lib/font-licences.mjs";
 import { ICON_LINKS } from "../lib/mark.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
 import { buildSearchItems, buildSidebarGroups } from "../lib/docs-data.mjs";
+import { playgroundPlugin } from "../lib/playground.mjs";
 import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
 import { buildHeadForPage, emitSeoArtifacts } from "../lib/seo.mjs";
 
@@ -73,6 +74,7 @@ export default defineConfigWithTheme<SiteThemeConfig>({
     await emitFontLicences(siteConfig.outDir);
   },
   vite: {
+    plugins: [playgroundPlugin()],
     publicDir: path.join(siteDir, "public"),
     // Lightning CSS rounds the v5 text sizes (0.7187496875rem becomes 0.71875rem), which moves glyphs by a pixel.
     build: { cssMinify: "esbuild" },

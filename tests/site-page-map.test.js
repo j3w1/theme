@@ -1860,7 +1860,7 @@ test("the leak check reads an enabled control's missing disabled attribute, and 
 });
 
 test("the page compare measures a page only after its height has stopped changing", async () => {
-  const { waitForSteadyHeight } = await import("../scripts/tooling/page-check.mjs");
+  const { requireSteady, waitForSteadyHeight } = await import("../scripts/tooling/page-check.mjs");
   const run = async (heightAt) => {
     let now = 0;
     const result = await waitForSteadyHeight(async () => heightAt(now), { sleep: async (ms) => { now += ms; } });
@@ -1869,5 +1869,18 @@ test("the page compare measures a page only after its height has stopped changin
   assert.deepEqual(await run(() => 5874), { height: 5874, steady: true, waited: 1000 });
   // v1.38's Vue page: a sample arrives after 650 ms and the page gets 23 px shorter.
   assert.deepEqual(await run((ms) => (ms < 650 ? 5874 : 5851)), { height: 5851, steady: true, waited: 1700 });
-  assert.deepEqual(await run((ms) => ms), { height: 5000, steady: false, waited: 5000 });
+  const restless = await run((ms) => ms);
+  assert.deepEqual(restless, { height: 5000, steady: false, waited: 5000 });
+  assert.deepEqual(requireSteady({ belowFoldCovered: true, coverageError: null }, { steady: true }), { belowFoldCovered: true, coverageError: null });
+  const refused = requireSteady({ belowFoldCovered: true, coverageError: null }, restless);
+  assert.equal(refused.belowFoldCovered, false);
+  assert.match(refused.coverageError, /still changed/);
+});
+
+test("only the listed components may go without a parity file", async () => {
+  const { NO_PARITY_FILE } = await import("../scripts/tooling/page-check.mjs");
+  const { existsSync } = await import("node:fs");
+  const { components } = JSON.parse(await (await import("node:fs/promises")).readFile(path.join(repoRoot, "exports/ui/components.json"), "utf8"));
+  const without = components.map(({ name }) => name.toLowerCase()).filter((id) => !existsSync(path.join(repoRoot, `packages/ui/tests/parity/${id}.mjs`)));
+  assert.deepEqual(without.sort(), [...NO_PARITY_FILE]);
 });

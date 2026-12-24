@@ -571,6 +571,7 @@ function updateEnd(value: string): void {
           <div class="j3-time-filter-wrap">
             <input
               type="text"
+              enterkeyhint="done"
               :class="['j3-time-filter', { 'j3-time-filter--pointer': filterPointerFocus }]"
               :value="query"
               :placeholder="mode === 'duration' ? 'Filter duration…' : 'Jump (22, 10p)…'"

@@ -4,10 +4,10 @@
    are committed (D-012) so agents can read exports at a tag without building;
    CI runs --check so they cannot drift.
 
-   Order matters: tokens feed contrast and components, components feed docs
-   and coverage, everything feeds digests, and README blocks come last. The
-   generators share one context: what an earlier generator computed (source
-   digest, coverage, contrast pairs, ports) is read by the later ones.
+   Order matters: tokens feed contrast, ports and docs, and everything feeds
+   digests, which come last. The generators share one context: what an earlier
+   generator computed (token digest, port descriptions, ports) is read by the
+   later ones.
 
    --only=<name> runs a single generator for a quick local look. Its output
    is not a complete regeneration: the digests are stale until a full run.

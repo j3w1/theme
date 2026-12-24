@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
 import test from "node:test";
-import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
 import { SITE_COMPONENT_SECTIONS } from "../scripts/lib/anchors.mjs";
 import {
   DOCS_SOURCE_BRANCH,
@@ -360,4 +362,16 @@ test("the Icons page lists each icon the kit draws once, with search words in th
   }
   const carton = listed.find(({ name }) => name === "carton");
   for (const word of ["box", "caja", "纸箱"]) assert.ok(`${carton.en} ${carton.es} ${carton.zh}`.includes(word), word);
+});
+
+test("every example has one script block, so its Script tab is complete", async () => {
+  const dir = path.join(repoRoot, "packages/ui/examples");
+  const files = (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".vue"));
+  assert.ok(files.length > 150);
+  for (const name of files) {
+    const source = await fs.readFile(path.join(dir, name), "utf8");
+    assert.ok((source.match(/^<script\b/gm) ?? []).length <= 1, `${name}: a second <script> is missing from the Script tab`);
+  }
+  const [script] = splitExampleTabs(await fs.readFile(path.join(dir, "J3Ledger.vue"), "utf8"));
+  assert.match(script.text, /import \{ J3Ledger, .*"@j3w1\/ui"/);
 });

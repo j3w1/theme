@@ -5473,7 +5473,7 @@
       "name": "J3SheetViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Select cells or entire rows and columns in a read-only workbook.",
-      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.",
+      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.",
       "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
       "doAndDont": {
         "do": [
@@ -7078,7 +7078,7 @@
       "name": "J3VirtualList",
       "group": "Data display > Lists",
       "purpose": "Render only the visible slice of a large fixed-height list.",
-      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.",
+      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.",
       "onPhones": "Only nearby rows mount as you scroll through a long list.",
       "doAndDont": {
         "do": [
@@ -7316,32 +7316,42 @@
       "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check long prompts, selectable replies and copy feedback. Keep the conversation background black around an embedded code example.",
-            "Review the ChatGPT theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in ChatGPT settings.",
-            "Use Inter for messages and Hack Nerd Font for code where the app supports a custom font."
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports chatgpt`",
+            "ChatGPT chooses its own fonts."
+          ],
+          "bullets": [
+            "Open Settings, Appearance, Dark theme, Import in the ChatGPT desktop app.",
+            "Paste the import string of a preset, or set its values by hand."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check long prompts, selectable replies and copy feedback. Keep the conversation background black around an embedded code example."
+          ],
+          "bullets": [
+            "Themed: the values that Appearance settings offer.",
+            "Left to ChatGPT: text levels, borders, status and code colours, fonts and shapes."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Import the newer preset. The setup never changes your account or app settings."
           ],
           "bullets": []
         }
@@ -7358,32 +7368,42 @@
       "description": "Claude Code custom terminal palette for tool output and diffs.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check tool status against added and removed lines. Keep warning text visible alongside the patch instead of tinting the whole panel.",
-            "Review the Claude Code theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Claude Code settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports claude-code`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Restart a session that does not pick up the theme.",
+            "Install a terminal theme too: Claude Code takes its basic colours from the terminal."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check tool status against added and removed lines. Keep warning text visible alongside the patch instead of tinting the whole panel."
+          ],
+          "bullets": [
+            "Themed: Claude Code's own colour roles, such as diffs and tool results.",
+            "Left to the terminal: its basic colours. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Pull the newer release and run `node ports/claude-code/install.mjs apply`. It prints what changes, role by role."
           ],
           "bullets": []
         }
@@ -7400,32 +7420,42 @@
       "description": "Codex CLI tmTheme palette for streamed output and code blocks.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check progress, inline syntax and a recorded failure in the terminal profile. Keep status words legible as output arrives.",
-            "Review the Codex theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Codex settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports codex`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Open a new Codex session.",
+            "Install a terminal theme too: Codex takes its basic colours from the terminal."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check progress, inline syntax and a recorded failure in the terminal profile. Keep status words legible as output arrives."
+          ],
+          "bullets": [
+            "Themed: syntax colours in code and diffs.",
+            "Left to the terminal: its basic colours and font styles."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Pull the newer release and run `node ports/codex/install.mjs apply`. It prints what changes, value by value."
           ],
           "bullets": []
         }
@@ -7442,32 +7472,42 @@
       "description": "Ghostty terminal palette, cursor and selection colours.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Use the terminal colour mapping for a test profile. Check the prompt, selected command and failure line together.",
-            "Review the Ghostty theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Ghostty settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports ghostty`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Add `theme = j3w1` to your Ghostty configuration.",
+            "Reload the configuration."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Use the terminal colour mapping for a test profile. Check the prompt, selected command and failure line together."
+          ],
+          "bullets": [
+            "Themed: terminal colours, selection and pane divider.",
+            "Left to Ghostty: the font. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Check out the newer release and run the setup again. It keeps a backup of the file it replaces."
           ],
           "bullets": []
         }
@@ -7484,32 +7524,43 @@
       "description": "Obsidian theme stylesheet for notes, reading mode and fenced code.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Compare heading weight with body text in reading mode. A code fence should retain the same palette as an editor excerpt.",
-            "Review the Obsidian theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Obsidian settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports obsidian --vault 'C:\\Users\\you\\Documents\\MyVault'`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Close Obsidian before you start. This setup is for Windows.",
+            "On another system, copy `manifest.json` and `theme.css` into `.obsidian/themes/j3w1/` in your vault.",
+            "Choose the Dark base scheme, then select j3w1 under Settings, Appearance, Themes."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Compare heading weight with body text in reading mode. A code fence should retain the same palette as an editor excerpt."
+          ],
+          "bullets": [
+            "Themed: interface, Markdown and commands.",
+            "Left to Obsidian: how it behaves. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Close Obsidian, save both installed files together, then run the setup again. Never mix files of two versions."
           ],
           "bullets": []
         }
@@ -7526,32 +7577,42 @@
       "description": "Orca app, editor and terminal theme from the canonical palette.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check that the current tab remains clear next to the queue counts. Use the same syntax roles inside the source panel.",
-            "Review the Orca theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Orca settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports orca`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Select j3w1 for the app, the editor and the terminal under Appearance.",
+            "Remove terminal settings that would override it."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check that the current tab remains clear next to the queue counts. Use the same syntax roles inside the source panel."
+          ],
+          "bullets": [
+            "Themed: app, code editor, shell prompt, terminal colours, selection, font and pane divider.",
+            "Left to Orca: terminal line height. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Check out the newer release and run the setup again. Your Appearance choice stays an Orca setting."
           ],
           "bullets": []
         }
@@ -7568,32 +7629,42 @@
       "description": "Telegram Android and Desktop themes built from the canonical palette.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check the dark-red outgoing bubble against the raised incoming bubble. Keep delivery marks distinguishable and review the export before publishing it.",
-            "Review the Telegram theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Telegram settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports telegram`",
             "Use Inter for messages and Hack Nerd Font for code where the app supports a custom font."
+          ],
+          "bullets": [
+            "On Android, open `j3w1.attheme` in Telegram and tap Apply.",
+            "On a computer, open `j3w1.tdesktop-theme` with Telegram Desktop, then choose Apply this theme and Keep changes."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check the dark-red outgoing bubble against the raised incoming bubble. Keep delivery marks distinguishable and review the export before publishing it."
+          ],
+          "bullets": [
+            "Themed: interface, messages, controls and wallpaper.",
+            "Left to Telegram: fonts, motion and the shape of its controls."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "A theme installed from a file never updates by itself. Open the newer file and apply it again."
           ],
           "bullets": []
         }
@@ -7607,32 +7678,73 @@
     "app-themes": {
       "id": "app-themes",
       "title": "App themes",
-      "description": "Nine permanent app themes generated from the same canonical design tokens.",
+      "description": "Preview nine app themes built from the same palette and font roles.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
+          "id": "all-apps",
+          "title": "Nine apps, one palette",
           "paragraphs": [
-            "Preview nine app profiles built from the same palette and font roles.",
-            "Each profile maps the theme tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
+            "Each theme maps the tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
           ],
-          "bullets": [
-            "Windows",
-            "Telegram",
-            "Obsidian",
-            "Ghostty",
-            "Claude Code",
-            "ChatGPT"
+          "bullets": [],
+          "tables": [
+            {
+              "label": "App themes",
+              "columns": [
+                "App",
+                "What it is"
+              ],
+              "rows": [
+                [
+                  "Windows",
+                  "Windows desktop, cursors and terminal"
+                ],
+                [
+                  "Telegram",
+                  "Themes for Android and Desktop"
+                ],
+                [
+                  "Orca",
+                  "App, editor and terminal theme"
+                ],
+                [
+                  "Obsidian",
+                  "Theme for notes and commands"
+                ],
+                [
+                  "Ghostty",
+                  "Terminal colours for macOS and Linux"
+                ],
+                [
+                  "Warp",
+                  "Terminal theme file"
+                ],
+                [
+                  "Claude Code",
+                  "Custom theme for the command line"
+                ],
+                [
+                  "Codex",
+                  "Syntax theme for the command line"
+                ],
+                [
+                  "ChatGPT",
+                  "Presets for the desktop app"
+                ]
+              ]
+            }
           ]
         },
         {
-          "id": "supported-apps",
-          "title": "Supported apps",
-          "paragraphs": [],
+          "id": "install-any",
+          "title": "Use an app theme",
+          "paragraphs": [
+            "The setup takes several names at once, separated by commas."
+          ],
           "bullets": [
-            "Open the app’s profile.json in its ports folder.",
-            "Check it against SHA256SUMS.",
-            "Apply the supported values through the app’s theme settings."
+            "Check out the release in a clone of the theme repository, with Node 24 and Git installed.",
+            "Run `node setup.mjs --ports <app>`, or `node setup.mjs` to pick from a list.",
+            "Follow the last step on the app's page: most apps need you to select the theme."
           ]
         }
       ],
@@ -7644,32 +7756,41 @@
       "description": "Warp terminal theme YAML (also compatible with Orca Import from YAML).",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Use the generated theme mapping in a test profile. Keep the active command visually separate from its recorded output.",
-            "Review the Warp theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Warp settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports warp`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Select j3w1 under Appearance in Warp."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Use the generated theme mapping in a test profile. Keep the active command visually separate from its recorded output."
+          ],
+          "bullets": [
+            "Themed: terminal colours.",
+            "Left to Warp: font, selection and pane divider. There is no light mode."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Check out the newer release and run the setup again. It keeps a backup of the file it replaces."
           ],
           "bullets": []
         }
@@ -7686,32 +7807,43 @@
       "description": "Windows 11 native, Windhawk and Windows Terminal colour scheme.",
       "sections": [
         {
-          "id": "overview",
-          "title": "Overview",
-          "paragraphs": [
-            "Check the cursor and selected text on black. Compare the indicator with the expanded scrollbar on a long log.",
-            "Review the Windows theme mapping before applying it in the host app."
-          ],
-          "bullets": [
-            "Black canvas and rose text",
-            "Wine selection with a light foreground",
-            "Hack Nerd Font for code and controls"
-          ]
-        },
-        {
           "id": "install",
           "title": "Install",
           "paragraphs": [
-            "Read profile.json for the palette and font choices. Apply the supported values in Windows settings.",
+            "Check out the release in a clone of the theme repository, then run the setup. It needs Node 24 and Git.",
+            "`node setup.mjs --ports windows`",
             "Use Hack Nerd Font for the interface and Hack Nerd Font Mono for terminal cells."
+          ],
+          "bullets": [
+            "Save your work and close app settings windows first.",
+            "Reopen the affected apps when the setup has finished, then look at each one."
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "Preview",
+          "paragraphs": [
+            "A sample in the theme's colours, drawn with the kit."
           ],
           "bullets": []
         },
         {
-          "id": "verification",
-          "title": "Verification",
+          "id": "what-it-themes",
+          "title": "What it themes",
           "paragraphs": [
-            "Check the file digest before applying a new profile. Keep the previous settings until the preview looks right."
+            "Check the cursor and selected text on black. Compare the indicator with the expanded scrollbar on a long log."
+          ],
+          "bullets": [
+            "Themed: desktop, taskbar and Start menu, terminal and PowerToys.",
+            "Left to Windows: how each app behaves.",
+            "Full styling needs a supported Windows build. Add `--windows-mode Native` for the reduced one."
+          ]
+        },
+        {
+          "id": "update",
+          "title": "Update",
+          "paragraphs": [
+            "Run the setup again from the newer release. Repeating the same version is safe."
           ],
           "bullets": []
         }
@@ -7731,7 +7863,7 @@
           "id": "setup",
           "title": "Set up Portlight docs",
           "paragraphs": [
-            "Use the optional docs entry, `@j3w1/ui/docs`, for the site shell. Keep application controls in the core entry. The shell works in any Vue app, VitePress included.",
+            "Use the optional docs entry for the site shell. Keep application controls in the core entry. VitePress is optional for the site.",
             "Write the task first. Show one result per step. Capture the same invented record on desktop and phone, keep the controls visible and give the image a useful text alternative."
           ],
           "bullets": []
@@ -7809,16 +7941,60 @@
     "changelog": {
       "id": "changelog",
       "title": "Changelog",
-      "description": "Release notes for @j3w1/ui, design tokens and app themes.",
+      "description": "Version 5.0.0 includes {n} Vue components and nine app themes.",
       "sections": [
         {
           "id": "releases",
-          "title": "Releases",
-          "paragraphs": [
-            "The package provides Vue 3.5 components, shared styles and theme tokens.",
-            "Version 5.0.0 includes 153 Vue components and nine app themes."
-          ],
-          "bullets": []
+          "title": "5.0.0 · Vue components",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Version 5.0",
+              "columns": [
+                "Area",
+                "Version 5.0"
+              ],
+              "rows": [
+                [
+                  "Package",
+                  "Use @j3w1/ui with Vue 3.5."
+                ],
+                [
+                  "Tokens",
+                  "Use --color-v5-* for colours and --v5-* for sizes, type and motion. The older names are removed."
+                ],
+                [
+                  "Density",
+                  "One compact scale with 24 px controls and 12 px labels."
+                ],
+                [
+                  "Controls",
+                  "Use the same fields and dropdowns in examples, applications and docs."
+                ],
+                [
+                  "Messaging",
+                  "Split conversation grouping, individual bubbles and composing into three components."
+                ],
+                [
+                  "Tools",
+                  "Share one Ember palette across code, diffs and logs."
+                ],
+                [
+                  "Status",
+                  "Use offline for a person’s quiet ring. A down connection or an absent machine labelled offline shows a danger cross."
+                ],
+                [
+                  "Search",
+                  "Use J3Match to show matches in custom rows."
+                ],
+                [
+                  "Navigation",
+                  "Old section addresses lead to the matching section. Every component has its own page and gallery links."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8514,6 +8690,69 @@
             "Every component running side by side in task groups, as the gallery showed them."
           ],
           "bullets": []
+        },
+        {
+          "id": "component-reference",
+          "title": "Component reference",
+          "paragraphs": [
+            "Search all {n} Vue components. The props, defaults, events and slots come from the components in this version."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "theme-tokens",
+          "title": "Theme tokens",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "interaction-rules",
+          "title": "Interaction rules",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Interaction rules",
+              "columns": [
+                "Rule",
+                "What it means"
+              ],
+              "rows": [
+                [
+                  "Selection",
+                  "Chrome excludes selection by default. Content allows selection. Editable values always allow selection. Use selectable=\"all\" for whole values."
+                ],
+                [
+                  "Disabled",
+                  "Remove the fill and hover, fade the whole control and keep a dark red border. Explain unavailable actions nearby."
+                ],
+                [
+                  "Focus",
+                  "A field turns its own border red on focus. Every other control uses a single 1 px keyboard outline."
+                ],
+                [
+                  "Busy",
+                  "Reserve the label width while a trackless 270° arc turns. A busy control ignores repeated activation."
+                ],
+                [
+                  "Scroll",
+                  "Expand at the gutter, keep both arrow spaces reserved and collapse on leave. The indicator shows while the pointer or the keyboard focus is inside and while scrolling, and fades after 1 s idle. On touch only the thin indicator shows."
+                ],
+                [
+                  "Motion",
+                  "Reduced motion stops animation, transitions and smooth scrolling. Keep the current state visible."
+                ],
+                [
+                  "Shape",
+                  "Square controls and panels. Round avatars, radio marks, handles, indicator dots, progress ends and thumb edges. Plain bubbles join on the sender side."
+                ],
+                [
+                  "Print",
+                  "Only a barcode label may have a white print margin."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": []
@@ -10118,28 +10357,45 @@
     "home": {
       "id": "home",
       "title": "j3w1/theme",
-      "description": "Compact, dark Vue 3.5 components, design tokens and app themes.",
+      "description": "Compact, dark Vue components for j3w1 interfaces.",
       "sections": [
         {
           "id": "overview",
           "title": "Overview",
           "paragraphs": [
-            "Start with a working Vue example, compare components by task or inspect the rules behind an interaction. All controls on this site run from the same prototype bundle.",
-            "Compact, dark Vue components for j3w1 interfaces.",
-            "Black canvas, rose text and red for interaction. One size on every screen. Install a pinned package from GitHub releases."
+            "Black canvas, rose text and red for interaction. One size on every screen. Install an exact version of the package.",
+            "`pnpm add -E @j3w1/ui vue@^3.5`"
           ],
+          "bullets": []
+        },
+        {
+          "id": "whats-new",
+          "title": "Vue components in 5.0",
+          "paragraphs": [],
           "bullets": [
-            "Vue 3.5 components, including J3Button, J3DatePicker and 151 more.",
+            "{n} Vue 3.5 components, including J3Button and J3DatePicker.",
+            "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across every component and guide."
+            "Search by task or name across every component and guide. Explore related states in the Live specimens."
           ]
         },
         {
-          "id": "start",
+          "id": "start-here",
           "title": "Start here",
-          "paragraphs": [
-            "Introduction · Installation · Component index"
-          ],
+          "paragraphs": [],
+          "bullets": [
+            "Installation, usage with Vue, use with agents.",
+            "Colour, type, spacing and density, focus, motion, icons, tokens.",
+            "One page each for usage, examples, states, API and keyboard.",
+            "Forms, tables and filters, chat, dashboards.",
+            "Nine apps themed from the same 5.0 tokens.",
+            "Try the props of any component."
+          ]
+        },
+        {
+          "id": "try",
+          "title": "Try the components",
+          "paragraphs": [],
           "bullets": []
         }
       ],
@@ -10468,14 +10724,21 @@
     "playground": {
       "id": "playground",
       "title": "Playground",
-      "description": "Inspect component props and copy generated Vue markup.",
+      "description": "Try the props of any component and copy the Vue code.",
       "sections": [
         {
-          "id": "interactive-playground",
-          "title": "Interactive playground",
+          "id": "component",
+          "title": "Component",
           "paragraphs": [
-            "Try the props of any component and copy the Vue it generates.",
-            "Choose any component from the catalogue to inspect its props and copy generated Vue markup."
+            "Choose any component. The address keeps your choice, so you can share it."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "props",
+          "title": "Props",
+          "paragraphs": [
+            "Change the props under the preview. The code below follows each change. Where an example shows a component more than once, the controls change the first one."
           ],
           "bullets": []
         }
@@ -11070,7 +11333,7 @@
       "description": "Run a Vue 3.5 example and see how the components fit.",
       "sections": [
         {
-          "id": "start-a-project",
+          "id": "start-a-vue-project",
           "title": "Start a Vue project",
           "paragraphs": [
             "Write screens as single-file components: `<script setup>` for state, `<template>` for markup. Use a Node.js version supported by Vue and npm. Run the first command and choose the project name `theme-demo`. Skip optional features, then run the remaining commands."
@@ -11078,7 +11341,7 @@
           "bullets": []
         },
         {
-          "id": "release-summary",
+          "id": "render-a-release-summary",
           "title": "Render a release summary",
           "paragraphs": [
             "Save this as `src/App.vue`. The default is four workers. The example below passes a live worker count to the same calculation."
@@ -11219,9 +11482,7 @@
         {
           "id": "entry-points",
           "title": "Entry points",
-          "paragraphs": [
-            "Start from the file that answers the question. Each one is generated from the kit."
-          ],
+          "paragraphs": [],
           "bullets": [],
           "tables": [
             {
@@ -11256,7 +11517,7 @@
           ]
         },
         {
-          "id": "must-keep",
+          "id": "what-an-agent-must-keep",
           "title": "What an agent must keep",
           "paragraphs": [
             "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit."
@@ -11264,7 +11525,7 @@
           "bullets": []
         },
         {
-          "id": "agents-md-rule",
+          "id": "agents-rule",
           "title": "The AGENTS.md rule",
           "paragraphs": [
             "Use the pinned j3w1 theme. Read the component contract before adding props. Test keyboard and narrow layouts. Keep draft values on errors."
