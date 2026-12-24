@@ -24,5 +24,6 @@ import { J3SkipLink } from "@j3w1/ui";
 
 p {
   margin: 0;
+  line-height: calc(20 / 13);
 }
 </style>
