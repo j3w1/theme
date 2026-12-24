@@ -75,12 +75,59 @@ test("J3ConfirmDialog draws v1.38's three states: primary confirm, filled danger
   await expect(busy.confirm).toHaveCSS("border-top-color", V5.dangerFillBorder);
 });
 
+test("J3ConfirmDialog's Cancel looks disabled and does nothing while busy, keeps its focus ring, and works again afterwards (#715)", verification({
+  component: "j3confirmdialog",
+  category: "keyboard",
+  states: ["danger", "busy", "focus-visible"],
+  variants: ["live-modal"],
+  note: "Chromium live modal: while the action runs Cancel is aria-disabled with the disabled opacity, frame and cursor; focused by a real Shift+Tab its ring is 1 px solid focus red at 2 px on a button at opacity 1 whose label is at 0.38; Enter, Space and a mouse press neither close nor cancel. Once the action ends Cancel has its look back and cancels.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const dialog = await open(page, root, "danger");
+  const { cancel, confirm } = partsOf(dialog);
+  const look = (locator) => locator.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { opacity: s.opacity, border: s.borderTopColor, color: s.color, fill: s.backgroundColor, cursor: s.cursor };
+  });
+  await confirm.focus();
+  await page.mouse.move(0, 0);
+  const before = await look(cancel);
+  await confirm.click();
+  await expect(confirm).toHaveAttribute("aria-busy", "true");
+  await expect(cancel).toHaveAttribute("aria-disabled", "true");
+  await expect(cancel).toHaveCSS("opacity", "0.38");
+  await expect(cancel).toHaveCSS("border-top-color", "rgb(42, 26, 26)");
+  await expect(cancel).toHaveCSS("cursor", "not-allowed");
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(cancel).toBeFocused();
+  await expect(cancel).toHaveCSS("opacity", "1");
+  await expect(cancel.locator(".j3-button-label")).toHaveCSS("opacity", "0.38");
+  expect(await ringOf(cancel)).toBe(`1px solid ${V5.focus} 2px`);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  // Playwright waits for an aria-disabled button to become enabled, so this presses the mouse on it.
+  const box = await cancel.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(dialog).toBeVisible();
+  await expect(root.locator("#log-danger")).toHaveText("confirm");
+
+  await page.evaluate(() => window.__finish_danger(false));
+  await expect(cancel).not.toHaveAttribute("aria-disabled", "true");
+  await confirm.focus();
+  await page.mouse.move(0, 0);
+  await expect.poll(() => look(cancel)).toEqual(before);
+  await cancel.click();
+  await expect(dialog).toBeHidden();
+  await expect(root.locator("#log-danger")).toHaveText("confirm cancel open:false");
+});
+
 test("J3ConfirmDialog focuses the safe action, traps Tab, returns focus and leaves completion to the parent", verification({
   component: "j3confirmdialog",
   category: "keyboard",
   states: ["standard", "danger", "busy", "focus-visible"],
   variants: ["live-modal"],
-  note: "Chromium live modal with real keys: initial focus on Cancel, the Tab and Shift+Tab cycle, focus rings, Escape, backdrop and Close without a cancel event, Cancel with one, confirm completed by the parent, and a running action that no key or press can dismiss, cancel or confirm twice, with Cancel in the disabled look while it runs.",
+  note: "Chromium live modal with real keys: initial focus on Cancel, the Tab and Shift+Tab cycle, focus rings, Escape, backdrop and Close without a cancel event, Cancel with one, confirm completed by the parent, and a running action that no key or press can dismiss, cancel or confirm twice.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const log = (id) => root.locator(`#log-${id}`);
@@ -138,21 +185,12 @@ test("J3ConfirmDialog focuses the safe action, traps Tab, returns focus and leav
   const box = await cancel.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(cancel).toBeFocused();
-  // While the action runs Cancel has the disabled look (button.states) and gets its own back afterwards.
-  await expect(cancel).toHaveAttribute("aria-disabled", "true");
-  await page.mouse.move(0, 0);
-  await confirm.focus();
-  await expect(cancel).toHaveCSS("opacity", "0.38");
-  await expect(cancel).toHaveCSS("border-top-color", "rgb(42, 26, 26)");
-  await expect(cancel).toHaveCSS("cursor", "not-allowed");
   await expect(dialog).toBeVisible();
   await expect(log("danger")).toHaveText("confirm");
   await expect(dialog.getByRole("status")).toHaveText("Working");
 
   await page.evaluate(() => window.__finish_danger(false));
   await expect(confirm).not.toHaveAttribute("aria-busy", "true");
-  await expect(cancel).not.toHaveAttribute("aria-disabled", "true");
-  await expect(cancel).toHaveCSS("opacity", "1");
   await confirm.click();
   await page.evaluate(() => window.__finish_danger(true));
   await expect(dialog).toBeHidden();
