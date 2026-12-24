@@ -242,6 +242,10 @@ export const focusRings = {
       ring: "J3Button",
     },
   ],
+  // v1.38 html:1454 on the select field it is built from; the open list's options draw J3Select's own ring.
+  J3WorkspaceSwitcher: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
+  ],
   // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
   J3Disclosure: [
     { part: "The disclosure trigger button", selector: "button.j3-disclosure-trigger", ring: { offset: -1 } },
@@ -539,6 +543,13 @@ export const focusRings = {
     { part: "The last page's thumbnail button", selector: "button.j3-doc-viewer-thumb:last-child", ring: "J3Button" },
     { part: "A page's scroll viewport (when the page overflows)", selector: '.j3-doc-viewer-view > .j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
     { part: "The Retry button (in the error state)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
+  ],
+  J3RemoteFrame: [
+    { part: "The Send keys button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Send keys"]', ring: "J3Button" },
+    { part: "The Rotate button (phone, while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Rotate"]', ring: "J3Button" },
+    { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
+    { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
+    { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
   ],
   J3TextViewer: [
     { part: "The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen)", selector: 'section.j3-text-viewer[tabindex="0"]', ring: { offset: 2 } },
