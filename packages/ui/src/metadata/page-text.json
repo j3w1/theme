@@ -1572,7 +1572,6 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
-          "Use J3DataTable whenever rows can be sorted, filtered or selected.",
           "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
