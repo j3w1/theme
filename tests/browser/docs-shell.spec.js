@@ -1108,7 +1108,7 @@ test(
     await expect(selected).toBeVisible();
 
     await page.goto(`${origin}chat/`, { waitUntil: "networkidle" });
-    const list = page.getByRole("group", { name: "Chat list" });
+    const list = page.getByRole("group", { name: "Chat list", exact: true });
     await list.getByRole("button", { name: /^Groups/ }).click();
     await expect(list.getByText("Quality checks")).toBeVisible();
     await expect(list.getByText("Mei Chen")).toHaveCount(0);
