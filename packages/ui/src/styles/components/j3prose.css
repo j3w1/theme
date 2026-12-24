@@ -95,7 +95,7 @@
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
        headings, paragraphs and parts keep their own look. Rules for several elements are lists, not :is(p, li): Chromium
        tries a rule that ends in an :is() list on every element of the page, and one that ends in an element only on
-       those (#941). */
+       those. */
     :scope.j3-prose p, :scope.j3-prose li, :scope.j3-prose blockquote {
       max-width: var(--_j3-prose-measure);
       color: var(--_j3-prose-body);
