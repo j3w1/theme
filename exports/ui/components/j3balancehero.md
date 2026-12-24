@@ -35,9 +35,18 @@ import { J3BalanceHero, J3QuickActions } from "@j3w1/ui";
 
 Toggling the eye masks every J3Money amount on screen to width-preserving dots for the session. Keep the "as of" time beside the label.
 
+### Do and don't
+
+- Do: Show the balance first and make the last update easy to find.
+- Don't: Avoid presenting an approximate conversion as a second available balance.
+
 ### On phones
 
 The amount adapts to the card width. Tap the eye to mask the session.
+
+### Anatomy
+
+The header pairs the account with its update time. The balance sits above today’s change and the approximate conversion.
 
 ## States
 
@@ -63,30 +72,30 @@ Renders a framed section on v5 canvas with a 1 px v5 control border, 12 px paddi
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | `"Total balance"` |
-| `amount` | `number` | No | `0` |
-| `currency` | `string` | No | `"USD"` |
-| `approxAmount` | `number` | No | — |
-| `approxCurrency` | `string` | No | — |
-| `change` | `J3MoneyChange` | No | — |
-| `sparkline` | `readonly number[]` | No | — |
-| `asOf` | `string` | No | — |
-| `stale` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `empty` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | `"Total balance"` | Visible or accessible name of the control. |
+| `amount` | `number` | No | `0` | Available balance in major currency units. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `approxAmount` | `number` | No | — | Estimated value after conversion. |
+| `approxCurrency` | `string` | No | — | Currency of the estimated value. |
+| `change` | `J3MoneyChange` | No | — | Today’s amount and percentage change. |
+| `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
+| `asOf` | `string` | No | — | Time of the most recent update. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `empty` | `boolean` | No | `false` | — |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `actions` | — | Actions below the balance. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
-| `privacy` | `masked: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
+| `privacy` | `masked: boolean` | Emits the new session masking state. |
 
 ## Tokens
 
@@ -112,3 +121,8 @@ Import from `@j3w1/ui`.
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
 - [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
 - [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

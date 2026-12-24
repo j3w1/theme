@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
+import http from "node:http";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import zlib from "node:zlib";
 import { parse } from "parse5";
 import { PNG } from "pngjs";
 import { readJson, readText, repoRoot } from "../scripts/lib/fs.mjs";
@@ -835,6 +837,66 @@ test("lighthouserc.json is valid JSON with base-aware server, sampled canonical 
   assert.ok(obs.maxTransferBytes.total > 0 && obs.maxTransferBytes.total < SPEED_BUDGETS.lighthouse.transferBytes.total);
 });
 
+test("only stylesheet, script and total sizes are report-only, in both budget files (A173)", async () => {
+  const { SPEED_BUDGETS } = await import("../site/lib/seo.mjs");
+  const { reportSizes } = await import("../scripts/site-speed.mjs");
+  const { assertions } = (await readJson("lighthouserc.json")).ci.assert;
+  const reportOnly = SPEED_BUDGETS.reportOnlySizes.map((kind) => `resource-summary:${kind}:size`);
+  for (const [key, [level]] of Object.entries(assertions)) {
+    assert.equal(level, reportOnly.includes(key) ? "warn" : "error", key);
+  }
+  assert.ok(SPEED_BUDGETS.reportOnlySizes.every((kind) => ["stylesheet", "script", "total"].includes(kind)));
+
+  const rows = [{ css: 10 }, { css: 14 }];
+  assert.deepEqual(reportSizes(rows, [["css", 12, (r) => r.css]], { css: 9 }), [
+    { metric: "css", bytes: 14, budget: 12, overBudget: true, previous: 9, change: 5 },
+  ]);
+  assert.equal(reportSizes(rows, [["css", 12, (r) => r.css]])[0].change, null, "no recorded run has no change");
+});
+
+test("serveTree sends gzip only when asked, with the same decoded bytes, and stays plain without the option (A176)", async (t) => {
+  const { gzipTextFiles, serveTree } = await import("../scripts/tooling/static-server.mjs");
+  const root = await fs.mkdtemp(path.join(tmpdir(), "serve-gzip-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const files = {
+    "index.html": ["text/html; charset=utf-8", Buffer.from("<p>gzip</p>".repeat(500))],
+    "a.css": ["text/css; charset=utf-8", Buffer.from("a{color:red}".repeat(500))],
+    "a.js": ["text/javascript; charset=utf-8", Buffer.from("let a;".repeat(500))],
+    "a.png": ["image/png", Buffer.from([1, 2, 3, 4])],
+  };
+  for (const [name, [, bytes]] of Object.entries(files)) await fs.writeFile(path.join(root, name), bytes);
+
+  const start = async (options) => {
+    const server = serveTree({ root, base: "/theme/", ...options });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    t.after(() => server.close());
+    return (name, accept) => new Promise((resolve, reject) => {
+      http.get({
+        host: "127.0.0.1",
+        port: server.address().port,
+        path: `/theme/${name}`,
+        agent: false,
+        headers: accept ? { "accept-encoding": accept } : {},
+      }, async (res) => resolve({ headers: res.headers, body: Buffer.concat(await res.toArray()) })).once("error", reject);
+    });
+  };
+
+  const packed = await start({ gzipped: await gzipTextFiles(root) });
+  const plain = await start({});
+  for (const [name, [type, bytes]] of Object.entries(files)) {
+    const text = name !== "a.png";
+    const asked = await packed(name, "br, gzip");
+    assert.equal(asked.headers["content-type"], type);
+    assert.equal(asked.headers["content-encoding"], text ? "gzip" : undefined, name);
+    if (text) assert.ok(asked.body.length < bytes.length, `${name} must be smaller on the wire`);
+    assert.deepEqual(text ? zlib.gunzipSync(asked.body) : asked.body, bytes, name);
+    for (const res of [await packed(name), await packed(name, "gzip;q=0"), await plain(name, "gzip")]) {
+      assert.equal(res.headers["content-encoding"], undefined, name);
+      assert.deepEqual(res.body, bytes, name);
+    }
+  }
+});
+
 async function allocateFreePort() {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -956,15 +1018,18 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
   assert.doesNotMatch(first.stdout, /\b[0-9a-f]{40}\b/i, "must not embed commit hashes");
 
   const parsed = JSON.parse(first.stdout);
+  for (const size of parsed.sizes) {
+    t.diagnostic(`${size.metric}: ${size.bytes}B, change ${size.change ?? "unknown"}B, limit ${size.budget ?? "none"}`);
+  }
   assert.equal(parsed.ok, true, `budget violations: ${JSON.stringify(parsed.violations)}`);
   assert.deepEqual(parsed.sampledRoutes, EXPECTED_SAMPLED_ROUTES);
   assert.deepEqual(parsed.fieldINP, { status: "not_measured", value: null });
   assert.equal(parsed.measured.routes.length, EXPECTED_SAMPLED_ROUTES.length);
   for (const r of parsed.measured.routes) {
     assert.ok(r.htmlGzipBytes > 0 && r.htmlGzipBytes <= parsed.budgets.gzipBytes.html);
-    assert.ok(r.cssGzipBytes > 0 && r.cssGzipBytes <= parsed.budgets.gzipBytes.css);
-    assert.ok(r.jsGzipBytes > 0 && r.jsGzipBytes <= parsed.budgets.gzipBytes.js);
-    assert.ok(r.totalGzipBytes > 0 && r.totalGzipBytes <= parsed.budgets.gzipBytes.total);
+    assert.ok(r.cssGzipBytes > 0);
+    assert.ok(r.jsGzipBytes > 0);
+    assert.ok(r.totalGzipBytes > 0);
   }
 
   const scratch = await fs.mkdtemp(path.join(tmpdir(), "site-speed-cli-"));

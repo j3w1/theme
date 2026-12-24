@@ -28,9 +28,18 @@ const rows: readonly J3ApiTableRow[] = [
 
 List each public option once and explain what its value controls.
 
+### Do and don't
+
+- Do: List each public option once and explain what its value controls.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 Read stacked name, type and description fields on narrow screens.
+
+### Anatomy
+
+Each row aligns the public name, type and description. The header repeats that order.
 
 ## States
 
@@ -52,12 +61,12 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `name` | `string` | No | — |
-| `rows` | `readonly J3ApiTableRow[]` | No | — |
-| `contract` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | No | — | Public component name. |
+| `rows` | `readonly J3ApiTableRow[]` | No | — | Rows of name, type and description. |
+| `contract` | `boolean` | No | `false` | Use a contract heading without a default value. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -87,6 +96,11 @@ Import from `@j3w1/ui/docs`.
 
 ## Related
 
+- [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
+- [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
+- [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
 - [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
 - [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
 - [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

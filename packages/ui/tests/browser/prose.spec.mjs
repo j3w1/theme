@@ -740,6 +740,45 @@ test("J3Prose very long hostile Markdown: 200,000-character and single-line inpu
   expect(errors).toEqual([]);
 });
 
+test("J3Prose links keep a LinkText underline at rest, under the pointer and on focus in forced colours", verification({
+  component: "j3prose", category: "appearance",
+  states: ["rest", "hover", "focus-visible"], variants: ["internal", "external", "slot", "forced-colors"],
+  note: "Chromium forcedColors: active emulation with a real pointer and real focus: a rendered internal link, a rendered external link and a plain slotted link each have a solid 1 px underline in the system LinkText, because forced colours drop the gradient strip. No Windows High Contrast run.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const system = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "color: LinkText; forced-color-adjust: none";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  const expected = { line: "underline", style: "solid", thickness: "1px", color: system, image: "none" };
+  const internal = root.locator("#sample a.j3-prose-link").first();
+  const external = root.locator("#sample a.j3-prose-link--external");
+  const slotted = root.locator("#slot a");
+  for (const [name, link, drawn] of [
+    ["internal", internal, internal.locator(".j3-prose-ink")],
+    ["external", external, external.locator(".j3-prose-ink")],
+    ["slot", slotted, slotted],
+  ]) {
+    const underline = () => drawn.evaluate(el => {
+      const s = getComputedStyle(el);
+      return {
+        line: s.textDecorationLine, style: s.textDecorationStyle, thickness: s.textDecorationThickness,
+        color: s.textDecorationColor, image: s.backgroundImage,
+      };
+    });
+    expect.soft(await underline(), `${name} at rest`).toEqual(expected);
+    await link.hover();
+    expect.soft(await underline(), `${name} hover`).toEqual(expected);
+    await page.mouse.move(0, 0);
+    await link.focus();
+    expect.soft(await underline(), `${name} focus`).toEqual(expected);
+  }
+});
+
 test("J3Prose slotted new-tab links retain an arrow in forced colors", verification({
   component: "j3prose", category: "appearance", states: ["rest"], variants: ["slot", "forced-colors"],
   note: "Checks the computed glyph and accessible name in Chromium forced colors. No native screen reader coverage.",

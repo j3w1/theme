@@ -38,14 +38,18 @@ Keep delivery metadata inside the bubble. A failed message offers Retry. Interac
 
 ### Do and don't
 
-- Do: Use
-- Do: square
-- Do: whenever a bubble embeds buttons, fields, or cards.
-- Don't: Don’t repeat sender avatar and name on every consecutive bubble in the same group.
+- Do: Keep a reply beside the message it quotes.
+- Don't: Avoid repeating the sender on consecutive messages.
 
 ### On phones
 
 Time and delivery state stay inside the bubble and sender notes wrap.
+
+### Anatomy
+
+1. **Sender** identifies the first message in a group.
+2. **Body** and quoted replies use Inter. Code stays in Hack.
+3. **Time** and delivery marks follow the last line when space allows.
 
 ## States
 
@@ -74,47 +78,47 @@ Renders a role listitem when standalone (and omits nested role listitem inside J
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `own` | `boolean` | No | `false` |
-| `sender` | `string` | No | — |
-| `senderNote` | `string` | No | — |
-| `senderColor` | `string` | No | — |
-| `time` | `string` | No | — |
-| `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — |
-| `image` | `string` | No | — |
-| `images` | `readonly string[]` | No | — |
-| `media` | `readonly string[]` | No | — |
-| `alt` | `string` | No | — |
-| `translation` | `string` | No | — |
-| `lang` | `string` | No | — |
-| `position` | `"single" \| "first" \| "middle" \| "last"` | No | — |
-| `group` | `string` | No | — |
-| `reply` | `string` | No | — |
-| `quote` | `J3MessageQuote` | No | — |
-| `reactions` | `readonly J3MessageReaction[]` | No | — |
-| `file` | `string` | No | — |
-| `size` | `string` | No | — |
-| `error` | `string` | No | — |
-| `link` | `J3MessageLink` | No | — |
-| `forward` | `boolean` | No | `false` |
-| `system` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | No | — | Text to display. |
+| `own` | `boolean` | No | `false` | Mark this message as outgoing. |
+| `sender` | `string` | No | — | Name of the person who sent the message. |
+| `senderNote` | `string` | No | — | Additional context beside the sender. |
+| `senderColor` | `string` | No | — | Colour used for the sender name. |
+| `time` | `string` | No | — | Short time displayed with the entry. |
+| `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — | Current interaction or workflow state. |
+| `image` | `string` | No | — | Source of the displayed image. |
+| `images` | `readonly string[]` | No | — | Image sources in display order. |
+| `media` | `readonly string[]` | No | — | — |
+| `alt` | `string` | No | — | Text alternative for the image. |
+| `translation` | `string` | No | — | Translated message below the original. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `position` | `"single" \| "first" \| "middle" \| "last"` | No | — | Placement within the surrounding group. |
+| `group` | `string` | No | — | Group label or grouping key. |
+| `reply` | `string` | No | — | Earlier message being answered. |
+| `quote` | `J3MessageQuote` | No | — | Earlier message shown above the reply. |
+| `reactions` | `readonly J3MessageReaction[]` | No | — | Reactions attached to the message. |
+| `file` | `string` | No | — | Attached file name or record. |
+| `size` | `string` | No | — | — |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `link` | `J3MessageLink` | No | — | Destination or preview attached to this item. |
+| `forward` | `boolean` | No | `false` | Allow forwarding the message. |
+| `system` | `boolean` | No | `false` | Present this as a system message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `actions` | — |
-| `meta` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
+| `meta` | — | Supporting information for the entry. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
-| `zoom` | `src: string` |
-| `react` | `reaction: J3MessageReaction` |
-| `forward` | — |
-| `quote` | `quote: J3MessageQuote` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
+| `zoom` | `src: string` | Emits the image or zoom request. |
+| `react` | `reaction: J3MessageReaction` | Fires when the user requests react. |
+| `forward` | — | Fires when the user requests forward. |
+| `quote` | `quote: J3MessageQuote` | Fires when the user requests quote. |
 
 ## Tokens
 

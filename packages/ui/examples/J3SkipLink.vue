@@ -4,9 +4,9 @@ import { J3SkipLink } from "@j3w1/ui";
 
 <template>
   <!-- First in the page, before the app bar. Press Tab to reveal it. -->
-  <J3SkipLink href="#main" label="Skip to content" />
+  <J3SkipLink href="#workboard" label="Skip to content" />
   <header>App bar</header>
-  <main id="main">
-    <h1>Workboard</h1>
-  </main>
+  <section id="workboard">
+    <strong>Workboard</strong>
+  </section>
 </template>

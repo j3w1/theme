@@ -42,9 +42,18 @@ const shown = ref(0);
 
 Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.
 
+### Do and don't
+
+- Do: Use keyboard shortcuts for actual size, fit to view, rotate, metadata, focus-trapped full screen and help.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 Swipe between images at fit. Double-tap or pinch to zoom into a detail.
+
+### Anatomy
+
+The toolbar controls scale and rotation. Thumbnails select an image and the info panel describes it.
 
 ## States
 
@@ -83,18 +92,18 @@ A J3Card named by the image's title (else "Image viewer") with a toolbar, a stag
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3ImageViewerItem[]` | No | — |
-| `modelValue` | `number` | No | `0` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3ImageViewerItem[]` | No | — | Images with a local source, title and alternative text. |
+| `modelValue` | `number` | No | `0` | Zero-based index of the displayed image. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `index: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `index: number` | Write the new value to modelValue. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -123,6 +132,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - J3DocumentViewer
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
 - J3SheetViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

@@ -31,9 +31,18 @@ const items: readonly J3StatListItem[] = [
 
 Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.
 
+### Do and don't
+
+- Do: Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.
+- Don't: Keep the current state and keyboard focus visible.
+
 ### On phones
 
 Long labels wrap while the numeric column remains aligned.
+
+### Anatomy
+
+Labels and values share a baseline. A thin line separates groups.
 
 ## States
 
@@ -57,13 +66,13 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3StatListItem[]` | No | — |
-| `title` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `empty` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3StatListItem[]` | No | — | Ordered entries to display. |
+| `title` | `string` | No | — | Heading for the content. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -89,4 +98,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
 - [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
