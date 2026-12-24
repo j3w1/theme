@@ -18,7 +18,7 @@ variants:
   - id: overflow
     name: Overflow
     description: The trailing controls collapse behind a "More" menu button when the row is narrower than its contents.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover
@@ -75,7 +75,7 @@ portability:
     - Qt QToolBar with QActions; checkable actions draw the pressed fill and active border.
     - "Terminal UI: a one-line row of bracketed labels; the toggled one inverted."
 fixtures: [FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-OVERFLOW, FX-STATE-MATRIX]
-related: [button, icon-button, menu, tabs, button-group]
+related: [button, menu, tabs, button-group]
 specimens: [filterable-table, i3-window-frame]
 keywords: [toolbar, actions, controls, toggle, separator, roving tabindex, overflow, more]
 sources: [j3w1-web]

@@ -5,8 +5,8 @@
    own matrix table rules when the demo is nested. Token variables only. */
 
 /* Rows are exempt from compact: a data row is content, not chrome, and
-   shrinking it costs scannability where it matters most. Controls inside a
-   row still follow the page density. */
+   shrinking it costs scannability where it matters most. The 36px row is a
+   plain 4.x value until these pages go (D-087). Controls stay compact. */
 .table {
   width: 100%;
   min-width: 0;
@@ -20,7 +20,7 @@
 }
 
 .table-scroller {
-  max-height: calc(var(--density-comfortable-row-height, 36px) * 4);
+  max-height: calc(36px * 4);
   overflow: auto;
   min-width: 0;
 }
@@ -37,7 +37,7 @@
 
 .table .table-header {
   position: static;
-  height: var(--density-comfortable-row-height, 36px);
+  height: 36px;
   min-width: 0;
   padding: 0 var(--density-control-padding-x, 8px);
   background: var(--color-surface-default);
@@ -82,7 +82,7 @@
 }
 
 .table .table-row {
-  height: var(--density-comfortable-row-height, 36px);
+  height: 36px;
   background: transparent;
   border-top: var(--border-width-default) solid var(--color-border-divider);
 }
