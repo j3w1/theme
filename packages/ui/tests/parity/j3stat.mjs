@@ -2464,6 +2464,648 @@ export default {
           "changed": 808
         }
       }
+    },
+    {
+      "id": "a435-amount-label-font-size-s0-8",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 0.8,
+      "part": "label",
+      "property": "font-size",
+      "v138": "8.8px",
+      "kit": "9.6px"
+    },
+    {
+      "id": "a435-amount-detail-font-size-s0-8",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 0.8,
+      "part": "detail",
+      "property": "font-size",
+      "v138": "8.8px",
+      "kit": "9.6px"
+    },
+    {
+      "id": "a435-amount-label-font-size-s1",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 1,
+      "part": "label",
+      "property": "font-size",
+      "v138": "11px",
+      "kit": "12px"
+    },
+    {
+      "id": "a435-amount-detail-font-size-s1",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 1,
+      "part": "detail",
+      "property": "font-size",
+      "v138": "11px",
+      "kit": "12px"
+    },
+    {
+      "id": "a435-amount-label-font-size-s2",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 2,
+      "part": "label",
+      "property": "font-size",
+      "v138": "22px",
+      "kit": "24px"
+    },
+    {
+      "id": "a435-amount-detail-font-size-s2",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 2,
+      "part": "detail",
+      "property": "font-size",
+      "v138": "22px",
+      "kit": "24px"
+    },
+    {
+      "id": "a435-amount-detail-width-s0-8",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal. The detail is as wide as its text.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 0.8,
+      "part": "detail",
+      "property": "width",
+      "v138": 30,
+      "kit": 36
+    },
+    {
+      "id": "a435-amount-detail-width-s2",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal. The detail is as wide as its text.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "scale": 2,
+      "part": "detail",
+      "property": "width",
+      "v138": 78,
+      "kit": 84
+    },
+    {
+      "id": "a435-amount-pixels",
+      "ruling": "Analyst A53(a), A435 (permanent)",
+      "cause": "A53(a): v1.38's page rule for small text (html:3502) sets the label and the detail to 11 px; the component's own size is 12 px (html:1573). Every box has the same height, and the amount itself is equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1-s0.8": {
+          "v138Size": "242x94",
+          "kitSize": "242x94",
+          "v138Sha256": "b26922ce22579485d4af73327928979b5dfc135be24ad581bc1f8bb3a13766ca",
+          "kitSha256": "b60374abba561196c0e2fc368a42863b1b9de30c45d13d54a3d267c8c160acc6",
+          "changed": 501
+        },
+        "w1440-dpr1-s1": {
+          "v138Size": "242x108",
+          "kitSize": "242x108",
+          "v138Sha256": "5cf88d756dc201eee439b228dcbe574e5dbdb6585fee366a3b3002bc86285cf3",
+          "kitSha256": "0b24fb3fb916b7fea0b9290c52ec80aec94f31518404151776099019e54a99d1",
+          "changed": 549
+        },
+        "w1440-dpr1-s2": {
+          "v138Size": "242x168",
+          "kitSize": "242x168",
+          "v138Sha256": "48752bde7bf64cffa47648ec33ae6bd669cc75a96f50d1d9289950229c57d658",
+          "kitSha256": "9bec0ef74facea27a4622c1da7619e4e621d8b020fcd07ba34e140ceb3c5f1a3",
+          "changed": 1944
+        },
+        "w1440-dpr1.25-s2": {
+          "v138Size": "303x210",
+          "kitSize": "303x210",
+          "v138Sha256": "5b56c989091434994bcba2b25e424cf21d422ec4994b709c1900cf342b44bf66",
+          "kitSha256": "201f53d0d01b9a8fe9cd0f493acdf4ba30ec3325f736f6a528088d57e01b9a38",
+          "changed": 2879
+        },
+        "w1440-dpr1.5-s0.8": {
+          "v138Size": "363x141",
+          "kitSize": "363x141",
+          "v138Sha256": "e8ea4d273979f5804153c6dd42c2c21a2eb6d24535ba9f80c9d1036936a0e660",
+          "kitSha256": "59478df779282a77bc6f411e74065739ed6b240e5a8d4f1b76cfe80605ef516a",
+          "changed": 876
+        },
+        "w1440-dpr1.5-s2": {
+          "v138Size": "363x252",
+          "kitSize": "363x252",
+          "v138Sha256": "8c2dc8d8997c9b05c4c684fbd86cd180dd64a89d83053d02697e3db5f983fe7d",
+          "kitSha256": "83d7107a1b0df0f6e64a194d323337def2d4a1f87723a2c58255a14fd7a7be06",
+          "changed": 3785
+        },
+        "w1440-dpr2-s2": {
+          "v138Size": "484x336",
+          "kitSize": "484x336",
+          "v138Sha256": "cf0efd96f0cfb8f20433012a3b06f8982c91a921cc28cbdf2e275f04f83ac2d0",
+          "kitSha256": "79e95d767b5da2d44377ce2fd1b4fc7a38ee5fbf4f94612edb18eb162ab6f402",
+          "changed": 6251
+        },
+        "w1280-dpr1-s0.8": {
+          "v138Size": "242x94",
+          "kitSize": "242x94",
+          "v138Sha256": "b26922ce22579485d4af73327928979b5dfc135be24ad581bc1f8bb3a13766ca",
+          "kitSha256": "b60374abba561196c0e2fc368a42863b1b9de30c45d13d54a3d267c8c160acc6",
+          "changed": 501
+        },
+        "w1280-dpr1-s1": {
+          "v138Size": "242x108",
+          "kitSize": "242x108",
+          "v138Sha256": "5cf88d756dc201eee439b228dcbe574e5dbdb6585fee366a3b3002bc86285cf3",
+          "kitSha256": "0b24fb3fb916b7fea0b9290c52ec80aec94f31518404151776099019e54a99d1",
+          "changed": 549
+        },
+        "w1280-dpr1-s2": {
+          "v138Size": "242x162",
+          "kitSize": "242x162",
+          "v138Sha256": "1aeb242fae4e3cdeb77449ccafdd9bd59f31463e368f038ca3e4591f16fcb1b7",
+          "kitSha256": "c0667caa7f60b8c091c269b2d5e33e3b6ad9dc3dd5509b37884145fcc3a9ffd0",
+          "changed": 1944
+        },
+        "w1280-dpr1.25-s2": {
+          "v138Size": "303x203",
+          "kitSize": "303x203",
+          "v138Sha256": "66684cd724226c7d23c0629ff1c036aa6bec706d83212915d360c82b90f5087c",
+          "kitSha256": "565d02d9cd06b86171651a0b162e6a157cccf86430b92d4a2d6eecd71c325c39",
+          "changed": 2802
+        },
+        "w1280-dpr1.5-s0.8": {
+          "v138Size": "363x141",
+          "kitSize": "363x141",
+          "v138Sha256": "e8ea4d273979f5804153c6dd42c2c21a2eb6d24535ba9f80c9d1036936a0e660",
+          "kitSha256": "59478df779282a77bc6f411e74065739ed6b240e5a8d4f1b76cfe80605ef516a",
+          "changed": 876
+        },
+        "w1280-dpr1.5-s2": {
+          "v138Size": "363x243",
+          "kitSize": "363x243",
+          "v138Sha256": "290e5631930089b58e00e5ec4ce9e164e4b3c3d95dcb9b89eab15cbb6e362bfe",
+          "kitSha256": "a32a7b6f7cfecbcf99344054db29f6403ade59ed4d751decdff27d0869ddd4d6",
+          "changed": 3785
+        },
+        "w1280-dpr2-s2": {
+          "v138Size": "484x324",
+          "kitSize": "484x324",
+          "v138Sha256": "78cd211765e33e5fea2ad7e1810bdbde637b5706e536938925f77ff95c136cae",
+          "kitSha256": "870182af5d8a695f5ff269b8cff8bbefcdc7d29784f5ec9f6891d120d4149558",
+          "changed": 6251
+        },
+        "w1024-dpr1-s0.8": {
+          "v138Size": "240x94",
+          "kitSize": "240x94",
+          "v138Sha256": "ea96ef9da490bf00b0011ab45edb4196cd11b370e698c9ae0af74b6b4dc9d956",
+          "kitSha256": "2b5f358a1de073e082cc2c8b4b56c0541723b2b9232b650ef63667375b0ded9f",
+          "changed": 501
+        },
+        "w1024-dpr1-s1": {
+          "v138Size": "240x108",
+          "kitSize": "240x108",
+          "v138Sha256": "2ba978f3228c12a573adea135e79ff747cff4988ee64d02cc14868ae97aa36e9",
+          "kitSha256": "895d09b35db9fcb8ac53cefa8d961da89440af144c3647bcde02b49af6d0a065",
+          "changed": 549
+        },
+        "w1024-dpr1-s2": {
+          "v138Size": "240x156",
+          "kitSize": "240x156",
+          "v138Sha256": "49cea115ed815de4b3957469cfb62d83bbfa49109a863c74a65ee270d8806d9e",
+          "kitSha256": "172ee32e5c165976fe8afa7d48db8494d4a318fc46076c34d40b1b632500e02e",
+          "changed": 1944
+        },
+        "w1024-dpr1.25-s0.8": {
+          "v138Size": "300x118",
+          "kitSize": "300x118",
+          "v138Sha256": "a66bbf5ccf93db99f34d93a53d1cd9e987123f65e74613f6fc665481d2c7c328",
+          "kitSha256": "6a4e735ab91f75b5baccad011388d90e7d78e912de70527df4ac8bc2ec7ad1bb",
+          "changed": 669
+        },
+        "w1024-dpr1.25-s1": {
+          "v138Size": "300x135",
+          "kitSize": "300x135",
+          "v138Sha256": "51176563f3afa17845d6716c706691e1a955cd12201e319a06aff21404b93186",
+          "kitSha256": "ed80a31c6e736313f4bc9846cf3d1564d2745df969c7c8f9e117be9282c76d9c",
+          "changed": 882
+        },
+        "w1024-dpr1.25-s2": {
+          "v138Size": "300x195",
+          "kitSize": "300x195",
+          "v138Sha256": "2015cecb971adc89553c66eb7848d32affd269a33dfd6ec02511cb193c02fb97",
+          "kitSha256": "25721d6c541b0aefdba443a32825562359445f7e750554d9e8c8ea4b4dc62350",
+          "changed": 2909
+        },
+        "w1024-dpr1.5-s0.8": {
+          "v138Size": "360x141",
+          "kitSize": "360x141",
+          "v138Sha256": "643661a482976823760370d041a7d2e7ed45ac63b5c25bc2f5614c39e6bb6e83",
+          "kitSha256": "98c917cc69a7f898c11406ca8e5fd209f2b3187901d4a6894d5f0ea7bb2d928c",
+          "changed": 876
+        },
+        "w1024-dpr1.5-s2": {
+          "v138Size": "360x234",
+          "kitSize": "360x234",
+          "v138Sha256": "c22d3cb1cd3c5e10dd5eb19f01e6c278cbc3c2761115020128f22c9eb9941b05",
+          "kitSha256": "db7d298534513114d48bcaa03ecdd034c2020d0e48dbc4263b0dbd89e0c2cf9e",
+          "changed": 3785
+        },
+        "w1024-dpr2-s2": {
+          "v138Size": "480x312",
+          "kitSize": "480x312",
+          "v138Sha256": "a97180bc6b3a045a434577e259bd048d6a1f9bfb4b9b06c3af74015c0d0a2e00",
+          "kitSha256": "91bbaa24fb7844215f264a548a72db8ef1c49d70db3d5671a8d0f9bbea0774d8",
+          "changed": 6251
+        },
+        "w412-dpr1-s0.8": {
+          "v138Size": "183x88",
+          "kitSize": "183x88",
+          "v138Sha256": "a318baaf7037f5be9c4b4d66f697c7c7967195193aa2fe478ac26c49bdbe75a5",
+          "kitSha256": "6913c4464c48dcf1a4ab9bb1bcd76b77c799b11354e532205551b4c2bd21132a",
+          "changed": 501
+        },
+        "w412-dpr1-s1": {
+          "v138Size": "183x99",
+          "kitSize": "183x99",
+          "v138Sha256": "7f644f43740da904a4a50f44146079f46958da909f98b999bdb1cebb48ad4bd3",
+          "kitSha256": "fd9868a9ee57e2f583bb8d9a99f9e27f46487a9d053bd819a045959bdac4eeaf",
+          "changed": 549
+        },
+        "w412-dpr1-s2": {
+          "v138Size": "183x156",
+          "kitSize": "183x156",
+          "v138Sha256": "39c911f90407951160b63de872855cd84338b15ea38dc9d6597d4483de36a93a",
+          "kitSha256": "0a6848011cf8873d5d86ea8e2511518c2d7712c315979338b2e2d12abd194650",
+          "changed": 1944
+        },
+        "w412-dpr1.25-s0.8": {
+          "v138Size": "229x110",
+          "kitSize": "229x110",
+          "v138Sha256": "1e457a84c443715cff46003fc7775eb0051647f5d77daf9c3705b413d847d355",
+          "kitSha256": "cd34a16851cbeb4dfc2bc41c6240c2bdeb72e0f659301fe9182173d1c13b5fea",
+          "changed": 675
+        },
+        "w412-dpr1.25-s1": {
+          "v138Size": "229x124",
+          "kitSize": "229x124",
+          "v138Sha256": "cb28ed57c4d532d90d04539e452123211463a974c385f28c78a88f6b260c2676",
+          "kitSha256": "5f80445c99883cf4afce5ca59c472f9d68480a2fbc5519c6118dfdcfbc9a5475",
+          "changed": 768
+        },
+        "w412-dpr1.25-s2": {
+          "v138Size": "229x195",
+          "kitSize": "229x195",
+          "v138Sha256": "33fbe9ed112182863e1fe9eaa371a98a12336164b760b14fd5134e1431359634",
+          "kitSha256": "1f882c48518cdf6f6fd8f540f1621fdfb3ac215304057ccda442b2af6db53a89",
+          "changed": 2910
+        },
+        "w412-dpr1.5-s0.8": {
+          "v138Size": "275x132",
+          "kitSize": "275x132",
+          "v138Sha256": "29ea22dc62586f0650195de8dd0e8ebd321508adeb8e98353b87dc6bf9e0efac",
+          "kitSha256": "1ee4d09c3c43981144ab212bd6453ec5c64b0fcf01fcb5deca674eb8957991ea",
+          "changed": 865
+        },
+        "w412-dpr1.5-s1": {
+          "v138Size": "275x149",
+          "kitSize": "275x149",
+          "v138Sha256": "35c3d81326c6123b40755a253eb49ae4c23b7620eb7a65a15f3304983437d033",
+          "kitSha256": "4dce40fea701efec467c0889e96ed997488673c2e7f810518f384b6a5fd86cc2",
+          "changed": 1002
+        },
+        "w412-dpr1.5-s2": {
+          "v138Size": "275x234",
+          "kitSize": "275x234",
+          "v138Sha256": "cad3c289fea159d0575d76b922e71e59d113e81bb2804d2c0a24c8cd0cd8ce29",
+          "kitSha256": "5747aceca410b274eea45948f50d9f7b04629b9c74f603b36eecc5262bac6589",
+          "changed": 3708
+        },
+        "w412-dpr2-s0.8": {
+          "v138Size": "366x176",
+          "kitSize": "366x176",
+          "v138Sha256": "d755ba20346291709de1f72dbcd6626d2ba52b8779685b626f0860890a4ace8a",
+          "kitSha256": "3b2b40d3607b9912aa87ffa20aa1445e610e376b05aca92f7577a59698078414",
+          "changed": 1483
+        },
+        "w412-dpr2-s1": {
+          "v138Size": "366x198",
+          "kitSize": "366x198",
+          "v138Sha256": "07f205e7ec4fde00a0b5c0f69ea0e1419ed1bd249272fa7e3d97413da1e3217e",
+          "kitSha256": "e356f16557fedfdb274278577d997245557668120c13be6ca3281aef7e014a76",
+          "changed": 1545
+        },
+        "w412-dpr2-s2": {
+          "v138Size": "366x312",
+          "kitSize": "366x312",
+          "v138Sha256": "2fa208d682e5c5e31ed48c99278f989979270e93901647dabbd66a652e944a65",
+          "kitSha256": "269a31f5840cc9d2afe17e8330be8cea5787f580bcc221aea8ab680445286e2b",
+          "changed": 6251
+        },
+        "w412-touch-dpr1-s0.8": {
+          "v138Size": "185x88",
+          "kitSize": "185x88",
+          "v138Sha256": "1cde7ac1ebcfd4186365c8f6a659514f7cd711620fe7fb527c11f23d0066ec72",
+          "kitSha256": "a23364ba5021357d65f2224029f31bb877b0ee9fcdb20af6f257de2b8539027f",
+          "changed": 501
+        },
+        "w412-touch-dpr1-s1": {
+          "v138Size": "185x99",
+          "kitSize": "185x99",
+          "v138Sha256": "dbcfe4120e417957a7967a9cef2c66e2daf4933eff22522c22f2b0fe41ad9df2",
+          "kitSha256": "7ae8028b976ad2b915e34aee777a640781e1815a62fe06ae9f69a1b3866f3cc6",
+          "changed": 549
+        },
+        "w412-touch-dpr1-s2": {
+          "v138Size": "185x156",
+          "kitSize": "185x156",
+          "v138Sha256": "644cd9e24742015feee3f189a4be2aa4baae4e1284654e91167b467b321dc11b",
+          "kitSha256": "d2c9df75bf38813d3278fc3fc11254a749c716fa61179519052540ad31b68f53",
+          "changed": 1944
+        },
+        "w412-touch-dpr1.25-s0.8": {
+          "v138Size": "231x110",
+          "kitSize": "231x110",
+          "v138Sha256": "b9ac9d6d3e33523f3db8fd937db1e7a993a130f7c686080d1a797c3a4f3bb70a",
+          "kitSha256": "bd522dcb585449f6e291abcba5897778d59d822b66c7e1d37b55a96b01e82399",
+          "changed": 675
+        },
+        "w412-touch-dpr1.25-s1": {
+          "v138Size": "231x124",
+          "kitSize": "231x124",
+          "v138Sha256": "7f5d115b8a986bcd4cc467262e56d33604c1ec1a8996f73d2dff212946ef74a6",
+          "kitSha256": "5d3cb5be1b6158579457d7a4f719ec9d76211ed14ce9ee289594f5f13cc2aa18",
+          "changed": 805
+        },
+        "w412-touch-dpr1.25-s2": {
+          "v138Size": "231x195",
+          "kitSize": "231x195",
+          "v138Sha256": "a961dd51a6df8673fad603892c39ae5f8721bbd55959739696035b876de1cce0",
+          "kitSha256": "759868704eabea85fb127f2d5626e89ad5e1fbced95bda9f2948c1b5f2a6df2a",
+          "changed": 2845
+        },
+        "w412-touch-dpr1.5-s0.8": {
+          "v138Size": "278x132",
+          "kitSize": "278x132",
+          "v138Sha256": "9937b9ef51fdef7976ac0f17c2f703b21cea9de3bb41618529f935cfe347323a",
+          "kitSha256": "426e71a4c6e39a9ae4335e57c482766034ea6ef7f445bde3b0668a73ac6cfaaf",
+          "changed": 865
+        },
+        "w412-touch-dpr1.5-s1": {
+          "v138Size": "278x149",
+          "kitSize": "278x149",
+          "v138Sha256": "45cf5fa1b19eef8935f1ae94cdbfc2bb4a361468b85eb2a1d38709800794f458",
+          "kitSha256": "02408d6b6cc89666dfa87eb205ded2ffc2979021c5e64e7747d2bf149221ad76",
+          "changed": 1052
+        },
+        "w412-touch-dpr1.5-s2": {
+          "v138Size": "278x234",
+          "kitSize": "278x234",
+          "v138Sha256": "f4c81d600e83ab09df8fd62428da013cbfb147bce66e5838089cd83a1d8f19f5",
+          "kitSha256": "6ab132ab3d061aff89b0023a9f9b2c28d5798c2326a3890a490fbf126ece0553",
+          "changed": 3825
+        },
+        "w412-touch-dpr2-s0.8": {
+          "v138Size": "370x176",
+          "kitSize": "370x176",
+          "v138Sha256": "973702299e75962b232dd1ce17a7893cc28d1678fcc730f911b603c559d43539",
+          "kitSha256": "e1d5cecff36fd7878b97be20ab59c10160eaa325e53563ae8fffcb59d43a737e",
+          "changed": 1483
+        },
+        "w412-touch-dpr2-s1": {
+          "v138Size": "370x198",
+          "kitSize": "370x198",
+          "v138Sha256": "5e613fc842cff4b37ca578c385a1d39083b687dff9878e6a7a0f6720acd3b73a",
+          "kitSha256": "6bdbff10ce9e35b56fed6d048c716a35f34eec4090f0f2dd781ee14dd56fda00",
+          "changed": 1545
+        },
+        "w412-touch-dpr2-s2": {
+          "v138Size": "370x312",
+          "kitSize": "370x312",
+          "v138Sha256": "96b2a6b83fbc9b7444e1e253cd7e69d437d697a00e46985ff611a02d4475a6a2",
+          "kitSha256": "9a5b46b47da0602453f04d952095710fb85788d7b42e59769998e20e1e120475",
+          "changed": 6251
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr1-25-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "667 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1.25-s0.8": {
+          "v138Size": "303x118",
+          "kitSize": "303x118",
+          "v138Sha256": "dfdd832115d2741ee5702fd38ea5b138a8d246bda33747ba39b38a38d5f4c018",
+          "kitSha256": "f1e1d1a8ce22648cdb660677bdb0f8b46e9cb95b69e174027b385cbfbd447fa9",
+          "changed": 669
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr1-25-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "772 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1.25-s1": {
+          "v138Size": "303x135",
+          "kitSize": "303x135",
+          "v138Sha256": "4ee4d076d52ffdfe513a1b242e75c2d30aa59596447eae575816d69cdcc67656",
+          "kitSha256": "5e4d8ba0ad6c6ad47fd26f4246f6b8951f3c5177f26448326d837c3f14ecadf7",
+          "changed": 774
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr1-5-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "938 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 4 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr1.5-s1": {
+          "v138Size": "363x162",
+          "kitSize": "363x162",
+          "v138Sha256": "23d51637956bc4fd89836cb891b1d4c32c1734546131fbcd7392c35a384ba446",
+          "kitSha256": "15d27045ddd8fe9010ee653f00c07e97ce8ccca6d041b7073101feb7232aa0e9",
+          "changed": 942
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr2-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1483 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr2-s0.8": {
+          "v138Size": "484x188",
+          "kitSize": "484x188",
+          "v138Sha256": "8906ff069cbd305541fc7555496375e2b88d0845d9b138fc407b7c65a33d4260",
+          "kitSha256": "ecb307f3f2fb33aff8332da916d76a5ffa9bebca40ec3a19329298e9a126a8ec",
+          "changed": 1486
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1440-dpr2-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1545 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1440-dpr2-s1": {
+          "v138Size": "484x216",
+          "kitSize": "484x216",
+          "v138Sha256": "7c7d40c76c27ddb8ad1b9a703995b99a91a7577cc3ef1b5c56d217087a3b96a1",
+          "kitSha256": "31ec80a71f02dd7aa125a5edeeaa21413acbf8b68da6472cb1eedeaf725f50a3",
+          "changed": 1548
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr1-25-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "667 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr1.25-s0.8": {
+          "v138Size": "303x118",
+          "kitSize": "303x118",
+          "v138Sha256": "dfdd832115d2741ee5702fd38ea5b138a8d246bda33747ba39b38a38d5f4c018",
+          "kitSha256": "f1e1d1a8ce22648cdb660677bdb0f8b46e9cb95b69e174027b385cbfbd447fa9",
+          "changed": 669
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr1-25-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "772 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 2 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr1.25-s1": {
+          "v138Size": "303x135",
+          "kitSize": "303x135",
+          "v138Sha256": "4ee4d076d52ffdfe513a1b242e75c2d30aa59596447eae575816d69cdcc67656",
+          "kitSha256": "5e4d8ba0ad6c6ad47fd26f4246f6b8951f3c5177f26448326d837c3f14ecadf7",
+          "changed": 774
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr1-5-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "938 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 4 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr1.5-s1": {
+          "v138Size": "363x162",
+          "kitSize": "363x162",
+          "v138Sha256": "23d51637956bc4fd89836cb891b1d4c32c1734546131fbcd7392c35a384ba446",
+          "kitSha256": "15d27045ddd8fe9010ee653f00c07e97ce8ccca6d041b7073101feb7232aa0e9",
+          "changed": 942
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr2-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1483 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr2-s0.8": {
+          "v138Size": "484x188",
+          "kitSize": "484x188",
+          "v138Sha256": "8906ff069cbd305541fc7555496375e2b88d0845d9b138fc407b7c65a33d4260",
+          "kitSha256": "ecb307f3f2fb33aff8332da916d76a5ffa9bebca40ec3a19329298e9a126a8ec",
+          "changed": 1486
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1280-dpr2-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1545 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1280-dpr2-s1": {
+          "v138Size": "484x216",
+          "kitSize": "484x216",
+          "v138Sha256": "7c7d40c76c27ddb8ad1b9a703995b99a91a7577cc3ef1b5c56d217087a3b96a1",
+          "kitSha256": "31ec80a71f02dd7aa125a5edeeaa21413acbf8b68da6472cb1eedeaf725f50a3",
+          "changed": 1548
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1024-dpr1-5-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "938 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 4 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx -0.328125 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1024-dpr1.5-s1": {
+          "v138Size": "360x162",
+          "kitSize": "360x162",
+          "v138Sha256": "0f1c01ec116938a195e936b48c3540319468d8397a50e0c6dae0aebfe4e7303d",
+          "kitSha256": "e01e3c950b804320ae1b31e9730b9653112e1f958d6a341fbc15a6264578b9ff",
+          "changed": 942
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1024-dpr2-s0-8",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1483 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1024-dpr2-s0.8": {
+          "v138Size": "480x188",
+          "kitSize": "480x188",
+          "v138Sha256": "a70b0071238669061584d9bd209dd0999e8c085e477bd7f2b8fe8cba06405dfe",
+          "kitSha256": "e547b846254b27214bab403c731dd8923da787abd3b3c92c8182df2af9ec2672",
+          "changed": 1486
+        }
+      }
+    },
+    {
+      "id": "a444-amount-w1024-dpr2-s1",
+      "ruling": "Analyst A444: A53(a) for the label and the detail, A59(b) for the amount (permanent)",
+      "cause": "1545 px in the label and the detail: v1.38's page rule for small text (html:3502) makes them 11 px, the component 12 px (A53(a)). 3 px at the amount's edge: v1.38's sample stands on a part of a pixel and the tool moves it by dx 0.171875 (A59(b)); the amount's box and values are equal. Same bytes in hosted runs 51600505506 and 51603234816.",
+      "removalTrigger": "permanent",
+      "state": "amount",
+      "pixels": {
+        "w1024-dpr2-s1": {
+          "v138Size": "480x216",
+          "kitSize": "480x216",
+          "v138Sha256": "222d3031188a3d372e8fa193791177af1ef63aa62ee4f5879a6c43337322ff71",
+          "kitSha256": "9457713cc0d598a0e5f9819bd7e7163f288f38bdd16acb7ca99da3507e90fd18",
+          "changed": 1548
+        }
+      }
     }
   ],
 };

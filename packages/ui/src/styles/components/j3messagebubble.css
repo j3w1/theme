@@ -377,6 +377,7 @@
     width: 1em;
     height: 1em;
     margin-inline-start: var(--v5-size-link-icon-gap);
+    line-height: 1;
     vertical-align: -0.11em;
     pointer-events: none;
   }
@@ -395,6 +396,7 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    white-space: pre-wrap;
   }
   .j3-message-bubble .j3-message-bubble-link-card .j3-message-bubble-link-host {
     color: var(--color-v5-muted);
