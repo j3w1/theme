@@ -78,9 +78,12 @@
       "--v5-motion-motion-ease",
       "--v5-motion-motion-fast",
       "--v5-motion-motion-regular",
+      "--v5-size-control-height",
       "--v5-size-hair",
       "--v5-size-option-inset",
       "--v5-size-panel-padding",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
       "--v5-type-font-ui"
     ],
     "purpose": "Reveal short contextual details beside a trigger.",
