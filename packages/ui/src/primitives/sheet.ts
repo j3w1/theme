@@ -228,6 +228,8 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
   const ranges = computed(() => [...prior.value, block(anchor.value, cursor.value)]);
   // Copy text follows finished selections only, so dragging over a long sheet never rebuilds it.
   const settled = shallowRef<J3SheetRange[]>(ranges.value);
+  /** The last finished selection, which a cancelled press puts back. A key may finish one during a press. */
+  let finished = [anchor.value, cursor.value, prior.value] as const;
   const text = computed(() => (grid.value?.rows.length ? selectionText(grid.value.rows, settled.value) : ""));
   const summary = computed(() => selectionSummary(grid.value?.rows ?? [], ranges.value));
   const address = computed(() => columnLetter(cursor.value.c) + (cursor.value.r + 1));
@@ -237,11 +239,15 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
     anchor.value = a;
     cursor.value = b;
   }
+  function settle(): void {
+    settled.value = ranges.value;
+    finished = [anchor.value, cursor.value, prior.value];
+  }
   function reset(): void {
     capture.cancel();
     handles.value = false;
     start({ r: 0, c: 0 });
-    settled.value = ranges.value;
+    settle();
   }
   watch(sheet, reset, { flush: "sync" });
   function fit(): void {
@@ -253,7 +259,7 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
 
   function notify(): void {
     const { r, c } = cursor.value;
-    settled.value = ranges.value;
+    settle();
     select({
       sheet: grid.value?.name ?? "", row: r, col: c, ref: address.value, value: grid.value?.rows[r]?.[c],
       ranges: ranges.value.map(range => ({ ...range })),
@@ -299,7 +305,6 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
     const r = line.dataset.row === undefined ? -1 : Number(line.dataset.row);
     const c = pressed.cellIndex - 1;
     const edge = target.closest<HTMLElement>("[data-edge]")?.dataset.edge;
-    const before = [anchor.value, cursor.value, prior.value] as const;
     const max = last();
     const pos = { r: Math.max(0, r), c: Math.max(0, c) };
     // A heading press takes the whole row or column; the corner takes every cell.
@@ -345,7 +350,7 @@ export function useSheet({ grid, sheet, root, view, show, select }: SheetOptions
       commit: () => { notify(); reveal(); },
       restore: () => {
         handles.value = false;
-        [anchor.value, cursor.value, prior.value] = before;
+        [anchor.value, cursor.value, prior.value] = finished;
         // The sheet may have shrunk during the press.
         fit();
       },
