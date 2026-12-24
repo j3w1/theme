@@ -61,6 +61,10 @@ createApp(() => [
         h("strong", { id: "tone-title" }, "Plain title"),
         h(J3Text, { id: "tone-text", kind: "strong", text: "Text tone" }),
         h(J3Stat, { id: "tone-stat", label: "Checks", value: "3", status: "failed" }),
+        ...(["p", "code"] as const).flatMap(kind => [
+          h(kind, { id: `tone-${kind}-plain` }, "Plain"),
+          ...(["normal", "bright", "violet", "ok"] as const).map(tone => h(J3Text, { id: `tone-${kind}-${tone}`, kind, tone, text: tone })),
+        ]),
       ],
     }),
     h(J3HoverCard, { id: "hc-long", label: "Long detail" }, {
