@@ -352,6 +352,7 @@ export function useScrollMemory(
   // The pane was still there a frame after a push, so the reader saw it on the new page.
   let stayed = false;
   let acted = -Infinity;
+  let hydrating = true;
   // Save what no scroll event will: a scroll in the last frame before the pane closes, and the place a pane shows on
   // a page the app pushed under it.
   const close = () => {
@@ -390,8 +391,14 @@ export function useScrollMemory(
       acted = performance.now();
       cancel();
     };
+    // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays.
+    let opening: Position | undefined = { top: el.scrollTop, left: el.scrollLeft };
+    if (!hydrating || entry.hasStored.value || !(opening.top || opening.left)) opening = undefined;
+    else entry.save(opening);
+    hydrating = false;
     const stop = watch(entry.state, (stored) => {
-      const { top, left } = stored;
+      const { top, left } = opening ?? stored;
+      opening = undefined;
       showing = stored;
       cancel();
       const started = performance.now();

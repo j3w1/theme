@@ -11,6 +11,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// A keyed area applies its position in the flush after it mounts.
+const settled = async () => {
+  await nextTick();
+  await nextTick();
+};
+
 it("computes thumb geometry with the long and short insets and a minimum length", () => {
   expect(scrollTrack({ size: 300, total: 300, offset: 0 }, false)).toBeNull();
   expect(scrollTrack({ size: 300, total: 301, offset: 0 }, false)).toBeNull();
@@ -111,6 +117,28 @@ it("renders on the server without browser access and hydrates without mismatches
   host.remove();
 });
 
+it("keeps the place of a server-rendered area that was scrolled before it hydrates, unless one is stored (#906)", async () => {
+  history.replaceState({ "j3:scroll:stored": { top: 30, left: 0 } }, "");
+  const tree = () => ["bare", "keyed", "stored"].map((name) =>
+    h(J3ScrollArea, { class: name, scrollKey: name === "bare" ? undefined : name }, () => [h("p", name)]));
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(tree).use(UI));
+  const view = (name: string) => host.querySelector(`.${name} > .j3-scroll-area-viewport`) as HTMLElement;
+  const before = ["bare", "keyed", "stored"].map(view);
+  for (const el of before) el.scrollTop = 40;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await settled();
+  expect(["bare", "keyed", "stored"].map(view)).toEqual(before);
+  expect(before.map((el) => el.scrollTop)).toEqual([40, 40, 30]);
+  // The browser reports the finished load after hydration, and the areas read their stored places again.
+  window.dispatchEvent(new Event("pageshow"));
+  await settled();
+  expect(before.map((el) => el.scrollTop)).toEqual([40, 40, 30]);
+  app.unmount();
+  host.remove();
+});
+
 it("reports only scroll memory writes that move the element", async () => {
   const applied = vi.fn();
   const Area = defineComponent({
@@ -134,12 +162,6 @@ it("reports only scroll memory writes that move the element", async () => {
   expect(applied).toHaveBeenCalledTimes(1);
   first.unmount();
 });
-
-// A keyed area applies its position in the flush after it mounts.
-const settled = async () => {
-  await nextTick();
-  await nextTick();
-};
 
 it("remembers only under a scrollKey: labelled areas without one neither restore nor write", async () => {
   history.replaceState({ "j3:scroll:shared": { top: 30, left: 0 }, "j3:scroll:Code": { top: 70, left: 0 }, "j3:scroll:Code#0": { top: 70, left: 0 } }, "");
