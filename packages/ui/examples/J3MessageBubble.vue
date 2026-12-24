@@ -58,6 +58,7 @@ const upload = ref<"failed" | "sent">("failed");
 .variants {
   width: min(100%, 560px);
   margin-inline: auto;
+  padding-bottom: var(--v5-size-space-6);
 }
 
 .caption {
