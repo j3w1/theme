@@ -39,6 +39,8 @@ onMounted(() => { started.value = true; });
       <i v-if="token.ratio" :style="{ background: `var(${token.name})` }" />
       <J3Match v-if="query" :text="token.value" :query="query" /><template v-else>{{ token.value }}</template>
     </span>
-    <span role="cell"><J3CopyButton v-if="started" :label="`Copy ${token.name}`" :text="token.name" /></span>
+    <!-- The button is the cell itself, so it counts as part of the row and takes the row's ink. -->
+    <J3CopyButton v-if="started" role="cell" :label="`Copy ${token.name}`" :text="token.name" />
+    <span v-else role="cell" />
   </div>
 </template>

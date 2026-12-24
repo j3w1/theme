@@ -68,7 +68,8 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
             </a>
           </div>
         </template>
-        <p v-if="group.name === 'Finance' && !query" class="docs-overview-extra"><a class="j3-prose-link" :href="withBase('/finance-patterns/')"><span class="j3-prose-ink">Finance patterns</span></a></p>
+        <!-- Not a paragraph: on a phone the kit sets a paragraph's link as running text, and this one stands alone. -->
+        <div v-if="group.name === 'Finance' && !query" class="docs-overview-extra"><a class="j3-prose-link" :href="withBase('/finance-patterns/')"><span class="j3-prose-ink">Finance patterns</span></a></div>
       </section>
     </template>
 
@@ -137,6 +138,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
   font-weight: 400;
+  line-height: 1rem;
 }
 
 .docs-overview-caption,
@@ -214,10 +216,9 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   margin-top: -6px;
 }
 
-/* Taller lines than in the sections above; the first one stays where it was. */
+/* Taller lines than in the sections above. */
 #all-apis > p {
-  margin-top: -0.65px;
-  line-height: 1.7;
+  line-height: 1.375rem;
 }
 
 .docs-overview-tokens-block {
@@ -336,7 +337,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   gap: var(--v5-size-link-icon-gap);
   padding: 7px var(--v5-size-space-4);
   border-bottom: 1px solid var(--color-v5-line);
-  color: var(--color-v5-link);
+  color: var(--color-v5-bright);
   font-size: 0.75rem;
   line-height: 1.6;
   text-decoration: none;

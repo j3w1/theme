@@ -98,6 +98,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   margin-bottom: 5px;
 }
 
+/* A427 (html:5049-5050): the label of a control in a level row stands above a 34 px slot. */
 .docs-token-tools > :last-child > :deep(span:first-child) {
   margin-bottom: 5px;
 }
