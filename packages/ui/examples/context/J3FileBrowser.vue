@@ -87,6 +87,14 @@ function toggle(name: string): void {
   color: var(--color-v5-rose);
 }
 
+.tile strong {
+  line-height: 1.2rem;
+}
+
+.tile small {
+  line-height: 1rem;
+}
+
 .check {
   position: absolute;
   top: 4px;
@@ -108,5 +116,6 @@ function toggle(name: string): void {
   padding: var(--v5-size-space-4) var(--v5-size-space-12);
   border-top: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-ui);
+  line-height: 1.2rem;
 }
 </style>

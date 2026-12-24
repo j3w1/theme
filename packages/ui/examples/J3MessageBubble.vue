@@ -65,6 +65,7 @@ const upload = ref<"failed" | "sent">("failed");
   margin-block: 12px 4px;
   color: var(--color-v5-subtle);
   font-size: 11px;
+  line-height: 1rem;
 }
 
 .caption:first-child {
