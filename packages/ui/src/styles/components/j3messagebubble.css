@@ -568,6 +568,34 @@
     background: none;
     color: var(--color-v5-muted);
   }
+  /* The label, the time, "edited" and a state such as Failed always show in full: they may take a second line. */
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay {
+    --_j3-tick: calc(0.6 * var(--v5-type-font-caption));
+    flex-wrap: wrap;
+  }
+  /* Only "Sending" may drop its word (A414), so that the bubble keeps its height. The row fills the bubble and breaks
+     as if the ring were as narrow as the tick that follows it (one mono character); the ring and the word then take
+     the room left on the line. Without room the word moves to a second line that is cut off, and screen readers still
+     read it; with less than 16 px left the ring is drawn smaller. */
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay:has(> .j3-loading-indicator) {
+    justify-self: stretch;
+  }
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay > .j3-loading-indicator {
+    flex: 1 1 var(--_j3-tick);
+    justify-content: flex-end;
+    row-gap: 1lh;
+    min-width: var(--_j3-tick);
+    max-width: max-content;
+    max-height: max(16px, 1lh);
+    overflow: clip;
+  }
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay > .j3-loading-indicator > .j3-loading-indicator-ring {
+    flex: 0 1 16px;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+    margin-block: max(0px, calc((1lh - 16px) / 2));
+  }
   .j3-message-bubble .j3-message-bubble-ticks {
     position: relative;
     top: 0.09em;

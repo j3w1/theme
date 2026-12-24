@@ -69,6 +69,7 @@ const height = first.rows.reduce((sum, [, type, text]) => sum + 18 + 18.4 * Math
 
 .docs-reference > .docs-arrow-links {
   margin-top: -4px;
+  line-height: 1.5;
 }
 
 h3 {

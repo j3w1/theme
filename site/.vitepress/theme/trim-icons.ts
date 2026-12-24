@@ -8,7 +8,7 @@ const trimWaiting = (): void => {
   for (const link of waiting) {
     for (const svg of link.querySelectorAll("svg")) {
       const box = svg.getBBox();
-      if (!box.width || !box.height) continue;
+      if (!box.width && !box.height) continue;
       const { stroke, strokeWidth } = getComputedStyle(svg);
       const pad = stroke === "none" ? 0 : (parseFloat(strokeWidth) || 0) / 2;
       const before = document.createRange();

@@ -49,7 +49,7 @@ const tags = (icon: IconEntry) => {
       </J3Cluster>
       <div v-if="shown.length" class="docs-icon-set">
         <div v-for="icon in shown" :id="`icon-${icon.name}`" :key="icon.name" :class="{ 'is-rose': ROSE_NAMES.includes(icon.name) }">
-          <J3HoverCard :label="`Icon ${icon.name}`">
+          <J3HoverCard :label="`Icon ${icon.name}`" class="docs-icon-link">
             <!-- Without a class: the hover card then gives the link its underline. -->
             <a v-trim-icons :href="`#icon-${icon.name}`">
               <J3Icon :name="icon.name" :brand="brand" class="docs-icon-mark" /><code><J3Match :text="icon.name" :query="query" /></code>
@@ -112,6 +112,13 @@ const tags = (icon: IconEntry) => {
 .docs-icon-set small {
   color: var(--color-v5-rose);
   font-size: 0.6875rem;
+}
+
+/* In a full row the link gives way before the copy button leaves the row; its name stays whole. */
+.docs-icon-link,
+.docs-icon-set a {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .docs-icon-set a {
