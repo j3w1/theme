@@ -153,7 +153,7 @@ export default {
     },
     {
       "id": "a377-stepper-list-s2-w412-pixels",
-      "ruling": "Analyst A377 (#810, A372, A15): permanent, stepper-list state at 412 px only. Values from hosted run 51555101535, equal bytes in run 51558790436",
+      "ruling": "Analyst A377 (#810, A372, A15): permanent, stepper-list state at 412 px only. Values from hosted run 51555101535, equal bytes in run 51558790436. At touch, dpr 1, two exact kit forms (A390, A409): seen in runs 51563092188 and 51576265841",
       "cause": "A377 (A372, A15): v1.38's docs page sets row-gap 0 on lists (html:6533); the stepper's own gap is 8 px (html:2016)",
       "removalTrigger": "permanent",
       "state": "stepper-list",
@@ -191,8 +191,11 @@ export default {
           "v138Size": "370x80",
           "kitSize": "370x88",
           "v138Sha256": "067fa3a00f6d6f4a8ea63f07206b6f2e447e0dd9217c8613f9acf1e00ec43822",
-          "kitSha256": "02cf4cc34b16b2c2a3b72e294249ee26e4eadb35030d99bc6be737fd120bda29",
-          "changed": 5392
+          "kitSha256": [
+            "02cf4cc34b16b2c2a3b72e294249ee26e4eadb35030d99bc6be737fd120bda29",
+            "d6c93aeff60ea9ee96b9cbce68043a87ee208a22eda86a155fc8056586b3300c"
+          ],
+          "changed": [5392, 5404]
         },
         "w412-touch-dpr1.25-s2": {
           "v138Size": "463x100",
