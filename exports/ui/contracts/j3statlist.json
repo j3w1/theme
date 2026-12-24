@@ -13,24 +13,29 @@
     "props": {
       "items": {
         "type": "readonly J3StatListItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -61,18 +66,40 @@
     "usage": "Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections.",
     "onPhones": "Long labels wrap while the numeric column remains aligned.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep labels on the left and tabular values right-aligned. Set group names to place hairlines only between distinct sections."
+      ],
+      "dont": [
+        "Keep the current state and keyboard focus visible."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Labels and values share a baseline. A thin line separates groups."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Grouped figures",
       "Loading",
       "Empty"
     ],
     "related": [
-      "j3stat"
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": [
+        "Each figure follows its label in reading order."
+      ]
+    },
     "keyboard": "The stat list adds no tab stop.",
     "accessibility": "Renders a framed section on v5 canvas with a 1 px v5 control border, container-type inline-size, an optional level-2 heading underlined by a one-device-pixel v5 title line (D-058), and a role list of role listitem key-value rows. Consecutive items whose group changes receive an inset 1 px top divider in v5 data-rule (D-073) rather than rules between every row. Rows with money true or a numeric amount render J3Money at size row; plain values format numbers with tabular figures and optional in, out or warn tone classes. Long labels and right-aligned values wrap cleanly at 412 px and 200 % text scale without horizontal overflow. loading sets aria-busy true and renders a three-line J3Skeleton inside the card; an empty items array renders the centred finance empty block with a 1 px v5 data-rule hairline, neutral 0 figure, title and caption. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3statlist/",

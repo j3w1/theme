@@ -55,6 +55,11 @@ Give the image alternative text. Escape closes the preview and restores the trig
 
 Double-tap to toggle zoom. On-screen controls move between previews.
 
+### Anatomy
+
+1. **Viewer** displays the selected media.
+2. **Controls** move through the collection and close the viewer.
+
 ## States
 
 - Fit view (100%)
@@ -66,7 +71,7 @@ Opening moves focus to the image view; Tab then moves through the Previous and N
 
 ## Accessibility
 
-A J3Dialog named by title (default "Image preview"), modal, with 10 px between its frame and its content. The image is at most 65 % of the viewport height and sits between two 24 px round buttons, shown when total is above 0. The caption in the footer is a polite live region with the image's name (alt, else title, else "Image"), its position and its zoom ("Fit" or a percentage of fit), next to a hint that names the keys for a mouse and the gestures for a touch screen. Double-click, double-tap, wheel and pinch zoom around the pointer inside the image's own frame, a zoomed image pans 1:1, and at fit a sideways swipe over 48 px emits previous or next. zoomed shows 200 % of fit. Opening starts from the zoomed prop and a new image starts at fit, fading in over 140 ms unless motion is reduced. Addresses in preload are loaded ahead while the lightbox is open. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows "Preview unavailable". The default slot replaces the image and has no zoom; its own controls keep their keys. Forced colours draw the view's focus ring in Highlight. Selection follows the provider and defaults to on for content.
+A J3Dialog named by title (default "Image preview"), modal, with 10 px between its frame and its content. The image is at most 65 % of the viewport height and sits between two 24 px round J3IconButtons, shown when total is above 0. The caption in the footer is a polite live region with the image's name (alt, else title, else "Image"), its position and its zoom ("Fit" or a percentage of fit), next to a hint that names the keys for a mouse and the gestures for a touch screen. Double-click, double-tap, wheel and pinch zoom around the pointer inside the image's own frame, a zoomed image pans 1:1, and at fit a sideways swipe over 48 px emits previous or next. zoomed shows 200 % of fit. Opening starts from the zoomed prop and a new image starts at fit, fading in over 140 ms unless motion is reduced. Addresses in preload are loaded ahead while the lightbox is open. An image that fails to load, or whose address is refused (javascript:, data: other than a PNG, JPEG, WebP, GIF, AVIF or SVG image, //host), shows "Preview unavailable". The default slot replaces the image and has no zoom; its own controls keep their keys. Forced colours draw the view's focus ring in Highlight. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -80,30 +85,30 @@ A J3Dialog named by title (default "Image preview"), modal, with 10 px between i
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `src` | `string` | No | — |
-| `alt` | `string` | No | — |
-| `index` | `number` | No | `0` |
-| `total` | `number` | No | `0` |
-| `zoomed` | `boolean` | No | `false` |
-| `preload` | `readonly string[]` | No | — |
-| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
-| `persistent` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `alt` | `string` | No | — | Text alternative for the image. |
+| `index` | `number` | No | `0` | Zero-based position in the collection. |
+| `total` | `number` | No | `0` | Total number of items or units. |
+| `zoomed` | `boolean` | No | `false` | — |
+| `preload` | `readonly string[]` | No | — | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-| `update:zoomed` | `zoomed: boolean` |
-| `previous` | — |
-| `next` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `update:zoomed` | `zoomed: boolean` | — |
+| `previous` | — | Fires when the user requests previous. |
+| `next` | — | Fires when the user requests next. |
 
 ## Tokens
 
@@ -126,6 +131,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - J3DocumentViewer
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - J3SheetViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
