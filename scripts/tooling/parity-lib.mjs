@@ -452,7 +452,12 @@ export function validateComponent(spec, id, options = {}) {
         if (!TEXT_SCALES.some(value => String(value) === scale)) {
           fail(`state ${name} viewportHeight scale ${scale} must be one of ${TEXT_SCALES.join(", ")}`);
         }
-        if (!Number.isInteger(height) || height <= POINTER_HEIGHT || height > MAX_POINTER_HEIGHT) {
+        // One height for every width, or { [viewport width]: px } when a taller window would move the other widths (#782).
+        const values = plain(height) ? Object.values(height) : [height];
+        if (plain(height) && (!values.length || !Object.keys(height).every(width => /^[1-9]\d*$/.test(width)))) {
+          fail(`state ${name} viewportHeight scale ${scale} must be px or a non-empty { [viewport width]: px } object`);
+        }
+        if (!values.every(value => Number.isInteger(value) && value > POINTER_HEIGHT && value <= MAX_POINTER_HEIGHT)) {
           fail(`state ${name} viewportHeight must be a whole number above ${POINTER_HEIGHT} and at most ${MAX_POINTER_HEIGHT} px`);
         }
       }
@@ -1604,7 +1609,7 @@ export function planCapture(component, name, profile) {
   const capture = {
     state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
     ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
-    ...(!profile.touch && state.viewportHeight?.[profile.scale] ? { viewportHeight: state.viewportHeight[profile.scale] } : {}),
+    ...(tallerHeight(profile, state) ? { viewportHeight: tallerHeight(profile, state) } : {}),
   };
   if (state.pointer && state.pointer.only !== pointerOf(profile)) {
     capture.status = NOT_APPLICABLE;
@@ -1721,13 +1726,18 @@ const POINTER_HEIGHT = 900;
 const TOUCH_HEIGHT = 915;
 const MAX_POINTER_HEIGHT = 4000;
 
+function tallerHeight(profile, state) {
+  const height = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
+  return typeof height === "object" ? height[profile.width] : height;
+}
+
 /**
- * The viewport both sides of a capture use. A state may declare viewportHeight, { [text scale]: px }, for specimens
- * taller than the pointer viewport at that scale; every other capture, and every touch capture, keeps the default.
+ * The viewport both sides of a capture use. A state may declare viewportHeight, { [text scale]: px } or
+ * { [text scale]: { [viewport width]: px } }, for specimens taller than the pointer viewport there; every other capture,
+ * and every touch capture, keeps the default.
  */
 export function viewportOf(profile, state = {}) {
-  const taller = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
-  return { width: profile.width, height: taller ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
+  return { width: profile.width, height: tallerHeight(profile, state) ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
 }
 
 /**

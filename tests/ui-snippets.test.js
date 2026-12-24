@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -13,7 +13,7 @@ test("published Vue examples type-check against UI source and reject invalid pro
   const config = join(root, "tsconfig.json");
   await writeFile(config, JSON.stringify({
     extends: join(ui, "tsconfig.json"),
-    include: ["*.vue", "env.d.ts"],
+    include: ["**/*.vue", "env.d.ts"],
     compilerOptions: { paths: {
       "@j3w1/ui": [join(ui, "src/index.ts")],
       "@j3w1/ui/code": [join(ui, "src/code.ts")],
@@ -32,6 +32,16 @@ test("published Vue examples type-check against UI source and reject invalid pro
   assert.ok(examples.length > 0);
   for (const [index, [, source]] of examples.entries()) {
     await writeFile(join(root, `Example${index}.vue`), source);
+  }
+  // Gallery-only samples appear on the docs site but not in the agent files, so they are read from the source.
+  // They keep their folders, because a sample can import a shared part.
+  for (const folder of ["gallery", "parts"]) {
+    const files = (await readdir(join(ui, "examples", folder))).filter((file) => file.endsWith(".vue"));
+    assert.ok(files.length > 0);
+    await mkdir(join(root, folder));
+    for (const file of files) {
+      await writeFile(join(root, folder, file), await readText(`packages/ui/examples/${folder}/${file}`));
+    }
   }
   await writeFile(join(root, "SelectKeys.vue"), [
     '<script setup lang="ts">',
@@ -67,10 +77,18 @@ test("published Vue examples type-check against UI source and reject invalid pro
     '</script>',
     `<template><J3Select v-model="supplier" :options="[{ label: 'Chen' }]" /></template>`,
   ].join("\n"));
+  // One in a folder, so that a check that skips the folders fails here.
+  await writeFile(join(root, "gallery", "InvalidGallery.vue"), [
+    '<script setup lang="ts">',
+    'import { J3Button } from "@j3w1/ui";',
+    '</script>',
+    '<template><J3Button variant="folder">Save</J3Button></template>',
+  ].join("\n"));
   const invalid = check();
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stdout, /InvalidLayout\.vue.*TS2322.*between/);
   assert.match(invalid.stdout, /UnknownMarker\.vue.*TS2353.*dataJ3Unknown/);
   assert.match(invalid.stdout, /Invalid\.vue.*TS2322.*unknown/);
+  assert.match(invalid.stdout, /gallery\/InvalidGallery\.vue.*TS2322.*folder/);
   assert.match(invalid.stdout, /InvalidSelect\.vue.*TS2322.*label/);
 });
