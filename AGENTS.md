@@ -129,8 +129,9 @@ Every visible CSS hex literal on the site gets its generated inline swatch from
 the whole-page build transform; never add or maintain one by hand. Runtime
 renderers, such as the token inspector, use the same literal parser and
 presentation helpers and never scan the DOM for colours. Source text, copied
-text and machine exports stay unchanged. The gate is
-`tests/hex-literals.test.js`.
+text and machine exports stay unchanged. The VitePress site has no such
+transform, and D-014 is still proposed. `tests/hex-literals.test.js` checks the
+parser and the helpers.
 
 ## Execution evidence
 

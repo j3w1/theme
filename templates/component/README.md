@@ -69,6 +69,5 @@ already carries it as `"false"`, or on the root; `open` opens `details`/`dialog`
 ## Check
 
 ```
-node scripts/validate.mjs spec     # frontmatter, tokens, states, CSS pairs, contrast
-pnpm run generate                  # then push: hosted CI runs the tests
+nice -n 15 node scripts/generate.mjs   # then push: hosted CI validates and runs the tests
 ```
