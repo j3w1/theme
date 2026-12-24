@@ -33,6 +33,8 @@ export type J3SidebarNavItem = string | J3SidebarNavLink;
 /** A caption row between the items of a group. */
 export interface J3SidebarNavCaption {
   caption: string;
+  /** Draws a line above the caption, for a new part of a long group. */
+  divider?: boolean;
 }
 
 /** A section with a disclosure title; groups nest. */

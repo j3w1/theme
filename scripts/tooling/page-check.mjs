@@ -2043,7 +2043,16 @@ export async function run(argv) {
 
   const runPageCompare = options.mode === "page" || options.mode === "both";
   const componentId = options.component ?? (routeEntry.kind === "component" ? routeEntry.id : null);
-  const runLeakCheck = options.mode === "leak" || (options.mode === "both" && Boolean(componentId));
+  // A component without a parity description has nothing to compare its values with: its page is still compared, and
+  // the leak check is reported as not run. Asking for the leak check itself, or for a component by name, still refuses.
+  const leakNotRun =
+    options.mode === "both" &&
+    Boolean(componentId) &&
+    !options.component &&
+    !existsSync(path.join(REPO_ROOT, `packages/ui/tests/parity/${componentId}.mjs`))
+      ? `packages/ui/tests/parity/${componentId}.mjs does not exist`
+      : null;
+  const runLeakCheck = options.mode === "leak" || (options.mode === "both" && Boolean(componentId) && !leakNotRun);
 
   if (options.mode === "leak" && !componentId) {
     throw fileRefusal(`--mode leak on non-component route ${routeEntry.path} requires --component <j3id>`);
@@ -2684,6 +2693,7 @@ export async function run(argv) {
     captures: strippedCaptures,
     pageCompare: pageCompare ? { ...pageCompare, captures: strippedCaptures } : null,
     leakCheck: leakCheckResult,
+    ...(leakNotRun ? { leakNotRun } : {}),
     diagnostics,
   };
 

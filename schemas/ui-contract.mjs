@@ -40,6 +40,8 @@ export const uiContractSchema = (z) => {
         keys: z.array(z.tuple([text, text])),
         notes: z.array(text),
       }).strict(),
+      usageNote: z.object({ title: text, paragraphs: z.array(text).min(1) }).strict().optional(),
+      apiContract: z.object({ title: text, rows: z.array(z.tuple([text, text])).min(1) }).strict().optional(),
       keyboard: text,
       accessibility: text,
       docsUrl: z.url(),

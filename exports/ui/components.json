@@ -10723,6 +10723,13 @@
         ],
         "notes": []
       },
+      "usageNote": {
+        "title": "Identity colours",
+        "paragraphs": [
+          "Use app colours for graph and map identities. Exclude orange, peach and salmon from 5° to 50°. Exclude blue from 190° to 250°.",
+          "Keep Working light blue beside its glyph. Reserve gold for warnings and questions."
+        ]
+      },
       "id": "j3graph",
       "group": "Charts > Flows and pipelines",
       "import": "@j3w1/ui",
@@ -17530,6 +17537,43 @@
         "keys": [],
         "notes": []
       },
+      "apiContract": {
+        "title": "Print and export",
+        "rows": [
+          [
+            "owns",
+            "Drawing only. The component never fetches, stores, counts prints or exports files. The parent owns the data, code history, print count and export. A src image is an ordinary image that the browser loads."
+          ],
+          [
+            "print size",
+            "barcode: 40 × 20 mm. mark: 148.5 × 105 mm, A6 landscape. widthMm and heightMm override both."
+          ],
+          [
+            "resolution",
+            "dpi, 300 by default. The canvas is widthMm × dpi / 25.4 px wide: 472 × 236 px for barcode and 1,754 × 1,240 px for mark."
+          ],
+          [
+            "SVG output",
+            "toSVG() returns one SVG string per label, with its size in mm and its viewBox in print pixels. It draws the same bars, text and logo as the canvas. The logo is embedded, so the file needs nothing else."
+          ],
+          [
+            "PNG output",
+            "toBlob() resolves a PNG at print resolution with its dpi written in the file, so print dialogs size the label correctly. It resolves null when no label is drawn, and rejects a dpi outside 1 to 1,200."
+          ],
+          [
+            "@media print",
+            "The canvas prints at exactly widthMm × heightMm, without its caption."
+          ],
+          [
+            "errors",
+            "Invalid input shows its message and emits it with @error. Nothing is drawn."
+          ],
+          [
+            "symbology",
+            "CODE128 only. Any other value shows an error."
+          ]
+        ]
+      },
       "id": "j3barcodelabel",
       "group": "Documents and media > Media",
       "import": "@j3w1/ui",
@@ -18704,7 +18748,7 @@
       "keyboard": "Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
       "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default \"Search docs\"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Find an app guide by its name or task.",
-      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), and `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset).",
+      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
       "doAndDont": {
         "do": [
@@ -18754,7 +18798,9 @@
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
       "tokens": [
+        "--color-v5-icon",
         "--j3-docs-search-height",
+        "--j3-docs-search-icon-color",
         "--j3-docs-search-key-padding-x",
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding"
