@@ -752,8 +752,9 @@ function onCandlePointermove(e: PointerEvent): void {
   }
 }
 
-function onCandlePointerleave(): void {
-  if (!dragging.value) hoverIdx.value = -1;
+function onCandlePointerleave(e: PointerEvent): void {
+  // A finger always leaves when it lifts: the tapped candle stays shown until focus moves on.
+  if (!dragging.value && e.pointerType !== "touch") hoverIdx.value = -1;
 }
 
 function onCandleFocus(): void {

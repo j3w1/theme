@@ -1000,6 +1000,40 @@ describe("J3PriceChart", () => {
     wrapper.unmount();
   });
 
+  it("keeps a tapped candle shown after the finger lifts, and clears a mouse reading on leave", async () => {
+    const points = [...samplePoints, ...samplePoints];
+    const wrapper = mount(J3PriceChart, { attachTo: document.body, props: { mode: "candlestick", points } });
+    try {
+      const slider = wrapper.get<HTMLElement>('[role="slider"]').element;
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 0, 480, 180));
+      const x = 20 + Number(wrapper.findAll(".j3-price-chart-wick")[4]!.attributes("x1"));
+      const fire = (type: string, pointerType: string) =>
+        slider.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x, pointerType }));
+      fire("pointerdown", "touch");
+      fire("pointerup", "touch");
+      fire("pointerleave", "touch");
+      slider.focus();
+      await nextTick();
+      expect(slider.getAttribute("aria-valuenow")).toBe("5");
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(true);
+      slider.blur();
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(false);
+      fire("pointermove", "mouse");
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(true);
+      fire("pointerleave", "mouse");
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(false);
+    } finally { wrapper.unmount(); }
+  });
+
+  it("allows pinch-zoom on both plots for touch", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const coarse = css.slice(css.indexOf("@media (pointer: coarse)"));
+    expect(coarse).toMatch(/\.j3-price-chart-body,\s*\.j3-price-chart \.j3-price-chart-canvas \{\s*touch-action: pan-y pinch-zoom;/);
+  });
+
   it.each(["area", "candlestick"] as const)("fits %s price ticks after the rendered font doubles", async (mode) => {
     const advance = 13.245;
     vi.stubGlobal("ResizeObserver", class {

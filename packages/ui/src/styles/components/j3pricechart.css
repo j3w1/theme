@@ -391,7 +391,8 @@
   }
 
   @media (pointer: coarse) {
-    .j3-price-chart .j3-price-chart-body {
+    .j3-price-chart .j3-price-chart-body,
+    .j3-price-chart .j3-price-chart-canvas {
       touch-action: pan-y pinch-zoom;
     }
     .j3-price-chart .j3-price-chart-tip {

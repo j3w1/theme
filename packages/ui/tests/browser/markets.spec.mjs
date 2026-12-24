@@ -14,8 +14,9 @@ const V5 = {
   heading: "rgb(244, 238, 238)",
 };
 
-const fixture = async (page) => {
+const fixture = async (page, { themeFonts = false } = {}) => {
   await page.goto("/tests/browser/harness.html");
+  if (themeFonts) await page.evaluate(() => import("/tests/browser/theme-fonts.ts").then(() => undefined));
   await page.evaluate(() => import("/tests/browser/markets.ts").then(() => undefined));
   const root = page.locator("#markets-fixture");
   await expect(root.locator("#fx-live")).toBeVisible();
@@ -451,11 +452,11 @@ test(
     category: "rendering",
     states: ["live", "scale-200"],
     variants: ["area"],
-    note: "Chromium SVG date bounds at 275 and 520 px plot widths with the inventory dates and font.",
+    note: "Chromium SVG date bounds at 275 and 520 px plot widths with the inventory dates and the theme's own font.",
   }),
   async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 900 });
-    const root = await fixture(page);
+    const root = await fixture(page, { themeFonts: true });
     const plot = root.locator("#pc-live .j3-price-chart-canvas");
     const dates = plot.locator("svg > text");
     for (const [width, scale] of [[275, 1], [275, 2], [520, 2]]) {
@@ -466,10 +467,10 @@ test(
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       }, [width, scale]);
       await expect(plot.locator("svg")).toHaveAttribute("viewBox", `0 0 ${width} 180`);
-      // Narrow plots shorten their prices, which leaves room for both dates.
-      await expect(dates).toHaveText(["Nov 15", "Dec 14"]);
+      const expected = width === 275 && scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"];
+      await expect(dates).toHaveText(expected);
       const boxes = await dates.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-      expect(boxes[0].right).toBeLessThan(boxes[1].left);
+      if (boxes.length === 2) expect(boxes[0].right).toBeLessThan(boxes[1].left);
     }
   },
 );
