@@ -19,6 +19,7 @@ import {
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, positionInsideLimit, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, sameCardBox, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, placementAfterFocus, wholePixelShift,
+  resetVisualViewport,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -219,12 +220,12 @@ export async function drive(page, selector, how, partSelector = ":scope", hoverP
  * and adding to 1.82812 instead of 1.828125 lands 1/64 px off.
  * `inside` names the whole position to use instead on an axis where the viewport limits the kit's card (A237).
  */
-async function wholePixel(page, selector, dpr, { inside = null, neverRight = false } = {}) {
+async function wholePixel(page, selector, dpr, inside = null) {
   const before = await page.evaluate(selector => {
     const { x, y } = document.querySelector(selector).getBoundingClientRect();
     return { x, y };
   }, selector);
-  const { dx, dy, step } = wholePixelShift(before, dpr, { neverRight });
+  const { dx, dy, step } = wholePixelShift(before, dpr);
   return page.evaluate(({ selector, dx, dy, step, before, inside }) => {
     const node = document.querySelector(selector);
     const nodeStyle = getComputedStyle(node);
@@ -299,6 +300,17 @@ function crop(rect, viewport, side, margin = MARGIN, referenceSheet = null) {
 
 /** Collects the A141 zero-margin paint containment snapshot via parity-lib's shared DOM collector (a1.1). */
 const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarginPaintSnapshot, selector);
+
+/**
+ * The crop is measured in the layout viewport, so an offset of the visual one is cleared first, on both sides (#597).
+ * Returns the cleared offset for values.json, or null when there was none.
+ */
+async function clearVisualViewport(page) {
+  const was = await page.evaluate(resetVisualViewport, null);
+  if (was.top === 0 && was.left === 0) return null;
+  await settle(page);
+  return was;
+}
 
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
 
@@ -550,8 +562,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
     }, v138Selector);
     await centre();
-    const neverRight = profile.touch && driveOf(state, "v138") === "focus";
-    let placement = await wholePixel(page, v138Selector, profile.dpr, { inside, neverRight });
+    let placement = await wholePixel(page, v138Selector, profile.dpr, inside);
     // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
     // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
@@ -581,11 +592,10 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     // off the whole device pixel, so measure and place it again (A175).
     if (how === "focus") {
       await centre();
-      placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, { inside, neverRight }));
+      placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, inside));
       await settle(page);
-      const pan = await page.evaluate(() => ({ x: visualViewport.offsetLeft, y: visualViewport.offsetTop }));
-      if (pan.x || pan.y) throw new Error(`v1.38 visual viewport panned by ${pan.x}, ${pan.y} on focus, which no element rect shows`);
     }
+    const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
@@ -642,7 +652,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, ...(hoverPoint ? { hoverPoint } : {}), prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, ...(hoverPoint ? { hoverPoint } : {}), ...(visualOffset ? { visualOffset } : {}), prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -776,6 +786,7 @@ async function captureKit(browser, {
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
     const hoverPoint = await drive(page, state.kit, how, partsOf(component, state)[target], state.hoverPoint);
+    const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, state.kit, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
@@ -815,7 +826,7 @@ async function captureKit(browser, {
         crop(result.rect, result.viewport, "kit", cropMargin, referenceSheet));
     if (sheet) sheet.layout = await page.$eval(state.kit, sheetLayout);
     requestsClean("Kit");
-    return { ...result, ...(hoverPoint ? { hoverPoint } : {}), prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, ...(hoverPoint ? { hoverPoint } : {}), ...(visualOffset ? { visualOffset } : {}), prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }

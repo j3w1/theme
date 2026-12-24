@@ -1,6 +1,7 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
 import { foldText, foldWords } from "./display.ts";
+import type { J3Shortcut } from "./shortcuts-dialog.ts";
 
 // J3TextViewer (C5 row 9, Documents and media > Viewers): the read-only text file viewer from the frozen v1.38 kit
 // (documents.js:765-836).
@@ -70,6 +71,14 @@ export const TEXT_VIEWER = {
   /** One monospace column in em (Hack), used only to estimate how many rows a line not drawn yet wraps to. */
   column: 0.602,
 } as const;
+
+/** v1.38's rows of the "?" sheet. */
+export const TEXT_VIEWER_SHORTCUTS: readonly J3Shortcut[] = [
+  { label: "Adjust text size", keys: ["+", "−"] },
+  { label: "Toggle word wrap", keys: ["W"] },
+  { label: "Toggle full screen", keys: ["F"] },
+  { label: "Show keyboard shortcuts", keys: ["?"] },
+];
 
 /** The lines of a text file with Unix, Windows or old Mac line ends. */
 export const textLines = (text: string): string[] => text.split(/\r\n|\r|\n/);

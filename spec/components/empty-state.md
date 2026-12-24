@@ -16,7 +16,7 @@ variants:
     name: With action
   - id: without-action
     name: Without action
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
 tokens:

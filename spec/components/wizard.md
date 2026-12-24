@@ -16,7 +16,7 @@ variants:
     name: Numbered steps
   - id: icons
     name: Glyph markers
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

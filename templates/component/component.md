@@ -13,7 +13,7 @@ aria:
 variants:
   - id: default
     name: Default
-sizes: [compact, comfortable]
+sizes: [compact]
 states: [default, hover, focus-visible, disabled]
 tokens:
   root.bg: color.surface.input

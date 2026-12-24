@@ -65,7 +65,8 @@ export const readRelease = async (ref, profile, { source, expectedRevision } = {
   const evidenceSchema = await json("schemas/json/verification-evidence.schema.json");
   // Verify only bytes actually read, against this revision's own ledger.
   for (const [file, text] of contents) if (file.startsWith("exports/") && file !== "exports/digests.json" && digests?.files) {
-    if (!digests.files[file] || sha256(text) !== digests.files[file]) throw new Error(`Historical export digest mismatch: ${source.revision}:${file}`);
+    if (!digests.files[file]) throw new Error(`No full digest ledger at ${source.revision}: ${file} is not listed; compare release tags`);
+    if (sha256(text) !== digests.files[file]) throw new Error(`Historical export digest mismatch: ${source.revision}:${file}`);
   }
   const inputs = Object.fromEntries([...contents].sort(([a], [b]) => a.localeCompare(b, "en")).map(([f, text]) => [f, sha256(text)]));
   const metadata = { ref, revision: source.revision, version: manifest?.version ?? null, profile, profileStatus: resolved?.profiles?.[profile]?.status ?? null, contractSchemaVersion: resolved?.schemaVersion ?? null, evidenceSchemaVersion: evidenceSchema?.properties?.schemaVersion?.const ?? null, sourceDigest: sha256(stableJson(inputs)), inputs, availability };

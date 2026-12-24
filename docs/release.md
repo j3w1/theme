@@ -7,7 +7,11 @@ change carries a changeset under `.changeset/`. Because Changesets versions
 `theme.json`'s `version` and run `node scripts/generate.mjs --release`, which
 also writes every export into `exports/digests.json` (other commits list only
 `exports/tokens.resolved.json`, so branches do not conflict on it); the
-`release` job refuses a tag without that full ledger. Live publication refuses
+`release` job refuses a tag without that full ledger. After the release PR
+takes in its target branch again, rerun `node scripts/generate.mjs --release`:
+git can merge an export change next to the full ledger without a conflict, and
+the ledger is then stale. After a release, the first PR that changes an export
+returns to the short ledger with `pnpm run generate`. Live publication refuses
 to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 `v*` tag do not all match, or if the tagged commit is not reachable from
 `origin/main`.
@@ -46,12 +50,17 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 ## Pre-tag release gates (A61)
 
-Before tagging `v5.0.0`, the release operator verifies all three A61 gates, and
-the tag-only `release` workflow repeats the allowances check before publication:
+Before tagging `v5.0.0`, the release operator verifies all three A61 gates and
+the full digest ledger, and the tag-only `release` workflow repeats the
+allowances and ledger checks before publication:
 
 - **Enforced in CI (`release` job before `npm publish`):**
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
   allowances referencing an open trigger issue.
+- **Pre-tag operator requirement, repeated in the `release` job:**
+  `node scripts/generate.mjs --check --release --only=digests` passes on the
+  merged commit to be tagged. Ordinary checks accept the short ledger, so they
+  do not report a missing full one.
 - **Pre-tag operator requirement:** the owner (`j3w1`) has signed
   `exports/parity/permanent-differences.md`.
 - **Pre-tag operator requirement:** the release-candidate site quality job
