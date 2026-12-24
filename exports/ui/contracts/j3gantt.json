@@ -13,32 +13,39 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "items": {
         "type": "readonly J3GanttItem[]",
-        "required": false
+        "required": false,
+        "description": "Tasks with a label, start, end and optional progress from zero to one."
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "End of the shared time scale."
       },
       "today": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Current position in schedule units."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -47,10 +54,12 @@
         "payload": [
           "item: J3GanttItem",
           "index: number"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -86,18 +95,51 @@
     "usage": "Use one scale for every task and mark today once.",
     "onPhones": "Swipe the schedule horizontally. Sticky task labels keep each bar identifiable.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Compare overlapping windows on a single time scale."
+      ],
+      "dont": [
+        "Avoid using different start dates for each row."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "Task names align with scheduled windows. Green shows completed work and the vertical marker locates today."
+    },
+    "examplesTitle": "Production windows",
     "states": [
       "Loading",
       "Empty",
       "Error"
     ],
     "related": [
+      "j3chart",
+      "j3sparkline",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
       "j3milestonetrack"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "← →",
+          "Inspect the previous or next observation."
+        ],
+        [
+          "Home End",
+          "Jump to the first or last observation."
+        ],
+        [
+          "Enter Space",
+          "Select the observation or activate the table toggle."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button with a 1 px focus ring offset 2 px outward) and the interactive schedule surface (role slider, drawing a 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only). ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across tasks, announcing label, window and completion in the polite aria-live tooltip; Enter and Space emit select with the active task and its original index; Escape clears the active readout or cancels a pointer drag. On coarse pointers, the schedule wraps in a horizontal J3ScrollArea whose viewport is keyboard-scrollable with a 3 px inset focus ring while task labels stay pinned sticky at the start edge.",
     "accessibility": "Plots tasks along one shared schedule scale (explicit max or O(n) maximum task end) with v5 rose planned windows, v5 money-in completion fills, an optional v5 heading today marker edged in v5 canvas, a Complete/Planned/Today legend key, and a View as table toggle exposing tasks in J3Table. Inverted start/end pairs normalise safely and completion ratios clamp to 0–100 %. Under forced colours, tracks, planned bars, completion fills and the today line remain distinct in system colours. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty datasets delegate to J3EmptyState. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3gantt/",

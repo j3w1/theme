@@ -104,6 +104,9 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 terminal output text: terminal-text on canvas (D-069) | — | text | `color.v5.terminal-text` #f6c1c3 | `color.v5.canvas` #000000 | 13.34 | 4.5 | pass |
 | v5 typing indicator dots: bright on typing-pill (D-070) | — | ui | `color.v5.bright` #ffa2a7 | `color.v5.typing-pill` #0d0707 | 10.45 | 3 | pass |
 | v5 jump-to-latest unread count: heading on latest-count (D-071) | — | text | `color.v5.heading` #f4eeee | `color.v5.latest-count` #9e1d1a | 6.92 | 4.5 | pass |
+| v5 filled danger button label and busy arc: heading on danger-fill (D-083) | — | text | `color.v5.heading` #f4eeee | `color.v5.danger-fill` #9e1d1a | 6.92 | 4.5 | pass |
+| v5 filled danger button label under the pointer: heading on danger-fill-hover (D-083) | — | text | `color.v5.heading` #f4eeee | `color.v5.danger-fill-hover` #b72420 | 5.57 | 4.5 | pass |
+| v5 filled danger button border: danger-fill-border on canvas (D-083) | — | ui | `color.v5.danger-fill-border` #ff6f61 | `color.v5.canvas` #000000 | 7.70 | 3 | pass |
 | v5 unchosen toggle chip label: text on toggle-rest (D-074) | — | text | `color.v5.text` #e99499 | `color.v5.toggle-rest` #0d0707 | 8.72 | 4.5 | pass |
 | v5 selected explorer row label: heading on explorer-selected (D-079) | — | text | `color.v5.heading` #f4eeee | `color.v5.explorer-selected` #4a1010 | 13.34 | 4.5 | pass |
 | v5 tooltip text: heading on the canvas surface (J3Tooltip, overlay look) | — | text | `color.v5.heading` #f4eeee | `color.v5.canvas` #000000 | 18.31 | 4.5 | pass |

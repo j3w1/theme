@@ -13,55 +13,67 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "message": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message to show the reader."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Current interaction or workflow state.",
         "default": "idle"
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Use the compact inline presentation.",
         "default": false
       },
       "closable": {
         "type": "boolean",
         "required": false,
+        "description": "Provide a dismiss button.",
         "default": false
       },
       "details": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context or error details."
       },
       "retry": {
         "type": "boolean",
         "required": false,
+        "description": "Offer another attempt after an error.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests close."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -103,15 +115,33 @@
         "Don’t leave an empty table blank with no message or reset button."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Heading** explains why there are no rows.",
+        "**Action** offers a useful next step when one exists."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Filtered empty state (reset action)",
     "states": [
       "Standard (28 / 16 px)",
       "Compact inline"
     ],
     "related": [
-      "j3errorstate",
-      "j3waitstate"
+      "j3alert",
+      "j3banner",
+      "j3toast",
+      "j3progress",
+      "j3routeprogress",
+      "j3loadingindicator",
+      "j3skeleton",
+      "j3errorstate"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Standard empty states add no tab stops of their own; controls placed in the actions slot keep their own keyboard behaviour and focus order. In the inline form, the optional details toggle draws a 1 px solid v5 focus ring 1 px inside its edge (Highlight under forced colours) and optional Retry and Dismiss buttons are native J3Button tab stops.",
     "accessibility": "Exposed with role status (or alert when an inline empty state carries a danger state). The standard form (inline false) uses title, message or the default slot, actions slot and selectable to render v1.38's three-track action card (32 px decorative file icon hidden from assistive technology and tight-cropped on mount, bold heading title at 13 / 16 px, supporting caption or default slot at 11 / 16 px, and an actions slot in the trailing column that moves under the copy at 479 px and narrower) on the v5 canvas with a 1 px v5 line frame, 12 px padding and square corners; hovering brightens the frame to v5 structure and lifts the icon in v5 active unless reduced motion is set. The compact inline form (inline true) additionally applies state, details (private inline disclosure swapped for J3Disclosure when C2-10 lands), retry and closable on a frameless 56 px row with 4 / 8 px padding showing a wrapping J3Status chip, optional message, details disclosure, Retry button and Dismiss button. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3emptystate/",

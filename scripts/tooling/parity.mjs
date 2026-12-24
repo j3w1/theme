@@ -18,7 +18,7 @@ import {
   captureFacts, cardCropNote, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, cropCardEdges, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateCardPaint, evaluateSheetPaint, hasPartEdge, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
   loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, positionInsideLimit, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, sameCardBox, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
-  summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, wholePixelShift,
+  summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, placementAfterFocus, wholePixelShift,
   resetVisualViewport,
 } from "./parity-lib.mjs";
 
@@ -216,6 +216,8 @@ export async function drive(page, selector, how, partSelector = ":scope", hoverP
  * paint and makes no new containing block or stacking context. The kit root is then placed at the same whole-pixel
  * point, so the same content cannot rasterise differently by sub-pixel position. When no such ancestor exists, or the
  * specimen does not land exactly, the shift is undone and the capture keeps the fractional point, recorded as such.
+ * The exact offset is kept on the host for a second placement: Chromium serialises lengths to six significant digits,
+ * and adding to 1.82812 instead of 1.828125 lands 1/64 px off.
  * `inside` names the whole position to use instead on an axis where the viewport limits the kit's card (A237).
  */
 async function wholePixel(page, selector, dpr, inside = null) {
@@ -245,6 +247,7 @@ async function wholePixel(page, selector, dpr, inside = null) {
     const style = getComputedStyle(host);
     const old = { top: host.style.top, left: host.style.left };
     const size = node.getBoundingClientRect();
+    let moved = null;
     if (fixedFloating) {
       // Use exact viewport rect minus margins (not getComputedStyle top/left, which Chromium truncates to 6 sig figs).
       const marginTop = parseFloat(style.marginTop) || 0;
@@ -252,20 +255,26 @@ async function wholePixel(page, selector, dpr, inside = null) {
       host.style.top = `${before.y + effDy - marginTop}px`;
       host.style.left = `${before.x + effDx - marginLeft}px`;
     } else {
-      const topPx = parseFloat(style.top);
-      const leftPx = parseFloat(style.left);
+      const topPx = host.parityOffset?.top ?? parseFloat(style.top);
+      const leftPx = host.parityOffset?.left ?? parseFloat(style.left);
       if (!Number.isFinite(topPx) || !Number.isFinite(leftPx)) {
         return { ...result, to: before, whole: false, reason: "host top/left is not numeric" };
       }
       host.style.top = `${topPx + effDy}px`;
       host.style.left = `${leftPx + effDx}px`;
+      moved = { top: topPx + effDy, left: leftPx + effDx };
     }
     const after = node.getBoundingClientRect();
     const name = `${host.localName}${host.id ? `#${host.id}` : ""}${[...host.classList].map(item => `.${item}`).join("")}`;
     if (after.x !== before.x + effDx || after.y !== before.y + effDy || after.width !== size.width || after.height !== size.height) {
       Object.assign(host.style, old);
+      if (host.parityOffset) {
+        host.style.top = `${host.parityOffset.top}px`;
+        host.style.left = `${host.parityOffset.left}px`;
+      }
       return { ...result, to: before, whole: false, reason: `shifting ${name} did not land the specimen exactly` };
     }
+    if (moved) host.parityOffset = moved;
     return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx: effDx, dy: effDy } };
   }, { selector, dx, dy, step, before, inside });
 }
@@ -554,7 +563,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
     }, v138Selector);
     await centre();
-    const placement = await wholePixel(page, v138Selector, profile.dpr, inside);
+    let placement = await wholePixel(page, v138Selector, profile.dpr, inside);
     // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
     // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
@@ -580,9 +589,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
     const hoverPoint = await drive(page, v138Selector, how, partsOf(component, state)[target], state.hoverPoint);
-    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
-    // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
-    if (how === "focus") { await centre(); await settle(page); }
+    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. That can leave it
+    // off the whole device pixel, so measure and place it again (A175).
+    if (how === "focus") { await centre(); placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, inside)); await settle(page); }
     const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {

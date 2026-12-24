@@ -15,8 +15,8 @@ import { J3Pager } from "@j3w1/ui/docs";
 
 <template>
   <J3Pager
-    :previous="{ label: 'Getting started', id: 'build-docs-getting-started' }"
-    :next="{ label: 'Reference', id: 'build-docs-reference' }"
+    :previous="{ label: 'Getting started', id: 'usage' }"
+    :next="{ label: 'Reference', id: 'api' }"
   />
 </template>
 ```
@@ -25,9 +25,18 @@ import { J3Pager } from "@j3w1/ui/docs";
 
 Omit whichever destination is missing at the start or end of a guide.
 
+### Do and don't
+
+- Do: Omit whichever destination is missing at the start or end of a guide.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 Previous and next destinations keep separate targets and wrap long titles.
+
+### Anatomy
+
+The earlier destination sits on the left. The next destination sits on the right.
 
 ## States
 
@@ -51,11 +60,11 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `previous` | `J3PagerLink` | No | — |
-| `next` | `J3PagerLink` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `previous` | `J3PagerLink` | No | — | Earlier page id and label. |
+| `next` | `J3PagerLink` | No | — | Following page id and label. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -81,3 +90,8 @@ Import from `@j3w1/ui/docs`.
 - [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
 - [J3DocsOutline](https://j3w1.github.io/theme/components/j3docsoutline/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
+- [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

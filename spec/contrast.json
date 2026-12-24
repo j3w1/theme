@@ -555,6 +555,23 @@
       "bg": "color.v5.latest-count"
     },
     {
+      "label": "v5 filled danger button label and busy arc: heading on danger-fill (D-083)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.danger-fill"
+    },
+    {
+      "label": "v5 filled danger button label under the pointer: heading on danger-fill-hover (D-083)",
+      "fg": "color.v5.heading",
+      "bg": "color.v5.danger-fill-hover"
+    },
+    {
+      "label": "v5 filled danger button border: danger-fill-border on canvas (D-083)",
+      "fg": "color.v5.danger-fill-border",
+      "bg": "color.v5.canvas",
+      "min": 3,
+      "kind": "ui"
+    },
+    {
       "label": "v5 unchosen toggle chip label: text on toggle-rest (D-074)",
       "fg": "color.v5.text",
       "bg": "color.v5.toggle-rest"

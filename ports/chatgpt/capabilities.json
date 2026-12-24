@@ -2499,6 +2499,21 @@
       "surface": "interface-colours",
       "reason": "color.v5.optical-white: ChatGPT has no setting for this accepted 5.0 colour role."
     },
+    "color.v5.danger-fill": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.danger-fill: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.danger-fill-border": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.danger-fill-border: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.danger-fill-hover": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.danger-fill-hover: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
     "color.v5.busy-ring": {
       "state": "unsupported",
       "surface": "interface-colours",

@@ -13,10 +13,10 @@ Group financial movements by day with sticky day totals, circular kind icons, ev
 import { J3Ledger, type J3LedgerItem } from "@j3w1/ui";
 
 const items: readonly J3LedgerItem[] = [
-  { id: "mv-1", day: "Today · Dec 14", title: "Container deposit settlement", counterparty: "Bramblequay Freight Ltd", time: "14:08", kind: "out", amount: 18400, currency: "USD", status: "matched", statusLabel: "Matched · R12", evidence: "Wire #W12", showCode: false },
-  { id: "mv-2", day: "Today · Dec 14", title: "Inbound retail sweep", counterparty: "Larkspur Port Clearing", time: "11:42", kind: "in", amount: 26500, currency: "USD", status: "settled", statusLabel: "Settled", evidence: "Receipt #R09", showCode: false },
+  { id: "mv-1", day: "Today · Dec 14", title: "Container deposit settlement", counterparty: "Bramblequay Freight Ltd", time: "14:08", kind: "out", amount: 18400, currency: "USD", status: "matched", statusLabel: "Matched · R12", evidence: "Wire #W12", evidenceHref: "#usage", showCode: false },
+  { id: "mv-2", day: "Today · Dec 14", title: "Inbound retail sweep", counterparty: "Larkspur Port Clearing", time: "11:42", kind: "in", amount: 26500, currency: "USD", status: "settled", statusLabel: "Settled", evidence: "Receipt #R09", evidenceHref: "#usage", showCode: false },
   { id: "mv-3", day: "Today · Dec 14", title: "FX conversion USD → CNY", counterparty: "Alderstone Treasury Desk", time: "09:15", kind: "exchange", amount: 10000, currency: "USD", status: "pending", statusLabel: "Pending", initials: "MT", showCode: true },
-  { id: "mv-4", day: "Yesterday · Dec 13", title: "Carton printing balance", counterparty: "Tallowbox Packaging Co", time: "17:20", kind: "out", amount: 4320.5, currency: "USD", status: "matched", statusLabel: "Matched", evidence: "Inv #SP-441", showCode: false },
+  { id: "mv-4", day: "Yesterday · Dec 13", title: "Carton printing balance", counterparty: "Tallowbox Packaging Co", time: "17:20", kind: "out", amount: 4320.5, currency: "USD", status: "matched", statusLabel: "Matched", evidence: "Inv #SP-441", evidenceHref: "#usage", showCode: false },
   { id: "mv-5", day: "Yesterday · Dec 13", title: "Customs brokerage hold", counterparty: "Pacific Basin Agency", time: "15:05", kind: "fee", amount: 640, currency: "USD", status: "declined", statusLabel: "Declined", initials: "PB", showCode: false },
   { id: "mv-6", day: "Yesterday · Dec 13", title: "Distributor invoice settle", counterparty: "L. Morales · West Coast", time: "10:30", kind: "in", amount: 12950, currency: "USD", status: "settled", statusLabel: "Settled", initials: "LM", showCode: false },
 ];
@@ -31,9 +31,18 @@ const items: readonly J3LedgerItem[] = [
 
 Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.
 
+### Do and don't
+
+- Do: Pending and declined movements stay neutral with their status glyph. Keep currency codes in the header or only on mixed-currency rows.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Scroll the ledger under its day headers. Amounts move below long party names.
+
+### Anatomy
+
+Each day starts with a net amount. Rows show the party, evidence, signed value and settlement state.
 
 ## States
 
@@ -60,23 +69,23 @@ Renders a framed financial movement ledger with role list named by label (defaul
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3LedgerItem[]` | No | — |
-| `currency` | `string` | No | `"USD"` |
-| `grouped` | `boolean` | No | `true` |
-| `label` | `string` | No | `"Ledger movements"` |
-| `height` | `number` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `empty` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3LedgerItem[]` | No | — | Ordered entries to display. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `grouped` | `boolean` | No | `true` | Group related entries together. |
+| `label` | `string` | No | `"Ledger movements"` | Visible or accessible name of the control. |
+| `height` | `number` | No | — | Height of the visible area in pixels. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `row: J3LedgerItem` |
-| `evidence` | `row: J3LedgerItem` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `row: J3LedgerItem` | Emits the chosen entry. |
+| `evidence` | `row: J3LedgerItem` | Fires when the user requests evidence. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -114,6 +123,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Reconcile](https://j3w1.github.io/theme/components/j3reconcile/)
-- [J3AllocationSplit](https://j3w1.github.io/theme/components/j3allocationsplit/)
-- [J3CashFlow](https://j3w1.github.io/theme/components/j3cashflow/)
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)

@@ -52,12 +52,19 @@ Keep ids stable across sorting. The header checkbox targets the filtered set. Li
 
 ### Do and don't
 
-- Do: Use J3DataTable whenever rows can be sorted, filtered or selected.
+- Do: Keep every candidate row in columnSet when filtering outside the table.
+- Don't: Avoid sizing a column from the current page alone.
 - Don't: Don’t count on virtual mode for a table with custom cells, editable content, a stacked layout or no explicit row-key: it renders every row. Paginate it instead.
 
 ### On phones
 
 Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.
+
+### Anatomy
+
+1. **Header** holds sort controls above the records.
+2. **Filters** narrow the results.
+3. **Selection enables** actions on the chosen rows.
 
 ## States
 
@@ -89,47 +96,47 @@ Composes J3Table with client-side searching, inline per-column filtering (J3Sele
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `stack` | `boolean` | No | `false` |
-| `columns` | `readonly J3TableColumn[]` | No | — |
-| `columnSet` | `readonly J3TableRow[]` | No | — |
-| `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | — |
-| `label` | `string` | No | — |
-| `empty` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `showNumbers` | `boolean` | No | `false` |
-| `sort` | `J3TableSort` | No | — |
-| `selected` | `readonly J3TableRowKey[]` | No | — |
-| `selectRows` | `boolean` | No | `false` |
-| `filterable` | `boolean` | No | `false` |
-| `filters` | `Readonly<Record<string, J3ChoiceValue>>` | No | — |
-| `query` | `string` | No | — |
-| `pageSize` | `number` | No | — |
-| `bulkLabel` | `string` | No | — |
-| `virtual` | `boolean` | No | — |
-| `height` | `number` | No | — |
-| `rowHeight` | `number` | No | — |
-| `overscan` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stack` | `boolean` | No | `false` | Switch to labelled records on phones and retain sorting and filters. |
+| `columns` | `readonly J3TableColumn[]` | No | — | Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column. |
+| `columnSet` | `readonly J3TableRow[]` | No | — | Pass the full set of rows to share widths across alternate views. |
+| `rows` | `readonly J3TableRow[]` | No | — | Rows of content to show. |
+| `rowKey` | `string` | No | — | Property that uniquely identifies each row. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `showNumbers` | `boolean` | No | `false` | Show row numbers. |
+| `sort` | `J3TableSort` | No | — | Parent value for sort. |
+| `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `selectRows` | `boolean` | No | `false` | Allow the user to select records. |
+| `filterable` | `boolean` | No | `false` | Offer filters above the records. |
+| `filters` | `Readonly<Record<string, J3ChoiceValue>>` | No | — | Available filters or current filter values. |
+| `query` | `string` | No | — | Text used to filter or highlight matches. |
+| `pageSize` | `number` | No | — | Rows to load at a time. |
+| `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
+| `virtual` | `boolean` | No | — | — |
+| `height` | `number` | No | — | Height of the visible area in pixels. |
+| `rowHeight` | `number` | No | — | — |
+| `overscan` | `number` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }` |
-| `bulk` | `scope: { selected: readonly J3TableRowKey[] }` |
-| `empty` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number; highlight: (value: unknown) => unknown }` | Provide custom cell content. |
+| `bulk` | `scope: { selected: readonly J3TableRowKey[] }` | Provide custom bulk content. |
+| `empty` | — | Message shown when there are no records. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:sort` | `sort: J3TableSort` |
-| `update:selected` | `selected: J3TableRowKey[]` |
-| `update:query` | `query: string` |
-| `update:filters` | `filters: Record<string, J3ChoiceValue>` |
-| `bulk` | `selected: J3TableRowKey[]` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:sort` | `sort: J3TableSort` | Write the new value to sort. |
+| `update:selected` | `selected: J3TableRowKey[]` | Write the new value to selected. |
+| `update:query` | `query: string` | Write the new value to query. |
+| `update:filters` | `filters: Record<string, J3ChoiceValue>` | Write the new value to filters. |
+| `bulk` | `selected: J3TableRowKey[]` | Emits the selected row identifiers. |
+| `retry` | — | Emits the request to retry the operation. |
 
 | Method | Parameters | Returns |
 | --- | --- | --- |
@@ -157,5 +164,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Table](https://j3w1.github.io/theme/components/j3table/)
-- [J3FilterBar](https://j3w1.github.io/theme/components/j3filterbar/)
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
