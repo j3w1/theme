@@ -1396,6 +1396,28 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
     }
   });
 
+  it("keeps a correction while the corrected window is measured again (#538)", async () => {
+    layoutRows();
+    const wrapper = mount(J3DataTable, { props: eligible({ rows: tallRows(488, 489, 490) }) as never, attachTo: document.body });
+    try {
+      await settle();
+      wrapper.vm.scrollToIndex(500);
+      await settle();
+      const view = viewOf(wrapper);
+      // jsdom has no content height, which would look like a view that stands at its end.
+      Object.defineProperty(view, "scrollHeight", { configurable: true, value: 1000 * 30 });
+      view.scrollTop -= 240;
+      view.dispatchEvent(new Event("scroll"));
+      await settle();
+      // The corrected window is measured again before the view has moved; that must not drop the correction.
+      expect(rowTopsIn(wrapper).get(500)! - view.scrollTop).toBe(240);
+      expect(view.scrollTop).toBe(500 * 30 - 240 + 3 * 60);
+    } finally {
+      wrapper.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
   it("keeps a row's height with the row when the order changes (#538)", async () => {
     layoutRows();
     const rows = tallRows(0);

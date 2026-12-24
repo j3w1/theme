@@ -705,6 +705,8 @@ const scrollView = () => ownTable()?.closest<HTMLElement>(".j3-scroll-area-viewp
 
 // The keys of the rows in the DOM. A sort or filter changes visibleRows before the DOM follows.
 let renderedKeys: readonly J3TableRowKey[] = [];
+// Where the view stands while a correction of its position waits to be written.
+let correctedFrom: number | undefined;
 
 function measure(): void {
   const view = scrollView();
@@ -712,7 +714,11 @@ function measure(): void {
   // Rows lower than expected shorten the content, and the browser then moves the view up to the new end by itself.
   const cutFrom = (top: number) => view.scrollTop < top && view.scrollTop >= view.scrollHeight - view.clientHeight - 1;
   const from = view.scrollTop;
-  if (!cutFrom(scrollOffset.value)) scrollOffset.value = from;
+  // The corrected window is measured again before the correction is written: only another scroll replaces it.
+  const expected = correctedFrom ?? scrollOffset.value;
+  const moved = from !== expected && !cutFrom(expected);
+  if (moved) scrollOffset.value = from;
+  if (correctedFrom !== undefined) correctedFrom = moved ? undefined : from;
   const table = ownTable()!;
   // The computed height is in the table's own pixels: a rect also has the zoom or scale of every parent in it.
   const height = (el?: Element | null) =>
@@ -742,8 +748,11 @@ function measure(): void {
     ? rowTops.value.at(-1)! - bodyHeight.value
     : top + rowTops.value[at]! - before[at]!);
   // Scroll once the spacers have their new height, still before the browser paints. A scroll or focus made since then wins.
+  correctedFrom = from;
   void nextTick(() => {
-    if (view.scrollTop === from || cutFrom(from)) setScrollTop(scrollOffset.value);
+    const start = correctedFrom;
+    correctedFrom = undefined;
+    if (start !== undefined && (view.scrollTop === start || cutFrom(start))) setScrollTop(scrollOffset.value);
   });
 }
 
