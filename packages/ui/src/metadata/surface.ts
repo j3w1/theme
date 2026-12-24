@@ -33,7 +33,10 @@ export interface J3CardProps {
   count?: string | number;
   /** Drops the padding to the v5 gap (8 px) instead of the v5 panel padding (12 px). */
   compact?: boolean;
-  /** Makes the whole card one link to this address: it lifts on hover and takes the keyboard focus ring. */
+  /**
+   * Makes the whole card one link to this address: it lifts on hover and takes the keyboard focus ring. An address the
+   * kit's link rule refuses, such as javascript:, leaves a plain card without a link.
+   */
   href?: string;
   /** Marks the card busy (aria-busy) and draws J3Skeleton (three lines, role status named Loading) in place of the content while it loads. */
   loading?: boolean;
