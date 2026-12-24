@@ -426,7 +426,6 @@
     --color-v5-thumb-expanded: #9e231f;
     --color-v5-thumb-indicator: #c81a1a;
     --color-v5-key-legend-pressed: #ff4a3d;
-    --color-v5-key-lit-edge: #801f1a;
     --color-v5-backdrop: rgb(0 0 0 / 65%);
     --color-v5-skeleton: #160b0b;
     --color-v5-title-line: #7d1310;
@@ -462,7 +461,7 @@
     --color-v5-ember: #ff5e73;
     --color-v5-keyword: #ff8a96;
     --color-v5-string: #7ee3a8;
-    --color-v5-cap: #070303;
+    --color-v5-cap: #050303;
     --color-v5-track: #241414;
     --color-v5-message-own: #1a0908;
     --color-v5-wechat: #07c160;
@@ -781,7 +780,6 @@
     --thumb-expanded: var(--wine-750);
     --thumb-indicator: var(--red-150);
     --key-legend-pressed: #ff4a3d;
-    --key-lit-edge: #801f1a;
     --backdrop: rgb(0 0 0 / 65%);
     --skeleton: #160b0b;
     --title-line: #7d1310;
@@ -817,7 +815,7 @@
     --ember: var(--rose-250);
     --keyword: var(--rose-400);
     --string: var(--green-250);
-    --cap: var(--wine-50);
+    --cap: #050303;
     --track: var(--wine-300);
     --message-own: var(--wine-200);
     --wechat: #07c160;

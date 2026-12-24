@@ -1,10 +1,12 @@
-/* J3VirtualList: rows inside J3ScrollArea; row lines and zebra follow the table lines rule on the approved v5 hairline and zebra roles. */
+/* J3VirtualList: rows inside J3ScrollArea, in v1.38's 1 px v5 track frame, which counts in the given height, with 12 px
+   free at the end of the viewport. Rows have no stripes and no lines: those belong to tables (A308). */
 @layer j3.components {
   /* 240 px tall (v1.38) unless the height prop or the app's own CSS sizes it,
      for example height: 100% in a sized parent or flex: 1 in a column; without
      a bound the list would grow to every row and stop windowing. */
-  .j3-virtual-list { position: relative; min-width: 0; min-height: 0; height: 240px; }
+  .j3-virtual-list { position: relative; min-width: 0; min-height: 0; height: 240px; box-sizing: border-box; border: var(--v5-size-hair) solid var(--color-v5-track); }
   .j3-virtual-list > .j3-scroll-area { height: 100%; }
+  .j3-virtual-list > :where(.j3-scroll-area) > .j3-scroll-area-viewport { padding-inline-end: var(--v5-size-gutter); }
   .j3-virtual-list .j3-virtual-list-rows { position: relative; width: 100%; }
   .j3-virtual-list .j3-virtual-list-row {
     position: absolute;
@@ -16,10 +18,6 @@
     padding-inline: var(--v5-size-space-8);
     overflow: hidden;
     white-space: nowrap;
-  }
-  .j3-virtual-list .j3-virtual-list-rows--zebra > .j3-virtual-list-row--even { background-color: var(--color-v5-zebra); }
-  .j3-virtual-list .j3-virtual-list-rows--lined > .j3-virtual-list-row:not(.j3-virtual-list-row--last) {
-    border-block-end: var(--v5-size-hair) solid var(--color-v5-hairline);
   }
   .j3-virtual-list .j3-virtual-list-empty { padding: var(--v5-size-space-8); color: var(--color-v5-muted); }
 }

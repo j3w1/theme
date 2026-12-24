@@ -101,7 +101,8 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
     if (/^(color\.(v5|primitive\.(ramp|brand))|v5)\./.test(name)) {
       assert.equal(token.status, "approved", name);
       const decision = name === "color.v5.icon" ? "D-051"
-        : ["color.v5.key-legend-pressed", "color.v5.key-lit-edge"].includes(name) ? "D-053"
+        : name === "color.v5.key-legend-pressed" ? "D-053"
+        : name === "color.v5.cap" ? "D-090"
         : name === "color.v5.backdrop" ? "D-055"
         : name === "color.v5.skeleton" ? "D-057"
         : name === "color.v5.title-line" ? "D-058"

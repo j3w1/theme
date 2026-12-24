@@ -459,12 +459,9 @@
       "bg": "color.v5.canvas"
     },
     {
-      "label": "v5 lit key edge on canvas (decorative; D-053)",
-      "fg": "color.v5.key-lit-edge",
-      "bg": "color.v5.canvas",
-      "min": 3,
-      "kind": "ui",
-      "waiver": "2px decorative structural bottom edge of the opt-in lit keycap; the keycap's own border and legend carry its shape and meaning, so the edge is never the only boundary or channel (D-053)"
+      "label": "v5 lit key legend on lit key face (D-090)",
+      "fg": "color.v5.ember",
+      "bg": "color.v5.cap"
     },
     {
       "label": "v5 skeleton on canvas (decorative; D-057)",

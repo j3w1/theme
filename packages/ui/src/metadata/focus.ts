@@ -440,9 +440,9 @@ export const focusRings = {
     { part: "The select-all header checkbox (when selectRows is enabled)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3 } },
     { part: "Each sortable column header button", selector: ".j3-table thead th > button.j3-table-sort-btn", ring: { offset: -3 } },
     { part: "Each enabled row selection checkbox (when selectRows is enabled)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3 } },
-    { part: "The Next page button (when paginated)", selector: ".j3-data-table-pagination > button.j3-data-table-page-next", ring: { offset: -1 } },
-    { part: "The current page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]', ring: { offset: -1 } },
-    { part: "An inactive page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn:not([aria-current="page"])', ring: { offset: -1 } },
+    { part: "The Next page button (when paginated)", selector: ".j3-pagination > button.j3-pagination-next", ring: { offset: -1 } },
+    { part: "The current page button (when paginated)", selector: '.j3-pagination .j3-pagination-page[aria-current="page"]', ring: { offset: -1 } },
+    { part: "An inactive page button (when paginated)", selector: '.j3-pagination .j3-pagination-page:not([aria-current="page"])', ring: { offset: -1 } },
   ],
   J3FilterBar: [
     { part: "The search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },

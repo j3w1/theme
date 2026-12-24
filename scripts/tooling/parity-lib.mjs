@@ -461,6 +461,9 @@ export function validateComponent(spec, id, options = {}) {
       if (problem) fail(`state ${name} pointer ${problem}`);
     }
     // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
+    if (Object.hasOwn(state, "v138Hash") && !(typeof state.v138Hash === "string" && /^[a-z0-9-]+$/.test(state.v138Hash))) {
+      fail(`state ${name} v138Hash must name a v1.38 page`);
+    }
     if (Object.hasOwn(state, "v138Open")) {
       const openDesc = Object.getOwnPropertyDescriptor(state, "v138Open");
       if (!openDesc || !("value" in openDesc) || !openDesc.enumerable) {
