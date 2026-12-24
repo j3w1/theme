@@ -620,7 +620,7 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     try {
       await table.setProps({ rows: [c!] });
       await table.setProps({ selected: [0] });
-      a!.id = 10;
+      Object.assign(a!, { id: 10 });
       await table.setProps({ rows: [c!, a!] });
       expect(ticks(table)).toEqual(["true", undefined]);
       expect(table.emitted("update:selected")).toBeUndefined();
@@ -647,7 +647,7 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     });
     try {
       await table.setProps({ rows: [other, same.value] });
-      same.value.id = 10;
+      Object.assign(same.value, { id: 10 });
       await nextTick();
       expect(ticks(table)).toEqual([undefined, shown]);
       expect(table.emitted("update:selected")?.at(-1)).toEqual([reported]);
@@ -699,7 +699,7 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     const rows = ref<J3TableRow[]>([{ id: 5, name: "A" }]);
     const table = mount(J3DataTable, { props: { columns: ["name"], rows: rows.value, selectRows: true, selected: [5] } });
     try {
-      delete rows.value[0]!.id;
+      Reflect.deleteProperty(rows.value[0]!, "id");
       await nextTick();
       expect(ticks(table)).toEqual(["true"]);
       expect(table.emitted("update:selected")).toEqual([[[0]]]);
