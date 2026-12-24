@@ -1067,6 +1067,7 @@ Import from `@j3w1/ui`.
 | `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
 | `version` | `string` | No | — | — |
 | `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
+| `stamp` | `boolean` | No | `true` | Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
