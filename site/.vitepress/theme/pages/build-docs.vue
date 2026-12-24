@@ -80,7 +80,7 @@ ${data}${END}
     <template #body-guides="{ section }">
       <J3Card :title="heading(section)">
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
-        <J3Callout class="docs-template-tip" kind="tip" text="Pin the container for updates." />
+        <J3Callout kind="tip" text="Pin the container for updates." />
       </J3Card>
       <J3Code class="docs-code" lang="vue" :label="`${section.title}.vue`" :text="source(section)" />
     </template>
@@ -107,11 +107,6 @@ ${data}${END}
 /* v1.38 leaves this room around the code of a reading page. */
 .docs-code {
   margin-block: 14px;
-}
-
-/* As in the sample, where J3Prose holds the tip. */
-.docs-template-tip {
-  max-width: var(--measure);
 }
 
 .docs-template-text {
