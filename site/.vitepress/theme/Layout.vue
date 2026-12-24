@@ -257,7 +257,7 @@ watch(
       <template #actions>
         <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
-          <J3PlatformMark platform="github" :size="12.25" />
+          <J3PlatformMark platform="github" :size="14" />
         </a>
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
@@ -269,7 +269,7 @@ watch(
               @click="toggle"
             >
               <template #icon>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.8 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z" />
                 </svg>
               </template>
