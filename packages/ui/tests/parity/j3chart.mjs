@@ -40,7 +40,6 @@ export default {
   },
   parts: {
     root: ":scope",
-    title: "strong",
   },
   states: {
     populated: {
@@ -48,6 +47,7 @@ export default {
       drive: "rest",
       v138: unit(1, ".j3-plot"),
       kit,
+      parts: { title: "strong" },
       props: { items: SERIES },
     },
     empty: {
@@ -55,13 +55,14 @@ export default {
       drive: "rest",
       v138: unit(3, ".j3-notice.empty"),
       kit,
+      parts: { title: "strong" },
       props: { items: [] },
     },
     donut: {
       inventory: "Donut with its legend, chart 6 of #examples (A450)",
       drive: "rest",
       v138: "#examples .chart-cell .j3-chart.donut",
-      kit,
+      kit: `${kit} .j3-chart--donut`,
       parts: {
         ring: "svg.j3-point",
         legend: ".j3-donut-key",

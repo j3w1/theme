@@ -317,7 +317,7 @@ test(
       for (const inside of [260, 192, 191, 150]) {
         const box = await page.evaluate(([size, width]) => {
           document.documentElement.style.fontSize = `${16 * size}px`;
-          const chart = document.getElementById("chart-donut");
+          const chart = document.querySelector("#chart-donut .j3-chart--donut, #chart-donut.j3-chart--donut");
           const css = getComputedStyle(chart);
           const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((sum, key) => sum + parseFloat(css[key]), 0);
           chart.style.boxSizing = "border-box";
