@@ -20,7 +20,7 @@ import { J3Status } from "@j3w1/ui";
   padding: var(--v5-size-space-8) var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-panel);
-  line-height: 20px;
+  line-height: calc(1.538462rem * 0.8125);
   width: 100%;
   box-sizing: border-box;
 }

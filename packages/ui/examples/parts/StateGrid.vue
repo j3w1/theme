@@ -53,7 +53,7 @@ withDefaults(defineProps<{
 }
 
 .docs-state-unit > small {
-  line-height: 16px;
+  line-height: calc(1.230769rem * 0.8125);
   color: var(--color-v5-muted);
 }
 
@@ -61,7 +61,7 @@ withDefaults(defineProps<{
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   align-items: start;
   min-width: 0;
   max-width: 100%;
