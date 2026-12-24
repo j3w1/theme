@@ -5,7 +5,7 @@ import { ledgerItems } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid single>
     <div class="docs-state-unit">
       <small>Grouped by day</small>
       <div class="docs-state-render">
