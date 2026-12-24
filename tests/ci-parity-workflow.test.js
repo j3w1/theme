@@ -97,6 +97,9 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
   mkdirSync(path.join(repoDir, mod.PAGE_ALLOW_DIR), { recursive: true });
   writeFileSync(path.join(repoDir, "scripts/tooling/page-check.mjs"), "");
   writeFileSync(path.join(repoDir, mod.PAGE_ALLOW_DIR, "j3badge.json"), "[]");
+  mkdirSync(path.join(repoDir, mod.PAGE_LEAK_DIR), { recursive: true });
+  const leakFile = path.join(repoDir, mod.PAGE_LEAK_DIR, "j3badge.json");
+  writeFileSync(leakFile, JSON.stringify({ state: "ok", selector: "#example .badge" }));
   const source = path.join(tmp, "source.html");
   writeFileSync(source, "<!doctype html><html></html>");
   const expectedSha256 = createHash("sha256").update(readFileSync(source)).digest("hex");
@@ -110,7 +113,8 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
     spawnSyncImpl: (cmd, args, opts) => {
       const value = flag => args[args.indexOf(flag) + 1];
       const page = value("--route");
-      calls.push({ page, mode: value("--mode"), allow: args.includes("--allow"), env: opts.env });
+      const specimen = args.includes("--state") ? [value("--state"), value("--selector")] : null;
+      calls.push({ page, mode: value("--mode"), allow: args.includes("--allow"), specimen, env: opts.env });
       const { status, summary } = outcomes[page];
       const capture = path.join(value("--out"), "page/w1440-dpr1-s1");
       mkdirSync(capture, { recursive: true });
@@ -128,6 +132,7 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
   assert.deepEqual(calls.map(({ page, mode, allow }) => [page, mode, allow]), [
     ["introduction", "both", false], ["j3badge", "both", true], ["j3unknown", "both", false],
   ]);
+  assert.deepEqual(calls.map(({ specimen }) => specimen), [null, ["ok", "#example .badge"], null]);
   for (const { env } of calls) assert.deepEqual(Object.keys(env), ["PATH"]);
   assert.equal(result.exitCode, 1);
   assert.deepEqual(result.report.pages.map(({ page, pass, counts, leak }) => [page, pass, counts.passed, counts.total, leak]), [
@@ -152,6 +157,12 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
     dirs.uploadDir = path.join(tmp, `upload-${page}`);
     const { exitCode, report } = run({ [page]: { status: 0, summary } });
     assert.deepEqual([exitCode, report.pages[0].pass, report.pages[0].leak], [pass ? 0 : 1, pass, leak], page);
+  }
+
+  for (const bad of [{ state: "ok" }, { state: "ok", selector: " " }, { state: "ok", selector: "#x", note: "x" }]) {
+    writeFileSync(leakFile, JSON.stringify(bad));
+    dirs.outDir = path.join(tmp, "out-specimen");
+    assert.throws(() => run({ j3badge: { status: 0, summary: null } }), /exactly a state and a selector/);
   }
 
   const both = spawnSync(process.execPath, [PARITY_SCRIPT], {

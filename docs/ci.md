@@ -201,8 +201,9 @@ gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit
 
 `pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
 412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
-on it. Component pages also get the leak check. A page's declared differences live in `tests/page-allow/<id>.json`,
-in the allow format of `page-check.mjs`. The artifact has the same name and holds `parity-report.json`, each page's
+on it. Component pages also get the leak check. If a page's States block does not mark the component for
+it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
+state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`. The artifact has the same name and holds `parity-report.json`, each page's
 `summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
 
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to

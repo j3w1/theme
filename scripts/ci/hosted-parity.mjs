@@ -30,6 +30,7 @@ export const ALLOWED_SCALES = ["0.8", "1", "1.15", "1.3", "2"];
 export const DEFAULT_WIDTHS = "1440,1280,1024,412";
 export const DEFAULT_DPRS = "1,1.25,1.5,2";
 export const PAGE_ALLOW_DIR = "tests/page-allow";
+export const PAGE_LEAK_DIR = "tests/page-leak";
 export const PAGE_TIMEOUT_MS = 600_000;
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -672,6 +673,17 @@ function formatPagesSummary(report) {
   ].join("\n");
 }
 
+// Where the leak check finds its specimen on a page whose States block does not mark one, as page-check.mjs options.
+function leakSpecimenArgs(repoDir, page) {
+  const file = path.join(repoDir, PAGE_LEAK_DIR, `${page}.json`);
+  if (!existsSync(file)) return [];
+  const { state, selector, ...rest } = JSON.parse(readFileSync(file, "utf8"));
+  if (![state, selector].every((value) => typeof value === "string" && value.trim()) || Object.keys(rest).length) {
+    throw new Error(`${PAGE_LEAK_DIR}/${page}.json must hold exactly a state and a selector.`);
+  }
+  return ["--state", state, "--selector", selector];
+}
+
 // The page compare and the A61 leak check of page-check.mjs for named docs pages, one after the other,
 // against the site already built into dist/. A page's declared differences live in tests/page-allow/<id>.json.
 export function runHostedPages({
@@ -708,6 +720,7 @@ export function runHostedPages({
       "--widths", DEFAULT_WIDTHS,
       "--timeout", String(PAGE_TIMEOUT_MS),
       ...(existsSync(allowFile) ? ["--allow", allowFile] : []),
+      ...leakSpecimenArgs(repoDir, page),
     ], { cwd: repoDir, env: cleanChildEnv(env), stdio: "inherit" });
     const exitCode = child.status ?? 1;
     let summary = null;
