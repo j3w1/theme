@@ -52,7 +52,8 @@ if (scenario === "reduce") {
     h("div", { style: "display:flex;gap:8px" }, [h(J3Button, null, () => "Reset"), copy("beside")]),
     h(J3Cluster, null, () => [h(J3Button, null, () => "Reset"), copy("row-rest"),
       copy("row-copied", { state: "copied" }), copy("row-error", { state: "error" }),
-      copy("row-label", { showLabel: true }), copy("row-label-copied", { showLabel: true, state: "copied" })]),
+      copy("row-label", { showLabel: true }), copy("row-label-copied", { showLabel: true, state: "copied" }),
+      copy("row-label-error", { showLabel: true, state: "error" })]),
     h("div", null, [copy("alone")]),
   ])).mount(target);
 } else {

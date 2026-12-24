@@ -7,6 +7,7 @@ import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
 import DocPageTemplate from "./components/DocPageTemplate.vue";
 import GalleryPage from "./components/GalleryPage.vue";
 import IntroductionPage from "./components/IntroductionPage.vue";
+import { resolveDocPage } from "./pages";
 import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 import { leavesRelease, versionOptions, versionsRoot } from "../../lib/version-links.mjs";
@@ -20,6 +21,8 @@ interface DocsPage {
 const { theme, page } = useData();
 const route = useRoute();
 const docs = computed(() => (page.value as { docs?: DocsPage }).docs);
+// The page's own component, for the doc pages that draw live content.
+const docPage = computed(() => (docs.value ? resolveDocPage(docs.value.model.id) : null));
 const framed = computed<J3DocsPage | undefined>(() => {
   if (!docs.value) return undefined;
   const { chrome, model, markdown } = docs.value;
@@ -40,7 +43,7 @@ const framed = computed<J3DocsPage | undefined>(() => {
   };
 });
 const mainClass = computed(() => {
-  if (docs.value && "groups" in docs.value.model) return "docs-main--gallery";
+  if (docs.value && ("groups" in docs.value.model || docs.value.model.id === "components")) return "docs-main--gallery";
   return docs.value?.chrome.routeId === "home" ? "docs-main--home" : undefined;
 });
 const frame = useTemplateRef<{ updateWide(): void }>("frame");
@@ -112,6 +115,7 @@ watch(
         />
         <GalleryPage v-else-if="'groups' in docs.model" :key="docs.model.id" :model="docs.model" :crown="wide" />
         <IntroductionPage v-else-if="docs.model.id === 'introduction'" :model="docs.model" />
+        <component :is="docPage" v-else-if="docPage" :key="docs.model.id" :model="docs.model" />
         <DocPageTemplate v-else :model="docs.model" />
       </template>
     </template>

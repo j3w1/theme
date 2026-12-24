@@ -264,6 +264,13 @@ jobs:
         with:
           browsers: chromium
           system-deps: "false"
+      # The cached package saves the download, which a slow mirror stretched to over 3 minutes. The install step takes it only with
+      # Ubuntu's checksum for noble; a missing, broken or altered copy is downloaded again. For a new version, change key and checksum.
+      - name: Restore the Noto Sans CJK package
+        uses: actions/cache@v5
+        with:
+          path: .cache/fonts-noto-cjk.deb
+          key: fonts-noto-cjk-20230817-repack1-3
       # The J3 CJK face (#595) draws an installed Chinese font; the image has none of the ones it names.
       # The .conf keeps it out of the Latin text of specs that do not load Hack.
       # #843: a slow mirror once took 41 minutes. Only the download is limited, so an install is never cut off halfway.
@@ -272,8 +279,8 @@ jobs:
         run: |
           cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/
           fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; }
-          fetch_font || { echo "::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com."; { grep -rl 'azure\.archive\.ubuntu\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'; fetch_font; }
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk
+          sha256sum -c --status <<< '7d64b985f6fe128c99eae5610d5c047338e572bdcfb2bb09736be01b824a7f6c  .cache/fonts-noto-cjk.deb' || { mkdir -p .cache; fetch_font || { echo "::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com."; { grep -rl 'azure\.archive\.ubuntu\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'; fetch_font; }; cp /var/cache/apt/archives/fonts-noto-cjk_*.deb .cache/fonts-noto-cjk.deb; }
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb
       - name: Run @j3w1/ui Vue axe and Playwright browser checks
         run: pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # #475: keep the failure traces, screenshots and attachments of the @j3w1/ui browser checks.
