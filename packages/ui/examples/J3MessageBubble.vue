@@ -62,7 +62,7 @@ const upload = ref<"failed" | "sent">("failed");
 
 .caption {
   display: block;
-  margin-block: 12px 4px;
+  margin-block: 12px 0;
   color: var(--color-v5-subtle);
   font-size: 11px;
   line-height: 1rem;
@@ -70,6 +70,11 @@ const upload = ref<"failed" | "sent">("failed");
 
 .caption:first-child {
   margin-top: 0;
+}
+
+/* As in a thread: bubbles stand 8 px apart, not the 12 px of a bubble alone; the caption has no gap of its own. */
+.variants :deep(.j3-message-bubble:not(.j3-message-bubble--grouped)) {
+  margin-top: var(--v5-size-space-8);
 }
 
 .caption.own {
