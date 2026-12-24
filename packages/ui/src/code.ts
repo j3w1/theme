@@ -78,65 +78,21 @@ const J3W1_CSS_VARIABLES_THEME = {
     },
     {
       scope: [
-        // Every name the grammars give ( ) [ ] { } and tag brackets (rule code.punctuation).
         "meta.brace",
-        "punctuation.bracket",
-        "punctuation.brackets",
-        "punctuation.curlybrace",
-        "punctuation.parenthesis",
-        "punctuation.section",
-        "punctuation.squarebracket",
-        "punctuation.definition.annotation-arguments",
-        "punctuation.definition.arguments",
-        "punctuation.definition.array",
-        "punctuation.definition.begin",
-        "punctuation.definition.binding-pattern",
         "punctuation.definition.block",
-        "punctuation.definition.bracket",
-        "punctuation.definition.condition",
-        "punctuation.definition.dict",
-        "punctuation.definition.dictionary",
-        "punctuation.definition.end",
-        "punctuation.definition.entity.begin.bracket",
-        "punctuation.definition.entity.end.bracket",
-        "punctuation.definition.function.begin",
-        "punctuation.definition.function.end",
-        "punctuation.definition.group.shell",
-        "punctuation.definition.imports",
-        "punctuation.definition.inheritance",
-        "punctuation.definition.inline-table",
-        "punctuation.definition.interpolation",
-        "punctuation.definition.list",
-        "punctuation.definition.logical-expression",
-        "punctuation.definition.map",
-        "punctuation.definition.mapping",
-        "punctuation.definition.media-query",
         "punctuation.definition.parameters",
-        "punctuation.definition.pseudo-class",
-        "punctuation.definition.sequence",
-        "punctuation.definition.subshell",
+        "punctuation.definition.arguments",
+        "punctuation.definition.dictionary",
+        "punctuation.definition.array",
+        "punctuation.section.brackets",
+        "punctuation.section.embedded",
         "punctuation.definition.tag",
         "punctuation.definition.template-expression",
-        "punctuation.section.bracket.curly.variable punctuation.definition.variable",
       ],
       settings: { foreground: "var(--j3-code-token-bracket)" },
     },
     {
-      scope: [
-        "punctuation",
-        // Not brackets, although their names start like one above: Python colons, generics, Ruby quotes, Markdown marks.
-        "punctuation.section.class.begin.python",
-        "punctuation.section.function.begin.python",
-        "punctuation.section.function.lambda.begin.python",
-        "punctuation.bracket.angle",
-        "punctuation.brackets.angle",
-        "punctuation.section.angle-brackets",
-        "punctuation.section.regexp",
-        "punctuation.section.symbol",
-        "punctuation.definition.begin.frontmatter",
-        "punctuation.definition.end.frontmatter",
-        "punctuation.definition.list.begin.markdown",
-      ],
+      scope: ["punctuation", "punctuation.definition.block.sequence.item.yaml"],
       settings: { foreground: "var(--j3-code-token-punctuation)" },
     },
     {
@@ -252,31 +208,42 @@ interface ShikiToken {
   color?: string;
 }
 
-/** Languages whose grammar gives some brackets no bracket name of their own, and those brackets. */
-const UNNAMED_BRACKETS: Record<string, RegExp> = {
-  kotlin: /([()[\]{}]+)/,
-  kt: /([()[\]{}]+)/,
-  kts: /([()[\]{}]+)/,
-  php: /([{}]+)/,
-  sql: /([()[\]]+)/,
-  vue: /(\{\{|\}\})/,
-};
-const UNNAMED_COLORS = new Set(["var(--j3-code-foreground)", "var(--j3-code-token-punctuation)"]);
+/** Text in these languages is prose unless it stands between {{ and }}; their grammars name the brackets of their code. */
+const PROSE_LANGS = new Set(
+  ("angular-html angular-ts asciidoc adoc astro blade diff edge erb git-commit haml handlebars hbs html html-derivative http ini "
+    + "javascript jinja js jsx latex liquid log markdown marko md mdc mdx properties pug razor rst svelte tex ts tsx twig typescript "
+    + "typst vue vue-html wikitext xml xsl").split(" "),
+);
+/** Brackets in these colours belong to a comment, text, value or key and keep them. */
+const KEPT_COLORS = new Set(
+  ["comment", "string", "constant", "property", "link"].map((role) => `var(--j3-code-token-${role})`),
+);
+const PUNCTUATION = "var(--j3-code-token-punctuation)";
+const BRACKET = "var(--j3-code-token-bracket)";
 
-/** Cuts those brackets out of plain and punctuation tokens and gives them the bracket colour; strings and comments keep theirs. */
-function highlightOptions(lang: string): { lang: string; theme: string; transformers?: unknown[] } {
-  const brackets = UNNAMED_BRACKETS[lang];
-  if (!brackets) return { lang, theme: THEME_NAME };
-  const tokens = (lines: ShikiToken[][]): ShikiToken[][] => lines.map((line) => line.flatMap((token) => {
-    if (!UNNAMED_COLORS.has(token.color ?? "") || !brackets.test(token.content)) return [token];
-    let offset = token.offset;
-    return token.content.split(brackets).flatMap((content, index) => {
-      if (!content) return [];
-      const part = { ...token, content, offset, color: index % 2 ? "var(--j3-code-token-bracket)" : token.color };
-      offset += content.length;
-      return [part];
-    });
-  }));
+/**
+ * Gives every ( ) [ ] { } the bracket colour (rule code.punctuation). Each grammar names its brackets differently and some
+ * name none, so this works on the coloured tokens instead of a list of scope names.
+ */
+function highlightOptions(lang: string): { lang: string; theme: string; transformers: unknown[] } {
+  const prose = PROSE_LANGS.has(lang);
+  const tokens = (lines: ShikiToken[][]): ShikiToken[][] => {
+    let interpolation = false;
+    return lines.map((line) => line.flatMap((token) => {
+      if (token.color === BRACKET || KEPT_COLORS.has(token.color ?? "") || !/[()[\]{}]/.test(token.content)) return [token];
+      const textOnly = prose && token.color !== PUNCTUATION;
+      let offset = token.offset;
+      return token.content.split(/(\{\{|\}\}|[()[\]{}])/).flatMap((content, index) => {
+        if (!content) return [];
+        if (textOnly && content === "{{") interpolation = true;
+        const red = index % 2 === 1 && (!textOnly || interpolation);
+        if (textOnly && content === "}}") interpolation = false;
+        const part = { ...token, content, offset, color: red ? BRACKET : token.color };
+        offset += content.length;
+        return [part];
+      });
+    }));
+  };
   return { lang, theme: THEME_NAME, transformers: [{ name: "j3w1-brackets", tokens }] };
 }
 
