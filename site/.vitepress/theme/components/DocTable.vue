@@ -72,9 +72,10 @@ const cellClass = (column: string, index: number) => ({
   width: 100cqi;
 }
 
-/* J3Prose already fits every column but the last. */
+/* J3Prose already fits every column but the last, which it holds open for text. */
 .docs-table :is(th, td):last-child:not(.is-wide) {
   width: 1px;
+  min-width: 0;
   white-space: nowrap;
 }
 
