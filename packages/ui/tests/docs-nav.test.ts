@@ -79,6 +79,8 @@ describe("J3DocsSearch", () => {
     const trigger = wrapper.get("button.j3-docs-search-trigger");
     expect(trigger.attributes("aria-label")).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-label").text()).toBe("Search");
+    // One line in the template keeps the space between the two words; without it the text is "SearchCtrl K".
+    expect(trigger.element.textContent?.trim()).toBe("Search Ctrl K");
     expect(trigger.get(".j3-docs-search-kbd").text()).toBe("Ctrl K");
     expect(wrapper.get("[data-j3-cmp='J3DocsSearch']").attributes("data-j3-selectable")).toBe("false");
 
