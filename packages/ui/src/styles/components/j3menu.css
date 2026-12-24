@@ -19,12 +19,13 @@
   /* The default trigger is v1.38's picker button (A308): v5 text on canvas in a v5 structure frame, which stays under the
      pointer. A joined open menu, a disabled trigger, a tertiary trigger and a custom trigger slot keep their own look. */
   .j3-menu .j3-menu-trigger.j3-button--secondary:not(:disabled):not([aria-expanded="true"]) { border-color: var(--color-v5-structure); }
-  /* The resting label. A tap can leave :hover behind, so only a hovering pointer ends this colour. */
+  /* The resting label. A tap can leave :hover behind, so only a hovering pointer ends this colour.
+     In a row J3Button colours the label itself. */
   @media (hover: hover) {
-    .j3-menu .j3-menu-trigger.j3-button--secondary:not(:disabled):not([aria-expanded="true"]):not(:hover):not(:focus-visible) { color: var(--j3-button-secondary-row-color, var(--color-v5-text)); }
+    .j3-menu .j3-menu-trigger.j3-button--secondary:not(:where([data-j3-in-row])):not(:disabled):not([aria-expanded="true"]):not(:hover):not(:focus-visible) { color: var(--color-v5-text); }
   }
   @media not (hover: hover) {
-    .j3-menu:not(.j3-version-switch) .j3-menu-trigger.j3-button--secondary:not(:disabled):not([aria-expanded="true"]):not(:focus-visible) { color: var(--j3-button-secondary-row-color, var(--color-v5-text)); }
+    .j3-menu:not(.j3-version-switch) .j3-menu-trigger.j3-button--secondary:not(:where([data-j3-in-row])):not(:disabled):not([aria-expanded="true"]):not(:focus-visible) { color: var(--color-v5-text); }
   }
   .j3-menu .j3-menu-trigger-label {
     min-width: 0;
