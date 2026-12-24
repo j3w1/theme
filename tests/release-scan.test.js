@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { parseCliArgs } from "../scripts/ci/release-dry-run.mjs";
+import { checkBuilt, checkSources, loadRetired, publishedName, retiredIn, scanArea, validateRetired } from "../scripts/lib/release-scan.mjs";
+import { withScratch } from "./helpers/scratch.mjs";
+
+const list = {
+  colours: { "#0c0909": "old canvas", "#ff7a66": "old coral" },
+  names: ["--old-gap-*", "@j3w1/ui/old-helper"],
+  assets: ["components/old.json"],
+  exceptions: [],
+};
+const has = (file, content) => [...retiredIn(file, Buffer.isBuffer(content) ? content : Buffer.from(content), list)];
+const put = async (root, files) => {
+  for (const [file, content] of Object.entries(files)) {
+    await fs.mkdir(path.dirname(path.join(root, file)), { recursive: true });
+    await fs.writeFile(path.join(root, file), content);
+  }
+};
+
+test("the committed list is valid and every retired colour is found in its own spelling", async () => {
+  const real = await loadRetired();
+  assert.deepEqual(validateRetired(real), []);
+  assert.equal(Object.keys(real.colours).length, 40);
+  for (const c of Object.keys(real.colours)) assert.deepEqual([...retiredIn("a.css", Buffer.from(`a{color:${c}}`), real)], [c]);
+});
+
+test("a retired colour is found in every format the release writes", () => {
+  for (const [file, text] of [
+    ["a.css", "a{color:#FF7A66}"],
+    ["a.css", "a{color:#ff7a6680}"],
+    ["a.xaml", "<Brush Color=\"#80FF7A66\"/>"],
+    ["a.css", "a{color:rgb(255, 122, 102)}"],
+    ["a.css", "a{color:rgba(255 122 102 / 50%)}"],
+    ["a.cpp", "RGB(255,122,102)"],
+    ["a.cpp", "Color::FromArgb(255, 255, 122, 102)"],
+    ["a.cpp", "0xFFFF7A66"],
+    ["a.cpp", "0x00667aff"],
+    ["a.reg", "\"Accent\"=dword:ff667aff"],
+    ["j3w1.theme", "Background=255 122 102\r\n"],
+    ["j3w1.attheme", `dialogText=${0xffff7a66 | 0}\n`],
+  ]) assert.deepEqual(has(file, text), ["#ff7a66"], `${file}: ${text}`);
+  assert.deepEqual(has("a.cur", Buffer.from([0, 0, 0x66, 0x7a, 0xff, 0xff])), ["#ff7a66"], "bitmap pixels are blue, green, red");
+});
+
+test("other colours, longer hex strings and image data are not hits", () => {
+  for (const [file, text] of [
+    ["a.css", "a{color:#ff7a67}"],
+    ["a.css", "a{color:#667aff}"],
+    ["a.js", "const id = \"#ff7a66ab12\""],
+    ["a.js", "const digest = \"ff7a66\""],
+    ["a.svg", "<path d=\"M12 9 9 3\"/>"],
+    ["a.png", "#ff7a66"],
+  ]) assert.deepEqual(has(file, text), [], `${file}: ${text}`);
+});
+
+test("a retired name and a retired file are found, their neighbours are not", () => {
+  assert.deepEqual(has("a.css", ":root{--old-gap-large:2px}"), ["--old-gap-*"]);
+  assert.deepEqual(has("a.css", ":root{--very--old-gap-large:2px}"), []);
+  assert.deepEqual(has("a.js", "import \"@j3w1/ui/old-helper\""), ["@j3w1/ui/old-helper"]);
+  assert.deepEqual(has("a.js", "import \"@j3w1/ui/old-helper-two\""), []);
+  assert.deepEqual(has("exports/components/old.json", "{}"), ["components/old.json"]);
+  assert.deepEqual(has("exports/components/very-old.json", "{}"), []);
+});
+
+test("an exception covers one value in one file and fails when it is stale", () => {
+  const files = [{ file: "assets/style.Ab3_-9xZ.css", buffer: Buffer.from("a{color:#ff7a66}") }];
+  const exception = { area: "site", file: "assets/style.css", values: ["#ff7a66"], reason: "test" };
+  assert.equal(publishedName(files[0].file), "assets/style.css");
+  assert.deepEqual(scanArea("site", files, { ...list, exceptions: [exception] }), { area: "site", scanned: 1, hits: [], stale: [] });
+  assert.equal(scanArea("package", files, { ...list, exceptions: [exception] }).hits.length, 1, "an exception holds in its own area only");
+  const stale = scanArea("site", files, { ...list, exceptions: [{ ...exception, values: ["#ff7a66", "#0c0909"] }] });
+  assert.deepEqual(stale.stale, [{ area: "site", file: "assets/style.css", value: "#0c0909" }]);
+});
+
+test("the list refuses wildcards, unknown values and exceptions without a reason", () => {
+  const problems = (exception) => validateRetired({ ...list, exceptions: [exception] }).join("\n");
+  const good = { area: "ports", file: "ports/x/dist/a.json", values: ["#ff7a66"], reason: "test" };
+  assert.equal(problems(good), "");
+  assert.match(problems({ ...good, file: "ports/x/dist/*" }), /no wildcard/);
+  assert.match(problems({ ...good, file: "ports/x/dist/" }), /no wildcard/);
+  assert.match(problems({ ...good, values: ["#123456"] }), /#123456 is not on the list/);
+  assert.match(problems({ ...good, values: [] }), /needs values/);
+  assert.match(problems({ ...good, reason: " " }), /needs a reason/);
+  assert.match(problems({ ...good, until: "later" }), /issue number/);
+  assert.match(problems({ ...good, area: "docs" }), /unknown area/);
+});
+
+test("a built tree fails on a planted colour, name, file, stale exception or private term", async () => {
+  const run = (files, exceptions = []) => withScratch("j3w1-release-scan-", async (root) => {
+    await put(root, files);
+    return checkBuilt("package", root, { ...list, exceptions });
+  });
+  const clean = { "dist/index.js": "export const a = 1;" };
+  assert.deepEqual(await run(clean), { scanned: 1 });
+  await assert.rejects(run({ ...clean, "dist/a.css": "a{color:#ff7a66}" }), /package: dist\/a\.css #ff7a66/);
+  await assert.rejects(run({ ...clean, "dist/a.css": "a{gap:var(--old-gap-s)}" }), /package: dist\/a\.css --old-gap-\*/);
+  await assert.rejects(run({ ...clean, "components/old.json": "{}" }), /package: components\/old\.json/);
+  await assert.rejects(run(clean, [{ area: "package", file: "dist/index.js", values: ["#ff7a66"], reason: "test" }]), /match nothing any more[^]*dist\/index\.js #ff7a66/);
+  await assert.rejects(run({ ...clean, "dist/a.js": `// ghp_${"a".repeat(24)}` }), /Private material[^]*dist\/a\.js: matches credential pattern/);
+  await assert.rejects(run({}), /no files in the built package/);
+});
+
+test("exports and ports are reported on a normal run and fail a release, as does an exception with an end", async () => {
+  await withScratch("j3w1-release-scan-", async (root) => {
+    await put(root, { "exports/a.json": "{\"c\":\"#ff7a66\"}", "ports/x/dist/a.json": "{\"c\":\"#0c0909\"}", "ports/x/README.md": "#0c0909" });
+    const summary = await checkSources(list, { root });
+    assert.match(summary[0], /^exports: 1 files, 1 retired values left \(exports\/a\.json 1\)$/);
+    assert.match(summary[1], /^ports: 1 files, 1 retired values left \(ports\/x 1\)$/);
+    await assert.rejects(checkSources(list, { root, release: true }), /exports: exports\/a\.json #ff7a66[^]*ports: ports\/x\/dist\/a\.json #0c0909/);
+
+    const kept = [
+      { area: "exports", file: "exports/a.json", values: ["#ff7a66"], reason: "test" },
+      { area: "ports", file: "ports/x/dist/a.json", values: ["#0c0909"], reason: "test" },
+    ];
+    await assert.doesNotReject(checkSources({ ...list, exceptions: kept }, { root, release: true }));
+    const temporary = { area: "package", file: "dist/a.css", values: ["#0c0909"], reason: "test", until: "#12" };
+    await assert.rejects(checkSources({ ...list, exceptions: [...kept, temporary] }, { root, release: true }), /cannot keep an exception that has an end[^]*dist\/a\.css until #12/);
+  });
+});
+
+test("only a named tag makes the scan a release check, also in the release job's dry run", () => {
+  assert.equal(parseCliArgs(["--dry-run"], { GITHUB_REF_NAME: "v5.0.0" }).release, false);
+  assert.equal(parseCliArgs(["--tag", "v5.0.0"], {}).release, true);
+  assert.equal(parseCliArgs(["--tag", "v5.0.0", "--dry-run"], {}).release, true);
+});

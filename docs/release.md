@@ -61,6 +61,14 @@ allowances and ledger checks before publication:
   `node scripts/generate.mjs --check --release --only=digests` passes on the
   merged commit to be tagged. Ordinary checks accept the short ledger, so they
   do not report a missing full one.
+- **Enforced in CI (retired values):** `scripts/ci/release-dry-run.mjs` scans the
+  packed package on every run, and `tests/site-agent-files.test.js` scans the
+  built site, for the colours, names and files in
+  `scripts/lib/retired-values.json` and for private material. The package may
+  have at most 2 MiB. An exception names one file, its values and a reason, and
+  fails when it matches nothing any more. `exports/` and the ports are reported
+  on every run. The `release` job, which passes `--tag`, fails on any hit there
+  and on any exception that names an end (`until`), also in a dry run.
 - **Pre-tag operator requirement:** the owner (`j3w1`) has signed
   `exports/parity/permanent-differences.md`.
 - **Pre-tag operator requirement:** the release-candidate site quality job
