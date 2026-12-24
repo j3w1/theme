@@ -315,7 +315,10 @@ description is refused otherwise:
   `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). Where the count
   belongs to the form, `changed` is a list of two different counts in the same order (A264). A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
-  rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
+  rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
+  checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
+  forms: 0 changed pixels then does not make the pin stale, any third form still fails, it is not allowed inside
+  `byRunnerClass` or beside a list of two v1.38 checksums (A255), and each further use needs its own ruling. Under Analyst ruling A126, a profile pin may instead hold
   `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
   the host kernel release string, e.g. `aws` from `7.0.0-1018-aws` or `azure` from `7.0.0-1020-azure`, logged in
   `environment.runnerClass` and in `summary.md` as `Runner class: <class> (kernel <release>).`), with at most one

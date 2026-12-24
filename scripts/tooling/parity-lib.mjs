@@ -637,6 +637,7 @@ export function validateComponent(spec, id, options = {}) {
       for (const [name, pin] of Object.entries(pins)) {
         const why = pixelPinProblem(name, pin, { requireV138Sha });
         if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
+        if (isOrZeroPin(pin) && entry.removalTrigger !== "permanent") fail(`allow entry "${entry.ruling}" pixels ${name}: orZero needs removalTrigger "permanent"`);
         // A pin its own scope excludes would never apply and never go stale (#193 a4.4).
         const pinned = parseProfileName(name);
         for (const key of ["width", "dpr", "scale", "touch"]) {
@@ -708,6 +709,7 @@ export const extractRulings = text => [...new Set(String(text ?? "").match(ANALY
 export const isNamedEntry = entry => entry?.kind === "named";
 export const isNotComparableEntry = entry => entry?.kind === "not-comparable";
 export const isRunnerClassPin = pin => plain(pin) && Object.hasOwn(pin, "byRunnerClass");
+export const isOrZeroPin = pin => plain(pin) && pin.orZero === true;
 export const isPassAtZeroPin = pin => plain(pin) && Object.keys(pin).length === 1 && pin.passAtZero === true;
 
 const RESERVED_RUNNER_CLASS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -861,10 +863,18 @@ function v138FormsProblem(pin) {
 }
 
 /** Validates one exact pixel pin (crop sizes, kitSha256, optional v138Sha256/changed/maxChannelDelta). */
-function singlePixelPinProblem(pin, { requireV138Sha = false, allowV138Forms = false } = {}) {
+function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = false, allowV138Forms = false } = {}) {
   if (!plain(pin)) return "must be a plain object";
-  const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key));
+  const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key) && !(allowOrZero && key === "orZero"));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
+  if (Object.hasOwn(pin, "orZero")) {
+    // A291: the capture is drawn in one of two exact forms, so the pin must name all of the second one.
+    if (pin.orZero !== true) return "orZero must be true";
+    const missing = ["v138Sha256", "kitSha256", "changed", "maxChannelDelta"].filter(key => pin[key] === undefined);
+    if (missing.length) return `orZero needs ${missing.join(", ")}`;
+    // A255's two v1.38 forms and A291's two kit forms were ruled one by one; together they would accept more.
+    if (Array.isArray(pin.v138Sha256)) return "orZero needs one v138Sha256, not a list";
+  }
   if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
   // The count alone does not pin the kit image (#193 a4.3): kitSha256 is required, changed is an extra pin.
   if (pin.kitSha256 === undefined) return "needs kitSha256";
@@ -926,7 +936,7 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   if (Object.hasOwn(pin, "byRunnerClass")) {
     return byRunnerClassPinProblem(pin);
   }
-  return singlePixelPinProblem(pin, { requireV138Sha, allowV138Forms: true });
+  return singlePixelPinProblem(pin, { requireV138Sha, allowOrZero: true, allowV138Forms: true });
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -2386,6 +2396,9 @@ function classifyAllowEntry(rawEntry, spec) {
     if (snap.pixels !== true && snap.pixels !== null) {
       if (!plain(snap.pixels) || !Object.values(snap.pixels).every(pin => plain(pin) && (
         !Object.hasOwn(pin, "byRunnerClass") || byRunnerClassPinProblem(pin) === null
+      ) && (
+        !Object.hasOwn(pin, "orZero") ||
+        (snap.removalTrigger === "permanent" && singlePixelPinProblem(pin, { allowOrZero: true }) === null)
       ))) {
         return { kind: "invalid", entry: null };
       }
@@ -3187,8 +3200,10 @@ export function judge(captures, allow, statesRun, options = {}) {
         problems.push(`Cannot pin a not-comparable capture: "${entry.ruling}" at ${name}`);
         continue;
       }
-      const ran = captures.some(capture => !captureFailed(capture) && !capture.notComparable && !capture.notApplicable && profileName(capture.profile) === name && applies(entry, capture));
-      if (ran && !usedPins.has(`${index} ${name}`)) {
+      const ran = captures.filter(capture => !captureFailed(capture) && !capture.notComparable && !capture.notApplicable && profileName(capture.profile) === name && applies(entry, capture));
+      // A291: 0 changed pixels is the other form of an orZero pin. A third form still leaves the pin stale.
+      if (isOrZeroPin(entry.pixels[name]) && ran.every(capture => capture.pixels.changed === 0)) continue;
+      if (ran.length && !usedPins.has(`${index} ${name}`)) {
         stale.push(entry);
         problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference at ${name}`);
       }

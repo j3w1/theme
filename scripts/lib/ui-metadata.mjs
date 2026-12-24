@@ -105,6 +105,7 @@ import {
   assetRowMetadata,
   fxConverterMetadata,
   fxRateMetadata,
+  priceChartMetadata,
   timeRangeMetadata,
   watchlistMetadata,
 } from "../../packages/ui/src/metadata/markets.ts";
@@ -184,7 +185,7 @@ const records = [
   {
     name: "J3Icon", ...iconMetadata,
     keyboard: "The decorative icon adds no tab stop. Put the accessible name on the control.",
-    accessibility: "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
+    accessibility: "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. v1.38's 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and its role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.",
   },
   {
     name: "J3Kbd", ...kbdMetadata,
@@ -708,6 +709,11 @@ const records = [
     name: "J3Watchlist", ...watchlistMetadata,
     keyboard: "Tab moves from the active J3Tabs market filter tab (ArrowLeft, ArrowRight, Home and End switch between Watchlist, Gainers, Losers and All with roving tabindex and a 1 px focus ring inset by 3 px) to each interactive J3AssetRow button in displayed order (Enter or Space emits select with a 1 px focus ring offset 2 px outward). In the error state, the J3ErrorState Retry button is reachable by Tab.",
     accessibility: "Framed market watchlist card on v5 canvas with a 1 px v5 control border and container-type inline-size. Summary tiles display public quotes without privacy masking. Omit private values or mask them before passing them to the watchlist. Displays up to three market summary tiles (3 columns above 300 px container width, collapsing to single-column rows at or below 300 px) with tabular figures and optional J3Status change pills, a filter bar pairing J3Tabs (named \"Market filter\") with a tabular freshness timestamp (color.v5.gold warning when stale), and filtered J3AssetRow items (Watchlist filters watched !== false, Gainers sorts positive changePct descending, Losers sorts negative changePct ascending, All shows every valid item). When the active tab has no matching items, renders the centred finance zero-state; loading delegates to a 3-line J3Skeleton with aria-busy and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+  },
+  {
+    name: "J3PriceChart", ...priceChartMetadata,
+    keyboard: "Tab moves through the View as table / View as chart J3Button toggle (1 px focus ring offset 2 px outward), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 1 px focus ring offset 2 px outward; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+    accessibility: "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). The chart reserves at least a third of its width for the series. It shortens price labels or omits labels that cannot fit. View as table shows a semantic HTML table without those abbreviations. Candlestick prices display four decimal places. Area prices display up to 15 decimal places. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets hover and drag state when the title, points array, mode, range or currency changes. Change the title to identify a new instrument when reusing the same points array. It renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
   },
   {
     name: "J3Ledger", ...ledgerMetadata,

@@ -27,7 +27,7 @@
   },
   "globals": {
     "background": "color.code.bg",
-    "foreground": "color.code.syntax.variable",
+    "foreground": "color.v5.syntax-plain",
     "caret": "color.code.caret",
     "selection": "color.code.selection-bg",
     "lineHighlight": "color.code.current-line",
@@ -40,69 +40,74 @@
     {
       "name": "Comment",
       "scope": "comment, punctuation.definition.comment",
-      "foreground": "color.code.syntax.comment",
+      "foreground": "color.v5.syntax-comment",
       "fontStyle": "italic"
     },
     {
       "name": "String",
-      "scope": "string, string.quoted, markup.raw.inline, markup.inline.raw",
-      "foreground": "color.code.hued.string"
+      "scope": "string, string.quoted, punctuation.definition.string, markup.raw.inline, markup.inline.raw",
+      "foreground": "color.v5.syntax-string"
     },
     {
       "name": "Number",
       "scope": "constant.numeric",
-      "foreground": "color.code.hued.number"
+      "foreground": "color.v5.syntax-number"
     },
     {
       "name": "Constant",
-      "scope": "constant.language, constant.other, support.constant, variable.other.constant",
-      "foreground": "color.code.hued.constant"
+      "scope": "constant.language, constant.other",
+      "foreground": "color.v5.syntax-number"
     },
     {
       "name": "Escape",
       "scope": "constant.character.escape, constant.character, string.regexp",
-      "foreground": "color.code.hued.escape",
+      "foreground": "color.v5.syntax-string",
       "fontStyle": "bold"
     },
     {
       "name": "Keyword",
       "scope": "keyword, keyword.control, storage, storage.type, storage.modifier",
-      "foreground": "color.code.syntax.keyword"
+      "foreground": "color.v5.syntax-keyword"
     },
     {
       "name": "Operator",
       "scope": "keyword.operator",
-      "foreground": "color.code.hued.operator"
+      "foreground": "color.v5.syntax-operator"
     },
     {
       "name": "Function",
       "scope": "entity.name.function, support.function, meta.function-call entity.name.function, variable.function",
-      "foreground": "color.code.hued.function"
+      "foreground": "color.v5.syntax-function"
     },
     {
       "name": "Variable",
-      "scope": "variable, variable.parameter, variable.other",
-      "foreground": "color.code.syntax.variable"
+      "scope": "variable, variable.parameter, variable.other, variable.other.constant, support.constant",
+      "foreground": "color.v5.syntax-plain"
     },
     {
       "name": "Type",
       "scope": "entity.name.type, entity.name.class, entity.other.inherited-class, support.type, support.class",
-      "foreground": "color.code.hued.type"
+      "foreground": "color.v5.syntax-type"
     },
     {
       "name": "Property",
-      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, entity.name.tag.yaml",
-      "foreground": "color.code.hued.property"
+      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, support.type.property-name, punctuation.support.type.property-name",
+      "foreground": "color.v5.syntax-property"
     },
     {
       "name": "Tag",
-      "scope": "entity.name.tag, punctuation.definition.tag",
-      "foreground": "color.code.syntax.tag"
+      "scope": "entity.name.tag, entity.name.tag.yaml",
+      "foreground": "color.v5.syntax-tag"
+    },
+    {
+      "name": "Bracket",
+      "scope": "meta.brace, punctuation.definition.block, punctuation.definition.parameters, punctuation.definition.arguments, punctuation.definition.dictionary, punctuation.definition.array, punctuation.section, punctuation.definition.tag",
+      "foreground": "color.v5.syntax-bracket"
     },
     {
       "name": "Attribute",
       "scope": "entity.other.attribute-name",
-      "foreground": "color.code.hued.attribute"
+      "foreground": "color.v5.syntax-property"
     },
     {
       "name": "Heading",
@@ -112,8 +117,8 @@
     },
     {
       "name": "Punctuation",
-      "scope": "punctuation, meta.brace",
-      "foreground": "color.code.syntax.punctuation"
+      "scope": "punctuation",
+      "foreground": "color.v5.syntax-punctuation"
     },
     {
       "name": "Invalid",
@@ -124,7 +129,7 @@
     {
       "name": "Deprecated",
       "scope": "invalid.deprecated",
-      "foreground": "color.code.syntax.deprecated"
+      "foreground": "color.v5.syntax-comment"
     },
     {
       "name": "Link",

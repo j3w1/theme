@@ -14,7 +14,7 @@
 				<key>background</key>
 				<string>#000000</string>
 				<key>foreground</key>
-				<string>#e99499</string>
+				<string>#d8bbbe</string>
 				<key>caret</key>
 				<string>#ffa2a7</string>
 				<key>selection</key>
@@ -39,7 +39,7 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#bd787d</string>
+				<string>#b06f73</string>
 				<key>fontStyle</key>
 				<string>italic</string>
 			</dict>
@@ -48,11 +48,11 @@
 			<key>name</key>
 			<string>String</string>
 			<key>scope</key>
-			<string>string, string.quoted, markup.raw.inline, markup.inline.raw</string>
+			<string>string, string.quoted, punctuation.definition.string, markup.raw.inline, markup.inline.raw</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#82d9a0</string>
+				<string>#7ee3a8</string>
 			</dict>
 		</dict>
 		<dict>
@@ -63,18 +63,18 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#e5c07b</string>
+				<string>#f2c672</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>name</key>
 			<string>Constant</string>
 			<key>scope</key>
-			<string>constant.language, constant.other, support.constant, variable.other.constant</string>
+			<string>constant.language, constant.other</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#e5c07b</string>
+				<string>#f2c672</string>
 			</dict>
 		</dict>
 		<dict>
@@ -85,7 +85,7 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#e5c07b</string>
+				<string>#7ee3a8</string>
 				<key>fontStyle</key>
 				<string>bold</string>
 			</dict>
@@ -98,7 +98,7 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#c7a0e8</string>
+				<string>#ff5e73</string>
 			</dict>
 		</dict>
 		<dict>
@@ -109,7 +109,7 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#e99499</string>
+				<string>#d4868b</string>
 			</dict>
 		</dict>
 		<dict>
@@ -127,11 +127,11 @@
 			<key>name</key>
 			<string>Variable</string>
 			<key>scope</key>
-			<string>variable, variable.parameter, variable.other</string>
+			<string>variable, variable.parameter, variable.other, variable.other.constant, support.constant</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#e99499</string>
+				<string>#d8bbbe</string>
 			</dict>
 		</dict>
 		<dict>
@@ -142,29 +142,40 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#78d4d4</string>
+				<string>#d9a6ff</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>name</key>
 			<string>Property</string>
 			<key>scope</key>
-			<string>variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, entity.name.tag.yaml</string>
+			<string>variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, support.type.property-name, punctuation.support.type.property-name</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#78d4d4</string>
+				<string>#ffa2a7</string>
 			</dict>
 		</dict>
 		<dict>
 			<key>name</key>
 			<string>Tag</string>
 			<key>scope</key>
-			<string>entity.name.tag, punctuation.definition.tag</string>
+			<string>entity.name.tag, entity.name.tag.yaml</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
 				<string>#f07178</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>Bracket</string>
+			<key>scope</key>
+			<string>meta.brace, punctuation.definition.block, punctuation.definition.parameters, punctuation.definition.arguments, punctuation.definition.dictionary, punctuation.definition.array, punctuation.section, punctuation.definition.tag</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#f73f35</string>
 			</dict>
 		</dict>
 		<dict>
@@ -175,7 +186,7 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#e5c07b</string>
+				<string>#ffa2a7</string>
 			</dict>
 		</dict>
 		<dict>
@@ -195,7 +206,7 @@
 			<key>name</key>
 			<string>Punctuation</string>
 			<key>scope</key>
-			<string>punctuation, meta.brace</string>
+			<string>punctuation</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -223,7 +234,7 @@
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
-				<string>#bd787d</string>
+				<string>#b06f73</string>
 			</dict>
 		</dict>
 		<dict>
