@@ -27,7 +27,7 @@ const items = [
 
 ## Usage
 
-Keep the current page open until the reader selects a result.
+Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset).
 
 ### Do and don't
 
@@ -80,6 +80,7 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
+- `--j3-docs-search-height`
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 

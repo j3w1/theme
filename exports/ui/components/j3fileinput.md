@@ -29,9 +29,9 @@ const single = ref<J3FileInputFile[]>([]);
       <strong>Multiple files</strong>
       <J3Switch v-model="dragging" label="Drag preview" />
     </J3Cluster>
-    <J3FileInput v-model="uploads" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple />
+    <J3FileInput v-model="uploads" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple style="max-width: none" />
     <h4>Single file</h4>
-    <J3FileInput v-model="single" accept=".png,.svg" :max-bytes="10485760" />
+    <J3FileInput v-model="single" accept=".png,.svg" :max-bytes="10485760" style="max-width: none" />
   </J3Stack>
 </template>
 ```
@@ -94,7 +94,7 @@ Import from `@j3w1/ui`.
 | `dragging` | `boolean` | No | `false` | Show the active drop area. |
 | `multiple` | `boolean` | No | `false` | Allow more than one selection. |
 | `progress` | `readonly number[]` | No | — | Current completion value. |
-| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `compact` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

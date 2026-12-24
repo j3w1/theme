@@ -24,7 +24,6 @@
       "lang": {
         "type": "string",
         "required": false,
-        "description": "Language of the supplied content.",
         "default": "vue"
       },
       "tabs": {

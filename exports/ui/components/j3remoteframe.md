@@ -87,7 +87,7 @@ Import from `@j3w1/ui`.
 | `quality` | `"good" \| "fair" \| "poor"` | No | — | Connection quality shown in the toolbar. |
 | `latency` | `number` | No | — | Round-trip time in milliseconds. |
 | `resolution` | `string` | No | — | Dimensions of the displayed screen. |
-| `step` | `string` | No | — | Increment between allowed values. |
+| `step` | `string` | No | — | — |
 | `reason` | `string` | No | — | Explanation for the current state. |
 | `status` | `string \| readonly string[]` | No | — | The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

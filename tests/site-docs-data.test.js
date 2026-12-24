@@ -14,6 +14,7 @@ import {
   findLeakedComponentSelectors,
   loadDocsData,
   splitExampleTabs,
+  versionDate,
 } from "../site/lib/docs-data.mjs";
 import { buildDetailedRoutes } from "../site/lib/routes.mjs";
 
@@ -283,4 +284,11 @@ test("docs-chrome.css passes A60, zero literal colours, zero 81.25%, and resolve
   for (const name of referencedVars) {
     assert.ok(declaredVars.has(name), `docs-chrome.css references unknown token ${name}`);
   }
+});
+
+test("Last updated is the changelog date of the shown version, or absent without one", () => {
+  const changelog = "## [Unreleased]\n\n## [5.0.0] - 2026-12-05\n\n## [4.0.0] - 2026-09-28\n";
+  assert.equal(versionDate(changelog, "4.0.0"), "Sep 28");
+  assert.equal(versionDate(changelog, "5.0.0"), "Dec 5");
+  assert.equal(versionDate(changelog, "5.0.0-alpha.0"), null);
 });

@@ -25,15 +25,17 @@ body {
   background: var(--color-v5-canvas);
 }
 
-/* Top bar: one 40 px row. */
+/* Top bar: one 40 px row with a line below it only. */
 .docs-bar {
+  --j3-app-bar-border-width: 0 0 var(--v5-size-hair);
+  --j3-docs-search-height: var(--v5-size-control-height);
   min-height: 40px;
 }
 
 .docs-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--v5-size-space-4);
+  gap: var(--v5-size-space-8);
   font-size: var(--v5-type-font-reading);
   font-weight: 700;
   color: var(--color-v5-heading);
@@ -405,6 +407,12 @@ body {
   max-width: 960px;
 }
 
+/* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
+.docs-gallery-body {
+  gap: 26px;
+  margin-top: calc(-1 * var(--v5-size-space-16));
+}
+
 .docs-gallery-nav {
   display: flex;
   flex-wrap: wrap;
@@ -422,6 +430,11 @@ body {
   background: var(--color-v5-canvas);
   font-size: var(--v5-type-font-panel);
   line-height: 18px;
+}
+
+/* A single control keeps its own width; panels, lists and tables fill the frame. */
+.docs-gallery-live > :is(a, button, kbd, span, svg) {
+  justify-self: start;
 }
 
 /* Each part of the combined scene draws its own frames. */
@@ -493,6 +506,7 @@ body {
   border-top: 1px solid var(--color-v5-line);
   margin-top: 32px;
   padding-top: var(--v5-size-space-12);
+  line-height: 18px;
 }
 
 .docs-footer-meta {
