@@ -218,6 +218,7 @@
 
   .j3-timeline.j3-timeline--steps > .j3-timeline-item + .j3-timeline-item {
     margin-left: 40px;
+    padding-left: 16px;
   }
 
   .j3-timeline.j3-timeline--steps > .j3-timeline-item + .j3-timeline-item::before {

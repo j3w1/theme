@@ -48,7 +48,10 @@ export default {
       v138: "#example .usage-spec[data-example=J3Timeline] > .j3-stack > .j3-timeline.j3-progress-nodes",
       kit,
       parts: { currentItem: ":scope > li:nth-child(2)", openItem: ":scope > li:nth-child(3)" },
+      // v1.38's docs page sets row-gap 0 on every list in its page sections (html:6533); the component's own gap is 8 px,
+      // as on the gallery page. The kit holder has no such page rule, so the state applies it.
       props: {
+        style: "row-gap: 0",
         current: "review",
         items: [
           { id: "tokens", label: "Tokens generated", meta: "j3w1 · Mon 11:10", state: "ok", stateLabel: "done" },

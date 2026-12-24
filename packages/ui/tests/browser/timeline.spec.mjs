@@ -86,6 +86,8 @@ test("J3Timeline progress nodes, meta rows, stepper connectors and day lanes mat
   // Horizontal stepper connectors and day-lane bar geometry.
   const stepper = root.locator("#tl-stepper");
   await expect(stepper).toHaveCSS("display", "flex");
+  await expect(stepper.locator("li").nth(0)).toHaveCSS("padding-left", "18px");
+  await expect(stepper.locator("li").nth(1)).toHaveCSS("padding-left", "16px");
   const connector = await stepper.locator("li").nth(1).evaluate((el) => {
     const s = getComputedStyle(el, "::before");
     return { width: s.width, borderTopColor: s.borderTopColor, borderTopWidth: s.borderTopWidth };
