@@ -98,6 +98,7 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-heading`
 - `--color-v5-hover`
+- `--color-v5-selected`
 - `--color-v5-text`
 
 ## Related

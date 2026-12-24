@@ -4,8 +4,8 @@ import type { ComponentMetadata } from "./component";
 
 export type { J3RouteLocation };
 
-// J3Breadcrumbs: the frozen v1.38 kit's trail (navigation.js J3Breadcrumbs). Collapsed middle levels are held and
-// arrive with J3Menu (C2-12); until then the trail always renders every level.
+// J3Breadcrumbs: the frozen v1.38 kit's trail (navigation.js J3Breadcrumbs). As in v1.38 the app
+// names the levels to collapse; the trail does not choose them by its width.
 
 /** One level of the trail. A string is a level with that label and no link. */
 export type J3BreadcrumbItem = string | {
@@ -15,6 +15,8 @@ export type J3BreadcrumbItem = string | {
   href?: string;
   /** A vue-router location: with $router on the app the level is a link whose plain left clicks call router.push(to); without a router a safe string is a plain link. */
   to?: J3RouteLocation;
+  /** Levels to collapse, in path order: they become one "…" button with a menu of them. label then names the button; href and to are not used. */
+  hidden?: readonly (string | { label?: string; href?: string; to?: J3RouteLocation })[];
 };
 
 export interface J3BreadcrumbsProps {
@@ -38,6 +40,8 @@ export const BREADCRUMBS = /* @__PURE__ */ Object.freeze({
   /** The J3Icon drawn between levels, and its size in pixels (v1.38 .j3-crumbs>svg). */
   separator: "right",
   separatorSize: 10,
+  /** The "…" button's name when its item has no label. */
+  more: (count: number) => `Show ${count} hidden ${count === 1 ? "level" : "levels"}`,
 });
 
 /** v1.38's label for a level (parts.js label). */
@@ -46,6 +50,11 @@ export function breadcrumbLabel(item: J3BreadcrumbItem | undefined): string {
   if (typeof item !== "object") return String(item);
   const named = item as { label?: unknown; title?: unknown; name?: unknown };
   return String(named.label ?? named.title ?? named.name ?? "");
+}
+
+/** The levels an item collapses, or undefined for an ordinary level. */
+export function breadcrumbHidden(item: J3BreadcrumbItem): readonly J3BreadcrumbItem[] | undefined {
+  return item != null && typeof item === "object" && Array.isArray(item.hidden) ? item.hidden : undefined;
 }
 
 export const breadcrumbsDefaults = {

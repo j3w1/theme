@@ -1201,7 +1201,7 @@ export const missingTime: J3RelativeTimeProps = {};
 export const skipLinkProps: J3SkipLinkProps = { href: "#main", label: "Skip to content", selectable: false };
 // @ts-expect-error J3SkipLink's label is text, not a node.
 export const skipLinkNode: J3SkipLinkProps = { label: 1 };
-export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { label: "Docs", to: { name: "docs" } }, { label: "Theme" }];
+export const breadcrumbItems: J3BreadcrumbItem[] = ["Home", { label: "Projects", href: "/projects" }, { label: "Docs", to: { name: "docs" } }, { hidden: ["Parts", { label: "Inputs", href: "/inputs" }] }, { label: "Theme" }];
 export const breadcrumbsProps: J3BreadcrumbsProps = { items: breadcrumbItems, selectable: "all" };
 // @ts-expect-error J3Breadcrumbs needs its items.
 export const breadcrumbsEmpty: J3BreadcrumbsProps = {};
