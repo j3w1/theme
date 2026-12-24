@@ -69,8 +69,8 @@ the page's root font size.
 code, tables, examples, charts and demos may be wider. J3Prose usually puts 12 px between paragraphs and
 blocks and 6 px between list items; bullets sit inside the text column. Docs pages add the page rhythm: an H2
 sits 32 px below the previous section, its title line 8 px under the text and the content 12 px under the
-line; an H3 has 24 px above and 8 px below, and an H4 or label 16 px above and 6 px below (no space above when
-it opens a section).
+line; an H3 has 24 px above and 8 px below. Two pages are closer: Scrollbars has 24 px between sections, and
+the API part of the Components overview 12 px above and below an H3.
 
 **Why:** a fixed measure and rhythm make long pages easy to read.
 
