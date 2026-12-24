@@ -46,6 +46,7 @@ import {
 } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
 import J3Checkbox from "./J3Checkbox.vue";
+import J3EmptyState from "./J3EmptyState.vue";
 import J3MessageBubble from "./J3MessageBubble.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3Skeleton from "./J3Skeleton.vue";
@@ -1603,9 +1604,9 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
           {{ latestAnnouncement }}
         </div>
 
-        <div v-if="!(messages?.length) && !loading" class="j3-message-list-empty">
-          <slot name="empty">No messages</slot>
-        </div>
+        <slot v-if="!(messages?.length) && !loading" name="empty">
+          <J3EmptyState title="No messages" />
+        </slot>
 
         <div
           ref="itemsRef"

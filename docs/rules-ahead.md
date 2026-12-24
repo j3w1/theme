@@ -15,7 +15,6 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | finance.kit | the Finance patterns page | #382 |
 | code.editor-pages | the six pages have short text but no specimens | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
-| content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | live component pages, gallery pages | #376 to #381, #682 |
 | docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |

@@ -64,13 +64,13 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `text` | `string` | No | — | Text to display. |
-| `shortcut` | `string` | No | — | — |
-| `open` | `boolean` | No | `false` | — |
+| `shortcut` | `string` | No | — | Key that triggers the control. It shows as a key cap after the text. |
+| `open` | `boolean` | No | `false` | Keep the tooltip shown, for example to change its text to Copied. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | The control that the tooltip describes. |
 
 ## Tokens
 

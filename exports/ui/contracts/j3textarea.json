@@ -67,19 +67,23 @@
       },
       "modelModifiers": {
         "type": "{ trim?: boolean; lazy?: boolean }",
-        "required": false
+        "required": false,
+        "description": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit."
       },
       "autocomplete": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Autofill hint for the browser, such as username or off."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name the value submits under in a form."
       },
       "inputmode": {
         "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
-        "required": false
+        "required": false,
+        "description": "Keyboard a phone shows when the default one does not fit."
       },
       "selectable": {
         "type": "boolean | \"all\"",

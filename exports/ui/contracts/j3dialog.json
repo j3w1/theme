@@ -36,11 +36,13 @@
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the dialog open on Escape and on a press outside it. The Close button still works.",
         "default": false
       },
       "busy": {
         "type": "boolean",
         "required": false,
+        "description": "Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work.",
         "default": false
       },
       "fullscreenMobile": {
@@ -119,7 +121,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-    "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.",
+    "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
     "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
     "doAndDont": {
       "do": [
@@ -152,7 +154,7 @@
       "j3hovercard",
       "scrollbar"
     ],
-    "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+    "change": null,
     "a11y": {
       "keys": [
         [

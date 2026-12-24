@@ -34,7 +34,8 @@
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text shown when there is no image source."
       },
       "disabled": {
         "type": "boolean",
@@ -57,7 +58,8 @@
         "description": "Emits the image or zoom request."
       },
       "error": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the image cannot be loaded."
       }
     },
     "methods": {},
