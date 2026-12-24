@@ -4,7 +4,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { J3Button, J3ButtonGroup, J3Popover, J3Provider } from "../src/index";
-import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
+import { headOf, PICKER_MAX_WIDTH, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
 const view = { x: 0, y: 0, width: 800, height: 600 };
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
@@ -75,6 +75,10 @@ it("is at least the trigger's width and at most 320 px less the margins", () => 
   expect(POPUP_MAX_WIDTH).toBe(320);
   expect(popupWidth({ width: 80 }, view)).toEqual({ margin: 6, min: 80, max: 320 });
   expect(popupWidth({ width: 80 }, { ...view, width: 300 })).toEqual({ margin: 6, min: 80, max: 288 });
+  expect(PICKER_MAX_WIDTH).toBe(360);
+  expect(popupWidth({ width: 80 }, view, PICKER_MAX_WIDTH)).toEqual({ margin: 6, min: 80, max: 360 });
+  expect(popupWidth({ width: 80 }, { ...view, width: 300 }, PICKER_MAX_WIDTH)).toEqual({ margin: 6, min: 80, max: 288 });
+  expect(popupWidth({ width: 400 }, view, PICKER_MAX_WIDTH)).toEqual({ margin: 6, min: 400, max: 400 });
   expect(popupWidth({ width: 400 }, view)).toEqual({ margin: 6, min: 400, max: 400 });
   // A trigger nearly as wide as the viewport narrows the margins so the panel still fits.
   expect(popupWidth({ width: 296 }, { ...view, width: 300 })).toEqual({ margin: 2, min: 296, max: 296 });
