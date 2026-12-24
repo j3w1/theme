@@ -48,6 +48,7 @@ const isPrivacyMasked = computed(() => {
 const tableView = ref(false);
 const activeIdx = ref(-1);
 const barsEl = ref<HTMLElement | null>(null);
+const inspectEl = ref<HTMLElement | null>(null);
 const isCoarse = ref(false);
 const hydrated = ref(false);
 const privacyGuardAttrs = computed<Record<string, string | undefined>>(() => ({
@@ -147,6 +148,13 @@ function onColKeydown(event: KeyboardEvent, index: number): void {
   navigation(event, index, buttons.length, (nextIndex) => {
     buttons[nextIndex]?.focus();
   });
+}
+
+// In a narrow card the readout's amounts scroll and take the focus, so it stays open while the focus is or goes there.
+function closeInspect(event?: FocusEvent): void {
+  const focus = event ? event.relatedTarget : document.activeElement;
+  if (focus instanceof Node && inspectEl.value?.contains(focus)) return;
+  activeIdx.value = -1;
 }
 
 function selectPeriod(period: J3CashFlowPeriod, index: number): void {
@@ -282,9 +290,9 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
                 v-bind="privacyGuardAttrs"
                 :aria-label="entry.ariaLabel"
                 @pointerenter="activeIdx = index"
-                @pointerleave="activeIdx = -1"
+                @pointerleave="closeInspect()"
                 @focus="activeIdx = index"
-                @blur="activeIdx = -1"
+                @blur="closeInspect($event)"
                 @keydown="onColKeydown($event, index)"
                 @click="selectPeriod(entry.period, index)"
               >
@@ -316,9 +324,9 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
               v-bind="privacyGuardAttrs"
               :aria-label="entry.ariaLabel"
               @pointerenter="activeIdx = index"
-              @pointerleave="activeIdx = -1"
+              @pointerleave="closeInspect()"
               @focus="activeIdx = index"
-              @blur="activeIdx = -1"
+              @blur="closeInspect($event)"
               @keydown="onColKeydown($event, index)"
               @click="selectPeriod(entry.period, index)"
             >
@@ -335,7 +343,7 @@ function selectPeriod(period: J3CashFlowPeriod, index: number): void {
           </div>
         </div>
 
-        <div v-if="activeEntry" class="j3-cash-flow-inspect" role="status">
+        <div v-if="activeEntry" ref="inspectEl" class="j3-cash-flow-inspect" role="status" @focusout="closeInspect($event)">
           <strong>{{ activeEntry.period.label }}</strong>
           <J3Money
             :amount="activeEntry.inVal"
