@@ -340,6 +340,8 @@ for (const kind of ["multiselect", "select"]) {
     component: "j3multiselect", category: "reflow", states: ["open"], variants: ["searchable"],
     note: "Chromium layout of a long anchored list (#586): the filter is outside the scroller, which keeps its scrolling to itself.",
   }), async ({ page }) => {
+    // The opening rise moves the list 2 px, so it is off while places are measured.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/tests/browser/harness.html");
     await page.evaluate(async (value) => {
       const { renderWidth } = await import("/tests/browser/multiselect.ts");
