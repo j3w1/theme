@@ -149,6 +149,7 @@ createApp({
           }),
           h(J3MessageBubble, { id: "mb-deleted", text: "Removed", own: true, state: "deleted", time: "10:32" }),
           h(J3MessageBubble, { id: "mb-system", system: true, text: "Ana created this group" }),
+          h(J3MessageBubble, { id: "mb-text-link", sender: "Ana", time: "10:33" }, () => ["See ", h("a", { href: "#mb-text-link" }, "the list"), "."]),
         ]),
         h("div", { style: "max-width: 480px; margin-top: 16px" }, [
           h(J3MessageList, {
