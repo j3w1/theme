@@ -50,4 +50,15 @@ p {
 .map-graph {
   min-width: 1260px;
 }
+
+/* v1.38 draws the map larger on touch, so that its cards are easy to press. */
+@media (pointer: coarse) {
+  .map-graph {
+    min-width: 1500px;
+  }
+
+  .map-graph :deep(.j3-graph) {
+    min-height: 720px;
+  }
+}
 </style>

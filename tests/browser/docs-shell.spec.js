@@ -142,10 +142,11 @@ test.describe("cards on links, with touch", () => {
       const own = `${origin}components/j3hovercard/`;
       await page.goto(own, { waitUntil: "networkidle" });
       const sample = page.getByRole("dialog", { name: "Token accent" });
-      for (const section of ["#examples", "#states"]) {
+      for (const section of ["#example", "#examples", "#states"]) {
         await page.locator(section).getByRole("link", { name: "--accent" }).tap();
         await expect(sample, section).toBeVisible();
         await expect(page).toHaveURL(own);
+        await expect.poll(() => sample.evaluate((card) => card.contains(document.activeElement)), section).toBe(true);
         await page.keyboard.press("Escape");
         await expect(sample, section).toHaveCount(0);
       }
@@ -1503,6 +1504,38 @@ test(
 );
 
 test(
+  "the fixed agents maps are larger on touch, and a stat's trend line keeps clear of its value",
+  scope(["default", "gallery-crown"], "Map sizes at 412 px with a mouse and as a touch phone; J3Stat's example at 360 and 412 px as a touch phone."),
+  async ({ browser }) => {
+    for (const [touch, size] of [[false, [1260, 550]], [true, [1500, 720]]]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        for (const [path, label] of [["gallery-graph/", "Agents map, scrolls sideways"], ["gallery-graph/#crown", "Crown layout, scrolls sideways"]]) {
+          await page.goto(origin + path, { waitUntil: "networkidle" });
+          const map = page.getByRole("region", { name: label }).locator(".j3-graph");
+          await expect(map).toBeVisible();
+          expect(await map.evaluate((el) => [el.offsetWidth, el.offsetHeight]), `${path} ${touch ? "touch" : "mouse"}`).toEqual(size);
+        }
+        if (!touch) continue;
+        for (const width of [360, 412]) {
+          await page.setViewportSize({ width, height: 915 });
+          await page.goto(`${origin}components/j3stat/`, { waitUntil: "networkidle" });
+          const room = await page.locator("#example .j3-stat").first().evaluate((stat) => {
+            const range = document.createRange();
+            range.selectNodeContents(stat.querySelector(".j3-stat-value"));
+            return stat.querySelector(".j3-sparkline svg").getBoundingClientRect().left - range.getBoundingClientRect().right;
+          });
+          expect(room, `${width} px`).toBeGreaterThan(4);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
   "a section address typed in the graph page's full-width view opens that section",
   scope(["gallery-crown"], "The address changes as it does when typed, without a click, at 1440 px. No screen reader."),
   async ({ page }) => {
@@ -1929,7 +1962,7 @@ test(
 
 test(
   "a still picture beside the main example is drawn in place and is not in Show code",
-  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens and hides the picture while it is open, and the code holds only the live example. J3DatePicker's picture hides too, J3TimePicker's stays."),
   async ({ page }) => {
     await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
     const frame = page.locator("#example .docs-example");
@@ -1940,15 +1973,33 @@ test(
     await expect(page.locator(":popover-open")).toHaveCount(0);
 
     // The scrim behind the panel is a popover as well, so only panels are counted.
+    // The open live panel takes the picture's place, and the frame keeps its height (A520).
+    const height = (await frame.boundingBox()).height;
     await frame.locator(".docs-example-live button").first().click();
     await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
+    await expect(still.locator(".j3-popover-panel")).toBeHidden();
+    expect((await frame.boundingBox()).height).toBe(height);
     await page.keyboard.press("Escape");
     await expect(page.locator(":popover-open")).toHaveCount(0);
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
 
     await frame.getByRole("button", { name: "Show code" }).click();
     const code = frame.locator(".j3-example-frame-code");
     await expect(code).toContainText("J3Popover");
     await expect(code).not.toContainText("Stage");
+
+    // J3TimePicker's picture is a second field beside the live one, so it stays.
+    for (const [id, stays] of [["j3datepicker", false], ["j3timepicker", true]]) {
+      await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+      const panel = page.locator("#example .docs-example > .docs-stage .j3-popover-panel").first();
+      await expect(panel, id).toBeVisible();
+      await page.locator("#example .docs-example-live button[aria-expanded]").first().click();
+      await expect(page.locator(".j3-popover-panel:popover-open"), id).toHaveCount(1);
+      await expect(panel, id).toBeVisible({ visible: stays });
+      await page.keyboard.press("Escape");
+      await expect(page.locator(":popover-open"), id).toHaveCount(0);
+      await expect(panel, id).toBeVisible();
+    }
   },
 );
 

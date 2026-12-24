@@ -33,6 +33,7 @@ const frame = (inner) =>
 const graph = (d) =>
   `<div class="j3-graph" style="position:relative;width:400px;height:200px"><svg width="400" height="200" style="position:absolute"><path class="j3-graph-edge" fill="none" stroke="${TEXT}" d="${d}"/></svg>
   ${[[0, 0], [150, 0], [300, 0]].map(([x, y]) => `<button class="j3-node-chip" style="position:absolute;left:${x}px;top:${y}px;width:80px;height:40px">n</button>`).join("")}</div>`;
+const pressArea = (d) => graph(d).replaceAll(">n</button>", '><span class="j3-node-chip-body" style="position:absolute;inset:4px">n</span></button>');
 
 const SR = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
 const light = (text) => `<div style="width:340px;color:#f4eeee">${text}</div>`;
@@ -84,6 +85,7 @@ const CASES = [
   ["colour-share", "a blue mark in a full-size J3Chart plot", "home", page_(plot(TEXT)), page_(plot("#005aff")), /Forbidden blue/],
   ["graph", "an edge through a node, away from its midpoint", "j3graph", page_(graph("M80 20H150")), page_(graph("M80 20H380V190H20")), /crosses a node box/],
   ["graph", "an edge that goes on inside its card's border", "j3graph", page_(graph("M81.006 20H151.006")), page_(graph("M81.006 20H156")), /crosses a node box/],
+  ["graph", "an edge inside the visible card where one in its larger press area passes", "j3graph", page_(pressArea("M80 20H153")), page_(pressArea("M80 20H160")), /crosses a node box/],
   ["stamp", "another version", "home", page_(stamps("5.0.0")), page_(stamps("5.0.0", "4.0.0")), /Version stamp 4\.0\.0/],
   ["colour-share", "a blue mark in J3PriceChart", "home", page_(price(TEXT)), page_(price("#005aff")), /Forbidden blue/],
 ];
