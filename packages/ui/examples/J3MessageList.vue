@@ -57,6 +57,11 @@ const transcript: J3MessageItem[] = [
   padding: 4px 0;
 }
 
+.thread > small,
+.older small {
+  line-height: 16px;
+}
+
 .older small {
   color: var(--color-v5-muted);
   font-size: 11px;
@@ -64,6 +69,8 @@ const transcript: J3MessageItem[] = [
 
 .line {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: flex-end;
   gap: 8px;
 }

@@ -5489,8 +5489,7 @@
         "j3terminal",
         "j3logviewer",
         "j3jsonviewer",
-        "j3diagnostics",
-        "components"
+        "j3diagnostics"
       ],
       "change": null,
       "a11y": {
@@ -5503,7 +5502,7 @@
       "name": "J3SheetViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Select cells or entire rows and columns in a read-only workbook.",
-      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.",
+      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.",
       "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
       "doAndDont": {
         "do": [
