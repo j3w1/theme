@@ -48,7 +48,7 @@ and excluded by the owner.
 
 Search result rows own their rest, hover and selected backgrounds. Their icon,
 label and detail containers inherit the row fill, avoiding separate overlapping
-rectangles. The selected row uses the approved dark-red selection role and the
+rectangles. The selected row uses the dark-red select role and the
 native red current-item indicator. Keyboard focus stays distinct from selection;
 the preview container retains native focusability. These CSS rules preserve
 Search input and navigation and add no script. A browser fixture verifies state
@@ -78,7 +78,7 @@ rose border. Other Search states and accessibility acceptance remain open.
 | Explorer chrome, native caption buttons and modern context menus | Pinned Explorer XAML styler with a transparent caption composition layer; exact-host native DWM caption adapter | Owner confirmed a black header and all three visible native white button symbols and accepted those symbols. Additional windows, maximized/inactive states and menu interaction coverage remain open |
 | Explorer native file list, navigation, Home, selection and scrollbars | Exact-version native theme/GDI adapter | Millisecond scrollbar flashes, DPI variants and runtime high-contrast switching remain open |
 | Explorer folder defaults, pins and dividers | Generated original closed/open folder ICOs; journaled current-user generic registrations and shell icon refresh; XAML divider mappings; exact-host navigation pin/state-image and separator paint adapters | Specialized and customized folder icons retain native registrations; pin silhouette, alpha and separator DPI width are preserved; live icon-cache, view and divider acceptance remains open |
-| Explorer drag-selection rectangle | Symbol-identified UIMarqueeSelector rooted at the actual Explorer UIItemsView; scoped cached-system-brush substitution, canonical red fill at 12% and themed border | Owner accepted the live red selection area with rose borders. Native solid border is a geometry deviation; other DPI and accessibility cases remain open |
+| Explorer drag-selection rectangle | Symbol-identified UIMarqueeSelector rooted at the actual Explorer UIItemsView; scoped cached-system-brush substitution, canonical red fill at 12% and themed border | Owner accepted the live red selection area with rose borders. Other DPI and accessibility cases remain open |
 | Explorer filename selection and selected-row outline | Scoped Edit selection and native ListView border color mappings | Border pixel regression passes; corrected live rename outline still needs acceptance |
 | Explorer outer preview backing | Exact-host native background erasure for the observed Explorer-owned solid-white container, using the existing canvas role | Native ownership/fallback regression; installed outer-backing appearance remains unassessed. The owner reports no preview stalls; earlier incomplete initialization traces are investigation limits, not an established current stall. Transient first-frame acceptance remains open |
 | PowerToys plain-text/code preview and loading controls | Exact-version, hash-checked Monaco template adapter and native loading palette | Owner confirmed loaded preview and loading control; this does not cover Markdown |
@@ -144,10 +144,10 @@ provider initialization and transient startup appearance remain unassessed.
 
 ## Shared adapters and their boundaries
 
-Search WebView rows and action buttons use the tertiary action palette with no
+Search WebView rows and action buttons use ordinary text on the canvas with no
 individual frame. Selected rows share one fill across their text and icon
 containers, category selection keeps an accent underline, and keyboard focus
-uses the canonical dashed control ring. Color and geometry values resolve from
+uses the 5.0 solid 1 px focus ring, inside clipped rows and the preview container. Color and geometry values resolve from
 roles. Non-token presentation declarations are limited to removing borders,
 shadows and background images, inheriting a row's fill, and choosing the
 specified ring/underline style;
@@ -298,8 +298,9 @@ write is restored; if restoration fails, navigation is refused. No document
 content, filename or URI is logged. Disabling/removal stops future styling;
 refresh an existing preview. PowerToys retains cleanup ownership of its files.
 
-Reading typography and spacing use canonical tokens, including 15/24 prose,
-20/28 H1, 16/24 H2, 13/18 lower headings, 13/19 code and a 72ch/680px maximum.
+Reading typography and spacing use canonical tokens, at a 16 px root: 13 px
+prose and code at line height 1.6, 22 px H1, 18 px H2 and 15 px lower headings at
+1.3, and a 72ch maximum.
 This changes presentation, not the Markdown parser or its feature set. Native
 regressions use synthetic HTML instead of redistributing upstream templates.
 Live sample checks are bounded observations, not approval of every document.
@@ -731,7 +732,7 @@ item paints still use part 27/states 1 and 3. The adapter previously admitted
 only the ordinary item, leaving the independent focus background gray.
 
 The native adapter now admits only the observed 26/1 combination under its
-existing popup-owner and DC checks. Neutral low-light fill uses the strong menu
+existing popup-owner and DC checks. Neutral low-light fill uses the
 hover role; the bright outline and its antialiasing use the focus-ring role.
 Black corners and nonneutral pixels survive. Other focus states, foreign owners,
 unsupported transforms and high contrast retain native drawing. Clipping and
@@ -824,7 +825,7 @@ and [BrushTransition duration](https://learn.microsoft.com/uwp/api/windows.ui.xa
 A read-only exact-host trace found white focus brushes and a gray
 ToolTipBackground in the Settings application dictionary. The Settings
 styler now adds its own resource overrides after the shared resource set.
-Native primary/outer focus uses the control-ring role and the inner
+Native primary/outer focus uses the focus role and the inner
 separator uses the black canvas. Tooltip background, foreground and border
 use the raised surface, ordinary rose text and overlay-border roles.
 The other four shell stylers retain their existing resource payloads.

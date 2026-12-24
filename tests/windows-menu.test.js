@@ -12,13 +12,13 @@ test('every supported shell host receives the common menu controls and resource 
  const mapping=await readJson('ports/windows/mapping.json');
  const tokens=await defaultTokens();
  assert.deepEqual(host.stylers.map(x=>x.id),ids);
- const expectedResources={MenuFlyoutPresenterBackground:'color.surface.raised',
-  MenuFlyoutPresenterBorderBrush:'color.border.overlay',MenuFlyoutSeparatorBackground:'color.border.divider',
-  MenuFlyoutItemForeground:'color.text.default',MenuFlyoutItemForegroundDisabled:'color.text.disabled',
-  MenuFlyoutItemBackground:'color.surface.raised',MenuFlyoutItemBackgroundPointerOver:'color.interaction.hover.bg-strong',
-  MenuFlyoutItemBackgroundPressed:'color.interaction.pressed.bg',MenuFlyoutItemBackgroundDisabled:'color.surface.raised',
-  MenuFlyoutSubItemBackgroundSubMenuOpened:'color.interaction.hover.bg-strong',
-  MenuFlyoutItemKeyboardAcceleratorTextForeground:'color.text.muted'};
+ const expectedResources={MenuFlyoutPresenterBackground:'color.v5.raised',
+  MenuFlyoutPresenterBorderBrush:'color.v5.control',MenuFlyoutSeparatorBackground:'color.v5.line',
+  MenuFlyoutItemForeground:'color.v5.text',MenuFlyoutItemForegroundDisabled:'color.v5.hint',
+  MenuFlyoutItemBackground:'color.v5.raised',MenuFlyoutItemBackgroundPointerOver:'color.v5.hover',
+  MenuFlyoutItemBackgroundPressed:'color.v5.select',MenuFlyoutItemBackgroundDisabled:'color.v5.raised',
+  MenuFlyoutSubItemBackgroundSubMenuOpened:'color.v5.hover',
+  MenuFlyoutItemKeyboardAcceleratorTextForeground:'color.v5.muted'};
  for(const [key,role]of Object.entries(expectedResources)){
   assert.equal(host.resources[key],role);
   assert.ok(mapping.mappings[role].includes('windhawk.resource.'+key));
@@ -51,8 +51,8 @@ test('every supported shell host receives the common menu controls and resource 
 
 test('shared menu states restore their unhovered color and preserve native interaction',async()=>{
  const host=await readJson('ports/windows/host.json');
- const expected={Normal:'color.surface.raised',PointerOver:'color.interaction.hover.bg-strong',
-  Pressed:'color.interaction.pressed.bg',Disabled:'color.surface.raised'};
+ const expected={Normal:'color.v5.raised',PointerOver:'color.v5.hover',
+  Pressed:'color.v5.select',Disabled:'color.v5.raised'};
  for(const type of ['MenuFlyoutItem','MenuFlyoutSubItem','ToggleMenuFlyoutItem']){
   const state=host.menuTargets.find(x=>x.target===type+' > Grid#LayoutRoot@CommonStates');
   assert.ok(state,type);
@@ -63,8 +63,8 @@ test('shared menu states restore their unhovered color and preserve native inter
  const sub=host.menuTargets.find(x=>x.target==='MenuFlyoutSubItem > Grid#LayoutRoot@CommonStates');
  assert.equal(sub.styles['Background@SubMenuOpened'],sub.styles['Background@PointerOver']);
  const frame=host.menuTargets.find(x=>x.target==='MenuFlyoutPresenter > Border');
- assert.equal(frame.styles.BorderBrush,'color.border.overlay');
- assert.equal(frame.styles.BorderThickness,'border.width.default');
+ assert.equal(frame.styles.BorderBrush,'color.v5.control');
+ assert.equal(frame.styles.BorderThickness,'v5.size.hair');
  assert.ok(!Object.keys(host.menuTargets.find(x=>x.target==='MenuFlyoutPresenter').styles).some(x=>x.startsWith('Border')),'one template-owned frame');
  const allowed=/^(?:Background(?:@(?:Normal|PointerOver|Pressed|Disabled|SubMenuOpened))?|Foreground|BorderBrush|BorderThickness|CornerRadius|Fill)$/;
  for(const rule of host.menuTargets.filter(x=>/^(?:MenuFlyout|ToggleMenuFlyout)/.test(x.target))){
@@ -81,12 +81,12 @@ test('taskbar app jump lists theme the shared shell container without command or
  const styler=host.stylers.find(x=>x.id==='windows-11-notification-center-styler');
  const payload=await readJson('ports/windows/dist/'+styler.id+'.json');
  const wanted={
-  'Border#JumpListRestyledAcrylic':{Background:'color.surface.raised',BorderBrush:'color.border.overlay',BorderThickness:'border.width.default',CornerRadius:'radius.none'},
-  'Border#JumpListAcrylic':{Background:'color.surface.raised',CornerRadius:'radius.none'},
-  'Grid#JumpListGrid':{Background:'color.surface.raised',CornerRadius:'radius.none'},
-  'Grid#SystemItemsContainer > Border':{Background:'color.surface.raised',CornerRadius:'radius.none'},
-  'Grid#SystemItemsContainer > Rectangle':{Fill:'color.border.divider'},
-  'JumpViewUI.JumpListCategoryHeaderControl > Grid > TextBlock#HeadingTextBlock':{Foreground:'color.text.muted'},
+  'Border#JumpListRestyledAcrylic':{Background:'color.v5.raised',BorderBrush:'color.v5.control',BorderThickness:'v5.size.hair',CornerRadius:'radius.none'},
+  'Border#JumpListAcrylic':{Background:'color.v5.raised',CornerRadius:'radius.none'},
+  'Grid#JumpListGrid':{Background:'color.v5.raised',CornerRadius:'radius.none'},
+  'Grid#SystemItemsContainer > Border':{Background:'color.v5.raised',CornerRadius:'radius.none'},
+  'Grid#SystemItemsContainer > Rectangle':{Fill:'color.v5.line'},
+  'JumpViewUI.JumpListCategoryHeaderControl > Grid > TextBlock#HeadingTextBlock':{Foreground:'color.v5.muted'},
  };
  for(const [target,styles]of Object.entries(wanted)){
   assert.deepEqual(styler.targets.find(x=>x.target===target)?.styles,styles,target);
@@ -95,13 +95,13 @@ test('taskbar app jump lists theme the shared shell container without command or
  for(const type of ['JumpViewUI.SystemItemListViewItem','JumpViewUI.JumpListListViewItem']){
   const control=styler.targets.find(x=>x.target===type);
   assert.equal(control.styles.CornerRadius,'radius.none');
-  assert.equal(control.styles.FocusVisualPrimaryBrush,'color.interaction.focus.ring');
-  assert.equal(control.styles.FocusVisualSecondaryBrush,'color.interaction.focus.ring-container');
+  assert.equal(control.styles.FocusVisualPrimaryBrush,'color.v5.focus');
+  assert.equal(control.styles.FocusVisualSecondaryBrush,'color.v5.bright');
   const states=styler.targets.find(x=>x.target===type+' > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder');
-  assert.equal(states.styles['Background@Normal'],'color.surface.raised');
-  assert.equal(states.styles['Background@PointerOver'],'color.interaction.hover.bg-strong');
-  assert.equal(states.styles['Background@Pressed'],'color.interaction.pressed.bg');
-  assert.equal(states.styles['Background@Selected'],'color.interaction.selection.bg');
+  assert.equal(states.styles['Background@Normal'],'color.v5.raised');
+  assert.equal(states.styles['Background@PointerOver'],'color.v5.hover');
+  assert.equal(states.styles['Background@Pressed'],'color.v5.select');
+  assert.equal(states.styles['Background@Selected'],'color.v5.select');
   assert.notEqual(states.styles['Background@PointerOver'],states.styles['Background@Normal']);
  }
  const rules=styler.targets.filter(x=>/JumpViewUI|JumpList|SystemItemsContainer/.test(x.target));

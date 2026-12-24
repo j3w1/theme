@@ -124,7 +124,7 @@ and hashes and fail closed (refuse):
    removed from all probes). The narrow gray strip at the right chevron of the
    Colors accent-colour expander header remains an unfixed limit. Remaining
    targeted Settings `controlStyles` probes (`Background` only using
-   `color.surface.default`; live re-confirmation on z11 decides whether each
+   `color.v5.strip`; live re-confirmation on z11 decides whether each
    stays):
    - `SystemSettings.View.CardView > StackPanel#BackgroundStackPanel`: unconfirmed probe for surface (a) Home `CardView` header/subtitle background panel based on log order only; live re-confirmation on z11 decides whether it stays.
    - `SystemSettings.View.RecommendedCard`: unconfirmed probe for surface (a) Home Recommended settings card control; live re-confirmation on z11 decides whether it stays.
@@ -644,7 +644,7 @@ reselect the file to refresh an existing preview. The normal install journal
 stages, enables, backs up and removes the adapter alongside the other stylers.
 
 Taskbar `Rectangle#BackgroundStroke`, present in the pinned upstream styler,
-now maps Fill to `color.border.divider`. It is independent of BackgroundFill.
+now maps Fill to `color.v5.line`. It is independent of BackgroundFill.
 This adds no line, changes no geometry and avoids leaving the host gray stroke.
 
 These source changes alone are not native visual acceptance. The earlier
@@ -724,11 +724,11 @@ hard-coded. The observed control is UIMarqueeSelector (control ID 0), rooted
 at UIItemsView's HWNDElement vtable with an actual CabinetWClass HWND.
 
 Only that control's background COLOR_HOTLIGHT query maps to
-`color.interaction.marquee`, and its border COLOR_HIGHLIGHT query maps to
-`color.interaction.drop-target`. Its observed GdiAlphaBlend background path uses
-constant opacity 85/255; the rendering scope substitutes the canonical 12%
+`color.v5.primary-hover` at 12% alpha, and its border COLOR_HIGHLIGHT query maps to
+`color.v5.active`. Its observed GdiAlphaBlend background path uses
+constant opacity 85/255; the rendering scope substitutes that 12%
 encoded as 31/255. Per-pixel alpha and other blend operations pass through.
-The native solid border remains a documented deviation from dashed geometry.
+The native border stays solid, as 5.0 draws it.
 
 The live paint trace also identifies a cached COLOR_HOTLIGHT system brush at
 the background's PATCOPY operation. A color query cannot recolor that cached
@@ -758,7 +758,7 @@ uses its specific `AddressBarControl` ancestor and tab-item fills keep their
 existing state mappings. No button, hit-test region, window style or command is
 removed or replaced.
 
-The native adapter applies `color.surface.canvas` and `color.text.default`
+The native adapter applies `color.v5.canvas` and `color.v5.text`
 through DWM caption/text attributes, with a nonmaterial backdrop. Its scope is
 top-level `CabinetWClass` windows owned by the injected Explorer process. New
 windows and theme/settings refreshes use the same path; unrelated application
@@ -791,11 +791,11 @@ and resources while excluding obsolete entries from the effective list.
 
 The recorded Explorer host draws the rename row outline through ListView part 1,
 selected state 3, and the navigation outline through TreeView part 1/state 3. Its three observed blue perimeter colors now map to
-`color.interaction.focus.ring`, retaining native geometry and antialiasing.
+`color.v5.focus`, retaining native geometry and antialiasing.
 The two-pixel perimeter restriction leaves the same colors inside the row
 untouched. Other states, colors, unrelated windows, unsupported transforms,
 drawing flags and high contrast pass through. This is a color adapter, not a
-replacement for native focus behavior; dashed geometry remains unsupported.
+replacement for native focus behavior; the native ring geometry stays.
 
 The hidden-window native regression checks the border and corner pixels,
 interior color preservation, other states, clipping, disabled passthrough and
@@ -816,10 +816,10 @@ Explorer window as context. It cannot select a window on another thread or
 extend the fallback to text, borders or glyphs. See Microsoft's
 [active-window contract](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getactivewindow).
 
-The owner-requested black canvas uses `color.surface.canvas`. Normal labels
-use `color.text.default`; disabled labels use `color.text.disabled`; hot
-items use `color.interaction.hover.bg-strong` and `color.text.link-hover`.
-Frames use `color.border.overlay` and separators use `color.border.divider`.
+The owner-requested black canvas uses `color.v5.canvas`. Normal labels
+use `color.v5.text`; disabled labels use `color.v5.hint`; hot
+items use `color.v5.hover` and `color.v5.heading`.
+Frames use `color.v5.control` and separators use `color.v5.line`.
 The native API does not distinguish pointer hover from keyboard hot state;
 both retain that host state, rather than inventing separate input behavior.
 Native geometry, ordering, icons, commands and return values are preserved.
@@ -830,7 +830,7 @@ is installed. Pixel/argument regressions are distinct from visual acceptance.
 
 On the recorded host, the classic Explorer popup frame queries Menu part 10,
 state 0, `TMT_FILLCOLORHINT` (3821). The scoped adapter maps this observed hint
-to `color.border.overlay`; its ordinary fill/text palette does not otherwise
+to `color.v5.control`; its ordinary fill/text palette does not otherwise
 admit color-hint properties. Unknown hints and parts, unrelated popup owners,
 disabled adapters and high-contrast mode retain the host value. The native
 offscreen regression covers these boundaries. This query trace explains the
@@ -842,7 +842,7 @@ The owner recording shows a modern flyout parent switching from the hover
 palette to gray when its child flyout opens. The Microsoft
 [MenuFlyoutSubItem template](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/MenuFlyout_themeresources.xaml)
 defines `SubMenuOpened` in `Grid#LayoutRoot`'s `CommonStates`. The Explorer
-mapping now keeps that state on `color.interaction.hover.bg`; Normal, Pressed
+mapping now keeps that state on `color.v5.hover`; Normal, Pressed
 and Disabled keep their separate mappings. This matches the already styled
 hover surface without replacing the flyout or changing its commands. Generated
 palette regression is distinct from live verification on the recorded host.
@@ -859,8 +859,8 @@ not every extension menu or keyboard/DPI/accessibility variant.
 
 ### Notification action buttons
 
-Toast action buttons (`Button#VerbButton`) use the canonical secondary-button
-palette. The native `ContentPresenter` owns `CommonStates`, as documented by the
+Toast action buttons (`Button#VerbButton`) use the 5.0 default-button colours:
+canvas fill, edge border, hover and select states. The native `ContentPresenter` owns `CommonStates`, as documented by the
 Microsoft [Button template](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Button_themeresources.xaml).
 Normal, PointerOver, Pressed and Disabled receive their approved fill, label
 and border roles. Native focus visuals retain their host behavior; no focus
@@ -872,7 +872,7 @@ already themed toast body; actual popup matching still needs live verification.
 
 Windhawk passes generated setter values to the Windows XAML parser. Color
 properties and resource variables therefore use native `#RRGGBB` or
-`#AARRGGBB`, including transparent secondary-button backgrounds. CSS `rgb()`
+`#AARRGGBB`, including the transparent subtle-button brush. CSS `rgb()`
 is not a native color and can cause the parser to reject a control's setters.
 The generator preserves RGB and rounds alpha to the nearest native 8-bit
 channel. This is output-format conversion, not a token-value change. The
@@ -1687,7 +1687,7 @@ item paints still use part 27/states 1 and 3. The adapter previously admitted
 only the ordinary item, leaving the independent focus background gray.
 
 The native adapter now admits only the observed 26/1 combination under its
-existing popup-owner and DC checks. Neutral low-light fill uses the strong menu
+existing popup-owner and DC checks. Neutral low-light fill uses the
 hover role; the bright outline and its antialiasing use the focus-ring role.
 Black corners and nonneutral pixels survive. Other focus states, foreign owners,
 unsupported transforms and high contrast retain native drawing. Clipping and
@@ -1837,8 +1837,8 @@ content wrapper. The previous j3w1 taskbar configuration supplied text colors
 and the main taskbar background only; it omitted those separate flyout surfaces.
 
 The taskbar mapping now assigns those known panels black, their outer frames
-the overlay border role, the tracks the control-boundary role and the active
-segments the active-border role. The existing native ListViewItemPresenter
+the control border role, the tracks the same control role and the active
+segments the active role. The existing native ListViewItemPresenter
 state properties map neutral, hovered, pressed and selected rows to the same
 canonical state ladder used by the other shell mappings. Inner picker backing
 is black without another frame. Native slider values, input-language selection,

@@ -79,13 +79,13 @@ test('Search web-style replacement terminates old selectors and leaves input beh
 });
 
 test('Search presentation cannot hide controls, accept scripts or substitute literal colors',()=>{
- const value=role=>{assert.equal(role,'color.surface.canvas');return '#000000';};
- const rule={target:'button',styles:{'background-color':'color.surface.canvas'},presentation:{'border-style':'none'}};
+ const value=role=>{assert.equal(role,'color.v5.canvas');return '#000000';};
+ const rule={target:'button',styles:{'background-color':'color.v5.canvas'},presentation:{'border-style':'none'}};
  assert.deepEqual(windowsWebContentStyles([rule],value),[{target:'button',styles:['background-color: #000000 !important','border-style: none !important']}]);
  for(const presentation of [{display:'none'},{position:'fixed'},{'background-image':'url(https://example.invalid)'},{'border-style':'none; color: white'},{'outline-style':'none'}])
   assert.throws(()=>windowsWebContentStyles([{...rule,presentation}],value),/Unsupported Search presentation/);
  assert.throws(()=>windowsWebContentStyles([{...rule,target:'button {} body'}],value),/Invalid Search selector/);
- assert.throws(()=>windowsWebContentStyles([{...rule,styles:{'color; display':'color.surface.canvas'}}],value),/Invalid Search style property/);
+ assert.throws(()=>windowsWebContentStyles([{...rule,styles:{'color; display':'color.v5.canvas'}}],value),/Invalid Search style property/);
  assert.deepEqual(windowsWebContentStyles([{target:'.suggestion .details',styles:{},presentation:{'background-color':'inherit'}}],value),[{target:'.suggestion .details',styles:['background-color: inherit !important']}]);
  assert.deepEqual(windowsWebContentStyles([{target:'.leftPill::before',styles:{},presentation:{content:'none'}}],value),[{target:'.leftPill::before',styles:['content: none !important']}]);
  for(const target of ['button','button::before','.title','.suggestion::before'])
@@ -550,50 +550,50 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
  const host=await readJson('ports/windows/host.json');
  const tokens=await defaultTokens();
  const settings=host.stylers.find(m=>m.id==='windows-11-settings-styler');
- const expected={SystemControlFocusVisualPrimaryBrush:'color.interaction.focus.ring',SystemControlFocusVisualSecondaryBrush:'color.surface.canvas',FocusStrokeColorOuterBrush:'color.interaction.focus.ring',FocusStrokeColorInnerBrush:'color.surface.canvas',ToolTipBackground:'color.surface.canvas',ToolTipForeground:'color.text.default',ToolTipBorderBrush:'color.border.overlay',ToolTipBackgroundBrush:'color.surface.canvas',ToolTipForegroundBrush:'color.text.default'};
- Object.assign(expected,{ProgressBarBackground:'color.interaction.pressed.bg',ProgressBarForeground:'color.action.primary.bg',ProgressBarBorderBrush:'color.border.control',ToggleSwitchContentForeground:'color.text.default',ToggleSwitchContentForegroundDisabled:'color.text.disabled',ToggleSwitchHeaderForeground:'color.text.default',ToggleSwitchHeaderForegroundDisabled:'color.text.disabled',ToggleSwitchKnobStrokeOn:'color.border.control'});
- for(const [suffix,off,on] of [['','color.surface.input','color.action.primary.bg'],['PointerOver','color.interaction.hover.bg','color.action.primary.hover-bg'],['Pressed','color.interaction.pressed.bg','color.action.primary.pressed-bg'],['Disabled','color.interaction.disabled.bg','color.interaction.disabled.bg']]){
+ const expected={SystemControlFocusVisualPrimaryBrush:'color.v5.focus',SystemControlFocusVisualSecondaryBrush:'color.v5.canvas',FocusStrokeColorOuterBrush:'color.v5.focus',FocusStrokeColorInnerBrush:'color.v5.canvas',ToolTipBackground:'color.v5.canvas',ToolTipForeground:'color.v5.text',ToolTipBorderBrush:'color.v5.control',ToolTipBackgroundBrush:'color.v5.canvas',ToolTipForegroundBrush:'color.v5.text'};
+ Object.assign(expected,{ProgressBarBackground:'color.v5.select',ProgressBarForeground:'color.v5.primary',ProgressBarBorderBrush:'color.v5.control',ToggleSwitchContentForeground:'color.v5.text',ToggleSwitchContentForegroundDisabled:'color.v5.hint',ToggleSwitchHeaderForeground:'color.v5.text',ToggleSwitchHeaderForegroundDisabled:'color.v5.hint',ToggleSwitchKnobStrokeOn:'color.v5.control'});
+ for(const [suffix,off,on] of [['','color.v5.canvas','color.v5.primary'],['PointerOver','color.v5.hover','color.v5.primary-hover'],['Pressed','color.v5.select','color.v5.primary'],['Disabled','color.v5.strip','color.v5.strip']]){
   expected['ToggleSwitchFillOff'+suffix]=off;expected['ToggleSwitchFillOn'+suffix]=on;
   for(const state of ['Off','On']){
-   expected['ToggleSwitchStroke'+state+suffix]=suffix==='Disabled'?'color.border.disabled':'color.border.control';
-   expected['ToggleSwitchKnobFill'+state+suffix]=suffix==='Disabled'?'color.text.disabled':state==='On'?'color.action.primary.text':'color.text.default';
+   expected['ToggleSwitchStroke'+state+suffix]=suffix==='Disabled'?'color.v5.line':'color.v5.control';
+   expected['ToggleSwitchKnobFill'+state+suffix]=suffix==='Disabled'?'color.v5.hint':state==='On'?'color.v5.bright':'color.v5.text';
   }
  }
  for(const [suffix,bg,fg]of [
-  ['','color.surface.raised','color.text.default'],
-  ['PointerOver','color.interaction.hover.bg-strong','color.text.default'],
-  ['Pressed','color.interaction.pressed.bg','color.text.default'],
-  ['Selected','color.interaction.selection.bg','color.interaction.selection.text'],
-  ['SelectedPointerOver','color.interaction.selection.bg','color.interaction.selection.text'],
-  ['SelectedPressed','color.interaction.selection.bg','color.interaction.selection.text'],
-  ['Disabled','color.surface.raised','color.text.disabled'],
-  ['SelectedDisabled','color.interaction.disabled.bg','color.text.disabled'],
+  ['','color.v5.raised','color.v5.text'],
+  ['PointerOver','color.v5.hover','color.v5.text'],
+  ['Pressed','color.v5.select','color.v5.text'],
+  ['Selected','color.v5.select','color.v5.heading'],
+  ['SelectedPointerOver','color.v5.select','color.v5.heading'],
+  ['SelectedPressed','color.v5.select','color.v5.heading'],
+  ['Disabled','color.v5.raised','color.v5.hint'],
+  ['SelectedDisabled','color.v5.strip','color.v5.hint'],
  ]){
   expected['ListViewItemBackground'+suffix]=bg;
   expected['ListViewItemForeground'+suffix]=fg;
  }
- Object.assign(expected,{NavigationViewDefaultPaneBackground:'color.surface.canvas',NavigationViewExpandedPaneBackground:'color.surface.canvas',NavigationViewTopPaneBackground:'color.surface.canvas',NavigationViewSelectionIndicatorForeground:'color.border.selected-indicator',NavigationViewItemSeparatorForeground:'color.border.divider',NavigationViewItemHeaderForeground:'color.text.muted'});
+ Object.assign(expected,{NavigationViewDefaultPaneBackground:'color.v5.canvas',NavigationViewExpandedPaneBackground:'color.v5.canvas',NavigationViewTopPaneBackground:'color.v5.canvas',NavigationViewSelectionIndicatorForeground:'color.v5.active',NavigationViewItemSeparatorForeground:'color.v5.line',NavigationViewItemHeaderForeground:'color.v5.muted'});
  for(const [suffix,bg,fg]of [
-  ['','color.surface.canvas','color.text.default'],
-  ['PointerOver','color.interaction.hover.bg','color.text.default'],
-  ['Pressed','color.interaction.pressed.bg','color.text.muted'],
-  ['Disabled','color.interaction.disabled.bg','color.text.disabled'],
+  ['','color.v5.canvas','color.v5.text'],
+  ['PointerOver','color.v5.hover','color.v5.text'],
+  ['Pressed','color.v5.select','color.v5.muted'],
+  ['Disabled','color.v5.strip','color.v5.hint'],
   ...['Checked','Selected'].flatMap(selected=>[
-   [selected,'color.interaction.selection.bg','color.interaction.selection.text'],
-   [selected+'PointerOver','color.interaction.selection.bg','color.interaction.selection.text'],
-   [selected+'Pressed','color.interaction.selection.bg','color.interaction.selection.text'],
-   [selected+'Disabled','color.interaction.disabled.bg','color.text.disabled'],
+   [selected,'color.v5.select','color.v5.heading'],
+   [selected+'PointerOver','color.v5.select','color.v5.heading'],
+   [selected+'Pressed','color.v5.select','color.v5.heading'],
+   [selected+'Disabled','color.v5.strip','color.v5.hint'],
   ]),
  ]){
   expected['NavigationViewItemBackground'+suffix]=bg;
   expected['NavigationViewItemForeground'+suffix]=fg;
  }
  const cardLayerBrushes={
-  CardBackgroundFillColorDefaultBrush:'color.surface.default',
-  CardBackgroundFillColorSecondaryBrush:'color.surface.raised',
-  CardStrokeColorDefaultBrush:'color.border.divider',
-  LayerFillColorDefaultBrush:'color.surface.default',
-  LayerOnMicaBaseAltFillColorDefaultBrush:'color.surface.canvas',
+  CardBackgroundFillColorDefaultBrush:'color.v5.strip',
+  CardBackgroundFillColorSecondaryBrush:'color.v5.raised',
+  CardStrokeColorDefaultBrush:'color.v5.line',
+  LayerFillColorDefaultBrush:'color.v5.strip',
+  LayerOnMicaBaseAltFillColorDefaultBrush:'color.v5.canvas',
  };
  Object.assign(expected,cardLayerBrushes);
  assert.deepEqual(settings.resources,expected);
@@ -626,27 +626,27 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
 test('shell tooltips override the standard template frame without changing content or input',async()=>{
  const host=await readJson('ports/windows/host.json'),tokens=await defaultTokens();
  for(const resources of [host.calculator.resources,host.winuiChromeResources]){
-  for(const key of ['ToolTipBackground','ToolTipBackgroundBrush'])assert.equal(resources[key],'color.surface.canvas');
-  for(const key of ['ToolTipForeground','ToolTipForegroundBrush'])assert.equal(resources[key],'color.text.default');
-  assert.equal(resources.ToolTipBorderBrush,'color.border.overlay');
+  for(const key of ['ToolTipBackground','ToolTipBackgroundBrush'])assert.equal(resources[key],'color.v5.canvas');
+  for(const key of ['ToolTipForeground','ToolTipForegroundBrush'])assert.equal(resources[key],'color.v5.text');
+  assert.equal(resources.ToolTipBorderBrush,'color.v5.control');
  }
  for(const mod of host.stylers){
   const payload=await readJson('ports/windows/dist/'+mod.id+'.json');
   for(const target of ['ToolTip','ToolTip > ContentPresenter#LayoutRoot']){
    const frame=payload.controlStyles.find(rule=>rule.target===target);
    assert.ok(frame,target+' in '+mod.id);
-   assert.ok(frame.styles.includes('Background='+tokens['color.surface.canvas'].css));
-   assert.ok(frame.styles.includes('Foreground='+tokens['color.text.default'].css));
-   assert.ok(frame.styles.includes('BorderBrush='+tokens['color.border.overlay'].css));
+   assert.ok(frame.styles.includes('Background='+tokens['color.v5.canvas'].css));
+   assert.ok(frame.styles.includes('Foreground='+tokens['color.v5.text'].css));
+   assert.ok(frame.styles.includes('BorderBrush='+tokens['color.v5.control'].css));
    assert.ok(frame.styles.includes('BorderThickness=1'));
    assert.ok(frame.styles.includes('CornerRadius=0'));
    for(const value of frame.styles)assert.doesNotMatch(value,/^(?:Content|ContentTemplate|ContentTransitions|IsOpen|Placement|OpenDelay|CloseDelay|Visibility|Width|Height|Padding|Margin|IsHitTestVisible|IsTabStop|UseSystemFocusVisuals)=/);
   }
  }
  for(const prefix of ['ControlFillColor','SubtleFillColor']){
-  assert.equal(host.resources[prefix+'SecondaryBrush'],'color.interaction.hover.bg');
-  assert.equal(host.resources[prefix+'TertiaryBrush'],'color.interaction.pressed.bg');
-  assert.equal(host.resources[prefix+'DisabledBrush'],'color.interaction.disabled.bg');
+  assert.equal(host.resources[prefix+'SecondaryBrush'],'color.v5.hover');
+  assert.equal(host.resources[prefix+'TertiaryBrush'],'color.v5.select');
+  assert.equal(host.resources[prefix+'DisabledBrush'],'color.v5.strip');
  }
 });
 
@@ -658,8 +658,8 @@ test('Settings custom navigation frame overrides its native pointer states while
  const frame=payload.controlStyles.find(rule=>rule.target===target);
  assert.ok(frame,'Settings owns a custom navigation template, independent of global resource aliases');
  for(const [state,role]of [
-  ['Normal','color.surface.canvas'],['PointerOver','color.interaction.hover.bg'],['Pressed','color.interaction.pressed.bg'],
-  ['Selected','color.interaction.selection.bg'],['PointerOverSelected','color.interaction.selection.bg'],['PressedSelected','color.interaction.selection.bg'],
+  ['Normal','color.v5.canvas'],['PointerOver','color.v5.hover'],['Pressed','color.v5.select'],
+  ['Selected','color.v5.select'],['PointerOverSelected','color.v5.select'],['PressedSelected','color.v5.select'],
  ]){
   assert.ok(frame.styles.includes('Background@'+state+'='+tokens[role].css),state);
   assert.ok(mapping.mappings[role].includes(id+' | '+target+' | Background@'+state));
@@ -701,13 +701,13 @@ test('Settings surface probes add only the five Background-only controlStyles ru
  assert.deepEqual(settings.targets.map(rule=>rule.target),[...baselineTargets,...probeTargets]);
  assert.deepEqual(payload.controlStyles.map(rule=>rule.target),[...host.menuTargets.map(rule=>rule.target),...baselineTargets,...probeTargets]);
  assert.ok(!payload.controlStyles.some(entry=>entry.target==='SystemSettings.View.CardView'),'Plain CardView probe must stay removed');
- const expectedStyles=['Background='+tokens['color.surface.default'].css];
+ const expectedStyles=['Background='+tokens['color.v5.strip'].css];
  for(const target of probeTargets){
   const rule=payload.controlStyles.find(entry=>entry.target===target);
   assert.ok(rule,'Missing probe rule '+target);
   assert.deepEqual(rule.styles,expectedStyles,'Unexpected styles for '+target);
-  assert.ok(mapping.mappings['color.surface.default'].includes(id+' | '+target+' | Background'));
-  assert.ok(!mapping.mappings['color.border.divider'].includes(id+' | '+target+' | BorderBrush'));
+  assert.ok(mapping.mappings['color.v5.strip'].includes(id+' | '+target+' | Background'));
+  assert.ok(!mapping.mappings['color.v5.line'].includes(id+' | '+target+' | BorderBrush'));
   for(const mod of host.stylers.filter(mod=>mod.id!==id))
    assert.ok(!mod.targets.some(entry=>entry.target===target),'Settings probe leaked into '+mod.id+': '+target);
  }
@@ -736,19 +736,19 @@ test('Calculator uses an exact package and separate primary, disabled and intera
  assert.equal(host.calculator.packageFullName,'Microsoft.WindowsCalculator_11.2607.0.0_x64__8wekyb3d8bbwe');
  assert.equal(host.calculator.buttonStyleTarget,'CalculatorApp.Controls.CalculatorButton, CalculatorApp, Version=11.2607.0.0, Culture=neutral, PublicKeyToken=null');
  const roles=host.calculator.resources;
- assert.equal(roles.CalcButtonTextFillColorDefaultBrush,'color.text.default');
- assert.equal(roles.CalcButtonTextFillColorDisabledBrush,'color.text.disabled');
- assert.equal(roles.CalcButtonFillColorHoverBrush,'color.interaction.hover.bg');
- assert.equal(roles.CalcButtonFillColorPressedBrush,'color.interaction.pressed.bg');
- assert.equal(roles.AccentFillColorDefaultBrush,'color.action.primary.bg');
- assert.equal(roles.TextOnAccentFillColorPrimaryBrush,'color.text.bright');
- assert.equal(roles.NavigationViewItemBackgroundSelected,'color.interaction.selection.bg');
- assert.equal(roles.NavigationViewItemForegroundSelected,'color.interaction.selection.text');
- assert.equal(roles.NavigationViewItemBackgroundPointerOver,'color.interaction.hover.bg');
- assert.equal(roles.NavigationViewItemBackgroundPressed,'color.interaction.pressed.bg');
- assert.equal(roles.NavigationViewItemBackgroundDisabled,'color.interaction.disabled.bg');
- assert.equal(roles.NavigationViewItemForegroundDisabled,'color.text.disabled');
- assert.equal(roles.NavigationViewItemSeparatorForeground,'color.border.divider');
+ assert.equal(roles.CalcButtonTextFillColorDefaultBrush,'color.v5.text');
+ assert.equal(roles.CalcButtonTextFillColorDisabledBrush,'color.v5.hint');
+ assert.equal(roles.CalcButtonFillColorHoverBrush,'color.v5.hover');
+ assert.equal(roles.CalcButtonFillColorPressedBrush,'color.v5.select');
+ assert.equal(roles.AccentFillColorDefaultBrush,'color.v5.primary');
+ assert.equal(roles.TextOnAccentFillColorPrimaryBrush,'color.v5.bright');
+ assert.equal(roles.NavigationViewItemBackgroundSelected,'color.v5.select');
+ assert.equal(roles.NavigationViewItemForegroundSelected,'color.v5.heading');
+ assert.equal(roles.NavigationViewItemBackgroundPointerOver,'color.v5.hover');
+ assert.equal(roles.NavigationViewItemBackgroundPressed,'color.v5.select');
+ assert.equal(roles.NavigationViewItemBackgroundDisabled,'color.v5.strip');
+ assert.equal(roles.NavigationViewItemForegroundDisabled,'color.v5.hint');
+ assert.equal(roles.NavigationViewItemSeparatorForeground,'color.v5.line');
  // Scientific CaptionToggleButtonStyle inherits the framework state resources.
  // Keep its full native ladder aligned with the shared app-chrome contract.
  const toggleRoles=Object.entries(host.winuiChromeResources).filter(([key])=>key.startsWith('ToggleButton'));
@@ -943,7 +943,7 @@ test('Explorer submenu stays on the hover palette while its child flyout is open
   const submenu=config.controlStyles.find(x=>x.target===target);
   assert.ok(submenu,target);
   const value=name=>submenu.styles.find(s=>s.startsWith(`${name}=`))?.split('=').slice(1).join('=');
-  const role=tokens[target.startsWith('MenuFlyout')?'color.interaction.hover.bg-strong':'color.interaction.hover.bg'];
+  const role=tokens['color.v5.hover'];
   assert.equal(value(`Background@${opened}`),windowsStyleValue(`Background@${opened}`,{type:role.type,resolved:role.value}),target);
   assert.equal(value(`Background@${opened}`),value(`Background@${hover}`),target);
   assert.notEqual(value(`Background@${opened}`),value(`Background@${normal}`),target);
@@ -958,15 +958,15 @@ test('toast actions use the secondary palette across native states without chang
  const presenter=payload.controlStyles.find(t=>t.target==='Button#VerbButton > ContentPresenter@CommonStates');
  const expected=(key,role)=>`${key}=${windowsStyleValue(key,{type:tokens[role].type,resolved:tokens[role].value})}`;
  for(const [state,bg,fg,border] of [
-  ['Normal','color.action.secondary.bg','color.action.secondary.text','color.action.secondary.border'],
-  ['PointerOver','color.action.secondary.hover-bg','color.action.secondary.text','color.action.secondary.border'],
-  ['Pressed','color.action.secondary.pressed-bg','color.action.secondary.text','color.border.active'],
-  ['Disabled','color.interaction.disabled.bg','color.text.disabled','color.border.disabled'],
+  ['Normal','color.v5.canvas','color.v5.bright','color.v5.edge'],
+  ['PointerOver','color.v5.hover','color.v5.bright','color.v5.edge'],
+  ['Pressed','color.v5.select','color.v5.bright','color.v5.active'],
+  ['Disabled','color.v5.strip','color.v5.hint','color.v5.line'],
  ]){
   for(const [key,role] of [['Background',bg],['Foreground',fg],['BorderBrush',border]])
    assert.ok(presenter.styles.includes(expected(`${key}@${state}`,role)),`${key}@${state}`);
  }
- assert.ok(button.styles.includes(expected('Foreground','color.action.secondary.text')));
+ assert.ok(button.styles.includes(expected('Foreground','color.v5.bright')));
  for(const entry of [button,presenter])for(const style of entry.styles)
   assert.doesNotMatch(style,/^(?:Content|Text|Command|IsEnabled|Width|Height|MinWidth|MinHeight|Padding|Margin|BorderThickness|UseSystemFocusVisuals)=/);
 });
@@ -1573,7 +1573,7 @@ test('failed Full lock-screen acceptance remains unaccepted and mismatch Guard o
 
 test('compact cursors use a black body and canonical red edge with visible bounded hotspots',async()=>{
  const tokens=await defaultTokens();
- const black=tokens['color.surface.canvas'].css,red=tokens['color.border.active'].css;
+ const black=tokens['color.v5.canvas'].css,red=tokens['color.v5.active'].css;
  const colors=new Set([black,red]);
  for(const name of CURSOR_NAMES){
   const b=fs.readFileSync(path.join(source,`dist/j3w1-${name.toLowerCase()}.cur`));
@@ -1603,7 +1603,7 @@ test('Start geometry and font values use XAML syntax without changing layout or 
  const acrylic=payload.controlStyles.find(t=>t.target==='Border#AcrylicBorder');
  assert.ok(acrylic.styles.includes('CornerRadius=0'));
  assert.ok(acrylic.styles.includes('BorderThickness=1'));
- assert.ok(acrylic.styles.includes('BorderBrush='+tokens['color.border.overlay'].css));
+ assert.ok(acrylic.styles.includes('BorderBrush='+tokens['color.v5.control'].css));
  const fonts=all.filter(t=>t.styles.some(s=>s.startsWith('FontFamily=')));
  assert.ok(fonts.length>0);
  for(const t of fonts){assert.match(t.target,/^TextBlock#[A-Za-z]+$/);assert.ok(t.styles.includes('FontFamily=Hack Nerd Font'));}
@@ -1635,8 +1635,8 @@ test('notification styling preserves content, layout and native focus without ne
  for(const target of ['Border#ItemOpaquePlating'])
   assert.ok(!styles(target).some(s=>s.startsWith('Border')), 'cards must not acquire nested frames');
  const calendar=styles('CalendarView');
- assert.ok(calendar.includes('CalendarItemForeground='+tokens['color.text.default'].css));
- assert.ok(calendar.includes('TodayForeground='+tokens['color.text.bright'].css));
+ assert.ok(calendar.includes('CalendarItemForeground='+tokens['color.v5.text'].css));
+ assert.ok(calendar.includes('TodayForeground='+tokens['color.v5.bright'].css));
  for(const {target,styles:values} of payload.controlStyles)for(const value of values){
   if(/^FocusVisual(?:Primary|Secondary)Brush=/.test(value)){
    // Jump-list focus keeps the native focus geometry and behavior; only its
@@ -1696,7 +1696,7 @@ test('standalone toast variants use black surfaces with one outer frame',async()
  const tokens=await defaultTokens();
  for(const target of ['Border#ToastBackgroundBorder','Border#ToastBackgroundBorder2']){
   const styles=payload.controlStyles.find(t=>t.target===target).styles;
-  for(const value of ['Background=#000000','BorderThickness=1','BorderBrush='+tokens['color.border.overlay'].css,'CornerRadius=0'])assert.ok(styles.includes(value));
+  for(const value of ['Background=#000000','BorderThickness=1','BorderBrush='+tokens['color.v5.control'].css,'CornerRadius=0'])assert.ok(styles.includes(value));
  }
 });
 
@@ -1739,7 +1739,7 @@ test('preview adapter is pinned and journaled; taskbar edge uses the canonical d
  fs.appendFileSync(file,'// corrupt source');
  assert.match(f.run('Apply',f.args).stderr,/Missing verified mod source/);
  const taskbar=read(path.join(source,'dist/windows-11-taskbar-styler.json'));
- assert.deepEqual(taskbar.controlStyles.find(t=>t.target==='Rectangle#BackgroundStroke').styles,['Fill='+tokens['color.border.divider'].css]);
+ assert.deepEqual(taskbar.controlStyles.find(t=>t.target==='Rectangle#BackgroundStroke').styles,['Fill='+tokens['color.v5.line'].css]);
 });
 
 test('Markdown adapter settings and source follow setup update, Test and rollback',t=>{
@@ -1943,14 +1943,14 @@ test('composite button resource ladders cover hover exit, split halves and check
  const mapping=await readJson('ports/windows/mapping.json');
  const shared=host.winuiChromeResources,calculator=host.calculator.resources;
  const ladders={
-  '':['color.surface.canvas','color.text.default','color.border.control'],
-  PointerOver:['color.interaction.hover.bg','color.text.default','color.border.active'],
-  Pressed:['color.interaction.pressed.bg','color.text.default','color.border.active'],
-  Disabled:['color.interaction.disabled.bg','color.text.disabled','color.border.disabled'],
-  Checked:['color.interaction.selection.bg','color.interaction.selection.text','color.border.active'],
-  CheckedPointerOver:['color.interaction.selection.bg','color.interaction.selection.text','color.border.active'],
-  CheckedPressed:['color.interaction.pressed.bg','color.text.default','color.border.active'],
-  CheckedDisabled:['color.interaction.disabled.bg','color.text.disabled','color.border.disabled'],
+  '':['color.v5.canvas','color.v5.text','color.v5.control'],
+  PointerOver:['color.v5.hover','color.v5.text','color.v5.active'],
+  Pressed:['color.v5.select','color.v5.text','color.v5.active'],
+  Disabled:['color.v5.strip','color.v5.hint','color.v5.line'],
+  Checked:['color.v5.select','color.v5.heading','color.v5.active'],
+  CheckedPointerOver:['color.v5.select','color.v5.heading','color.v5.active'],
+  CheckedPressed:['color.v5.select','color.v5.text','color.v5.active'],
+  CheckedDisabled:['color.v5.strip','color.v5.hint','color.v5.line'],
  };
  for(const family of ['SubtleButton','SplitButton'])for(const [state,roles]of Object.entries(ladders)){
   if(family==='SubtleButton'&&state.startsWith('Checked'))continue;
@@ -1961,11 +1961,11 @@ test('composite button resource ladders cover hover exit, split halves and check
   }
  }
  for(const palette of [shared,calculator]){
-  assert.equal(palette.SplitButtonInAppBarUnfocusedPointerOver,'color.interaction.pressed.bg');
-  assert.equal(palette.SplitButtonBorderBrushDivider,'color.border.divider');
-  assert.equal(palette.SplitButtonBorderBrushCheckedDivider,'color.border.divider');
-  assert.equal(palette.ButtonBackgroundDisabled,'color.interaction.disabled.bg');
-  for(const state of ['','PointerOver','Pressed'])assert.equal(palette['DropDownButtonForegroundSecondary'+state],'color.text.muted');
+  assert.equal(palette.SplitButtonInAppBarUnfocusedPointerOver,'color.v5.select');
+  assert.equal(palette.SplitButtonBorderBrushDivider,'color.v5.line');
+  assert.equal(palette.SplitButtonBorderBrushCheckedDivider,'color.v5.line');
+  assert.equal(palette.ButtonBackgroundDisabled,'color.v5.strip');
+  for(const state of ['','PointerOver','Pressed'])assert.equal(palette['DropDownButtonForegroundSecondary'+state],'color.v5.muted');
   assert.ok(!Object.keys(palette).some(key=>key.startsWith('DropDownButtonBackground')),'dropdown background belongs to the inherited button template');
  }
 });
@@ -1975,15 +1975,15 @@ test('native slider templates retain accent semantics and brush-only resource ty
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
  const shared=host.winuiChromeResources;
  // Thumb and filled track are native range accents, including their state exits.
- const states={'':'color.action.primary.bg',PointerOver:'color.action.primary.hover-bg',Pressed:'color.action.primary.pressed-bg',Disabled:'color.interaction.disabled.bg'};
+ const states={'':'color.v5.primary',PointerOver:'color.v5.primary-hover',Pressed:'color.v5.primary',Disabled:'color.v5.strip'};
  for(const [state,role]of Object.entries(states))for(const part of ['SliderThumbBackground','SliderTrackValueFill']){
   const key=part+state;assert.equal(shared[key],role,key);
   for(const prefix of ['notepad-chrome','paint-chrome'])assert.ok(mapping.mappings[role].includes(prefix+'.resource.'+key));
  }
- for(const state of ['','PointerOver','Pressed'])assert.equal(shared['SliderTrackFill'+state],'color.border.control');
- assert.equal(shared.SliderTrackFillDisabled,'color.border.disabled');
- assert.equal(shared.SliderOuterThumbBackground,'color.surface.input');
- assert.equal(shared.SliderHeaderForeground,'color.text.default');
+ for(const state of ['','PointerOver','Pressed'])assert.equal(shared['SliderTrackFill'+state],'color.v5.control');
+ assert.equal(shared.SliderTrackFillDisabled,'color.v5.line');
+ assert.equal(shared.SliderOuterThumbBackground,'color.v5.canvas');
+ assert.equal(shared.SliderHeaderForeground,'color.v5.text');
  // WinUI uses Color-valued animation keys here. A SolidColorBrush substitute
  // would break those animations; this palette admits brush resources only.
  for(const key of ['SliderContainerBackgroundPointerOver','SliderContainerBackgroundPressed','SliderContainerBackgroundDisabled','SliderHeaderForegroundDisabled','SliderTickBarFillDisabled'])assert.ok(!(key in shared),key);
@@ -2001,7 +2001,7 @@ test('Windows target versions describe every exact compatibility candidate witho
 
 test('standard flyout frames wire canonical resources into generated chrome adapters',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
- const roles={FlyoutPresenterBackground:'color.surface.raised',FlyoutBorderThemeBrush:'color.border.overlay'};
+ const roles={FlyoutPresenterBackground:'color.v5.raised',FlyoutBorderThemeBrush:'color.v5.control'};
  for(const [key,role] of Object.entries(roles)){
   assert.equal(host.winuiChromeResources[key],role);
   for(const app of ['notepad','paint','terminal']){
@@ -2015,7 +2015,7 @@ test('standard flyout frames wire canonical resources into generated chrome adap
 
 test('native tab headers keep rose text and distinct hover, selected and disabled states',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
- const roles={TabViewItemHeaderForeground:'color.text.default',TabViewItemHeaderForegroundPointerOver:'color.text.default',TabViewItemHeaderForegroundPressed:'color.text.default',TabViewItemHeaderForegroundSelected:'color.interaction.selection.text',TabViewItemHeaderForegroundDisabled:'color.text.disabled',TabViewItemHeaderBackgroundPointerOver:'color.interaction.hover.bg',TabViewItemHeaderBackgroundPressed:'color.interaction.pressed.bg',TabViewItemHeaderBackgroundDisabled:'color.interaction.disabled.bg'};
+ const roles={TabViewItemHeaderForeground:'color.v5.text',TabViewItemHeaderForegroundPointerOver:'color.v5.text',TabViewItemHeaderForegroundPressed:'color.v5.text',TabViewItemHeaderForegroundSelected:'color.v5.heading',TabViewItemHeaderForegroundDisabled:'color.v5.hint',TabViewItemHeaderBackgroundPointerOver:'color.v5.hover',TabViewItemHeaderBackgroundPressed:'color.v5.select',TabViewItemHeaderBackgroundDisabled:'color.v5.strip'};
  for(const [key,role]of Object.entries(roles)){
   assert.equal(host.winuiChromeResources[key],role);
   for(const app of ['notepad','paint','terminal'])assert.ok(mapping.mappings[role].includes(app+'-chrome.resource.'+key));
@@ -2024,7 +2024,7 @@ test('native tab headers keep rose text and distinct hover, selected and disable
 
 test('standard tooltip palettes use shared resources and loaded same-root popup admission',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
- const roles={ToolTipBackgroundBrush:'color.surface.canvas',ToolTipForegroundBrush:'color.text.default',ToolTipBorderBrush:'color.border.overlay',ToolTipBackground:'color.surface.canvas',ToolTipForeground:'color.text.default'};
+ const roles={ToolTipBackgroundBrush:'color.v5.canvas',ToolTipForegroundBrush:'color.v5.text',ToolTipBorderBrush:'color.v5.control',ToolTipBackground:'color.v5.canvas',ToolTipForeground:'color.v5.text'};
  for(const [key,role] of Object.entries(roles)){
   assert.equal(host.winuiChromeResources[key],role);
   for(const app of ['notepad','paint','terminal']){
@@ -2039,7 +2039,7 @@ test('standard tooltip palettes use shared resources and loaded same-root popup 
 
 test('native confirmation dialogs use their own same-root popup and resource contract',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
- const roles={ContentDialogBackground:'color.surface.canvas',ContentDialogTopOverlay:'color.surface.canvas',ContentDialogForeground:'color.text.default',ContentDialogBorderBrush:'color.border.overlay',ContentDialogSeparatorBorderBrush:'color.border.divider'};
+ const roles={ContentDialogBackground:'color.v5.canvas',ContentDialogTopOverlay:'color.v5.canvas',ContentDialogForeground:'color.v5.text',ContentDialogBorderBrush:'color.v5.control',ContentDialogSeparatorBorderBrush:'color.v5.line'};
  for(const [key,role]of Object.entries(roles)){
   assert.equal(host.winuiChromeResources[key],role);
   for(const app of ['notepad','paint','terminal'])assert.ok(mapping.mappings[role].includes(app+'-chrome.resource.'+key));
@@ -2080,7 +2080,7 @@ test('chrome factory workers initialize COM only after exact runtime admission',
 test('native chrome scrollbars map state brushes without color-valued animation keys',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
  const stateKeys=['ScrollBarThumbFill','ScrollBarThumbFillPointerOver','ScrollBarThumbFillPressed','ScrollBarThumbFillDisabled'];
- assert.deepEqual(stateKeys.map(key=>host.winuiChromeResources[key]),['color.interaction.scrollbar.thumb','color.interaction.scrollbar.thumb-hover','color.interaction.scrollbar.thumb-hover','color.interaction.disabled.bg']);
+ assert.deepEqual(stateKeys.map(key=>host.winuiChromeResources[key]),['color.v5.thumb-indicator','color.v5.thumb-expanded','color.v5.thumb-expanded','color.v5.strip']);
  const keys=Object.keys(host.winuiChromeResources).filter(key=>key.startsWith('ScrollBar'));
  assert.ok(keys.length>=30);
  for(const key of keys){
@@ -2178,7 +2178,7 @@ test('Quick Settings maps its own media, toggle and slider states without changi
   assert.ok(rules(target).includes('CornerRadius=0'));
  }
  const tile=rules('ControlCenter.PaginatedToggleButton > ContentPresenter#ContentPresenter@CommonStates');
- for(const [state,bg,fg]of [['Normal','color.surface.input','color.text.default'],['PointerOver','color.interaction.hover.bg','color.text.default'],['Pressed','color.interaction.pressed.bg','color.text.default'],['Checked','color.action.primary.bg','color.action.primary.text'],['CheckedPointerOver','color.action.primary.hover-bg','color.action.primary.text'],['CheckedPressed','color.action.primary.pressed-bg','color.action.primary.text'],['Disabled','color.interaction.disabled.bg','color.text.disabled'],['CheckedDisabled','color.interaction.disabled.bg','color.text.disabled']]){
+ for(const [state,bg,fg]of [['Normal','color.v5.canvas','color.v5.text'],['PointerOver','color.v5.hover','color.v5.text'],['Pressed','color.v5.select','color.v5.text'],['Checked','color.v5.primary','color.v5.bright'],['CheckedPointerOver','color.v5.primary-hover','color.v5.bright'],['CheckedPressed','color.v5.primary','color.v5.bright'],['Disabled','color.v5.strip','color.v5.hint'],['CheckedDisabled','color.v5.strip','color.v5.hint']]){
   assert.ok(tile.includes('Background@'+state+'='+tokens[bg].css));
   assert.ok(tile.includes('Foreground@'+state+'='+tokens[fg].css));
  }
@@ -2215,8 +2215,8 @@ test('taskbar popup styling preserves icon artwork, commands and native focus',a
  const payload=await readJson('ports/windows/dist/'+id+'.json');
  const rules=target=>payload.controlStyles.find(t=>t.target===target)?.styles??[];
  for(const target of ['MenuFlyoutPresenter > Border','Grid#OverflowRootGrid > Border#OverflowFlyoutBackgroundBorder']){
-  assert.ok(rules(target).includes('Background='+tokens['color.surface.raised'].css));
-  assert.ok(rules(target).includes('BorderBrush='+tokens['color.border.overlay'].css));
+  assert.ok(rules(target).includes('Background='+tokens['color.v5.raised'].css));
+  assert.ok(rules(target).includes('BorderBrush='+tokens['color.v5.control'].css));
   assert.ok(rules(target).includes('CornerRadius=0'));
   assert.ok(rules(target).includes('BorderThickness=1'));
  }
@@ -2227,7 +2227,7 @@ test('taskbar popup styling preserves icon artwork, commands and native focus',a
    assert.ok(!states.some(v=>v.startsWith('Foreground')),'Grid colors text through named menu resources');
   }
  }
- assert.ok(rules('MenuFlyoutSeparator > Windows.UI.Xaml.Shapes.Rectangle').includes('Fill='+tokens['color.border.divider'].css));
+ assert.ok(rules('MenuFlyoutSeparator > Windows.UI.Xaml.Shapes.Rectangle').includes('Fill='+tokens['color.v5.line'].css));
  const menuResources=Object.entries(host.resources).filter(([key])=>key.startsWith('MenuFlyout'));
  assert.equal(menuResources.length,27);
  assert.equal(config.resources,undefined,'taskbar consumes the shared menu palette');
