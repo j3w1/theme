@@ -149,7 +149,16 @@ individual frame. Selected rows share one fill across their text and icon
 containers, category selection keeps an accent underline, and keyboard focus
 uses the 5.0 solid 1 px focus ring, inside clipped rows and the preview container.
 No surface draws a dashed ring. Native apps take one focus brush for every
-control, so a ring on a primary fill cannot switch to the heading role there. Color and geometry values resolve from
+control, so a ring on a primary fill cannot switch to the heading role there.
+
+Windows has one accent colour (`native.accent`, `SystemAccentColor` and
+`SystemControlHighlightAccentBrush`) for lines and for fills under title bar
+text, so it stays `color.v5.active`. Title bar text on it reaches 3.69:1 in the
+heading colour or 4.23:1 in pure white, below 4.5:1. This is a limit of the
+host, not a general waiver; which text colour Windows uses there is not checked.
+Every other red fill under text is `color.v5.red-solid`.
+
+Color and geometry values resolve from
 roles. Non-token presentation declarations are limited to removing borders,
 shadows and background images, inheriting a row's fill, and choosing the
 specified ring/underline style;
