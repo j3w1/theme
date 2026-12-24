@@ -104,7 +104,8 @@ function renderEvidence(row: J3LedgerItem): VNode | null {
   const link = resolveEvidenceLink(row);
   const children = [
     h(J3Icon, { name: "file", class: "j3-ledger-ev-icon" }),
-    h("span", { class: "j3-link-ink" }, row.evidence),
+    // The label is the flex item, so the ink stays inline and a wrapped label is underlined on each line (as in J3Link).
+    h("span", { class: "j3-ledger-ev-label" }, [h("span", { class: "j3-link-ink" }, row.evidence)]),
   ];
   if (link) {
     return h(

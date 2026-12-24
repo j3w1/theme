@@ -83,7 +83,7 @@ describe("J3Breadcrumbs", () => {
     const wrapper = mount(J3Breadcrumbs, { props: { items: [
       { label: "Bad", href: "javascript:alert(1)" }, { label: "Docs", href: "https://example.com/docs" }, { label: "Here" },
     ] } });
-    expect(levels(wrapper)).toEqual(["span:Bad", "a:Docs (opens in new tab)", "span[current]:Here"]);
+    expect(levels(wrapper)).toEqual(["span:Bad", "a:Docs (opens in a new tab)", "span[current]:Here"]);
     expect(wrapper.get("a").attributes()).toEqual({
       class: "j3-breadcrumbs-link j3-breadcrumbs-link--external", href: "https://example.com/docs", target: "_blank", rel: "noopener noreferrer",
     });
@@ -503,7 +503,7 @@ describe("J3Breadcrumbs", () => {
     host.remove();
   });
 
-  it("draws an aria-hidden external-link arrow and (opens in new tab) suffix on external links only, across slots, coarse pointer and SSR", async () => {
+  it("draws an aria-hidden external-link arrow and (opens in a new tab) suffix on external links only, across slots, coarse pointer and SSR", async () => {
     const items: J3BreadcrumbItem[] = [
       { label: "Home", href: "#home" },
       { label: "Docs", href: "https://example.com/docs" },
@@ -528,8 +528,8 @@ describe("J3Breadcrumbs", () => {
       "stroke-linejoin": "round",
     });
     expect(arrow.get("path").attributes("d")).toBe("M1 11L11 1M2 1h9v9");
-    expect(external!.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in new tab)");
-    expect(external!.text()).toBe("Docs (opens in new tab)");
+    expect(external!.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in a new tab)");
+    expect(external!.text()).toBe("Docs (opens in a new tab)");
 
     // Custom item slot keeps its rendered content and still receives the external arrow and sr-only suffix.
     const slotted = mount(J3Breadcrumbs, {
@@ -539,7 +539,7 @@ describe("J3Breadcrumbs", () => {
     const slottedExternal = slotted.get("a.j3-breadcrumbs-link--external");
     expect(slottedExternal.get("em").text()).toBe("Docs");
     expect(slottedExternal.find("svg.j3-breadcrumbs-out").exists()).toBe(true);
-    expect(slottedExternal.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in new tab)");
+    expect(slottedExternal.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in a new tab)");
 
     // Coarse pointer parent link gets the arrow and sr-only suffix too.
     pointer(true);
@@ -547,8 +547,8 @@ describe("J3Breadcrumbs", () => {
     await nextTick();
     const parentExternal = coarse.get(".j3-breadcrumbs-parent-item a.j3-breadcrumbs-link--external");
     expect(parentExternal.find("svg.j3-breadcrumbs-out").exists()).toBe(true);
-    expect(parentExternal.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in new tab)");
-    expect(parentExternal.text()).toBe("Docs (opens in new tab)");
+    expect(parentExternal.get("span.j3-breadcrumbs-sr-only").element.textContent).toBe(" (opens in a new tab)");
+    expect(parentExternal.text()).toBe("Docs (opens in a new tab)");
     vi.unstubAllGlobals();
 
     // SSR output includes the inline arrow SVG and sr-only suffix without comments.
@@ -561,7 +561,7 @@ describe("J3Breadcrumbs", () => {
       vi.unstubAllGlobals();
     }
     expect(html).toContain('class="j3-breadcrumbs-out"');
-    expect(html).toContain('<span class="j3-breadcrumbs-sr-only"> (opens in new tab)</span>');
+    expect(html).toContain('<span class="j3-breadcrumbs-sr-only"> (opens in a new tab)</span>');
     expect(html.match(/<!--.*?-->/g)).toBeNull();
   });
 

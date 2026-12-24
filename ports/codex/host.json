@@ -26,110 +26,115 @@
     "uuid": "6a0c3b8e-2f4d-4c1a-9b7e-1d5f0e3a7c21"
   },
   "globals": {
-    "background": "color.code.bg",
-    "foreground": "color.code.syntax.variable",
-    "caret": "color.code.caret",
-    "selection": "color.code.selection-bg",
-    "lineHighlight": "color.code.current-line",
-    "invisibles": "color.code.whitespace",
-    "gutter": "color.code.gutter-bg",
-    "gutterForeground": "color.code.line-number",
-    "findHighlight": "color.code.search-match-bg"
+    "background": "color.v5.canvas",
+    "foreground": "color.v5.syntax-plain",
+    "caret": "color.v5.bright",
+    "selection": "color.v5.select",
+    "lineHighlight": "color.v5.hover",
+    "invisibles": "color.v5.edge",
+    "gutter": "color.v5.canvas",
+    "gutterForeground": "color.v5.subtle",
+    "findHighlight": "color.v5.diff-change"
   },
   "scopes": [
     {
       "name": "Comment",
       "scope": "comment, punctuation.definition.comment",
-      "foreground": "color.code.syntax.comment",
+      "foreground": "color.v5.subtle",
       "fontStyle": "italic"
     },
     {
       "name": "String",
-      "scope": "string, string.quoted, markup.raw.inline, markup.inline.raw",
-      "foreground": "color.code.hued.string"
+      "scope": "string, string.quoted, punctuation.definition.string, markup.raw.inline, markup.inline.raw",
+      "foreground": "color.v5.syntax-string"
     },
     {
       "name": "Number",
       "scope": "constant.numeric",
-      "foreground": "color.code.hued.number"
+      "foreground": "color.v5.syntax-number"
     },
     {
       "name": "Constant",
-      "scope": "constant.language, constant.other, support.constant, variable.other.constant",
-      "foreground": "color.code.hued.constant"
+      "scope": "constant.language, constant.other",
+      "foreground": "color.v5.syntax-number"
     },
     {
       "name": "Escape",
       "scope": "constant.character.escape, constant.character, string.regexp",
-      "foreground": "color.code.hued.escape",
+      "foreground": "color.v5.syntax-string",
       "fontStyle": "bold"
     },
     {
       "name": "Keyword",
       "scope": "keyword, keyword.control, storage, storage.type, storage.modifier",
-      "foreground": "color.code.syntax.keyword"
+      "foreground": "color.v5.syntax-keyword"
     },
     {
       "name": "Operator",
       "scope": "keyword.operator",
-      "foreground": "color.code.hued.operator"
+      "foreground": "color.v5.syntax-operator"
     },
     {
       "name": "Function",
       "scope": "entity.name.function, support.function, meta.function-call entity.name.function, variable.function",
-      "foreground": "color.code.hued.function"
+      "foreground": "color.v5.syntax-function"
     },
     {
       "name": "Variable",
-      "scope": "variable, variable.parameter, variable.other",
-      "foreground": "color.code.syntax.variable"
+      "scope": "variable, variable.parameter, variable.other, variable.other.constant, support.constant",
+      "foreground": "color.v5.syntax-plain"
     },
     {
       "name": "Type",
       "scope": "entity.name.type, entity.name.class, entity.other.inherited-class, support.type, support.class",
-      "foreground": "color.code.hued.type"
+      "foreground": "color.v5.syntax-type"
     },
     {
       "name": "Property",
-      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, entity.name.tag.yaml",
-      "foreground": "color.code.hued.property"
+      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, support.type.property-name, punctuation.support.type.property-name",
+      "foreground": "color.v5.syntax-property"
     },
     {
       "name": "Tag",
-      "scope": "entity.name.tag, punctuation.definition.tag",
-      "foreground": "color.code.syntax.tag"
+      "scope": "entity.name.tag, entity.name.tag.yaml",
+      "foreground": "color.v5.syntax-tag"
+    },
+    {
+      "name": "Bracket",
+      "scope": "meta.brace, punctuation.definition.block, punctuation.definition.parameters, punctuation.definition.arguments, punctuation.definition.dictionary, punctuation.definition.array, punctuation.section, punctuation.definition.tag",
+      "foreground": "color.v5.ember"
     },
     {
       "name": "Attribute",
       "scope": "entity.other.attribute-name",
-      "foreground": "color.code.hued.attribute"
+      "foreground": "color.v5.syntax-property"
     },
     {
       "name": "Heading",
       "scope": "markup.heading, entity.name.section",
-      "foreground": "color.code.syntax.heading",
+      "foreground": "color.v5.heading",
       "fontStyle": "bold"
     },
     {
       "name": "Punctuation",
-      "scope": "punctuation, meta.brace",
-      "foreground": "color.code.syntax.punctuation"
+      "scope": "punctuation",
+      "foreground": "color.v5.syntax-punctuation"
     },
     {
       "name": "Invalid",
       "scope": "invalid, invalid.illegal",
-      "foreground": "color.code.syntax.invalid",
+      "foreground": "color.v5.danger",
       "fontStyle": "underline"
     },
     {
       "name": "Deprecated",
       "scope": "invalid.deprecated",
-      "foreground": "color.code.syntax.deprecated"
+      "foreground": "color.v5.subtle"
     },
     {
       "name": "Link",
       "scope": "markup.underline.link, string.other.link, meta.link",
-      "foreground": "color.text.link",
+      "foreground": "color.v5.sky",
       "fontStyle": "underline"
     },
     {
@@ -145,23 +150,23 @@
     {
       "name": "Inserted",
       "scope": "markup.inserted",
-      "background": "color.diff.added.bg"
+      "background": "color.v5.diff-add"
     },
     {
       "name": "Deleted",
       "scope": "markup.deleted",
-      "background": "color.diff.removed.bg"
+      "background": "color.v5.diff-remove"
     },
     {
       "name": "Changed",
       "scope": "markup.changed",
-      "foreground": "color.diff.modified.gutter",
-      "background": "color.diff.modified.bg"
+      "foreground": "color.v5.status-warn",
+      "background": "color.v5.diff-change"
     },
     {
       "name": "Codex accent",
       "scope": "codex.accent",
-      "foreground": "color.text.accent-strong"
+      "foreground": "color.v5.ember"
     }
   ],
   "deviations": [
@@ -177,7 +182,7 @@
       "component": "textarea",
       "target": "prompt and composer fills",
       "kind": "unsupported",
-      "specValue": "color.surface.raised",
+      "specValue": "color.v5.raised",
       "applied": "the terminal background blended toward white by Codex",
       "reason": "Codex computes these fills from the terminal background; no setting reaches them."
     },
@@ -193,7 +198,7 @@
       "component": "code-editor",
       "target": "editor surfaces",
       "kind": "unsupported",
-      "specValue": "code.bg, code.current-line, code.selection-bg, code.gutter-bg, code.line-number",
+      "specValue": "color.v5.canvas, color.v5.hover, color.v5.select, color.v5.subtle",
       "applied": "the terminal background",
       "reason": "Codex paints no code background, line highlight, selection or gutter from a tmTheme; it uses only scope foregrounds and the inserted/deleted backgrounds."
     },
@@ -201,7 +206,7 @@
       "component": "diff-view",
       "target": "modified lines",
       "kind": "unsupported",
-      "specValue": "color.diff.modified.bg",
+      "specValue": "color.v5.diff-change",
       "applied": null,
       "reason": "Codex reads backgrounds only for markup.inserted and markup.deleted."
     },
@@ -209,10 +214,10 @@
       "component": "diff-view",
       "target": "added and removed line text",
       "kind": "substituted",
-      "specValue": "row text color.text.default with an emphasis underline",
+      "specValue": "row text color.v5.syntax-plain with a changed-word fill",
       "applied": "syntax colours on the line tint",
-      "reason": "Codex keeps syntax foregrounds inside diff lines and draws no underlines. The theme provides line tints and uses the strong accent role on these raised backgrounds; terminal sign colors remain host-selected ANSI colors."
+      "reason": "Codex keeps syntax foregrounds inside diff lines and draws no underlines. The theme provides line tints and uses color.v5.ember for the accent, which stays readable on both; terminal sign colors remain host-selected ANSI colors."
     }
   ],
-  "note": "Codex uses the semantic syntax palette (D-041): neutral variables and punctuation with distinct keyword, string, numeric, function and type hues. It carries the shared true-black code background; terminal chrome is supplied by the terminal theme."
+  "note": "Codex uses the 5.0 code colours: plain variables, red brackets, muted punctuation, and distinct keyword, string, number, function and type hues. It carries the shared true-black code background; terminal chrome is supplied by the terminal theme."
 }

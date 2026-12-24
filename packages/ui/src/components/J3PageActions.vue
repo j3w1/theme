@@ -15,6 +15,7 @@ import {
   usePhone,
   type J3MenuItem,
 } from "../primitives/docs-menu";
+import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import J3Button from "./J3Button.vue";
 import J3CopyButton from "./J3CopyButton.vue";
 import J3Icon from "./J3Icon.vue";
@@ -127,7 +128,7 @@ function onCopy(copied: string): void {
         class="j3-page-actions-link-out"
         aria-hidden="true"
       /></span>
-      <span v-if="safeEdit.external" class="j3-page-actions-sr"> (opens in new tab)</span>
+      <span v-if="safeEdit.external" class="j3-page-actions-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
     </a>
     <a
       v-if="safePlayground"
@@ -142,7 +143,7 @@ function onCopy(copied: string): void {
         aria-hidden="true"
       /></span>
       <span v-else>{{ playgroundLabel }}</span>
-      <span v-if="safePlayground.external" class="j3-page-actions-sr"> (opens in new tab)</span>
+      <span v-if="safePlayground.external" class="j3-page-actions-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
     </a>
     <J3Menu
       v-if="extraMenuItems.length"
@@ -180,7 +181,7 @@ function onCopy(copied: string): void {
         </J3Button>
       </template>
       <template #item="{ item }">
-        {{ item.label }}<span v-if="isExternalMenuItem(item)" class="j3-page-actions-sr"> (opens in new tab)</span>
+        {{ item.label }}<span v-if="isExternalMenuItem(item)" class="j3-page-actions-sr">{{ EXTERNAL_LINK_SUFFIX }}</span>
       </template>
     </J3Menu>
   </div>

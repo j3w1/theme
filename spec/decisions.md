@@ -86,7 +86,11 @@ ordered by topic.
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
+| D-084 | color.v5.document-page | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A195) |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
+| D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa) |
+| D-091 | color.v5.diff-word-add-shared, diff-word-remove-shared | accepted | 2026-12-24 | owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310) |
+| D-093 | color.v5.message-own-app | accepted | 2026-12-24 | owner (j3w1, D-035; renamed only, Analyst A317) |
 
 ### Typography and density
 
@@ -97,6 +101,7 @@ ordered by topic.
 | D-037 | Display and title type sizes | accepted | 2026-10-14 | owner (G2 authority review) |
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-087 | One density: compact; `data-density="comfortable"` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266) |
+| D-088 | Pasted amounts state their format (`pasteLocale`) | accepted | 2026-12-24 | owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0"; Analyst A288) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
@@ -182,7 +187,7 @@ and menus use black fills,
 with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
-publication or merge.
+publication or merge. Superseded in part by D-089 (terminal slots, text and cursor).
 
 ## D-000 Responsibility split
 
@@ -822,6 +827,8 @@ under 3:1.
 **Status.** proposed · 2026-09-06. Clarified by D-015 (declared component ring
 mappings on fills). Since D-027 a selected row (`#531310`, 3.38:1) takes the
 ordinary ring.
+Superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-014 Automatic inline literal color previews
 
@@ -863,6 +870,8 @@ affected workbench configurations unresolved.
 
 **Status.** proposed · 2026-09-07. The owner directed application on 2026-09-07;
 formal status remains owner-managed.
+Its focus-ring mappings are superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-024 Distinguish links from body text and headings
 
@@ -917,6 +926,8 @@ names it once for every consumer and port. Rejected: keeping it written out;
 
 **Status.** accepted · 2026-10-15 · owner, choosing a new role and then the
 name `focus.ring-contrast` for all twelve uses. Builds on D-006 (proposed).
+Superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-042 Hover helpers follow the pointer; long ones scroll and pin
 
@@ -1193,6 +1204,8 @@ confirmed the plan with "use your recommendations and set plan ready".
 On 2026-12-14 he also specified "Focus ring width -> 1px" (decision 184).
 
 **Status.** accepted · 2026-12-17 · owner (j3w1, 5.0 production plan decisions 236 and 237).
+Note (2026-12-24): J3Button draws the 1px solid ring now (`j3button.css`); the
+sentence about its dashed ring describes the state on 2026-12-17.
 
 ## D-051 Theme 5.0 icon colour and stroke tokens
 
@@ -1499,8 +1512,8 @@ renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
 
 **Amendment, `v5.type.font-lead` (#551).** This one size is `0.874999rem`
-instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat and
-J3Disclosure, which write the size themselves, use the same value. Reason: at
+instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat,
+J3Disclosure and J3Budget, which write the size themselves, use the same value. Reason: at
 text scale 0.8 both v1.38 and the product compute 11.2 px, but the product
 lands on the other side of a rounding step and Chromium draws the money digits
 slightly differently. At `0.874999rem` they match v1.38 in every measured
@@ -1708,6 +1721,12 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A183).
 
+## D-084 color.v5.document-page
+
+**Decision.** `color.v5.document-page` = `#0d0707` (ramp step wine-100): the fill of the page sheet in J3DocumentViewer, and nothing else. Its frame stays `color.v5.line`. It is not `color.v5.strip` (D-060), which has the same value and fills header strips: a sheet of paper and a strip must be able to change separately, as D-060 already ruled for strip and hover. The viewer's search bar keeps strip. Source: `design/docs-site-v1.38.html:4339`. Census v23 row 118.
+
+**Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A195).
+
 ## D-085 color.v5.busy-ring
 
 **Decision.** `color.v5.busy-ring` = `#2a1414`: the three quiet sides of J3Switch's spinning busy ring, and nothing else. The turning top side stays `color.v5.heading`, and forced colours keep their system colours. It is not `color.v5.track` (`#241414`: panel frames and the checkbox track). This reverses A25.4 R-a, which drew the ring in track to avoid a new role. Source: `design/docs-site-v1.38.html:1041`. Census v24 row 119.
@@ -1721,3 +1740,35 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** Rule 7 of the 5.0 plan: "One density: compact. `data-density="comfortable"` is removed". The approved v1.38 (decision 236) says "never reintroduce data-density="comfortable"" (`design/docs-site-v1.38.html:23940`). Analyst A266 found the mode still in the package and asked for its removal before the release. Supersedes D-009 and D-038 in part.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266).
+
+## D-088 Pasted amounts state their format
+
+**Decision.** Pasted amounts state their format. `pasteLocale` names how pasted text is written; it has no fallback. Text with two possible readings is refused, and a refusal never changes the amount. J3AmountField and J3FxConverter share one reader for pasted and dropped text. Without `pasteLocale` they read the kit's own format, 1,234.56.
+
+**Why.** v1.38 turned a pasted 1.234,56 into 1.23 without a word, and J3FxConverter still read 1.234 as 1.23. A153 refused other formats until the caller could name them. A fallback to the provider's locale would silently change what 1.234 means. Indian grouping (12,34,567.89) is not supported.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0", Analyst A288).
+
+## D-089 The 5.0 terminal palette
+
+**Decision.** The default profile takes the sixteen terminal colours of the approved v1.38 Terminal page: 0 `#000000`, 1 `#ff6e75`, 2 `#7ee3a8`, 3 `#f2c672`, 4 `#8ac4ff`, 5 `#d9a6ff`, 6 `#7de0d6`, 7 `#f2d6d8`, 8 `#bd7178`, 9 `#ff999e`, 10 `#a4f0c4`, 11 `#fae0a2`, 12 `#b3d9ff`, 13 `#e8c7ff`, 14 `#a8efe8`, 15 `#f4eeee`. Terminal text (`color.terminal.fg`) is ANSI 7, the cursor is `#e53935`, and the selection stays `#420f0c`. The prompt colours and `heritage-ansi` do not change; the proposed `extended` profile takes the new text and cursor and keeps its own slots. These values are for terminal ports: `J3Terminal` keeps its own text role, `color.v5.terminal-text` (D-069). Rules: `code.diff-terminal`, `platform.terminals`.
+
+**Why.** Terminals kept the 4.0 colours while the `color.v5` roles took the 5.0 ones, and ANSI 7 and 15 were the same rose, so bright white could not be told apart from white. Rejected: changing slot 15 alone, which leaves the other slots on the old colours. D-041 records that ordinary white text was too intense, and the new text colour is lighter than today's rose, so it needed its own approval.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa, verified update 250261710: "Yes, use the new set"). Supersedes D-041 in part: terminal slots, text and cursor.
+
+## D-091 color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared
+
+**Decision.** `color.v5.diff-word-add-shared` = `#2c6540` (was `color.diff.added.shared-word`) and `color.v5.diff-word-remove-shared` = `#953d46` (was `color.diff.removed.shared-word`). Only Claude Code's `diffAddedWord` and `diffRemovedWord` use them, because that host draws one key both as text on black and as the fill behind text. Every other changed-word fill uses `color.v5.diff-word-add` (D-067) or `color.v5.diff-word-remove` (D-068), which reach only about 2.6:1 and 2.0:1 as text on black. The values and the contrast limits are those of D-041, about 3:1 on black and beneath ordinary text; this adds no new waiver.
+
+**Why.** The 4.x roles are being removed (#746), and the values were already chosen in D-041. A changed value, or a second app that uses these roles, needs its own approval.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310).
+
+## D-093 color.v5.message-own-app
+
+**Decision.** `color.v5.message-own-app` = `#3d0c0a` (was `color.surface.accent`): the fill of your own message in the Telegram and Claude Code ports. Secondary text on it is `color.v5.muted`, never `color.v5.subtle`, as D-035 says. In both apps a selected or hovered own message takes `color.v5.selection`, because `color.v5.select` is too close to this fill to be seen.
+
+**Why.** The 4.x role is being removed (#746), and j3w1 chose this value by eye in D-035, after two weaker fills looked too much like other messages. `color.v5.message-own` (`#1a0908`) stays the fill of the kit's J3MessageBubble, which also has its own frame, tail and side; in these two apps only the fill sets your message apart.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-035; renamed only, Analyst A317).

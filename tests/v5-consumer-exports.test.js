@@ -113,6 +113,8 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.diff-remove-text" ? "D-066"
         : name === "color.v5.diff-word-add" ? "D-067"
         : name === "color.v5.diff-word-remove" ? "D-068"
+        : ["color.v5.diff-word-add-shared", "color.v5.diff-word-remove-shared"].includes(name) ? "D-091"
+        : name === "color.v5.message-own-app" ? "D-093"
         : name === "color.v5.terminal-text" ? "D-069"
         : name === "color.v5.typing-pill" ? "D-070"
         : name === "color.v5.latest-count" ? "D-071"
@@ -126,6 +128,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.explorer-selected-border" ? "D-080"
         : name === "color.v5.optical-white" ? "D-081"
         : /^color\.v5\.danger-fill(-border|-hover)?$/.test(name) ? "D-083"
+        : name === "color.v5.document-page" ? "D-084"
         : name === "color.v5.busy-ring" ? "D-085"
         : name.startsWith("color.") ? "D-048" : "D-049";
       assert.equal(token.decisionId, decision, name);

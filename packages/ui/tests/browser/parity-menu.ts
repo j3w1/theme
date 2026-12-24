@@ -5,8 +5,7 @@ import UI, { J3Menu, J3Provider, type J3MenuEntry } from "../../src/index";
 // v1.38's open-sample specimens hide the trigger above the panel; mounting J3Menu with a transparent 1 x 1 frameless
 // anchor in its default trigger slot opens the panel 2 px below the anchor (so placing the anchor 3 px above
 // input.at lands the open panel at the exact viewport coordinates where the v1.38 specimen sits without painting a
-// trigger inside the crop's 4 px top margin). The example's "Export as" layers icon (16-unit box, stroke 1.35) is
-// not in the kit's icon set, so it is registered as a custom icon on J3Provider, matching parity-button.ts.
+// trigger inside the crop's 4 px top margin).
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
   component: string;
@@ -18,13 +17,6 @@ type ParityInput = {
 
 const input = (window as unknown as { parityInput: ParityInput }).parityInput;
 if (input.component !== "J3Menu") throw new Error(`parity-menu.ts renders J3Menu, not ${input.component}`);
-
-const layers = () => h("svg", {
-  viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round",
-  "stroke-linecap": "round", "aria-hidden": "true", focusable: "false",
-}, [h("g", { transform: "translate(0 -0.5)" }, [
-  h("path", { d: "M8 2.5L2.5 5.5 8 8.5l5.5-3zM2.5 8.5L8 11.5l5.5-3M2.5 11.5L8 14.5l5.5-3" }),
-])]);
 
 const items = (input.props.items ?? []) as readonly J3MenuEntry[];
 const props = { ...input.props, items, open: true };
@@ -96,7 +88,7 @@ createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
       ]),
     ]),
   ]),
-])).use(UI, { icons: { layers } }).mount(target);
+])).use(UI).mount(target);
 
 void nextTick(() => {
   const box = input.scroller ?? { x: 0, y: 0, width: innerWidth, height: innerHeight, top: 0, left: 0 };
