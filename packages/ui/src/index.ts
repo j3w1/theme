@@ -16,6 +16,7 @@ import J3Thumbnail from "./components/J3Thumbnail.vue";
 import J3Tooltip from "./components/J3Tooltip.vue";
 import J3Popover from "./components/J3Popover.vue";
 import { vJ3Scroll } from "./scroll";
+import { vJ3Tooltip } from "./tooltip";
 // C1 components: imports (C1 coordinator).
 import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3Field.vue";
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
@@ -158,6 +159,7 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
 import J3DocumentViewer from "./components/J3DocumentViewer.vue";
+import J3SheetViewer from "./components/J3SheetViewer.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
 import J3ImageViewer from "./components/J3ImageViewer.vue";
 import J3Lightbox from "./components/J3Lightbox.vue";
@@ -600,6 +602,16 @@ export type {
   J3DocumentViewerProps,
   J3DocumentViewerSlots,
 } from "./components/J3DocumentViewer.vue";
+export { J3SheetViewer };
+export type {
+  J3Sheet,
+  J3SheetRange,
+  J3SheetSelection,
+  J3SheetValue,
+  J3SheetViewerEvents,
+  J3SheetViewerProps,
+  J3SheetViewerSlots,
+} from "./components/J3SheetViewer.vue";
 export { J3FileBrowser };
 export type {
   J3FileBrowserEvents,
@@ -758,6 +770,12 @@ export type { J3GridProps } from "./components/J3Grid.vue";
 export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
 export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config, useSelectable, vJ3Selectable } from "./config";
 export { vJ3Scroll } from "./scroll";
+export { vJ3Tooltip, type J3TooltipValue } from "./tooltip";
+export {
+  useBreakpoint, useClipboard, useConfirm, useHotkeys, useScrollArea, useToast, useTokens,
+  type J3Clipboard, type J3ClipboardOptions, type J3Confirm, type J3ConfirmOptions, type J3Hotkey, type J3Hotkeys,
+  type J3ScrollPosition, type J3ToastItem, type J3ToastOptions, type J3ToastQueue, type J3Tokens,
+} from "./composables";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";
 
 export const VERSION = "5.0.0-alpha.0";
@@ -891,6 +909,7 @@ export const components: {
   readonly J3DocumentCard: typeof J3DocumentCard;
   readonly J3DocumentGallery: typeof J3DocumentGallery;
   readonly J3DocumentViewer: typeof J3DocumentViewer;
+  readonly J3SheetViewer: typeof J3SheetViewer;
   readonly J3FileBrowser: typeof J3FileBrowser;
   readonly J3ImageViewer: typeof J3ImageViewer;
   readonly J3Lightbox: typeof J3Lightbox;
@@ -1040,6 +1059,7 @@ export const components: {
   J3DocumentCard,
   J3DocumentGallery,
   J3DocumentViewer,
+  J3SheetViewer,
   J3FileBrowser,
   J3ImageViewer,
   J3Lightbox,
@@ -1069,6 +1089,7 @@ export function install(app: App, options?: J3Config): void {
   installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
+  app.directive?.("j3-tooltip", vJ3Tooltip);
   if (options) {
     app.provide(J3_CONFIG_KEY, computed(() => resolveConfig(DEFAULT_J3_CONFIG, options)));
     app.provide(selectionKey, computed(() => options.selectable));
@@ -1086,6 +1107,7 @@ declare module "vue" {
   export interface GlobalDirectives {
     vJ3Selectable: typeof vJ3Selectable;
     vJ3Scroll: typeof vJ3Scroll;
+    vJ3Tooltip: typeof vJ3Tooltip;
   }
   export interface GlobalComponents {
     J3Button: typeof J3Button;
@@ -1216,6 +1238,7 @@ declare module "vue" {
     J3DocumentCard: typeof J3DocumentCard;
     J3DocumentGallery: typeof J3DocumentGallery;
     J3DocumentViewer: typeof J3DocumentViewer;
+    J3SheetViewer: typeof J3SheetViewer;
     J3FileBrowser: typeof J3FileBrowser;
     J3ImageViewer: typeof J3ImageViewer;
     J3Lightbox: typeof J3Lightbox;

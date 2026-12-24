@@ -26,7 +26,7 @@ const pageOf = (name: string) => withBase(`/components/${name.toLowerCase()}/`);
           <a v-if="resolveExampleComponent(part)" class="docs-gallery-part" :href="`${pageOf(part)}#api`">{{ part }}</a>
           <span v-else>{{ part }}</span>
         </template>
-        <a v-if="!note" class="docs-gallery-open" :href="pageOf(parts[0])" :aria-label="`Open the ${parts[0]} page`">Open page</a>
+        <a v-if="!note" class="docs-gallery-open" :href="pageOf(parts[0])" :aria-label="`Open page: ${parts[0]}`">Open page</a>
       </div>
     </div>
     <p v-if="note" class="docs-gallery-note">{{ note }}</p>

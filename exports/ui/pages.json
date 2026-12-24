@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 152,
+    "shippedComponents": 153,
     "pages": 59,
     "total": 212
   },
@@ -5829,7 +5829,7 @@
       "name": "J3SheetViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Select cells or entire rows and columns in a read-only workbook.",
-      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.",
+      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.",
       "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
       "doAndDont": {
         "do": [
@@ -5901,9 +5901,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sheetviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sheetviewer.md"
     },
     {
       "id": "j3shortcutsdialog",
@@ -7533,7 +7533,7 @@
       "name": "J3VirtualList",
       "group": "Data display > Lists",
       "purpose": "Render only the visible slice of a large fixed-height list.",
-      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.",
+      "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.",
       "onPhones": "Only nearby rows mount as you scroll through a long list.",
       "doAndDont": {
         "do": [

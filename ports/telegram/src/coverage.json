@@ -75,9 +75,61 @@
       "chat_outBubbleSelectedOverlay",
       "actionBarActionModeDefaultSelector"
     ],
+    "alpha": {
+      "color.v5.primary-hover": {
+        "12": [
+          "dialogLinkSelection",
+          "dialogButtonSelector",
+          "dialog_inlineProgressBackground",
+          "dialogFloatingButtonPressed",
+          "listSelectorSDK21",
+          "windowBackgroundWhiteLinkSelection",
+          "avatar_actionBarSelectorBlue",
+          "actionBarDefaultSelector",
+          "actionBarWhiteSelector",
+          "actionBarActionModeDefaultTop",
+          "actionBarActionModeDefaultSelector",
+          "chat_outDivider",
+          "chats_pinnedOverlay",
+          "chats_tabletSelectedOverlay",
+          "chat_attachPhotoBackground",
+          "chat_inBubbleSelectedOverlay",
+          "chat_outBubbleSelectedOverlay",
+          "chat_serviceBackgroundSelector",
+          "chat_selectedBackground",
+          "chat_inAudioCacheSeekbar",
+          "chat_outAudioCacheSeekbar",
+          "chat_linkSelectBackground",
+          "chat_botKeyboardButtonBackground",
+          "chat_botKeyboardButtonBackgroundPressed",
+          "voipgroup_listSelector",
+          "voipgroup_actionBarItemsSelector",
+          "voipgroup_soundButton",
+          "voipgroup_soundButtonActive",
+          "voipgroup_soundButtonActiveScrolled",
+          "voipgroup_soundButton2",
+          "voipgroup_soundButtonActive2",
+          "voipgroup_soundButtonActive2Scrolled",
+          "voipgroup_leaveButton",
+          "voipgroup_leaveButtonScrolled",
+          "voipgroup_disabledButtonActiveScrolled",
+          "voipgroup_mutedByAdminMuteButton",
+          "voipgroup_mutedByAdminMuteButtonDisabled",
+          "profile_actionPressedBackground",
+          "stickers_menuSelector",
+          "player_actionBarSelector",
+          "chat_outCodeBackground",
+          "reactionStarSelector",
+          "share_linkBackground"
+        ],
+        "50": [
+          "chat_textSelectBackground"
+        ]
+      }
+    },
     "opaqueAllowed": {
       "chat_botKeyboardButtonText": "Bot keyboard label text: upstream default is a translucent dark grey (0xF0444444) that is unreadable on dark panels; opaque rose text never hides content.",
-      "code_comment": "Code comment text: upstream default is 50% black, invisible on dark code blocks; the canonical comment role is opaque text."
+      "code_comment": "Code comment text: upstream default is 50% black, invisible on dark code blocks; the 5.0 muted text role is opaque."
     },
     "onFill": {
       "dialogCheckboxSquareCheck": [
@@ -93,7 +145,12 @@
         "checkboxSquareBackground"
       ],
       "checkboxCheck": [
-        "checkbox"
+        "checkbox",
+        "dialogRoundCheckBox",
+        "switch2TrackChecked",
+        "switchTrackChecked",
+        "featuredStickers_addButton",
+        "radioBackground"
       ],
       "fastScrollText": [
         "fastScrollActive"
@@ -257,6 +314,12 @@
       ],
       "chat_outMediaIcon": [
         "chat_outLoader"
+      ],
+      "chat_inVoiceSeekbarFill": [
+        "chat_inBubbleSelected"
+      ],
+      "chat_outVoiceSeekbarFill": [
+        "chat_outBubbleSelected"
       ]
     }
   },
@@ -327,6 +390,61 @@
       "callBarMuteRipple",
       "sideBarBgRipple"
     ],
+    "alpha": {
+      "color.v5.primary-hover": {
+        "12": [
+          "windowBgRipple",
+          "activeButtonBgRipple",
+          "lightButtonBgRipple",
+          "attentionButtonBgRipple",
+          "scrollBg",
+          "scrollBgOver",
+          "radialBg",
+          "botKbPrimaryBg",
+          "botKbDangerBg",
+          "botKbSuccessBg",
+          "botKbInlinePrimaryBg",
+          "botKbInlineDangerBg",
+          "botKbInlineSuccessBg",
+          "trayCounterFgMacInvert",
+          "emojiPanHeaderBg",
+          "historyForwardChooseBg",
+          "historyScrollBg",
+          "historyScrollBgOver",
+          "msgSelectOverlay",
+          "msgStickerOverlay",
+          "msgBotKbOverBgAdd",
+          "msgBotKbRippleBg",
+          "youtubePlayIconBg",
+          "videoPlayIconBg",
+          "overviewCheckBg",
+          "overviewPhotoSelectOverlay",
+          "mediaviewMenuBgRipple",
+          "mediaviewPlaybackIconRipple",
+          "callIconBg",
+          "callIconBgActive",
+          "callIconActiveRipple",
+          "callAnswerRipple",
+          "callAnswerBgOuter",
+          "callHangupRipple",
+          "callMuteRipple",
+          "groupCallMembersBgRipple",
+          "groupCallMenuBgRipple",
+          "groupCallLeaveBg",
+          "groupCallLeaveBgRipple",
+          "callBarMuteRipple",
+          "walletTopIconRipple",
+          "sideBarBgRipple"
+        ]
+      }
+    },
+    "opaqueAllowed": {
+      "scrollBarBg": "Resting kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
+      "scrollBarBgOver": "Hovered kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
+      "historyScrollBarBg": "Resting kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
+      "historyScrollBarBgOver": "Hovered kit scrollbar thumb: A310 gives this key the opaque 5.0 thumb colour; the thumb is a narrow strip at the list edge and never covers content.",
+      "spellUnderline": "Misspelled-word underline: A327 gives this thin mark the danger colour at full strength, because 12% was almost invisible; it sits under the word and never covers it."
+    },
     "onFill": {
       "windowFgActive": [
         "windowBgActive"
@@ -546,16 +664,16 @@
         "msgFile3BgSelected",
         "msgFile4BgSelected"
       ],
+      "msgWaveformInActive": [
+        "msgFileInBg"
+      ],
+      "msgWaveformOutActive": [
+        "msgFileOutBg"
+      ],
       "msgWaveformInActiveSelected": [
         "msgInBgSelected"
       ],
-      "msgWaveformInInactiveSelected": [
-        "msgInBgSelected"
-      ],
       "msgWaveformOutActiveSelected": [
-        "msgOutBgSelected"
-      ],
-      "msgWaveformOutInactiveSelected": [
         "msgOutBgSelected"
       ],
       "mediaInFgSelected": [
@@ -578,6 +696,15 @@
         "sideBarBadgeBgActive",
         "sideBarBadgeBgMuted",
         "sideBarBadgeBgMutedActive"
+      ],
+      "callIconFg": [
+        "callHangupBg"
+      ],
+      "attentionButtonFgOver": [
+        "attentionButtonBgOver",
+        "historyComposeButtonBgOver",
+        "windowBgOver",
+        "menuBgOver"
       ]
     }
   }

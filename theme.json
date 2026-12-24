@@ -56,31 +56,6 @@
         "tokens/semantic.tokens.json",
         "tokens/foundations.tokens.json"
       ]
-    },
-    {
-      "id": "heritage-ansi",
-      "displayName": "Heritage ANSI (the sixteen historical slots, exact)",
-      "status": "heritage",
-      "default": false,
-      "tokens": [
-        "tokens/primitives.tokens.json",
-        "tokens/semantic.tokens.json",
-        "tokens/foundations.tokens.json",
-        "tokens/profiles/heritage-ansi.tokens.json"
-      ]
-    },
-    {
-      "id": "extended",
-      "displayName": "Extended (semantic hues for syntax, terminal and charts)",
-      "status": "proposed",
-      "default": false,
-      "overlay": "default",
-      "tokens": [
-        "tokens/primitives.tokens.json",
-        "tokens/semantic.tokens.json",
-        "tokens/foundations.tokens.json",
-        "tokens/profiles/extended.tokens.json"
-      ]
     }
   ],
   "spec": {
@@ -89,8 +64,7 @@
     "accessibility": "spec/accessibility.md",
     "portability": "spec/portability.md",
     "decisions": "spec/decisions.md",
-    "families": "spec/families.json",
-    "componentsDir": "spec/components/"
+    "rules": "spec/rules/README.md"
   },
   "agents": {
     "consume": "agents/consume.md",
@@ -102,14 +76,15 @@
       "exports/theme.compact.md",
       "exports/tokens.resolved.json",
       "exports/token-usage.json",
-      "exports/components/",
+      "exports/ui/components.json",
+      "exports/ui/briefs/",
+      "exports/ui/contracts/",
       "exports/digests.json"
     ],
     "derivative": [
       "exports/theme.full.md",
       "exports/llms.txt",
       "exports/tokens.css",
-      "exports/coverage.json",
       "exports/contrast.json",
       "exports/contrast.md"
     ],
