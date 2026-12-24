@@ -82,17 +82,16 @@ narrow) serves table cells and panels.
 ## chart.style
 
 **Rule:** Core J3Chart types have a quiet 1 px #241414 frame and finance charts the 1 px #c81a1a card frame;
-compact charts, operations charts and the treemap have none. A hatch or a dashed line means forecast; series
-differ by colour, order and reading, and get patterns only in forced-colours mode. Gridlines are faint, bars
-are rounded by up to 3 px (histograms square), areas fade softly to black, and axis charts have a hover
-crosshair; series are never blue (`colour.charts-no-blue`). Types that share axes are J3Chart types and share
-axes, gridlines, tooltip, crosshair, legend, number format and the empty, loading and error states; new
-components only for distinct structures. Full-size charts offer "View as table" and step through their points
-with the arrow keys (treemap tiles with Tab), announcing each value. J3Gauge (usage meter): label and caption
-left, 6 px bar in the middle (on its own row when narrow), tabular value right; a 2 × 12 px #f4eeee marker
-with a 1 px black edge for a limit, target or "now" pace, caption under it, which wraps without touching the
-bar; an empty meter shows its #241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red with
-✕; stacked meters align their columns; `role="meter"` with a spoken value.
+compact charts, operations charts and the treemap have none. Gridlines are faint, bars are rounded by up to 3
+px (histograms square), areas fade softly to black, and axis charts have a hover crosshair; series are never
+blue (`colour.charts-no-blue`). Types that share axes are J3Chart types and share axes, gridlines, tooltip,
+crosshair, legend, number format and the empty, loading and error states; new components only for distinct
+structures. Full-size charts offer "View as table" and step through their points with the arrow keys (treemap
+tiles with Tab), announcing each value. J3Gauge (usage meter): label and caption left, 6 px bar in the middle
+(on its own row when narrow), tabular value right; a 2 × 12 px #f4eeee marker with a 1 px black edge for a
+limit, target or "now" pace, caption under it, which wraps without touching the bar; an empty meter shows its
+#241414 track; ahead of pace = one ⚠ gold line above; at 100 % danger red with ✕; stacked meters align their
+columns; `role="meter"` with a spoken value.
 
 **Why:** charts read best with little chrome and labels on the data.
 
