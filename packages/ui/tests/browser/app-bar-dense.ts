@@ -1,9 +1,9 @@
 import "../../../../fonts/fonts.css";
 import { createApp, defineComponent, h, provide, ref } from "vue";
-import UI, { J3AppBar, J3Button, J3Dialog, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs } from "../../src/index";
+import UI, { J3AppBar, J3Button, J3Cluster, J3Dialog, J3IconButton, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs, J3ToggleButton } from "../../src/index";
 
 // J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
-// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. "picker-button" has a button as its picker's own trigger. The same controls stand alone under "defaults", with no hook set.
+// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. "picker-button" has a button as its picker's own trigger. "gallery" holds v1.38's full sample and "wrapped-tabs" inline tabs with a wide end group. The same controls stand alone under "defaults", with no hook set.
 const host = window as unknown as { setDenseWidth: (px: number) => void; setOverlayOpen: (open: boolean) => void };
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -92,6 +92,33 @@ createApp(() =>
           trigger: ({ toggle }: { toggle: () => void }) => h(J3Button, { icon: "grid", "aria-label": "Workspace", onClick: toggle }),
         }),
         actions: () => h(J3Button, null, () => "Save"),
+      })),
+    bar("gallery", () =>
+      h(J3AppBar, { brand: "app" }, {
+        brand: () => h(J3Select<string>, { "aria-label": "Workspace", options: ["Overview", "Releases"], modelValue: "Overview" }, {
+          trigger: ({ toggle }: { toggle: () => void }) =>
+            h(J3Button, { icon: "grid", "aria-label": "Workspace", onClick: toggle }, () => h("span", { style: "display: block; width: 12px" })),
+        }),
+        actions: () => [
+          h(J3Popover, { label: "0", icon: "grid" }, () => "No active agents"),
+          h(J3Cluster, { gap: 8 }, () => [
+            h(J3IconButton, { icon: "grid", label: "Inbox" }),
+            h(J3Switch, { label: "Auto", modelValue: false }),
+            h(J3ToggleButton, { label: "Stop", icon: "grid", variant: "danger", modelValue: false }),
+            h(J3Menu, { label: "More", items: ["Activity", "Settings"] }, {
+              default: ({ toggle }: { toggle: () => void }) => h(J3IconButton, { icon: "grid", label: "More", onClick: toggle }),
+            }),
+          ]),
+        ],
+      })),
+    bar("wrapped-tabs", () =>
+      h(J3AppBar, { brand: "app" }, {
+        default: () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs", "Reviews", "Releases"], modelValue: "Logs" }),
+        agents: () => [
+          h(J3Select<string>, { "aria-label": "Environment", options: ["Production", "Staging"], modelValue: "Production" }),
+          h(J3Switch, { label: "Follow", modelValue: true }),
+          h(J3Menu, { label: "More", items: ["Activity", "Settings"] }),
+        ],
       })),
     h("div", { "data-id": "defaults", style: "display: grid; justify-items: start; gap: 8px" }, [
       strictSwitch(), environmentSelect(), tabs(), h(J3Button, { variant: "danger" }, () => "Stop"),

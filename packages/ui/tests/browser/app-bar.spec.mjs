@@ -798,3 +798,40 @@ test("a button that is a picker's own trigger is in the app bar's row (A18 B1, #
   const [icon, own] = await button.evaluate(el => [getComputedStyle(el.querySelector('[data-j3-cmp="J3Icon"]')).color, getComputedStyle(el).color]);
   expect(icon).toBe(own);
 });
+
+/** The bar at a width: its step, how many lines the end group's controls take, and how far anything leaves the frame. */
+const readWrapped = (page, id, px) => page.evaluate(async ([id, px]) => {
+  const frame = () => new Promise(done => requestAnimationFrame(done));
+  window.setDenseWidth(px);
+  for (let i = 0; i < 4; i += 1) await frame();
+  const root = document.querySelector(`[data-id="${id}"] .j3-app-bar`);
+  const row = root.querySelector(".j3-app-bar-row");
+  const boxes = selector => [...root.querySelectorAll(selector)]
+    .filter(el => !el.closest(".j3-popover-panel")).map(el => el.getBoundingClientRect()).filter(box => box.width);
+  const lines = [];
+  for (const box of boxes(".j3-app-bar-end > :not(.j3-cluster), .j3-app-bar-end .j3-cluster > *").sort((a, b) => a.top - b.top)) {
+    const line = lines.at(-1);
+    if (line && box.top < line.bottom) line.bottom = Math.min(line.bottom, box.bottom);
+    else lines.push({ bottom: box.bottom });
+  }
+  const bounds = root.getBoundingClientRect();
+  const out = boxes(".j3-app-bar-row > *, .j3-app-bar-end > *, .j3-app-bar-end .j3-cluster > *")
+    .map(box => Math.max(bounds.left - box.left, box.right - bounds.right));
+  return { wrap: row.dataset.wrap === "true", fit: row.dataset.fit, endLines: lines.length, outside: Math.max(0, ...out), height: bounds.height };
+}, [id, px]);
+
+test("a wrapped app bar keeps its end group on one line while any step can (A274)", verification({
+  component: "j3appbar", category: "layout",
+  states: ["wrap"], variants: ["gallery-360", "tabs", "narrower-than-dense"],
+  note: "Chromium, fine pointer, LTR. 310 px is the bar's width on v1.38's 360 px gallery page, where v1.38 itself leaves its frame. The kit's own rule, not a parity capture.",
+}), async ({ page }) => {
+  await openDense(page);
+  for (const id of ["gallery", "wrapped-tabs"]) {
+    const bar = await readWrapped(page, id, 310);
+    expect(bar, `${id}: ${JSON.stringify(bar)}`).toMatchObject({ wrap: true, endLines: 1, outside: 0 });
+  }
+  expect((await readWrapped(page, "gallery", 310)).height).toBeLessThanOrEqual(72);
+  // Not even dense holds the end group here: it breaks, at dense, inside the frame.
+  expect(await readWrapped(page, "gallery", 200)).toMatchObject({ wrap: true, fit: "dense", outside: 0 });
+  expect((await readWrapped(page, "gallery", 200)).endLines).toBeGreaterThan(1);
+});
