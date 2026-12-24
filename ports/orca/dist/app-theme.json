@@ -74,7 +74,7 @@
       "name": "comment",
       "scope": "comment",
       "settings": {
-        "foreground": "#b06f73",
+        "foreground": "#bd787d",
         "fontStyle": "italic"
       }
     },
@@ -196,7 +196,7 @@
         "punctuation.definition.tag"
       ],
       "settings": {
-        "foreground": "#f73f35"
+        "foreground": "#ff5e73"
       }
     },
     {
@@ -211,7 +211,7 @@
       "name": "link",
       "scope": "markup.underline.link",
       "settings": {
-        "foreground": "#f73f35",
+        "foreground": "#82b4ff",
         "fontStyle": "underline"
       }
     },

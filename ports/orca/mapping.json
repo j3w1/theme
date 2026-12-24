@@ -167,9 +167,6 @@
       "app.tokens.--chart-5",
       "app.tokenColors.heading.foreground"
     ],
-    "color.v5.syntax-comment": [
-      "app.tokenColors.comment.foreground"
-    ],
     "color.v5.syntax-keyword": [
       "app.tokenColors.keyword.foreground"
     ],
@@ -182,11 +179,7 @@
     "color.v5.syntax-punctuation": [
       "app.tokenColors.punctuation.foreground"
     ],
-    "color.v5.syntax-bracket": [
-      "app.tokenColors.bracket.foreground"
-    ],
     "color.v5.link": [
-      "app.tokenColors.link.foreground",
       "app.tokens.--text-link"
     ],
     "color.v5.green": [
@@ -291,6 +284,15 @@
     ],
     "color.v5.primary": [
       "app.tokens.--accent"
+    ],
+    "color.v5.subtle": [
+      "app.tokenColors.comment.foreground"
+    ],
+    "color.v5.ember": [
+      "app.tokenColors.bracket.foreground"
+    ],
+    "color.v5.sky": [
+      "app.tokenColors.link.foreground"
     ]
   },
   "unmapped": {
@@ -638,7 +640,6 @@
     "color.v5.divider-accent": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.divider-start": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.edge": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.ember": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.facebook": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.frame-hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.ghost-hover": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -704,7 +705,6 @@
     "color.v5.message-own-app": "color.v5.message-own-app: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.document-page": "color.v5.document-page: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.busy-ring": "color.v5.busy-ring: accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.sky": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.sky-line": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.sky-solid": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.sky-tint": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -715,7 +715,6 @@
     "color.v5.status-violet": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.string": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.structure": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.subtle": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.surface": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.taobao": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.telegram": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
@@ -866,7 +865,7 @@
     "z.raised": "Not a colour; a terminal theme file carries colours only.",
     "z.skip-link": "Not a colour; a terminal theme file carries colours only.",
     "z.toast": "Not a colour; a terminal theme file carries colours only.",
-    "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
+    "color.code.syntax.comment": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.keyword": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.punctuation": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
     "color.code.syntax.tag": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals).",
@@ -912,6 +911,8 @@
     "color.text.inverse": "Not used: this port takes 5.0 roles only (#746).",
     "color.action.primary.bg": "Not used: this port takes 5.0 roles only (#746).",
     "color.v5.diff-word-add": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
-    "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill."
+    "color.v5.diff-word-remove": "Orca draws its ordinary text on a changed word and has no key for that text, so changed words keep the line fill.",
+    "color.v5.syntax-comment": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines.",
+    "color.v5.syntax-bracket": "Brackets take color.v5.ember here, which also reads on diff lines."
   }
 }

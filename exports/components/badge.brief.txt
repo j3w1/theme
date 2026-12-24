@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — badge
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-I6tNSAz7XJIAHEroGevjCk78P1jHM4NCdmBJJD75cRU=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-TjvSYTYNtp0nt/510jUlPQo/AqoIhMgQZzTJuaBB+mA=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/badge.json
 spec: spec/components/badge.md  site: https://j3w1.github.io/theme/reference/#c-badge
 maturity: stable  priority: R1

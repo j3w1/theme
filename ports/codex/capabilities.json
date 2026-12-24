@@ -357,7 +357,7 @@
     "color.code.syntax.comment": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
+      "reason": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
       "state": "out-of-scope",
@@ -367,7 +367,7 @@
     "color.code.syntax.deprecated": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
+      "reason": "Replaced by color.v5.subtle: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.escape": {
       "state": "out-of-scope",
@@ -1912,7 +1912,7 @@
     "color.text.accent": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The strong accent is used for Codex accent.foreground because code may appear on diff tints."
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.text.accent-strong": {
       "state": "out-of-scope",
@@ -2122,7 +2122,7 @@
     "color.v5.ember": {
       "state": "mapped",
       "surface": "theme-scopes",
-      "reason": "Mapped to Codex accent.foreground; strong accent supports diff-tinted code."
+      "reason": "Written to the theme's Codex accent.foreground, Bracket.foreground settings."
     },
     "color.v5.facebook": {
       "state": "out-of-scope",
@@ -2255,9 +2255,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.link": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Link.foreground key."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Links in code take color.v5.sky, as in the kit's code components."
     },
     "color.v5.message-own": {
       "state": "out-of-scope",
@@ -2525,9 +2525,9 @@
       "reason": "color.v5.busy-ring: accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.sky": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Link.foreground setting."
     },
     "color.v5.sky-line": {
       "state": "out-of-scope",
@@ -2585,9 +2585,9 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.subtle": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "The file carries it as globals.gutterForeground; Codex paints no line numbers from a tmTheme and keeps the terminal background."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Comment.foreground and Deprecated.foreground settings. The file also carries it as globals.gutterForeground, which Codex does not paint."
     },
     "color.v5.surface": {
       "state": "out-of-scope",
@@ -2595,14 +2595,14 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.syntax-bracket": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Bracket.foreground setting."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Brackets take color.v5.ember here, which also reads on diff lines."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "theme-scopes",
-      "reason": "Written to the theme's Comment.foreground, Deprecated.foreground settings."
+      "state": "out-of-scope",
+      "surface": "outside-codex",
+      "reason": "Comments take color.v5.subtle here: the port has one comment colour, and it must also read on diff lines."
     },
     "color.v5.syntax-function": {
       "state": "mapped",

@@ -120,7 +120,7 @@ so each preset picks one step of the j3w1 text ladder, for this app only.
 
 ChatGPT cannot express these parts of j3w1, and the port does not claim them:
 
-- zero-radius corners and the dashed focus ring;
+- zero-radius corners and the solid 1px focus ring;
 - separate surface levels (only one background);
 - separate text roles (only one foreground);
 - border colours;

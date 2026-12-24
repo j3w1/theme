@@ -40,7 +40,7 @@
     {
       "name": "Comment",
       "scope": "comment, punctuation.definition.comment",
-      "foreground": "color.v5.syntax-comment",
+      "foreground": "color.v5.subtle",
       "fontStyle": "italic"
     },
     {
@@ -102,7 +102,7 @@
     {
       "name": "Bracket",
       "scope": "meta.brace, punctuation.definition.block, punctuation.definition.parameters, punctuation.definition.arguments, punctuation.definition.dictionary, punctuation.definition.array, punctuation.section, punctuation.definition.tag",
-      "foreground": "color.v5.syntax-bracket"
+      "foreground": "color.v5.ember"
     },
     {
       "name": "Attribute",
@@ -129,12 +129,12 @@
     {
       "name": "Deprecated",
       "scope": "invalid.deprecated",
-      "foreground": "color.v5.syntax-comment"
+      "foreground": "color.v5.subtle"
     },
     {
       "name": "Link",
       "scope": "markup.underline.link, string.other.link, meta.link",
-      "foreground": "color.v5.link",
+      "foreground": "color.v5.sky",
       "fontStyle": "underline"
     },
     {
