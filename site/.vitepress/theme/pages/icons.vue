@@ -16,6 +16,9 @@ interface IconEntry { name: string; set: string; en?: string; es?: string; zh?: 
 const SETS: Record<string, string> = { platform: "Platforms", work: "Work", interface: "Interface" };
 const STATES = ["working", "review", "ok", "failed", "waiting", "idle", "queued", "unknown", "absent"] as const;
 
+// These platforms' names stay rose beside their marks.
+const ROSE_NAMES = ["aliwangwang", "wechat", "taobao", "1688", "1688-app", "tmall"];
+
 const query = ref("");
 const set = ref("All");
 const brand = ref(false);
@@ -46,7 +49,7 @@ const tags = (icon: IconEntry) => {
       <div v-if="shown.length" class="docs-icon-set">
         <div v-for="icon in shown" :id="`icon-${icon.name}`" :key="icon.name">
           <J3HoverCard :label="`Icon ${icon.name}`">
-            <button type="button" class="docs-icon-name">
+            <button type="button" :class="['docs-icon-name', { 'is-rose': ROSE_NAMES.includes(icon.name) }]">
               <J3Icon :name="icon.name" :brand="brand" :size="16" /><code><J3Match :text="icon.name" :query="query" /></code>
             </button>
             <template #card>
@@ -100,7 +103,8 @@ const tags = (icon: IconEntry) => {
   display: flex;
   align-items: center;
   gap: var(--v5-size-space-6);
-  min-height: 28px;
+  box-sizing: border-box;
+  min-height: 35px;
   border-bottom: 1px solid var(--color-v5-line);
 }
 
@@ -112,7 +116,7 @@ const tags = (icon: IconEntry) => {
 .docs-icon-name {
   display: inline-flex;
   align-items: center;
-  gap: var(--v5-size-space-4);
+  gap: var(--v5-size-link-icon-gap);
   padding: 0;
   border: 0;
   background: none;
@@ -122,8 +126,13 @@ const tags = (icon: IconEntry) => {
 
 .docs-icon-name > code {
   color: var(--color-v5-link);
+  font-size: var(--v5-type-font-panel);
   text-decoration: underline 1px var(--color-v5-control);
   text-underline-offset: 3px;
+}
+
+.docs-icon-name.is-rose > code {
+  color: var(--color-v5-rose);
 }
 
 .docs-icon-name:hover > code {

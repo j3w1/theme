@@ -37,7 +37,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   <DocPageTemplate :model="model" related="links">
     <template #section-all-tokens>
       <J3Segmented v-model="source" class="docs-start" label="Token source" :items="['Bundle', 'Design reference']" @update:model-value="group = 'All'" />
-      <J3Cluster align="end">
+      <J3Cluster align="end" class="docs-token-tools">
         <J3SearchField v-model="query" label="Filter tokens" placeholder="Name or value" :count="shown.length" />
         <J3Select v-model="group" label="Group" :options="groups" />
       </J3Cluster>
@@ -86,6 +86,11 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
 <style scoped>
 .docs-start {
   justify-self: start;
+}
+
+/* The 24 px select centres on the 34 px search field. */
+.docs-token-tools > :last-child {
+  margin-block: 5px;
 }
 
 .docs-tokens {
@@ -166,6 +171,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   display: inline-block;
   width: 12px;
   height: 12px;
+  margin-inline-end: 1ch;
   border: 1px solid var(--color-v5-line);
   vertical-align: middle;
 }

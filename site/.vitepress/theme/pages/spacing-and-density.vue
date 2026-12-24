@@ -28,7 +28,7 @@ const term = ref("");
         <J3Switch v-model="flag" label="Auto" />
         <J3SearchField v-model="term" label="Search" placeholder="Find a record" />
       </div>
-      <small>Compact controls keep their size. Each answers across at least 24 × 24 px.</small>
+      <small class="docs-reach-note">Compact controls keep their size. Each answers across at least 24 × 24 px.</small>
     </template>
     <template #section-shapes>
       <J3Cluster>
@@ -77,6 +77,10 @@ const term = ref("");
   height: 14px;
   border: 1px solid var(--color-v5-control);
   background: var(--color-v5-primary);
+}
+
+.docs-reach-note.docs-reach-note {
+  line-height: 16px;
 }
 
 .docs-touch {

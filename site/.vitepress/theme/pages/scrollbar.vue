@@ -28,8 +28,11 @@ const css = (rows: readonly (readonly string[])[]) =>
 
 <template>
   <DocPageTemplate :model="model" class="docs-scrollbar" related="links">
+    <template #intro>
+      <p class="docs-intro">{{ model.sections[0].paragraphs[0] }}</p>
+    </template>
     <template #body-frozen-states="{ section }">
-      <p v-for="paragraph in section.paragraphs.slice(0, 2)" :key="paragraph">{{ paragraph }}</p>
+      <p>{{ section.paragraphs[1] }}</p>
       <h3>J3ScrollArea states (indicator &amp; expanded side by side)</h3>
       <!-- Drawn, not live: a real scrollbar leaves these states as soon as the pointer does. -->
       <J3Grid :min="140" :gap="12">
@@ -50,28 +53,26 @@ const css = (rows: readonly (readonly string[])[]) =>
     </template>
 
     <template #body-live-areas="{ section }">
-      <J3Segmented v-model="direction" class="docs-start" label="Direction" :items="['Vertical', 'Horizontal']" @update:model-value="position = 0" />
+      <J3Segmented v-model="direction" class="docs-direction" label="Direction" :items="['Vertical', 'Horizontal']" @update:model-value="position = 0" />
       <h3>
         {{ direction === "Vertical" ? "1. Vertical pane" : "2. Horizontal strip" }}
         <small>({{ section.tables[0].rows[direction === "Vertical" ? 0 : 1][1] }})</small>
       </h3>
-      <div>
-        <J3ScrollArea
-          ref="log"
-          :key="direction"
-          :class="['docs-log', { 'is-horizontal': direction === 'Horizontal' }]"
-          label="Build log"
-          :horizontal="direction === 'Horizontal'"
-          @scroll.capture="measure"
-        >
-          <div v-for="n in direction === 'Vertical' ? 32 : 4" :key="n" class="docs-log-row">
-            <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" />{{ steps[(n - 1) % steps.length] }}
-            <span v-if="direction === 'Horizontal'"> · {{ steps.join(" → ") }} · Completed</span>
-          </div>
-        </J3ScrollArea>
-        <div class="docs-log-position">
-          <J3Icon name="scroll" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
+      <J3ScrollArea
+        ref="log"
+        :key="direction"
+        :class="['docs-log', { 'is-horizontal': direction === 'Horizontal' }]"
+        label="Build log"
+        :horizontal="direction === 'Horizontal'"
+        @scroll.capture="measure"
+      >
+        <div v-for="n in direction === 'Vertical' ? 32 : 4" :key="n" class="docs-log-row">
+          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" />{{ steps[(n - 1) % steps.length] }}
+          <span v-if="direction === 'Horizontal'"> · {{ steps.join(" → ") }} · Completed</span>
         </div>
+      </J3ScrollArea>
+      <div class="docs-log-position">
+        <J3Icon name="scroll" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
       </div>
       <h3>2. Horizontal strip ({{ section.tables[0].rows[1][1] }})</h3>
       <J3ScrollArea horizontal label="Long command" class="docs-strip">
@@ -84,7 +85,7 @@ const css = (rows: readonly (readonly string[])[]) =>
     </template>
 
     <template #body-state-table="{ section }">
-      <DocTable v-bind="section.tables[0]">
+      <DocTable v-bind="section.tables[0]" class="docs-state-table">
         <template #cell="{ column, value }">
           <code v-if="column === 'State'">{{ value }}</code>
           <template v-else>{{ value }}</template>
@@ -111,8 +112,48 @@ h3 > small {
   font-weight: 400;
 }
 
-.docs-start {
+.docs-scrollbar {
+  gap: var(--v5-size-space-24);
+}
+
+.docs-intro {
+  max-width: var(--v5-type-measure);
+  margin: calc(-1 * var(--v5-size-space-16)) 0 0;
+}
+
+.docs-scrollbar :deep(.docs-section > h3) {
+  margin-top: var(--v5-size-space-12);
+}
+
+/* The direction control stands beside its heading. */
+.docs-scrollbar :deep(#live-areas) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.docs-scrollbar :deep(#live-areas > *) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.docs-scrollbar :deep(#live-areas > h2) {
+  grid-column: 1;
   justify-self: start;
+}
+
+.docs-scrollbar :deep(#live-areas > .docs-direction) {
+  grid-area: 1 / 2;
+  align-self: center;
+}
+
+@media (pointer: coarse) {
+  .docs-scrollbar :deep(#live-areas > .docs-direction) {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+}
+
+.docs-state-table.docs-table-fit :deep(td) {
+  padding-block: 15px;
 }
 
 .docs-log-row {

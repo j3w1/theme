@@ -30,7 +30,7 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
 <template>
   <DocPageTemplate :model="model" related="links">
     <template #section-focus-ring>
-      <J3Cluster>
+      <J3Cluster class="docs-frame">
         <J3Button variant="primary" @click="message = 'Draft saved locally'">Save changes</J3Button>
         <J3Button @click="message = 'Preview opened'">Preview</J3Button>
         <J3Button variant="tertiary" @click="message = 'Cancelled'">Cancel</J3Button>
@@ -58,6 +58,17 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
 <style scoped>
 .docs-field {
   width: min(300px, 100%);
+}
+
+.docs-frame {
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+}
+
+@media (max-width: 600px) {
+  .docs-frame {
+    padding: var(--v5-size-space-10);
+  }
 }
 
 .docs-start {

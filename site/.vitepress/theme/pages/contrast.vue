@@ -34,6 +34,11 @@ defineProps<{ model: DocPageModel }>();
 </template>
 
 <style scoped>
+/* A colour's dot stays beside its value. */
+code {
+  white-space: nowrap;
+}
+
 .docs-swatch-dot {
   display: inline-block;
   width: 0.78em;

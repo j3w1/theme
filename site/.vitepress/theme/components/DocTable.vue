@@ -88,11 +88,19 @@ const cellClass = (column: string, index: number) => ({
 }
 
 .is-reference td {
+  font-size: 12px;
   line-height: 1.125rem;
 }
 
 .is-reference th {
   line-height: 1rem;
+}
+
+/* On phones the rows of a reference table stand further apart. */
+@media (max-width: 700px) {
+  .is-reference td {
+    padding-block: 14px;
+  }
 }
 
 .docs-column-set {

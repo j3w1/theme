@@ -55,6 +55,7 @@ const withDurations = ({ label, columns: [token, use], rows }: DocPageTable) => 
 
 .docs-motion-progress {
   width: min-content;
+  white-space: nowrap;
 }
 
 .docs-motion-switch {

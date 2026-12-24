@@ -38,12 +38,13 @@ function mark(name: string, checked: boolean) {
 <style scoped>
 .docs-checks > div {
   display: grid;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   padding-block: var(--v5-size-space-8);
   border-bottom: 1px solid var(--color-v5-line);
 }
 
 .docs-checks p {
+  max-width: 78ch;
   margin: 0;
 }
 
