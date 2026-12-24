@@ -135,17 +135,15 @@ let landed: string | null = null;
 // had a place to put back there.
 interface Arrival { href: string; kept?: boolean }
 let reached: Arrival | null = null;
-// The arrival the last reveal was for.
+// The arrival a waiting or coming reveal is for; none after a push.
 let shownFor: Arrival | null = null;
-// A reveal in the scroll area that waits for its frame.
-let waiting = false;
-function reach() {
+// When the current item last changed.
+let changedAt = -Infinity;
+function reach(event?: Event) {
   const arrival: Arrival = { href: window.location.href };
-  // A router that hears of Back or Forward first has changed the current item by now: its reveal is for this arrival.
-  if (waiting) {
-    shownFor = arrival;
-    reached = null;
-  } else reached = arrival;
+  shownFor = arrival;
+  // A router that heard of this Back or Forward first has changed the current item since the event began.
+  reached = event && changedAt >= event.timeStamp ? null : arrival;
   requestAnimationFrame(() => note(arrival));
 }
 /** Runs a frame after the arrival, when the area has read its place, and before a reveal moves the area. */
@@ -156,9 +154,9 @@ function note(arrival: Arrival) {
  * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
  * router may set the current item only afterwards.
  */
-function arrive() {
+function arrive(arrival = reached) {
   landed = key() && memory.restored.value ? window.location.href : null;
-  if (landed === null) show(reached);
+  if (landed === null) show(arrival);
   else unseen = false;
 }
 function show(arrival: Arrival | null) {
@@ -178,9 +176,7 @@ function reveal() {
   }
   const area = areaOf(nav);
   if (!area) return;
-  waiting = true;
   requestAnimationFrame(() => {
-    waiting = false;
     if (shownFor) note(shownFor);
     if (row.isConnected && !shownFor?.kept) place(area.view.value, row, area.hush);
   });
@@ -208,9 +204,9 @@ function areaOf(nav: HTMLElement): Area | null {
   return null;
 }
 
-const onPopstate = () => {
-  reach();
-  if (key()) arrive();
+const onPopstate = (event: Event) => {
+  reach(event);
+  if (key()) arrive(shownFor);
 };
 onMounted(() => {
   mounted = true;
@@ -232,6 +228,7 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   unseen = false;
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
+  changedAt = performance.now();
   const returned = landed === window.location.href;
   const arrival = reached?.href === window.location.href ? reached : null;
   landed = reached = null;

@@ -342,7 +342,10 @@ test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current
   // Added before the nav mounts, as vue-router's own listener: the current item changes before the area has read its place.
   await page.evaluate(() => addEventListener("popstate", () => {
     const { to, late } = window.travel;
-    const go = () => { window.sidebarCases.page.value = to; };
+    const go = () => {
+      window.sidebarCases.page.value = to;
+      window.travel.done?.();
+    };
     if (late) setTimeout(go, 100);
     else go();
   }));
@@ -367,6 +370,17 @@ test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current
     await travel(1, "p0-0", late);
     await expect.poll(top).toBe(second);
   }
+  // Back right after a push, while the new page's row may still wait for its frame.
+  await travel(-1, "p3-6", true);
+  await expect.poll(top).toBe(120);
+  await page.evaluate(() => new Promise(done => {
+    window.travel = { to: "p3-6", late: true, done };
+    history.pushState(null, "", "#third");
+    window.sidebarCases.page.value = "p0-0";
+    history.back();
+  }));
+  await frames();
+  await expect.poll(top).toBe(120);
   // A first visit: the current item changes without a new address.
   await fixture(page, "?area=own&key=app/first");
   await expect.poll(async () => (await gaps()).below).toBe(0);
