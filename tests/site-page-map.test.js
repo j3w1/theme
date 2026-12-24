@@ -590,6 +590,24 @@ test("CLI argument parser and JSON/Markdown formatters enforce A52 contract", as
   assert.match(formatPageCheckMarkdown(report), /Page check: \/introduction\//);
 });
 
+test("a component without a parity description gets its page compared and its leak check reported as not run", async (t) => {
+  const md = formatPageCheckMarkdown({ ok: true, mode: "both", route: "/components/j3tooltip/", diagnostics: [], leakCheck: null, leakNotRun: "no file" });
+  assert.match(md, /Result: \*\*PASS\*\* \(page compare only; leak check not run\)/);
+  assert.match(md, /Status: \*\*NOT RUN\*\*/);
+
+  // The CLI no longer refuses the page in mode both (it stops later, at the missing reference); mode leak still does.
+  const fs = await import("node:fs/promises");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "page-check-norun-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const refusal = async (mode) => {
+    const args = [PAGE_CHECK_BIN, "--mode", mode, "--route", "/components/j3tooltip/", "--out", path.join(dir, "out"), "--json"];
+    const failed = await execFileAsync(process.execPath, args, { cwd: repoRoot }).then(() => null, (error) => error);
+    return JSON.parse(failed.stdout).diagnostics[0].message;
+  };
+  assert.match(await refusal("both"), /Missing --v138/);
+  assert.match(await refusal("leak"), /No parity description/);
+});
+
 test("A48.4 round-trip: loadPreviousPageSummary reads page-check summary.json and computes same-Chromium delta (a1.1)", async (t) => {
   const fs = await import("node:fs/promises");
   const os = await import("node:os");

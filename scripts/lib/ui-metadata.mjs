@@ -1102,6 +1102,11 @@ const apiSection = (component) => {
     (method) => [parameters(method.parameters), code(method.returns)]);
   table(["Exposed property", "Access", "Type"], exposedProperties,
     (prop) => [code(prop.parameters[0]), code(prop.returns)]);
+  if (component.apiContract) {
+    const { title, rows } = component.apiContract;
+    lines.push(`### ${title}`, "", "| Name | Contract |", "| --- | --- |");
+    lines.push(...rows.map(([name, text]) => `| ${name} | ${text.replaceAll("|", "\\|")} |`), "");
+  }
   return lines.join("\n");
 };
 

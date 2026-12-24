@@ -299,7 +299,10 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
 
 function draw(nodes: Node[]): VNode[] {
   return nodes.map((node) => {
-    if (node.kind === "caption") return h("div", { key: node.path, class: "j3-sidebar-nav-caption" }, (node.entry as J3SidebarNavCaption).caption);
+    if (node.kind === "caption") {
+      const { caption, divider } = node.entry as J3SidebarNavCaption;
+      return h("div", { key: node.path, class: ["j3-sidebar-nav-caption", { "j3-sidebar-nav-caption--divider": divider }] }, caption);
+    }
     if (node.kind === "item") return leaf(node.entry as J3SidebarNavItem, active.value?.path === node.path, true, node.path);
     const group = node.entry as J3SidebarNavGroup;
     const opened = isOpen(node.path);
