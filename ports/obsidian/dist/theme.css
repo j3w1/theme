@@ -385,24 +385,24 @@
 
 /* Recolor the existing native button focus shadow on primary fills; do not add another indicator. */
 .theme-dark button.mod-cta {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
   border-color: #e53935;
   --text-color: #ffa2a7;
 }
 
 /* Recolor the existing toggle outline on primary fill. */
 .theme-dark .checkbox-container.is-enabled {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Recolor the native checkbox focus shadow when checked. */
 .theme-dark input[type="checkbox"]:checked {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Recolor the native radio focus shadow when checked. */
 .theme-dark input[type="radio"]:checked {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Restore plain destructive text and border after the standard-button rule; confirmation variants override the text below. */

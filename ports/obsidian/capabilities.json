@@ -590,7 +590,7 @@
     "color.interaction.focus.ring-container": {
       "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Replaced by color.v5.bright, the 5.0 role for what these keys paint."
+      "reason": "Replaced by color.v5.heading, the 5.0 ring colour on a primary or red fill."
     },
     "color.interaction.hover.bg": {
       "state": "out-of-scope",

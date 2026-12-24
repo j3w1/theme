@@ -67,11 +67,7 @@
       "--toggle-thumb-color",
       ".theme-dark button.mod-cta | --text-color",
       ".theme-dark button:not(.clickable-icon) | --text-color",
-      "--caret-color",
-      ".theme-dark button.mod-cta | --background-modifier-border-focus",
-      ".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus",
-      ".theme-dark input[type=\"checkbox\"]:checked | --background-modifier-border-focus",
-      ".theme-dark input[type=\"radio\"]:checked | --background-modifier-border-focus"
+      "--caret-color"
     ],
     "color.v5.muted": [
       "--text-muted",
@@ -354,7 +350,11 @@
       ".theme-dark button.mod-destructive:hover | --text-color",
       ".theme-dark button.mod-destructive:hover | --background-modifier-border-focus",
       ".theme-dark button.mod-destructive.mobile-tap | --text-color",
-      ".theme-dark button.mod-destructive.mobile-tap | --background-modifier-border-focus"
+      ".theme-dark button.mod-destructive.mobile-tap | --background-modifier-border-focus",
+      ".theme-dark button.mod-cta | --background-modifier-border-focus",
+      ".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus",
+      ".theme-dark input[type=\"checkbox\"]:checked | --background-modifier-border-focus",
+      ".theme-dark input[type=\"radio\"]:checked | --background-modifier-border-focus"
     ],
     "color.v5.disabled-border": [
       ".theme-dark button:not(.clickable-icon)[disabled] | border-color",
@@ -935,7 +935,7 @@
     "color.action.primary.text": "Replaced by color.v5.bright, the 5.0 role for what these keys paint.",
     "color.action.secondary.text": "Replaced by color.v5.bright, the 5.0 role for what these keys paint.",
     "color.code.caret": "Replaced by color.v5.bright, the 5.0 role for what these keys paint.",
-    "color.interaction.focus.ring-container": "Replaced by color.v5.bright, the 5.0 role for what these keys paint.",
+    "color.interaction.focus.ring-container": "Replaced by color.v5.heading, the 5.0 ring colour on a primary or red fill.",
     "color.text.heading": "Replaced by color.v5.heading, the 5.0 role for what these keys paint.",
     "color.text.link-hover": "Replaced by color.v5.heading, the 5.0 role for what these keys paint.",
     "color.interaction.selection.text": "Replaced by color.v5.heading, the 5.0 role for what these keys paint.",

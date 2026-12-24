@@ -70,10 +70,13 @@ count as mapping coverage. Inert warning tint, heading-formatting, modal-shadow
 and touch-radius-l keys are omitted. Official developer documentation is
 pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
 
-- Native focus geometry remains: buttons use a three-pixel solid shadow ring;
-  fields/selects/radio/checkbox/slider/toggle retain host rings and timing.
-  Filled primary/checked controls recolor the same indicator to
-  `color.v5.bright`, destructive fills to `color.v5.heading`. The prompt
+- Native focus geometry remains, as a host limit: the audited hooks expose the
+  ring's color (`--background-modifier-border-focus`) but no variable for its
+  width. Buttons write a three-pixel solid shadow ring as a literal, so the
+  1px 5.0 ring (`v5.size.hair`) cannot be set there; fields/selects/radio/
+  checkbox/slider/toggle retain host rings and timing. Rings take
+  `color.v5.focus`; filled primary, checked and destructive controls recolor
+  the same indicator to `color.v5.heading`. The prompt
   suppresses its ring, so only it gets the 5.0 ring on `:focus-visible`: one
   solid `v5.size.hair` line in `color.v5.focus`, inset by 2px because the
   prompt clips an outside ring.

@@ -154,8 +154,8 @@ test("rose reading scopes, semantic headings and inherited bold, compact command
   assertRole(".theme-dark .prompt input.prompt-input:focus-visible | outline-width", "v5.size.hair");
   assertRole(".theme-dark .prompt input.prompt-input:focus-visible | outline-color", "color.v5.focus");
   assert.equal(declarations.get(".theme-dark .prompt input.prompt-input:focus-visible | outline-style"), "solid");
-  assertRole(".theme-dark button.mod-cta | --background-modifier-border-focus", "color.v5.bright");
-  assertRole(".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus", "color.v5.bright");
+  assertRole(".theme-dark button.mod-cta | --background-modifier-border-focus", "color.v5.heading");
+  assertRole(".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus", "color.v5.heading");
   assertRole(".theme-dark button.mod-warning | --background-modifier-border-focus", "color.v5.heading");
   assertRole(".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | background-color", "color.v5.selection-inactive");
   // Only the native-suppressed prompt ring is replaced; other focus hooks recolor native geometry.
