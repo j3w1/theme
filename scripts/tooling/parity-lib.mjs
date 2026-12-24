@@ -655,6 +655,7 @@ export function validateComponent(spec, id, options = {}) {
         const why = pixelPinProblem(name, pin, { requireV138Sha });
         if (why) fail(`allow entry "${entry.ruling}" pixels ${name}: ${why}`);
         if (isOrZeroPin(pin) && entry.removalTrigger !== "permanent") fail(`allow entry "${entry.ruling}" pixels ${name}: orZero needs removalTrigger "permanent"`);
+        if (Array.isArray(pin.kitSha256) && entry.removalTrigger !== "permanent") fail(`allow entry "${entry.ruling}" pixels ${name}: a kitSha256 list needs removalTrigger "permanent"`);
         // A pin its own scope excludes would never apply and never go stale (#193 a4.4).
         const pinned = parseProfileName(name);
         for (const key of ["width", "dpr", "scale", "touch"]) {
@@ -879,8 +880,25 @@ function v138FormsProblem(pin) {
   return null;
 }
 
+/**
+ * A386: why a kitSha256 list is not exactly two different checksums with a changed list of two counts in the same order,
+ * or null. It stands beside one v138Sha256 only, so a pin never accepts more than two exact pairs.
+ */
+function kitFormsProblem(pin, allowed) {
+  if (!allowed || Array.isArray(pin.v138Sha256) || Object.hasOwn(pin, "orZero")) {
+    return "kitSha256 must be 64 hex digits here: a list of two kit forms needs one v138Sha256, no orZero and no byRunnerClass";
+  }
+  const forms = pin.kitSha256;
+  if (forms.length !== 2 || forms[0] === forms[1]) return "kitSha256 list must hold exactly two different checksums";
+  if (!forms.every(form => typeof form === "string" && /^[0-9a-f]{64}$/.test(form))) return "kitSha256 must be 64 hex digits";
+  if (!Array.isArray(pin.changed) || pin.changed.length !== 2 || pin.changed[0] === pin.changed[1]) {
+    return "kitSha256 list needs a changed list of exactly two different counts, in the checksums' order";
+  }
+  return null;
+}
+
 /** Validates one exact pixel pin (crop sizes, kitSha256, optional v138Sha256/changed/maxChannelDelta). */
-function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = false, allowV138Forms = false } = {}) {
+function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = false, allowV138Forms = false, allowKitForms = false } = {}) {
   if (!plain(pin)) return "must be a plain object";
   const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key) && !(allowOrZero && key === "orZero"));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
@@ -895,10 +913,14 @@ function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = fals
   if (![pin.v138Size, pin.kitSize].every(size => typeof size === "string" && /^\d+x\d+$/.test(size))) return "needs v138Size and kitSize such as 168x128";
   // The count alone does not pin the kit image (#193 a4.3): kitSha256 is required, changed is an extra pin.
   if (pin.kitSha256 === undefined) return "needs kitSha256";
-  if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
+  const kitForms = Array.isArray(pin.kitSha256);
+  if (kitForms) {
+    const why = kitFormsProblem(pin, allowKitForms);
+    if (why) return why;
+  } else if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
   const count = value => Number.isInteger(value) && value > 0;
   if (Array.isArray(pin.changed)) {
-    if (!Array.isArray(pin.v138Sha256)) return "a changed list needs a v138Sha256 list";
+    if (!Array.isArray(pin.v138Sha256) && !kitForms) return "a changed list needs a v138Sha256 list or a kitSha256 list";
     if (!pin.changed.every(count)) return "changed must be a positive whole number";
   } else if (pin.changed !== undefined && !count(pin.changed)) return "changed must be a positive whole number";
   if (requireV138Sha && pin.v138Sha256 === undefined) return "needs v138Sha256 (both image shas required on permanent pins)";
@@ -953,7 +975,7 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   if (Object.hasOwn(pin, "byRunnerClass")) {
     return byRunnerClassPinProblem(pin);
   }
-  return singlePixelPinProblem(pin, { requireV138Sha, allowOrZero: true, allowV138Forms: true });
+  return singlePixelPinProblem(pin, { requireV138Sha, allowOrZero: true, allowV138Forms: true, allowKitForms: true });
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -1679,11 +1701,12 @@ function singlePixelPinMatches(pin, capture) {
   const { v138Size, kitSize, v138Sha256, kitSha256, changed, maxChannelDelta } = capture.pixels;
   const noise = pin.maxChannelDelta === undefined ||
     (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
-  // A264: with two counts, each v1.38 checksum takes only its own.
-  const expected = Array.isArray(pin.changed) ? pin.changed[pin.v138Sha256.indexOf(v138Sha256)] ?? NaN : pin.changed;
+  // A264, A386: with two counts, each checksum of the side that has two forms takes only its own.
+  const form = Array.isArray(pin.kitSha256) ? pin.kitSha256.indexOf(kitSha256) : [pin.v138Sha256].flat().indexOf(v138Sha256);
+  const expected = Array.isArray(pin.changed) ? pin.changed[form] ?? NaN : pin.changed;
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
     (pin.v138Sha256 === undefined || [pin.v138Sha256].flat().includes(v138Sha256)) &&
-    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (expected === undefined || expected === changed) && noise;
+    (pin.kitSha256 === undefined || [pin.kitSha256].flat().includes(kitSha256)) && (expected === undefined || expected === changed) && noise;
 }
 
 // A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin
