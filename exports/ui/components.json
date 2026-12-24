@@ -13606,6 +13606,152 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
     },
     {
+      "name": "J3PriceChart",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Portfolio value"
+        },
+        "mode": {
+          "required": false,
+          "type": "\"area\" | \"candlestick\"",
+          "default": "area"
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD"
+        },
+        "points": {
+          "required": false,
+          "type": "readonly J3PriceChartPoint[]"
+        },
+        "baseline": {
+          "required": false,
+          "type": "number"
+        },
+        "range": {
+          "required": false,
+          "type": "string | number",
+          "default": "1M"
+        },
+        "ranges": {
+          "required": false,
+          "type": "readonly J3SegmentedItem[]"
+        },
+        "asOf": {
+          "required": false,
+          "type": "string",
+          "default": "14:02"
+        },
+        "source": {
+          "required": false,
+          "type": "string"
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "height": {
+          "required": false,
+          "type": "number",
+          "default": 180
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false
+        },
+        "error": {
+          "required": false,
+          "type": "string"
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\""
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:range": {
+          "payload": [
+            "value: string | number"
+          ]
+        },
+        "select": {
+          "payload": [
+            "point: J3PriceChartSelectPayload"
+          ]
+        },
+        "retry": {
+          "payload": []
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through the View as table / View as chart J3Button toggle (1 px focus ring offset 2 px outward), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 1 px focus ring offset 2 px outward; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+      "accessibility": "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). The chart reserves at least a third of its width for the series. It shortens price labels or omits labels that cannot fit. View as table shows a semantic HTML table without those abbreviations. Candlestick prices display four decimal places. Area prices display up to 15 decimal places. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets hover and drag state when the title, points array, mode, range or currency changes. Change the title to identify a new instrument when reusing the same points array. It renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
+      "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
+      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
+      "doAndDont": {
+        "do": [],
+        "dont": []
+      },
+      "states": [
+        "Live · green/red split",
+        "Stale",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
+      ],
+      "change": null,
+      "id": "j3pricechart",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pricechart/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pricechart.md"
+    },
+    {
       "name": "J3Ledger",
       "props": {
         "items": {
