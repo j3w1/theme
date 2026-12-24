@@ -92,7 +92,7 @@
     "examplesTitle": "Inline in prose",
     "states": [
       "Default",
-      "Hover (#f4eeee)",
+      "Hover",
       "Focus-visible",
       "External",
       "Disabled (38%)"
@@ -103,8 +103,7 @@
       "j3splitbutton",
       "j3togglebutton",
       "j3buttongroup",
-      "j3copybutton",
-      "components"
+      "j3copybutton"
     ],
     "change": null,
     "a11y": {

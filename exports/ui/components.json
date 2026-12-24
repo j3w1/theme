@@ -1055,8 +1055,7 @@
         "j3splitter",
         "j3scrollarea",
         "j3stack",
-        "j3cluster",
-        "components"
+        "j3cluster"
       ],
       "change": null,
       "a11y": {
@@ -1388,6 +1387,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Keycaps and pressed state",
       "id": "j3kbd",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -1847,6 +1847,7 @@
           "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
         ]
       },
+      "exampleTitle": "Save a draft",
       "id": "j3button",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2513,6 +2514,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Copy an install command",
       "id": "j3copybutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2623,7 +2625,7 @@
       "examplesTitle": "Inline in prose",
       "states": [
         "Default",
-        "Hover (#f4eeee)",
+        "Hover",
         "Focus-visible",
         "External",
         "Disabled (38%)"
@@ -2634,8 +2636,7 @@
         "j3splitbutton",
         "j3togglebutton",
         "j3buttongroup",
-        "j3copybutton",
-        "components"
+        "j3copybutton"
       ],
       "change": null,
       "a11y": {
@@ -2825,6 +2826,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Editable repository name",
       "id": "j3textfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3186,6 +3188,7 @@
           "Hold a side button for 400 ms to repeat the step every 80 ms."
         ]
       },
+      "exampleTitle": "Interactive example and states",
       "id": "j3numberfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3339,6 +3342,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Usage (type or click × to clear)",
       "id": "j3searchfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3487,6 +3491,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Edit a set of labels",
       "id": "j3taginput",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3811,6 +3816,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage — equal height check",
       "id": "j3checkbox",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -3928,7 +3934,7 @@
       "keyboard": "The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. Focus follows the option value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled option or the first enabled one. Recovery leaves selection and any new focus outside the group alone.",
       "accessibility": "A fieldset named by its legend (legend, else label) around a radiogroup of buttons with role radio, each aria-checked true or false and named by its text or the item slot. The legend names the radiogroup. Without a legend, supply aria-label or aria-labelledby. The help or error line describes the group. An error adds a × line under the options, announced (role alert), and sets aria-invalid; its × is hidden. required sets aria-required. Inside a J3Field the group drops its legend and takes the field's id, its label as the name, its help or error line as the description, and its invalid, required and disabled state. Clicking the field label focuses the group’s Tab stop. A disabled group exposes aria-disabled and disables every option, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value and select with the item. The look is v1.38's final computed cascade, measured in Chromium: v5 text at 13 / 18 px; the legend in v5 muted at 12 / 18 px, 4 px above the rows; rows 24 px high on a single line at every text scale (growing by each extra line when a long label wraps so lines never overlap neighbours) with 4 px right padding (horizontal: one wrapping row with 16 px between options), each a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px before the label at 12 / 18 px; the chosen mark has a 2 px frame and an 8 px v5 control dot that grows in over v5.motion-fast (not under reduced motion); the help in v5 subtle at 11 / 16 px, 4 px under the rows. Invalid turns the legend and the line v5 danger and every mark's frame v5 active. Disabled fades a row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Show all mutually exclusive choices together.",
-      "usage": "Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
+      "usage": "A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
       "onPhones": "Options wrap between labels so each choice stays together.",
       "doAndDont": {
         "do": [
@@ -3976,6 +3982,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Vertical layout (default)",
       "id": "j3radiogroup",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -4403,6 +4410,7 @@
           "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter."
         ]
       },
+      "exampleTitle": "Single selection",
       "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "id": "j3select",
       "group": "Forms > Choices",
@@ -4598,6 +4606,7 @@
           "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
         ]
       },
+      "exampleTitle": "Choose several topics",
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "id": "j3multiselect",
       "group": "Forms > Choices",
@@ -4963,6 +4972,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Select a time",
       "id": "j3timepicker",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -5464,6 +5474,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Interactive example",
       "id": "j3rangeslider",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -5642,6 +5653,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Drop card & file rows",
       "id": "j3fileinput",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -6128,6 +6140,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Workspace, agents and shared actions",
       "stylingHooks": "As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
       "id": "j3appbar",
       "group": "Navigation > App shell",
@@ -6485,6 +6498,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Focused state",
       "id": "j3skiplink",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -7239,6 +7253,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage (click folders to expand / collapse)",
       "id": "j3tree",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -7532,6 +7547,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Open in a fixed stage (type to filter)",
       "id": "j3commandpalette",
       "group": "Navigation > Commands",
       "import": "@j3w1/ui",
@@ -7911,7 +7927,7 @@
       "keyboard": "The status adds no tab stop.",
       "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.",
       "purpose": "Describe a live state with both a glyph and a word.",
-      "usage": "Change the state to compare the full mark set. Keep unknown separate from idle and absent.",
+      "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
       "doAndDont": {
         "do": [
@@ -8049,6 +8065,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Three sizes",
       "id": "j3avatar",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -9095,6 +9112,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Vertical timeline (default)",
       "id": "j3timeline",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -9352,7 +9370,7 @@
       "keyboard": "Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button, a pressed J3TimePicker day, a checked checkbox and a switch that is on). When error is set, the J3ErrorState Retry button is reachable by Tab.",
       "accessibility": "Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (default \"Table\" on the scroll region, \"Data\" on the table) with caption-tone 11 px headers (scope col) over a 1 px v5 structure rule and one-device-pixel v5 header-separator hairlines centred between header cells (brightening to v5 structure on sortable hover). Short tables (under 6 body rows) separate rows with a 1 px v5 hairline (none after the last row); tables with 6 or more body rows switch to v5 zebra stripes on even rows. Static J3Table rows never take a hover fill. Numeric columns align right with tabular figures; money columns (money true or key \"amount\" with finite numbers) render through J3Money, keeping neutral kinds (bill, credit, fee, charge, loan, refund) neutral even when a row also sets direction. One designated flexible column (explicit fill, else the last non-numeric, non-money, un-widthed text column) absorbs remaining space, and columnSet renders an aria-hidden inert collapsed sizing tbody so column widths stay steady across tabs and filters. The first column pins sticky on horizontal scroll, and stack switches coarse-pointer views to stacked label/value cards via data-column labels. loading renders a role status synchronized two-row skeleton grid (static under reduced motion), error renders J3ErrorState with Retry, and empty rows render a spanning empty cell. Selected rows expose aria-selected=\"true\" on v5 selected fill and disabled rows expose aria-disabled=\"true\" at 38 % opacity. Selection follows the provider and defaults to on for content.",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",
+      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
@@ -9646,7 +9664,7 @@
       },
       "examplesTitle": "Loading refresh (3 px solid red track) & error row",
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (checked, lift)",
         "Clickable hover (#0d0707 lift)"
       ],
       "related": [
@@ -9972,6 +9990,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 rose)",
       "id": "j3chart",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -12214,6 +12233,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Determinate, indeterminate and route bar",
       "id": "j3progress",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12398,6 +12418,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Rings and 3 px solid tracks",
       "id": "j3loadingindicator",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12483,6 +12504,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Variants",
       "id": "j3skeleton",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12764,6 +12786,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Block variant (details closed / open)",
       "id": "j3errorstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -13029,7 +13052,7 @@
       "keyboard": "While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy=\"true\" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. When idle, native <form method=\"dialog\"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.",
       "accessibility": "Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label=\"Dialog\" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055) and square corners with no shadow. Setting busy=true sets aria-busy=\"true\" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
+      "usage": "Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -13392,6 +13415,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage (320 px)",
       "id": "j3drawer",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -13567,7 +13591,7 @@
       },
       "examplesTitle": "Icon button label & shortcut hint",
       "states": [
-        "Visible (#0d0707)",
+        "Visible",
         "With shortcut"
       ],
       "related": [
@@ -13583,6 +13607,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Focus or hover the control",
       "id": "j3tooltip",
       "group": "Overlays > Floating",
       "import": "@j3w1/ui",
@@ -13709,9 +13734,12 @@
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-motion-motion-regular",
+        "--v5-size-control-height",
         "--v5-size-hair",
         "--v5-size-option-inset",
         "--v5-size-panel-padding",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
         "--v5-type-font-ui"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3popover/",
@@ -16567,6 +16595,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Interactive explorer (click rows, search, or toggle Details / Grid)",
       "id": "j3filebrowser",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -17519,6 +17548,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Open view (click ‹ or › to cycle)",
       "id": "j3lightbox",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
@@ -18655,6 +18685,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Reading a thread",
       "id": "j3messagelist",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -18886,7 +18917,7 @@
       },
       "examplesTitle": "Square bubble holding interactive actions",
       "states": [
-        "Incoming (#0d0707)",
+        "Incoming",
         "Sent and read",
         "Square (controls)"
       ],
@@ -18900,6 +18931,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Replies and attachments",
       "id": "j3messagebubble",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -19121,6 +19153,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Draft and review states",
       "id": "j3composer",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -20261,7 +20294,7 @@
       "keyboard": "In block mode, Tab moves through the active header tab (when tabs are provided; ArrowLeft, ArrowRight, Home and End switch tabs with roving tabindex), the header action buttons (wrap, expand/collapse or fullscreen, and copy), the scrolling viewport when lines overflow (or the tabbed pre panel itself with tabindex 0 and an inset 3 px focus ring when tabbed source does not overflow), and the footer fold button on blocks over 20 lines. Inside the header strip, tabs and icon buttons draw a 1 px solid v5 focus ring 3 px inside their edge; Escape closes the fullscreen dialog, before any dialog, drawer or popover around the block, and restores focus to the fullscreen toggle. In inline mode, a copyable chip is one tab stop (Enter and Space copy it; a mouse click never shows a focus ring) drawing a 1 px solid v5 focus ring 2 px outside its edge.",
       "accessibility": "Renders either a framed code block (default) or a compact inline copyable code chip (inline true). Block mode sits on v5 code-surface in a 1 px v5 line frame with a v5 strip header bearing an inset 1-device-pixel v5 title-line rule, language prefix and label in v5 subtle, optional default slot content, optional tablist with aria-controls linking each tab to the role tabpanel pre element via aria-labelledby, optional 3 ch non-selectable line numbers in v5 hint, highlighted lines on v5 selected, wrap toggle (aria-pressed), fold/expand toggle (aria-expanded), native fullscreen dialog toggle (showModal with Escape cancel, native close sync, and focus restore), J3CopyButton forwarding copy and error events, and J3ScrollArea scrolling (horizontal normally, both axes in fullscreen). Blocks over 20 lines fold to 16 lines (328 px, overflow clip) with a fade gradient over the last line only when wrapped and a secondary button toggling Show all N lines and Show less. Inline mode renders a code chip on v5 code-surface with a 1 px v5 inline-frame hairline, 2 px radius, 0.1 em / 0.3 em padding and wbr break opportunities after /, ., _ and -; clicking or pressing Enter or Space copies (preserving drag selection and suppressing copy inside links, buttons or beside an adjacent J3CopyButton), announces Copied or Copy failed in the shared polite status region, and displays a top-layer confirmation popup held for 1.2 s that hides on scroll and fades without moving under reduced motion. Syntax highlighting is loaded lazily through @j3w1/ui/code mapped onto approved v5 syntax roles (with approved general-purpose sky, green, danger and gold roles for Shiki link and diff scopes; never bundling Shiki into the main entry); text, omitted or unknown languages, SSR and environments without Shiki render plain text immediately without flashing stale tokens. Selection follows the provider and defaults to on for content.",
       "purpose": "Present a readable, copyable source example in the Ember palette.",
-      "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
+      "usage": "Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.",
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
         "do": [
@@ -20722,6 +20755,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Find and replace",
       "id": "j3editorsearch",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -20963,6 +20997,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Build transcript",
       "id": "j3terminal",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",

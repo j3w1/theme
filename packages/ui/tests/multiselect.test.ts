@@ -129,6 +129,11 @@ it("keeps v1.38's chip line box, capped at the 16 px content box, and grows it w
   expect(chip).toMatch(/min-height:\s*18px;/);
 });
 
+it("sets wrapped chip rows 8 px and neighbours 4 px apart, as v1.38 does", () => {
+  const list = readUiStyles().match(/\.j3-multiselect \.j3-multiselect-chips \{[^}]*\}/)?.[0] ?? "";
+  expect(list).toContain("gap: var(--v5-size-space-8) var(--v5-size-space-4);");
+});
+
 it("uses removable J3Chips, keeps filtered selections and clears all without select", async () => {
   const wrapper = mount(J3Multiselect, { props: { ...props, modelValue: ["Rose", "Red"], searchable: true, open: true } });
   expect(wrapper.findAllComponents(J3Chip).map(chip => chip.text())).toEqual(["Red", "Rose"]);
