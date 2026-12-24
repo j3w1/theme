@@ -379,7 +379,7 @@
     color: var(--color-v5-link);
     font-family: var(--v5-type-mono);
   }
-  /* A plain link in the text takes the shared link look (rule link.text, v1.38 html:3205-3232). */
+  /* A plain link in the text takes the shared link look (the link text rule, v1.38 html:3205-3232). */
   .j3-message-bubble .j3-message-bubble-text a[href]:not([class]) {
     --_j3-bubble-link-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
     text-decoration: none;

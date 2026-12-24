@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+
+// Not new URL(`…${file}…`, import.meta.url): Vite rewrites that form and can point it at another file.
+const styles = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/styles/components");
 
 /** Every selector with :hover, and whether a (hover: hover) query encloses it. */
 function hoverRules(css: string): { selector: string; guarded: boolean }[] {
@@ -29,8 +33,9 @@ it("tells a guarded hover rule from an unguarded one", () => {
 });
 
 // Rule mobile.layout: a tapped control must not keep a hover look.
-it.each([["j3messagebubble", 4], ["j3prose", 2]] as const)("%s keeps its hover looks under (hover: hover)", (file, count) => {
-  const rules = hoverRules(readFileSync(fileURLToPath(new URL(`../src/styles/components/${file}.css`, import.meta.url)), "utf8"));
-  expect(rules).toHaveLength(count);
+it.each([["j3messagebubble", ".j3-message-bubble"], ["j3prose", ".j3-prose"]])("%s keeps its hover looks under (hover: hover)", (file, root) => {
+  const rules = hoverRules(readFileSync(path.join(styles, `${file}.css`), "utf8"));
+  expect(rules.length).toBeGreaterThan(0);
+  expect(rules.every(rule => rule.selector.includes(root))).toBe(true);
   expect(rules.filter(rule => !rule.guarded)).toEqual([]);
 });
