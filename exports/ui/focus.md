@@ -97,6 +97,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ConfirmDialog | The close button (when open) | J3Button's ring |
+| J3ConfirmDialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ConfirmDialog | The safe action (when open) | J3Button's ring |
+| J3ConfirmDialog | The danger confirm button (when open) | J3Button's ring |
 | J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3HoverCard | The close button (on the phone sheet, when open) | J3Button's ring |
@@ -194,6 +198,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AssetRow | The interactive asset row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Watchlist | The active market filter tab stop | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Watchlist | Each interactive tracked asset row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |

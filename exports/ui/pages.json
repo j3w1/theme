@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 146,
+    "shippedComponents": 148,
     "pages": 59,
     "total": 212
   },
@@ -1568,9 +1568,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3confirmdialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3confirmdialog.md"
     },
     {
       "id": "j3copybutton",
@@ -2110,7 +2110,7 @@
       "name": "J3DocsSearch",
       "group": "Docs kit > Navigation",
       "purpose": "Find an app guide by its name or task.",
-      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset).",
+      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), and `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset).",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
       "doAndDont": {
         "do": [
@@ -7617,9 +7617,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3watchlist/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3watchlist.md"
     },
     {
       "id": "j3wizard",

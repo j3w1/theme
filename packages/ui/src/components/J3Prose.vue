@@ -2,7 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import { PROSE_ELEMENTS, proseDefaults, type J3ProseProps } from "../metadata/prose";
-import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
+import { beginCopy, copyHold } from "../primitives/copy";
+import { useLiveStatus } from "../primitives/live-status";
 import {
   anchorInlineCopy,
   isInlineCopyBlocked,
@@ -19,7 +20,7 @@ const props = withDefaults(defineProps<J3ProseProps>(), proseDefaults);
 defineSlots<{ default?(): unknown }>();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
-const { announce } = useCopyStatus();
+const { announce } = useLiveStatus();
 const tag = computed(() => (PROSE_ELEMENTS.includes(props.as) ? props.as : proseDefaults.as));
 // null renders the default slot; any Markdown, even empty, renders the tree.
 const tree = computed(() => (props.markdown == null ? null : parseMarkdown(props.markdown)));
