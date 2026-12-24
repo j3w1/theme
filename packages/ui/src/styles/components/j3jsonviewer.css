@@ -59,6 +59,8 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+    /* It lies on the arrow; without this a finger's tap there can go to the row. */
+    pointer-events: none;
   }
 
   .j3-json-viewer .j3-json-line--picked {
@@ -99,8 +101,7 @@
     touch-action: manipulation;
   }
 
-  /* A 24 px target (issue 729, rule mobile reach). The button's own box grows, because a browser moves a finger's tap to
-     the nearest element box and ignores a pseudo element, which gave the tap to the row. It grows into the row's own
+  /* A 24 px target (issue 729, rule mobile reach). The button's own box grows into the row's
      indent and 1 px over the rows above and below; the margins keep its 16 px place, so nothing moves. */
   @media (pointer: coarse) {
     .j3-json-viewer .j3-json-toggle {
