@@ -239,6 +239,10 @@ focusTest("Focus table: Tab reaches exactly the listed stops and draws each list
     "J3Dialog .j3-dialog-body > .j3-scroll-area-viewport",
     "J3Drawer button.j3-dialog-close",
     "J3Drawer .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ConfirmDialog button.j3-dialog-close",
+    "J3ConfirmDialog .j3-dialog-body > .j3-scroll-area-viewport",
+    "J3ConfirmDialog .j3-dialog-footer > button.j3-button--secondary",
+    "J3ConfirmDialog .j3-dialog-footer > button.j3-button--danger",
     // Opened and checked in hovercard.spec.mjs: Close is drawn only on the phone sheet.
     "J3HoverCard button.j3-hovercard-close",
     "J3HoverCard .j3-hovercard-scroll > .j3-scroll-area-viewport",
@@ -461,6 +465,25 @@ for (const [cmpName, setter] of [["J3Dialog", "__setFocusDialogOpen"], ["J3Drawe
     await expect(closeBtn).toBeHidden();
   });
 }
+
+focusTest("Focus table: J3ConfirmDialog open parts", {
+  states: ["focus-visible"], variants: ["open"],
+  note: "The safe action takes initial focus; Tab cycles through the danger confirm, Close, the body viewport and the safe action with their listed rings.",
+}, async ({ page }) => {
+  const { root, references, parts: openConfirmDialog } = await openParts(page, "J3ConfirmDialog");
+  await page.evaluate(() => window.__setFocusConfirmDialogOpen(true));
+  const safeAction = partOf(root, "J3ConfirmDialog", ".j3-dialog-footer > button.j3-button--secondary");
+  await expect(safeAction).toBeFocused();
+  const [confirmClose, confirmBody, confirmSafe, confirmDanger] = openConfirmDialog;
+  for (const entry of [confirmDanger, confirmClose, confirmBody, confirmSafe]) {
+    expect(entry, "every J3ConfirmDialog open part is listed in focusRings").toBeDefined();
+    await page.keyboard.press("Tab");
+    expect(await focusedName(page)).toBe(`J3ConfirmDialog ${entry.selector}`);
+    await expectRing(partOf(root, "J3ConfirmDialog", entry.selector), entry.ring, references, `J3ConfirmDialog: ${entry.selector}`);
+  }
+  await page.keyboard.press("Escape");
+  await expect(safeAction).toBeHidden();
+});
 
 test("Coarse-pointer focus table parts draw their listed ring on keyboard focus only", verification({
   component: "c0", category: "keyboard",

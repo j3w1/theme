@@ -118,4 +118,4 @@ Import from `@j3w1/ui`.
 - [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
-- J3Watchlist
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

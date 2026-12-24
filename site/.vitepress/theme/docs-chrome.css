@@ -3,12 +3,15 @@
    @j3w1/ui component class, never uses literal colour values, and never
    overrides :root font-size. */
 
+html {
+  background: var(--color-v5-canvas);
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--color-v5-canvas);
   color: var(--color-v5-text);
   font-family: var(--v5-type-mono);
 }
@@ -29,6 +32,7 @@ body {
 .docs-bar {
   --j3-app-bar-border-width: 0 0 var(--v5-size-hair);
   --j3-app-bar-padding-x: var(--v5-size-space-12);
+  --j3-docs-search-key-padding-x: var(--v5-size-space-4);
   --j3-docs-search-height: var(--v5-size-control-height);
   min-height: 40px;
 }
@@ -357,7 +361,7 @@ body {
 }
 
 @media (max-width: 600px) and (not (pointer: coarse)) {
-  .docs-example > div:first-child:not(.j3-example-frame-bar, .j3-example-frame-code) {
+  div.docs-example-live {
     padding: var(--v5-size-space-8);
   }
 }

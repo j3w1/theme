@@ -21,7 +21,7 @@ test("each VitePress page receives only its own chrome, template model and Markd
       assert.ok(docs.model.api.rows.length);
     }
     if (params.route === "introduction/index") {
-      assert.ok(docs.model.sections[0].paragraphs.length);
+      assert.ok(docs.model.sections[0].links.length);
     }
   }
 });

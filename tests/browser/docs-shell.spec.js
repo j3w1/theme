@@ -559,6 +559,9 @@ test(
     await expect(page.locator(".docs-bar")).toHaveCSS("border-width", "0px 0px 1px");
     await expect(page.locator(".docs-bar :is(.j3-app-bar-version, .j3-app-bar-stamp-fallback)")).toHaveCount(0);
     expect((await box(".docs-side-nav"))[2]).toBe(227);
+    // v1.38's text is 11.499995 px: a build that rounds it to 11.5 moves this label to 757.5 and its glyphs by a pixel.
+    const editText = await page.getByText("Edit on GitHub", { exact: true }).boundingBox();
+    expect(editText.x).toBeLessThan(757.5);
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
 
