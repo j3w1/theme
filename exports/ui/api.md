@@ -1232,6 +1232,38 @@ Import from `@j3w1/ui`.
 | `open` | — | `void` |
 | `close` | — | `void` |
 
+## J3ConfirmDialog
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `message` | `string` | No | — | Message to show the reader. |
+| `confirm` | `string` | No | — | Label for the confirmation action. |
+| `cancel` | `string` | No | — | Text for the cancellation action. |
+| `danger` | `boolean` | No | `false` | Use the destructive action treatment. |
+| `loading` | `boolean` | No | `false` | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `confirm` | — | Fires when the user requests confirm. |
+| `cancel` | — | Fires when the user requests cancel. |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `open` | — | `void` |
+| `close` | — | `void` |
+
 ## J3Badge
 
 Import from `@j3w1/ui`.
@@ -2171,6 +2203,28 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `payload: J3AssetRowSelectPayload` | Emits the chosen entry. |
+
+## J3Watchlist
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3WatchlistItem[]` | No | — | Ordered entries to display. |
+| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — | Summary displayed before the details. |
+| `tab` | `string` | No | `"Watchlist"` | Parent value for tab. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | `"Delayed 10 min"` | Origin of the displayed data. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:tab` | `value: J3WatchlistTab` | Write the new value to tab. |
+| `select` | `payload: J3AssetRowSelectPayload` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3TimeRange
 

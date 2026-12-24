@@ -287,7 +287,7 @@ test("J3Switch under forced colours: on and off differ in the thumb's place and 
 test("J3Switch loading is aria-busy on the one switch button and keeps its name; it adds no element (#219 review a4 F1)", verification({
   component: "j3switch", category: "structure",
   states: ["busy", "on"], variants: ["default"],
-  note: "Chromium's own accessibility tree through CDP: a loading switch is a switch named by its label with busy true, and the button is the component's only element, so v-show and refs reach it. A spoken busy word is follow-up #236 (cut from #219). No manual screen reader claim.",
+  note: "Chromium's own accessibility tree through CDP: a loading switch is a switch named by its label with busy true, and the button is the component's only element, so v-show and refs reach it. The spoken busy word is in busy-switch.spec.mjs (#236). No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const busy = at(root, "busy");
