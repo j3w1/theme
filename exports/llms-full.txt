@@ -7069,7 +7069,7 @@ const variants = [
   { name: "boxed", title: "Boxed" },
   { name: "solid", title: "Solid" },
 ] as const;
-const sizes = [{ name: "default", title: "Regular" }, { name: "sm", title: "Small" }] as const;
+const sizes = [{ value: undefined, title: "Regular" }, { value: "sm", title: "Small" }] as const;
 
 const columns = [
   { key: "id", label: "Order" },
@@ -7096,11 +7096,11 @@ const dispatches: { id: string; city: string; state: J3StatusState; boxes: numbe
     </div>
     <div v-for="variant in variants" :key="variant.name" class="variant">
       <h4>{{ variant.title }}</h4>
-      <div v-for="size in sizes" :key="size.name" class="line">
+      <div v-for="size in sizes" :key="size.title" class="line">
         <small>{{ size.title }}</small>
         <div class="row">
           <J3Status
-            v-for="(state, index) in states" :key="state" :state="state" :size="size.name" :variant="variant.name"
+            v-for="(state, index) in states" :key="state" :state="state" :size="size.value" :variant="variant.name"
             :count="variant.name === 'solid' ? index + 1 : undefined"
           />
         </div>
