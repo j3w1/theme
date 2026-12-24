@@ -258,28 +258,34 @@ test("J3SheetViewer lines up the frozen columns of a long sheet and keeps its co
   expect(separator).toEqual(["3px", "rgba(0, 0, 0, 0)", true]);
 });
 
-test("J3SheetViewer keeps the column widths of a long sheet for text past the limit, by mouse and by touch", verification({
+test("J3SheetViewer keeps the column widths of a long sheet for text past the limit and mixed columns, by mouse and by touch", verification({
   component, category: "rendering",
-  states: ["long-sheet", "scrolled"], variants: ["10000-rows", "fine-pointer", "coarse-pointer", "text-scale-2"],
-  note: "Chromium heading widths of a 10,000-row sheet at text sizes 1 and 2 with a mouse and with touch emulation at 412 px: the same at the top, where a 63-character description is drawn, and at the last, longest row reference.",
+  states: ["long-sheet", "scrolled"], variants: ["10000-rows", "mixed-columns", "fine-pointer", "coarse-pointer", "text-scale-2"],
+  note: "Chromium heading widths at text sizes 1 and 2 with a mouse and with touch emulation at 412 px. A 10,000-row sheet: the same at the top, where a 63-character description is drawn, and at the last, longest row reference. A 1,000-row sheet: the same where a number column draws a blank and where one draws a text cell.",
 }), async ({ browser }) => {
   for (const [pointer, options] of [["mouse", {}], ["touch", { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }]]) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     try {
-      const { root, view, cell } = await sheet(page, "sheet-long");
-      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(pointer === "touch");
-      for (const scale of ["100%", "200%"]) {
-        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
-        const widths = async row => {
-          await view.evaluate((el, part) => { el.scrollTop = part * (el.scrollHeight - el.clientHeight); }, row / 9999);
-          await expect(cell(row, 1)).toBeAttached();
-          return root.locator("thead th").evaluateAll(all => all.map(el => el.getBoundingClientRect().width));
-        };
-        const top = await widths(0);
-        // Soft, so one run shows each pointer and text size.
-        expect.soft(await widths(8000), `long text, ${pointer} at ${scale}`).toEqual(top);
-        expect.soft(await widths(9999), `last reference, ${pointer} at ${scale}`).toEqual(top);
+      for (const [id, last, far] of [
+        ["sheet-long", 9999, { "long text": 8000, "last reference": 9999 }],
+        ["sheet-mixed", 999, { "blank in a number column": 400, "text in a number column": 700 }],
+      ]) {
+        const { root, view, cell } = await sheet(page, id);
+        expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(pointer === "touch");
+        for (const scale of ["100%", "200%"]) {
+          await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+          const widths = async row => {
+            await view.evaluate((el, part) => { el.scrollTop = part * (el.scrollHeight - el.clientHeight); }, row / last);
+            await expect(cell(row, 1)).toBeAttached();
+            return root.locator("thead th").evaluateAll(all => all.map(el => el.getBoundingClientRect().width));
+          };
+          const top = await widths(0);
+          // Soft, so one run shows each pointer and text size.
+          for (const [what, row] of Object.entries(far)) {
+            expect.soft(await widths(row), `${what}, ${pointer} at ${scale}`).toEqual(top);
+          }
+        }
       }
     } finally {
       await context.close();

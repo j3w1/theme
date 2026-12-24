@@ -10,6 +10,12 @@ const long: J3Sheet[] = [{
   columns: ["Ref", "Description", "Party", "Qty", "Amount (USD)", "Rate"],
   rows: Array.from({ length: 10_000 }, (_, i) => [`L-${i + 1}`, i === 6000 ? "Reinforced export carton, 40 × 30 cm" : i === 8000 ? "Reinforced export carton with moisture barrier and corner posts" : `Line item ${i + 1}`, "North Pier Logistics", i % 40, i * 1.25, 7.2485]),
 }];
+// Number columns with one blank and one text cell far down, a short text column, and enough width to need no spare room.
+const mixed: J3Sheet[] = [{
+  name: "Stock",
+  columns: ["Id", "Qty", "Price", "Bin", "Description", "Party", "Warehouse", "Address"],
+  rows: Array.from({ length: 1000 }, (_, i) => [i + 1, i === 400 ? "" : i % 40, i === 700 ? "n/a" : i % 90, "N1", "Reinforced export carton, 40 × 30 cm", "North Pier Logistics", "Harbour warehouse, second floor", "14 North Pier Road, loading bay 3"]),
+}];
 
 const Fixture = defineComponent({
   setup() {
@@ -28,6 +34,7 @@ const Fixture = defineComponent({
       h(J3SheetViewer, { id: "sheet-error", error: "Spreadsheet preview failed.", onRetry: () => { retried.value++; } }),
       h("output", { id: "sheet-retried" }, String(retried.value)),
       h(J3SheetViewer, { id: "sheet-empty", sheets: [] }),
+      h(J3SheetViewer, { id: "sheet-mixed", title: "Stock.xlsx", sheets: mixed }),
     ]));
   },
 });
