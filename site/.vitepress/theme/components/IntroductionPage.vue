@@ -87,7 +87,7 @@ onBeforeUnmount(() => clearTimeout(timer));
       </header>
       <div class="docs-dispatch-work">
         <div :class="['docs-dispatch-nav', explained('say-it-once')]">
-          <J3SidebarNav v-model="pick" :items="sections" label="Warehouse sections" />
+          <J3SidebarNav v-model="pick" class="docs-dispatch-sections" :items="sections" label="Warehouse sections" />
         </div>
         <div class="docs-dispatch-area">
           <div :class="explained('compact')">
@@ -126,8 +126,10 @@ onBeforeUnmount(() => clearTimeout(timer));
   gap: var(--v5-size-space-8) var(--v5-size-space-16);
 }
 
+/* v1.38 pads a link only inside a paragraph, list or table cell. */
 .docs-principles a {
   width: fit-content;
+  padding-block: 0;
 }
 
 .docs-dispatch {
@@ -164,6 +166,12 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 .docs-dispatch-nav {
   align-self: start;
+  min-width: 0;
+}
+
+/* The list fits its 124 px column, and becomes a row on phones. */
+.docs-dispatch-sections {
+  width: auto;
   min-width: 0;
 }
 
@@ -210,6 +218,12 @@ onBeforeUnmount(() => clearTimeout(timer));
     grid-template-columns: minmax(0, 1fr);
     gap: var(--v5-size-space-8);
     padding: 0 var(--v5-size-space-8) var(--v5-size-space-8);
+  }
+
+  .docs-dispatch-sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-8);
   }
 
   .docs-dispatch-area {
