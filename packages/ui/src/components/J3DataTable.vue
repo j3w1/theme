@@ -666,7 +666,7 @@ const pinnedIndexes = computed(() => pinnedKeys.value
 const rowTops = computed(() => {
   const keys = visibleRowKeys.value;
   const known = rowHeights.value;
-  return tableRowTops(keys.length, rowSize.value, known.size ? (i) => known.get(keys[i]!) : undefined);
+  return tableRowTops(keys.length, rowSize.value, (i) => known.get(keys[i]!));
 });
 const rowGeometry = () => ({
   count: visibleRows.value.length, rowHeight: rowSize.value, tops: rowTops.value, offset: scrollOffset.value, viewport: bodyHeight.value,
@@ -705,8 +705,6 @@ const scrollView = () => ownTable()?.closest<HTMLElement>(".j3-scroll-area-viewp
 
 // The keys of the rows in the DOM. A sort or filter changes visibleRows before the DOM follows.
 let renderedKeys: readonly J3TableRowKey[] = [];
-// The view must move to scrollOffset once the spacers have their new height.
-let move = false;
 
 function measure(): void {
   const view = scrollView();
@@ -725,32 +723,27 @@ function measure(): void {
   const fresh = seen.length > 0 && layout !== now.layout;
   const row = fresh ? seen.map(([, tall]) => tall).sort((a, b) => a - b)[seen.length >> 1]! : now.row;
   const next = { viewport: view.clientHeight, header: height(table.tHead), row, layout: fresh ? layout : now.layout };
-  const known = new Map(fresh ? [] : rowHeights.value);
-  let changed = fresh;
-  for (const [key, tall] of seen) {
-    // Differences below a twentieth of a pixel are rounding.
-    if (Math.abs(tall - (known.get(key) ?? row)) <= 0.05) continue;
-    known.set(key, tall);
-    changed = true;
-  }
+  const known = fresh ? new Map<J3TableRowKey, number>() : rowHeights.value;
+  // Differences below a twentieth of a pixel are rounding.
+  const other = seen.filter(([key, tall]) => Math.abs(tall - (known.get(key) ?? row)) > 0.05);
   const top = scrollOffset.value;
   const before = rowTops.value;
   const end = before.at(-1)! - bodyHeight.value;
   if (fresh || next.viewport !== now.viewport || next.header !== now.header) measured.value = next;
-  if (!changed) return;
-  rowHeights.value = known;
+  if (!fresh && !other.length) return;
+  rowHeights.value = new Map([...known, ...other]);
   // Rows above the view that turn out taller or lower must not move what is in view, and the end stays the end.
   const at = tableRowAt(before, top);
   scrollOffset.value = Math.max(0, end > 0 && top >= end - 1
     ? rowTops.value.at(-1)! - bodyHeight.value
     : top + rowTops.value[at]! - before[at]!);
-  move = true;
+  // Scroll once the spacers have their new height, still before the browser paints.
+  void nextTick(() => setScrollTop(scrollOffset.value));
 }
 
 // Newly rendered rows are measured before they are painted.
 watch(rowWindow, () => {
   renderedKeys = visibleRowKeys.value;
-  if (move) setScrollTop(scrollOffset.value);
   measure();
 }, { flush: "post" });
 
@@ -760,7 +753,6 @@ function onScroll(event: Event): void {
 
 function setScrollTop(top: number): void {
   const view = windowed.value && scrollView();
-  move = false;
   if (!view) return;
   view.scrollTop = top;
   scrollOffset.value = view.scrollTop;
