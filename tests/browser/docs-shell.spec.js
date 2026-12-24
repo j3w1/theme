@@ -364,6 +364,22 @@ const scrollTo = async (page, top) => {
   await page.waitForTimeout(100);
 };
 
+// A late load jumps to the old section for one frame, then the reader's place is back. A fixed wait can end in that
+// frame on a slow machine, so the place is read three frames after the jump.
+const watchJump = (page, from) =>
+  article(page).evaluate((view, top) => {
+    window.placeAfterJump = new Promise((done) => {
+      let frames = 0;
+      const look = () => {
+        if (frames || Math.round(view.scrollTop) !== top) frames += 1;
+        if (frames > 3) done(Math.round(view.scrollTop));
+        else requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+  }, from);
+const placeAfterJump = (page) => page.evaluate(() => window.placeAfterJump);
+
 test(
   "a #section typed on an index.html address keeps the place before it",
   scope(["default"], "location.hash stands in for typing, on a landing address ending in index.html."),
@@ -399,23 +415,39 @@ test(
     await script.waiting();
     await section("Example");
     await expect.poll(() => articleTop(page)).toBe(example);
-    // The late load jumps to the old section for one frame, then the reader's place is back. A fixed wait can end in
-    // that frame on a slow machine, so the place is read three frames after the jump.
-    await article(page).evaluate((view, top) => {
-      window.placeAfterJump = new Promise((done) => {
-        let frames = 0;
-        const look = () => {
-          if (frames || Math.round(view.scrollTop) !== top) frames += 1;
-          if (frames > 3) done(Math.round(view.scrollTop));
-          else requestAnimationFrame(look);
-        };
-        requestAnimationFrame(look);
-      });
-    }, example);
+    await watchJump(page, example);
     await script.release();
-    expect(await page.evaluate(() => window.placeAfterJump)).toBe(example);
+    expect(await placeAfterJump(page)).toBe(example);
     await expect(page).toHaveURL(/#example$/);
     expect(await articleTop(page)).toBe(example);
+  },
+);
+
+test(
+  "a Back that loads before the newer link's first scroll event does not move the reader",
+  scope(["default"], "As the test above, with every scroll event held back: the newer link's place is not known yet. At 1440 px."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const script = await holdScript(page, "j3button");
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const section = (name) => page.locator(".docs-outline").getByRole("link", { name, exact: true }).click();
+    await section("Example");
+    await page.waitForTimeout(100);
+    const example = await articleTop(page);
+    await section("API");
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(example);
+    await section("States");
+    script.close();
+    await page.goBack();
+    await expect(page).toHaveURL(/#api$/);
+    await script.waiting();
+    await page.evaluate(() => window.addEventListener("scroll", (event) => event.stopImmediatePropagation(), true));
+    await section("Example");
+    await expect.poll(() => articleTop(page)).toBe(example);
+    await watchJump(page, example);
+    await script.release();
+    expect(await placeAfterJump(page)).toBe(example);
+    await expect(page).toHaveURL(/#example$/);
   },
 );
 

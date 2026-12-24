@@ -160,25 +160,29 @@ function settle(to: string) {
   const entry = entryKey();
   const { hash } = window.location;
   const sameEntry = shown !== "" && shown === entry && new URL(to, window.location.origin).hash === hash;
+  const overtaken = shown !== "" && shown === entry && !sameEntry;
   shownPath = route.path;
   shown = entry;
   const leftWide = isWide.value && !showsWide();
   isWide.value = showsWide();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
-  restoring = saved !== undefined;
+  restoring = saved !== undefined || overtaken;
   void nextTick(() => {
     const view = article.value?.view;
     // A new page without the #section in the address opens at its title, like one without a #section. An old
     // section name has been replaced in the address by now, so it is read again.
     const section = window.location.hash;
     const atTop = !section || (!samePage && !findSection(section));
-    if (view && saved !== undefined) {
+    if (view && restoring) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (shown !== entry) return;
-        view.scrollTop = saved;
+        // Overtaken before the first scroll event of the newer link: its place is not known yet, but its target is.
+        if (saved !== undefined) view.scrollTop = saved;
+        else if (section) findSection(section)?.scrollIntoView();
+        else view.scrollTop = 0;
         restoring = false;
       }));
     } else {
