@@ -2,7 +2,8 @@
 // Inventory C4 row 3 draws Incoming (#070303 via html:3420, Analyst A43.1), Sent and read (own #1a0908 + #6b2a28),
 // and Square (controls: #actions slot with Approve/Hold and held status) in #states.
 // The first bubble of the live example (Usage.vue:77) is the page's only one with reactions (A406).
-// The sender's note and the link preview are in the sample conversation on J3MessageList's page (A417).
+// The sender's note and the link preview are in the sample conversation on J3MessageList's page (A417), so the kit
+// side draws them inside the list's own class (inList), which sets a bubble's padding, margins and line.
 const unit = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-message`;
 
 // The picture of the link preview in v1.38's sample conversation.
@@ -72,6 +73,7 @@ export default {
       kit: "#pm-bubble-sender-note",
       props: {
         id: "pm-bubble-sender-note",
+        inList: true,
         sender: "+51 900 000 123",
         senderNote: "~ Cliente nuevo",
         text: "¿Tienen el set de 6 en stock?",
@@ -90,6 +92,7 @@ export default {
       kit: "#pm-bubble-link-preview",
       props: {
         id: "pm-bubble-link-preview",
+        inList: true,
         own: true,
         text: "Catálogo actualizado:",
         link: {
