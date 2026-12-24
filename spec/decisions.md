@@ -86,6 +86,7 @@ ordered by topic.
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
+| D-089 | The 5.0 terminal palette | proposed | 2026-12-24 | — |
 
 ### Typography and density
 
@@ -1709,3 +1710,11 @@ The list names each capture (component, state, profile), its SVG child elements,
 **Why.** Rule 7 of the 5.0 plan: "One density: compact. `data-density="comfortable"` is removed". The approved v1.38 (decision 236) says "never reintroduce data-density="comfortable"" (`design/docs-site-v1.38.html:23940`). Analyst A266 found the mode still in the package and asked for its removal before the release. Supersedes D-009 and D-038 in part.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266).
+
+## D-089 The 5.0 terminal palette
+
+**Decision.** The default profile takes the sixteen terminal colours of the approved v1.38 Terminal page: 0 `#000000`, 1 `#ff6e75`, 2 `#7ee3a8`, 3 `#f2c672`, 4 `#8ac4ff`, 5 `#d9a6ff`, 6 `#7de0d6`, 7 `#f2d6d8`, 8 `#bd7178`, 9 `#ff999e`, 10 `#a4f0c4`, 11 `#fae0a2`, 12 `#b3d9ff`, 13 `#e8c7ff`, 14 `#a8efe8`, 15 `#f4eeee`. Terminal text (`color.terminal.fg`) is ANSI 7, the cursor is `#e53935`, and the selection stays `#420f0c`. The prompt colours and `heritage-ansi` do not change. Rules: `code.diff-terminal`, `platform.terminals`.
+
+**Why.** Terminals kept the 4.0 colours while code took the 5.0 ones, and ANSI 7 and 15 were the same rose, so bright white could not be told apart from white. Rejected: changing slot 15 alone, which leaves the other slots on the old colours. D-041 records that ordinary white text was too intense, and the new text colour is lighter than today's rose, so this needs its own approval. Supersedes D-041 in part, for the terminal slots, text and cursor.
+
+**Status.** proposed · 2026-12-24 · waiting for j3w1's answer.
