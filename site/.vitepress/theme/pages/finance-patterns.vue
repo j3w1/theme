@@ -73,7 +73,7 @@ const days = [
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links">
+  <DocPageTemplate :model="model" related="links" class="docs-finance">
     <template #section-balance-and-privacy>
       <div class="docs-panels">
         <J3BalanceHero
@@ -129,6 +129,16 @@ const days = [
 /* The two panel titles keep 8 px under their text on this page. */
 .docs-panels :deep(:is([data-j3-cmp="J3BalanceHero"], [data-j3-cmp="J3StatList"]) h2) {
   padding-bottom: var(--v5-size-space-8);
+}
+
+.docs-panels :deep([data-j3-cmp="J3StatList"] h2) {
+  margin-inline-end: var(--v5-size-space-8);
+}
+
+@media (max-width: 760px) {
+  .docs-finance > :deep(.docs-next-links) {
+    row-gap: var(--v5-size-space-12);
+  }
 }
 
 .docs-panels,

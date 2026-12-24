@@ -129,6 +129,7 @@ const board = ref<J3BoardColumn[]>([
 /* The amounts stay at text size beside the delivered count. */
 .docs-dashboards :deep([data-j3-cmp="J3Stat"] [data-j3-cmp="J3Money"]) {
   font-size: var(--v5-type-font-panel);
+  line-height: 1;
 }
 
 /* The introduction stays 12 px under its heading. */

@@ -4,6 +4,7 @@ import { J3ChatRow, J3Composer, J3MessageList, type J3ChatRowProps, type J3Messa
 import type { DocPageModel } from "../types";
 import ChatLayout from "../components/ChatLayout.vue";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
+import DocTable from "../components/DocTable.vue";
 
 /* Three short threads in three languages, then a chat app's desktop and phone screens. */
 defineProps<{ model: DocPageModel }>();
@@ -60,6 +61,14 @@ const search = ref("");
       </div>
     </template>
 
+    <template #body-rules="{ section }">
+      <DocTable v-for="table in section.tables" :key="table.label" v-bind="table" reading>
+        <template #cell="{ value }">
+          <span :lang="/\p{Script=Han}/u.test(value) ? 'zh' : undefined" :class="{ 'docs-inter': value === 'Inter' }">{{ value }}</span>
+        </template>
+      </DocTable>
+    </template>
+
     <template #section-desktop-layout>
       <ChatLayout v-model:query="search" view="desktop" />
     </template>
@@ -71,6 +80,10 @@ const search = ref("");
 </template>
 
 <style scoped>
+.docs-inter {
+  font-family: var(--v5-type-font-sans);
+}
+
 .docs-inbox {
   display: grid;
   grid-template-columns: minmax(212px, 34%) minmax(0, 1fr);

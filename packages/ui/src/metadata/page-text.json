@@ -8010,9 +8010,7 @@
         {
           "id": "messages",
           "title": "Messages",
-          "paragraphs": [
-            "Use Inter for messages and Hack for names, times and code."
-          ],
+          "paragraphs": [],
           "bullets": []
         },
         {

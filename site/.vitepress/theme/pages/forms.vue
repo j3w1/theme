@@ -71,12 +71,12 @@ const settingRows = [
   { label: "Config", help: "Local configuration folder." },
 ];
 
-const formCode = `<script setup lang="ts">
-const tag = ref("v5.0.0");
-const workers = ref(4);
-const valid = ref(true);
-const saving = ref(false);
-const error = ref("");
+const formCode = `<script setup>
+const tag = ref('v5.0.0')
+const workers = ref(4)
+const valid = ref(true)
+const saving = ref(false)
+const error = ref('')
 </${"script"}>
 
 <form @submit.prevent="save">
@@ -91,7 +91,7 @@ const error = ref("");
 
 <template>
   <DocPageTemplate :model="model" related="links" class="docs-forms">
-    <template #intro><p>{{ model.sections[0].paragraphs[0] }}</p></template>
+    <template #intro><p class="docs-intro">{{ model.sections[0].paragraphs[0] }}</p></template>
 
     <template #body-field-layout>
       <J3Button class="docs-reset" @click="reset">Reset</J3Button>
@@ -167,6 +167,20 @@ const error = ref("");
 </template>
 
 <style scoped>
+/* The sections of this page stand closer than on the other guides. */
+.docs-forms {
+  gap: var(--v5-size-space-24);
+}
+
+.docs-intro {
+  max-width: var(--v5-type-measure);
+  margin: calc(-1 * var(--v5-size-space-16)) 0 0;
+}
+
+.docs-forms > :deep(.docs-next-links) {
+  margin-top: var(--v5-size-space-6);
+}
+
 .docs-start {
   justify-self: start;
 }
@@ -190,8 +204,15 @@ const error = ref("");
   border: 1px solid var(--color-v5-line);
 }
 
+.docs-settings :deep(h2) {
+  margin-top: var(--v5-size-space-12);
+  padding-bottom: var(--v5-size-space-8);
+}
+
 .docs-recipe {
   position: relative;
+  font-size: var(--v5-type-font-ui);
+  line-height: 18px;
   border: 1px solid var(--color-v5-line);
 }
 
@@ -217,7 +238,7 @@ const error = ref("");
   gap: var(--v5-size-space-16);
 }
 
-.docs-fields > * {
+.docs-fields > :first-child {
   width: min(228px, 100%);
 }
 

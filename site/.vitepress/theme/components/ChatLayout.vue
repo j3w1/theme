@@ -239,7 +239,6 @@ function send(text: string) {
 }
 
 .is-thread > .docs-chat-head {
-  gap: var(--v5-size-space-8);
   min-height: 52px;
   border-bottom: 1px solid var(--color-v5-line);
 }

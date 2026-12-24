@@ -44,11 +44,11 @@ function retry() {
 }
 onUnmounted(() => clearTimeout(timer));
 
-const tableCode = `const columns = [{ key: "label", label: "Order" }, { key: "count", label: "Items", numeric: true }, { key: "state", label: "Status" }];
-const matching = computed(() => orders.filter((order) => (filter.value === "All" || order.state === filter.value.toLowerCase()) && order.label.toLowerCase().includes(query.value.toLowerCase())));
+const tableCode = `const columns = [{ key: 'label', label: 'Order' }, { key: 'count', label: 'Items', numeric: true }, { key: 'state', label: 'Status' }]
+const matching = computed(() => orderRows.filter(r => (filter.value === 'All' || r.state === filter.value.toLowerCase()) && r.label.toLowerCase().includes(q.value.toLowerCase())))
 
 <J3DataTable :columns="columns" :rows="matching" row-key="id"
-  select-rows v-model:selected="selected" v-model:sort="sort"
+  select-rows v-model:selected="selectedIds" v-model:sort="sort"
   @bulk="review" />`;
 </script>
 
