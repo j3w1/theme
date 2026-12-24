@@ -34,8 +34,8 @@ export interface J3DocsPage {
   outline?: J3DocsOutlineItem[];
   previous?: J3PagerLink | null;
   next?: J3PagerLink | null;
-  /** The page as Markdown, to copy or view. */
-  markdown?: string;
+  /** The page as Markdown, for "Copy page" and "View as Markdown". */
+  markdown: string;
   editHref?: string;
   sourceHref?: string;
   /** Passed to J3PageActions' playground. */

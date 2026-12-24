@@ -44,7 +44,11 @@ defineSlots<{
 const { site, theme, page: source } = useData<J3DocsThemeConfig>();
 const route = useRoute();
 const router = useRouter();
-const version = computed(() => theme.value.versions?.[0]?.id);
+let hooks: Pick<typeof router, "onBeforeRouteChange" | "onAfterRouteChange"> = {};
+const version = computed(() => {
+  const first = theme.value.versions?.[0];
+  return first && String(first.id ?? first.value ?? first.label);
+});
 const markdown = ref(false);
 watch(() => route.path, () => { markdown.value = false; });
 const settings = reactive({ motion: true, selectable: false });
@@ -243,16 +247,23 @@ onMounted(() => {
   shown = entryKey();
   isWide.value = showsWide();
   // A scroll event comes a frame after the scroll, so a link followed within that frame would keep an older place.
-  router.onBeforeRouteChange = keepPlace;
-  router.onAfterRouteChange = settle;
+  // An app may have its own hooks there, for example to count page views.
+  hooks = { onBeforeRouteChange: router.onBeforeRouteChange, onAfterRouteChange: router.onAfterRouteChange };
+  router.onBeforeRouteChange = (to) => {
+    keepPlace();
+    return hooks.onBeforeRouteChange?.(to);
+  };
+  router.onAfterRouteChange = (to) => {
+    settle(to);
+    return hooks.onAfterRouteChange?.(to);
+  };
   window.addEventListener("popstate", onPopState);
 });
 
 onBeforeUnmount(() => {
   sizes?.disconnect();
   if (fitting) cancelAnimationFrame(fitting);
-  router.onBeforeRouteChange = undefined;
-  router.onAfterRouteChange = undefined;
+  Object.assign(router, hooks);
   if (typeof window !== "undefined") {
     window.removeEventListener("popstate", onPopState);
   }
@@ -268,11 +279,11 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
     :motion="settings.motion ? undefined : 'reduce'"
     :selectable="settings.selectable ? 'all' : undefined"
   >
-    <J3SkipLink href="#main" />
+    <J3SkipLink v-if="page || source.isNotFound" href="#main" />
     <J3AppBar class="docs-bar" :stamp="false">
       <template #brand>
         <J3Button
-          v-if="page"
+          v-if="page && theme.sidebarGroups?.length"
           class="docs-nav-toggle"
           variant="tertiary"
           aria-label="Open navigation"
@@ -286,7 +297,7 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
           <J3Icon v-if="theme.brand?.icon" :name="theme.brand.icon" :size="16" class="docs-brand-mark" />
           {{ theme.brand?.name ?? site.title }}
         </a>
-        <div class="docs-search">
+        <div v-if="theme.searchItems?.length" class="docs-search">
           <J3DocsSearch :items="theme.searchItems" @select="openResult" />
         </div>
       </template>
@@ -372,7 +383,7 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
                 @select="openSection"
               />
             </header>
-            <J3Code v-if="markdown" lang="markdown" :text="page.markdown ?? ''" />
+            <J3Code v-if="markdown" lang="markdown" :text="page.markdown" />
             <J3Prose v-else as="article" class="docs-prose">
               <slot :page="page" :wide="isWide" />
             </J3Prose>
@@ -401,7 +412,7 @@ defineExpose({ updateWide: () => { isWide.value = showsWide(); } });
         </J3DocsOutline>
       </template>
     </J3DocsLayout>
-    <J3Drawer v-if="page" v-model:open="browse" side="left" title="Browse docs">
+    <J3Drawer v-if="page && theme.sidebarGroups?.length" v-model:open="browse" side="left" title="Browse docs">
       <J3SidebarNav
         v-if="browse"
         :groups="theme.sidebarGroups"

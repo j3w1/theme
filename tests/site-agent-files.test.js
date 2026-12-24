@@ -180,6 +180,8 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const lint = await checkDocsLint(distDir);
   assert.equal(lint.ok, true, `checkDocsLint failed:\n${JSON.stringify(lint.errors, null, 2)}`);
+  const styled = await Promise.all(["site/.vitepress/theme", "packages/ui/src/docs"].map((dir) => fs.readdir(path.join(repoRoot, dir), { recursive: true })));
+  assert.equal(lint.stats.themeFilesScanned, styled.flat().filter((name) => /\.(?:css|vue)$/.test(name)).length, "the lint reads the site's theme and the package's page frame");
   assert.ok(Array.isArray(lint.inheritedD1Warnings), "checkDocsLint must expose inheritedD1Warnings array");
   assert.equal(
     lint.inheritedD1WarningsCount,

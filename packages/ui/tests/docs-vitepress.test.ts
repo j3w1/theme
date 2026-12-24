@@ -6,7 +6,7 @@ import type { J3DocsPage, J3DocsThemeConfig } from "../src/docs/vitepress-types"
 const site = ref({ title: "Acme", base: "/docs/" });
 const theme = shallowRef<J3DocsThemeConfig>({});
 const page = shallowRef({ relativePath: "start.md", isNotFound: false });
-const router = { go: vi.fn(), onBeforeRouteChange: undefined, onAfterRouteChange: undefined as undefined | ((to: string) => void) };
+const router = { go: vi.fn(), onBeforeRouteChange: undefined, onAfterRouteChange: undefined as undefined | ((to: string) => unknown) };
 vi.mock("vitepress", () => ({
   useData: () => ({ site, theme, page }),
   useRoute: () => ({ path: window.location.pathname }),
@@ -59,10 +59,10 @@ it("the docs theme draws the app's own name, tabs, versions and links around a p
 
 it("the docs theme leaves out what the app does not set", async () => {
   theme.value = {};
-  wrapper = draw({ page: { id: "start", title: "Start" } });
+  wrapper = draw({ page: { id: "start", title: "Start", markdown: "# Start" } });
   await flushPromises();
   expect(wrapper.get(".docs-brand").text()).toBe("Acme");
-  for (const part of [".docs-brand-mark", ".docs-tabs", ".docs-version", ".docs-github-link", ".docs-side-foot", ".docs-lead", ".docs-rail-link", ".docs-contents-menu"]) {
+  for (const part of [".docs-brand-mark", ".docs-tabs", ".docs-version", ".docs-github-link", ".docs-side-foot", ".docs-lead", ".docs-rail-link", ".docs-contents-menu", ".docs-search", ".docs-nav-toggle"]) {
     expect(wrapper.find(part).exists(), part).toBe(false);
   }
 });
@@ -93,6 +93,25 @@ it("the docs theme asks for the wide view on mount, after a navigation and on up
   router.onAfterRouteChange?.(window.location.href);
   await nextTick();
   expect(wrapper.get("#body").text()).toBe("false");
+  wrapper.unmount();
+  window.location.hash = "#all";
+  wrapper = draw({ page: start, wide }, { default: (scope: { wide: boolean }) => h("p", { id: "body" }, String(scope.wide)) });
+  await nextTick();
+  expect(wrapper.get("#body").text()).toBe("true");
+});
+
+it("the docs theme keeps the app's own route hook and gives it back", async () => {
+  const own = vi.fn();
+  router.onAfterRouteChange = own;
+  wrapper = draw({ page: start });
+  await flushPromises();
+  expect(router.onAfterRouteChange).not.toBe(own);
+  router.onAfterRouteChange?.("/docs/start/");
+  expect(own).toHaveBeenCalledWith("/docs/start/");
+  wrapper.unmount();
+  wrapper = undefined;
+  expect(router.onAfterRouteChange).toBe(own);
+  router.onAfterRouteChange = undefined;
 });
 
 it("the docs theme installs the kit", () => {
