@@ -10,7 +10,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 
 - [Reading protocol](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/agents/consume.md): the seven steps, what you may not do, the lock and report formats
 - [Manifest](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/theme.json): profiles, entry points, export paths
-- [Compact spec](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/theme.compact.md): approved values, state rules, ten component briefs
+- [Compact spec](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/theme.compact.md): approved values and state rules
 - [Component catalogue](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components.json)
 - [Component API](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/api.md)
 - [Focus rings](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/focus.md): where each component draws its keyboard focus ring
@@ -137,6 +137,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3ImageViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3imageviewer.md)
 - [J3Lightbox](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3lightbox.md)
 - [J3RemoteFrame](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3remoteframe.md)
+- [J3SheetViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3sheetviewer.md)
 - [J3TextViewer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3textviewer.md)
 - [J3Code](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3code.md)
 - [J3DiffView](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3diffview.md)
@@ -176,7 +177,7 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 
 - [Resolved tokens](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/tokens.resolved.json): every profile, every alias resolved
 - [Token CSS](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/tokens.css): the same values as custom properties
-- [Component JSON](https://github.com/j3w1/theme/tree/v4.0.0/exports/components): one file per component
+- [Component contracts](https://github.com/j3w1/theme/tree/v4.0.0/exports/ui/contracts): one JSON file per component
 - [Digests](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/digests.json): sha256 per export for theme.lock.json
 
 ## Optional

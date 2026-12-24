@@ -117,6 +117,7 @@
   { "id": "j3imageviewer", "group": "Documents and media > Viewers", "route": "/components/j3imageviewer/" },
   { "id": "j3lightbox", "group": "Documents and media > Viewers", "route": "/components/j3lightbox/" },
   { "id": "j3remoteframe", "group": "Documents and media > Media", "route": "/components/j3remoteframe/" },
+  { "id": "j3sheetviewer", "group": "Documents and media > Viewers", "route": "/components/j3sheetviewer/" },
   { "id": "j3textviewer", "group": "Documents and media > Viewers", "route": "/components/j3textviewer/" },
   { "id": "j3code", "group": "Developer tools > Code", "route": "/components/j3code/" },
   { "id": "j3diffview", "group": "Developer tools > Code", "route": "/components/j3diffview/" },

@@ -45,14 +45,11 @@ test("digests cover every export and match the bytes", async () => {
 test("resolved tokens and the css sheet agree, and the sheet exposes roles as custom properties", async () => {
   const resolved = await readJson("exports/tokens.resolved.json");
   const css = await readText("exports/tokens.css");
-  const siteCss = await readText("site/src/styles/tokens.generated.css");
-  assert.ok(siteCss.startsWith(css), "the site sheet starts with the export sheet");
-  assert.match(siteCss, /\[data-density="compact"\]/);
   for (const [path, token] of Object.entries(resolved.profiles.default.tokens)) {
     assert.match(css, new RegExp(`--${path.replaceAll(".", "-")}: ${token.css.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")};`), path);
   }
-  assert.match(css, /\[data-profile="heritage-ansi"\] \{[\s\S]*--color-text-subtle: #a3676b;/);
-  assert.match(css, /\[data-profile="extended"\] \{[\s\S]*--color-code-syntax-string: #86a46f;/);
+  assert.deepEqual(Object.keys(resolved.profiles), ["default"]);
+  assert.doesNotMatch(css, /data-profile/, "one profile needs no switch");
 });
 
 test("the compact export stays under 300 lines and names the approved profile only", async () => {

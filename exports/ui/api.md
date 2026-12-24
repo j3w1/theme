@@ -2703,6 +2703,23 @@ Import from `@j3w1/ui`.
 | `rotate` | — | Fires when the user requests rotate. |
 | `keyboard` | — | Fires when the user requests keyboard. |
 
+## J3SheetViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Workbook"` | Heading for the content. |
+| `sheets` | `readonly J3Sheet[]` | No | — | Named sheets containing column labels and rows of values. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `selection: J3SheetSelection` | Returns the sheet name, active cell, raw value and selected ranges. |
+| `retry` | — | Emits the request to retry the operation. |
+
 ## J3TextViewer
 
 Import from `@j3w1/ui`.

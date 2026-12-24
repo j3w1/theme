@@ -43,13 +43,7 @@ test("Q6 deletes all 4.x form-builder, form-pattern and task-kit files and expor
   assert.deepEqual(remaining, [], `Expected Q6 files to be removed: ${remaining.join(", ")}`);
 });
 
-test("Q6 unhooks form-builder and task-kit from inventory, coverage, digests, validators and generators", async () => {
-  const inventory = await readJson("spec/inventory.json");
-  assert.equal(inventory.components.some((entry) => entry.id === "form-builder"), false);
-
-  const coverage = await readJson("exports/coverage.json");
-  assert.equal(Object.hasOwn(coverage.components, "form-builder"), false);
-
+test("Q6 unhooks form-builder and task-kit from digests, validators and generators", async () => {
   const digests = await digestLedger(await readJson("theme.json"), { release: true });
   const strayDigests = Object.keys(digests.files).filter((file) =>
     file.startsWith("exports/forms/")

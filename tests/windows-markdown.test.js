@@ -42,7 +42,7 @@ test('Markdown generation refuses missing digest, duplicate header, out-of-bound
   h=>h.markdownPreview.hostPins[1].hostVersion=h.markdownPreview.hostPins[0].hostVersion,
   h=>h.markdownPreview.hostPins[1].hostSha256=h.markdownPreview.hostPins[0].hostSha256,
   h=>h.markdownPreview.headers[1]=h.markdownPreview.headers[0],
-  h=>h.markdownPreview.headers[0].styleOffset=32768,h=>h.markdownPreview.roles.H1_SIZE='color.primitive.ink.0',
+  h=>h.markdownPreview.headers[0].styleOffset=32768,h=>h.markdownPreview.roles.H1_SIZE='color.primitive.ramp.wine-0',
   h=>h.markdownPreview.webviewBoundaries=[],h=>h.markdownPreview.webviewBoundaries[1]=h.markdownPreview.webviewBoundaries[0],
   h=>h.markdownPreview.webviewBoundaries[0].sha256='unknown',h=>h.markdownPreview.webviewBoundaries[0].navigateRva=0]){
   const candidate=structuredClone(host);change(candidate);assert.throws(()=>windowsMarkdownArtifacts(candidate,resolved));

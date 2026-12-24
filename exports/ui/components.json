@@ -7120,7 +7120,7 @@
         }
       },
       "keyboard": "While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy=\"true\" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. When idle, native <form method=\"dialog\"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.",
-      "accessibility": "Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label=\"Dialog\" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy=\"true\" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label=\"Dialog\" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055) and square corners with no shadow. Setting busy=true sets aria-busy=\"true\" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
       "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
@@ -16638,6 +16638,161 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3remoteframe.md"
     },
     {
+      "name": "J3SheetViewer",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Workbook",
+          "description": "Heading for the content."
+        },
+        "sheets": {
+          "required": false,
+          "type": "readonly J3Sheet[]",
+          "description": "Named sheets containing column labels and rows of values."
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Show a loading state until content is available."
+        },
+        "error": {
+          "required": false,
+          "type": "string",
+          "description": "Display the supplied error message."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {},
+      "events": {
+        "select": {
+          "payload": [
+            "selection: J3SheetSelection"
+          ],
+          "description": "Returns the sheet name, active cell, raw value and selected ranges."
+        },
+        "retry": {
+          "payload": [],
+          "description": "Emits the request to retry the operation."
+        }
+      },
+      "methods": {},
+      "keyboard": "The workbook is one tab stop where spreadsheet keys work: arrow keys move the active cell and Shift extends the selection, Ctrl or Cmd with an arrow goes to the sheet's edge, Home and End go to the first and last column (with Ctrl or Cmd, the first and last cell), Enter and Shift+Enter move down and up, Tab and Shift+Tab move across cells and rows, Ctrl or Cmd+A selects the whole sheet, Ctrl or Cmd+C copies the selection, F toggles full screen, and ? opens or closes the shortcuts sheet, a J3ShortcutsDialog that closes with Escape too and returns focus; while it is open the other keys do nothing. Tab past the last cell or Shift+Tab before the first leaves the grid, and so does Escape followed by Tab once full screen is left. Escape first leaves full screen, else it reduces a wider selection to the active cell. The copy buttons, the ? (Keyboard shortcuts) button, the Full screen button, the scroll viewport when the sheet overflows, and the J3Tabs sheet tabs are further tab stops. Keys pressed with Alt are left to the browser.",
+      "accessibility": "Shows one sheet of a workbook as a read-only table with role grid, named by the sheet, with aria-selected on every cell. The card has role group, takes focus, is named by title, and points aria-activedescendant at the active cell while that cell is drawn. A press selects a cell and a drag a block; Shift extends the selection, Ctrl or Cmd adds a block, a column heading or row number selects its column or row, and the corner selects every cell. On touch a drag scrolls, and a press held for 420 ms shows two 44 px handles that change the selection. The line above the grid shows the active cell's address and value; the line below is a polite status with the count, sum and average. Copied text is tab-separated, holds the unformatted values, starts every line at the selection's first column, and quotes a value that holds a tab, a line break or a quotation mark. The column heading, the row numbers and the first column stay in place while the sheet scrolls. Numbers align right, show 4 decimals under a heading with rate in it and 2 under one with a currency code in brackets; a missing value shows a dash and an empty text stays blank. A sheet of more than 200 rows draws only the rows near the view, on one line each, and states its size with aria-rowcount and aria-rowindex. Selected cells fill color.v5.select and the active cell has a 1 px color.v5.active outline; in forced colours they use Highlight and HighlightText. Loading renders a two-line J3Skeleton, error a J3ErrorState whose button emits retry, and a workbook without sheets a J3EmptyState. The selectable prop sets text selection in the bar, the value line and the state messages; cells are selected as cells, never as text.",
+      "purpose": "Select cells or entire rows and columns in a read-only workbook.",
+      "usage": "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.",
+      "onPhones": "Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.",
+      "doAndDont": {
+        "do": [
+          "Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
+      },
+      "anatomy": {
+        "parts": [],
+        "note": "The formula bar names the selected cell. Row numbers and the first column stay visible while scrolling."
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Multi-sheet workbook",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
+        "j3documentviewer",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3textviewer"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "← → ↑ ↓",
+            "Move the selected cell."
+          ],
+          [
+            "Shift →",
+            "Extend the range. Hold Control or Command while selecting to add a range."
+          ],
+          [
+            "Ctrl A",
+            "Select the full sheet."
+          ],
+          [
+            "Tab Enter",
+            "Move across or down. Shift reverses direction."
+          ],
+          [
+            "Home End",
+            "Move to the first or last column. Control or Command with an arrow jumps to the edge."
+          ],
+          [
+            "Ctrl C",
+            "Copy the selection as tab-separated values."
+          ]
+        ],
+        "notes": []
+      },
+      "id": "j3sheetviewer",
+      "group": "Documents and media > Viewers",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-active",
+        "--color-v5-canvas",
+        "--color-v5-data-rule",
+        "--color-v5-focus",
+        "--color-v5-hairline",
+        "--color-v5-header-separator",
+        "--color-v5-heading",
+        "--color-v5-raised",
+        "--color-v5-rose",
+        "--color-v5-select",
+        "--color-v5-strip",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-zebra",
+        "--font-weight-bold",
+        "--hair",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3sheetviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3sheetviewer.md"
+    },
+    {
       "name": "J3TextViewer",
       "props": {
         "title": {
@@ -16932,6 +17087,22 @@
         "--color-v5-text",
         "--color-v5-title-line",
         "--font-weight-regular",
+        "--j3-code-foreground",
+        "--j3-code-token-changed",
+        "--j3-code-token-constant",
+        "--j3-code-token-deleted",
+        "--j3-code-token-function",
+        "--j3-code-token-inserted",
+        "--j3-code-token-keyword",
+        "--j3-code-token-link",
+        "--j3-code-token-operator",
+        "--j3-code-token-parameter",
+        "--j3-code-token-property",
+        "--j3-code-token-punctuation",
+        "--j3-code-token-string",
+        "--j3-code-token-string-expression",
+        "--j3-code-token-tag",
+        "--j3-code-token-type",
         "--v5-motion-copy-hold",
         "--v5-motion-motion-fast",
         "--v5-size-hair",

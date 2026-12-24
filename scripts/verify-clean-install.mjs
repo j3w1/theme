@@ -179,6 +179,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3ImageViewer: 30 * 1024, // measured 27770 B hosted on e354f302 (+10 % = 30547 B, next KiB), before J3IconButton (about 176 B more); composes J3Card, J3Button, J3IconButton, J3Icon, J3ScrollArea, J3Skeleton, J3ErrorState, J3EmptyState and J3ShortcutsDialog
   J3Lightbox: 23 * 1024, // measured 21188 B from a local single-import build (gzip 9; +10 % = 23306.8 B, next KiB); 21474 B hosted on e354f302, before J3IconButton (about 176 B more); composes J3Dialog -> J3ScrollArea, J3IconButton -> J3Button and J3Icon
   J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
+  J3SheetViewer: 34 * 1024, // measured 31556 B hosted CI 51455074030 (+10 % = 34711.6 B, next KiB); composes J3Card, J3ScrollArea, J3CopyButton, J3Tabs, J3Chip, J3EmptyState, J3ErrorState, J3Skeleton and J3ShortcutsDialog
   J3TextViewer: 31 * 1024, // measured 28612 B hosted CI 158989406032 (+10 % = 31473.2 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState, J3ErrorState and J3ShortcutsDialog
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
@@ -625,7 +626,7 @@ export default defineConfig({
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
-      <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
+      <J3CopyButton label="Copy token" text="var(--color-v5-primary)" />
       <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
       <J3ButtonGroup label="Review">
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
@@ -743,6 +744,7 @@ export default defineConfig({
       <J3Lightbox :open="false" title="Parcel preview" src="./parcel.png" alt="Parcel outline" :index="0" :total="3" :preload="['./next.png']" @next="() => {}" />
       <J3RemoteFrame device="phone" state="connected" label="Pixel 8" quality="good" :latency="42" :status="['16:18', '5G 87 %']" @pause="() => undefined">Simulated screen</J3RemoteFrame>
       <J3RemoteFrame label="Office PC" device="desktop" @connect="() => undefined" />
+      <J3SheetViewer title="Goods.xlsx" :sheets="[{ name: 'Goods', columns: ['SKU', 'Cartons'], rows: [['NP-101', 14], ['NP-102', 10]] }]" @select="(selection) => selection.ref" />
       <J3TextViewer title="payment-instruction.txt" :text="'Amount due\\nReference'" :wrap="false" @retry="() => undefined" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
@@ -973,6 +975,7 @@ import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3Barco
 import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
 import type { J3DocumentViewerBlock, J3DocumentViewerEvents, J3DocumentViewerPage, J3DocumentViewerProps } from "@j3w1/ui";
 import { readPdfPages, type J3PdfReadOptions } from "@j3w1/ui/documents";
+import type { J3Sheet, J3SheetRange, J3SheetSelection, J3SheetValue, J3SheetViewerProps } from "@j3w1/ui";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
 import type { J3ImageViewerEvents, J3ImageViewerItem, J3ImageViewerProps, J3LightboxEvents, J3LightboxProps } from "@j3w1/ui";
 import type { J3RemoteFrameDevice, J3RemoteFrameEvents, J3RemoteFrameProps, J3RemoteFrameQuality, J3RemoteFrameSlots, J3RemoteFrameState } from "@j3w1/ui";
@@ -1561,6 +1564,13 @@ export const pdfReadOptions: J3PdfReadOptions = { workerSrc: "/pdf.worker.min.mj
 export const readPdf: (source: string) => Promise<J3DocumentViewerPage[]> = (source) => readPdfPages(source, pdfReadOptions);
 // @ts-expect-error J3DocumentViewer pages are structured pages, not a file address.
 export const badDocumentViewerPages: J3DocumentViewerProps = { pages: "/files/w12.pdf" };
+export const sheetValue: J3SheetValue = 14;
+export const sheetRange: J3SheetRange = { top: 0, bottom: 1, left: 0, right: 1 };
+export const sheet: J3Sheet = { name: "Goods", columns: ["SKU", "Cartons"], rows: [["NP-101", sheetValue], ["NP-102", null]] };
+export const sheetSelection: J3SheetSelection = { sheet: "Goods", row: 0, col: 1, ref: "B1", value: sheetValue, ranges: [sheetRange] };
+export const sheetViewerProps: J3SheetViewerProps = { title: "Goods.xlsx", sheets: [sheet], loading: false, selectable: true };
+// @ts-expect-error J3SheetViewer rows are arrays of cell values.
+export const badSheetRows: J3SheetViewerProps = { sheets: [{ name: "Goods", columns: ["SKU"], rows: ["NP-101"] }] };
 export const fileBrowserKind: J3FileBrowserRowKind = "folder";
 export const fileBrowserTimeUnit: J3FileBrowserTimeUnit = "s";
 export const fileBrowserRow: J3FileBrowserRow = { id: "r1", name: "tokens.css", date: "Dec 12", time: 946684800, timeUnit: fileBrowserTimeUnit, type: "CSS", size: "4 KB", bytes: 4096, group: "Today", kind: fileBrowserKind };
@@ -1801,7 +1811,7 @@ async function verifyRealBrowserMount(distDir) {
         densityHeight: s.getPropertyValue("--density-control-height").trim(),
       };
     });
-    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-action-primary-bg (#7d1310)");
+    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-v5-primary (#7d1310)");
     assert.equal(styles.borderRadius, "0px", "built CSS must apply --radius-none");
     assert.equal(styles.densityHeight, "24px", "compact density must be the default");
 
@@ -1976,7 +1986,7 @@ async function main(argv) {
     assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
     writeFileSync(
       path.join(tmpDir, "src/CliCleanCheck.vue"),
-      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
+      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-v5-text); transition: opacity var(--motion-fast); }</style>\n',
     );
     const cliCheckRaw = await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir });
     const cliCheck = JSON.parse(cliCheckRaw);
@@ -2016,7 +2026,7 @@ async function main(argv) {
       assert.ok(initCssFile, "initialized empty Vite app build must emit a CSS bundle");
       const initCss = readFileSync(path.join(initAssetsDir, initCssFile), "utf8");
       assert.match(initCss, /\.j3-button/, "initialized empty Vite app CSS must include J3Button styles");
-      assert.match(initCss, /--color-action-primary-bg/, "initialized empty Vite app CSS must include theme tokens");
+      assert.match(initCss, /--color-v5-primary/, "initialized empty Vite app CSS must include theme tokens");
     } finally {
       rmSync(initDir, { recursive: true, force: true });
     }
@@ -2038,7 +2048,7 @@ async function main(argv) {
     assert.ok(jsFile, "vite build must emit a JS bundle");
     const builtCss = readFileSync(path.join(assetsDir, cssFile), "utf8");
     assert.match(builtCss, /\.j3-button/, "built CSS must include J3Button styles");
-    assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
+    assert.match(builtCss, /--color-v5-primary/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
     await verifyComponentBudgets(tmpDir, stylesGzip);
