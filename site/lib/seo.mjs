@@ -28,9 +28,9 @@ export const SAMPLED_SPEED_ROUTES = Object.freeze([
 export const SPEED_BUDGETS = Object.freeze({
   schemaVersion: 1,
   calibrationBasis: "vitepress-first-pack",
-  // A173: these sizes are printed, not gated, until the 5.0 release candidate sets new limits.
-  // lighthouserc.json marks the same kinds "warn"; the release gate refuses a v* tag until both are gates again.
-  reportOnlySizes: Object.freeze(["stylesheet", "script", "total"]),
+  // Sizes printed but not gated; lighthouserc.json marks the same kinds "warn". The release gate refuses a v* tag
+  // unless this is empty. The limits below are the 5.0.0 sizes plus 10% (A173, docs/release.md).
+  reportOnlySizes: Object.freeze([]),
   observedFirstPack: Object.freeze({
     maxFcpMs: 236,
     maxLcpMs: 236,
@@ -46,9 +46,9 @@ export const SPEED_BUDGETS = Object.freeze({
   }),
   gzipBytes: Object.freeze({
     html: 16384,
-    css: 32768,
-    js: 98304,
-    total: 131072,
+    css: 110592,
+    js: 487424,
+    total: 615424,
     socialImage: 65536,
   }),
   lighthouse: Object.freeze({
@@ -66,9 +66,9 @@ export const SPEED_BUDGETS = Object.freeze({
     cumulativeLayoutShift: 0.05,
     transferBytes: Object.freeze({
       document: 24576,
-      stylesheet: 98304,
-      script: 229376,
-      total: 393216,
+      stylesheet: 112640,
+      script: 848896,
+      total: 1501184,
     }),
   }),
   lab: Object.freeze({
