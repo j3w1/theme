@@ -379,7 +379,7 @@ export function buildComponentMetaDescription(purpose, name) {
   return formatComponentMetaDescription(purpose, name);
 }
 
-export function buildComponentPageModel(route, { pageText, contract, exampleSource = "", galleryEntries = [], shippedIds, siteBase }) {
+export function buildComponentPageModel(route, { pageText, contract, contracts, exampleSource = "", galleryEntries = [], shippedIds, siteBase }) {
   const text = getComponentPageText(pageText, route.id);
   const compContract = contract?.component ?? contract;
   const importPath = route.importPath || compContract?.import || "@j3w1/ui";
@@ -390,10 +390,18 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
   for (const relId of text.related) {
     if (Object.hasOwn(pageText.components, relId)) {
       if (shipped.has(relId)) {
+        const label = labelForId(pageText, relId);
+        const related = contracts.get(relId);
+        const facts = related.component ?? related;
         relatedComponents.push({
           id: relId,
-          label: labelForId(pageText, relId),
+          label,
           href: withSiteBase(siteBase, routePathForId(relId)),
+          // The card on the name (v1.38): the group, the purpose, the first five props and the import line.
+          group: facts.group.split(" > ")[0],
+          purpose: pageText.components[relId].purpose,
+          props: Object.keys(facts.props).filter((name) => name !== "selectable").slice(0, 5),
+          importSnippet: buildImportSnippet(label, facts.import),
         });
       }
     } else if (Object.hasOwn(pageText.pages, relId)) {
@@ -634,6 +642,7 @@ export async function loadDocsData(inputs = {}) {
       pages[route.id] = buildComponentPageModel(route, {
         pageText: detailed.pageText,
         contract: contracts.get(route.id),
+        contracts,
         exampleSource: exampleSources.get(route.id) ?? "",
         galleryEntries: detailed.galleryEntries,
         shippedIds: detailed.shippedIds,

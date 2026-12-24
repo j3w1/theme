@@ -308,6 +308,6 @@ if (isMain) {
     const distTag = release.version.includes("-") ? " --tag next" : "";
     console.log(`DRY RUN (no publish, no GitHub release created):`);
     console.log(`  npm publish ${tarballPath} --provenance --access public${distTag}`);
-    console.log(`  gh release create ${displayTag} ${tarballPath} ${releasePath} ${path.join(pkgDir, `site-${release.version}.tar.gz`)} --verify-tag --generate-notes`);
+    console.log(`  gh release create ${displayTag} ${tarballPath} ${releasePath} ${path.join(pkgDir, `site-${release.version}.tar.gz`)} --verify-tag --notes-file .cache/release-notes.md --generate-notes`);
   }
 }

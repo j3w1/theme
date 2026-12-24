@@ -24,7 +24,8 @@ For compatible Vue 3.5 web apps, use `@j3w1/ui` at an exact pinned version
 2. Install and wire `@j3w1/ui` at an exact pinned version and commit the lockfile:
    - **Starting at the `5.0.0` release (Job F):** install the exact pinned
      package from npm (each GitHub release also carries the same `.tgz` digest
-     and `release.json` provenance metadata), then preview and apply Vite or
+     and `release.json` provenance metadata; while npm does not have the version
+     yet, install that `.tgz`), then preview and apply Vite or
      Nuxt wiring (`package.json` exact npm pin, `@j3w1/ui/styles.css` import,
      and the `AGENTS.md` reuse-rules marker block):
 

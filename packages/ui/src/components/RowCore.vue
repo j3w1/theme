@@ -4,6 +4,7 @@ import {
   defineComponent,
   Fragment,
   h,
+  mergeProps,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -67,6 +68,7 @@ const moreIcon = () =>
 
 export default /* @__PURE__ */ defineComponent({
   name: "RowCore",
+  inheritAttrs: false,
   props: {
     kind: { type: String as PropType<"list" | "activity">, required: true },
     hasActivate: { type: Boolean, default: false },
@@ -1237,6 +1239,12 @@ export default /* @__PURE__ */ defineComponent({
       const forwardedAria: Record<string, unknown> = {};
       if (attrs["aria-expanded"] !== undefined) forwardedAria["aria-expanded"] = attrs["aria-expanded"];
       if (attrs["aria-controls"] !== undefined) forwardedAria["aria-controls"] = attrs["aria-controls"];
+      // The row itself is a plain box: these two belong to its button or link alone.
+      const rootAttrs: Record<string, unknown> = { ...attrs };
+      if (actionable) {
+        delete rootAttrs["aria-expanded"];
+        delete rootAttrs["aria-controls"];
+      }
       const actionCurrent = props.active ? (attrs["aria-current"] ?? "true") : attrs["aria-current"];
 
       const leading = slots.leading
@@ -1317,7 +1325,7 @@ export default /* @__PURE__ */ defineComponent({
 
       return h(
         "div",
-        {
+        mergeProps({
           ref: rootRef,
           class: [
             "j3-data-row",
@@ -1338,7 +1346,7 @@ export default /* @__PURE__ */ defineComponent({
           onFocusinCapture: props.disabled ? onDisabledFocusin : undefined,
           onClickCapture: props.disabled ? onDisabledBlock : undefined,
           onKeydownCapture: props.disabled ? onDisabledBlock : undefined,
-        },
+        }, rootAttrs),
         [leading, content, trailing, action, moreToggle, actionsEl],
       );
     };

@@ -5,6 +5,7 @@ import {
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
+import { useCardLink } from "../card-link";
 import { vTrimIcons } from "../trim-icons";
 import { matchesAll, matchesAny, searchWords } from "../search";
 import icons from "./icons.json";
@@ -20,6 +21,7 @@ const STATES = ["working", "review", "ok", "failed", "waiting", "idle", "queued"
 // These platforms' names stay rose beside their marks.
 const ROSE_NAMES = ["aliwangwang", "wechat", "taobao", "1688", "1688-app", "tmall"];
 
+const cardLink = useCardLink();
 const query = ref("");
 const set = ref("All");
 const brand = ref(false);
@@ -51,7 +53,7 @@ const tags = (icon: IconEntry) => {
         <div v-for="icon in shown" :id="`icon-${icon.name}`" :key="icon.name" :class="{ 'is-rose': ROSE_NAMES.includes(icon.name) }">
           <J3HoverCard :label="`Icon ${icon.name}`" class="docs-icon-link">
             <!-- Without a class: the hover card then gives the link its underline. -->
-            <a v-trim-icons :href="`#icon-${icon.name}`">
+            <a v-trim-icons :href="`#icon-${icon.name}`" v-bind="cardLink">
               <J3Icon :name="icon.name" :brand="brand" class="docs-icon-mark" /><code><J3Match :text="icon.name" :query="query" /></code>
             </a>
             <template #card>
