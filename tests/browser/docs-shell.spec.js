@@ -1347,10 +1347,8 @@ test(
     const bottom = () => bar.evaluate((el) => Math.round(innerHeight - el.getBoundingClientRect().bottom));
 
     // Halfway down the section the bar is at the screen's bottom, on top, and the section goes on below it.
-    await section.evaluate((el) => {
-      const { top, height } = el.getBoundingClientRect();
-      scrollBy({ top: top + height / 2 - innerHeight / 2, behavior: "instant" });
-    });
+    await section.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(0);
     await expect.poll(bottom).toBe(0);
     expect(await section.evaluate((el) => el.getBoundingClientRect().bottom > innerHeight)).toBe(true);
     expect(await bar.getByRole("button").first().evaluate((el) => {
@@ -1359,7 +1357,9 @@ test(
     })).toBe(true);
 
     // At the section's end it lies under the last row and covers nothing.
+    const middle = await articleTop(page);
     await section.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(middle);
     await expect.poll(bottom).toBe(0);
     const [row, own] = await Promise.all([section.locator(".docs-panels").boundingBox(), bar.boundingBox()]);
     expect(row.y + row.height).toBeLessThanOrEqual(own.y);
