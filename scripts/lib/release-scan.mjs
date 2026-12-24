@@ -5,7 +5,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { repoRoot } from "./fs.mjs";
-import { IMAGE_EXTENSIONS, scanFiles } from "./private-material.mjs";
+import { builtFontFiles, IMAGE_EXTENSIONS, scanFiles } from "./private-material.mjs";
 
 export const AREAS = Object.freeze(["package", "site", "exports", "ports"]);
 /* The 2 MiB limit the 4.0 site's payload test held for the whole package. */
@@ -157,7 +157,9 @@ export async function checkBuilt(area, root, list) {
   if (stale.length) problems.push(`Exceptions that match nothing any more; delete them from scripts/lib/retired-values.json:\n${lines(stale)}`);
   /* The rule on where images may live is about the repository, not a build. */
   const texts = files.map((f) => f.file).filter((f) => !IMAGE_EXTENSIONS.includes(path.extname(f).toLowerCase()));
-  const secret = await scanFiles(texts, { textOnly: true, root });
+  /* Only the site publishes the theme's fonts; the package never does. */
+  const builtFonts = area === "site" ? await builtFontFiles(files) : undefined;
+  const secret = await scanFiles(texts, { textOnly: true, root, builtFonts });
   if (secret.length) problems.push(`Private material in the built ${area}:\n${secret.map((s) => `  ${s.file}: ${s.problem}`).join("\n")}`);
   if (problems.length) throw new Error(problems.join("\n"));
   return { scanned: files.length };
