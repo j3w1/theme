@@ -48,6 +48,36 @@
   .j3-popover > .j3-popover-panel:popover-open { display: flex; flex-direction: column; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { flex: 0 1 auto; height: auto; min-height: 0; }
+  /* A select or menu list scrolls in a layer of its own, and Chromium draws that layer soft when it starts at a fraction
+     of a device pixel: 3 px inside the panel is 3.75 px at zoom 1.25 and 4.5 px at 1.5 (#586). As in v1.38, the layer
+     therefore starts at the panel's border, which is always whole device pixels, and holds the panel's padding itself.
+     Rows, filter and scroll bar keep their places. */
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel {
+    --_j3-list-top: var(--v5-size-space-2);
+    --_j3-list-right: var(--v5-size-space-2);
+    --_j3-list-bottom: var(--v5-size-space-2);
+    --_j3-list-left: var(--v5-size-space-2);
+  }
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel[data-sheet] {
+    --_j3-list-top: 8px;
+    --_j3-list-right: max(12px, env(safe-area-inset-right));
+    --_j3-list-bottom: max(12px, env(safe-area-inset-bottom));
+    --_j3-list-left: max(12px, env(safe-area-inset-left));
+  }
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel > .j3-scroll-area {
+    margin: calc(-1 * var(--_j3-list-top)) calc(-1 * var(--_j3-list-right)) calc(-1 * var(--_j3-list-bottom)) calc(-1 * var(--_j3-list-left));
+  }
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport {
+    box-sizing: border-box;
+    padding: var(--_j3-list-top) var(--_j3-list-right) var(--_j3-list-bottom) var(--_j3-list-left);
+    /* Keyboard focus brings a row to where it stopped before, not into the padding or under the filter. */
+    scroll-padding: var(--_j3-list-top) var(--_j3-list-right) var(--_j3-list-bottom) var(--_j3-list-left);
+  }
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-gutter { right: var(--_j3-list-right); }
+  /* The filter stays below the padding while rows scroll, so it also covers them there. */
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel :is(.j3-select-search, .j3-menu-search) {
+    box-shadow: 0 calc(-1 * var(--_j3-list-top)) 0 var(--color-v5-canvas);
+  }
   .j3-popover > .j3-popover-panel[data-sheet] {
     inset: auto 0 0;
     margin: 0 auto;

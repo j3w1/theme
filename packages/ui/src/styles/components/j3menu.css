@@ -28,7 +28,7 @@
     line-height: calc(1.230769rem * 0.8125);
   }
   .j3-menu > .j3-menu-popup > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-viewport {
-    max-height: min(240px, 48dvh);
+    max-height: calc(min(240px, 48dvh) + 2 * var(--v5-size-option-inset));
   }
   .j3-menu > .j3-menu-popup > .j3-popover-panel:has(> .j3-scroll-area > .j3-scroll-area-gutter) > .j3-scroll-area > .j3-scroll-area-viewport > .j3-scroll-area-content {
     padding-inline-end: var(--v5-size-gutter);
