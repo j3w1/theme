@@ -194,6 +194,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AssetRow | The interactive asset row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Watchlist | The active market filter tab stop | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Watchlist | Each interactive tracked asset row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -229,6 +231,27 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ImageViewer | The viewer itself (its ring moves 1 px inside in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ImageViewer | The Zoom out button | J3Button's ring |
+| J3ImageViewer | The Zoom in button | J3Button's ring |
+| J3ImageViewer | The 1:1 button | J3Button's ring |
+| J3ImageViewer | The Fit button | J3Button's ring |
+| J3ImageViewer | The Rotate button | J3Button's ring |
+| J3ImageViewer | The Info button (when the image has details) | J3Button's ring |
+| J3ImageViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
+| J3ImageViewer | The Full screen or Exit button | J3Button's ring |
+| J3ImageViewer | The stage that pans and zooms the image | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ImageViewer | The Previous image button (when there is one) | J3Button's ring |
+| J3ImageViewer | The Next image button (when there is one) | J3Button's ring |
+| J3ImageViewer | The thumbnail strip's scroll area viewport, when it scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ImageViewer | The first thumbnail | J3Button's ring |
+| J3ImageViewer | A thumbnail between the first and the last | J3Button's ring |
+| J3ImageViewer | The last thumbnail | J3Button's ring |
+| J3Lightbox | The close button (when open) | J3Button's ring |
+| J3Lightbox | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3Lightbox | The view that holds the image and takes focus on opening | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Lightbox | The Previous image button (when there is one) | J3Button's ring |
+| J3Lightbox | The Next image button (when there is one) | J3Button's ring |
 | J3RemoteFrame | The Send keys button (while connected) | J3Button's ring |
 | J3RemoteFrame | The Rotate button (phone, while connected) | J3Button's ring |
 | J3RemoteFrame | The Full screen button (while connected) | J3Button's ring |

@@ -419,6 +419,9 @@ function onKeydown(event: KeyboardEvent) {
   hide(false, true);
 }
 
+// The open prop closes the card without setOpen; the pin goes with it.
+watch(isOpen, (open) => { if (!open) pinned = false; }, { flush: "sync" });
+
 watch(() => props.disabled, (disabled, was) => {
   if (!disabled || was) return;
   clearTimers();

@@ -131,7 +131,7 @@ function hold(scrim: HTMLElement, id: number) {
   const doc = scrim.ownerDocument;
   const types = ["pointerdown", "pointerup", "pointercancel", "click", "dblclick"];
   let up = false;
-  let clicked = false;
+  let clicked: EventTarget | null = null;
   // Once another pointer has gone down after this one lifted, an event with no pointerId (an older browser's click)
   // may be that pointer's, so it passes.
   let other = false;
@@ -148,15 +148,16 @@ function hold(scrim: HTMLElement, id: number) {
       else if (up) other = true;
       return;
     }
-    // A dblclick has no pointerId: it is this press's only right after this press's click.
-    if (event.type === "dblclick" ? !clicked : pointer === undefined ? other : pointer !== id) return;
+    // A dblclick has no pointerId: it is this press's only right after this press's click and on that click's own
+    // target, so another pointer's double-click in the same frame keeps its dblclick.
+    if (event.type === "dblclick" ? !clicked || event.composedPath()[0] !== clicked : pointer === undefined ? other : pointer !== id) return;
     if (!scrim.isConnected) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
     if (event.type === "pointercancel") release();
     else if (event.type === "click") {
-      clicked = true;
+      clicked = event.composedPath()[0];
       clearTimeout(timer);
       timer = setTimeout(release);
     } else if (event.type === "pointerup" && !up) {
