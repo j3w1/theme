@@ -118,7 +118,7 @@ const routerCurrentRoute = (): {
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   memory.reread();
   arrive();
-});
+}, () => memory.close());
 const memory = useScrollMemory(key, root);
 let mounted = false;
 let navToken = 0;

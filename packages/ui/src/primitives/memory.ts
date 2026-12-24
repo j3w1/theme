@@ -12,16 +12,59 @@ const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 
-// Opaque router state cannot be extended. Prefer navigation or router keys.
-// Without either key, browsers that clone opaque objects get per-clone memory.
+type Navigation = EventTarget & {
+  currentEntry?: { key: string; getState?(): unknown };
+  updateCurrentEntry?(options: { state: unknown }): void;
+};
+const navigationApi = () => (window as Window & { navigation?: Navigation }).navigation;
+const navKey = () => navigationApi()?.currentEntry?.key;
+
+// Each write marks the state with its entry: the Navigation API key, or a random
+// id without that API. An app can copy a whole state into a new page; with the
+// API the mark then names another entry, and the places in the copy don't count.
+// Without the API a push gives no sign, so there a copy cannot be told apart.
+const MARK = "j3:entry";
+const OURS = /^j3:(scroll|sidebar|msg-anchor):/;
+const markOf = (state: unknown) => (record(state) && typeof state[MARK] === "string" ? state[MARK] : undefined);
+const copied = (state: unknown) => {
+  const mark = markOf(state);
+  const key = navKey();
+  return !!mark && !!key && mark !== key;
+};
+
+// Without the Navigation API: the last entry known by its mark, or by its place
+// after a marked one. Back to the entry we already knew means the app pushed a
+// page we never saw; what a pane showed there is kept for the next Forward.
+let at: { state: unknown; id?: string } = { state: undefined };
+const leavers = new Set<(was: string, here?: string) => void>();
+function entryMark() {
+  const state = window.history.state;
+  const id = markOf(state);
+  if (id) at = { state, id };
+  return at.state === state ? at.id : undefined;
+}
+const entryKey = () => navKey() ?? entryMark();
+const fieldOf = (key: string, id: string) => JSON.stringify([key, id]);
+// Runs in the capture phase, before a router can close a pane in its own popstate.
+function traversed() {
+  const was = at.id ?? "";
+  const state = window.history.state;
+  const here = markOf(state);
+  const entries = fallback.get(window);
+  if (was && was === here) for (const field of entries?.keys() ?? []) if (field.endsWith(`,"after:${was}"]`)) entries?.delete(field);
+  for (const leave of leavers) leave(was, here);
+  at = { state, id: here ?? (was && "after:" + was) };
+}
+
+// Opaque router state cannot be extended. Prefer navigation or router keys, then
+// our mark. Without them, browsers that clone opaque objects get per-clone memory.
 // Repeated primitive values at one URL also need a key to distinguish visits.
 // This fallback lives only in the document and cannot survive a full reload.
 const fallback = new WeakMap<object, Map<string, unknown>>();
 
 function cacheAddress(key: string, state: unknown, routerKey?: () => string) {
-  const navigation = (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation;
-  const id = navigation?.currentEntry?.key || routerKey?.();
-  if (id) return { owner: window, field: JSON.stringify([key, id]) };
+  const id = navKey() || routerKey?.() || markOf(state);
+  if (id) return { owner: window, field: fieldOf(key, id) };
   if (state !== null && typeof state === "object") return { owner: state, field: key };
   return { owner: window, field: JSON.stringify([key, window.location.href, typeof state, String(state)]) };
 }
@@ -29,8 +72,9 @@ function cacheAddress(key: string, state: unknown, routerKey?: () => string) {
 // Every history write goes through one budget. Browsers limit history calls
 // (Safari allows 100 in 30 s and throws beyond it; Chrome drops calls after 200
 // in 10 s), and the limit counts the app's own pushState too, so a scroll burst
-// must never use it up. A bucket of 50 writes refills one a second, so at most
-// 80 go out in any 30 s. Scroll positions may not use the last 5 tokens;
+// must never use it up. A bucket of 50 calls refills one a second, so at most
+// 80 go out in any 30 s. A write takes a second call where the app keeps entry
+// state (keepEntryState). Scroll positions may not use the last 5 tokens;
 // those are kept for urgent writes: a sidebar change, and the pending value a
 // press or key flushes before it can navigate. Writes that find no token are
 // merged into the next one. A waiting write goes out as the document leaves.
@@ -46,8 +90,7 @@ let pendingUrgent = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let listening = false;
 
-const entryId = () =>
-  (window as Window & { navigation?: { currentEntry?: { key: string } } }).navigation?.currentEntry?.key ?? window.history.state;
+const entryId = () => navKey() ?? window.history.state;
 
 function remember(owner: object, field: string, value: unknown) {
   const entries = fallback.get(owner) ?? new Map<string, unknown>();
@@ -55,18 +98,25 @@ function remember(owner: object, field: string, value: unknown) {
   fallback.set(owner, entries);
 }
 
-const entryState = () => navigationApi()?.currentEntry?.getState?.();
+function entryState() {
+  try {
+    return navigationApi()?.currentEntry?.getState?.();
+  } catch {
+    return undefined;
+  }
+}
 
 // history.replaceState clears the entry's Navigation API state. After a write of
 // ours, put back what the app had there. What was written during the replace wins.
-// Browsers may count that call too, so it takes a token of its own.
-function keepEntryState(before: unknown) {
-  if (before == null) return;
+// Browsers may count that call too, so it takes a token of its own. An app can
+// push a page while it hears of the replace; that page keeps its own state.
+function keepEntryState(before: unknown, entry: unknown) {
+  if (before == null || navKey() !== entry) return;
   try {
     const now = entryState();
     let state = before;
     if (now != null) {
-      if (!record(now) || !record(before) || Object.keys(before).every((key) => key in now)) return;
+      if (!record(now) || !record(before) || Object.keys(before).every((key) => Object.hasOwn(now, key))) return;
       state = { ...before, ...now };
     }
     tokens -= 1;
@@ -77,8 +127,8 @@ function keepEntryState(before: unknown) {
 }
 
 // The document is leaving: write what waits even without a token. The token is
-// owed, so with the back-forward cache at most one write per leave goes over the
-// bound until the debt is refilled.
+// owed, so with the back-forward cache at most one write per leave (two calls
+// where the app keeps entry state) goes over the bound until the debt is refilled.
 function leaving() {
   if (!pending.size) return;
   tokens -= 1;
@@ -101,15 +151,19 @@ function flush() {
     return;
   }
   const next: Record<string, unknown> = { ...state };
+  if (copied(state)) for (const key of Object.keys(next)) if (OURS.test(key)) delete next[key];
   for (const [key, { value }] of writes) next[key] = value;
+  const entry = navKey();
+  next[MARK] = entry ?? markOf(state) ?? Math.random().toString(36).slice(2);
   const app = entryState();
   try {
     window.history.replaceState(next, "");
-    keepEntryState(app);
+    keepEntryState(app, entry);
   } catch {
     // Handled below like a dropped write.
   }
   const stored = window.history.state;
+  entryMark();
   for (const [key, { owner, field, value }] of writes) {
     if (record(stored) && JSON.stringify(stored[key]) === JSON.stringify(value)) fallback.get(owner)?.delete(field);
     else remember(owner, field, value);
@@ -131,7 +185,7 @@ function schedule(urgent: boolean) {
     tokens = Math.min(CAPACITY, tokens + earned);
     refilled = tokens === CAPACITY ? now : refilled + earned * REFILL;
   }
-  if (tokens >= (pendingUrgent ? 1 : RESERVE + 1)) {
+  if (tokens >= (pendingUrgent ? 1 : RESERVE + (entryState() == null ? 1 : 2))) {
     tokens -= 1;
     flush();
   } else if (!timer) {
@@ -152,13 +206,9 @@ interface EntryOptions<T> {
   urgent?: boolean;
   /** What to keep for an entry the caller leaves. own: the entry it last read or wrote, whose stored value it holds. */
   current?: (own: boolean) => T | undefined;
+  /** The app pushed a page while the caller stays mounted (Navigation API only). */
+  pushed?: () => void;
 }
-
-type Navigation = EventTarget & {
-  currentEntry?: { key: string; getState?(): unknown };
-  updateCurrentEntry?(options: { state: unknown }): void;
-};
-const navigationApi = () => (window as Window & { navigation?: Navigation }).navigation;
 
 // name may be a function: the key is resolved on every read and write, and an
 // empty key reads and writes nothing.
@@ -168,16 +218,21 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   let mounted = false;
   const keyOf = () => (typeof name === "string" ? name : name());
   // Where this caller last read or wrote, to keep what it showed there on leaving.
-  let seen: { entry: unknown; owner: object; field: string } | null = null;
+  let seen: { state: unknown; id?: string; owner: object; field: string } | null = null;
+  const look = (key: string) => {
+    const state = window.history.state;
+    seen = { state, id: entryKey(), ...cacheAddress(key, state, routerKey) };
+    return seen;
+  };
+  // False on a page the app pushed since: the value held is still the page's before it.
+  const own = () => !seen?.id || seen.id === entryKey();
   function read() {
     const key = keyOf();
     if (!mounted || !key) {
       hasStored.value = false;
       return;
     }
-    const state = window.history.state;
-    const { owner, field } = cacheAddress(key, state, routerKey);
-    seen = { entry: entryId(), owner, field };
+    const { state, id, owner, field } = look(key);
     const waiting = pending.get(key);
     if (waiting && entryId() === pendingEntry) {
       hasStored.value = true;
@@ -190,7 +245,9 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
       value.value = parse(cached);
       return;
     }
-    const fromHistory = record(state) && Object.prototype.hasOwnProperty.call(state, key) ? state[key] : undefined;
+    const fromHistory = record(state) && Object.hasOwn(state, key) && !copied(state)
+      ? state[key]
+      : fallback.get(window)?.get(fieldOf(key, id ?? ""));
     hasStored.value = fromHistory !== undefined;
     value.value = parse(fromHistory ?? null);
   }
@@ -200,29 +257,34 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const clean = parse(next);
     if (pending.size && entryId() !== pendingEntry) flush();
     if (!pending.size) pendingEntry = entryId();
-    const { owner, field } = cacheAddress(key, window.history.state, routerKey);
-    seen = { entry: entryId(), owner, field };
+    const { owner, field } = look(key);
     pending.set(key, { value: clean, owner, field });
     hasStored.value = true;
     value.value = clean;
     schedule(!!options.urgent);
+    look(key);
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
   }
   // Leaving an entry, even one this caller never wrote (a push it stayed on),
   // keeps its place there in the document, so a traversal back finds it.
-  function keep(owner: object, field: string, own: boolean) {
-    const live = options.current?.(own);
+  function keep(owner: object, field: string, mine: boolean) {
+    const live = options.current?.(mine);
     if (live !== undefined) remember(owner, field, parse(live));
   }
   const left = (event: Event) => {
-    const from = (event as Event & { from?: { key: string } }).from;
+    const { from, navigationType } = event as Event & { from?: { key: string }; navigationType?: string };
     const key = keyOf();
-    if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]), seen?.entry === from.key);
+    if (!key || !from || from.key === navKey()) return;
+    keep(window, fieldOf(key, from.key), seen?.id === from.key);
+    if (navigationType === "push") options.pushed?.();
   };
-  // Without the Navigation API only an entry this caller last read or wrote is known.
-  const traverse = () => {
-    if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field, true);
-    read();
+  // Without the Navigation API: was is the last entry known, here the one arrived at.
+  const leave = (was: string, here?: string) => {
+    const key = keyOf();
+    if (!key || !seen) return;
+    if (was && was === here) keep(window, fieldOf(key, "after:" + was), false);
+    else if (was && seen.id === was) keep(window, fieldOf(key, was), true);
+    if (!seen.id && seen.state !== window.history.state) keep(seen.owner, seen.field, true);
   };
   const sync = (event: Event) => {
     if ((event as CustomEvent).detail === keyOf()) read();
@@ -231,20 +293,26 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     mounted = true;
     read();
     window.addEventListener(changed, sync);
-    window.addEventListener("popstate", traverse);
+    window.addEventListener("popstate", read);
     window.addEventListener("pageshow", read);
-    if (options.current) navigationApi()?.addEventListener("currententrychange", left);
+    if (!options.current) return;
+    if (navigationApi()) navigationApi()?.addEventListener("currententrychange", left);
+    else {
+      leavers.add(leave);
+      window.addEventListener("popstate", traversed, true);
+    }
   });
   onBeforeUnmount(() => {
     mounted = false;
     window.removeEventListener(changed, sync);
-    window.removeEventListener("popstate", traverse);
+    leavers.delete(leave);
+    window.removeEventListener("popstate", read);
     window.removeEventListener("pageshow", read);
     navigationApi()?.removeEventListener("currententrychange", left);
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, hasStored, save, read, restore: () => save(parse(null)) };
+  return { state: value, hasStored, save, read, own, restore: () => save(parse(null)) };
 }
 
 export function useSidebarMemory(id: string, routerKey?: () => string) {
@@ -262,7 +330,8 @@ export function useSidebarMemory(id: string, routerKey?: () => string) {
 // Content can arrive after mount, so a position the element cannot reach yet
 // is retried each frame for up to 1.5 s, until the reader scrolls or presses.
 // id may be a function, resolved on every read and write; an empty id keeps
-// nothing. The returned restore also carries reread, for a changed key.
+// nothing. The returned restore also carries reread, for a changed key, and
+// close, to call before the area gives up its key.
 const RETRY = 1500;
 export function useScrollMemory(
   id: string | (() => string),
@@ -279,30 +348,58 @@ export function useScrollMemory(
     left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
   });
   // After a push the stored place is still the entry's before it: there only what the pane shows counts.
+  // A pane that is not displayed reads 0 and shows nothing.
   const shown = (own: boolean) => {
-    if (!element?.isConnected) return undefined;
+    if (!element?.isConnected || element.checkVisibility?.() === false) return undefined;
     return own ? place(element) : { top: element.scrollTop, left: element.scrollLeft };
+  };
+  let retry = 0;
+  let settling = 0;
+  // The pane was still there a frame after a push, so the reader saw it on the new page.
+  let stayed = false;
+  let acted = -Infinity;
+  // Save what no scroll event will: a scroll in the last frame before the pane closes, and the place a pane shows on
+  // a page the app pushed under it. The browser puts an element that moves in the document back at its start, so the
+  // start only counts right after the reader's own input.
+  const close = () => {
+    const own = entry.own();
+    const now = shown(own);
+    if (!element || !now || !(own || stayed)) return;
+    const { scrollTop: top, scrollLeft: left } = element;
+    if (own && top === applied.top && left === applied.left) return;
+    if (top || left || (own && performance.now() - acted < 100)) entry.save(now);
+  };
+  const pushed = () => {
+    stayed = false;
+    cancelAnimationFrame(settling);
+    settling = requestAnimationFrame(() => {
+      stayed = true;
+      if (!retry) close();
+    });
   };
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
-  }), routerKey, { current: shown });
+  }), routerKey, { current: shown, pushed });
   // A kept-alive element is detached while inactive; show its position again on return.
   onActivated(() => entry.read());
   onMounted(() => watch(target, (next, _, cleanup) => {
     element = next ?? null;
     if (!next) return;
     const el = next;
-    let frame = 0;
     const cancel = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
+      cancelAnimationFrame(retry);
+      retry = 0;
+    };
+    const input = () => {
+      acted = performance.now();
+      cancel();
     };
     const stop = watch(entry.state, ({ top, left }) => {
       cancel();
       const started = performance.now();
       const apply = () => {
-        frame = 0;
+        retry = 0;
         const before = { top: el.scrollTop, left: el.scrollLeft };
         el.scrollTop = top;
         el.scrollLeft = left;
@@ -311,7 +408,8 @@ export function useScrollMemory(
         applied = { top: el.scrollTop, left: el.scrollLeft };
         if (applied.top !== before.top || applied.left !== before.left) onApply?.();
         const reached = Math.abs(applied.top - top) < 2 && Math.abs(applied.left - left) < 2;
-        if (!reached && el.isConnected && performance.now() - started < RETRY) frame = requestAnimationFrame(() => el.isConnected && apply());
+        if (!reached && el.isConnected && performance.now() - started < RETRY) retry = requestAnimationFrame(() => el.isConnected && apply());
+        else if (stayed && !entry.own()) close();
       };
       apply();
     }, { immediate: true, flush: "post" });
@@ -319,20 +417,21 @@ export function useScrollMemory(
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
-      entry.save(place(el));
+      entry.save(entry.own() ? place(el) : { top, left });
     };
     const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
     el.addEventListener("scroll", save, { passive: true });
-    for (const type of inputs) el.addEventListener(type, cancel, { passive: true });
+    for (const type of inputs) el.addEventListener(type, input, { passive: true });
     cleanup(() => {
       element = null;
       stop();
       cancel();
+      cancelAnimationFrame(settling);
       el.removeEventListener("scroll", save);
-      for (const type of inputs) el.removeEventListener(type, cancel);
+      for (const type of inputs) el.removeEventListener(type, input);
     });
   }, { immediate: true }));
-  return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored });
+  return Object.assign(entry.restore, { reread: entry.read, restored: entry.hasStored, close });
 }
 
 export interface MessageScrollAnchor {

@@ -55,8 +55,9 @@ function unwait(holder: Holder) {
  * Hold name() for this area while mounted. Returns the key, empty when the name
  * is empty or another mounted area holds it. onChange runs whenever the area
  * gets a key after mount: a changed name, or a key handed on by another area.
+ * onClose runs as the area unmounts, while it still holds its key.
  */
-export function useAreaKey(name: () => string, onChange: () => void) {
+export function useAreaKey(name: () => string, onChange: () => void, onClose?: () => void) {
   const holder: Holder = { want: "", key: "", got: onChange };
   function ask(next: string): boolean {
     holder.want = next;
@@ -84,6 +85,7 @@ export function useAreaKey(name: () => string, onChange: () => void) {
     });
   });
   onBeforeUnmount(() => {
+    onClose?.();
     unwait(holder);
     release(holder);
     holder.want = "";

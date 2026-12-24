@@ -461,7 +461,7 @@ it("keeps the scroll position under a scrollKey only, and never stores open grou
     await titleOf(first, "Workspace").trigger("click");
     first.get("nav").element.scrollTop = 40;
     await first.get("nav").trigger("scroll");
-    expect(history.state).toEqual({ router: 1, "j3:scroll:app/sidebar": { top: 40, left: 0 } });
+    expect(history.state).toEqual({ router: 1, "j3:entry": "key-1", "j3:scroll:app/sidebar": { top: 40, left: 0 } });
     first.unmount();
 
     // A later mount keeps the position; its groups start from the defaults with the current branch open.
