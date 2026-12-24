@@ -257,8 +257,8 @@ export function buildPagerNeighbors(route, detailed, readingOrder = buildReading
   const prev = index > 0 ? byId.get(readingOrder[index - 1]) : null;
   const next = index + 1 < readingOrder.length ? byId.get(readingOrder[index + 1]) : null;
   return {
-    previous: prev ? { id: prev.id, label: prev.title, href: prev.fullPath } : null,
-    next: next ? { id: next.id, label: next.title, href: next.fullPath } : null,
+    previous: prev ? { id: prev.id, label: shownTitle(prev), href: prev.fullPath } : null,
+    next: next ? { id: next.id, label: shownTitle(next), href: next.fullPath } : null,
   };
 }
 
@@ -271,12 +271,16 @@ function firstLeaf(items, id) {
   return undefined;
 }
 
+/** The page's own title. Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes". */
+const shownTitle = (route) => (["components", "app-themes"].includes(route.id) ? "Overview" : route.title);
+
 /**
  * Build J3Breadcrumbs items (ancestors with href + current page as plain label).
  * Home's trail is its own title, as in v1.38.
  */
 export function buildBreadcrumbs(route, detailed) {
   if (!route) return [];
+  const title = shownTitle(route);
   if (route.id === "home") return [{ label: route.title }];
   const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
   const crumbs = [];
@@ -307,14 +311,14 @@ export function buildBreadcrumbs(route, detailed) {
   // A group links to its own first page, as v1.38's trail() does.
   const group = buildSidebarGroups(detailed).find(({ items }) => firstLeaf(items, route.id));
   const first = group && firstLeaf(group.items);
-  if (group && group.label !== route.title && byId.has(first?.id)) crumbs.push({ label: group.label, href: byId.get(first.id).fullPath });
+  if (group && group.label !== title && byId.has(first?.id)) crumbs.push({ label: group.label, href: byId.get(first.id).fullPath });
   // A nested branch links to its first page, which leaves the branch out of its own trail.
   const branch = group?.items.find((item) => item.items && firstLeaf(item.items, route.id));
   const lead = branch && firstLeaf(branch.items);
   if (branch && lead.id !== route.id) {
     crumbs.push({ label: branch.label, href: byId.get(group.label === "Components" ? "components" : lead.id).fullPath });
   }
-  crumbs.push({ label: route.title });
+  crumbs.push({ label: title });
   return crumbs;
 }
 
@@ -347,8 +351,8 @@ export function buildSearchItems(detailed) {
 }
 
 /**
- * Split a Vue SFC example file into optional Script + Template code tabs for
- * J3ExampleFrame / J3Code (preserving the exact source verbatim).
+ * Split a Vue SFC example file into optional Script + Template code tabs, and a Style tab when it has styles,
+ * for J3ExampleFrame / J3Code (preserving the exact source verbatim).
  */
 export function splitExampleTabs(source) {
   const text = String(source ?? "").trim();
@@ -360,9 +364,11 @@ export function splitExampleTabs(source) {
   const scriptText = scriptMatch[1].trim();
   const templateText = templateMatch[1].trim();
   if (!scriptText || !templateText) return undefined;
+  const styleText = text.match(/^<style\b[^>]*>([\s\S]*?)^<\/style>/m)?.[1].trim();
   return [
     { label: "Script", lang: "ts", text: scriptText },
     { label: "Template", lang: "vue", text: templateText },
+    ...(styleText ? [{ label: "Style", lang: "css", text: styleText }] : []),
   ];
 }
 
@@ -582,8 +588,7 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
   return {
     routeId: route.id,
     kind: route.kind,
-    // Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes".
-    title: ["components", "app-themes"].includes(route.id) ? "Overview" : route.title,
+    title: shownTitle(route),
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),
