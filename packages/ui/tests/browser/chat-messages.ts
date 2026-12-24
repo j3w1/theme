@@ -136,6 +136,12 @@ createApp({
             time: "10:05",
           }),
           h(J3MessageBubble, {
+            id: "mb-link-short",
+            text: "Without a description",
+            link: { url: "https://example.com/catalogue", title: "Catalogue" },
+            time: "10:05",
+          }),
+          h(J3MessageBubble, {
             id: "mb-link-unsafe",
             text: "Blocked scheme",
             link: { url: "javascript:alert(1)", title: "Untrusted", description: "Must stay plain" },
