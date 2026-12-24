@@ -1932,8 +1932,96 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
   validateFrameList(committed);
   assert.deepEqual(committed.map(({ id, ruling, removalTrigger }) => [id, ruling, removalTrigger]), [
     ["j3w1-mark", "A389", "permanent"], ["search-key-box", "A389", "permanent"], ["github-mark", "A393", "permanent"],
+    ["breadcrumb", "A491", "permanent"],
   ]);
   assert.doesNotMatch(JSON.stringify(committed), /"0{64}"/, "every checksum is measured");
+});
+
+const BOX_WIDTHS = [1440, 1280, 1024, 412];
+const boxEntry = (pin = {}, overrides = {}) => ({
+  ...frameEntry({ id: "breadcrumb", cause: "The docs use J3Breadcrumbs.", ruling: "A491" }), kind: "box", page: "j3badge",
+  profiles: Object.fromEntries(BOX_WIDTHS.map((width) => [`w${width}-dpr1-s1`, framePin({ rect: [2, 42, 3, 2], ...pin })])), ...overrides,
+});
+
+test("the box kind is for the breadcrumb alone, below the top bar, with a pin at every width (A491)", () => {
+  assert.equal(validateFrameList([frameEntry(), boxEntry()]).length, 2);
+  const { page, ...noPage } = boxEntry();
+  assert.ok(page);
+  const { "w1024-dpr1-s1": gone, ...three } = boxEntry().profiles;
+  assert.ok(gone);
+  for (const [entry, message] of [
+    [boxEntry({}, { id: "footer" }), /only \(A491\)/], [boxEntry({}, { page: "introduction" }), /only \(A491\)/], [noPage, /exactly id, cause.*page/],
+    [boxEntry({}, { kind: "area" }), /exactly id, cause/], [{ ...frameEntry(), page: "j3badge" }, /exactly id, cause/],
+    [boxEntry({}, { profiles: three }), /a pin at every width/], [boxEntry({ rect: [2, 39, 3, 2] }), /below the top bar/],
+  ]) assert.throws(() => validateFrameList([entry], { file: "f.json" }), message);
+});
+
+test("the breadcrumb comes off when its boxes and level names agree, and one page keeps its pins (A491)", async () => {
+  const { PNG } = await import("pngjs");
+  const picture = (points) => {
+    const png = new PNG({ width: 8, height: 48 });
+    for (let at = 0; at < png.data.length; at += 4) png.data.set([10, 20, 30, 255], at);
+    for (const [x, y] of points) png.data.set([200, 0, 0, 255], (y * 8 + x) * 4);
+    return PNG.sync.write(png);
+  };
+  const profile = { width: 1440, touch: false, dpr: 1, scale: 1 };
+  const narrow = { ...profile, width: 412 };
+  const [old, now] = [picture([[2, 42]]), picture([[3, 42], [4, 43]])];
+  const trail = (change = {}) => ({ box: [2, 42, 3, 2], levels: ["Docs", "Badge"], ...change });
+  const check = (site, { page = "introduction", at = profile, entry = boxEntry(), v138 = trail(), ours = trail() } = {}) =>
+    takeOffFrame(old, site, [entry], at, { page, boxes: { v138, site: ours } });
+
+  const taken = check(now);
+  assert.deepEqual([taken.checks[0].removed, taken.checks[0].found.changed], [true, 3]);
+  assert.equal(taken.v138Sha256, taken.kitSha256);
+  // A changed pixel beside the box stays a difference.
+  const beside = check(picture([[3, 42], [6, 42]]));
+  assert.notEqual(beside.v138Sha256, beside.kitSha256);
+  // Part of a pixel belongs to the box.
+  assert.deepEqual(check(now, { v138: trail({ box: [2.5, 42.25, 2, 1.5] }), ours: trail({ box: [2.5, 42.25, 2, 1.5] }) }).checks[0].rect, [2, 42, 3, 2]);
+
+  for (const [change, why] of [
+    [{ ours: trail({ box: [2, 42, 3, 4] }) }, /its box is/], [{ ours: trail({ box: [2, 42.5, 3, 2] }) }, /its box is/],
+    [{ ours: trail({ levels: ["Badge", "Docs"] }) }, /level names/], [{ ours: trail({ levels: ["Docs"] }) }, /level names/],
+    [{ ours: null }, /once on our page/], [{ v138: null }, /once in v1\.38/], [{ v138: null, ours: null }, /either side/],
+  ]) {
+    const kept = check(now, change);
+    assert.equal(kept.checks[0].removed, false);
+    assert.match(kept.checks[0].why, why);
+    assert.equal(kept.site, now);
+  }
+  // v1.38 leaves levels out on narrow screens, so the names count at 1440 only.
+  assert.equal(check(now, { at: narrow, ours: trail({ levels: ["Docs"] }) }).checks[0].removed, true);
+
+  // The named page: the measured pins pass, any other look fails.
+  const [{ found, rect, why }] = check(now, { page: "j3badge" }).checks;
+  assert.match(why, /pins/);
+  const pinned = boxEntry({ rect, ...found });
+  assert.equal(check(now, { page: "j3badge", entry: pinned }).checks[0].removed, true);
+  assert.equal(check(picture([[3, 42], [4, 42]]), { page: "j3badge", entry: pinned }).checks[0].removed, false);
+
+  const routeEntry = (await buildPageMap()).byId.introduction;
+  const report = (frame) => {
+    const pageCompare = judgePageCaptures({
+      routeEntry,
+      captures: [{
+        state: "page", profile, differences: [], rectDeltas: [], frame,
+        releaseTexts: [{ place: "version switch", text: "5.0.0-alpha.0" }, { place: "version stamp", text: null }],
+        facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: 0 },
+        pixels: { changed: 0, maxChannelDelta: 0, v138Size: "8x48", kitSize: "8x48" },
+      }],
+    });
+    return [pageCompare, formatPageCheckMarkdown({ ok: pageCompare.pass, mode: "page", route: "/introduction/", pageCompare })];
+  };
+  const [passed, text] = report(taken.checks);
+  assert.equal(passed.pass, true);
+  assert.match(text, /Taken off by the box rule at w1440-dpr1-s1: breadcrumb 3 px/);
+  assert.doesNotMatch(text, /top bar/);
+  assert.match(text, /Written into v1.38's page at w1440-dpr1-s1: version switch "5.0.0-alpha.0", version stamp removed/);
+  const [failed, failure] = report(check(now, { ours: null }).checks);
+  assert.equal(failed.pass, false);
+  assert.match(failure, /FAIL \(breadcrumb\)/);
+  assert.match(failed.problems.join(), /"breadcrumb" does not match at w1440-dpr1-s1: not found exactly once on our page/);
 });
 
 test("a frame rectangle comes off only on an exact match, and one that does not match fails the page (A396)", async () => {
