@@ -197,6 +197,7 @@ createApp(() => [
   // One level link: the walk names a stop by its part, so a second link would read as a repeat.
   box("J3Breadcrumbs", h(J3Breadcrumbs, { items: [
     { label: "Theme", href: "#focus-crumb-theme" },
+    { hidden: ["Components"] },
     { label: "J3TimePicker" },
   ] })),
   // One of each part, so every table selector names one tab stop: a flat list of one item, then one group of one item.

@@ -69,6 +69,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Breadcrumbs | Each level's link, or the parent link or button on a coarse pointer | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Breadcrumbs | The … button of collapsed levels | J3Button's ring |
 | J3SidebarNav | An item of a flat list (items) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SidebarNav | An item in a group | 1 px solid v5 focus red, 3 px inside its edge |
 | J3SidebarNav | A group's title, the button that opens and closes it | 1 px solid v5 focus red, 3 px inside its edge |

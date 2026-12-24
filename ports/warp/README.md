@@ -10,7 +10,7 @@ also read, and has been checked against Orca 1.4.209's parser.
 ## What it themes, and what it does not
 
 - Supported: terminal background (`color.terminal.bg`), foreground, cursor,
-  accent (`color.text.accent`) and all sixteen ANSI slots. `details: darker` is
+  accent (`color.v5.active`) and all sixteen ANSI slots. `details: darker` is
   derived from the background's luminance.
 - Inherited: fonts are the application's own setting.
 - Unsupported:

@@ -5,8 +5,8 @@
 // compared at rest with its own root, whose crop holds every level, separator and pixel; the link is compared at rest,
 // under the pointer and on keyboard focus (focus(), then Shift+Tab and Tab), rooted on the link itself. A touch
 // screen never hovers (A25 F), so a hover capture on the touch profile is reported as not reachable, never as a pass.
-// Held: the collapsed state (v1.38's Examples overflow trail and its collapse button) arrives with J3Menu (C2-12);
-// until then J3Breadcrumbs always renders the full trail and the collapsed state is not compared.
+// The "…" button of collapsed levels is compared on v1.38's Examples trail (.crumbs-overflow), on a fine pointer only:
+// a touch screen shows the parent level instead, on both sides. Its menu is J3Menu's (j3menu.mjs).
 // On a touch screen v1.38 shows only the parent level (navigation.js:322, isPhone), and the kit keeps the same
 // parent-only look visually (with the current page visually hidden in the landmark for assistive technology): the
 // States trail's parent (Projects, no link) is a native button, so the link selector names the one control the trail
@@ -16,6 +16,10 @@
 const card = "#states .state-render:not(.hold-hover, .hold-focus, .hold-pressed) > nav.j3-crumbs";
 const kit = "#parity-breadcrumbs";
 const link = { v138: `${card} > :is(a, button)`, kit: `${kit} :is(a, button)` };
+const more = {
+  v138: "nav.j3-crumbs.crumbs-overflow .crumb-more-btn", kit: "#parity-breadcrumbs-deep .j3-breadcrumbs-more button",
+  pointer: { only: "fine", ruling: "A191 (A15)" },
+};
 const A26 = "A26.2";
 const A26_CAUSE = "The link underline strip dithers differently at scale 2: equal computed values and rects, max channel delta 1 (A26.2 limit 3), exact changed count and both shas, the same in two independent runs (A54)";
 
@@ -33,6 +37,16 @@ export default {
       // The v1.38 States card cell's width in CSS px, measured in Chromium on the pinned page at each viewport of the
       // Job C matrix ("412-touch": 412 px with touch); the same at every DPR and text scale. Page layout.
       cell: { 1440: 359, 1280: 359, 1024: 349, 412: 358, "412-touch": 362 },
+      // v1.38's Examples trail. Only its button is compared, so the cell needs no more than room for one line.
+      also: [{
+        id: "parity-breadcrumbs-deep",
+        items: [
+          { label: "Theme", href: "#components" },
+          { hidden: [{ label: "Components", href: "#components" }, { label: "Navigation", href: "#gallery-shell" }] },
+          { label: "Forms", href: "#forms" }, { label: "J3TimePicker" },
+        ],
+        cell: { 1440: 359, 1280: 359, 1024: 349, 412: 358, "412-touch": 362 },
+      }],
     },
   },
   parts: { root: ":scope" },
@@ -41,6 +55,9 @@ export default {
     "link-rest": { inventory: "Default trail", drive: "rest", ...link },
     "link-hover": { inventory: "Default trail", drive: "hover", ...link },
     "link-focus": { inventory: "Focused link", drive: "focus", ...link },
+    "more-rest": { inventory: "Default trail", drive: "rest", ...more },
+    "more-hover": { inventory: "Default trail", drive: "hover", ...more },
+    "more-focus": { inventory: "Default trail", drive: "focus", ...more },
   },
   // Each expected difference names its ruling and pins exactly what it rules on (docs/ci.md#v138-parity-tool); an
   // entry that matches nothing fails the run.
