@@ -493,6 +493,19 @@ body {
   }
 }
 
+/* v1.38 on a touch screen: a 48 px bar around the same buttons, and 12 px on both sides of the page. J3ScrollArea may
+   keep the right 12 px itself, as above. */
+@media (max-width: 840px) and (pointer: coarse) {
+  .docs-bar {
+    min-height: 48px;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .docs-main-wrap {
+    padding: var(--v5-size-space-16) max(0px, calc(100% - 100vw + max(var(--v5-size-space-12), env(safe-area-inset-right)))) max(var(--v5-size-space-16), env(safe-area-inset-bottom)) max(var(--v5-size-space-12), env(safe-area-inset-left));
+  }
+}
+
 /* Without JavaScript the Contents menu cannot open. */
 @media (scripting: none) {
   .docs-contents-menu {

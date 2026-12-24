@@ -378,6 +378,32 @@ test(
 );
 
 test(
+  "a phone page has v1.38's bar height and side padding, with a mouse and with touch",
+  scope(["default"], "Introduction, J3Button and the tools gallery at 412 px. v1.38's own values, measured in a hosted run."),
+  async ({ browser }) => {
+    for (const [touch, bar, main] of [[false, 40, [16, 56, 384]], [true, 48, [12, 64, 388]]]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        for (const path of ["introduction/", "components/j3button/", "gallery-tools/"]) {
+          await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+          const box = (selector) => page.locator(selector).first().evaluate((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return [x, y, width, height];
+          });
+          await expect.poll(async () => (await box("main")).slice(0, 3), { message: `${path} touch ${touch}` }).toEqual(main);
+          expect((await box(".docs-bar"))[3], path).toBe(bar);
+          // The buttons stay as small as they are with a mouse.
+          expect((await box(".docs-settings-toggle")).slice(2), path).toEqual([24, 24]);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
   "a narrow page head folds the extra page actions, and a touch screen has no version picker",
   scope(["default"], "J3Badge at 1440 and 412 px with a mouse, then at 412 px as a touch phone."),
   async ({ page, browser }) => {
