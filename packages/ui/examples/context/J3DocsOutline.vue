@@ -9,5 +9,16 @@ const sections = [
 </script>
 
 <template>
-  <J3DocsOutline :items="sections" active="examples" />
+  <div class="outline">
+    <J3DocsOutline :items="sections" active="examples" />
+  </div>
 </template>
+
+<style scoped>
+/* v1.38's page gives the outline this room in a sample (reading.css:342). */
+.outline {
+  width: 100%;
+  max-width: 220px;
+  height: 152px;
+}
+</style>
