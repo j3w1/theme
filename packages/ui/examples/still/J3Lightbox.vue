@@ -18,10 +18,10 @@ import reviewPlan from "../assets/review-plan.svg";
   width: min(100%, 520px);
 }
 
-/* On a phone v1.38 keeps 8 px around the picture; the frame's own margin is 12 px. */
+/* In a narrow window with a mouse v1.38 keeps 8 px around the picture; the frame's own margin is 12 px. */
 @media (max-width: 600px) and (not (pointer: coarse)) {
   .picture {
-    width: calc(100% + 8px);
+    width: min(calc(100% + 8px), 520px);
     margin: 4px -4px -4px;
   }
 }

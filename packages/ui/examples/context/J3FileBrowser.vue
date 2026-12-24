@@ -78,8 +78,8 @@ function toggle(name: string): void {
 }
 
 .tile:focus-visible {
-  outline: 1px solid var(--color-v5-active);
-  outline-offset: -1px;
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: 2px;
 }
 
 .tile small,

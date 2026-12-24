@@ -83,7 +83,7 @@ const upload = ref<"failed" | "sent">("failed");
   margin-top: 0;
 }
 
-/* As in a thread: bubbles stand 8 px apart, not the 12 px of a bubble alone; the caption has no gap of its own. */
+/* Only for the layout of this page: the bubbles stand 8 px apart, as in a J3MessageList. An app uses the list. */
 .variants :deep(.j3-message-bubble:not(.j3-message-bubble--grouped)) {
   margin-top: var(--v5-size-space-8);
 }
