@@ -43,6 +43,11 @@ describe("J3FxRate", () => {
     const bare = mount(J3FxRate, { props: { rate: 3.7 } });
     expect(bare.find(".j3-fx-fresh").exists()).toBe(false);
     expect(bare.text()).not.toMatch(/As of|undefined/);
+    expect(bare.text()).not.toMatch(/Bid|Ask|Spread/);
+    await bare.setProps({ bid: 3.69 });
+    expect(bare.find(".j3-fx-spread").exists()).toBe(false);
+    await bare.setProps({ ask: 3.71 });
+    expect(bare.get(".j3-fx-spread").text()).toBe("Bid 3.6900·Ask 3.7100Spread 200.0 bp");
     await bare.setProps({ source: "Reference feed" });
     expect(bare.get(".j3-fx-fresh").text()).toBe("Reference feed");
     await bare.setProps({ stale: true });

@@ -42,9 +42,9 @@ export interface J3FxRateProps {
   quote?: string;
   /** Exchange rate of 1 base currency in quote currency. Without it, or with a non-finite or non-positive value, the card shows the empty state ("No rate quoted"). */
   rate?: number;
-  /** Explicit bid quote; defaults to rate - 0.0012 when omitted or non-finite. */
+  /** Bid quote. The line with bid, ask and spread shows only when both are finite numbers. */
   bid?: number;
-  /** Explicit ask quote; defaults to rate + 0.0012 when omitted or non-finite. */
+  /** Ask quote. The line with bid, ask and spread shows only when both are finite numbers. */
   ask?: number;
   /** Signed percentage change rendered as an unsigned change pill with directional arrow. */
   changePct?: number;

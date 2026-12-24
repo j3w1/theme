@@ -804,7 +804,7 @@
       "@unlink": "Fires when the user requests unlink.",
       "left": "Source record to reconcile.",
       "right": "Counterpart record to reconcile.",
-      "state": "Match status of the two records. Without it the pair reads as Unmatched."
+      "state": "Match status of the two records. Without it the pair reads as Unmatched, without a note."
     },
     "J3RelativeTime": {
       "time": "The moment to show, as a date, a timestamp or a date string."

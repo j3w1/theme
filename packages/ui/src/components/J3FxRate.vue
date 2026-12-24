@@ -178,25 +178,16 @@ const rateParts = computed(() => {
   };
 });
 
-const bidVal = computed(() => {
-  if (typeof props.bid === "number" && Number.isFinite(props.bid)) return props.bid;
-  if (!hasValidRate.value) return 0;
-  const derived = props.rate! - 0.0012;
-  return Number.isFinite(derived) ? derived : props.rate!;
-});
-
-const askVal = computed(() => {
-  if (typeof props.ask === "number" && Number.isFinite(props.ask)) return props.ask;
-  if (!hasValidRate.value) return 0;
-  const derived = props.rate! + 0.0012;
-  return Number.isFinite(derived) ? derived : props.rate!;
-});
-
-const bidStr = computed(() => numberText(bidVal.value, resolvedDecimals.value));
-const askStr = computed(() => numberText(askVal.value, resolvedDecimals.value));
-const spreadStr = computed(() => {
-  const bp = (askVal.value - bidVal.value) * 10000;
-  return Number.isFinite(bp) ? numberText(bp, 1) : "—";
+// The card never makes up a side: the line shows only when the app quotes both.
+const spread = computed(() => {
+  const { bid, ask } = props;
+  if (typeof bid !== "number" || typeof ask !== "number" || !Number.isFinite(bid) || !Number.isFinite(ask)) return null;
+  const bp = (ask - bid) * 10000;
+  return {
+    bid: numberText(bid, resolvedDecimals.value),
+    ask: numberText(ask, resolvedDecimals.value),
+    bp: Number.isFinite(bp) ? numberText(bp, 1) : "—",
+  };
 });
 
 const changeNode = computed(() =>
@@ -302,11 +293,11 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </div>
       <RenderNode v-if="sparkNode" :node="sparkNode" />
     </div>
-    <div class="j3-fx-spread">
-      <span class="j3-fx-side"><small>Bid </small><strong>{{ bidStr }}</strong></span>
+    <div v-if="spread" class="j3-fx-spread">
+      <span class="j3-fx-side"><small>Bid </small><strong>{{ spread.bid }}</strong></span>
       <span class="j3-fx-sep" aria-hidden="true">·</span>
-      <span class="j3-fx-side"><small>Ask </small><strong>{{ askStr }}</strong></span>
-      <span class="j3-fx-spread-val">Spread {{ spreadStr }} bp</span>
+      <span class="j3-fx-side"><small>Ask </small><strong>{{ spread.ask }}</strong></span>
+      <span class="j3-fx-spread-val">Spread {{ spread.bp }} bp</span>
     </div>
     <span class="j3-fx-sr" aria-live="polite" aria-atomic="true">{{ liveMsg }}</span>
   </section>
