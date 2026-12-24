@@ -154,6 +154,8 @@ import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
 import J3SheetViewer from "./components/J3SheetViewer.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
+import J3ImageViewer from "./components/J3ImageViewer.vue";
+import J3Lightbox from "./components/J3Lightbox.vue";
 import J3RemoteFrame from "./components/J3RemoteFrame.vue";
 import J3TextViewer from "./components/J3TextViewer.vue";
 // C6 components: imports (C5/C6 coordinator).
@@ -583,6 +585,15 @@ export type {
   J3FileBrowserTab,
   J3FileBrowserTimeUnit,
 } from "./components/J3FileBrowser.vue";
+export { J3ImageViewer };
+export type {
+  J3ImageViewerEvents,
+  J3ImageViewerItem,
+  J3ImageViewerProps,
+  J3ImageViewerSlots,
+} from "./components/J3ImageViewer.vue";
+export { J3Lightbox };
+export type { J3LightboxEvents, J3LightboxProps, J3LightboxSlots } from "./components/J3Lightbox.vue";
 export { J3RemoteFrame };
 export type {
   J3RemoteFrameDevice,
@@ -835,6 +846,8 @@ export const components: {
   readonly J3DocumentGallery: typeof J3DocumentGallery;
   readonly J3SheetViewer: typeof J3SheetViewer;
   readonly J3FileBrowser: typeof J3FileBrowser;
+  readonly J3ImageViewer: typeof J3ImageViewer;
+  readonly J3Lightbox: typeof J3Lightbox;
   readonly J3RemoteFrame: typeof J3RemoteFrame;
   readonly J3TextViewer: typeof J3TextViewer;
   // C6 components (C5/C6 coordinator).
@@ -977,6 +990,8 @@ export const components: {
   J3DocumentGallery,
   J3SheetViewer,
   J3FileBrowser,
+  J3ImageViewer,
+  J3Lightbox,
   J3RemoteFrame,
   J3TextViewer,
   // C6 components (C5/C6 coordinator).
@@ -1144,6 +1159,8 @@ declare module "vue" {
     J3DocumentGallery: typeof J3DocumentGallery;
     J3SheetViewer: typeof J3SheetViewer;
     J3FileBrowser: typeof J3FileBrowser;
+    J3ImageViewer: typeof J3ImageViewer;
+    J3Lightbox: typeof J3Lightbox;
     J3RemoteFrame: typeof J3RemoteFrame;
     J3TextViewer: typeof J3TextViewer;
     // C6 components (C5/C6 coordinator).
