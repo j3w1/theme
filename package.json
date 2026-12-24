@@ -29,7 +29,7 @@
     "site:preview": "vitepress preview site",
     "site:routes": "node scripts/site-routes.mjs",
     "ui:build": "pnpm --filter @j3w1/ui build",
-    "ui:pack": "node scripts/pack-ui.mjs",
+    "ui:pack": "node scripts/pack-ui.mjs && node scripts/verify-package-modules.mjs",
     "ui:proof": "node scripts/verify-clean-install.mjs",
     "ui:parity": "node scripts/tooling/parity.mjs",
     "ui:parity:allowances": "node scripts/tooling/parity-allowances.mjs",
