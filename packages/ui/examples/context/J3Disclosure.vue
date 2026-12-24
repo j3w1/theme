@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Disclosure, J3Stack } from "@j3w1/ui";
+import { J3Disclosure } from "@j3w1/ui";
 
 const redactionOpen = ref(true);
 const telemetryOpen = ref(false);
@@ -33,18 +33,17 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
       </div>
     </div>
   </div>
-  <J3Stack :gap="6">
+  <div class="group">
     <small class="caption">Compact summary variant (“Included: … and 3 more”)</small>
     <J3Disclosure variant="summary" summary-prefix="Included" :summary-items="included" />
-  </J3Stack>
+  </div>
 </template>
 
 <style scoped>
 .group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--v5-size-space-6);
   min-width: 0;
+  font-size: var(--v5-type-font-panel);
+  line-height: 1.6;
 }
 
 .caption {
@@ -76,7 +75,8 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
 
 .copy {
   margin: 0;
-  line-height: 1.55;
+  font-size: var(--v5-type-font-panel);
+  line-height: calc(20 / 13);
 }
 
 .points {
@@ -85,13 +85,5 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
   margin: var(--v5-size-space-6) 0 0;
   padding-inline-start: 18px;
   line-height: 1.55;
-}
-
-/* On phones v1.38 sets this paragraph in the reading size. */
-@media (max-width: 800px) {
-  .copy {
-    font-size: var(--v5-type-font-panel);
-    line-height: 1.6;
-  }
 }
 </style>
