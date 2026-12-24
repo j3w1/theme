@@ -303,10 +303,44 @@ test("J3Prose title lines: H2 and rule draw one device pixel of v5 title line, f
   }
 });
 
+test("J3Prose spaces a slotted J3Code by 14 px and a slotted J3Callout by 12 px, the one exception to A23 (A294)", verification({
+  component: "j3prose", category: "structure",
+  states: ["standard"], variants: ["slot", "nested-component", "code", "callout"],
+  note: "Chromium layout, ruling A294: the measured distance between neighbours is 14 px around J3Code and 12 px above J3Callout after a paragraph; the larger gap wins where both meet; nothing is added above the first child or below the last, inside the two components, or around J3Code inside a callout. Markdown code blocks keep the 12 px flow.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const gaps = root.locator("#gaps");
+  const layout = await gaps.evaluate((el) => {
+    const outer = el.getBoundingClientRect();
+    const rects = [...el.children].map(child => child.getBoundingClientRect());
+    return {
+      kinds: [...el.children].map(child => child.dataset.j3Cmp ?? child.localName),
+      between: rects.slice(1).map((rect, i) => Math.round((rect.top - rects[i].bottom) * 100) / 100),
+      above: rects[0].top - outer.top,
+      below: outer.bottom - rects.at(-1).bottom,
+    };
+  });
+  expect(layout.kinds).toHaveLength(8);
+  // code-p, p-code, code-p, p-callout, callout-code, code-callout, callout-code
+  expect(layout.between).toEqual([14, 14, 14, 12, 14, 14, 14]);
+  expect(layout.above).toBeCloseTo(0, 2);
+  expect(layout.below).toBeCloseTo(0, 2);
+  const callout = gaps.locator(":scope > .j3-callout").first();
+  for (const [property, value] of [["padding-top", "8px"], ["padding-left", "12px"], ["row-gap", "4px"], ["margin-bottom", "0px"]]) {
+    await expect(callout, property).toHaveCSS(property, value);
+  }
+  const inside = root.locator("#callout-code > .j3-code");
+  await expect(inside).toHaveCSS("margin-top", "0px");
+  await expect(inside).toHaveCSS("margin-bottom", "0px");
+  const fence = root.locator("#sample > .j3-prose-code");
+  await expect(fence).toHaveCSS("margin-top", "12px");
+  await expect(fence).toHaveCSS("margin-bottom", "0px");
+});
+
 test("J3Prose styles only its own content: a component placed inside it keeps its own heading, padding and margins (A23)", verification({
   component: "j3prose", category: "structure",
   states: ["standard"], variants: ["slot", "nested-component"],
-  note: "Chromium computed style, ruling A23: a stand-in page header (a j3- root with data-j3-cmp, its own stylesheet loaded before the kit's so a tie would go to the prose) keeps its root margins 20 / 4 px and its h2's 0 margins, 2 px bottom padding, inherited colour and no title line; a real J3Stack's h2 and paragraph take no prose heading size, colour, padding, line or paragraph margins; a plain h2 in the same slot still takes the prose H2.",
+  note: "Chromium computed style, ruling A23, whose one exception is the outer margin of J3Code and J3Callout (A294): a stand-in page header (a j3- root with data-j3-cmp, its own stylesheet loaded before the kit's so a tie would go to the prose) keeps its root margins 20 / 4 px and its h2's 0 margins, 2 px bottom padding, inherited colour and no title line; a real J3Stack's h2 and paragraph take no prose heading size, colour, padding, line or paragraph margins; a plain h2 in the same slot still takes the prose H2.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nested = root.locator("#nested");

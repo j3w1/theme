@@ -17,7 +17,9 @@
     /* v1.38's line height, 1.384615rem on its 13 px root kept as that product (D-061): 18 px at the default text size. */
     line-height: calc(1.384615rem * 0.8125);
   }
-  .j3-splitter > .j3-splitter-pane { min-width: 0; padding: 8px 12px; }
+  /* A long name breaks inside its pane and never runs into the padding (A294). "anywhere" also lets a grid in the
+     pane, such as J3Stack, become narrower than the name; "break-word" does not. */
+  .j3-splitter > .j3-splitter-pane { min-width: 0; padding: 8px 12px; overflow-wrap: anywhere; }
   .j3-splitter > .j3-splitter-handle {
     display: grid;
     justify-items: center;
