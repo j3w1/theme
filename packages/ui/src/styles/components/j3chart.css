@@ -381,9 +381,11 @@
     pointer-events: none;
   }
 
-  /* A long name ends in "…"; the value is never cut. */
+  /* A long name ends in "…"; the value is never cut. The extra pixel keeps the edge of a name's last letter. */
   .j3-donut-key .j3-donut-key-name {
     min-width: 0;
+    margin-inline-end: -1px;
+    padding-inline-end: 1px;
     overflow: hidden;
     text-overflow: ellipsis;
   }

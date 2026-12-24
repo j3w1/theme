@@ -123,5 +123,11 @@ export default {
       id: `a460-donut-legend-line-height-s${String(scale).replace(".", "-")}`,
       ruling: A460_RULING, cause: A460_CAUSE, removalTrigger: "permanent", state: "donut", scale, part: "firstEntry", property: "line-height", v138: v138Value, kit: kitValue,
     })),
+    ...[1440, 1280, 1024].map((width) => ({
+      id: `a54-donut-w${width}-dpr1-5-s2-shift`,
+      ruling: "Analyst A54 + A55.1 and A471: 1-device-pixel vertical compositor shift at DPR 1.5 scale 2 (v1.38 div.viewport shifted to align on an even step; 0 changed pixels after dy +1 shift)",
+      cause: "v1.38's page stands on a part of a pixel there; every box and value is equal.",
+      removalTrigger: "permanent", state: "donut", width, dpr: 1.5, scale: 2, touch: false, shift: { dx: 0, dy: 1 },
+    })),
   ],
 };
