@@ -1,5 +1,5 @@
 import { createApp, h, reactive } from "vue";
-import UI, { J3Button, J3Cluster } from "../../src/index";
+import UI, { J3Button, J3Cluster, J3NumberField } from "../../src/index";
 
 // Rows for the row look (A18 B1): a row container, a wrapping row, a button alone on its line, buttons stacked on
 // separate lines, two plain inline buttons side by side, and a row whose only peer goes away.
@@ -25,6 +25,11 @@ createApp(() => [
     ]),
   ]),
   h("div", { id: "alone" }, [h(J3Button, { id: "alone-button", icon: "save" }, () => "Alone")]),
+  // The field's own minus and plus are part of the field, not neighbours of the button.
+  h(J3Cluster, { id: "row-field", align: "end" }, () => [
+    h(J3NumberField, { modelValue: 4, label: "Workers" }),
+    h(J3Button, { id: "beside-field" }, () => "Review count"),
+  ]),
   h("div", { id: "stacked", style: "display: grid; gap: 8px; justify-items: start" }, [
     h(J3Button, { id: "stacked-first" }, () => "Above"),
     h(J3Button, { id: "stacked-second" }, () => "Below"),

@@ -410,7 +410,7 @@ test("J3Button sharing a line with other controls takes v1.38's row look: rose l
 test("J3Button row detection: a row container even when it wraps, buttons side by side; not a button alone on its line or stacked; it follows peers leaving", verification({
   component: "j3button", category: "rendering",
   states: ["default"], variants: ["row", "standalone"],
-  note: "Chromium: every button in a J3Cluster is in a row, also when the cluster wraps onto three lines in a 70 px box, one button on each; a tertiary J3Button beside an inline link in a plain block is in a row; a button alone in its box and two buttons stacked in a grid are standalone; when the only peer in a cluster is removed, the remaining button turns standalone again (the row's MutationObserver). Not Firefox or WebKit.",
+  note: "Chromium: every button in a J3Cluster is in a row, also when the cluster wraps onto three lines in a 70 px box, one button on each; a tertiary J3Button beside an inline link in a plain block is in a row; a button alone in its box, two buttons stacked in a grid and a button whose only neighbour in a J3Cluster is a J3NumberField are standalone; when the only peer in a cluster is removed, the remaining button turns standalone again (the row's MutationObserver). Not Firefox or WebKit.",
 }), async ({ page }) => {
   const root = await rows(page);
   const tops = await root.locator("#row-wrap button").evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
@@ -418,7 +418,7 @@ test("J3Button row detection: a row container even when it wraps, buttons side b
   for (const id of ["wrap-first", "wrap-second", "wrap-third", "inline-first", "shrinks-stays", "shrinks-goes"]) {
     await expect(root.locator(`#${id}`), `${id} is in a row`).toHaveAttribute("data-j3-in-row", "");
   }
-  for (const id of ["alone-button", "stacked-first", "stacked-second"]) {
+  for (const id of ["alone-button", "beside-field", "stacked-first", "stacked-second"]) {
     await expect(root.locator(`#${id}`), `${id} is standalone`).not.toHaveAttribute("data-j3-in-row");
   }
   await expect(root.locator("#stacked-first")).toHaveCSS("color", C.bright);
