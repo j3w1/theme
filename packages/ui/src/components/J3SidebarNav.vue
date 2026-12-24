@@ -133,17 +133,24 @@ let unseen = false;
 let landed: string | null = null;
 // Where a mount, Back or Forward arrived, until the current item follows it, and whether the scroll area around the nav
 // had a place to put back there.
-interface Arrival { href: string; kept: boolean }
+interface Arrival { href: string; kept?: boolean }
 let reached: Arrival | null = null;
 // The arrival the last reveal was for.
 let shownFor: Arrival | null = null;
+// A reveal in the scroll area that waits for its frame.
+let waiting = false;
 function reach() {
-  const arrival: Arrival = { href: window.location.href, kept: false };
-  reached = arrival;
-  // The area reads its place later in the same mount or popstate. This frame comes before any reveal moves the area.
-  requestAnimationFrame(() => {
-    arrival.kept = !!(root.value && areaOf(root.value)?.restored.value);
-  });
+  const arrival: Arrival = { href: window.location.href };
+  // A router that hears of Back or Forward first has changed the current item by now: its reveal is for this arrival.
+  if (waiting) {
+    shownFor = arrival;
+    reached = null;
+  } else reached = arrival;
+  requestAnimationFrame(() => note(arrival));
+}
+/** Runs a frame after the arrival, when the area has read its place, and before a reveal moves the area. */
+function note(arrival: Arrival) {
+  arrival.kept ??= !!(root.value && areaOf(root.value)?.restored.value);
 }
 /**
  * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
@@ -171,9 +178,11 @@ function reveal() {
   }
   const area = areaOf(nav);
   if (!area) return;
-  const arrival = shownFor;
+  waiting = true;
   requestAnimationFrame(() => {
-    if (row.isConnected && !arrival?.kept) place(area.view.value, row, area.hush);
+    waiting = false;
+    if (shownFor) note(shownFor);
+    if (row.isConnected && !shownFor?.kept) place(area.view.value, row, area.hush);
   });
 }
 function place(view: HTMLElement, row: HTMLElement, before?: () => void) {
@@ -200,20 +209,18 @@ function areaOf(nav: HTMLElement): Area | null {
 }
 
 const onPopstate = () => {
+  reach();
   if (key()) arrive();
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
-  // Captured, so it runs before a router changes the current item.
-  window.addEventListener("popstate", reach, true);
   reach();
   arrive();
 });
 onBeforeUnmount(() => {
   mounted = false;
   window.removeEventListener("popstate", onPopstate);
-  window.removeEventListener("popstate", reach, true);
 });
 watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   openBranch();
