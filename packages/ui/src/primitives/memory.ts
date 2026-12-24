@@ -21,10 +21,11 @@ const navKey = () => navigationApi()?.currentEntry?.key;
 
 // With the Navigation API each write marks the state with its entry's key. An app
 // can copy a whole state into a new page; the mark then names another entry, and
-// the places in the copy don't count. Without that API a push gives no sign, so
-// there a copy cannot be told apart.
+// the scroll places in the copy don't count: a mounted pane saves its own there.
+// Other memories save nothing after a push, so for them a copy still counts.
+// Without that API a push gives no sign, so there a copy cannot be told apart.
 const MARK = "j3:entry";
-const OURS = /^j3:(scroll|sidebar|msg-anchor):/;
+const SCROLL = /^j3:scroll:/;
 const copied = (state: unknown) => {
   const mark = record(state) ? state[MARK] : undefined;
   const key = navKey();
@@ -127,7 +128,7 @@ function flush() {
     return;
   }
   const next: Record<string, unknown> = { ...state };
-  if (copied(state)) for (const key of Object.keys(next)) if (OURS.test(key)) delete next[key];
+  if (copied(state)) for (const key of Object.keys(next)) if (SCROLL.test(key)) delete next[key];
   for (const [key, { value }] of writes) next[key] = value;
   const entry = navKey();
   if (entry) next[MARK] = entry;
@@ -215,7 +216,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     }
     const { owner, field } = look(key);
     const state = window.history.state;
-    const stored = record(state) && Object.hasOwn(state, key) && !copied(state) ? state[key] : undefined;
+    const stored = record(state) && Object.hasOwn(state, key) && !(SCROLL.test(key) && copied(state)) ? state[key] : undefined;
     late = false;
     const waiting = pending.get(key);
     if (waiting && entryId() === pendingEntry) {

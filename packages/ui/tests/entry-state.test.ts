@@ -160,3 +160,30 @@ it("puts back a field named like an inherited one", async () => {
   expect(own).toEqual({ constructor: "app", step: 2 });
   wrapper.unmount();
 });
+
+it("ignores only scroll places in a state copied from another page", async () => {
+  history.replaceState({
+    "j3:entry": "another page",
+    "j3:scroll:pane": { top: 40, left: 0 },
+    "j3:scroll:closed": { top: 50, left: 0 },
+    "j3:document:x": { page: 3, zoom: 125 },
+    "j3:sidebar:nav": { groups: ["a"], current: "b", top: 0 },
+  }, "");
+  let shown: ReturnType<typeof memory.useDocumentMemory> | undefined;
+  const viewer = mount(defineComponent({
+    setup() { shown = memory.useDocumentMemory(() => "j3:document:x", () => undefined); },
+    render: () => h("div"),
+  }));
+  const { wrapper, scroll } = await pane();
+  expect(shown?.state.value).toEqual({ page: 3, zoom: 125 });
+  expect(wrapper.element.scrollTop).toBe(0);
+  scroll(10);
+  expect(history.state).toEqual({
+    "j3:entry": "a",
+    "j3:scroll:pane": { top: 10, left: 0 },
+    "j3:document:x": { page: 3, zoom: 125 },
+    "j3:sidebar:nav": { groups: ["a"], current: "b", top: 0 },
+  });
+  wrapper.unmount();
+  viewer.unmount();
+});
