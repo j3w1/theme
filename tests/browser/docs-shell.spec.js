@@ -708,6 +708,17 @@ test(
     expect(editText.x).toBeLessThan(757.5);
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
+    // The colours and drawings measured in v1.38's header, sidebar foot and link icons.
+    const colour = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).color);
+    const [rose, bright, heading] = ["rgb(233, 148, 153)", "rgb(255, 162, 167)", "rgb(244, 238, 238)"];
+    expect({
+      brand: await colour(".docs-brand"), search: await colour(".docs-search button svg"), settings: await colour(".docs-settings-toggle svg"),
+      foot: await colour(".docs-side-foot svg"),
+    }).toEqual({ brand: rose, search: bright, settings: heading, foot: rose });
+    await expect(page.locator(".docs-tabs > [aria-current]")).toHaveCSS("border-bottom", "2px solid rgb(247, 63, 53)");
+    const viewBox = (selector) => page.locator(selector).first().evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(n * 10) / 10));
+    expect(await viewBox(".docs-rail-link svg")).toEqual([0.6, 2.1, 22.8, 19.8]);
+    expect(await viewBox(".docs-page-head a[href*='github'] svg")).toEqual([2.1, 3.1, 18.8, 18.8]);
 
     await page.setViewportSize({ width: 412, height: 900 });
     const left = async (selector) => (await box(selector))[0];

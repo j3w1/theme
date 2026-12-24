@@ -27,7 +27,7 @@ const items = [
 
 ## Usage
 
-Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), and `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset).
+Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).
 
 ### Do and don't
 
@@ -80,7 +80,9 @@ Import from `@j3w1/ui/docs`.
 
 ## Tokens
 
+- `--color-v5-icon`
 - `--j3-docs-search-height`
+- `--j3-docs-search-icon-color`
 - `--j3-docs-search-key-padding-x`
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`

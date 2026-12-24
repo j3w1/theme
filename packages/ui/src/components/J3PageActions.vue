@@ -15,6 +15,7 @@ import {
   usePhone,
   type J3MenuItem,
 } from "../primitives/docs-menu";
+import { trimLinkIcon } from "../primitives/link-icon";
 import J3Button from "./J3Button.vue";
 import J3CopyButton from "./J3CopyButton.vue";
 import J3Icon from "./J3Icon.vue";
@@ -116,6 +117,7 @@ function onCopy(copied: string): void {
     >{{ toggleLabel }}</J3Button>
     <a
       v-if="safeEdit"
+      :ref="trimLinkIcon"
       class="j3-page-actions-chip j3-page-actions-link j3-page-actions-edit j3-page-actions-extra"
       :href="safeEdit.href"
       :target="safeEdit.external ? '_blank' : undefined"
@@ -131,6 +133,7 @@ function onCopy(copied: string): void {
     </a>
     <a
       v-if="safePlayground"
+      :ref="trimLinkIcon"
       class="j3-page-actions-chip j3-page-actions-link j3-page-actions-playground j3-page-actions-extra"
       :href="safePlayground.href"
       :target="safePlayground.external ? '_blank' : undefined"

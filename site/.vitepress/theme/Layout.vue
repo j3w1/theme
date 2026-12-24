@@ -167,6 +167,16 @@ const translateLegacyHash = () => {
   applyLegacyHashTranslation(theme.value?.routeIndex);
 };
 
+// v1.38 trims the empty sides of a text link's icon: its box becomes the drawing plus half its line, set against the text.
+const trimIcon = (link: unknown) => {
+  const svg = link instanceof Element ? link.querySelector("svg") : null;
+  const box = svg?.getBBox();
+  if (!svg || !box?.width || !box.height) return;
+  const pad = parseFloat(getComputedStyle(svg).strokeWidth) / 2;
+  svg.setAttribute("viewBox", `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`);
+  svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
+};
+
 onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
@@ -230,7 +240,7 @@ watch(
       <template #actions>
         <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
-          <J3PlatformMark platform="github" :size="14" />
+          <J3PlatformMark platform="github" :size="12.25" />
         </a>
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
@@ -337,8 +347,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
+            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
           </template>
         </J3DocsOutline>
       </template>
