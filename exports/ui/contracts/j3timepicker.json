@@ -25,6 +25,7 @@
       "use24h": {
         "type": "boolean",
         "required": false,
+        "description": "Show times on the 24-hour clock. Set it to false for AM and PM.",
         "default": true
       },
       "minuteStep": {
@@ -52,7 +53,8 @@
       },
       "days": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday."
       },
       "showDays": {
         "type": "boolean",

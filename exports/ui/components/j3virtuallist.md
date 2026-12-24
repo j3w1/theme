@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 | `overscan` | `number` | No | `4` | Extra rows to mount outside the viewport. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | `"Rows"` | Visible or accessible name of the control. |
-| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
+| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | Return a unique key for each item, so a row keeps its state when the list changes. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -90,7 +90,7 @@ Import from `@j3w1/ui`.
 
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
-| `measure` | — | `void` | — |
+| `measure` | — | `void` | Measure the list again after its size changes. |
 | `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Bring the requested row into view. |
 
 ## Tokens

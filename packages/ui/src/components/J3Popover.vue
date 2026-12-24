@@ -3,7 +3,7 @@ import { computed, customRef, h, inject, onDeactivated, onMounted, provide, ref,
 import { useSelectable } from "../config";
 import { buttonGroupKey } from "../primitives/button-row";
 import { returnFocus } from "../primitives/interaction";
-import { headOf, isFramedTrigger, popupAnchorKey, usePopup } from "../primitives/popup";
+import { headOf, isFramedTrigger, popupAnchorKey, popupOwnScrollKey, usePopup } from "../primitives/popup";
 import J3Badge from "./J3Badge.vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -33,6 +33,9 @@ function set(value: boolean) {
   own.value = value;
   emit("update:open", value);
 }
+// A list popup scrolls its rows itself; a popover inside its panel or trigger scrolls as usual.
+const ownScroll = inject(popupOwnScrollKey, false);
+provide(popupOwnScrollKey, false);
 const resolveAnchor = inject(popupAnchorKey, null);
 const anchorOverride = resolveAnchor
   ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
@@ -109,7 +112,8 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
         tabindex="-1"
         :data-j3-selectable="String(selectable)"
       >
-        <J3ScrollArea :label="label || 'Details'"><slot :close="close" /></J3ScrollArea>
+        <slot v-if="ownScroll" :close="close" />
+        <J3ScrollArea v-else :label="label || 'Details'"><slot :close="close" /></J3ScrollArea>
         <div v-if="!specimen" v-bind="scrim" class="j3-popover-scrim" aria-hidden="true" />
       </div>
     </Transition>

@@ -26,6 +26,7 @@
       "more": {
         "type": "boolean",
         "required": false,
+        "description": "Show one Show more button instead of page numbers. On touch the button is always shown, as Load more.",
         "default": false
       },
       "selectable": {

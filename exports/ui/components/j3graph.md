@@ -10,10 +10,15 @@ Inspect relationships between labelled nodes and directed links.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Graph, type J3GraphGroup, type J3GraphLink, type J3GraphNode } from "@j3w1/ui";
+import { ref, useTemplateRef } from "vue";
+import {
+  J3Button, J3Cluster, J3Graph, J3Stack, J3Text,
+  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
+} from "@j3w1/ui";
 
-const selected = ref<string | number>("plan");
+const graph = useTemplateRef<J3GraphMethods>("graph");
+const selected = ref<J3GraphNodeId>("plan");
+const note = ref("One pulse per click");
 const groups: J3GraphGroup[] = [
   { id: "lead", label: "Routing", nodes: ["plan"] },
   { id: "work", label: "Workspace", nodes: ["review"] },
@@ -29,10 +34,38 @@ const links: J3GraphLink[] = [
   { id: "publish", from: "review", to: "docs", label: "Check" },
   { id: "draft", from: "plan", to: "docs", label: "Draft", pulse: true },
 ];
+const legend: J3GraphLegendItem[] = [
+  { state: "working", label: "Working" },
+  { state: "review", label: "Review" },
+  { state: "queued", label: "Queued" },
+];
+
+function pulse(): void {
+  note.value = graph.value?.pulse("review") ? "Signal sent" : "Reduced motion · Review selected";
+}
 </script>
 
 <template>
-  <J3Graph v-model="selected" label="Review handoffs" :nodes="nodes" :groups="groups" :links="links" :height="420" />
+  <J3Stack>
+    <J3Graph
+      ref="graph"
+      v-model="selected"
+      :nodes="nodes"
+      :groups="groups"
+      :links="links"
+      :legend="legend"
+      :height="520"
+    >
+      <template #title="{ node }">{{ node.label }}</template>
+      <template #time="{ node }">{{ node.time }}</template>
+      <template #meta="{ node }">{{ node.model }} · {{ node.role }}</template>
+      <template #counts="{ node }">{{ node.counts }}</template>
+    </J3Graph>
+    <J3Cluster>
+      <J3Button @click="pulse">Pulse Review</J3Button>
+      <J3Text :text="note" />
+    </J3Cluster>
+  </J3Stack>
 </template>
 ```
 

@@ -122,6 +122,7 @@ ordered by topic.
 | D-042 | Hover helpers follow the pointer; long ones scroll and pin | accepted | 2026-11-06 | j3w1 (answered Accept D-042 on CE card oq-95b0074a4e1c13c6bd1652ce) |
 | D-050 | Theme 5.0 CSS cascade layers, `.j3-` class prefix, and 1px solid focus ring | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-054 | Theme 5.0 anchored popups supersede D-042 | accepted | 2026-12-19 | owner (j3w1, decision 110 on Dec 12 and decision 236 v1.38 final look) |
+| D-092 | Chart series are solid; stripes and dashes mean forecast | accepted | 2026-12-24 | owner (j3w1, answered "Solid, as in the mockup" on CE card oq-7ea6182c28a3f52e3cf5199e) |
 
 ### Site, tools and distribution
 
@@ -1782,6 +1783,14 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** The 4.x roles are being removed (#746), and the values were already chosen in D-041. A changed value, or a second app that uses these roles, needs its own approval.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310).
+
+## D-092 Solid chart series
+
+**Decision.** J3Chart draws several series as solid bars and solid lines, with round legend dots. A hatch or a dash means only a forecast. Pattern fills, dashes and marker shapes tell series apart in forced colours only. Everywhere else the reader has the fixed series order, the series name in every reading and, on full-size charts, the table view. Series numbers appear when two series have the same colour, or the two nearly equal reds accent and money-out-fill. Rule: `spec/accessibility.md`, Colour is never the only channel, and `spec/foundations.md`, Rules that apply everywhere, rule 3.
+
+**Why.** The approved v1.38 (decision 236) draws solid series and uses stripes and dashes for forecasts, so a striped ordinary series says something false. Cost: readers who cannot tell red from green lose the stripes on ordinary series, and crossing lines are the hardest case for them. Rejected alternative: keep the stripes, which is easier for those readers but differs from v1.38 and looks close to a forecast. Decision 236 does not cover giving up this accessibility rule, so j3w1 was asked separately (Analyst A309, A312).
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, answered "Solid, as in the mockup" on CE card oq-7ea6182c28a3f52e3cf5199e).
 
 ## D-093 color.v5.message-own-app
 

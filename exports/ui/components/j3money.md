@@ -94,6 +94,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-money-out`
 - `--color-v5-surface`
 - `--color-v5-text`
+- `--color-v5-thumb-indicator`
 - `--j3-money-end-room`
 - `--j3-money-out-dec-mix`
 - `--j3-money-start-room`

@@ -1936,6 +1936,8 @@ export async function run(argv) {
     parsePageCheckArgs,
     runCleanupAll,
     stitchVerticalPngs,
+    takeOffFrame,
+    validateFrameList,
     validatePageAllowList,
     withDeadline,
   } = pageCheckMod;
@@ -2218,23 +2220,30 @@ export async function run(argv) {
     }
   }
 
+  const readList = (flag, file) => {
+    const resolved = path.resolve(file);
+    const display = displayPath(resolved);
+    let text;
+    try {
+      text = readFileSync(resolved, "utf8");
+    } catch (error) {
+      throw fileRefusal(`Cannot read ${flag} ${display}: ${error.message}`, display, 1);
+    }
+    try {
+      return { list: JSON.parse(text), file: display };
+    } catch (error) {
+      throw fileRefusal(`Cannot parse ${flag} ${display}: ${error.message}`, display, jsonErrorLine(text, error));
+    }
+  };
   let allowEntries = [];
   if (options.allow) {
-    const resolvedAllow = path.resolve(options.allow);
-    const allowDisplay = displayPath(resolvedAllow);
-    let allowText;
-    try {
-      allowText = readFileSync(resolvedAllow, "utf8");
-    } catch (error) {
-      throw fileRefusal(`Cannot read --allow ${allowDisplay}: ${error.message}`, allowDisplay, 1);
-    }
-    let allowRaw;
-    try {
-      allowRaw = JSON.parse(allowText);
-    } catch (error) {
-      throw fileRefusal(`Cannot parse --allow ${allowDisplay}: ${error.message}`, allowDisplay, jsonErrorLine(allowText, error));
-    }
-    allowEntries = validatePageAllowList(allowRaw, { file: allowDisplay }).entries;
+    const { list, file } = readList("--allow", options.allow);
+    allowEntries = validatePageAllowList(list, { file }).entries;
+  }
+  let frameEntries = [];
+  if (options.frame) {
+    const { list, file } = readList("--frame", options.frame);
+    frameEntries = validateFrameList(list, { file });
   }
 
   const previous = options.previous ? loadPreviousPageSummary(options.previous) : null;
@@ -2426,7 +2435,9 @@ export async function run(argv) {
           // A55.1 localization: only enable scrollLayer when explicitly requested AND
           // both sides have a qualifying scroll layer AND zero changed pixels lie outside it (a2.2).
           const scrollLayerRegion = intersectRects(v138Cap.scrollLayerRect, siteCap.scrollLayerRect);
-          const diff = diffImages(v138Cap.png, siteCap.png, {
+          const rest = takeOffFrame(v138Cap.png, siteCap.png, frameEntries, profile);
+          if (rest.checks.length) capture.frame = rest.checks;
+          const diff = diffImages(rest.v138, rest.site, {
             PNG,
             scrollLayerRegion,
           });
@@ -2445,8 +2456,8 @@ export async function run(argv) {
             maxChannelDelta: diff.maxChannelDelta,
             v138Size: diff.v138Size,
             kitSize: diff.kitSize,
-            v138Sha256: sha(v138Cap.png),
-            kitSha256: sha(siteCap.png),
+            v138Sha256: rest.v138Sha256,
+            kitSha256: rest.kitSha256,
             changedInsideScrollLayer: diff.changedInsideScrollLayer,
             changedOutsideScrollLayer: diff.changedOutsideScrollLayer,
           };
