@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — timeline
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-DJ8A3Ornf1JJNppUEoxlOeEIkR5HG1or8SYs4Q+Ggm0=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/timeline.json
 spec: spec/components/timeline.md  site: https://j3w1.github.io/theme/reference/#c-timeline
 maturity: stable  priority: R2
@@ -32,7 +32,7 @@ Keyboard:
   Tab / Shift+Tab: Reach event links and actions. The sequence is not focusable.
 
 ARIA: Ordered list with time elements
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Read events as an ordered list with explicit time and status text. The caller supplies order; the component does not reorder unknown dates. Lines support the sequence without becoming the only status channel.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — terminal
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-DJ8A3Ornf1JJNppUEoxlOeEIkR5HG1or8SYs4Q+Ggm0=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/terminal.json
 spec: spec/components/terminal.md  site: https://j3w1.github.io/theme/reference/#c-terminal
 maturity: stable  priority: R1
@@ -56,7 +56,7 @@ Keyboard:
   Shift+Arrows / mouse: Selection is the emulator's; the theme draws it in selection-bg and selection-text.
 
 ARIA: native <pre role=log> for a transcript; a plain <pre> with aria-label for the slot grid and the attribute sheet (https://www.w3.org/WAI/ARIA/apg/practices/names-and-descriptions/)
-Responsive: The transcript scrolls horizontally inside its box and never wraps; at 320px the prompt segments stay on one line and the grid scrolls. Type is the terminal scale (13/19, −0.5px letter-spacing) in both densities. The terminal is always left-to-right; RTL pages do not mirror it.
+Responsive: The transcript scrolls horizontally inside its box and never wraps; at 320px the prompt segments stay on one line and the grid scrolls. Type is the terminal scale (13/19, −0.5px letter-spacing) in compact density. The terminal is always left-to-right; RTL pages do not mirror it.
 Portability: <pre role=log aria-live=polite> for a transcript; slot classes on spans; the cursor is a span, not a caret; selection through ::selection with the terminal roles; xterm.js and similar map the sixteen slots, foreground, background, cursor and selection from these roles.
   native: Xresources / URxvt / xterm: *background, *foreground, *cursorColor and *color0–15 (the origin of these values).
   native: Alacritty, kitty, WezTerm, Windows Terminal: the sixteen slots plus foreground, background, cursor and selection keys; bold-as-bright must be off for the slots to hold.

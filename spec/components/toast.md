@@ -18,7 +18,7 @@ variants:
     name: Five statuses stacked
   - id: with-action
     name: With action
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

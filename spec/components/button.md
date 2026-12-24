@@ -24,7 +24,7 @@ variants:
   - id: destructive
     name: Destructive
     description: Outline in the danger tone that fills on hover.
-sizes: [compact, comfortable]
+sizes: [compact]
 states: [default, hover, focus-visible, active, disabled, loading]
 tokens:
   root.bg: color.action.primary.bg
@@ -85,7 +85,7 @@ contrast:
   - { fg: color.border.disabled, bg: color.interaction.disabled.bg, min: 1, kind: ui, state: disabled, label: "disabled border (exempt)", waiver: "disabled controls are exempt from 1.4.11" }
 anatomy:
   - part: root
-    description: The native <button>; 1px border, radius 0, height and horizontal padding from the density mode.
+    description: The native <button>; 1px border, radius 0, height and horizontal padding from the compact density.
   - part: icon
     description: Optional leading 16px line icon in currentColor; hidden while loading.
   - part: loading
@@ -105,7 +105,7 @@ portability:
     - Qt QPushButton stylesheet with a dynamic tone property.
     - "Terminal UI: bracketed label; primary inverted; destructive in slot 5."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [icon-button, link, button-group, dialog]
+related: [button-group, dialog]
 specimens: [admin-form, settings-panel, filterable-table]
 keywords: [button, action, primary, secondary, destructive, submit, cta]
 sources: [j3w1-web]

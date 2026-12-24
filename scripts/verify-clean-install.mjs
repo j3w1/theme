@@ -82,6 +82,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
   J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   J3SplitButton: 24 * 1024, // measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
+  J3IconButton: 8 * 1024, // measured 7228 B in hosted clean-install-proof (CI 51429968689; +10 % = 7951 B, next KiB), a J3Button underneath
+  J3Link: 3 * 1024, // measured 1921 B in hosted clean-install-proof (CI 51429968689; +10 % = 2114 B, next KiB)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -161,7 +163,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
-  J3DataTable: 42 * 1024, // 38851 B in hosted clean-install-proof (run 51461475380) plus 241 B from #610, #619 and #623 in their own hosted reports = 39092 B (+10 % = 43001.2 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
+  J3DataTable: 42 * 1024, // measured 39100 B in hosted clean-install-proof (run 51464255825); the theme lead kept 42 KiB, although +10 % = 43010 B would round up to 43 KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match
   J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
@@ -170,7 +172,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
   J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
-  J3TextViewer: 28 * 1024, // measured 25396 B from a local single-import build (gzip 9; +10 % = 27935.6 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState and J3ErrorState
+  J3TextViewer: 31 * 1024, // measured 28612 B hosted CI 158989406032 (+10 % = 31473.2 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState, J3ErrorState and J3ShortcutsDialog
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
   J3DiffView: 11 * 1024, // measured 9466 B (+10 % = 10413 B, next KiB; includes J3ScrollArea)
@@ -213,14 +215,6 @@ const COMPACT_DENSITY = {
   "--density-control-padding-x": "8px",
   "--density-icon": "12px",
   "--density-gap": "2px",
-};
-
-const COMFORTABLE_DENSITY = {
-  "--density-control-height": "32px",
-  "--density-row-height": "36px",
-  "--density-control-padding-x": "12px",
-  "--density-icon": "16px",
-  "--density-gap": "4px",
 };
 
 export function formatCoreSizeReport(bytes, previousBytes = null) {
@@ -352,10 +346,7 @@ function assertDensityContract(tokensCss) {
   for (const [prop, value] of Object.entries(COMPACT_DENSITY)) {
     assert.equal(compact[prop], value, `packed tokens.css compact ${prop}`);
   }
-  const comfortable = declarationsOf('[data-density="comfortable"]');
-  for (const [prop, value] of Object.entries(COMFORTABLE_DENSITY)) {
-    assert.equal(comfortable[prop], value, `packed tokens.css comfortable ${prop}`);
-  }
+  assert.doesNotMatch(root.toString(), /comfortable/i, "packed tokens.css has no comfortable density");
 }
 
 function resolveRegistry(argv) {
@@ -652,6 +643,11 @@ export default defineConfig({
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <J3SplitButton label="Sync now" variant="primary" :options="['From a date', 'Full history']" :open="false" @click="(event: MouseEvent) => event.type" @select="(option) => option" @update:open="(open: boolean) => open" />
       <J3SplitButton label="Rotate" icon="rotate" icon-only variant="outline" :options="[{ label: 'Reload' }]" />
+      <J3IconButton label="Refresh" icon="reset" variant="secondary" :aria-pressed="false" @click="(event: MouseEvent) => event.type" />
+      <J3IconButton label="Saving" loading><template #icon><J3Icon name="save" :size="18" /></template></J3IconButton>
+      <J3Link href="https://github.com/j3w1/theme/releases" label="Releases" @click="(event: MouseEvent) => event.type" />
+      <J3Link :to="{ name: 'tokens' }" label="Tokens" />
+      <J3Link href="/archive" disabled>Archived</J3Link>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -881,6 +877,8 @@ import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from 
 import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 import type { J3SplitButtonEvents, J3SplitButtonOption, J3SplitButtonProps, J3SplitButtonSlots, J3SplitButtonVariant } from "@j3w1/ui";
+import type { J3IconButton, J3IconButtonProps } from "@j3w1/ui";
+import type { J3LinkProps, J3RouteLocation } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -1174,6 +1172,18 @@ export const splitButtonProps: J3SplitButtonProps = { label: "Sync now", options
 export type SplitButtonCheck = [J3SplitButtonEvents, J3SplitButtonSlots];
 // @ts-expect-error J3SplitButton variant is a closed list.
 export const badSplitButtonVariant: J3SplitButtonProps = { variant: "secondary" };
+export const iconButtonProps: J3IconButtonProps = { label: "Refresh", icon: "reset", variant: "secondary", type: "button", loading: false, disabled: false, selectable: false };
+// @ts-expect-error J3IconButton needs its label, its accessible name.
+export const unnamedIconButton: J3IconButtonProps = { icon: "reset" };
+// @ts-expect-error J3IconButton levels are J3Button's; v1.38's ghost is tertiary.
+export const ghostIconButton: J3IconButtonProps = { label: "Refresh", variant: "ghost" };
+export function focusIconButton(button: InstanceType<typeof J3IconButton>) {
+  button.focus();
+}
+export const linkRoute: J3RouteLocation = { name: "tokens" };
+export const linkProps: J3LinkProps = { href: "https://github.com/j3w1/theme", to: linkRoute, label: "Theme", external: true, disabled: false, selectable: "all" };
+// @ts-expect-error J3Link disabled is a boolean.
+export const lockedLink: J3LinkProps = { href: "/archive", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";
@@ -1750,7 +1760,7 @@ async function verifyRealBrowserMount(distDir) {
     const comfortableHeight = await page
       .locator('[data-test="comfortable-zone"] button.j3-button').first()
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
-    assert.equal(comfortableHeight, "32px", "data-density=comfortable must opt in to 32px controls");
+    assert.equal(comfortableHeight, "24px", "data-density=comfortable is removed and must stay compact");
 
     // Verify nested provider in GlobalUsage inherited selectable=true.
     const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button').first();

@@ -2735,31 +2735,6 @@
       "surface": "developer-surfaces",
       "reason": "Accepted 5.0 colour role not claimed by the 4.0 Telegram port prior to release."
     },
-    "density.comfortable.control-height": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "density.comfortable.gap": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "density.comfortable.icon": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
-    "density.comfortable.row-height": {
-      "state": "unsupported",
-      "surface": "geometry",
-      "reason": "Telegram theme files cannot set geometry, font metrics, layout, motion or focus-ring shape; host settings and accessibility preferences own these."
-    },
     "density.compact.control-height": {
       "state": "unsupported",
       "surface": "geometry",

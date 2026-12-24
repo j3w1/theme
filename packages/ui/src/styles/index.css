@@ -40,6 +40,8 @@
 @import "./components/j3datepicker.css";
 @import "./components/j3colorfield.css";
 @import "./components/j3splitbutton.css";
+@import "./components/j3iconbutton.css";
+@import "./components/j3link.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";

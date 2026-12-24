@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — skeleton
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-DJ8A3Ornf1JJNppUEoxlOeEIkR5HG1or8SYs4Q+Ggm0=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/skeleton.json
 spec: spec/components/skeleton.md  site: https://j3w1.github.io/theme/reference/#c-skeleton
 maturity: stable  priority: R2
@@ -32,7 +32,7 @@ Keyboard:
   Tab: No new tab stops or focus capture.
 
 ARIA: Native status text with aria-hidden decorative blocks
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Reserve approximate layout space while a named region loads. Decorative blocks are hidden from accessibility APIs. A separate status describes loading. The skeleton is static and never shimmers.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

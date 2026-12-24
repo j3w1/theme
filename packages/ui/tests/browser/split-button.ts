@@ -12,12 +12,6 @@ if (scenario === "reduce") {
     h(J3SplitButton, { id: "reduce-open", label: "Study", variant: "outline", open: true }),
     h(J3SplitButton, { id: "reduce-loading", label: "Sync now", variant: "primary", loading: true }),
   ]).use(J3w1UI, { motion: "reduce" }).mount(target);
-} else if (scenario === "comfortable") {
-  createApp(() => h(J3Provider, { "data-density": "comfortable", style: "padding:16px; display:grid; gap:12px; justify-items:start" }, () => [
-    h(J3SplitButton, { id: "comf-primary", label: "Sync now", variant: "primary", options: ["From a date"] }),
-    h(J3SplitButton, { id: "comf-outline", label: "Study", variant: "outline", options: ["Study new"] }),
-    h(J3SplitButton, { id: "comf-danger", label: "Delete", variant: "danger", options: ["Archive"] }),
-  ])).mount(target);
 } else if (scenario === "narrow") {
   const label = "Synchronise every account, ledger and statement from the first day";
   const cases = {

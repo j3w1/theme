@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-DJ8A3Ornf1JJNppUEoxlOeEIkR5HG1or8SYs4Q+Ggm0=",
+  "sourceDigest": "sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=",
   "id": "code-editor",
   "family": "developer",
   "maturity": "stable",
@@ -55,8 +55,7 @@
     }
   ],
   "sizes": [
-    "compact",
-    "comfortable"
+    "compact"
   ],
   "states": [
     "default",
@@ -726,7 +725,7 @@
       "action": "In hosts that trap Tab, Escape must release focus to the next stop; the theme does not provide it."
     }
   ],
-  "responsive": "The box fills its container with min-width 0 and scrolls horizontally inside itself; lines never wrap in the reference; at 320px the gutter stays and the text pane scrolls. Type is the code scale in both densities; density does not change editor metrics. RTL keeps code left-to-right (bidi isolation) while the gutter mirrors to the inline-start edge.",
+  "responsive": "The box fills its container with min-width 0 and scrolls horizontally inside itself; lines never wrap in the reference; at 320px the gutter stays and the text pane scrolls. Type is the code scale in compact density; density does not change editor metrics. RTL keeps code left-to-right (bidi isolation) while the gutter mirrors to the inline-start edge.",
   "portability": {
     "web": "role=textbox aria-multiline=true aria-readonly=true over <pre>, tabindex=0, one focus stop; a live editor (CodeMirror, Monaco, contenteditable) is a host surface that maps these roles onto its own theme API and keeps its own caret, selection and keyboard handling.",
     "nativeFallbacks": [

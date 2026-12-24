@@ -16,7 +16,7 @@ variants:
     name: Start edge
   - id: end
     name: End edge
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - open
