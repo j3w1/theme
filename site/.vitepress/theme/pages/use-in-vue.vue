@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, defineComponent, h, onErrorCaptured, onMounted, onUnmounted, ref, shallowRef, useId, useTemplateRef, type Component } from "vue";
 import {
-  J3Badge, J3Button, J3Cluster, J3Code, J3Dialog, J3Disclosure, J3ErrorState, J3Link, J3ListRow, J3NumberField, J3Provider, J3RouteProgress, J3Select,
+  J3Badge, J3Button, J3Cluster, J3Code, J3Dialog, J3Disclosure, J3ErrorState, J3ListRow, J3NumberField, J3Provider, J3RouteProgress, J3Select,
   J3Skeleton, J3Switch, J3Table, J3Tabs, J3Text, J3TextField, J3Toast, vJ3Scroll,
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
@@ -201,7 +201,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
     <template #body-start-a-vue-project="{ section }">
       <p>
         <template v-for="(part, index) in section.paragraphs[1].split(NODE)" :key="index">
-          <J3Link v-if="index" href="https://vuejs.org/guide/quick-start.html" :label="NODE" /><MarkedText :text="part" />
+          <a v-if="index" href="https://vuejs.org/guide/quick-start.html" target="_blank" rel="noopener">{{ NODE }}</a><MarkedText :text="part" />
         </template>
       </p>
       <J3Code lang="sh" label="Terminal" :text="code.project" />
@@ -323,7 +323,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
         <J3Button @click="tagInput?.focus()">Focus tag</J3Button>
         <J3TextField ref="tagInput" v-model="tag" label="Tag" :aria-describedby="hintId" />
       </J3Cluster>
-      <small :id="hintId">Use a version tag such as v5.0.0.</small>
+      <small :id="hintId" class="docs-hint">Use a version tag such as v5.0.0.</small>
       <J3Code lang="ts" label="Vue 3.5 · script setup" :text="code.refs" />
     </template>
   </DocPageTemplate>
@@ -375,6 +375,11 @@ defineExpose({ focus: () => input.value?.focus() })`,
 /* The provider sets the interface's line height; the two words here are reading text. */
 .docs-reading-line {
   line-height: 1.6;
+}
+
+/* v1.38's own value: a hair under 16 px. */
+.docs-hint {
+  line-height: calc(1.230769rem * 0.8125);
 }
 
 .docs-feed {
