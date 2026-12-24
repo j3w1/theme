@@ -181,7 +181,7 @@ for (const { version } of audit.versions) {
     for (const [selector, container, underlay, surface] of [
       [".theme-dark.is-phone .search-input-container.mod-raised input", raisedSearch, raisedSearch, "color.v5.raised"],
       [".theme-dark .workspace-drawer .search-input-container input", drawerSearch, drawer, "color.v5.canvas"],
-      [".theme-dark .metadata-property-value .multi-select-container input", multiSelect, metadata, "color.v5.canvas"],
+      [".theme-dark .metadata-property-value .multi-select-container input", multiSelect, metadata, "color.v5.strip"],
       [".theme-dark .bases-search-row .search-input-container input", basesRow, leaf, "color.v5.canvas"]
     ]) {
       const input = element("input", [], container === basesRow ? basesSearch : container, { type: "text" });
