@@ -148,8 +148,9 @@
   .j3-sheet-viewer-table .j3-sheet-viewer-number { text-align: right; }
   .j3-sheet-viewer-table td.j3-sheet-viewer-number { color: var(--color-v5-heading); }
 
-  /* The second and third columns hold descriptions and wrap; long sheets, and touch by its table width, keep one line per row. */
-  .j3-sheet-viewer-table :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { min-width: var(--_j3-sheet-column, 15ch); white-space: normal; }
+  /* The second and third columns hold descriptions and wrap; touch keeps one line per row by its table width. Long sheets
+     take no part: there a blank or text cell would widen a number column while it is drawn. */
+  .j3-sheet-viewer-table:where(:not(.j3-sheet-viewer-table--long)) :is(th, td):is(:nth-child(3), :nth-child(4)):not(.j3-sheet-viewer-number) { min-width: 15ch; white-space: normal; }
 
   .j3-sheet-viewer-table tr > :first-child {
     position: sticky;
