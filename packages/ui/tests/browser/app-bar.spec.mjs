@@ -894,6 +894,27 @@ test("the app bar picks the same steps with reduced motion as without (#579)", v
   expect(seen[1]).toEqual(seen[0]);
 });
 
+test("the app bar keeps its controls inside when the window is narrowed with reduced motion (#368)", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["full", "wrap"], variants: ["gallery-360", "narrowing", "widening", "reduced-motion"],
+  note: "Chromium, fine pointer. The bar's widths on the gallery page at 1440, 360 and 320 px, one after the other in one page, with and without reduced motion.",
+}), async ({ page }) => {
+  const seen = [];
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await openDense(page);
+    const steps = [];
+    for (const px of [930, 310, 270, 310, 930, 310]) {
+      const bar = await readWrapped(page, "gallery", px);
+      expect(bar.outside, `${reducedMotion} ${px}: ${JSON.stringify(bar)}`).toBe(0);
+      steps.push(bar);
+    }
+    seen.push(steps);
+  }
+  expect(seen[0][1]).toMatchObject({ wrap: true, endLines: 1 });
+  expect(seen[1]).toEqual(seen[0]);
+});
+
 test("the app bar reads its version stamp's size at once with reduced motion (#579)", verification({
   component: "j3appbar", category: "motion",
   states: ["full", "compact"], variants: ["narrowing", "widening", "reduced-motion"],
