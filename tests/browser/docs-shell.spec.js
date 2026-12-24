@@ -575,3 +575,106 @@ test(
     await arrived(page, `${origin}gallery-messages/`, "Chat and composer");
   },
 );
+
+// The part of a component that a held cell paints, and the element that takes the focus when that is another one.
+const HELD_PARTS = [
+  [".j3-split-button-main"],
+  [".j3-text-field-box", "input"],
+  [".j3-textarea-box", "textarea"],
+  [".j3-range-thumb"],
+  [".j3-checkbox-control"],
+  [".j3-radio"],
+  [".j3-splitter-handle"],
+  [".j3-breadcrumbs-link"],
+  [".j3-tree-option"],
+  [".j3-sidebar-nav-item"],
+  [".j3-data-table tbody td"],
+  [".j3-list-row.j3-row-has-action", ".j3-row-action"],
+  ["a.j3-card"],
+  ["button.j3-thumbnail"],
+  ["button.j3-chip"],
+  [".j3-skip-link"],
+  [".j3-link"],
+  [".j3-button"],
+];
+// These two pages show one state at a time, chosen with a button that carries the state's name.
+const HELD_PICKERS = { J3Button: ["hover", "focus-visible", "pressed"], J3DatePicker: ["focus-visible"] };
+
+test(
+  "the held looks in the States sections equal the real hover, keyboard focus and press",
+  scope(["default"], "Text colour, fill, border and outline of every held cell at 1280 px with a mouse (ruling A286)."),
+  async ({ page }) => {
+    test.setTimeout(180_000);
+    const dir = path.join(repoRoot, "packages/ui/examples/states");
+    const names = [];
+    for (const file of (await fs.readdir(dir)).sort()) {
+      if (/docs-state-render--(hover|focus|pressed)/.test(await fs.readFile(path.join(dir, file), "utf8"))) names.push(file.slice(0, -4));
+    }
+    expect(names.length).toBeGreaterThan(0);
+
+    const look = (part) => part.evaluate((el) => {
+      const css = getComputedStyle(el);
+      const sides = ["top", "right", "bottom", "left"].map((side) =>
+        ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
+      const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
+      return { color: css.color, fill: css.backgroundColor, border: sides, outline };
+    });
+
+    const compare = async (cell, label) => {
+      const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
+      let part;
+      let target;
+      for (const [selector, inner] of HELD_PARTS) {
+        if (!(await cell.locator(selector).count())) continue;
+        part = cell.locator(selector).first();
+        target = inner ? part.locator(inner).first() : part;
+        break;
+      }
+      expect(part, `${label}: no known part in the held cell`).toBeTruthy();
+      await page.mouse.move(0, 0);
+      const held = await look(part);
+      await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
+      const rest = await look(part);
+      expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
+      if (kind === "focus") {
+        // A Tab first, so that the browser treats the focus as keyboard focus.
+        await page.keyboard.press("Tab");
+        await target.focus();
+        expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
+      } else {
+        await target.hover();
+        if (kind === "pressed") await page.mouse.down();
+      }
+      const real = await look(part);
+      if (kind === "pressed") {
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+      }
+      expect.soft(held, `${label}: held ${kind}`).toEqual(real);
+    };
+
+    for (const name of names) {
+      await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
+      await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
+      const section = page.locator("#states");
+      const held = section.locator('[class*="docs-state-render--hover"], [class*="docs-state-render--focus"], [class*="docs-state-render--pressed"]');
+      if (HELD_PICKERS[name]) {
+        for (const state of HELD_PICKERS[name]) {
+          await section.getByRole("button", { name: state, exact: true }).click();
+          await expect(held).toHaveCount(1);
+          await compare(held, `${name} ${state}`);
+        }
+        continue;
+      }
+      await expect(held.first(), name).toBeVisible();
+      for (const [index, cell] of (await held.elementHandles()).entries()) {
+        // Comparing a cell removes its class, so each cell gets its own mark first.
+        await cell.evaluate((el, at) => el.setAttribute("data-held", String(at)), index);
+      }
+      const total = await section.locator("[data-held]").count();
+      for (let index = 0; index < total; index += 1) {
+        await compare(section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
+      }
+    }
+  },
+);

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { J3Cluster, J3DatePicker, J3Select, J3ToggleButton } from "@j3w1/ui";
+import StateGrid from "../parts/StateGrid.vue";
 
 const states = ["a date chosen", "empty", "focus-visible", "calendar open", "invalid", "disabled"];
 const surfaces = ["canvas #000000", "surface #0d0707", "raised #0d0707"];
@@ -15,7 +16,7 @@ const date = ref("2026-12-12");
 </script>
 
 <template>
-  <div class="docs-date-work">
+  <StateGrid single class="docs-date-work">
     <J3Cluster>
       <J3Select v-model="state" label="State" :options="states" />
       <J3Select v-model="surface" label="Surface" :options="surfaces" />
@@ -48,7 +49,7 @@ const date = ref("2026-12-12");
         {{ name }}
       </J3ToggleButton>
     </div>
-  </div>
+  </StateGrid>
 </template>
 
 <style scoped>
