@@ -663,8 +663,8 @@ export default {
           "v138Size": "784x496",
           "kitSize": "784x482",
           "v138Sha256": "b03f0804a2ed9925315de51ecd3da9a1c4d154a0451291895e97f91ec320c2a7",
-          "kitSha256": "cd308f3fa1f6d6906b4b4a1dedb0a5892e000427d45f8316853cbe721eadf8e6",
-          "changed": 43756
+          "kitSha256": "d3cb42f32bd52de601fc7265c0820c3f813df8335d87b29e650fc68fff552832",
+          "changed": 43755
         },
         "w412-dpr2-s1": {
           "v138Size": "784x546",
@@ -943,8 +943,8 @@ export default {
           "v138Size": "792x496",
           "kitSize": "792x482",
           "v138Sha256": "2385feff53cd935395c77e7e404a92b65a2d3e3aeded907ebdffac7a011b0ecb",
-          "kitSha256": "34f2a6f55feb76fab6e9fad932c0fea6291dc776f927d4c9d5b1c8add94a9d02",
-          "changed": 43964
+          "kitSha256": "970f6d1df7364765926db55dcace5bc55a2391ec18011aab4a0213c221de916e",
+          "changed": 43963
         },
         "w412-touch-dpr2-s1": {
           "v138Size": "792x546",

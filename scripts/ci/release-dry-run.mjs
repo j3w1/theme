@@ -2,10 +2,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { repoRoot, sha256 } from "../lib/fs.mjs";
+import { checkBuilt, checkSources, loadRetired, MAX_PACKAGE_BYTES, validateRetired } from "../lib/release-scan.mjs";
 
 export const REQUIRED_NOTICES = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
 export const SKILL_PATH = "skills/j3w1-ui/SKILL.md";
@@ -178,6 +180,27 @@ export function verifyReleasePack({ pkgDir, tag = null, dryRun = false, mainRef 
 }
 
 /**
+ * Scan what the release publishes for retired values and private material (platform.release-scan).
+ * The package fails on every run. exports/ and the ports are reported, and fail with `release`.
+ */
+export async function scanRelease({ tarballPath, release = false }) {
+  const bytes = readFileSync(tarballPath).length;
+  assert.ok(bytes <= MAX_PACKAGE_BYTES, `The package has ${bytes} bytes; the limit is ${MAX_PACKAGE_BYTES}`);
+  const list = await loadRetired();
+  assert.deepEqual(validateRetired(list), [], "scripts/lib/retired-values.json is not valid");
+  const scratch = mkdtempSync(path.join(os.tmpdir(), "j3w1-release-scan-"));
+  try {
+    const out = path.join(scratch, "package");
+    mkdirSync(out);
+    execFileSync("tar", ["-xf", tarballPath, "-C", out, "--strip-components=1"]);
+    const { scanned } = await checkBuilt("package", out, list);
+    return [`package: ${scanned} files, no retired value outside the named exceptions`, ...(await checkSources(list, { release }))];
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+/**
  * Parse and validate CLI arguments upfront before any file I/O or external command (gh/npm/git/tar).
  * Mode flags (--dry-run, --check-npm-state, --sync-github-release) are mutually exclusive; any pair
  * or triple, missing option value, or unknown argument fails closed with code "CLI_USAGE" (exit 2).
@@ -188,6 +211,8 @@ export function parseCliArgs(argv, env = process.env) {
   let syncGh = false;
   let pkgDir = path.join(repoRoot, ".cache/packages");
   let tag = env.GITHUB_REF_NAME || null;
+  /* Only the release job names the tag, also in its own dry run. */
+  let release = false;
 
   const usageError = (message) => Object.assign(new Error(message), { code: "CLI_USAGE" });
 
@@ -208,6 +233,7 @@ export function parseCliArgs(argv, env = process.env) {
       const value = argv[i + 1];
       if (!value || value.startsWith("-")) throw usageError("--tag requires a tag name.");
       tag = value;
+      release = true;
       i += 1;
     } else {
       throw usageError(`Unknown argument: ${arg}`);
@@ -224,7 +250,7 @@ export function parseCliArgs(argv, env = process.env) {
   }
 
   const mode = checkNpm ? "check-npm-state" : syncGh ? "sync-github-release" : dryRun ? "dry-run" : "verify";
-  return { mode, dryRun, checkNpm, syncGh, pkgDir, tag };
+  return { mode, dryRun, checkNpm, syncGh, pkgDir, tag, release };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -239,7 +265,7 @@ if (isMain) {
     }
     throw err;
   }
-  const { dryRun, checkNpm, syncGh, pkgDir, tag } = cli;
+  const { dryRun, checkNpm, syncGh, pkgDir, tag, release: isRelease } = cli;
 
   if (checkNpm) {
     const release = JSON.parse(readFileSync(path.join(pkgDir, "release.json"), "utf8"));
@@ -275,6 +301,7 @@ if (isMain) {
   console.log(`  integrity: ${release.integrity}`);
   console.log(`  bytes:     ${release.bytes}`);
   console.log(`  notices:   ${REQUIRED_NOTICES.join(", ")}`);
+  for (const line of await scanRelease({ tarballPath, release: isRelease })) console.log(`  scan:      ${line}`);
   if (dryRun) {
     const displayTag = tag || `v${release.version}`;
     const distTag = release.version.includes("-") ? " --tag next" : "";
