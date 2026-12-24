@@ -26,6 +26,8 @@ const wide = computed(() => {
    table scrolls only when it has something to show. */
 const hasText = computed(() =>
   [...props.rows, ...(props.columnSet ?? [])].some((row) => (row[wide.value]?.length ?? 0) > 24));
+/* The first column stays in view while the table scrolls sideways. A long one would cover the others on a phone. */
+const longNames = computed(() => [...props.rows, ...(props.columnSet ?? [])].some((row) => (row[0]?.length ?? 0) > 24));
 const cellClass = (column: string, index: number) => ({
   "is-numeric": props.numeric?.includes(column),
   "is-wide": index === wide.value,
@@ -36,7 +38,7 @@ const cellClass = (column: string, index: number) => ({
   <div class="docs-table-fit">
     <J3ScrollArea horizontal class="j3-prose-table" :label="label">
       <!-- The roles keep it a table for screen readers where its rows are laid out as blocks. -->
-      <table :role="stacked ? 'table' : undefined" :aria-label="label" :class="['docs-table', { 'is-reference': !reading, 'has-text': hasText, 'is-stacked': stacked }]">
+      <table :role="stacked ? 'table' : undefined" :aria-label="label" :class="['docs-table', { 'is-reference': !reading, 'has-text': hasText, 'has-long-names': longNames, 'is-stacked': stacked }]">
         <thead>
           <tr>
             <th v-for="(column, cell) in columns" :key="cell" scope="col" :class="cellClass(column, cell)">{{ column }}</th>
@@ -116,6 +118,14 @@ const cellClass = (column: string, index: number) => ({
     min-width: 0;
     max-width: none;
     white-space: nowrap;
+  }
+}
+
+/* A long first column scrolls away with the rest, so that the next columns can be read. */
+@media (max-width: 700px) {
+  .is-reference.has-long-names :is(th, td):first-child {
+    position: relative;
+    inset-inline-start: auto;
   }
 }
 

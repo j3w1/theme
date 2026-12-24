@@ -592,6 +592,21 @@ test(
         expect(lines.length, path).toBeGreaterThan(5);
         expect(Math.max(...lines), path).toBe(1);
       }
+      // The still states have long names: scrolled to its end, the table shows the whole second column.
+      await page.goto(`${origin}motion/`, { waitUntil: "networkidle" });
+      const cells = page.locator("#reduced-motion .docs-table.is-reference tbody tr:first-child td");
+      await expect(cells).toHaveCount(2);
+      await cells.nth(1).scrollIntoViewIfNeeded();
+      const covered = await cells.nth(1).evaluate((cell) => {
+        const table = cell.closest("table");
+        let view = table.parentElement;
+        while (!/auto|scroll/.test(getComputedStyle(view).overflowX)) view = view.parentElement;
+        view.scrollLeft = view.scrollWidth;
+        const { left, right, top, bottom } = cell.getBoundingClientRect();
+        const middle = (top + bottom) / 2;
+        return [left + 6, (left + right) / 2].filter((x) => !cell.contains(document.elementFromPoint(x, middle)));
+      });
+      expect(covered, "places of the second column that something covers").toEqual([]);
     } finally {
       await phone.close();
     }
