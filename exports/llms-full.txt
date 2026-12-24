@@ -8055,7 +8055,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 <template>
   <J3Stack>
-    <small style="line-height: calc(16 / 11)">10,000 rows · 26 px per row</small>
+    <small style="font-size: 11px; line-height: 16px">10,000 rows · 26 px per row</small>
     <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
       <template #item="{ item }">
         <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
@@ -16822,12 +16822,12 @@ const transcript: J3MessageItem[] = [
 
 .thread > small,
 .older small {
+  font-size: 11px;
   line-height: 16px;
 }
 
 .older small {
   color: var(--color-v5-muted);
-  font-size: 11px;
 }
 
 .line {
@@ -18696,7 +18696,7 @@ const markers: J3CodeEditorMarkers = {
 </script>
 
 <template>
-  <J3Stack :gap="12">
+  <J3Stack>
     <J3Tabs v-model="file" label="Open files" :items="['clamp.ts', 'tokens.css']" />
     <J3CodeEditor
       v-if="file === 'clamp.ts'"
@@ -19040,7 +19040,7 @@ const lines: J3DiffLine[] = [
 </script>
 
 <template>
-  <J3DiffView :lines="lines" split />
+  <J3DiffView language="css" :lines="lines" split />
 </template>
 ```
 

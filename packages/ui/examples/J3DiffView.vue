@@ -11,5 +11,5 @@ const lines: J3DiffLine[] = [
 </script>
 
 <template>
-  <J3DiffView :lines="lines" split />
+  <J3DiffView language="css" :lines="lines" split />
 </template>

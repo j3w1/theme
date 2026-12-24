@@ -27,7 +27,7 @@
   .j3-composer > .j3-composer-state {
     display: block;
     margin: 0;
-    color: var(--color-v5-muted);
+    color: var(--color-v5-text);
     font-size: var(--v5-type-font-caption);
     line-height: calc(1.230769rem * 0.8125);
   }

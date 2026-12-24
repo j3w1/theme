@@ -334,6 +334,59 @@ test("J3MessageList renders day pill, typing pill (D-070), latest count (D-071),
   await expect(reducedRoot.locator("#ml-thread .j3-message-list-typing-dots > i").first()).toHaveCSS("animation-name", "none");
 });
 
+test("J3MessageList selection keeps a 24 px column and shows an unchecked box on hover, on focus and on touch (A510)", verification({
+  component: "j3messagelist",
+  category: "interaction",
+  states: ["selection-rest", "selection-hover", "selection-focus", "selection-checked", "selection-touch"],
+  variants: ["default", "coarse-pointer"],
+  note: "Chromium: the row's 24 px checkbox column and 8 px gap, and the opacity of an unchecked and a checked box at rest, under the pointer, with keyboard focus and on a touch screen.",
+}), async ({ page, browser }) => {
+  const root = await fixture(page);
+  const row = root.locator("#ml-thread .j3-message-list-slot--can-select").first();
+  const box = row.locator(":scope > .j3-checkbox");
+  const control = box.locator(".j3-checkbox-control");
+  await row.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+
+  const place = await row.evaluate((el) => {
+    const [check, message] = [...el.children].map((child) => child.getBoundingClientRect());
+    return { start: message.left - el.getBoundingClientRect().left, bottom: Math.abs(check.bottom - message.bottom) };
+  });
+  expect(place.start).toBeCloseTo(32, 1);
+  expect(place.bottom).toBeLessThan(0.5);
+
+  // Hidden at rest, but still there for the keyboard and for screen readers.
+  await expect(box).toHaveCSS("opacity", "0");
+  await expect(control).toHaveAttribute("aria-checked", "false");
+  await row.hover();
+  await expect(box).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(box).toHaveCSS("opacity", "0");
+
+  await control.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(control).not.toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(control).toBeFocused();
+  await expect(box).toHaveCSS("opacity", "1");
+
+  // A checked box stays without pointer or focus.
+  await page.keyboard.press("Space");
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await control.evaluate((el) => el.blur());
+  await expect(box).toHaveCSS("opacity", "1");
+
+  const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+  try {
+    const touch = await fixture(await context.newPage());
+    const boxes = touch.locator("#ml-thread .j3-message-list-slot--can-select > .j3-checkbox");
+    expect(await boxes.count()).toBeGreaterThan(0);
+    expect(await boxes.evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity).filter((opacity) => opacity !== "1"))).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 test("J3MessageList jump-to-latest recovers focus on both disappearance paths without dropping to document.body (a2.6)", verification({
   component: "j3messagelist",
   category: "keyboard",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { J3Button, J3Cluster, J3Select, type J3ButtonVariant } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Select, J3ToggleButton, type J3ButtonVariant } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
 
 const states = ["default", "hover", "focus-visible", "pressed", "disabled", "loading"];
@@ -48,7 +48,13 @@ const boxStyle = computed(() => ({
       >Save changes</J3Button>
     </div>
     <J3Cluster :gap="8">
-      <J3Button v-for="name in states" :key="name" variant="tertiary" :aria-pressed="name === state" @click="state = name">{{ name }}</J3Button>
+      <J3ToggleButton
+        v-for="name in states"
+        :key="name"
+        variant="tertiary"
+        :model-value="name === state"
+        @update:model-value="state = name"
+      >{{ name }}</J3ToggleButton>
     </J3Cluster>
   </StateGrid>
 </template>

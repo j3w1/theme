@@ -195,6 +195,26 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(narrow.locator(".j3-ex-head > :nth-child(1)")).toHaveAttribute("aria-colindex", "1");
   await expect(narrow.locator(".j3-ex-head > :nth-child(2)")).toHaveAttribute("aria-colindex", "2");
   await expect(narrow.locator(".j3-ex-head > :nth-child(4)")).toHaveAttribute("aria-colindex", "3");
+  // The tab's close button ends 6 px before the tab's edge (html:2439); a group's triangle is the tree's 8 x 10 px one,
+  // red and turned down while open, grey and pointing right while closed (html:365, A510).
+  const tab = await explorer.locator(".j3-ex-tab-item").first().evaluate((el) => {
+    const edge = el.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(el).borderRightWidth);
+    return edge - el.querySelector(".j3-ex-close").getBoundingClientRect().right;
+  });
+  expect(tab).toBeCloseTo(6, 1);
+  const dateGroup = explorer.locator(".j3-ex-group").first();
+  const triangle = dateGroup.locator(".j3-ex-triangle");
+  await expect(dateGroup).toHaveAttribute("aria-expanded", "true");
+  await expect(triangle).toHaveCSS("transform", "matrix(0, 1, -1, 0, 0, 0)");
+  await expect(triangle).toHaveCSS("background-color", "rgb(229, 57, 53)");
+  await expect(triangle).toHaveCSS("width", "8px");
+  await expect(triangle).toHaveCSS("height", "10px");
+  await dateGroup.click();
+  await expect(dateGroup).toHaveAttribute("aria-expanded", "false");
+  await expect(triangle).toHaveCSS("transform", "none");
+  await expect(triangle).toHaveCSS("background-color", "rgb(212, 134, 139)");
+  await dateGroup.click();
+  await expect(dateGroup).toHaveAttribute("aria-expanded", "true");
   // Every heading starts 8 px in (html:2485), and at normal text the date's label and arrow are whole and clear of Size (A507).
   await expect(explorer.locator(".j3-ex-sort").first()).toHaveCSS("padding-left", "8px");
   const heading = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-sort").evaluate((sort) => {

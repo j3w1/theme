@@ -70,12 +70,12 @@ const transcript: J3MessageItem[] = [
 
 .thread > small,
 .older small {
+  font-size: 11px;
   line-height: 16px;
 }
 
 .older small {
   color: var(--color-v5-muted);
-  font-size: 11px;
 }
 
 .line {
