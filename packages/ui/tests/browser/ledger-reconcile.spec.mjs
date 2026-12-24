@@ -450,7 +450,7 @@ test(
 test(
   "J3Ledger evidence sends the event, opens its address, or is plain text",
   verification({
-    component: "j3ledger", category: "interaction",
+    component: "j3ledger", category: "enhancements",
     states: ["rest", "clicked", "ctrl-clicked"], variants: ["evidence", "link", "button", "text", "wrapped"],
     note: "Chromium (A401): with a listener a plain click sends the event and Ctrl+click opens the address in a new tab without it; without one the address opens, an outside link has the arrow and the spoken text, and evidence with no address is text in its line's colour with no focus stop. A long button label has the box and the start alignment of the link.",
   }),
