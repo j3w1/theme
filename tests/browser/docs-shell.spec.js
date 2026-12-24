@@ -597,6 +597,26 @@ test(
 );
 
 test(
+  "J3PageActions' own samples fold the extra page actions in a narrow box",
+  scope(["default"], "The main example on J3PageActions' page and its sample in the documentation gallery, at 1440 and 412 px with a mouse."),
+  async ({ page }) => {
+    for (const [path, box] of [["components/j3pageactions/", "#example .docs-example-live"], ["gallery-docs/", ".docs-gallery-live"]]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      const sample = page.locator(`${box} > .j3-page-actions`);
+      const edit = sample.getByRole("link", { name: /Edit on GitHub/ });
+      const more = sample.getByRole("button", { name: "More page actions" });
+      await expect(edit, path).toBeVisible();
+      await expect(more, path).toBeHidden();
+      await page.setViewportSize({ width: 412, height: 915 });
+      await expect(edit, path).toBeHidden();
+      await more.click();
+      await expect(page.getByRole("menuitem", { name: /Edit on GitHub/ }), path).toBeVisible();
+    }
+  },
+);
+
+test(
   "on touch the text starts 20 px under the page head, and a page with a closer start keeps its 16 px",
   scope(["default"], "Distances in the page head at 412 px, with a mouse and as a touch phone. Not the look of the parts."),
   async ({ browser }) => {
