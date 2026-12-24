@@ -10,6 +10,7 @@ import {
 } from "@j3w1/ui/docs";
 import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
 import DocPageTemplate from "./components/DocPageTemplate.vue";
+import IntroductionPage from "./components/IntroductionPage.vue";
 import type { ComponentPageModel, DocPageModel, DocsChromeModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 
@@ -304,6 +305,7 @@ watch(
                 :model="docs.model"
                 :markdown-text="docs.markdown"
               />
+              <IntroductionPage v-else-if="docs.model.id === 'introduction'" :model="docs.model" />
               <DocPageTemplate v-else :model="docs.model" />
             </J3Prose>
             <footer class="docs-footer">

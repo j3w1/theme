@@ -42,6 +42,12 @@ export const COMPONENT_SECTION_ALIASES = Object.freeze({
 });
 
 export const PAGE_SECTION_ALIASES = Object.freeze({
+  "/introduction/": Object.freeze({
+    "principles-at-a-glance": anchorFor.siteSection("principles"),
+  }),
+  "/principles/": Object.freeze({
+    "design-principles": anchorFor.siteSection("black-first"),
+  }),
   "/install/": Object.freeze({
     "add-the-package": anchorFor.siteSection("install-the-package"),
     "without-vue": anchorFor.siteSection("install-the-package"),
@@ -82,7 +88,7 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
 export const HISTORICAL_TOC_TARGETS = Object.freeze({
   "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` }),
   "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("visual-and-motion")}` }),
-  references: Object.freeze({ path: "/introduction/", hash: `#${anchorFor.siteSection("principles-at-a-glance")}` }),
+  references: Object.freeze({ path: "/introduction/", hash: `#${anchorFor.siteSection("principles")}` }),
   "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("contrast-targets")}` }),
 });
 

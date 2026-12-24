@@ -350,6 +350,11 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
         "- [App themes](/app-themes/)",
         "",
       );
+    } else if (route.id === "introduction" && entry.id === "principles") {
+      for (const { id, title } of getDocPageText(pageText, "principles").sections) {
+        lines.push(`- [${title}](/principles/#${id})`);
+      }
+      lines.push("");
     } else if (route.id === "app-themes" && entry.id === "supported-apps") {
       for (const portRoute of portEntries) {
         lines.push(`- [${portRoute.title}](${portRoute.path})`);

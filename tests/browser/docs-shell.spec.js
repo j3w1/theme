@@ -503,6 +503,42 @@ test(
 );
 
 test(
+  "the Introduction shows its principles beside a working dispatch screen",
+  scope(["default"], "Pointing at a principle, sending an order, switching the view, and the two old section names."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}introduction/#principles-at-a-glance`, { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/introduction\/#principles$/);
+    await expect(page.locator("#principles h2")).toBeInViewport();
+    const links = page.locator(".docs-principles a");
+    await expect(links).toHaveCount(8);
+    await expect(page.locator("#related")).toHaveCount(0);
+
+    const screen = page.locator("#identity-in-one-screen");
+    await links.filter({ hasText: "Black first" }).focus();
+    await expect(screen).toHaveCSS("outline-style", "solid");
+    await links.filter({ hasText: "Nothing jumps" }).focus();
+    await expect(screen).toHaveCSS("outline-style", "none");
+    await expect(screen.locator(".docs-dispatch-actions")).toHaveCSS("outline-style", "solid");
+
+    const order = screen.getByRole("row").filter({ hasText: "R22" });
+    await expect(order).toContainText("Queued");
+    await screen.getByRole("button", { name: "Send R22" }).click();
+    await expect(order).toContainText("Sent");
+    await screen.getByRole("button", { name: "Archive" }).click();
+    await expect(order).toHaveCount(0);
+    await screen.getByRole("button", { name: "Reset" }).click();
+    await expect(order).toContainText("Queued");
+
+    await links.last().click();
+    await arrived(page, /principles\/#people-and-agents$/, "Principles");
+    await expect(page.locator("#people-and-agents h2")).toBeInViewport();
+    await page.goto(`${origin}principles/#design-principles`, { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(/principles\/#black-first$/);
+  },
+);
+
+test(
   "turning Motion off in Settings reaches the whole page",
   scope(["default"], "Settings popover switch and the provider's motion mark."),
   async ({ page }) => {

@@ -540,6 +540,10 @@ export function buildDocPageModel(route, { pageText, portEntries = [], shippedId
       ]) {
         links.push({ id: target.id, label: target.label, href: withSiteBase(siteBase, target.path) });
       }
+    } else if (route.id === "introduction" && entry.id === "principles") {
+      for (const { id, title } of getDocPageText(pageText, "principles").sections) {
+        links.push({ id, label: title, href: `${withSiteBase(siteBase, "/principles/")}#${id}` });
+      }
     } else if (route.id === "app-themes" && entry.id === "supported-apps") {
       for (const portRoute of portEntries) {
         links.push({ id: portRoute.id, label: portRoute.title, href: portRoute.fullPath });

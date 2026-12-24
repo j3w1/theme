@@ -9020,40 +9020,16 @@
     {
       "id": "introduction",
       "title": "Introduction",
-      "description": "Explore the principles and identity screen built from @j3w1/ui components.",
+      "description": "Explore the components in a working dispatch screen.",
       "sections": [
         {
-          "id": "principles-at-a-glance",
-          "title": "Principles at a glance",
-          "paragraphs": [
-            "Select a principle to see how it works.",
-            "Explore the components in a working dispatch screen."
-          ],
-          "bullets": [
-            "Black first",
-            "Red with restraint",
-            "Say it once",
-            "Compact, never cramped",
-            "Nothing jumps",
-            "Glyphs over words",
-            "One monospace voice",
-            "Made for people and agents"
-          ]
-        },
-        {
-          "id": "identity-in-one-screen",
-          "title": "Identity in one screen",
-          "paragraphs": [
-            "Explore the principles and identity screen built from @j3w1/ui components."
-          ],
+          "id": "principles",
+          "title": "Principles",
+          "paragraphs": [],
           "bullets": []
         }
       ],
-      "related": [
-        "principles",
-        "install",
-        "components"
-      ],
+      "related": [],
       "path": "/introduction/",
       "docsUrl": "https://j3w1.github.io/theme/introduction/",
       "markdownUrl": "https://j3w1.github.io/theme/introduction.md"
@@ -9121,13 +9097,66 @@
       "description": "Design principles for compact, dark j3w1 interfaces.",
       "sections": [
         {
-          "id": "design-principles",
-          "title": "Design principles",
+          "id": "black-first",
+          "title": "Black first",
           "paragraphs": [
-            "Follow one principle at a time.",
-            "Use these principles to design and review an interface.",
-            "Start on black and lift only the surfaces that need depth.",
-            "Surfaces · Contrast"
+            "Start on black and lift only the surfaces that need depth."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "red-with-restraint",
+          "title": "Red with restraint",
+          "paragraphs": [
+            "Reserve red for actions, states and the lines that explain structure."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "say-it-once",
+          "title": "Say it once",
+          "paragraphs": [
+            "Give each action one clear label and one place to use it."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "compact",
+          "title": "Compact, never cramped",
+          "paragraphs": [
+            "Keep controls close together and leave enough room to tap each one."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "nothing-jumps",
+          "title": "Nothing jumps",
+          "paragraphs": [
+            "Preserve the layout as focus, loading and feedback change."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "glyphs",
+          "title": "Glyphs over words",
+          "paragraphs": [
+            "Pair a familiar symbol with a short label so colour never carries meaning alone."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "one-voice",
+          "title": "One monospace voice",
+          "paragraphs": [
+            "Use Hack for the interface and Inter for the words people send."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "people-and-agents",
+          "title": "Made for people and agents",
+          "paragraphs": [
+            "Ship a Markdown twin for every page alongside the tokens, fonts and component contracts."
           ],
           "bullets": []
         }

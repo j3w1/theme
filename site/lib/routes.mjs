@@ -82,8 +82,8 @@ export const COMPONENT_TREE = Object.freeze(
 // packages/ui/src/metadata/page-text.json (D2-07, #373).
 const DOC_PAGES = Object.freeze([
   { id: "home", kind: "home", path: "/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("overview", "Overview"), section("start", "Start here")] },
-  { id: "introduction", kind: "doc", path: "/introduction/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("principles-at-a-glance", "Principles at a glance"), section("identity-in-one-screen", "Identity in one screen")] },
-  { id: "principles", kind: "doc", path: "/principles/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("design-principles", "Design principles")] },
+  { id: "introduction", kind: "doc", path: "/introduction/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("principles", "Principles")] },
+  { id: "principles", kind: "doc", path: "/principles/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("black-first", "Black first"), section("red-with-restraint", "Red with restraint"), section("say-it-once", "Say it once"), section("compact", "Compact, never cramped"), section("nothing-jumps", "Nothing jumps"), section("glyphs", "Glyphs over words"), section("one-voice", "One monospace voice"), section("people-and-agents", "Made for people and agents")] },
   { id: "install", kind: "doc", path: "/install/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("install-the-package", "Install the package"), section("import-styles", "Import styles")] },
   { id: "use-in-vue", kind: "doc", path: "/use-in-vue/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("provider-setup", "Provider setup"), section("using-components", "Using components")] },
   { id: "use-with-agents", kind: "doc", path: "/use-with-agents/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("agent-prompt", "Copy-ready prompt"), section("machine-readable-files", "Machine-readable files")] },
