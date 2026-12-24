@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **J3MessageList's empty thread.** The `empty` slot is drawn as it is; the
+  list no longer puts padding, centring and a muted colour around it.
+  Migration: an app that fills this slot and wants that room sets it on its
+  own content. Without the slot the list now shows a `J3EmptyState` titled
+  "No messages" instead of a plain line.
 - **`focus.ring-contrast`** (D-040): the 1px dashed control ring in
   `interaction.focus.ring-container`, for controls on a fill and invalid
   fields beside the danger border. Twelve components use it instead of the
