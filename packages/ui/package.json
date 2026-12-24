@@ -22,7 +22,8 @@
   ],
   "sideEffects": [
     "**/*.css",
-    "./dist/code.js"
+    "./dist/code.js",
+    "./dist/docs/vitepress.js"
   ],
   "exports": {
     ".": {
@@ -41,19 +42,28 @@
       "types": "./dist/docs.d.ts",
       "import": "./dist/docs.js"
     },
+    "./docs/vitepress": {
+      "types": "./dist/docs/vitepress.d.ts",
+      "import": "./dist/docs/vitepress.js"
+    },
+    "./docs/vitepress.css": "./dist/docs/vitepress.css",
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css"
   },
   "peerDependencies": {
     "vue": "^3.5.0",
     "pdfjs-dist": "^5.0.0 || ^6.0.0",
-    "shiki": "^3.0.0 || ^4.0.0"
+    "shiki": "^3.0.0 || ^4.0.0",
+    "vitepress": "^2.0.0-alpha.21"
   },
   "peerDependenciesMeta": {
     "pdfjs-dist": {
       "optional": true
     },
     "shiki": {
+      "optional": true
+    },
+    "vitepress": {
       "optional": true
     }
   },
@@ -68,13 +78,14 @@
     "shiki": "4.6.1",
     "typescript": "5.9.3",
     "vite": "8.4.4",
+    "vitepress": "2.0.0-alpha.21",
     "vitest": "5.1.2",
     "vue": "3.5.47",
     "vue-tsc": "3.4.1"
   },
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.build.json --emitDeclarationOnly",
-    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit && vue-tsc -p tsconfig.vitepress.json --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test --config playwright.config.mjs"
   },

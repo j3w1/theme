@@ -10,7 +10,7 @@ const rowContainers = ".j3-cluster,.j3-button-group,.j3-split-button,[role=toolb
 // An app bar is one row, whatever holds the button in it (v1.38 looks for .j3-bar first): a picker's trigger is not alone.
 const appBar = ".j3-app-bar-row";
 // Wrappers that only carry the button: its row is their parent's.
-const wrappers = ".j3-popover-trigger,.j3-popover,.j3-tooltip";
+const wrappers = ".j3-popover-trigger,.j3-popover,.j3-tooltip,.j3-copy-button";
 const controls = "button,a[href],[role=button],[role=tab]";
 // Controls inside a field or an open overlay are not actions in the surrounding row.
 const elsewhere = ".j3-field,.j3-inline-edit,.j3-popover-panel,.j3-hovercard";

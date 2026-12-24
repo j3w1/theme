@@ -330,7 +330,7 @@ export default {
     {
       id: "a127-stale-mid-a16-coin-pixels",
       ruling: A127_A16,
-      cause: A127_A16_MID_CAUSE,
+      cause: `${A127_A16_MID_CAUSE} A423: at 412 px touch and text size 1.15, the kit's own picture has two forms, 19 px apart on the edge of the swap button; v1.38's is always the same.`,
       removalTrigger: "permanent",
       state: "stale",
       pixels: {
@@ -366,7 +366,7 @@ export default {
         "w412-dpr1.5-s1.3": { v138Size: "588x434", kitSize: "588x434", v138Sha256: "43b8d59586a3f31b2dab55ed5242e490bb7641675f2b3c91a9781a5fa52ceeaf", kitSha256: "bbd3dd0848d26d5c09bb33f68ed50dca9a2e9e2b5aef34dfe626d2f37688bb69", changed: 6464, maxChannelDelta: 233 },
         "w412-dpr2-s1.15": { v138Size: "784x544", kitSize: "784x544", v138Sha256: "e761929cef0f7adcf55b0346652aacc6ba8d6ffc7259b912f3a573232a5091e9", kitSha256: "aea275f26f3d5d297e13080076ad31dee490e29fe1469157fba95620401fa8b0", changed: 7852, maxChannelDelta: 233 },
         "w412-dpr2-s1.3": { v138Size: "784x578", kitSize: "784x578", v138Sha256: "b1886d005e03d43fc719610c4f0a1d174a1ebd544b1b1c55f7b34c19375cfb97", kitSha256: "522e999666826a057da3e85a7816aba40a99d8d862c91deedaba67117b0bcad3", changed: 10512, maxChannelDelta: 233 },
-        "w412-touch-dpr1-s1.15": { v138Size: "396x272", kitSize: "396x272", v138Sha256: "cc9529b7aec0e4e86215019f822f8d4bb747f879fd84fce3b38bccc50dd6e338", kitSha256: "004aafdc105e1ba1f266339359d55c916e198c5d7aabea7ace62165eb7f196e1", changed: 2330, maxChannelDelta: 233 },
+        "w412-touch-dpr1-s1.15": { v138Size: "396x272", kitSize: "396x272", v138Sha256: "cc9529b7aec0e4e86215019f822f8d4bb747f879fd84fce3b38bccc50dd6e338", kitSha256: ["004aafdc105e1ba1f266339359d55c916e198c5d7aabea7ace62165eb7f196e1", "a4458b7997b078a08fa3ac5d01a27c674d4104b2b5f525518e707c2d8157ca5e"], changed: [2330, 2311], maxChannelDelta: 233 },
         "w412-touch-dpr1-s1.3": { v138Size: "396x289", kitSize: "396x289", v138Sha256: "28cbde0c5d2f22fe228b419bdb84d8b13076958cbc3b677a80a457d8d2c0d473", kitSha256: "776c8dabdba9547bfd674df1eff12c8daa484c770ff27de1494d25ec8d918c3f", changed: 3094, maxChannelDelta: 233 },
         "w412-touch-dpr1.25-s1.15": { v138Size: "495x340", kitSize: "495x340", v138Sha256: "ad4fdd6750e8722b46966a1aa20c0c5c6b8852c3ca94505985c9dcc843fa7f8a", kitSha256: "39b3caa8535bd6b4c2307519b78ba74274543e2dbb29a2ef38a20492eca3b84b", changed: 3473, maxChannelDelta: 233 },
         "w412-touch-dpr1.25-s1.3": { v138Size: "495x361", kitSize: "495x361", v138Sha256: "89d352e1e0cc54c1e85d70301f30f1d57d7c612a48490be0058f114813351266", kitSha256: "a941613f96e68050aa792bc6ab159daf2671165db787b10d7c02b2b4b25d33b6", changed: 4490, maxChannelDelta: 233 },

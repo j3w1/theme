@@ -36,7 +36,7 @@ function reach(files, entry) {
 /** files: Map of dist-relative path to JS text. components: names that must each keep their own module. */
 export function verifyPackageModules(files, components) {
   const core = reach(files, "index.js");
-  for (const entry of ["code.js", "docs.js", "documents.js"]) reach(files, entry);
+  for (const entry of ["code.js", "docs.js", "documents.js", "docs/vitepress.js"]) reach(files, entry);
 
   for (const name of components) {
     if (!files.has(`components/${name}.vue.js`)) throw new Error(`${name} has no module of its own in dist/components`);
@@ -48,7 +48,7 @@ export function verifyPackageModules(files, components) {
     .map((specifier) => resolveFrom("docs.js", specifier))
     // The build emits J3X2.vue.js (the public wrapper) beside J3X.vue.js (the component code).
     .flatMap((file) => [file, file.replace(/2\.vue\.js$/, ".vue.js")]);
-  for (const file of ["code.js", "docs.js", ...docsOnly]) {
+  for (const file of ["code.js", "docs.js", "docs/vitepress.js", ...docsOnly]) {
     if (core.modules.has(file)) throw new Error(`Core @j3w1/ui must not reach dist/${file}`);
   }
   const assets = new Set();
