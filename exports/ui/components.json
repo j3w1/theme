@@ -28,7 +28,7 @@
           "type": "string",
           "inherits": true,
           "fallback": "en",
-          "description": "Locale for language-sensitive labels."
+          "description": "Language of dates, times and sorting. Numbers read 1,234,567.89 in every locale."
         },
         "timeZone": {
           "required": false,
@@ -266,7 +266,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The header adds no tab stop. The leading slot, the title and the actions keep their own keyboard behavior in source order.",
-      "accessibility": "A header element with the title as a heading, level 1 by default; choose the level from the surrounding document, 1 to 6 as a number or its numeric string, \"1\" to \"6\" (any other value falls back to 1). v1.38 styles levels 1 to 4; levels 5 and 6 keep the browser's heading look and inherit the row's colour and line height. Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. count renders a default quiet J3Badge between the title and the actions (16 px tall with 0 4 px padding, a 1 px v5 line frame on v5 canvas, 11 / 14 px v5 muted text, centred on the row with 8 px gaps, non-selectable chrome), formatting finite numbers in the provider locale; 0 renders and undefined, null or an empty string draw none. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. Text sizes are in rem, so they follow the reader's text size (13 px on 18 px at the 16 px default). A level 2 title takes the row's free width and the header adds 8 px below it, over the title line: one device pixel across the header's full width at its bottom edge, in v5 title-line (a 1 px bar scaled from the bottom at 1.25, 1.5, 1.75, 2 and 3 dppx), decorative only. Selection follows the provider and defaults to on for content.",
+      "accessibility": "A header element with the title as a heading, level 1 by default; choose the level from the surrounding document, 1 to 6 as a number or its numeric string, \"1\" to \"6\" (any other value falls back to 1). v1.38 styles levels 1 to 4; levels 5 and 6 keep the browser's heading look and inherit the row's colour and line height. Inside a page, section or article it is not a landmark; placed directly in the document body the browser exposes it as a banner. The default slot replaces the title text inside the heading; the description is a small line under it. count renders a default quiet J3Badge between the title and the actions (16 px tall with 0 4 px padding, a 1 px v5 line frame on v5 canvas, 11 / 14 px v5 muted text, centred on the row with 8 px gaps, non-selectable chrome), writing finite numbers as 1,200 in every locale; 0 renders and undefined, null or an empty string draw none. v1.38 values: a wrapping row at least 28 px tall (the compact row height) with 8 px gaps; the title in v5 heading, bold, line height 1.3, 22, 18, 15 or 13 px for levels 1 to 4; the description 11 px on 16 px; the actions at the row's end, 11.5 px at 1.5, wrapping below the title on a narrow row. Text sizes are in rem, so they follow the reader's text size (13 px on 18 px at the 16 px default). A level 2 title takes the row's free width and the header adds 8 px below it, over the title line: one device pixel across the header's full width at its bottom edge, in v5 title-line (a 1 px bar scaled from the bottom at 1.25, 1.5, 1.75, 2 and 3 dppx), decorative only. Selection follows the provider and defaults to on for content.",
       "purpose": "Align a title, count and action without adding a panel.",
       "usage": "Choose the heading level from the surrounding document. Keep actions short so the row can wrap.",
       "onPhones": "Actions wrap below the title so the heading stays readable.",
@@ -985,7 +985,7 @@
         "href": {
           "required": false,
           "type": "string",
-          "description": "Destination opened on activation."
+          "description": "Destination opened on activation. A refused address, such as javascript:, leaves a plain card without a link."
         },
         "loading": {
           "required": false,
@@ -1020,7 +1020,7 @@
       "events": {},
       "methods": {},
       "keyboard": "A static card adds no tab stop. A link card (href) is one link: Tab to it and press Enter to follow it. Do not put buttons, links or fields inside a link card.",
-      "accessibility": "A section that frames one item: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. Its resting frame is 1 px v5 control red on the v5 surface, with v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 card; its own text is v5 text, regular, 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size. A static card has no hover. href makes the whole card one link: on hover, where the pointer can hover (not on touch), it lifts to the v5 hover fill with a v5 edge border, and on keyboard focus it shows the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press; leave at least 3 px around it so the ring is never cut off. loading marks the card busy with aria-busy and draws a three-line J3Skeleton in place of the content, a status named Loading (role status) which assistive technology lists by that name; whether a screen reader speaks it when loading starts is not verified: three decorative lines at 86, 100 and 67 % of the width, 10 px tall pills 7 px apart on the v5 skeleton colour, with one soft band (40 % of the width, peaking at v5 track) sweeping all lines together in 1.6 s, then 0.4 s of rest, for ever; under reduced motion the lines stay still on the base colour. A card that is not loading never shows a skeleton, even with no content. The footer is a row aligned to the end with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A card inside a card or a panel draws no frame, fill or padding. Do not put buttons, links or fields inside a link card. Build kit surfaces such as a balance hero from J3Card rather than a private card style. Selection follows the provider and defaults to on for content.",
+      "accessibility": "A section that frames one item: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. Its resting frame is 1 px v5 control red on the v5 surface, with v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 card; its own text is v5 text, regular, 13 px on 18 px at the 16 px default, in rem so it follows the reader's text size. A static card has no hover. href makes the whole card one link: on hover, where the pointer can hover (not on touch), it lifts to the v5 hover fill with a v5 edge border, and on keyboard focus it shows the one 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press; leave at least 3 px around it so the ring is never cut off. An address the kit's link rule refuses, such as javascript:, leaves a static card without a link. loading marks the card busy with aria-busy and draws a three-line J3Skeleton in place of the content, a status named Loading (role status) which assistive technology lists by that name; whether a screen reader speaks it when loading starts is not verified: three decorative lines at 86, 100 and 67 % of the width, 10 px tall pills 7 px apart on the v5 skeleton colour, with one soft band (40 % of the width, peaking at v5 track) sweeping all lines together in 1.6 s, then 0.4 s of rest, for ever; under reduced motion the lines stay still on the base colour. A card that is not loading never shows a skeleton, even with no content. The footer is a row aligned to the end with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A card inside a card or a panel draws no frame, fill or padding. Do not put buttons, links or fields inside a link card. Build kit surfaces such as a balance hero from J3Card rather than a private card style. Selection follows the provider and defaults to on for content.",
       "purpose": "Separate a small, self-contained summary from its surroundings.",
       "usage": "Use the raised card for a short summary. Static cards have no hover effect. Put actions inside the card.",
       "onPhones": "Allow the title and actions to wrap before compressing the body.",
@@ -1055,8 +1055,7 @@
         "j3splitter",
         "j3scrollarea",
         "j3stack",
-        "j3cluster",
-        "components"
+        "j3cluster"
       ],
       "change": null,
       "a11y": {
@@ -1131,7 +1130,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The text adds no tab stop.",
-      "accessibility": "Renders the text in the element its kind names: h1 to h4 for headings, p, strong, small, code, pre or em, else a span, so assistive technology gets the real heading level and emphasis; pick the kind for its meaning, not its size. The default slot replaces text; a number text is shown with grouped digits in the provider locale and a true minus sign, and with neither the text is a dash. It sets no margin. Headings are bold at 1.3 line height: h1 22 px, h2 18 px, h3 15 px, h4 13 px; small is the 11 px caption on a 16 px line; strong is bold, em italic, code and pre use the mono face and pre keeps its spaces and line breaks. Other kinds take their size and line height from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading (h1 to h4) takes v5 heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger v5 danger, info v5 sky, quiet v5 muted. A J3Status state as the tone takes that state's tone (failed is danger, waiting is warn). Colour adds emphasis only: say a status in the words too. truncate keeps the text on one line and ends it with an ellipsis where its box is narrower, so give it a block or a flex or grid cell to fill, and keep the whole text reachable some other way (a tooltip or a details view). lang marks text in another language. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Renders the text in the element its kind names: h1 to h4 for headings, p, strong, small, code, pre or em, else a span, so assistive technology gets the real heading level and emphasis; pick the kind for its meaning, not its size. The default slot replaces text; a number text is shown as 1,234.5 in every locale, with a true minus sign, and with neither the text is a dash. It sets no margin. Headings are bold at 1.3 line height: h1 22 px, h2 18 px, h3 15 px, h4 13 px; small is the 11 px caption on a 16 px line; strong is bold, em italic, code and pre use the mono face and pre keeps its spaces and line breaks. Other kinds take their size and line height from where they sit. The normal tone is the rest body in v5 text rose, except that a normal heading (h1 to h4) takes v5 heading, the same ink as bright; violet is v5 violet, and the status tones colour any kind: ok v5 green, warn v5 gold, danger v5 danger, info v5 sky, quiet v5 muted. A J3Status state as the tone takes that state's tone (failed is danger, waiting is warn). Colour adds emphasis only: say a status in the words too. truncate keeps the text on one line and ends it with an ellipsis where its box is narrower, so give it a block or a flex or grid cell to fill, and keep the whole text reachable some other way (a tooltip or a details view). lang marks text in another language. Selection follows the provider and defaults to on for content.",
       "purpose": "Give a short line the right typography and semantic weight.",
       "usage": "Choose a semantic heading for sections. Use code for an identifier and selectable all for one-click selection.",
       "onPhones": "Long text wraps within its column as the reading size increases.",
@@ -1388,6 +1387,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Keycaps and pressed state",
       "id": "j3kbd",
       "group": "Text and content > Text",
       "import": "@j3w1/ui",
@@ -1847,6 +1847,7 @@
           "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
         ]
       },
+      "exampleTitle": "Save a draft",
       "id": "j3button",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2513,6 +2514,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Copy an install command",
       "id": "j3copybutton",
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
@@ -2623,7 +2625,7 @@
       "examplesTitle": "Inline in prose",
       "states": [
         "Default",
-        "Hover (#f4eeee)",
+        "Hover",
         "Focus-visible",
         "External",
         "Disabled (38%)"
@@ -2634,8 +2636,7 @@
         "j3splitbutton",
         "j3togglebutton",
         "j3buttongroup",
-        "j3copybutton",
-        "components"
+        "j3copybutton"
       ],
       "change": null,
       "a11y": {
@@ -2825,6 +2826,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Editable repository name",
       "id": "j3textfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3133,8 +3135,8 @@
           "description": "Move one step within bounds."
         }
       },
-      "keyboard": "Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End and Increase reach the highest step it can represent. On a range where it can represent almost none of the steps, End can leave the value unchanged. From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.",
-      "accessibility": "The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows \"Enter min to max\" (with \"in steps of\" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look is v1.38's final computed cascade measured in Chromium (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.",
+      "keyboard": "Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End and Increase reach the highest step it can represent. On a range where it can represent almost none of the steps, End can leave the value unchanged. From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. With a name, a native form gets the plain number (1234, -5) from one hidden input, and after a form reset the field shows its value again without changing it. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.",
+      "accessibility": "The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows \"Enter min to max\" (with \"in steps of\" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.",
       "purpose": "Choose a number field for an exact count with useful limits. Keep invalid input visible so the reader can correct it.",
       "usage": "Set inclusive min, max, and step bounds so the input width reflects the expected range. Keep invalid drafts visible so the reader can correct them.",
       "onPhones": "The numeric keyboard supports direct entry alongside the two step controls.",
@@ -3186,6 +3188,7 @@
           "Hold a side button for 400 ms to repeat the step every 80 ms."
         ]
       },
+      "exampleTitle": "Interactive example and states",
       "id": "j3numberfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3339,6 +3342,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Usage (type or click × to clear)",
       "id": "j3searchfield",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3487,6 +3491,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Edit a set of labels",
       "id": "j3taginput",
       "group": "Forms > Text entry",
       "import": "@j3w1/ui",
@@ -3811,6 +3816,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage — equal height check",
       "id": "j3checkbox",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -3928,7 +3934,7 @@
       "keyboard": "The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. Focus follows the option value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled option or the first enabled one. Recovery leaves selection and any new focus outside the group alone.",
       "accessibility": "A fieldset named by its legend (legend, else label) around a radiogroup of buttons with role radio, each aria-checked true or false and named by its text or the item slot. The legend names the radiogroup. Without a legend, supply aria-label or aria-labelledby. The help or error line describes the group. An error adds a × line under the options, announced (role alert), and sets aria-invalid; its × is hidden. required sets aria-required. Inside a J3Field the group drops its legend and takes the field's id, its label as the name, its help or error line as the description, and its invalid, required and disabled state. Clicking the field label focuses the group’s Tab stop. A disabled group exposes aria-disabled and disables every option, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value and select with the item. The look is v1.38's final computed cascade, measured in Chromium: v5 text at 13 / 18 px; the legend in v5 muted at 12 / 18 px, 4 px above the rows; rows 24 px high on a single line at every text scale (growing by each extra line when a long label wraps so lines never overlap neighbours) with 4 px right padding (horizontal: one wrapping row with 16 px between options), each a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px before the label at 12 / 18 px; the chosen mark has a 2 px frame and an 8 px v5 control dot that grows in over v5.motion-fast (not under reduced motion); the help in v5 subtle at 11 / 16 px, 4 px under the rows. Invalid turns the legend and the line v5 danger and every mark's frame v5 active. Disabled fades a row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Show all mutually exclusive choices together.",
-      "usage": "Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
+      "usage": "A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
       "onPhones": "Options wrap between labels so each choice stays together.",
       "doAndDont": {
         "do": [
@@ -3976,6 +3982,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Vertical layout (default)",
       "id": "j3radiogroup",
       "group": "Forms > Choices",
       "import": "@j3w1/ui",
@@ -4403,6 +4410,7 @@
           "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter."
         ]
       },
+      "exampleTitle": "Single selection",
       "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "id": "j3select",
       "group": "Forms > Choices",
@@ -4438,6 +4446,7 @@
         "--v5-size-space-4",
         "--v5-size-space-8",
         "--v5-state-disabled-opacity",
+        "--v5-type-font-caption",
         "--v5-type-font-ui",
         "--v5-type-mono"
       ],
@@ -4597,6 +4606,7 @@
           "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
         ]
       },
+      "exampleTitle": "Choose several topics",
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "id": "j3multiselect",
       "group": "Forms > Choices",
@@ -4962,6 +4972,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Select a time",
       "id": "j3timepicker",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -5463,6 +5474,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Interactive example",
       "id": "j3rangeslider",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -5641,6 +5653,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Drop card & file rows",
       "id": "j3fileinput",
       "group": "Forms > Pickers and ranges",
       "import": "@j3w1/ui",
@@ -6127,6 +6140,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Workspace, agents and shared actions",
       "stylingHooks": "As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
       "id": "j3appbar",
       "group": "Navigation > App shell",
@@ -6484,6 +6498,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Focused state",
       "id": "j3skiplink",
       "group": "Navigation > App shell",
       "import": "@j3w1/ui",
@@ -6560,7 +6575,7 @@
       },
       "methods": {},
       "keyboard": "The tablist is one tab stop: the active tab, else the first enabled one. Left, Right, Up and Down arrows move selection and focus together to the next or previous enabled tab, wrapping at either end; Home and End choose the first and last enabled tab. Disabled tabs are skipped; a disabled strip has no tab stop. Tab leaves the tablist. Focus follows the tab key through reordering and falls back cleanly when the focused tab disappears or becomes disabled.",
-      "accessibility": "A horizontal single-row tablist inside an embedded J3ScrollArea (named by label, else \"Tabs\"; its viewport adds no extra tab stop). Each tab is a native button with role tab and aria-selected true or false, emitting update:modelValue with the key and select with the raw item. Items accept strings, numbers or objects with label, value, disabled, icon (14 px J3Icon), platform (resolved from registered J3PlatformMark or brand-registered J3Icon) and count (formatted in the provider locale in tabular 11 / 18 px v5 caption); the item slot replaces the icon and label while keeping live counts visible. Inactive tabs draw 12 / 18 px (D-061 rem products) in v5 muted on transparent; the active tab draws bold v5 heading on v5 canvas with a 2 px sliding v5 accent underline (140 ms ease-out, instant on first paint, resize and under reduced motion; SSR draws a static 2 px accent fallback before hydration). Hover lifts idle tabs to v5 text on v5 ghost-hover and active tabs to v5 hover (hover pointers only). Disabled tabs fade to 38 % with a 1 px v5 disabled border and not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab (v1.38 html:3428), never after a mouse press. Tabs never wrap: overflowing strips scroll sideways, keep the active tab in view with 24 px edge-fade clearance, and on coarse pointers span full width with a visible horizontal indicator and a static canvas edge fade. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "A horizontal single-row tablist inside an embedded J3ScrollArea (named by label, else \"Tabs\"; its viewport adds no extra tab stop). Each tab is a native button with role tab and aria-selected true or false, emitting update:modelValue with the key and select with the raw item. Items accept strings, numbers or objects with label, value, disabled, icon (14 px J3Icon), platform (resolved from registered J3PlatformMark or brand-registered J3Icon) and count (written as 1,200 in every locale, in tabular 11 / 18 px v5 caption); the item slot replaces the icon and label while keeping live counts visible. Inactive tabs draw 12 / 18 px (D-061 rem products) in v5 muted on transparent; the active tab draws bold v5 heading on v5 canvas with a 2 px sliding v5 accent underline (140 ms ease-out, instant on first paint, resize and under reduced motion; SSR draws a static 2 px accent fallback before hydration). Hover lifts idle tabs to v5 text on v5 ghost-hover and active tabs to v5 hover (hover pointers only). Disabled tabs fade to 38 % with a 1 px v5 disabled border and not-allowed cursor. Keyboard focus draws the 1 px solid v5 focus ring 3 px inside the tab (v1.38 html:3428), never after a mouse press. Tabs never wrap: overflowing strips scroll sideways, keep the active tab in view with 24 px edge-fade clearance, and on coarse pointers span full width with a visible horizontal indicator and a static canvas edge fade. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Switch between sibling views and keep live counts visible.",
       "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change.",
       "onPhones": "Swipe the tab strip sideways. The edge cue indicates more destinations.",
@@ -7238,6 +7253,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage (click folders to expand / collapse)",
       "id": "j3tree",
       "group": "Navigation > In the page",
       "import": "@j3w1/ui",
@@ -7341,7 +7357,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the trigger button. Enter, Space, Arrow Down or Arrow Up opens the menu (Arrow Up focuses and reveals the last enabled item). Inside the menu, Arrow Down / Arrow Right and Arrow Up / Arrow Left wrap through enabled items, Home and End jump to the first and last enabled item, disabled items are skipped, Enter and Space activate the focused command (including link items on Space), Escape closes the menu and returns focus to the trigger, and Tab closes the menu (including empty or all-disabled menus) once focus leaves the panel for the next or previous page control; with the filter shown, Tab can first move between the controls inside the panel, which stays open. The scrolling list adds no extra tab stop. Filter options appears when searchable is true or a coarse-pointer sheet has at least five entries. Opening the sheet leaves the input unfocused. In the filter, Arrow Down focuses the first enabled match, Enter activates it and Escape clears a nonempty query before closing on a second press.",
-      "accessibility": "Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, its rows capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea under any filter) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button (at the secondary level a black fill in a 1 px v5 structure frame, also under the pointer, with a v5 text label) with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, draw the external arrow right after the label and add \" (opens in a new tab)\" to the name, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, its rows capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea under any filter) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button (at the secondary level a black fill in a 1 px v5 structure frame, also under the pointer, with a v5 text label) with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, draw the external arrow right after the label and add \" (opens in a new tab)\" to the name, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (written as 1,200 in every locale, in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Offer commands from a trigger that has a clear action name.",
       "usage": "Use arrows and Home or End to browse enabled items. Enter chooses one item and Escape restores trigger focus.",
       "onPhones": "Commands appear in a bottom sheet, with related rows together.",
@@ -7477,7 +7493,7 @@
         }
       },
       "methods": {},
-      "keyboard": "While closed, the palette adds no tab stop; open it from your own trigger or shortcut via v-model:open. Opening opens a modal dialog and moves focus to the search combobox. Type to filter; ArrowDown and ArrowUp move through enabled results with wrapping while Home, End, ArrowLeft and ArrowRight edit the query; Enter selects the active option and closes; Escape, clicking the backdrop or activating Close closes the dialog and returns focus to the element that was focused before opening. Tab cycles within the dialog: the Close button draws a 1 px solid v5 focus ring 2 px outside its edge, the Clear button draws a 1 px solid v5 focus ring 1 px inside its edge, the search box highlights its border in v5 active red while the input shows no outline, and an overflowing results list draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport.",
+      "keyboard": "While closed, the palette adds no tab stop; open it from your own trigger or shortcut via v-model:open. Opening opens a modal dialog and moves focus to the search combobox. Type to filter; ArrowDown and ArrowUp move through enabled results with wrapping while Home, End, ArrowLeft and ArrowRight edit the query; Enter selects the active option and closes; Escape, clicking the backdrop or activating Close closes the dialog and returns focus to the element that was focused before opening. The page behind does not scroll while the palette is open, and a press that began inside it and ends on the backdrop does not close it. Tab cycles within the dialog: the Close button draws a 1 px solid v5 focus ring 2 px outside its edge, the Clear button draws a 1 px solid v5 focus ring 1 px inside its edge, the search box highlights its border in v5 active red while the input shows no outline, and an overflowing results list draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport.",
       "accessibility": "Renders a native modal dialog opened in the top layer via showModal() (aria-modal true, named by its heading, defaulting to \"Commands\") inside the provider tree so reduced motion and language inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055), opening 12 dvh from the top on desktop and taking the full viewport with zero border and a sticky footer on coarse-pointer phones. The search input exposes role combobox with aria-expanded true, aria-autocomplete list, aria-controls pointing to the results listbox and aria-activedescendant pointing to the active option (omitted when empty), plus a formatted match count and an optional Clear button when the query is non-empty. Results scroll inside J3ScrollArea (named \"Search results\") with role listbox (named \"Results\"), omitting disabled items, matching across label, tags, details and group with accent-folded direct matches and fuzzy fallback, highlighting matched characters in bold v5 heading ink, grouping adjacent items under uppercase v5 subtle headings with counts, showing leading 14 px icons (or a check on the active option when no icon is set), truncating details with an ellipsis while keeping command names visible, and rendering validated item.shortcut arrays (up to four individual key names, or deprecated item.keys strings) as compact 16 px keycaps. Empty results announce \"No matches. Try a shorter search.\" in a role status paragraph. A footer legend shows quiet J3Kbd hints for Move, Open and Close. Under forced colours, the focused search box border and focus rings use Highlight and the active option uses Highlight and HighlightText. Selection follows the provider and defaults to on for content.",
       "purpose": "Search a command list from a single keyboard entry point.",
       "usage": "Search by name or purpose. Use the arrow keys to move, Enter to select and Escape to close. Pass a shortcut as a short list of key names.",
@@ -7531,6 +7547,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Open in a fixed stage (type to filter)",
       "id": "j3commandpalette",
       "group": "Navigation > Commands",
       "import": "@j3w1/ui",
@@ -7638,7 +7655,7 @@
       },
       "methods": {},
       "keyboard": "A static badge adds no tab stop. When pressed is boolean, the badge is one button tab stop (Enter and Space activate it, drawing a 1 px solid v5 focus ring 2 px outside its edge). When removable is set on a non-toggle badge, its remove button is a tertiary icon-only J3Button tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge. Disabled badges are skipped.",
-      "accessibility": "Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels format in the provider locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Renders a compact square label or count at 16 px min-height with 0 4 px padding, a 1 px v5 line frame on v5 canvas, and 11 / 14 px mono text (v5.type.font-caption). Finite number labels are written as 1,200 in every locale; the default slot replaces label. quiet draws in v5 muted, ok in v5 green, warn in v5 gold, danger in v5 danger, info in v5 sky, and action in v5 accent with a matching v5 accent border; J3Status states resolve to their tones. Placed as a direct child of J3Chip, it renders as a 16 px rounded count pill (999 px radius, 10 / 16 px bold v5 heading on v5 track, switching to v5 canvas on a pressed chip, while tone action keeps v5 accent ink). When removable on a non-toggle badge, it renders a 32 px square tertiary icon-only J3Button with an 18 px close icon, labelled Remove plus the badge text (extracted from the default slot or label, else Remove); when using custom non-text slot content, supply label so the remove button names its target. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Emphasise a short count or state in a header.",
       "usage": "Pair a count with a noun. Use J3Status for routine state in a row.",
       "onPhones": "Keep the count beside its label. The parent control owns the touch target.",
@@ -7908,9 +7925,9 @@
       "events": {},
       "methods": {},
       "keyboard": "The status adds no tab stop.",
-      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, formatted in the provider locale. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, written as 1,200 in every locale. Selection follows the provider and defaults to on for content.",
       "purpose": "Describe a live state with both a glyph and a word.",
-      "usage": "Change the state to compare the full mark set. Keep unknown separate from idle and absent.",
+      "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
       "doAndDont": {
         "do": [
@@ -8048,6 +8065,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Three sizes",
       "id": "j3avatar",
       "group": "Data display > Labels and status",
       "import": "@j3w1/ui",
@@ -9094,6 +9112,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Vertical timeline (default)",
       "id": "j3timeline",
       "group": "Data display > Lists",
       "import": "@j3w1/ui",
@@ -9351,7 +9370,7 @@
       "keyboard": "Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button, a pressed J3TimePicker day, a checked checkbox and a switch that is on). When error is set, the J3ErrorState Retry button is reachable by Tab.",
       "accessibility": "Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (default \"Table\" on the scroll region, \"Data\" on the table) with caption-tone 11 px headers (scope col) over a 1 px v5 structure rule and one-device-pixel v5 header-separator hairlines centred between header cells (brightening to v5 structure on sortable hover). Short tables (under 6 body rows) separate rows with a 1 px v5 hairline (none after the last row); tables with 6 or more body rows switch to v5 zebra stripes on even rows. Static J3Table rows never take a hover fill. Numeric columns align right with tabular figures; money columns (money true or key \"amount\" with finite numbers) render through J3Money, keeping neutral kinds (bill, credit, fee, charge, loan, refund) neutral even when a row also sets direction. One designated flexible column (explicit fill, else the last non-numeric, non-money, un-widthed text column) absorbs remaining space, and columnSet renders an aria-hidden inert collapsed sizing tbody so column widths stay steady across tabs and filters. The first column pins sticky on horizontal scroll, and stack switches coarse-pointer views to stacked label/value cards via data-column labels. loading renders a role status synchronized two-row skeleton grid (static under reduced motion), error renders J3ErrorState with Retry, and empty rows render a spanning empty cell. Selected rows expose aria-selected=\"true\" on v5 selected fill and disabled rows expose aria-disabled=\"true\" at 38 % opacity. Selection follows the provider and defaults to on for content.",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",
+      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
@@ -9645,7 +9664,7 @@
       },
       "examplesTitle": "Loading refresh (3 px solid red track) & error row",
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (checked, lift)",
         "Clickable hover (#0d0707 lift)"
       ],
       "related": [
@@ -9677,7 +9696,6 @@
         "--v5-size-gap",
         "--v5-size-gutter",
         "--v5-size-hair",
-        "--v5-size-space-20",
         "--v5-size-space-4",
         "--v5-size-space-6",
         "--v5-size-space-8",
@@ -9972,6 +9990,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 rose)",
       "id": "j3chart",
       "group": "Charts > Trends",
       "import": "@j3w1/ui",
@@ -12214,6 +12233,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Determinate, indeterminate and route bar",
       "id": "j3progress",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12398,6 +12418,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Rings and 3 px solid tracks",
       "id": "j3loadingindicator",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12483,6 +12504,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Variants",
       "id": "j3skeleton",
       "group": "Feedback > Progress",
       "import": "@j3w1/ui",
@@ -12764,6 +12786,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Block variant (details closed / open)",
       "id": "j3errorstate",
       "group": "Feedback > States",
       "import": "@j3w1/ui",
@@ -13029,7 +13052,7 @@
       "keyboard": "While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy=\"true\" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. When idle, native <form method=\"dialog\"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.",
       "accessibility": "Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label=\"Dialog\" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055) and square corners with no shadow. Setting busy=true sets aria-busy=\"true\" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
+      "usage": "Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -13392,6 +13415,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Usage (320 px)",
       "id": "j3drawer",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -13567,7 +13591,7 @@
       },
       "examplesTitle": "Icon button label & shortcut hint",
       "states": [
-        "Visible (#0d0707)",
+        "Visible",
         "With shortcut"
       ],
       "related": [
@@ -13583,6 +13607,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Focus or hover the control",
       "id": "j3tooltip",
       "group": "Overlays > Floating",
       "import": "@j3w1/ui",
@@ -13656,7 +13681,7 @@
       },
       "methods": {},
       "keyboard": "The default trigger is a button: Tab to it and press Enter or Space to open or close the panel. Opening moves focus to the first input, menu item or option in the panel, else its first button or link, else the panel itself. Tab moves through the panel natively. Escape closes the top open popover and returns focus to its trigger, as the close function the default slot receives does; a press outside the panel and the whole trigger closes it and leaves focus where the press put it, so a toggle that is not the trigger's first control still closes what it opened.",
-      "accessibility": "The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else \"Details\". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and, while anchored, closes when the trigger leaves the screen or when the browser reports it wholly hidden by a scrolling or clipping ancestor, including a scroller inside an open shadow root, which it follows too; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim; a tap on the dim only closes the sheet and returns focus to its trigger: nothing on the page underneath gets the press, focus or click, however long the press is held, nor does a press that starts while the sheet fades out, even one held until the sheet has gone, or the second tap of a double tap, while presses on the sheet's own frame and padding stay in the sheet and a nested sheet's dim closes only that sheet. Only a tap closes it: a drag, a cancelled touch or a long press that ends without a click leaves the sheet open, and a drag may scroll the page. An input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. count renders a J3Badge inside the default trigger beside the label, formatting finite numbers in the provider locale. icon draws a 16 px J3Icon before the label in the default trigger, through J3Button's icon, and the chevron is left out, as v1.38. Selection follows the provider.",
+      "accessibility": "The default trigger is a J3Button showing the label and a chevron, with aria-expanded and aria-controls naming the panel; a trigger slot receives toggle and open and must set aria-expanded on its own control. The default trigger needs a label to have an accessible name; development builds warn when it has none. A trigger slot with no button, link, input or tabindex element anchors the panel to its first element. The panel has role group and is named by the label; its content scrolls inside a J3ScrollArea named by the label, else \"Details\". It opens in the top layer, so no clipping ancestor cuts it off. It is a black v5 canvas surface in one 1 px v5 control-red frame on all four sides, with v5 text, 8 px padding, square corners and no shadow, at least the trigger's width and at most 320 px less 6 px viewport margins. A trigger with a visible top border joins the panel: the panel overlaps its border by 1 px and the trigger takes the v5 control border while open; a frameless trigger opens 2 px clear. The panel aligns to the trigger's left edge, shifts to stay inside the visible viewport, opens below or flips above when below is too short and above has more room, and is never taller than the room on its side. It follows the trigger on scroll, resize, zoom and size changes and, while anchored, closes when the trigger leaves the screen or when the browser reports it wholly hidden by a scrolling or clipping ancestor, including a scroller inside an open shadow root, which it follows too; as a sheet it stays open when the page scrolls or an on-screen keyboard shrinks the viewport. Popovers nest: Escape and a press outside close only the top one. On a coarse pointer it is a bottom sheet over the v5 backdrop dim; a tap on the dim only closes the sheet and returns focus to its trigger: nothing on the page underneath gets the press, focus or click, however long the press is held, nor does a press that starts while the sheet fades out, even one held until the sheet has gone, or the second tap of a double tap, while presses on the sheet's own frame and padding stay in the sheet and a nested sheet's dim closes only that sheet. Only a tap closes it: a drag, a cancelled touch or a long press that ends without a click leaves the sheet open, and a drag may scroll the page. An input in it is not focused on opening, so the on-screen keyboard does not cover it. Anchored, it rises 2 px as it fades in over v5.motion-fast and fades out with a 4 px move over v5.motion-regular; as a sheet it fades without moving; under reduced motion, or in a provider with motion reduce, it appears and goes at once. open (v-model:open) controls it; left unset, the popover keeps its own state. disabled disables the default trigger and closes the popover, emitting update:open false; an uncontrolled popover stays closed when re-enabled, while a bound open that its parent leaves true opens it again. A popover kept alive by KeepAlive closes when its page is hidden. The chevron is v5 rose at rest and when disabled, v5 bright on hover and v5 active while open, and under reduced motion it turns without a transition. count renders a J3Badge inside the default trigger beside the label, writing finite numbers as 1,200 in every locale. icon draws a 16 px J3Icon before the label in the default trigger, through J3Button's icon, and the chevron is left out, as v1.38. Selection follows the provider.",
       "purpose": "Reveal short contextual details beside a trigger.",
       "usage": "Keep actions inside the panel. Escape dismisses it and restores focus. Use a dialog for a blocking decision.",
       "onPhones": "The content opens from the bottom and scrolls inside the sheet.",
@@ -13709,9 +13734,12 @@
         "--v5-motion-motion-ease",
         "--v5-motion-motion-fast",
         "--v5-motion-motion-regular",
+        "--v5-size-control-height",
         "--v5-size-hair",
         "--v5-size-option-inset",
         "--v5-size-panel-padding",
+        "--v5-size-space-4",
+        "--v5-size-space-8",
         "--v5-type-font-ui"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3popover/",
@@ -14564,30 +14592,27 @@
         "base": {
           "required": false,
           "type": "string",
-          "default": "USD",
-          "description": "First currency in the pair."
+          "description": "First currency in the pair. The pair shows only when base and quote are both set."
         },
         "quote": {
           "required": false,
           "type": "string",
-          "default": "CNY",
-          "description": "Currency used to price one unit of the base."
+          "description": "Currency used to price one unit of the base. The pair shows only when base and quote are both set."
         },
         "rate": {
           "required": false,
           "type": "number",
-          "default": 7.2485,
-          "description": "Exchange rate between the selected currencies."
+          "description": "Exchange rate between the selected currencies. Without it the card shows “No rate quoted”."
         },
         "bid": {
           "required": false,
           "type": "number",
-          "description": "Current price to sell the base currency."
+          "description": "Current price to sell the base currency. The line shows only when bid and ask are both set."
         },
         "ask": {
           "required": false,
           "type": "number",
-          "description": "Current price to buy the base currency."
+          "description": "Current price to buy the base currency. The line shows only when bid and ask are both set."
         },
         "changePct": {
           "required": false,
@@ -14602,20 +14627,17 @@
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the quote. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
           "type": "string",
-          "default": "Interbank mid",
-          "description": "Origin of the displayed data."
+          "description": "Origin of the quote. Without it the card names no source."
         },
         "ageMinutes": {
           "required": false,
           "type": "number",
-          "default": 2,
-          "description": "Age of the latest quote in minutes."
+          "description": "Age of the quote in minutes. Without it only stale marks the quote as old."
         },
         "stale": {
           "required": false,
@@ -14661,7 +14683,7 @@
       },
       "methods": {},
       "keyboard": "Live, stale, loading and empty quotes add no tab stop. In the error state, the Retry button delegates to J3ErrorState's primary J3Button and draws a 1 px solid v5 focus red ring 1 px outside its edge on keyboard focus only.",
-      "accessibility": "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, the pair with overlapping fixed-pixel J3CurrencyCoin marks (24 px) when the app gives both base and quote, tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and, when the app gives both bid and ask, a spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
       "purpose": "Quote a currency pair with bid/ask spread, change pill, sparkline, 600 ms flash and stale freshness warning.",
       "usage": "Always pair the rate with its \"as of\" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.",
       "onPhones": "The change stays beside the pair. The source and time wrap below the pair name.",
@@ -14740,8 +14762,8 @@
         "amount": {
           "required": false,
           "type": "number",
-          "default": 10000,
-          "description": "Numeric amount in the selected currency."
+          "default": 0,
+          "description": "Numeric amount in the selected currency. Without it the amount is 0 and the convert button is off."
         },
         "from": {
           "required": false,
@@ -14758,31 +14780,27 @@
         "rates": {
           "required": false,
           "type": "Readonly<Record<string, number>>",
-          "description": "Exchange rates indexed by currency pair."
+          "description": "Exchange rates indexed by currency pair, such as USD/CNY. Without them, or without the chosen pair, the rate shows “—” and the convert button is off."
         },
         "feePct": {
           "required": false,
           "type": "number",
-          "default": 0.25,
-          "description": "Fee charged as a percentage of the source amount."
+          "description": "Fee charged as a percentage of the source amount. Without it no fee is taken and the fee line is left out."
         },
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the quote. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
           "type": "string",
-          "default": "Desk quote",
-          "description": "Origin of the displayed data."
+          "description": "Origin of the quote. Without it the card names no source."
         },
         "ageMinutes": {
           "required": false,
           "type": "number",
-          "default": 3,
-          "description": "Age of the latest quote in minutes."
+          "description": "Age of the quote in minutes. Without it only stale marks the quote as old."
         },
         "stale": {
           "required": false,
@@ -14844,7 +14862,7 @@
       },
       "methods": {},
       "keyboard": "Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.",
-      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown when feePct is set, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
       "purpose": "Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.",
       "usage": "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.",
       "onPhones": "Currency choices open in sheets. Swap keeps both amounts in the same column.",
@@ -14934,8 +14952,7 @@
         "name": {
           "required": false,
           "type": "string",
-          "default": "US Dollar Reserve",
-          "description": "Name of the displayed item."
+          "description": "Name of the account or instrument. Without it the row shows its code."
         },
         "subtitle": {
           "required": false,
@@ -15097,14 +15114,12 @@
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the latest quotes. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
           "type": "string",
-          "default": "Delayed 10 min",
-          "description": "Origin of the displayed data."
+          "description": "Origin or delay of the quotes. Without it the list names no source."
         },
         "stale": {
           "required": false,
@@ -15350,8 +15365,7 @@
         "title": {
           "required": false,
           "type": "string",
-          "default": "Portfolio value",
-          "description": "Heading for the content."
+          "description": "Heading and accessible name of the chart. Without it no heading shows and the accessible name is “Price chart”."
         },
         "mode": {
           "required": false,
@@ -15389,8 +15403,7 @@
         "asOf": {
           "required": false,
           "type": "string",
-          "default": "14:02",
-          "description": "Time of the latest update."
+          "description": "Time of the latest price. Without it the “As of” part is left out."
         },
         "source": {
           "required": false,
@@ -15710,8 +15723,7 @@
         "state": {
           "required": false,
           "type": "\"matched\" | \"partial\" | \"awaiting\" | \"unmatched\"",
-          "default": "matched",
-          "description": "Current interaction or workflow state."
+          "description": "Match status of the two records. Without it the pair reads as Unmatched, without a note."
         },
         "note": {
           "required": false,
@@ -16111,8 +16123,8 @@
         "label": {
           "required": false,
           "type": "string",
-          "default": "Monthly logistics budget",
-          "description": "Visible or accessible name of the control."
+          "default": "Budget",
+          "description": "Name of the budget. Without it the card is named “Budget”."
         },
         "spent": {
           "required": false,
@@ -16123,8 +16135,7 @@
         "limit": {
           "required": false,
           "type": "number",
-          "default": 1000,
-          "description": "Maximum allowed amount."
+          "description": "Maximum allowed amount. Without it the card shows “No budget cap set”."
         },
         "currency": {
           "required": false,
@@ -16141,8 +16152,7 @@
         "period": {
           "required": false,
           "type": "string",
-          "default": "Dec 2026 · day 14 of 31",
-          "description": "Reporting interval."
+          "description": "Reporting interval. Without it the line under the name is left out."
         },
         "pacePct": {
           "required": false,
@@ -16246,8 +16256,7 @@
         "month": {
           "required": false,
           "type": "string",
-          "default": "Dec 2026",
-          "description": "Month shown in the calendar."
+          "description": "Month shown in the calendar. Without it no month shows and a day has only its number."
         },
         "currency": {
           "required": false,
@@ -16263,8 +16272,8 @@
         "startOffset": {
           "required": false,
           "type": "number",
-          "default": 2,
-          "description": "Number of empty cells before the first day."
+          "default": 0,
+          "description": "Number of empty cells before the first day. Without it day 1 sits under Sunday."
         },
         "loading": {
           "required": false,
@@ -16586,6 +16595,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Interactive explorer (click rows, search, or toggle Details / Grid)",
       "id": "j3filebrowser",
       "group": "Documents and media > Files",
       "import": "@j3w1/ui",
@@ -16898,7 +16908,7 @@
       },
       "methods": {},
       "keyboard": "The card is a tab stop (tabindex 0): Enter emits open and Space emits select. Tab then moves to the corner selection J3Checkbox and, when redacted is true, the press-and-hold reveal J3Button (holding Space or Enter reveals the thumbnail only while held; releasing restores redaction).",
-      "accessibility": "Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and set aria-selected true; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and hold the visually hidden word \"Selected\"; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.",
       "purpose": "Represent one financial or trade document with a redaction-safe thumbnail, type badge, parties, masked account, J3Money and J3Status.",
       "usage": "Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.",
       "onPhones": "Hold the eye to reveal a thumbnail. Release to restore redaction.",
@@ -17538,6 +17548,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Open view (click ‹ or › to cycle)",
       "id": "j3lightbox",
       "group": "Documents and media > Viewers",
       "import": "@j3w1/ui",
@@ -18674,6 +18685,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Reading a thread",
       "id": "j3messagelist",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -18905,7 +18917,7 @@
       },
       "examplesTitle": "Square bubble holding interactive actions",
       "states": [
-        "Incoming (#0d0707)",
+        "Incoming",
         "Sent and read",
         "Square (controls)"
       ],
@@ -18919,6 +18931,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Replies and attachments",
       "id": "j3messagebubble",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -19140,6 +19153,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Draft and review states",
       "id": "j3composer",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -19408,7 +19422,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
-      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default \"Search docs\"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger is always named \"Search Ctrl K\", as it reads; title (default \"Search docs\") names only the palette dialog and its field. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Find an app guide by its name or task.",
       "usage": "Keep the current page open until the reader selects a result.",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
@@ -20280,7 +20294,7 @@
       "keyboard": "In block mode, Tab moves through the active header tab (when tabs are provided; ArrowLeft, ArrowRight, Home and End switch tabs with roving tabindex), the header action buttons (wrap, expand/collapse or fullscreen, and copy), the scrolling viewport when lines overflow (or the tabbed pre panel itself with tabindex 0 and an inset 3 px focus ring when tabbed source does not overflow), and the footer fold button on blocks over 20 lines. Inside the header strip, tabs and icon buttons draw a 1 px solid v5 focus ring 3 px inside their edge; Escape closes the fullscreen dialog, before any dialog, drawer or popover around the block, and restores focus to the fullscreen toggle. In inline mode, a copyable chip is one tab stop (Enter and Space copy it; a mouse click never shows a focus ring) drawing a 1 px solid v5 focus ring 2 px outside its edge.",
       "accessibility": "Renders either a framed code block (default) or a compact inline copyable code chip (inline true). Block mode sits on v5 code-surface in a 1 px v5 line frame with a v5 strip header bearing an inset 1-device-pixel v5 title-line rule, language prefix and label in v5 subtle, optional default slot content, optional tablist with aria-controls linking each tab to the role tabpanel pre element via aria-labelledby, optional 3 ch non-selectable line numbers in v5 hint, highlighted lines on v5 selected, wrap toggle (aria-pressed), fold/expand toggle (aria-expanded), native fullscreen dialog toggle (showModal with Escape cancel, native close sync, and focus restore), J3CopyButton forwarding copy and error events, and J3ScrollArea scrolling (horizontal normally, both axes in fullscreen). Blocks over 20 lines fold to 16 lines (328 px, overflow clip) with a fade gradient over the last line only when wrapped and a secondary button toggling Show all N lines and Show less. Inline mode renders a code chip on v5 code-surface with a 1 px v5 inline-frame hairline, 2 px radius, 0.1 em / 0.3 em padding and wbr break opportunities after /, ., _ and -; clicking or pressing Enter or Space copies (preserving drag selection and suppressing copy inside links, buttons or beside an adjacent J3CopyButton), announces Copied or Copy failed in the shared polite status region, and displays a top-layer confirmation popup held for 1.2 s that hides on scroll and fades without moving under reduced motion. Syntax highlighting is loaded lazily through @j3w1/ui/code mapped onto approved v5 syntax roles (with approved general-purpose sky, green, danger and gold roles for Shiki link and diff scopes; never bundling Shiki into the main entry); text, omitted or unknown languages, SSR and environments without Shiki render plain text immediately without flashing stale tokens. Selection follows the provider and defaults to on for content.",
       "purpose": "Present a readable, copyable source example in the Ember palette.",
-      "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
+      "usage": "Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.",
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
         "do": [
@@ -20741,6 +20755,7 @@
         ],
         "notes": []
       },
+      "exampleTitle": "Find and replace",
       "id": "j3editorsearch",
       "group": "Developer tools > Code",
       "import": "@j3w1/ui",
@@ -20982,6 +20997,7 @@
         "keys": [],
         "notes": []
       },
+      "exampleTitle": "Build transcript",
       "id": "j3terminal",
       "group": "Developer tools > Runtime",
       "import": "@j3w1/ui",

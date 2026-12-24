@@ -20,8 +20,7 @@
       "name": {
         "type": "string",
         "required": false,
-        "description": "Name of the displayed item.",
-        "default": "US Dollar Reserve"
+        "description": "Name of the account or instrument. Without it the row shows its code."
       },
       "subtitle": {
         "type": "string",

@@ -221,7 +221,7 @@ test("page map reuses D2-02 legacy-hash tables for section aliases and reverse h
   assert.deepEqual(resolveRouteForV138Hash("#for-agents", pageMap, { routeIndex }), {
     route: pageMap.byId["use-with-agents"],
     path: "/use-with-agents/",
-    hash: "#agent-prompt",
+    hash: "#prompt",
     source: "legacy-hash",
   });
 
@@ -1362,8 +1362,9 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   const img42 = PNG.sync.read(res42.png);
   assert.equal(img42.height, res42.scrollLayerRect.y + res42.scrollLayerRect.height);
 
-  // a5.1 case 3 + a6.4: exact 1-device-row gap at DPR 1 MUST fail belowFoldCovered.
-  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 1 });
+  // a5.1 case 3 + a6.4: exact 1-device-row gap at DPR 1 MUST fail belowFoldCovered. The tiles overlap by 2 px, so
+  // landing 3 px too far leaves one row out.
+  const pageGap = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 3 });
   const resGap = await captureFullScrollablePng(pageGap, {
     rootSelector: "main",
     dpr: 1,
@@ -1374,6 +1375,20 @@ test("A61.3 behavioral replay covers both 42px and 43px DPR 1.25 inner-scroller 
   });
   assert.equal(resGap.belowFoldCovered, false);
   assert.match(resGap.coverageError, /skipped 1 device rows/i);
+
+  // Landing 1 px too far, as Chromium does at 412 px, leaves nothing out, and the joined picture has its full height.
+  const pageLate = makeMockScrollPage({ clipY: 40, clipHeight: 860, scrollHeight: 2675, dpr: 1, jumpOffset: 1 });
+  const resLate = await captureFullScrollablePng(pageLate, {
+    rootSelector: "main",
+    dpr: 1,
+    remaining: () => 10_000,
+    withDeadline,
+    stitchVerticalPngs,
+    PNG,
+  });
+  assert.equal(resLate.belowFoldCovered, true);
+  assert.equal(resLate.coverageError, null);
+  assert.equal(PNG.sync.read(resLate.png).height, 40 + 2675);
 
   // a5.1 case 4: 901 CSS px document in 900 px viewport MUST use fullPage screenshot, NOT single-viewport shortcut.
   const page901 = makeMockScrollPage({

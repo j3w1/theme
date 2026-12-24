@@ -42,7 +42,7 @@ Tap or focus the trigger to read the hint without hovering.
 
 ## States
 
-- Visible (#0d0707)
+- Visible
 - With shortcut
 
 ## Keyboard

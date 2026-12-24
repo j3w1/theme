@@ -146,7 +146,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Present compact data in a stable reading order.",
-    "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",
+    "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
     "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
     "doAndDont": {
       "do": [

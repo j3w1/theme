@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useAttrs, useId, warn, watch, type FunctionalComponent } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import { segmentedDefaults, type J3SegmentedEvents, type J3SegmentedItem, type J3SegmentedProps } from "../metadata/segmented";
 import { useField, useFieldsetDisabled } from "../primitives/field";
+import { numberText } from "../primitives/number";
 import { optionDisabled, optionText, optionValue, SEGMENTED_CMP_KEY, useChoiceFocus } from "../primitives/options";
 import { embeddedScroll } from "../primitives/scroll-bar";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -13,7 +14,6 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<J3SegmentedProps>(), segmentedDefaults);
 const emit = defineEmits<J3SegmentedEvents>();
 const selectable = useSelectable("chrome", () => props.selectable);
-const config = useJ3Config();
 provide(embeddedScroll, true);
 // Inside a J3Field the group takes the field's id, describing line, invalid, required and disabled state and the field's
 // label names it; alone, label names it (#211: one control per J3Field). This is field-control.ts's wiring from #222,
@@ -52,7 +52,7 @@ const isOff = (item: J3SegmentedItem) => wiring.value.disabled || optionDisabled
 const countOf = (item: J3SegmentedItem) => (typeof item === "object" && item !== null && item.count != null ? item.count : undefined);
 const textOf = (item: J3SegmentedItem) => {
   const count = countOf(item);
-  return count == null ? optionText(item) : `${optionText(item)} ${new Intl.NumberFormat(config.value.locale).format(count)}`;
+  return count == null ? optionText(item) : `${optionText(item)} ${numberText(count)}`;
 };
 
 // v1.38 draws the selection as one thumb under the segments that slides between them (measured, absolutely placed, so

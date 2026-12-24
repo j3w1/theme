@@ -226,7 +226,7 @@ export interface J3ReconcileProps {
   left?: J3ReconcileRecord | null;
   /** Counterpart receipt or right-hand record to compare. */
   right?: J3ReconcileRecord | null;
-  /** Match status driving the link line colour, glyph, default note, and actions. */
+  /** Match status driving the link line colour, glyph, default note, and actions. Without it the pair reads as Unmatched and has no default note, so a missing status never claims a match. */
   state?: J3ReconcileState;
   /** Optional reconciliation note; shown in the footer alongside state actions. */
   note?: string;
@@ -247,7 +247,7 @@ export interface J3ReconcileEvents {
 export const reconcileDefaults = {
   left: undefined,
   right: undefined,
-  state: "matched",
+  state: undefined,
   note: undefined,
   loading: false,
   error: undefined,
@@ -258,7 +258,7 @@ export const reconcileMetadata = {
   props: {
     left: { required: false, type: "J3ReconcileRecord | null" },
     right: { required: false, type: "J3ReconcileRecord | null" },
-    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"', default: "matched" },
+    state: { required: false, type: '"matched" | "partial" | "awaiting" | "unmatched"' },
     note: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },
@@ -288,11 +288,13 @@ export const RECONCILE_STATE_MAP: Readonly<Record<J3ReconcileState, J3ReconcileS
   unmatched: { st: "failed", glyph: "✕", label: "Unmatched", cls: "j3-reconcile--unmatched" },
 };
 
+/** The state the app gave, or undefined for a missing or unknown one: the pair then reads as Unmatched without a note. */
+export function knownReconcileState(state: string | undefined): J3ReconcileState | undefined {
+  return state && Object.hasOwn(RECONCILE_STATE_MAP, state) ? state as J3ReconcileState : undefined;
+}
+
 export function resolveReconcileState(state: string | undefined): J3ReconcileStateConfig {
-  if (state && Object.hasOwn(RECONCILE_STATE_MAP, state)) {
-    return RECONCILE_STATE_MAP[state as J3ReconcileState];
-  }
-  return RECONCILE_STATE_MAP.awaiting;
+  return RECONCILE_STATE_MAP[knownReconcileState(state) ?? "unmatched"];
 }
 
 export function reconcileDiff(

@@ -19,7 +19,7 @@ import {
   splitExampleTabs,
   versionDate,
 } from "../site/lib/docs-data.mjs";
-import { buildDetailedRoutes } from "../site/lib/routes.mjs";
+import { COMPONENT_TREE, buildDetailedRoutes } from "../site/lib/routes.mjs";
 
 test("docs-data builds deterministic chrome and page models for every canonical route", async () => {
   const detailed = await buildDetailedRoutes();
@@ -52,6 +52,28 @@ test("docs-data builds deterministic chrome and page models for every canonical 
       assert.equal(c.actions.playgroundHref, undefined);
     }
   }
+});
+
+test("the Components overview's outline starts with its groups and their counts, and Home's leaves out its opening", async () => {
+  const detailed = await buildDetailedRoutes();
+  const { chrome } = await loadDocsData({ detailed });
+  const groups = Map.groupBy(detailed.componentEntries, ({ group }) => group);
+  const { outline } = chrome.components;
+  assert.deepEqual(
+    outline.slice(0, COMPONENT_TREE.length).map(({ label }) => label),
+    COMPONENT_TREE.map(({ name }) => `${name} ${groups.get(name).length}`),
+  );
+  assert.deepEqual(outline.slice(COMPONENT_TREE.length).map(({ id }) => id), ["live-specimens", "all-apis", "theme-tokens", "interaction-rules"]);
+  // The first section of Home has no heading to list.
+  assert.deepEqual(chrome.home.outline.map(({ id }) => id), ["whats-new", "start-here", "try"]);
+});
+
+test("Home names as many pages as search finds", async () => {
+  const detailed = await buildDetailedRoutes();
+  const { searchItems } = await loadDocsData({ detailed });
+  const found = new Set(searchItems.map(({ href }) => href.split(/[#?]/)[0]));
+  const news = detailed.pageText.pages.home.sections.find(({ id }) => id === "whats-new").bullets;
+  assert.ok(news.some((line) => line.startsWith(`Search by task or name across ${found.size} pages.`)), news.join("\n"));
 });
 
 test("sidebar groups match J3SidebarNav contract with real base-prefixed hrefs and full route coverage", async () => {
@@ -184,8 +206,8 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
     assert.equal(data.pages[entry.id].related.gallery, shown.get(entry.title).fullPath, entry.id);
   }
 
-  const index = data.pages.components.sections.at(-1);
-  assert.equal(index.title, "Live specimens");
+  const index = data.pages.components.sections.find((section) => section.title === "Live specimens");
+  assert.ok(index, "the overview links the gallery pages");
   assert.deepEqual(index.links.map(({ label, href }) => [label, href]), galleries.map((r) => [r.title, r.fullPath]));
   assert.ok(index.links.every((link) => link.icon));
 });
@@ -331,6 +353,32 @@ test("one component list sets the order everywhere: complete, without duplicates
   assert.deepEqual(only(buildReadingOrder(detailed)), ids, "Previous and Next");
   assert.deepEqual(only(buildSearchItems(detailed).map(({ value }) => value)), ids, "search");
   assert.deepEqual(only(detailed.orderedRoutes.map(({ id }) => id)), ids, "llms.txt and the Markdown twins");
+});
+
+test("the Icons page lists each icon the kit draws once, with search words in three languages for every tagged one", async () => {
+  const read = async (path) => JSON.parse(await readText(path));
+  const [listed, paths, glyphs, brands, display] = await Promise.all([
+    read("site/.vitepress/theme/pages/icons.json"),
+    read("packages/ui/src/icons/paths.json"),
+    read("packages/ui/src/icons/glyphs.json"),
+    readText("packages/ui/src/icons/brand-registry.ts"),
+    import("../packages/ui/src/metadata/display.ts"),
+  ]);
+  const drawn = new Set([
+    "j3w1",
+    ...Object.keys(paths),
+    ...Object.keys(glyphs.line),
+    ...Object.keys(glyphs.role).map((name) => `rm-${name}`),
+    ...[...Object.keys(glyphs.status), ...Object.keys(display.STATUS_GLYPHS)].map((name) => `sg-${name}`),
+    ...brands.match(/KNOWN_BRANDS =\s*"([^"]+)"/)[1].split("|").filter(Boolean),
+  ]);
+  assert.deepEqual(listed.map(({ name }) => name).sort(), [...drawn].sort());
+  for (const { name, set, en, es, zh } of listed) {
+    assert.match(set, /^(?:platform|work|interface)$/, name);
+    assert.ok([en, es, zh].every(Boolean) || ![en, es, zh].some(Boolean), `${name} has words in all three languages or none`);
+  }
+  const carton = listed.find(({ name }) => name === "carton");
+  for (const word of ["box", "caja", "纸箱"]) assert.ok(`${carton.en} ${carton.es} ${carton.zh}`.includes(word), word);
 });
 
 test("every example has one script block, so its Script tab is complete", async () => {

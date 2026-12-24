@@ -22,4 +22,5 @@ createApp(() => h(J3Provider, null, () => h("div", { style: "display:grid;gap:16
   ]),
   h(J3Select, { id: "long", label: "Branch", options: Array.from({ length: 80 }, (_, n) => "Branch " + n),
     modelValue: branch.value, "onUpdate:modelValue": (value: typeof model.value) => { branch.value = value; } }),
+  h(J3Select, { id: "counted", label: "Status", options: [{ label: "Open", count: 12 }, { label: "Closed", count: 3 }] }),
 ]))).mount(host);

@@ -70,7 +70,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `code` | `string` | No | `"USD"` | Short identifier shown beside the value. |
-| `name` | `string` | No | `"US Dollar Reserve"` | Name of the displayed item. |
+| `name` | `string` | No | — | Name of the account or instrument. Without it the row shows its code. |
 | `subtitle` | `string` | No | — | Supporting text beneath the title. |
 | `amount` | `number` | No | `0` | Numeric amount in the selected currency. |
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
