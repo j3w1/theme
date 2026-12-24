@@ -22,6 +22,17 @@ const columns: J3TableColumn[] = [
         </J3Table>
       </div>
     </div>
+    <div class="docs-state-unit">
+      <small>Clickable hover (#0d0707 lift)</small>
+      <div class="docs-state-render docs-state-render--hover">
+        <J3Table class="hug" label="Clickable rows" :columns="columns" :rows="[{ id: 'R15', label: 'Packing slips', count: 8 }]">
+          <template #cell="{ column, row, value }">
+            <J3Checkbox v-if="typeof column === 'object' && column.key === 'pick'" :model-value="false" :label="String(row.id)" />
+            <template v-else>{{ value }}</template>
+          </template>
+        </J3Table>
+      </div>
+    </div>
   </StateGrid>
 </template>
 
