@@ -1,7 +1,7 @@
 <script lang="ts">
 import { defineComponent, h, mergeProps, useId, warn, type PropType } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
-import { externalLinkArrow } from "../primitives/external-link";
+import { EXTERNAL_LINK_SUFFIX, externalLinkArrow } from "../primitives/external-link";
 import { routeLink, type J3RouteLocation } from "../primitives/route-link";
 
 export type { J3LinkProps, J3RouteLocation } from "../metadata/link";
@@ -89,7 +89,7 @@ export default /* @__PURE__ */ defineComponent({
       const children = [
         h("span", { class: "j3-link-label" }, [h("span", { class: "j3-link-ink" }, text)]),
         external ? externalLinkArrow("j3-link-out") : null,
-        external ? h("span", { class: "j3-link-sr", id: describe ? noteId : undefined, "aria-hidden": describe ? "true" : undefined }, fallback + " (opens in a new tab)") : null,
+        external ? h("span", { class: "j3-link-sr", id: describe ? noteId : undefined, "aria-hidden": describe ? "true" : undefined }, fallback + EXTERNAL_LINK_SUFFIX) : null,
       ].filter(child => child != null);
       // A disabled link keeps its place and look but has no destination, so it takes no focus and does nothing.
       return h("a", mergeProps(forwarded, {
