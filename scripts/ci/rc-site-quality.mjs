@@ -176,6 +176,9 @@ async function restrictContextOrigin(ctx, allowedOrigin, remaining) {
   );
 }
 
+// Findings for which v1.38's own values are recorded too: its design may be the reason.
+const COMPARED_FAULTS = Object.freeze(["white-mass", "body-colour", "prose", "overflow"]);
+
 // Run all applicable A61.2 core-suite assertions on the ALREADY-LOADED site page.
 // These components show themselves only after a press, so the states check presses the page's example buttons for them.
 export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox"]);
@@ -533,7 +536,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           return out;
         };
         const floaters = [...document.querySelectorAll("button, a[href]")].filter((el) => {
-          if (!visible(el)) return false;
+          // A skip link is clipped to nothing until it has the focus.
+          if (!visible(el) || undrawn(el)) return false;
           if (el.closest("[popover]:popover-open, dialog[open], [role='dialog'], [role='menu'], [role='listbox']")) return false;
           return hasFloatingAncestor(el) && paints(el);
         });
@@ -542,6 +546,9 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const fr = cut(f, f.getBoundingClientRect());
           for (const run of textRuns) {
             if (f.contains(run.el) || run.el.contains(f)) continue;
+            // A counter placed on the button it counts for: both sit in one small floating box.
+            const badge = run.el.parentElement === f.parentElement && /absolute/.test(getComputedStyle(run.el).position) ? f.parentElement : null;
+            if (badge && /absolute|fixed|sticky/.test(getComputedStyle(badge).position)) continue;
             const ov = intersect(fr, cut(run.el, run.rect));
             if (ov && ov.w >= 2 && ov.h >= 2) {
               collisions.push({ floater: String(f.getAttribute("class") || f.tagName.toLowerCase()).slice(0, 50), text: run.node.textContent.trim().slice(0, 24), w: Number(ov.w.toFixed(1)), h: Number(ov.h.toFixed(1)) });
@@ -1244,6 +1251,12 @@ export async function runRcSiteQuality(options) {
                       PNG,
                     });
                     refRequestsClean("v1.38");
+                    // What v1.38 itself gives for a finding that may come from its design, so that a person can rule on it.
+                    const asked = COMPARED_FAULTS.filter((id) => routeCoreFaults.some((f) => f.check === id && f.width === width));
+                    if (asked.length) {
+                      const own = await runCoreSuiteProbes(refPage, route, asked.map((id) => ({ id })), { themeVersion, paletteHexes, remaining });
+                      routeMetrics[viewName].v138 = { asked, faults: own.faults, metrics: own.metrics };
+                    }
                     if (!refShot.belowFoldCovered || refShot.coverageError) {
                       pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });
                       continue;
