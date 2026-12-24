@@ -72,7 +72,7 @@ portability:
     - Qt a row of QToolButtons; the current one checked and styled with the selection fill.
     - "Terminal UI: page numbers on one line; the current number inverted."
 fixtures: [FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [table, data-table, link, button]
+related: [table, data-table, button]
 specimens: [filterable-table]
 keywords: [pagination, pages, paging, previous, next, current page, results]
 sources: [j3w1-web]

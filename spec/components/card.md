@@ -80,7 +80,7 @@ portability:
     - Qt QFrame with a StyledPanel shape; selectable cards through QListView with a delegate.
     - "Terminal UI: a single-line box; the selected card inverted."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [list, link, button, table]
+related: [list, button, table]
 specimens: [settings-panel, filterable-table]
 keywords: [card, panel, tile, link card, selectable, option, article]
 sources: [j3w1-web]

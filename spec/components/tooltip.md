@@ -73,7 +73,7 @@ portability:
     - Qt QToolTip stylesheet; border and background from the tokens; no rounded corners.
     - "Terminal UI: the description in the status line while the control is focused."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-OVERFLOW, FX-STATE-MATRIX]
-related: [icon-button, popover, toolbar, menu]
+related: [popover, toolbar, menu]
 specimens: [i3-window-frame, filterable-table]
 keywords: [tooltip, hint, description, shortcut, hover, popover]
 sources: [j3w1-web]

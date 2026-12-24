@@ -44,7 +44,7 @@ portability:
     - GTK4 and Qt have no page chrome to skip; the pattern does not apply and hosts record it.
     - "Terminal UI: does not apply; keyboard focus starts in the content."
 fixtures: [FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [link, sidebar-nav, toolbar]
+related: [sidebar-nav, toolbar]
 specimens: [settings-panel, admin-form]
 keywords: [skip link, skip to content, bypass blocks, keyboard, landmark, main]
 sources: [j3w1-web]

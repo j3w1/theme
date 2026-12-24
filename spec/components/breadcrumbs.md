@@ -70,7 +70,7 @@ portability:
     - Qt a QHBoxLayout of QLabels with rich-text links; the current level plain.
     - "Terminal UI: the trail as one line; the current level in the bright colour; slashes in the muted colour."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-STATE-MATRIX]
-related: [link, sidebar-nav, pagination, tree]
+related: [sidebar-nav, pagination, tree]
 specimens: [settings-panel, filterable-table]
 keywords: [breadcrumb, trail, path, hierarchy, navigation, current page, ellipsis]
 sources: [j3w1-web]
