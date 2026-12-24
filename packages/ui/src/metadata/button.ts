@@ -18,6 +18,8 @@ export interface J3ButtonProps {
 export interface J3ButtonSlots {
   default?(): unknown;
   icon?(): unknown;
+  /** A registered J3PlatformMark, drawn before the icon. */
+  mark?(): unknown;
 }
 
 export interface J3ButtonEvents {
@@ -46,7 +48,7 @@ export const buttonMetadata = {
     icon: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
-  slots: { default: { props: [] }, icon: { props: [] } },
+  slots: { default: { props: [] }, icon: { props: [] }, mark: { props: [] } },
   events: { click: { payload: ["event: MouseEvent"] } },
   methods: { focus: { parameters: [], returns: "void" } },
 } satisfies ComponentMetadata<J3ButtonProps, J3ButtonSlots, J3ButtonEvents, J3ButtonMethods>;
