@@ -19,10 +19,31 @@ const phone = ref(false);
 const balance = ref<HTMLElement>();
 let narrow: MediaQueryList | undefined;
 const actionButtons = () => [...balance.value?.querySelectorAll<HTMLElement>('[data-j3-cmp="J3QuickActions"] button') ?? []];
+
+/* While the row stands at the bottom, the scrolling page keeps that much room free, so a focused control never ends
+   behind it (A508). Not while the row itself has the focus: the page would then scroll at every step within it. */
+let row: HTMLElement | undefined;
+let scroller: HTMLElement | undefined;
+let rowSize: ResizeObserver | undefined;
+const keepClear = (focus: EventTarget | null = document.activeElement) => {
+  if (!scroller) return;
+  const clear = row && !(focus instanceof Node && row.contains(focus));
+  scroller.style.scrollPaddingBottom = clear ? `${row!.offsetHeight + 4}px` : "";
+};
+const watchRow = () => {
+  rowSize?.disconnect();
+  scroller ??= balance.value?.closest<HTMLElement>(".j3-scroll-area-viewport") ?? undefined;
+  row = balance.value?.querySelector<HTMLElement>(':scope > [data-j3-cmp="J3QuickActions"]') ?? undefined;
+  keepClear();
+  if (!row) return;
+  rowSize = new ResizeObserver(() => keepClear());
+  rowSize.observe(row, { box: "border-box" });
+};
 const syncPhone = async () => {
   const focused = actionButtons().findIndex((button) => button === document.activeElement);
   phone.value = narrow?.matches ?? false;
   await nextTick();
+  watchRow();
   if (focused >= 0) actionButtons()[focused]?.focus({ preventScroll: true });
 };
 onMounted(() => {
@@ -30,7 +51,12 @@ onMounted(() => {
   void syncPhone();
   narrow.addEventListener("change", syncPhone);
 });
-onUnmounted(() => narrow?.removeEventListener("change", syncPhone));
+onUnmounted(() => {
+  narrow?.removeEventListener("change", syncPhone);
+  rowSize?.disconnect();
+  row = undefined;
+  keepClear();
+});
 
 const amount = ref(10000);
 const from = ref("USD");
@@ -97,7 +123,7 @@ const days = [
 <template>
   <DocPageTemplate :model="model" related="links" class="docs-finance">
     <template #section-balance-and-privacy>
-      <div ref="balance" class="docs-balance">
+      <div ref="balance" class="docs-balance" @focusin="keepClear($event.target)" @focusout="keepClear($event.relatedTarget)">
         <div class="docs-panels">
           <J3BalanceHero
             label="Treasury balance"

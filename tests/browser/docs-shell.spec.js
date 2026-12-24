@@ -1360,13 +1360,66 @@ test(
     const middle = await articleTop(page);
     await section.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
     await expect.poll(() => articleTop(page)).toBeGreaterThan(middle);
-    await expect.poll(bottom).toBe(0);
     const [row, own] = await Promise.all([section.locator(".docs-panels").boundingBox(), bar.boundingBox()]);
     expect(row.y + row.height).toBeLessThanOrEqual(own.y);
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(bar).toHaveCount(1);
     await expect(footer.locator('[data-j3-cmp="J3QuickActions"]')).toHaveCount(1);
+  },
+);
+
+test(
+  "keyboard focus never ends behind the finance page's quick actions on a phone",
+  scope(["pattern-finance"], "Tab and Shift+Tab through the section at 412 and 320 px; the scrolling area's bottom scroll-padding on a phone, at 1440 px and on another page."),
+  async ({ page }) => {
+    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    // The focused control of the section: whether the row covers all of it, or null once the focus is in the row.
+    const focused = () => page.evaluate(() => {
+      const row = document.querySelector('[data-j3-cmp="J3QuickActions"]');
+      const active = document.activeElement;
+      if (row.contains(active)) return null;
+      const [own, over] = [active.getBoundingClientRect(), row.getBoundingClientRect()];
+      return { inside: Boolean(active.closest(".docs-balance")), covered: own.top >= over.top && own.bottom <= over.bottom };
+    });
+    for (const width of [412, 320]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(`${origin}finance-patterns/`, { waitUntil: "networkidle" });
+      await expect(page.locator(".j3-balance-hero-footer")).toHaveCount(0);
+      const height = await bar.evaluate((el) => el.offsetHeight);
+      await expect(article(page)).toHaveCSS("scroll-padding-bottom", `${height + 4}px`);
+
+      await page.locator(".j3-balance-hero-eye").focus();
+      let forwards = 0;
+      for (; forwards < 40; forwards++) {
+        await page.keyboard.press("Tab");
+        const now = await focused();
+        if (!now) break;
+        expect(now).toEqual({ inside: true, covered: false });
+      }
+      expect(forwards).toBeGreaterThan(2);
+      expect(forwards).toBeLessThan(40);
+
+      // Within the row the page stays where it is.
+      const top = await articleTop(page);
+      await page.keyboard.press("Tab");
+      expect(await focused()).toBeNull();
+      expect(await articleTop(page)).toBe(top);
+
+      await page.keyboard.press("Shift+Tab");
+      for (let back = 0; back < forwards; back++) {
+        await page.keyboard.press("Shift+Tab");
+        expect(await focused()).toEqual({ inside: true, covered: false });
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(article(page)).toHaveCSS("scroll-padding-bottom", "auto");
+    await page.setViewportSize({ width: 412, height: 700 });
+    await expect(article(page)).not.toHaveCSS("scroll-padding-bottom", "auto");
+    await page.locator(".docs-next-links a").first().click();
+    await expect(page).not.toHaveURL(/finance-patterns/);
+    await expect(bar).toHaveCount(0);
+    await expect(article(page)).toHaveCSS("scroll-padding-bottom", "auto");
   },
 );
 

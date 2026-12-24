@@ -59,7 +59,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3QuickActionItem[]` | No | — | Actions with an id, label and icon. Each can be disabled independently. |
-| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. |
+| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `label` | `string` | No | `"Quick actions"` | Visible or accessible name of the control. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

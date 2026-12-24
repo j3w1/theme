@@ -14491,7 +14491,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls."
+          "description": "Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it."
         },
         "disabled": {
           "required": false,
