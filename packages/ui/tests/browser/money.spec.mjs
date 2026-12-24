@@ -475,17 +475,18 @@ test("#598: J3CashFlow's totals stay inside a card narrower than they are, with 
     expect(scrolling.map(item => item.name)).toEqual(text === "200%" ? ["ltr 64", "rtl 64"] : []);
     expect(scrolling.filter(item => !item.totals[2].codeTooWide)).toEqual([]);
     expect(on).toEqual(off);
-    const stops = [];
-    for (let i = 0; i < 100; i += 1) {
-      await page.keyboard.press("Tab");
-      const stop = await page.evaluate(() => document.activeElement?.closest("#money-totals") && [[...document.querySelectorAll("#money-totals *")].indexOf(document.activeElement),
-        document.activeElement.closest(".room").dataset.name, document.activeElement.matches(".j3-money-val")]);
-      if (!stop || stops.some(([index]) => index === stop[0])) break;
-      stops.push(stop);
+    // At a normal width nothing scrolls, so the period is the only stop: no amount takes one.
+    for (const dir of ["ltr", "rtl"]) {
+      const room = page.locator(`#money-totals .room[data-name="${dir} 480"]`), stops = [];
+      await room.evaluate(el => { el.tabIndex = -1; el.focus(); });
+      for (let i = 0; i < 10; i += 1) {
+        await page.keyboard.press("Tab");
+        const stop = await room.evaluate(el => el.contains(document.activeElement) ? document.activeElement.classList[0] : null);
+        if (!stop) break;
+        stops.push(stop);
+      }
+      expect(stops).toEqual(["j3-cash-flow-col"]);
     }
-    const normal = stops.filter(([, name]) => name.endsWith(" 480"));
-    expect(normal.length, "tab stops reached at a normal width").toBeGreaterThan(1);
-    expect(normal.filter(([,, amount]) => amount)).toEqual([]);
   }
 });
 
