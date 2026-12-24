@@ -223,7 +223,7 @@ test(
 );
 
 test(
-  "a wide J3Gauge centres its bar on the label and keeps the marker text's space under the whole row (A309)",
+  "a wide J3Gauge centres its bar on the label and grows only when the marker text needs it (A309, A323)",
   verification({
     component: "j3gauge",
     category: "structure",
@@ -234,33 +234,39 @@ test(
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const root = await fixture(page);
-    const measure = () => root.locator("#gauge-ahead").evaluate((el) => {
+    const measure = (id) => root.locator(id).evaluate((el) => {
       const box = (name) => el.querySelector(`.j3-gauge-${name}`).getBoundingClientRect();
       const [row, info, track, cap, value] = ["row", "info", "track", "mark-cap", "val"].map(box);
       const middle = (r) => r.top + r.height / 2;
       return {
         beside: track.left > info.right && track.right < value.left,
         offCentre: Math.abs(middle(track) - middle(info)),
-        space: row.bottom - info.bottom,
+        extra: row.height - info.height,
         gap: cap.top - track.bottom,
         cap: cap.height,
-        inside: cap.bottom <= row.bottom,
+        room: row.bottom - cap.bottom,
       };
     });
-    const normal = await measure();
-    expect(normal.beside).toBe(true);
-    expect(normal.offCentre).toBeLessThan(0.51);
-    expect(normal.space).toBeCloseTo(20, 1);
-    expect(normal.gap).toBeCloseTo(6, 1);
+    const check = async () => {
+      // A short marker text fits, so the row is the label plus v1.38's 20 px.
+      const short = await measure("#gauge-ahead");
+      expect(short.beside).toBe(true);
+      expect(short.offCentre).toBeLessThan(0.51);
+      expect(short.extra).toBeCloseTo(20, 1);
+      expect(short.gap).toBeCloseTo(6, 1);
+      expect(short.room).toBeGreaterThanOrEqual(0);
 
-    // The marker text wraps at 200% text, and the space grows by the lines it needs (A123).
+      // A long one wraps to several lines. The row grows, the bar stays centred and the text stays inside.
+      const long = await measure("#gauge-center-cap");
+      expect(long.beside).toBe(true);
+      expect(long.cap).toBeGreaterThan(40);
+      expect(long.offCentre).toBeLessThan(0.51);
+      expect(long.extra).toBeGreaterThan(21);
+      expect(long.room).toBeGreaterThan(-0.51);
+    };
+    await check();
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-    const large = await measure();
-    expect(large.beside).toBe(true);
-    expect(large.offCentre).toBeLessThan(0.51);
-    expect(large.cap).toBeGreaterThan(50);
-    expect(large.space).toBeCloseTo(6 + large.cap, 1);
-    expect(large.inside).toBe(true);
+    await check();
   },
 );
 

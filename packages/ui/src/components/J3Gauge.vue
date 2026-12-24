@@ -264,15 +264,6 @@ export default /* @__PURE__ */ defineComponent({
                       row.displayVal,
                     ],
                   ),
-                  // Keeps the marker text's space free under a wide row (A309); CSS draws the hidden copy that sizes it.
-                  row.hasMarkerCap
-                    ? h("span", {
-                        class: "j3-gauge-mark-room",
-                        style: { "--_j3-cap-max": capMaxWidth },
-                        "data-text": row.markerLabel,
-                        "aria-hidden": "true",
-                      })
-                    : null,
                 ],
               );
             }),
