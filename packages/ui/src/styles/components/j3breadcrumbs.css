@@ -77,10 +77,10 @@
     .j3-breadcrumbs .j3-breadcrumbs-link:hover { --_j3-breadcrumbs-ink: var(--color-v5-link); }
   }
   @media (forced-colors: active) {
-    /* Forced colours drop gradients, so the strip becomes a real underline in the link's LinkText. */
+    /* Forced colours drop gradients, so the strip becomes a real underline in LinkText. */
     .j3-breadcrumbs .j3-breadcrumbs-link {
       background-image: none;
-      text-decoration: underline;
+      text-decoration: underline LinkText;
       text-decoration-thickness: 1px;
       text-underline-offset: 0.24em;
     }
