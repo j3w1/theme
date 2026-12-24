@@ -115,11 +115,8 @@
   .j3-select > .j3-select-popup > .j3-popover-panel:not([data-sheet]) { padding: var(--v5-size-space-2); }
   .j3-select .j3-popover-panel:not([data-sheet]) .j3-scroll-area-viewport { max-height: min(240px, 48dvh); }
   .j3-select .j3-select-search {
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    flex: none;
     padding: var(--v5-size-space-4);
-    background: var(--color-v5-canvas);
   }
   .j3-select [data-sheet] .j3-select-search { padding-inline: 0; }
   .j3-select .j3-select-filter {
@@ -152,7 +149,6 @@
     color: var(--color-v5-heading);
     user-select: text;
   }
-  .j3-select .j3-select-search + [role="listbox"] > .j3-select-option { scroll-margin-top: 42px; }
   /* The last row's hanging letters end with the list, so they never make it scroll. */
   .j3-select .j3-popover-panel [role="listbox"] { overflow: clip; }
   .j3-select .j3-select-option {

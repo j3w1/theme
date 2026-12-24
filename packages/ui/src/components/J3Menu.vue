@@ -3,13 +3,14 @@ import { computed, defineComponent, inject, nextTick, onMounted, onUnmounted, pr
 import { selectionKey, useJ3Config, useSelectable } from "../config";
 import { provideField } from "../primitives/field";
 import { embeddedScroll } from "../primitives/scroll-bar";
-import { headOf, popupAnchorKey, popupPlacementAnchorKey } from "../primitives/popup";
+import { headOf, popupAnchorKey, popupOwnScrollKey, popupPlacementAnchorKey } from "../primitives/popup";
 import { linkAttrs, type J3LinkAttrs } from "../primitives/url";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
 import J3Kbd from "./J3Kbd.vue";
 import J3Match from "./J3Match.vue";
 import J3Popover from "./J3Popover.vue";
+import J3ScrollArea from "./J3ScrollArea.vue";
 import J3SearchField from "./J3SearchField.vue";
 import { matches } from "../metadata/display";
 import {
@@ -34,6 +35,7 @@ const parentPlacementAnchor = inject(popupPlacementAnchorKey, null);
 provide(embeddedScroll, true);
 provide(selectionKey, selectable);
 provide(popupAnchorKey, resolveMenuTrigger);
+provide(popupOwnScrollKey, true);
 provide(popupPlacementAnchorKey, parentPlacementAnchor);
 // Isolate custom trigger slot descendants from J3Menu's embedded-scroll, chrome-default, and opener-anchor scopes.
 const TriggerSlotScope = defineComponent({
@@ -191,9 +193,8 @@ function revealItem(target: HTMLElement | null | undefined) {
     height = tRect.height;
   }
   const bottom = top + height;
-  const stickyTop = body.value?.querySelector<HTMLElement>(".j3-menu-search")?.offsetHeight ?? 0;
-  if (top - stickyTop < viewport.scrollTop) {
-    viewport.scrollTop = Math.max(0, top - stickyTop);
+  if (top < viewport.scrollTop) {
+    viewport.scrollTop = Math.max(0, top);
   } else if (bottom > viewport.scrollTop + viewHeight) {
     viewport.scrollTop = bottom - viewHeight;
   }
@@ -580,68 +581,70 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
       </template>
       <template #default="{ close }">
         <PanelContentScope>
-          <div ref="body" class="j3-menu-body">
-            <div v-if="showFilter" class="j3-menu-search" @keydown="onFilterKeydown">
-              <J3SearchField
-                v-model="query"
-                label="Filter options"
-                :count="rows.length"
-                :selectable="selectable"
-                :aria-controls="controls"
-                autocomplete="off"
-              />
-            </div>
-            <div
-              v-if="rows.length"
-              :id="menuId"
-              ref="list"
-              class="j3-menu-list"
-              role="menu"
-              :aria-label="menuLabel"
-            >
-              <template v-for="row in rows" :key="row.key">
-                <div v-if="row.kind === 'divider'" role="separator" class="j3-menu-divider" />
-                <component
-                  v-else
-                  :is="row.link ? 'a' : 'button'"
-                  :type="row.link ? undefined : 'button'"
-                  :href="row.link?.href"
-                  :target="row.link?.external ? '_blank' : undefined"
-                  :rel="row.link?.external ? 'noopener noreferrer' : undefined"
-                  role="menuitem"
-                  :disabled="row.item.disabled"
-                  :aria-disabled="row.item.disabled ? 'true' : undefined"
-                  :aria-label="hasQuery && !slots.item ? row.item.label : undefined"
-                  v-bind="row.item.checked ? currentAttr : undefined"
-                  :aria-haspopup="row.item.submenu ? 'menu' : undefined"
-                  :tabindex="row.enabledIndex === cursor ? 0 : -1"
-                  :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
-                  @click="onItemClick($event, row, close)"
-                  @focus="onItemFocus(row)"
-                  @keydown="onItemKeydown($event, row.enabledIndex, Boolean(row.link))"
-                >
-                  <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
-                    <J3Icon v-if="row.item.checked" name="check" :size="14" />
-                    <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
-                  </span>
-                  <span class="j3-menu-label">
-                    <slot name="item" :item="row.item" :disabled="Boolean(row.item.disabled)">
-                      <J3Match v-if="hasQuery" :text="row.item.label" :query="query" :selectable="selectable" />
-                      <template v-else>{{ row.item.label }}</template>
-                    </slot>
-                  </span>
-                  <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
-                  <span v-if="row.item.keys?.length" class="j3-menu-keys">
-                    <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
-                  </span>
-                  <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
-                    <J3Icon name="right" :size="12" />
-                  </span>
-                </component>
-              </template>
-            </div>
-            <span v-else class="j3-menu-empty" role="status">No matches</span>
+          <div v-if="showFilter" class="j3-menu-search" @keydown="onFilterKeydown">
+            <J3SearchField
+              v-model="query"
+              label="Filter options"
+              :count="rows.length"
+              :selectable="selectable"
+              :aria-controls="controls"
+              autocomplete="off"
+            />
           </div>
+          <J3ScrollArea :label="menuLabel">
+            <div ref="body" class="j3-menu-body">
+              <div
+                v-if="rows.length"
+                :id="menuId"
+                ref="list"
+                class="j3-menu-list"
+                role="menu"
+                :aria-label="menuLabel"
+              >
+                <template v-for="row in rows" :key="row.key">
+                  <div v-if="row.kind === 'divider'" role="separator" class="j3-menu-divider" />
+                  <component
+                    v-else
+                    :is="row.link ? 'a' : 'button'"
+                    :type="row.link ? undefined : 'button'"
+                    :href="row.link?.href"
+                    :target="row.link?.external ? '_blank' : undefined"
+                    :rel="row.link?.external ? 'noopener noreferrer' : undefined"
+                    role="menuitem"
+                    :disabled="row.item.disabled"
+                    :aria-disabled="row.item.disabled ? 'true' : undefined"
+                    :aria-label="hasQuery && !slots.item ? row.item.label : undefined"
+                    v-bind="row.item.checked ? currentAttr : undefined"
+                    :aria-haspopup="row.item.submenu ? 'menu' : undefined"
+                    :tabindex="row.enabledIndex === cursor ? 0 : -1"
+                    :class="['j3-menu-item', { 'j3-menu-item--danger': row.item.danger }]"
+                    @click="onItemClick($event, row, close)"
+                    @focus="onItemFocus(row)"
+                    @keydown="onItemKeydown($event, row.enabledIndex, Boolean(row.link))"
+                  >
+                    <span v-if="hasLead" class="j3-menu-icon" aria-hidden="true">
+                      <J3Icon v-if="row.item.checked" name="check" :size="14" />
+                      <J3Icon v-else-if="row.item.icon" :name="row.item.icon" :size="14" />
+                    </span>
+                    <span class="j3-menu-label">
+                      <slot name="item" :item="row.item" :disabled="Boolean(row.item.disabled)">
+                        <J3Match v-if="hasQuery" :text="row.item.label" :query="query" :selectable="selectable" />
+                        <template v-else>{{ row.item.label }}</template>
+                      </slot>
+                    </span>
+                    <small v-if="typeof row.item.count === 'number' && Number.isFinite(row.item.count)" class="j3-menu-count">{{ formatCount(row.item.count) }}</small>
+                    <span v-if="row.item.keys?.length" class="j3-menu-keys">
+                      <J3Kbd v-for="(keyName, ki) in row.item.keys" :key="ki">{{ keyName }}</J3Kbd>
+                    </span>
+                    <span v-if="row.item.submenu" class="j3-menu-submenu" aria-hidden="true">
+                      <J3Icon name="right" :size="12" />
+                    </span>
+                  </component>
+                </template>
+              </div>
+              <span v-else class="j3-menu-empty" role="status">No matches</span>
+            </div>
+          </J3ScrollArea>
         </PanelContentScope>
       </template>
     </J3Popover>

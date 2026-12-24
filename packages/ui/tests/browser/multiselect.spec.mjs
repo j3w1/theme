@@ -334,3 +334,34 @@ test.describe("coarse pointer", () => {
     await expect(trigger).toBeFocused();
   });
 });
+
+for (const kind of ["multiselect", "select"]) {
+  test(`the ${kind} filter stays put while only the rows scroll`, verification({
+    component: "j3multiselect", category: "reflow", states: ["open"], variants: ["searchable"],
+    note: "Chromium layout of a long anchored list (#586): the filter is outside the scroller, which keeps its scrolling to itself.",
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(async (value) => {
+      const { renderWidth } = await import("/tests/browser/multiselect.ts");
+      renderWidth(value, Array.from({ length: 80 }, (_, n) => "Branch " + n));
+      await document.fonts.ready;
+    }, kind);
+    await page.locator("#width").click();
+    const panel = page.locator(".j3-popover-panel");
+    const viewport = panel.locator(":scope > .j3-scroll-area > .j3-scroll-area-viewport");
+    const filter = panel.locator(":scope > .j3-select-search");
+    await expect(filter).toBeVisible();
+    await expect(viewport).toHaveCSS("overscroll-behavior-y", "contain");
+    const before = await filter.boundingBox();
+    await viewport.evaluate(el => { el.scrollTop = 300; });
+    await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBe(300);
+    expect(await filter.boundingBox()).toEqual(before);
+    expect((await viewport.boundingBox()).y).toBeGreaterThanOrEqual(before.y + before.height - 0.01);
+    // From the filter, the arrow keys still bring the first row back into view.
+    await page.getByRole("textbox", { name: "Filter options" }).press("ArrowDown");
+    const row = await panel.locator('[role="option"]:focus').boundingBox();
+    const box = await viewport.boundingBox();
+    expect(row.y).toBeGreaterThanOrEqual(box.y - 0.5);
+    expect(row.y + row.height).toBeLessThanOrEqual(box.y + box.height + 0.5);
+  });
+}
