@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { withBase } from "vitepress";
-import { J3Button, J3Code, J3ErrorState, J3NumberField, J3Segmented, J3Select, J3Skeleton, J3Switch, J3TextField } from "@j3w1/ui";
+import { J3Button, J3Code, J3ErrorState, J3Icon, J3NumberField, J3Segmented, J3Select, J3Skeleton, J3Switch, J3TextField } from "@j3w1/ui";
 import { buildControls, templateOf, writeProps } from "../../../lib/playground.mjs";
 import type { DocPageModel } from "../types";
 import ArrowLinks from "../components/ArrowLinks.vue";
@@ -36,20 +36,39 @@ const code = computed(() => {
   const source = writeProps(shown.value.source, shown.value.name, playground);
   return format.value === "Template" ? templateOf(source) : source;
 });
-const changed = computed(() => Object.keys(playground));
+/* The changed props, the latest last. */
+const changed = ref<string[]>([]);
+const status = computed(() => {
+  const prop = changed.value.at(-1);
+  if (!prop) return "Runs Vue · local example";
+  const value = playground[prop];
+  return `${prop} → ${value === undefined || value === "" ? "empty" : value}`;
+});
+
+/* "loadingLabel" reads "Loading Label" beside its control. */
+const labelOf = (prop: string) => prop.replace(/([A-Z])/g, " $1").replace(/^./, (first) => first.toUpperCase());
 
 function clear() {
   for (const key of Object.keys(playground)) delete playground[key];
+  changed.value = [];
 }
 function reset() {
   clear();
+  all.value = false;
+  format.value = "Template";
   revision.value += 1;
 }
 
 const valueOf = (control: Control) => (Object.hasOwn(playground, control.name) ? playground[control.name] : control.initial) as Value;
 function change(control: Control, value: Value) {
-  if (value === control.initial || (value === "" && control.initial === undefined)) delete playground[control.name];
-  else playground[control.name] = value;
+  const others = changed.value.filter((name) => name !== control.name);
+  if (value === control.initial || (value === "" && control.initial === undefined)) {
+    delete playground[control.name];
+    changed.value = others;
+  } else {
+    playground[control.name] = value;
+    changed.value = [...others, control.name];
+  }
 }
 const pick = (control: Control, value: string) => change(control, value === "true" ? true : value === "false" ? false : value);
 
@@ -98,23 +117,23 @@ onBeforeUnmount(clear);
       <J3ErrorState v-if="error" title="Example unavailable" :message="error" retry @retry="load" />
       <div v-else-if="shown" class="docs-play">
         <div class="docs-play-bar">
-          <strong>{{ shown.name }}</strong>
-          <J3Button :disabled="!changed.length" @click="reset">Reset</J3Button>
+          <span><strong>{{ shown.name }}</strong> · interactive props playground</span>
+          <J3Button @click="reset">Reset</J3Button>
         </div>
         <div :key="`${shown.name}-${revision}`" class="docs-play-view">
           <component :is="example" v-bind="examplePropsFor(shown.name)" />
         </div>
-        <div v-if="controls.length" class="docs-play-controls">
+        <div v-if="controls.length" :key="revision" class="docs-play-controls">
           <template v-for="control in controls" :key="`${shown.name}-${control.name}`">
             <J3Switch
               v-if="control.kind === 'switch'"
-              :label="control.name"
+              :label="labelOf(control.name)"
               :model-value="Boolean(valueOf(control))"
               @update:model-value="change(control, $event)"
             />
             <J3Select
               v-else-if="control.kind === 'select'"
-              :label="control.name"
+              :label="labelOf(control.name)"
               :options="control.options"
               placeholder="Not set"
               :model-value="valueOf(control) === undefined ? undefined : String(valueOf(control))"
@@ -122,13 +141,15 @@ onBeforeUnmount(clear);
             />
             <J3NumberField
               v-else-if="control.kind === 'number'"
-              :label="control.name"
+              class="docs-play-field"
+              :label="labelOf(control.name)"
               :model-value="Number(valueOf(control))"
               @update:model-value="change(control, $event)"
             />
             <J3TextField
               v-else
-              :label="control.name"
+              class="docs-play-field"
+              :label="labelOf(control.name)"
               :model-value="String(valueOf(control) ?? '')"
               @update:model-value="change(control, $event)"
             />
@@ -137,9 +158,13 @@ onBeforeUnmount(clear);
             {{ all ? "Fewer controls" : "More controls" }}
           </J3Button>
         </div>
-        <p class="docs-play-status" role="status">{{ changed.length ? `Changed: ${changed.join(", ")}` : "No props changed" }}</p>
-        <J3Segmented v-model="format" label="Code format" :items="['Template', 'Full SFC']" />
-        <J3Code lang="vue" :label="`${shown.name}.vue`" :text="code" />
+        <div class="docs-play-status" role="status">
+          <span class="docs-play-pulse"><J3Icon name="pulse" :size="14" /></span>
+          <span>{{ status }}</span>
+        </div>
+        <J3Code lang="vue" :label="`${shown.name}.vue`" :text="code">
+          <J3Segmented v-model="format" label="Code format" :items="['Template', 'Full SFC']" />
+        </J3Code>
       </div>
       <J3Skeleton v-else :lines="8" />
     </template>
@@ -154,9 +179,26 @@ onBeforeUnmount(clear);
   gap: var(--v5-size-space-12);
 }
 
+/* The link's line is as tall as the field beside it. */
+.docs-play-pick > .docs-arrow-links {
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+}
+
 .docs-play {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+}
+
+/* The rows share their lines: each draws its top and sides, and the code block closes the last one. */
+.docs-play-bar,
+.docs-play-view,
+.docs-play-status,
+.docs-play-controls {
+  border: 1px solid var(--color-v5-line);
+  border-bottom: 0;
 }
 
 .docs-play-bar {
@@ -164,8 +206,9 @@ onBeforeUnmount(clear);
   align-items: center;
   justify-content: space-between;
   gap: var(--v5-size-space-8);
+  min-height: 31px;
   padding: 3px var(--v5-size-space-8);
-  border: 1px solid var(--color-v5-line);
+  font-size: var(--v5-type-font-caption);
 }
 
 .docs-play-view {
@@ -173,15 +216,28 @@ onBeforeUnmount(clear);
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: var(--v5-size-space-12);
-  min-height: 94px;
+  min-height: 95px;
   padding: var(--v5-size-space-12);
-  border: 1px solid var(--color-v5-line);
-  border-top: 0;
   background: var(--color-v5-canvas);
 }
 
 .docs-play-view > :is(a, button, kbd, span, svg) {
   justify-self: start;
+}
+
+.docs-play-status {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: var(--v5-size-space-4) var(--v5-size-space-10);
+  color: var(--color-v5-muted);
+  font-size: var(--v5-type-font-caption);
+  line-height: 1rem;
+}
+
+.docs-play-pulse {
+  display: flex;
+  color: var(--color-v5-accent);
 }
 
 .docs-play-controls {
@@ -190,22 +246,20 @@ onBeforeUnmount(clear);
   align-items: end;
   gap: var(--v5-size-space-12) var(--v5-size-space-16);
   padding: 7px var(--v5-size-space-10);
-  border: 1px solid var(--color-v5-line);
-  border-top: 0;
   background: var(--color-v5-surface);
 }
 
-.docs-play-status {
-  margin: 0;
-  padding: var(--v5-size-space-4) var(--v5-size-space-10);
-  border: 1px solid var(--color-v5-line);
-  border-top: 0;
-  color: var(--color-v5-muted);
-  font-size: var(--v5-type-font-caption);
+.docs-play-field {
+  width: min(100%, 244px);
 }
 
-.docs-play > :deep([role="radiogroup"]) {
-  justify-self: start;
-  margin-block: var(--v5-size-space-12);
+@media (max-width: 680px) {
+  .docs-play {
+    padding: var(--v5-size-space-6);
+  }
+
+  .docs-play-view {
+    padding: var(--v5-size-space-8);
+  }
 }
 </style>

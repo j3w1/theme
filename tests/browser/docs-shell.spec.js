@@ -83,6 +83,77 @@ const markerFits = (page) =>
   expect.poll(async () => { const [marker, link] = await markerAndLink(page); return link[1] > 0 && marker.every((value, i) => Math.abs(value - link[i]) <= 1); }).toBe(true);
 
 test(
+  "a related component's name opens a card with its purpose, first props and import line",
+  scope(["hover", "focus-visible"], "J3Button's page at 1440 px, with a mouse and with the keyboard. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const link = page.locator("#related").getByRole("link", { name: "J3Dialog", exact: true });
+    const card = page.getByRole("dialog", { name: "Component J3Dialog" });
+    await expect(card).toHaveCount(0);
+    await link.hover();
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("Overlays");
+    await expect(card).toContainText("Pause a workflow for one decision.");
+    await expect(card.locator("dt")).toHaveText(["Key props", "Import"]);
+    await expect(card.locator("dd").first().locator("code").first()).toBeVisible();
+    await expect(card).toContainText("import { J3Dialog } from '@j3w1/ui'");
+    await expect(card.getByRole("button", { name: "Copy import" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Open J3Dialog" })).toHaveAttribute("href", "/theme/components/j3dialog/");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+    await page.mouse.move(0, 0);
+    await link.focus();
+    await expect(card).toBeVisible();
+    const copy = card.getByRole("button", { name: "Copy import" });
+    for (let stop = 0; stop < 5 && !(await copy.evaluate((el) => el === document.activeElement)); stop++) await page.keyboard.press("Tab");
+    await expect(copy).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    // A click still opens the page, and inside the site: the document is not loaded again.
+    await page.evaluate(() => { window.sameDocument = true; });
+    await link.click();
+    await arrived(page, `${origin}components/j3dialog/`, "J3Dialog");
+    expect(await page.evaluate(() => window.sameDocument)).toBe(true);
+  },
+);
+
+test.describe("cards on links, with touch", () => {
+  test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+
+  test(
+    "a tap on a related component, an icon or a sample opens its card and stays on the page",
+    scope(["pressed"], "J3Button's page, Icons and J3HoverCard's page at 412 px with touch. No screen reader."),
+    async ({ page }) => {
+      const url = `${origin}components/j3button/`;
+      await page.goto(url, { waitUntil: "networkidle" });
+      await page.locator("#related").getByRole("link", { name: "J3Dialog", exact: true }).tap();
+      const card = page.getByRole("dialog", { name: "Component J3Dialog" });
+      await expect(card.getByRole("button", { name: "Copy import" })).toBeVisible();
+      await expect(page).toHaveURL(url);
+      await card.getByRole("link", { name: "Open J3Dialog" }).tap();
+      await arrived(page, `${origin}components/j3dialog/`, "J3Dialog");
+
+      await page.goto(`${origin}icons/`, { waitUntil: "networkidle" });
+      await page.locator("#icon-search a").tap();
+      await expect(page.getByRole("dialog", { name: "Icon search" })).toBeVisible();
+      await expect(page).toHaveURL(`${origin}icons/`);
+
+      const own = `${origin}components/j3hovercard/`;
+      await page.goto(own, { waitUntil: "networkidle" });
+      const sample = page.getByRole("dialog", { name: "Token accent" });
+      for (const section of ["#examples", "#states"]) {
+        await page.locator(section).getByRole("link", { name: "--accent" }).tap();
+        await expect(sample, section).toBeVisible();
+        await expect(page).toHaveURL(own);
+        await page.keyboard.press("Escape");
+        await expect(sample, section).toHaveCount(0);
+      }
+    },
+  );
+});
+
+test(
   "the outline marker follows a label that wraps to two lines after the page has loaded",
   scope(["default"], "The first entry's text made longer by the test, at 1440 px. A late web font has the same effect."),
   async ({ page }) => {
@@ -376,6 +447,71 @@ test(
     await arrived(page, /j3iconbutton\/#no-such-section$/, "J3IconButton");
     await expect.poll(() => articleTop(page)).toBe(0);
     await expect(page.locator(".docs-page-head h1")).toBeFocused();
+  },
+);
+
+test(
+  "a touch screen of any width has v1.38's bar and one column, and a mouse keeps its layout",
+  scope(["default", "expanded"], "J3Button, the tools gallery and the graph gallery's full-width view. Touch at 412, 768, 1180 and 1366 px, also with a page shorter than the screen, a mouse at 412, 1024 and 1440 px. Places as measured in v1.38 at 412 px."),
+  async ({ browser }) => {
+    test.setTimeout(120_000);
+    const open = async (width, height, touch, path) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+      const page = await context.newPage();
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      const box = (selector) => page.locator(selector).first().evaluate((el) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        return [x, y, w, h];
+      });
+      return { context, page, box };
+    };
+    for (const [width, height] of [[412, 915], [768, 1024], [1180, 820], [1366, 1024]]) {
+      for (const path of ["components/j3button/", "gallery-tools/", "gallery-graph/#crown"]) {
+        const at = `${path} touch ${width}`;
+        const { context, page, box } = await open(width, height, true, path);
+        // An address with a #section may open at that section. The places below are those of the page's top.
+        const toTop = () => page.locator("main").evaluate((el) => { for (let view = el; view; view = view.parentElement) view.scrollTop = 0; });
+        await expect.poll(async () => { await toTop(); return (await box("main")).slice(0, 3); }, { message: at }).toEqual([12, 64, width - 24]);
+        expect((await box(".docs-bar"))[3], at).toBe(48);
+        // Menu, name, search and settings, each in its own place and as small as with a mouse.
+        const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
+        expect(await across(".docs-nav-toggle"), at).toEqual([14, 32]);
+        expect((await across(".docs-brand"))[0], at).toBe(56);
+        expect(await across(".docs-search button"), at).toEqual([width - 94, 32]);
+        expect(await across(".docs-settings-toggle"), at).toEqual([width - 42, 24]);
+        for (const gone of [".docs-side", ".docs-outline", ".docs-tabs", ".docs-github-link"]) {
+          await expect(page.locator(gone).filter({ visible: true }), `${at} ${gone}`).toHaveCount(0);
+        }
+        expect(await windowOverflow(page), at).toEqual([0, 0, 0]);
+        if (path === "components/j3button/") {
+          await page.getByRole("button", { name: "Contents" }).tap();
+          await expect(page.getByRole("menuitem", { name: "API", exact: true }), at).toBeVisible();
+          await page.keyboard.press("Escape");
+          await page.getByRole("button", { name: "Open navigation" }).tap();
+          await expect(page.locator("dialog[open]").getByRole("link", { name: "Principles", exact: true }), at).toBeVisible();
+        }
+        if (path === "components/j3button/") {
+          // A page shorter than the screen still starts right under the bar.
+          await page.keyboard.press("Escape");
+          await page.locator("main").evaluate((el) => {
+            const line = document.createElement("div");
+            line.textContent = "One line.";
+            el.replaceChildren(line);
+          });
+          await expect.poll(async () => (await box("main")).slice(0, 3), { message: `${at}, short page` }).toEqual([12, 64, width - 24]);
+        }
+        await context.close();
+      }
+    }
+    for (const [width, columns] of [[412, 1], [1024, 2], [1440, 3]]) {
+      const { context, page, box } = await open(width, 900, false, "components/j3button/");
+      expect((await box(".docs-bar"))[3], `mouse ${width}`).toBe(40);
+      await expect(page.locator(".docs-github-link")).toBeVisible();
+      await expect(page.locator(".docs-side")).toBeVisible({ visible: columns > 1 });
+      await expect(page.locator(".docs-outline")).toBeVisible({ visible: columns > 2 });
+      if (columns === 1) expect((await box("main")).slice(0, 3)).toEqual([16, 56, 384]);
+      await context.close();
+    }
   },
 );
 
@@ -1032,20 +1168,97 @@ test(
     const code = page.locator(".docs-play pre");
     const first = view.locator(".j3-badge").first();
     await expect(first).toContainText("ok");
-    const label = page.locator(".docs-play-controls").getByLabel("label", { exact: true });
+    const label = page.locator(".docs-play-controls").getByLabel("Label", { exact: true });
     await label.fill("ready to ship");
     await expect(first).toContainText("ready to ship");
     await expect(code).toContainText('label="ready to ship"');
+    const status = page.locator(".docs-play-status");
+    await expect(status).toHaveText("label → ready to ship");
+    await label.fill("");
+    await expect(status).toHaveText("label → empty");
+    await label.fill("ready to ship");
     await page.locator(".docs-play").getByRole("button", { name: "Reset" }).click();
     await expect(first).not.toContainText("ready to ship");
     await expect(code).not.toContainText("ready to ship");
+    await expect(status).toHaveText("Runs Vue · local example");
 
     await label.fill("ready to ship");
     await page.locator(".docs-play-pick").getByRole("button", { name: /Component/ }).click();
     await page.getByRole("option", { name: "J3Terminal", exact: true }).click();
     await expect(page).toHaveURL(/\?c=j3terminal$/);
-    await expect(page.locator(".docs-play-status")).toHaveText("No props changed");
+    await expect(page.locator(".docs-play-status")).toHaveText("Runs Vue · local example");
     await expect(view.locator(".j3-terminal")).toBeVisible();
+  },
+);
+
+test(
+  "two pages' own drawings keep v1.38's colour and room",
+  scope(["default"], "The step names on Spacing and density and the sent bubble on App themes at 1440 and 1024 px. Values measured on v1.38."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
+    await expect(page.locator(".docs-steps code").first()).toHaveCSS("color", "rgb(216, 187, 190)");
+
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}app-themes/`, { waitUntil: "networkidle" });
+      const sent = page.locator(".docs-theme-card-picture.is-chat > .is-own").first();
+      // The text ends inside the bubble's 6 px of padding, and the bubble inside its picture.
+      const room = await sent.evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const box = el.getBoundingClientRect();
+        return [box.right - 7 - text.getBoundingClientRect().right, el.parentElement.getBoundingClientRect().right - box.right];
+      });
+      expect(Math.min(...room), `${width}: ${room}`).toBeGreaterThan(-0.5);
+    }
+  },
+);
+
+test(
+  "the link to the graph gallery's full-width view lands where its address does, at the graph",
+  scope(["gallery-crown"], "The link followed on a fresh page, against a direct visit, at 1440 and 412 px. v1.38 lands at one place for both."),
+  async ({ browser }) => {
+    for (const width of [1440, 412]) {
+      const tops = [];
+      for (const path of ["gallery-graph/#crown", "gallery-graph/"]) {
+        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await context.newPage();
+        await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+        if (!path.includes("#")) await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+        await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        const top = () => page.locator("#crown").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+        await expect.poll(top, { message: `${width} ${path}` }).toBeGreaterThanOrEqual(0);
+        tops.push(await top());
+        // 40 px of bar and 12 px of room. Without scrolling the graph starts far lower, so that fails too.
+        expect(tops.at(-1), `${width} ${path}`).toBeLessThan(100);
+        await context.close();
+      }
+      expect(Math.abs(tops[0] - tops[1]), `${width}: ${tops}`).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+test(
+  "a sample drawer keeps its title whole, and amounts stay on a narrow page with large text",
+  scope(["default"], "J3Drawer's page at 1440 and 412 px; J3Money's page at 360 px with 200% text."),
+  async ({ page }) => {
+    // The sample drawer's one-word title stays on one line.
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3drawer/`, { waitUntil: "networkidle" });
+      const title = page.locator(".j3-dialog-title", { hasText: "Navigation" }).first();
+      expect(await title.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))).toBe(1);
+    }
+
+    await page.setViewportSize({ width: 360, height: 900 });
+    await page.goto(`${origin}components/j3money/`, { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+    await expect.poll(() => article(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    // Too wide for the page, the amount scrolls in its own box, so no digit is lost.
+    expect(await page.locator(".j3-money--hero > .j3-money-val").first().evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
   },
 );
 

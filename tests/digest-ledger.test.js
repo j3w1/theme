@@ -76,8 +76,8 @@ test("the release check refuses a short, incomplete or inexact ledger", async (t
 test("the release job runs the release ledger check before it publishes", () => {
   const { steps } = parseYaml(readFileSync(path.join(repoRoot, ".github/workflows/ci.yml"), "utf8")).jobs.release;
   const check = steps.findIndex((s) => s.run === "node scripts/generate.mjs --check --release --only=digests");
-  const publish = steps.findIndex((s) => s.run?.includes("npm publish"));
-  assert.ok(check >= 0 && check < publish);
+  const publish = steps.findIndex((s) => s.run?.includes("gh release create"));
+  assert.ok(check >= 0 && publish >= 0 && check < publish);
   assert.equal(steps[check].if, undefined);
   assert.equal(steps[check]["continue-on-error"], undefined);
 });

@@ -231,6 +231,8 @@ const KIT_PARTS = {
   "The page's own list, drawn by the page template": [
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul) { padding-inline-start: 18px }`,
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
+    `${PAGES}/install.vue: .docs-install :deep(:is(#configuration, #licences) > ul) { padding-inline-start: 18px }`,
+    `${PAGES}/install.vue: .docs-install :deep(:is(#configuration, #licences) > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
   ],
   "The page's own table, drawn by the site's table component": [
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: var(--v5-type-font-ui) }`,

@@ -6,6 +6,14 @@ export interface DocsLink {
   href: string;
 }
 
+/** A related component with the facts its card shows. */
+export interface RelatedComponentLink extends DocsLink {
+  group: string;
+  purpose: string;
+  props: string[];
+  importSnippet: string;
+}
+
 export interface DocsIconLink extends DocsLink {
   icon?: string;
 }
@@ -101,7 +109,7 @@ export interface ComponentPageModel {
     tokens: string[];
   };
   related: {
-    components: DocsLink[];
+    components: RelatedComponentLink[];
     guides: DocsLink[];
     gallery: string | null;
   };

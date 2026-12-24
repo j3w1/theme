@@ -433,7 +433,8 @@ body {
   color: var(--color-v5-bright);
 }
 
-/* Below 1200 px the outline folds into the Contents menu; below 841 px the sidebar moves to a drawer. */
+/* Below 1200 px the outline folds into the Contents menu; below 841 px, and on every touch screen, the sidebar moves to
+   a drawer. */
 @media (max-width: 1199px) {
   .docs-shell {
     grid-template-columns: 240px minmax(0, 1fr);
@@ -458,12 +459,13 @@ body {
   }
 }
 
-@media (max-width: 840px) {
+@media (max-width: 840px), (pointer: coarse) {
   .docs-shell {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .docs-side,
+  /* The empty column goes too, or it takes the full-height row and pushes a short article down. */
+  .docs-shell > aside,
   .docs-tabs {
     display: none;
   }
@@ -493,6 +495,54 @@ body {
   }
 }
 
+/* v1.38 on a touch screen of any width: a 48 px bar with a place of at least 44 px for each button, which keeps its
+   size, and one column with 12 px on both sides. J3ScrollArea may keep the right 12 px itself, as above. */
+@media (pointer: coarse) {
+  .docs-bar {
+    min-height: 48px;
+    padding: env(safe-area-inset-top) max(var(--v5-size-space-8), env(safe-area-inset-right)) 0 max(var(--v5-size-space-8), env(safe-area-inset-left));
+  }
+
+  /* Each button is centred in its 44 px place, 4 px from the next one; the bar's own gap is 8 px. */
+  .docs-nav-toggle {
+    margin-inline: var(--v5-size-space-6) var(--v5-size-space-2);
+  }
+
+  /* It takes the free room, so its button and the settings stay at the end of the bar. */
+  .docs-search {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: 32px;
+    justify-content: end;
+    order: 0;
+    width: auto;
+    max-width: none;
+    margin-inline: 0 var(--v5-size-space-6);
+  }
+
+  .docs-settings-toggle {
+    margin-inline: var(--v5-size-space-6) var(--v5-size-space-10);
+  }
+
+  .docs-github-link,
+  .docs-outline {
+    display: none;
+  }
+
+  .docs-contents-menu {
+    display: inline-flex;
+  }
+
+  .docs-main-wrap {
+    padding: var(--v5-size-space-16) max(0px, calc(100% - 100vw + max(var(--v5-size-space-12), env(safe-area-inset-right)))) max(var(--v5-size-space-16), env(safe-area-inset-bottom)) max(var(--v5-size-space-12), env(safe-area-inset-left));
+  }
+
+  /* The gallery and chat pages have a wider column with a mouse; on touch every page takes the whole width. */
+  .docs-shell:not(.docs-shell--wide) .docs-main {
+    max-width: none;
+  }
+}
+
 /* Without JavaScript the Contents menu cannot open. */
 @media (scripting: none) {
   .docs-contents-menu {
@@ -501,13 +551,16 @@ body {
 }
 
 /* Without JavaScript the drawer cannot open, so the sidebar stays on the page above the article. */
-@media (max-width: 840px) and (scripting: none) {
+@media (max-width: 840px) and (scripting: none), (pointer: coarse) and (scripting: none) {
   .docs-shell {
     grid-template-rows: 40% minmax(0, 1fr);
   }
 
+  .docs-shell > aside {
+    display: block;
+  }
+
   .docs-side {
-    display: grid;
     border-right: 0;
     border-bottom: 1px solid var(--color-v5-line);
   }

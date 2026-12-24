@@ -6,9 +6,6 @@ name: rc-site-quality
 # core mockup suite and P5 page compare against docs-site-v1.38.html.
 
 on:
-  # Temporary #368 acceptance trigger. Remove before merge.
-  pull_request:
-    branches: [v5]
   workflow_dispatch:
     inputs:
       groups:
@@ -36,11 +33,6 @@ concurrency:
 
 jobs:
   rc-site-quality:
-    # Temporary #368 acceptance guard. Remove with pull_request before merge.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'theme5/rc-368-site-quality')
     strategy:
       # Every part runs to its end: a fault in one says nothing about the pages of another.
       fail-fast: false
@@ -70,7 +62,7 @@ jobs:
       - name: Checkout target revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Stage private v1.38 reference helper outside workspace

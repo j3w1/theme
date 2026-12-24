@@ -54,22 +54,19 @@ const PNG_BLACK = makeSolidPng(0, 0, 0);
 const PNG_NEAR_BLACK = makeSolidPng(0, 0, 0, { singlePixelDelta: 1 });
 const PNG_RED = makeSolidPng(200, 26, 26);
 
-test("rc-site-quality.yml restricts temporary PR acceptance, uses bash and root dist, and never gates release-gate", () => {
+test("rc-site-quality.yml runs only on demand, uses bash and root dist, and never gates release-gate", () => {
   const rcYaml = parseYaml(readFileSync(".github/workflows/rc-site-quality.yml", "utf8"));
-  assert.deepEqual(Object.keys(rcYaml.on), ["pull_request", "workflow_dispatch"]);
-  assert.deepEqual(rcYaml.on.pull_request.branches, ["v5"]);
+  assert.deepEqual(Object.keys(rcYaml.on), ["workflow_dispatch"]);
   assert.ok("allow" in rcYaml.on.workflow_dispatch.inputs, "workflow_dispatch exposes route allowance input");
   assert.equal(Number(rcYaml.on.workflow_dispatch.inputs.max_minutes.default), 30, "default runner budget leaves setup/upload headroom under 45m");
   assert.deepEqual(rcYaml.permissions, { contents: "read" });
   const job = rcYaml.jobs["rc-site-quality"];
   assert.ok(job, "rc-site-quality job present");
-  assert.match(job.if, /github.event.pull_request.head.repo.full_name == github.repository/);
-  assert.match(job.if, /github.head_ref == 'theme5\/rc-368-site-quality'/);
   assert.equal(job["timeout-minutes"], 45, "capped runtime <= 45m");
   assert.match(job.container.image, /^mcr\.microsoft\.com\/playwright:v1\.66\.0-noble@sha256:[0-9a-f]{64}$/);
 
   const checkoutStep = job.steps.find((s) => s.uses?.startsWith("actions/checkout@") && s.with?.ref);
-  assert.equal(checkoutStep.with.ref, "${{ github.event.pull_request.head.sha || github.sha }}");
+  assert.equal(checkoutStep.with.ref, "${{ github.sha }}");
 
   const qualityStep = job.steps.find((s) => s.id === "quality");
   assert.ok(qualityStep, "quality step present");

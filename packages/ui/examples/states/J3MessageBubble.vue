@@ -7,19 +7,19 @@ import StateGrid from "../parts/StateGrid.vue";
   <StateGrid>
     <div class="docs-state-unit">
       <small>Incoming</small>
-      <div class="docs-state-render">
+      <div class="docs-state-render" role="list" aria-label="Incoming">
         <J3MessageBubble text="Please confirm." time="15:20" data-j3-component="J3MessageBubble" data-j3-state="incoming" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Sent and read</small>
-      <div class="docs-state-render">
+      <div class="docs-state-render" role="list" aria-label="Sent and read">
         <J3MessageBubble text="Please confirm." time="15:20" own state="read" />
       </div>
     </div>
     <div class="docs-state-unit">
       <small>Square (controls)</small>
-      <div class="docs-state-render">
+      <div class="docs-state-render" role="list" aria-label="Square (controls)">
         <J3MessageBubble text="Please confirm." time="15:20" state="held">
           <template #actions>
             <J3Button variant="primary">Approve</J3Button>

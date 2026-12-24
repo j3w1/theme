@@ -204,12 +204,33 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
   assert.deepEqual([...shown.keys()].sort(), detailed.componentEntries.map((entry) => entry.title).sort());
   for (const entry of detailed.componentEntries) {
     assert.equal(data.pages[entry.id].related.gallery, shown.get(entry.title).fullPath, entry.id);
+    for (const card of data.pages[entry.id].related.components) {
+      assert.ok(card.group && !card.group.includes(">") && card.purpose, `${entry.id}: ${card.id}`);
+      assert.ok(card.props.length <= 5 && !card.props.includes("selectable"), `${entry.id}: ${card.id}`);
+      assert.match(card.importSnippet, new RegExp(`^import \\{ ${card.label}\\b.* \\} from '@j3w1/ui(/[a-z]+)?'$`));
+    }
   }
+
+  const contract = await readJson("exports/ui/contracts/j3dialog.json");
+  const { components } = await readJson("packages/ui/src/metadata/page-text.json");
+  const dialog = data.pages.j3button.related.components.find((card) => card.id === "j3dialog");
+  assert.deepEqual(dialog.props, Object.keys((contract.component ?? contract).props).filter((name) => name !== "selectable").slice(0, 5));
+  assert.ok(dialog.props.length > 0);
+  assert.equal(dialog.purpose, components.j3dialog.purpose);
 
   const index = data.pages.components.sections.find((section) => section.title === "Live specimens");
   assert.ok(index, "the overview links the gallery pages");
   assert.deepEqual(index.links.map(({ label, href }) => [label, href]), galleries.map((r) => [r.title, r.fullPath]));
   assert.ok(index.links.every((link) => link.icon));
+});
+
+test("a documentation page's headings are the ones in the page text", async () => {
+  const data = await loadDocsData();
+  const { pages } = await readJson("packages/ui/src/metadata/page-text.json");
+  for (const [id, page] of Object.entries(pages)) {
+    const shown = data.pages[id].sections.map((section) => [section.id, section.title]);
+    assert.deepEqual(shown, page.sections.map((section) => [section.id, section.title]), id);
+  }
 });
 
 test("component page models load live example source, API rows, and all seven canonical sections", async () => {

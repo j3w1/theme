@@ -79,6 +79,7 @@ const CASES = [
   ["colour-share", "a blue J3StackBar segment", "home", page_(`<div class="j3-stack-bar"><span class="j3-stack-bar-seg" style="display:block;height:9px;background:${TEXT}"></span></div>`), page_(`<div class="j3-stack-bar"><span class="j3-stack-bar-seg" style="display:block;height:9px;background:#005aff"></span></div>`), /Forbidden blue/],
   ["colour-share", "a blue mark in a full-size J3Chart plot", "home", page_(plot(TEXT)), page_(plot("#005aff")), /Forbidden blue/],
   ["graph", "an edge through a node, away from its midpoint", "j3graph", page_(graph("M80 20H150")), page_(graph("M80 20H380V190H20")), /crosses a node box/],
+  ["graph", "an edge that goes on inside its card's border", "j3graph", page_(graph("M81.006 20H151.006")), page_(graph("M81.006 20H156")), /crosses a node box/],
   ["stamp", "another version", "home", page_('<i data-theme-version="5.0.0">v</i>'), page_('<i data-theme-version="4.0.0">v</i>'), /Version stamp/],
 ];
 

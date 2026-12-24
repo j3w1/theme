@@ -88,12 +88,16 @@ consumer receives the tarball from the same run via artifact.
 None of these jobs contributes to the gate.
 
 - `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
-  and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
-  packed `.tgz` digest from `release.json`, requires the full
-  `exports/digests.json` ledger and a clean parity allowances check, publishes that exact tarball to npm
-  via trusted publishing (`id-token: write`, `--provenance --access public`),
-  and creates the GitHub release with the same `.tgz`, `release.json` and the
-  packed site. Only this job has write access to `contents`. See `docs/release.md`.
+  and `release-gate` succeed. It verifies the packed `.tgz` digest from
+  `release.json`, requires the full `exports/digests.json` ledger and a clean parity
+  allowances check, and creates the GitHub release with that exact `.tgz`,
+  `release.json` and the packed site. Only this job has write access to `contents`.
+  See `docs/release.md`.
+- `npm` takes the `.tgz` from the GitHub release, verifies it again and publishes it
+  via trusted publishing (`id-token: write`, `--provenance --access public`), in the
+  `npm` GitHub environment and only with `vars.NPM_PUBLISH == 'enabled'`. It runs on a
+  `v*` tag push after `release`, or on a run started by hand on the tag with
+  `npm=true`. `select` fails such a run at once when it could not publish.
 - `deploy` runs only on `v*` tag pushes after `release` succeeds, in the
   `github-pages` environment, and never when `vars.NPM_PUBLISH_DRY_RUN == 'true'`.
   It downloads the packed site of every published release, puts the newest one at
