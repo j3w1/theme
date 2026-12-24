@@ -162,6 +162,7 @@ const source = movements
 .size > small {
   min-width: 12ch;
   font-size: var(--v5-type-font-caption);
+  line-height: 16px;
   color: var(--color-v5-subtle);
 }
 

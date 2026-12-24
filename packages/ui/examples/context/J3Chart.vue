@@ -50,7 +50,7 @@ const cells: Cell[] = [
   { title: "Histogram", note: "Build duration distribution (s)", chart: { type: "histogram", label: "Build durations", items: [{ label: "1s", value: 2 }, { label: "2s", value: 4 }, { label: "3s", value: 9 }, { label: "4s", value: 14 }, { label: "5s", value: 11 }, { label: "6s", value: 7 }, { label: "7s", value: 4 }, { label: "8s", value: 2 }] } },
   { title: "Scatter", note: "Size (KB) vs parse time (ms)", chart: { type: "scatter", label: "Size against parse time", items: [{ label: "4 KB", value: 6 }, { label: "9 KB", value: 9 }, { label: "14 KB", value: 12 }, { label: "20 KB", value: 16 }, { label: "27 KB", value: 21 }, { label: "33 KB", value: 24 }, { label: "41 KB", value: 28 }, { label: "outlier · 58 KB", value: 34 }] } },
   { title: "Calendar heatmap", note: "14-week commit activity" },
-  { title: "Meter / gauge", note: "Budget used · 41 / 60 KB" },
+  { title: "Meter / gauge", note: "Budget used · 41 / 60 KB", chart: { type: "gauge", label: "Budget used", max: 60, items: [{ value: 41.2, detail: "41.2 / 60 KB gzip" }] } },
   { title: "Gantt", note: "5.0 rollout phases" },
 ];
 
@@ -100,11 +100,10 @@ const node = ref<string | number>("plan");
     <section v-for="(cell, index) in cells" :key="cell.title" class="cell">
       <header><strong>{{ index + 1 }}. {{ cell.title }}</strong><small>{{ cell.note }}</small></header>
       <J3Chart v-if="cell.chart" v-bind="cell.chart" />
-      <J3Stat v-else-if="cell.title === 'Sparkline in stat tile'" framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
-        <J3Sparkline label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
+      <J3Stat v-else-if="cell.title === 'Sparkline in stat tile'" framed class="beside" label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
+        <J3Sparkline class="trend" type="area" label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
       </J3Stat>
       <J3Heatmap v-else-if="cell.title === 'Calendar heatmap'" label="Commit activity" :items="commits" :columns="14" />
-      <J3Gauge v-else-if="cell.title === 'Meter / gauge'" label="Budget used" :value="41.2" :max="60" value-text="41.2 / 60 KB gzip" />
       <J3Gantt v-else label="Rollout phases" :items="phases" :max="100" />
     </section>
   </div>
@@ -115,7 +114,7 @@ const node = ref<string | number>("plan");
     <J3StackBar label="Allocation" :items="capacity" />
     <J3Gauge label="Used" :value="64" :forecast="78" />
   </J3Grid>
-  <h4>Node diagram</h4>
+  <h3>Node diagram</h3>
   <J3Graph v-model="node" label="Review flow" :nodes="nodes" :links="links" :height="286" />
 </template>
 
@@ -149,6 +148,7 @@ const node = ref<string | number>("plan");
 
 .cell > header > small {
   font-size: var(--v5-type-font-caption);
+  line-height: 16px;
   color: var(--color-v5-muted);
 }
 
@@ -163,5 +163,23 @@ const node = ref<string | number>("plan");
   position: absolute;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* v1.38's page sets the small chart beside the value (built html:6099-6100). */
+.beside {
+  position: relative;
+  min-height: 72px;
+}
+
+.trend {
+  position: absolute;
+  top: 50%;
+  right: var(--v5-size-space-12);
+  width: 120px;
+  transform: translateY(-50%);
+}
+
+h3 {
+  margin: 0;
 }
 </style>
