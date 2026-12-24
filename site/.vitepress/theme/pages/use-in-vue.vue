@@ -344,6 +344,13 @@ defineExpose({ focus: () => input.value?.focus() })`,
   margin: calc(-1 * var(--v5-size-space-16)) 0 0;
 }
 
+/* On touch the page head leaves 20 px instead of 32 px, so 4 px less keeps the text 16 px under it. */
+@media (pointer: coarse) {
+  .docs-intro {
+    margin-top: calc(-1 * var(--v5-size-space-4));
+  }
+}
+
 .docs-vue > :deep(.docs-next-links) {
   margin-top: var(--v5-size-space-6);
   line-height: 1.125rem;
