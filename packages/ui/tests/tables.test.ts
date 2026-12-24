@@ -1427,7 +1427,7 @@ describe("J3DataTable row windowing (A57 pattern)", () => {
       expect(viewOf(wrapper).scrollTop).toBe(160 * 30 + 60);
       await wrapper.setProps({ rows: [] } as never);
       // The browser moves the view of the empty table to its start.
-      const empty = wrapper.element.querySelector<HTMLElement>(".j3-scroll-area-viewport");
+      const empty = (wrapper.element as Element).querySelector<HTMLElement>(".j3-scroll-area-viewport");
       if (empty) empty.scrollTop = 0;
       empty?.dispatchEvent(new Event("scroll"));
       await wrapper.setProps({ rows: makeRows(900).map((row) => ({ ...row, id: `NEW-${row.id}` })) } as never);
