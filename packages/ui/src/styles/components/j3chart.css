@@ -376,6 +376,12 @@
     justify-content: start;
   }
 
+  /* The label fills its button, so the values line up at the right edge (html:684). */
+  .j3-donut-key .j3-button > .j3-button-label {
+    width: 100%;
+    justify-content: start;
+  }
+
   .j3-donut-key strong {
     margin-left: auto;
     font-variant-numeric: tabular-nums;
