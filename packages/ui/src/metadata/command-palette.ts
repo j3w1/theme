@@ -28,7 +28,7 @@ export interface J3CommandPaletteOption extends J3ChoiceOption {
 export type J3CommandPaletteItem = string | number | J3CommandPaletteOption;
 
 export interface J3CommandPaletteProps {
-  /** Controls visibility (v-model:open). */
+  /** Controls visibility (v-model:open). The page behind does not scroll while the palette is open. */
   open?: boolean;
   /** Dialog heading and search field label (defaults to "Commands"). */
   title?: string;

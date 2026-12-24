@@ -3,7 +3,9 @@ import {
   computed,
   inject,
   nextTick,
+  onActivated,
   onBeforeUnmount,
+  onDeactivated,
   onMounted,
   ref,
   useAttrs,
@@ -26,6 +28,7 @@ import {
 import { matchRuns } from "../metadata/display";
 import { textOf } from "../metadata/text";
 import { returnFocus } from "../primitives/interaction";
+import { lockModalScroll, unlockModalScroll, useBackdropPress } from "../primitives/modal";
 import J3Icon from "./J3Icon.vue";
 import J3Kbd from "./J3Kbd.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
@@ -55,6 +58,7 @@ const listId = useId();
 
 const surface = useTemplateRef<HTMLElement>("surface");
 const inputEl = useTemplateRef<HTMLInputElement>("inputEl");
+const backdrop = useBackdropPress(surface);
 
 const query = ref("");
 const active = ref(0);
@@ -65,6 +69,8 @@ const warnedShortcuts = new WeakSet<object>();
 let previousFocus: HTMLElement | null = null;
 let pointerQuery: MediaQueryList | null = null;
 let cleanupViewport: (() => void) | null = null;
+// Set while the palette holds the page still, so also while it is shown.
+let unlockPage: (() => void) | null = null;
 
 const resolvedTitle = computed(() => props.title || "Commands");
 const preserveGroups = computed(() => coarsePointer.value && props.title === "Search docs");
@@ -124,6 +130,8 @@ function close(): void {
 function hideDialog(): void {
   cleanupViewport?.();
   cleanupViewport = null;
+  unlockPage?.();
+  unlockPage = null;
   const el = surface.value as HTMLDialogElement | null;
   if (el && el.open) {
     if (typeof el.close === "function") el.close();
@@ -157,31 +165,41 @@ function bindPhoneViewport(el: HTMLElement): void {
   };
 }
 
+async function showDialog(): Promise<void> {
+  previousFocus = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+  await nextTick();
+  const el = surface.value as HTMLDialogElement | null;
+  if (!props.open || !el?.isConnected) return;
+  if (!el.open) {
+    if (typeof el.showModal === "function") el.showModal();
+    else el.setAttribute("open", "");
+  }
+  const doc = el.ownerDocument;
+  lockModalScroll(doc, el);
+  unlockPage = () => unlockModalScroll(doc, el);
+  bindPhoneViewport(el);
+  inputEl.value?.focus();
+}
+
 watch(
   () => props.open,
-  async (yes) => {
+  (yes) => {
     if (yes) {
       query.value = "";
       active.value = 0;
     }
     if (specimen) return;
-    if (!yes) {
-      hideDialog();
-      return;
-    }
-    previousFocus = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
-    await nextTick();
-    if (!props.open || !surface.value) return;
-    const el = surface.value as HTMLDialogElement;
-    if (!el.open) {
-      if (typeof el.showModal === "function") el.showModal();
-      else el.setAttribute("open", "");
-    }
-    bindPhoneViewport(el);
-    inputEl.value?.focus();
+    if (yes) void showDialog();
+    else hideDialog();
   },
   { immediate: true, flush: "post" },
 );
+
+// A page kept by KeepAlive takes its open palette along, so the page shown next must scroll.
+onDeactivated(hideDialog);
+onActivated(() => {
+  if (props.open && !specimen) void showDialog();
+});
 
 function updateCoarse(): void {
   coarsePointer.value = Boolean(pointerQuery?.matches);
@@ -275,7 +293,14 @@ function onDialogKeydown(event: KeyboardEvent): void {
 }
 
 function onBackdropClick(event: MouseEvent): void {
-  if (!specimen && event.target === surface.value) close();
+  if (backdrop.isBackdropClick(event) && !specimen) close();
+}
+
+// The browser can close a dialog itself (a second Back press on Android): the page must not stay locked.
+function onNativeClose(): void {
+  if (!unlockPage || (surface.value as HTMLDialogElement | null)?.open) return;
+  hideDialog();
+  close();
 }
 
 function onCancel(event: Event): void {
@@ -307,6 +332,8 @@ function onBodyScroll(event: Event): void {
     :class="['j3-command-palette', { 'j3-command-palette--inline': specimen }]"
     :data-j3-selectable="String(selectable)"
     @cancel="onCancel"
+    @close="onNativeClose"
+    @pointerdown="backdrop.onPointerdown"
     @click="onBackdropClick"
     @keydown="onDialogKeydown"
   >
