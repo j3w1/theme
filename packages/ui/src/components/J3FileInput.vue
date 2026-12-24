@@ -104,11 +104,13 @@ function add(incoming?: FileList | null, items?: DataTransferItemList) {
     const reason = entries?.[index]?.webkitGetAsEntry?.()?.isDirectory ? "is a directory"
       : props.maxBytes != null && file.size > props.maxBytes ? "exceeds the size limit of " + size(props.maxBytes)
       : !accepts(file) ? "uses an unsupported format"
-      : props.maxFiles != null && accepted.length >= props.maxFiles ? "exceeds the limit of " + count.value : "";
+      : props.maxFiles != null && accepted.length >= props.maxFiles ? "exceeds the limit of " + count.value
+      // A field without multiple keeps the first valid file and says so for each of the others.
+      : !props.multiple && accepted.length ? "was not added: this field takes one file" : "";
     if (reason) {
       problems.value.push(`${file.name} ${reason}.`);
       emit("reject", file);
-    } else if (props.multiple || !accepted.length) accepted.push(file);
+    } else accepted.push(file);
   }
   if (accepted.length > before) {
     // The same file can be picked again after the reset that cleared it.

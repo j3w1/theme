@@ -44,9 +44,9 @@ Never tint photos, video, document content or user-defined data colours.
 | `text.accent-strong` | red emphasis suitable for raised surfaces |
 | `text.link` | underlined links; hover uses `text.link-hover` on `interaction.hover.bg` |
 
-D-041 uses rose for ordinary application text and terminal/agent prose
-(`text.default`, `#e99499`); terminal prose and prompts use bright rose
-(`terminal.fg`, `#ffa2a7`) for clearer small text. White is limited to document
+D-041 uses rose for ordinary application text (`text.default`, `#e99499`).
+Terminal and agent prose uses `terminal.fg` (`#f2d6d8`, D-089); prompts keep
+bright rose (`terminal.prompt-text`, `#ffa2a7`). White is limited to document
 headings, exceptional highlights and contrast-critical roles. Exact values
 and ratios per surface are in the token and contrast reports. Metadata and
 comments people need to read use `text.subtle`, never a decorative border or
@@ -85,6 +85,8 @@ one device pixel; other fractional ratios fall back to the nearest lower step.
 
 Every interactive component declares which of these apply and demonstrates every applicable one, including the combinations. Precedence when several apply: disabled > loading > invalid > selected > pressed > hover; focus-visible is always drawn on top and never suppressed by another state.
 
+This table describes the 4.x tokens. For 5.0, the rules in `spec/rules/` apply where they differ. It is removed with the 4.x tokens.
+
 | State | Visual | Non-colour channel |
 | --- | --- | --- |
 | default | rest tokens | — |
@@ -109,11 +111,11 @@ Every interactive component declares which of these apply and demonstrates every
 
 Rules that apply everywhere:
 
-1. **Selection is a fill; focus is a ring.** Neither borrows the other's form. The ring must reach 3:1 on whatever it sits over: `#e53935` falls below it on `action.primary.bg` and `status.danger.fill`, so the ring recolours on those fills; it meets it on `interaction.selection.bg` (D-027), so a selected row keeps the ordinary control ring.
-2. **Focus ring (D-006; component mapping clarification D-015).** Controls and rows: `outline: 1px dashed {color.interaction.focus.ring}; outline-offset: -2px`. Focusable containers (panes, windows, dialogs, cards): `outline: 2px solid {color.interaction.focus.ring-container}; outline-offset: -3px`. On filled surfaces use the component's explicit ring mapping: primary buttons and checked controls use `focus.ring-contrast` (the control ring in `interaction.focus.ring-container`, D-040) where declared; destructive buttons use their declared on-fill text role. The selection fill is the exception and takes the ordinary ring, on the measurement in rule 1. Keep the control or container geometry independently of the colour mapping. `:focus:not(:focus-visible)` draws nothing. Forced-colors mode uses `Highlight`. A host focus indicator is never removed without this replacement. For 5.0, D-050 replaces this ring with a 1px solid keyboard-only ring (text fields use border-only focus with no layout shift), inside the `j3.tokens`, `j3.base` and `j3.components` cascade layers with `.j3-` prefixed classes; the shipped CSS does not implement it yet.
+1. **Selection is a fill; focus is a ring.** Neither borrows the other's form. The ring must reach 3:1 on whatever it sits over. Outside a control it sits on the surface around it. `#e53935` also passes on the `select` and `selection` fills, so a selected row keeps the ordinary ring. It falls below 3:1 on the primary and danger fills: a ring drawn on one of those uses `color.v5.heading`.
+2. **Focus ring (D-050).** One 1px solid `color.v5.focus` outline that follows the control's corners, on keyboard focus only and never clipped, usually 2px outside; inside the control (-2px in app themes) where an outside ring would be clipped. Fields turn their own 1px border red instead, however focus arrives. The full rule is `focus.ring` in `spec/rules/lines-density-focus.md`. `:focus:not(:focus-visible)` draws nothing, except on fields. Forced-colors mode uses `Highlight`. A host focus indicator is never removed without this replacement.
 3. **Never colour-only.** Every state and every status carries a second channel: a glyph (`✕ ! ✓ i ·`), a border width, an underline pattern, or an ARIA state. Charts carry pattern fills.
 4. **Hover changes fills and borders, never text colour alone**, and only on hover-capable pointers.
-5. **Disabled never uses opacity.** Opacity leaks the background and breaks contrast accounting.
+5. **Disabled.** Disabled controls in the kit are the whole control at 38 % opacity, exempt from the contrast floor. Two controls dim less: a settings row that is off (48 %) and the composer's disabled send button (45 %); see `colour.contrast`. App themes use `color.v5.hint` at full opacity instead, with a `color.v5.disabled-border` frame and no fill.
 6. **Contrast floor.** Text ≥ 4.5:1 and control boundaries, rings and meaningful graphics ≥ 3:1 against the actual background of the state, measured after compositing translucent colours.
 7. **Motion.** Durations are 80 / 120 / 150 ms at most, on opacity, transform and background only; under `prefers-reduced-motion: reduce` every duration is 0.01 ms, nothing slides or shimmers, and no behaviour waits on `transitionend`.
 <!-- @compact:end -->
@@ -217,9 +219,10 @@ Terminal slots:
 - `heritage-ansi` carries the sixteen `Xresources` slots exactly.
   `color.primitive.ansi.*` remains byte-for-byte historical; the heritage
   profile explicitly restores its historical slot and background assignments.
-- `default` uses the semantic sixteen (D-041): black, red, green, amber,
-  blue, violet, cyan and rose, followed by their bright variants.
-  Slots 7 and 15 both use bright rose `#ffa2a7` for readable terminal text.
+- `default` uses the semantic sixteen (D-089): black, red, green, amber,
+  blue, violet, cyan and light rose, followed by their bright variants.
+  Slot 7 (`#f2d6d8`) is also the terminal text; slot 15 (`#f4eeee`) is bright
+  white. The cursor is `#e53935`.
   Slot 0 is the true-black background; slots 1–15, including neutral bright
   black, target at least 4.5:1 on it. Slots 2 and 10 remain green so programs
   using ANSI additions can be read correctly.
