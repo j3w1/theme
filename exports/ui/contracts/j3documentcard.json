@@ -13,7 +13,8 @@
     "props": {
       "id": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Stable identifier for this record."
       },
       "type": {
         "type": "string",
@@ -23,78 +24,95 @@
       "title": {
         "type": "string",
         "required": false,
+        "description": "Display name for the record.",
         "default": "Document"
       },
       "parties": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Names associated with the document."
       },
       "date": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Date shown with the record."
       },
       "account": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Masked account reference."
       },
       "amount": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Numeric amount in the selected currency."
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Currency code used for monetary values.",
         "default": "USD"
       },
       "status": {
         "type": "J3StatusState",
         "required": false,
+        "description": "Current status of the record.",
         "default": "ok"
       },
       "statusLabel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text shown beside the status mark."
       },
       "supersededBy": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Reference of the newer revision."
       },
       "thumb": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Source of the preview image."
       },
       "redacted": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the preview hidden until the reveal control is held.",
         "default": true
       },
       "selected": {
         "type": "boolean",
         "required": false,
+        "description": "Current selection.",
         "default": false
       },
       "active": {
         "type": "boolean",
         "required": false,
+        "description": "Current item or active state.",
         "default": false
       },
       "view": {
         "type": "\"grid\" | \"list\"",
         "required": false,
+        "description": "Active layout or view.",
         "default": "grid"
       },
       "query": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text used to filter or highlight matches."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -102,12 +120,14 @@
       "open": {
         "payload": [
           "id: string | undefined"
-        ]
+        ],
+        "description": "Fires when the user requests open."
       },
       "select": {
         "payload": [
           "id: string | undefined"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -133,9 +153,18 @@
     "usage": "Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.",
     "onPhones": "Hold the eye to reveal a thumbnail. Release to restore redaction.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them."
+      ],
+      "dont": [
+        "Avoid hiding essential information behind a hover action."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The preview holds selection and reveal controls. The title, parties, amount and status identify the record."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Redacted default · matched",
       "Selected · awaiting",
@@ -146,9 +175,27 @@
     "related": [
       "j3filebrowser",
       "j3documentgallery",
-      "j3thumbnail"
+      "j3thumbnail",
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox",
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter",
+          "Open the document."
+        ],
+        [
+          "Space",
+          "Select the card. Hold the eye button to reveal the preview."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "The card is a tab stop (tabindex 0): Enter emits open and Space emits select. Tab then moves to the corner selection J3Checkbox and, when redacted is true, the press-and-hold reveal J3Button (holding Space or Enter reveals the thumbnail only while held; releasing restores redaction).",
     "accessibility": "Builds on J3Card to present one financial or trade document in vertical grid or side-by-side list layout. Thumbnails sit on color.v5.raised above a 1 px color.v5.data-rule (D-073) divider and default to redacted (7 px blur at 42 % brightness); reveal is strictly press-and-hold via pointer capture or key hold and clears on release, blur or pointer cancel so previews never remain unredacted. Unsafe thumbnail URL schemes (such as javascript:, vbscript:, data:text/html, or protocol-relative paths) fall back to a 24 px type icon. Shows a corner J3Checkbox with a visually hidden accessible name, a J3Badge type tag, a bold title and metadata line with J3Match highlighting when query is set, a row-sized J3Money amount with currency code (dimmed neutral when supersededBy is set), and a J3Status footer switching to a warning Superseded revision block when supersededBy is provided. Selected cards fill color.v5.select and set aria-selected true; loading renders a three-line J3Skeleton. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3documentcard/",

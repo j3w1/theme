@@ -110,8 +110,12 @@ test("every focus-table component has a numeric budget in COMPONENT_GZIP_BUDGET_
   }
   assert.equal(typeof COMPONENT_GZIP_BUDGET_BYTES.J3MessageBubble, "number");
   assert.equal(typeof COMPONENT_GZIP_BUDGET_BYTES.J3MessageList, "number");
+  assert.equal(typeof COMPONENT_GZIP_BUDGET_BYTES.J3ChatRow, "number");
+  assert.equal(typeof COMPONENT_GZIP_BUDGET_BYTES.J3Composer, "number");
   assert.equal(SUBPATH_EXPORTS.J3MessageBubble, undefined);
   assert.equal(SUBPATH_EXPORTS.J3MessageList, undefined);
+  assert.equal(SUBPATH_EXPORTS.J3ChatRow, undefined);
+  assert.equal(SUBPATH_EXPORTS.J3Composer, undefined);
   for (const [name, subpath] of Object.entries(SUBPATH_EXPORTS)) {
     assert.equal(typeof subpath, "string", `SUBPATH_EXPORTS.${name} must be a subpath string`);
     assert.ok(subpath.length > 0, `SUBPATH_EXPORTS.${name} must be non-empty`);

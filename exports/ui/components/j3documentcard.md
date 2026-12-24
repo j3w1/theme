@@ -39,9 +39,18 @@ const selected = ref(false);
 
 Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.
 
+### Do and don't
+
+- Do: Thumbnails stay redacted by default; reveal is press-and-hold only and never stays toggled on. Superseded versions show which revision replaced them.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 Hold the eye to reveal a thumbnail. Release to restore redaction.
+
+### Anatomy
+
+The preview holds selection and reveal controls. The title, parties, amount and status identify the record.
 
 ## States
 
@@ -69,32 +78,32 @@ Builds on J3Card to present one financial or trade document in vertical grid or 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `id` | `string` | No | — |
-| `type` | `string` | No | `"PDF"` |
-| `title` | `string` | No | `"Document"` |
-| `parties` | `string` | No | — |
-| `date` | `string` | No | — |
-| `account` | `string` | No | — |
-| `amount` | `number` | No | — |
-| `currency` | `string` | No | `"USD"` |
-| `status` | `J3StatusState` | No | `"ok"` |
-| `statusLabel` | `string` | No | — |
-| `supersededBy` | `string` | No | — |
-| `thumb` | `string` | No | — |
-| `redacted` | `boolean` | No | `true` |
-| `selected` | `boolean` | No | `false` |
-| `active` | `boolean` | No | `false` |
-| `view` | `"grid" \| "list"` | No | `"grid"` |
-| `query` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `id` | `string` | No | — | Stable identifier for this record. |
+| `type` | `string` | No | `"PDF"` | — |
+| `title` | `string` | No | `"Document"` | Display name for the record. |
+| `parties` | `string` | No | — | Names associated with the document. |
+| `date` | `string` | No | — | Date shown with the record. |
+| `account` | `string` | No | — | Masked account reference. |
+| `amount` | `number` | No | — | Numeric amount in the selected currency. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `status` | `J3StatusState` | No | `"ok"` | Current status of the record. |
+| `statusLabel` | `string` | No | — | Text shown beside the status mark. |
+| `supersededBy` | `string` | No | — | Reference of the newer revision. |
+| `thumb` | `string` | No | — | Source of the preview image. |
+| `redacted` | `boolean` | No | `true` | Keep the preview hidden until the reveal control is held. |
+| `selected` | `boolean` | No | `false` | Current selection. |
+| `active` | `boolean` | No | `false` | Current item or active state. |
+| `view` | `"grid" \| "list"` | No | `"grid"` | Active layout or view. |
+| `query` | `string` | No | — | Text used to filter or highlight matches. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `open` | `id: string \| undefined` |
-| `select` | `id: string \| undefined` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `open` | `id: string \| undefined` | Fires when the user requests open. |
+| `select` | `id: string \| undefined` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -120,3 +129,8 @@ Import from `@j3w1/ui`.
 - [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
 - [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- J3DocumentViewer
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- J3SheetViewer
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

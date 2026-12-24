@@ -34,6 +34,12 @@ Invalid text stays in the field while the model keeps the last valid colour. Eac
 
 Open the picker sheet and drag within the colour plane, or tap a swatch.
 
+### Anatomy
+
+1. **Swatch** shows the current colour.
+2. **Value** accepts a hexadecimal colour with optional opacity.
+3. **Check mark** identifies the selected tile.
+
 ## States
 
 - Default
@@ -59,28 +65,28 @@ Composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon without
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `colors` | `readonly string[]` | No | — |
-| `opacity` | `boolean` | No | `false` |
-| `swatchesOnly` | `boolean` | No | `false` |
-| `names` | `Readonly<Record<string, string>>` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `colors` | `readonly string[]` | No | — | Ordered colour choices. |
+| `opacity` | `boolean` | No | `false` | Keep the alpha byte even at 100%. The picker accepts six or eight hex digits. |
+| `swatchesOnly` | `boolean` | No | `false` | Show only the named radio tiles for a fixed palette. |
+| `names` | `Readonly<Record<string, string>>` | No | — | Map hex values to accessible colour names. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| undefined` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string \| undefined` | Write the new value to modelValue. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -107,6 +113,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
-- [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
-- [J3Range](https://j3w1.github.io/theme/components/j3range/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

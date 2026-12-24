@@ -59,8 +59,8 @@ never colour alone.
 Focus is never lost and never invisible. The ring is defined once, in
 `spec/foundations.md`, Interaction states, rule 2 (D-050).
 
-- `:focus` without `:focus-visible` draws nothing: pointer clicks stay quiet,
-  keyboard focus stays visible.
+- `:focus` without `:focus-visible` draws nothing, except on fields: pointer
+  clicks stay quiet, keyboard focus stays visible.
 - The state matrices render every declared combination, including
   `selected+focus-visible` and `invalid+focus-visible`, where rings disappear
   in practice.

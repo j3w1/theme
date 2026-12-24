@@ -12,12 +12,14 @@ scrolling, and it widens while it is dragged; overflowing tabs, J3Gantt and the 
 vertical bar's drag target on touch is the full 12 px gutter across and at least 44 px along; a tap outside
 the gutter never grabs the bar; native momentum stays. Forced-colours mode uses the system bar. Once mounted,
 `v-j3-scroll` hides the native bar (`scrollbar-width: none`); before that, and without JavaScript, the
-browser's own bar stays, so content is always reachable. `scrollbar-color` is never used to tint it. Code
-blocks, API and prose tables, chat lists and the composer's text area scroll inside J3ScrollArea.
+browser's own bar stays, so content is always reachable. `scrollbar-color` never tints it, with one exception:
+J3Money. An amount wider than its place keeps the browser's own bar, thin and in `color.v5.thumb-indicator`,
+visible as long as part of the amount is hidden, because the kit bar would cover the digits. Code blocks, API
+and prose tables, chat lists and the composer's text area scroll inside J3ScrollArea.
 
 **Why:** the grey browser bar is the last foreign element on a black page.
 
-**Do / Don't:** Do wrap a long table in J3ScrollArea. Don't tint the browser's own bar.
+**Do / Don't:** Do wrap a long table in J3ScrollArea. Don't tint the browser's own bar outside J3Money.
 
 **Check:** `browser/scroll-area.spec.mjs`, `browser/scroll-directive.spec.mjs`.
 

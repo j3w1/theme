@@ -64,6 +64,11 @@ Drive loading from the actual navigation lifecycle and always clear it on failur
 
 The indicator stays on the edge of the application bar without shifting content.
 
+### Anatomy
+
+1. **Thin bar** sits along the top of the view.
+2. **Progress** follows navigation and clears when loading finishes.
+
 ## States
 
 - In progress (2 px solid #f73f35)
@@ -86,14 +91,14 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `loading` | `boolean` | No | `false` |
-| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — |
-| `label` | `string` | No | `"Page loading"` |
-| `inline` | `boolean` | No | `false` |
-| `progress` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — | Current interaction or workflow state. |
+| `label` | `string` | No | `"Page loading"` | Visible or accessible name of the control. |
+| `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
+| `progress` | `number` | No | — | Current completion value. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -106,6 +111,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
 - [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
 - [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
 - [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

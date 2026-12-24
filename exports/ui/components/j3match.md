@@ -24,9 +24,18 @@ import { J3Match } from "@j3w1/ui";
 
 Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.
 
+### Do and don't
+
+- Do: Use the same query for the filter and its results.
+- Don't: Avoid splitting a label into separate controls.
+
 ### On phones
 
 The highlight follows the text when a search result wraps.
+
+### Anatomy
+
+Pass the full label as text and the search words as query. Matching ignores case and accents. An empty query leaves the label unchanged.
 
 ## States
 
@@ -50,11 +59,11 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string \| number` | Yes | — |
-| `query` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string \| number` | Yes | — | Text to display. |
+| `query` | `string` | No | — | Text used to filter or highlight matches. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -66,3 +75,8 @@ Import from `@j3w1/ui`.
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
 - [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
 - [J3Tree](https://j3w1.github.io/theme/components/j3tree/)
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)

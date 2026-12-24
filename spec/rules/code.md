@@ -31,8 +31,9 @@ and a gutter mark, never by text colour alone.
 ## code.diff-terminal
 
 **Rule:** Diff tints: added #0f2a17, removed #3a1110, changed #2a2210; removed text #ff9d99; word highlights
-#1f5a32 (added) and #7a1f1c (removed). Terminal text is #f6c1c3. Terminal bright white is #f4eeee; the 16 ANSI
-slots stay, toned to the palette.
+#1f5a32 (added) and #7a1f1c (removed). On diff lines comments are #bd787d and brackets #ff5e73, so all code
+there stays at 4.5:1 or more. Terminal text is #f6c1c3. Terminal bright white is #f4eeee; the 16 ANSI slots
+stay, toned to the palette.
 
 **Why:** diffs and terminals share the same scheme as the editor.
 

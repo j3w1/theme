@@ -26,9 +26,19 @@ import { J3Cluster, J3Stack, J3Text } from "@j3w1/ui";
 
 Choose a semantic heading for sections. Use code for an identifier and selectable all for one-click selection.
 
+### Do and don't
+
+- Do: Choose a semantic tone for each piece of information.
+- Don't: Avoid a second frame around an already bordered region.
+
 ### On phones
 
 Long text wraps within its column as the reading size increases.
+
+### Anatomy
+
+1. **Kind** selects the text role.
+2. **Tone** gives a value its semantic colour.
 
 ## States
 
@@ -50,18 +60,18 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string \| number` | No | — |
-| `kind` | `"span" \| "h1" \| "h2" \| "h3" \| "h4" \| "p" \| "strong" \| "small" \| "code" \| "pre" \| "em"` | No | `"span"` |
-| `tone` | `"normal" \| "bright" \| "violet" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"normal"` |
-| `truncate` | `boolean` | No | `false` |
-| `lang` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string \| number` | No | — | Text to display. |
+| `kind` | `"span" \| "h1" \| "h2" \| "h3" \| "h4" \| "p" \| "strong" \| "small" \| "code" \| "pre" \| "em"` | No | `"span"` | Select the presentation for this content. |
+| `tone` | `"normal" \| "bright" \| "violet" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | `"normal"` | Choose violet or bright for emphasis, or use a semantic status tone. |
+| `truncate` | `boolean` | No | `false` | Shorten long text to one line. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -86,3 +96,6 @@ Import from `@j3w1/ui`.
 - [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
 - [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
 - [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
+- [J3Icon](https://j3w1.github.io/theme/components/j3icon/)
+- [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)

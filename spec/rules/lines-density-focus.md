@@ -109,9 +109,10 @@ focus at text sizes 0.8 to 1.3.
 keyboard focus only (never after a mouse click) and never clipped. The usual offset is 2 px outside. It is
 smaller where the ring would touch a neighbour, and inside the control where an outside ring would be clipped
 (joined groups, tabs, menus, tree rows, table cells, chat rows, media cells, graph nodes). Each component's
-stylesheet holds its exact offset. Fields (text, search, number, textarea, the composer) instead turn their
-own 1 px border red, however focus arrives. Headings and page titles that get the focus after navigation take
-`tabindex="-1"` and show no ring; the wizard's step and the message log keep the keyboard ring.
+stylesheet holds its exact offset. A ring drawn on a primary or danger fill is #f4eeee, because red on red
+can't be seen. Fields (text, search, number, textarea, the composer) instead turn their own 1 px border red,
+however focus arrives. Headings and page titles that get the focus after navigation take `tabindex="-1"` and
+show no ring; the wizard's step and the message log keep the keyboard ring.
 
 **Why:** one visible ring for keyboard users, no ring noise for pointer users.
 

@@ -27,9 +27,19 @@ import { J3Icon } from "@j3w1/ui";
 
 Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.
 
+### Do and don't
+
+- Do: Pair an unfamiliar symbol with a short verb.
+- Don't: Do not let a status replace the name of the record.
+
 ### On phones
 
 Keep the icon next to its label when a group wraps.
+
+### Anatomy
+
+1. **Shape** follows the selected icon name.
+2. **Colour** inherits from its context unless a brand mark has its own colour.
 
 ## States
 
@@ -51,12 +61,12 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `name` | `string` | Yes | — |
-| `size` | `number` | No | — |
-| `brand` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | Yes | — | Movement symbols include incoming, outgoing, credit, refund and transfer. |
+| `size` | `number` | No | — | Size variant or display dimension. |
+| `brand` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -66,4 +76,9 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
 - [J3PlatformMark](https://j3w1.github.io/theme/components/j3platformmark/)
