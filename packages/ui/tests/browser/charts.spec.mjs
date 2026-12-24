@@ -195,7 +195,7 @@ test(
   "A gauge keeps a short reading inside its ring at the left, and wraps a long one below it",
   verification({
     component: "j3chart",
-    category: "layout",
+    category: "rendering",
     states: ["rest"],
     variants: ["gauge", "short-reading", "full-reading", "chinese-reading", "long-reading"],
     note: "Chromium geometry (A497): the ring starts at the chart's left padding, 20 characters or 10 Chinese ones stay within the 151 units inside the ring, and a longer detail wraps below, no wider than 240 px. Also the line height of an hbar row.",
