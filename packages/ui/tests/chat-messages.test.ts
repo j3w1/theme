@@ -350,6 +350,9 @@ describe("J3MessageList", () => {
     const latestBtn = w.get("button.j3-message-list-latest");
     expect(latestBtn.attributes("aria-label")).toBe("Jump to latest · 2 unread messages");
     expect(w.get(".j3-message-list-latest-count").text()).toBe("2");
+    await w.setProps({ unreadCount: 1200 });
+    expect(w.get(".j3-message-list-latest-count").text()).toBe("1,200");
+    await w.setProps({ unreadCount: 2 });
     await latestBtn.trigger("click");
     expect(w.emitted("latest")?.length).toBeGreaterThanOrEqual(1);
 

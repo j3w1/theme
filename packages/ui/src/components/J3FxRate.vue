@@ -48,8 +48,8 @@ function isSafeRootAttr(key: string): boolean {
 }
 
 const props = withDefaults(defineProps<J3FxRateProps>(), {
-  base: "USD",
-  quote: "CNY",
+  base: undefined,
+  quote: undefined,
   rate: undefined,
   bid: undefined,
   ask: undefined,
@@ -71,9 +71,10 @@ const attrs = useAttrs();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
-const baseCode = computed(() => String(props.base || "USD").toUpperCase());
-const quoteCode = computed(() => String(props.quote || "CNY").toUpperCase());
-const pairAttr = computed(() => `${baseCode.value}/${quoteCode.value}`);
+const baseCode = computed(() => String(props.base ?? "").trim().toUpperCase());
+const quoteCode = computed(() => String(props.quote ?? "").trim().toUpperCase());
+// The card never makes up a pair: it names one only when the app gives both sides.
+const pair = computed(() => (baseCode.value && quoteCode.value ? `${baseCode.value}/${quoteCode.value}` : ""));
 const hasValidRate = computed(() => isValidRate(props.rate));
 const resolvedDecimals = computed(() => {
   const raw = typeof props.decimals === "number" && Number.isFinite(props.decimals) ? props.decimals : 4;
@@ -123,22 +124,22 @@ function isReducedMotion(): boolean {
 
 const isQuoteAvailable = computed(() => !props.loading && !props.error && !props.empty && hasValidRate.value);
 let lastValidRate: number | undefined = isQuoteAvailable.value ? props.rate : undefined;
-let lastPair: string = pairAttr.value;
+let lastPair: string = pair.value;
 
 watch(
-  [isQuoteAvailable, pairAttr, () => props.rate] as const,
-  ([available, pair, next]) => {
+  [isQuoteAvailable, pair, () => props.rate] as const,
+  ([available, nextPair, next]) => {
     if (!available || !isValidRate(next)) {
       resetFlash();
       liveMsg.value = "";
       lastValidRate = undefined;
-      lastPair = pair;
+      lastPair = nextPair;
       return;
     }
-    if (pair !== lastPair) {
+    if (nextPair !== lastPair) {
       resetFlash();
       liveMsg.value = "";
-      lastPair = pair;
+      lastPair = nextPair;
       lastValidRate = next;
       return;
     }
@@ -146,7 +147,7 @@ watch(
     lastValidRate = next;
     if (prev === undefined || next === prev) return;
     const up = next > prev;
-    liveMsg.value = `${pair} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
+    liveMsg.value = `${nextPair || "Rate"} ${up ? "up" : "down"} to ${numberText(next, resolvedDecimals.value)}`;
     if (isReducedMotion()) {
       resetFlash();
       return;
@@ -268,14 +269,14 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
           'j3-fx-rate--flash-down': flashDir === 'down',
         },
       ],
-      { 'data-pair': pairAttr },
+      { 'data-pair': pair || undefined },
     )"
   >
-    <div class="j3-fx-head">
+    <div v-if="pair || isStale || freshText || changeNode" class="j3-fx-head">
       <div class="j3-fx-pair">
-        <J3CurrencyCoin :code="baseCode" :quote="quoteCode" :size="24" :selectable="selectable" />
-        <div class="j3-fx-pair-meta">
-          <strong class="j3-fx-code">{{ baseCode }} / {{ quoteCode }}</strong>
+        <J3CurrencyCoin v-if="pair" :code="baseCode" :quote="quoteCode" :size="24" :selectable="selectable" />
+        <div v-if="pair || isStale || freshText" class="j3-fx-pair-meta">
+          <strong v-if="pair" class="j3-fx-code">{{ baseCode }} / {{ quoteCode }}</strong>
           <span v-if="isStale || freshText" :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
             <template v-if="isStale">
               <span class="j3-fx-stale-glyph" aria-hidden="true">⚠</span>{{ staleText }}
@@ -287,7 +288,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       <RenderNode v-if="changeNode" :node="changeNode" />
     </div>
     <div class="j3-fx-mid">
-      <div class="j3-fx-quote" :aria-label="`${baseCode} to ${quoteCode} rate ${rateStr}`">
+      <div class="j3-fx-quote" :aria-label="pair ? `${baseCode} to ${quoteCode} rate ${rateStr}` : `Rate ${rateStr}`">
         <span class="j3-fx-main">{{ rateParts.main }}</span>
         <span v-if="rateParts.fraction" class="j3-fx-dec">{{ rateParts.fraction }}</span>
       </div>

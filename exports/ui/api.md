@@ -10,7 +10,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
 | `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) | Animation preference for this scope. |
-| `locale` | `string` | No | Inherited (fallback `"en"`) | Locale for language-sensitive labels. |
+| `locale` | `string` | No | Inherited (fallback `"en"`) | Language of dates, times and sorting. Numbers read 1,234,567.89 in every locale. |
 | `timeZone` | `string` | No | — | Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used. |
 | `icons` | `Readonly<Record<string, Component>>` | No | — | Icons available in this scope. |
 | `dev` | `boolean` | No | Inherited (fallback `false`) | Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration. |
@@ -183,7 +183,7 @@ Import from `@j3w1/ui`.
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
-| `href` | `string` | No | — | Destination opened on activation. |
+| `href` | `string` | No | — | Destination opened on activation. A refused address, such as javascript:, leaves a plain card without a link. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2396,11 +2396,11 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `base` | `string` | No | `"USD"` | First currency in the pair. |
-| `quote` | `string` | No | `"CNY"` | Currency used to price one unit of the base. |
+| `base` | `string` | No | — | First currency in the pair. The pair shows only when base and quote are both set. |
+| `quote` | `string` | No | — | Currency used to price one unit of the base. The pair shows only when base and quote are both set. |
 | `rate` | `number` | No | — | Exchange rate between the selected currencies. Without it the card shows “No rate quoted”. |
-| `bid` | `number` | No | — | Current price to sell the base currency. |
-| `ask` | `number` | No | — | Current price to buy the base currency. |
+| `bid` | `number` | No | — | Current price to sell the base currency. The line shows only when bid and ask are both set. |
+| `ask` | `number` | No | — | Current price to buy the base currency. The line shows only when bid and ask are both set. |
 | `changePct` | `number` | No | — | Percentage change since the previous reading. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
 | `asOf` | `string` | No | — | Time of the quote. Without it the “As of” part is left out. |

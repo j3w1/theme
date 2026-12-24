@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3Status from "./J3Status.vue";
 import {
@@ -22,7 +22,6 @@ const props = withDefaults(defineProps<J3ProgressProps>(), progressDefaults);
 const emit = defineEmits<J3ProgressEvents>();
 defineSlots<J3ProgressSlots>();
 
-const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 
 const isItemsArray = computed(() => Array.isArray(props.items));
@@ -58,10 +57,10 @@ const readout = computed(() => {
   if (!determinate.value) return props.loadingText;
   const val = progressValue.value!;
   if (useItems.value) {
-    return `${textOf(val, config.value.locale)}/${textOf(effectiveMax.value, config.value.locale)} ${props.label || "sent"}`;
+    return `${textOf(val)}/${textOf(effectiveMax.value)} ${props.label || "sent"}`;
   }
   const displayValue = (props.unit ?? "").trim() === "%" ? Math.round(ratio.value * 100) : val;
-  return progressWithUnit(displayValue, props.unit, config.value.locale);
+  return progressWithUnit(displayValue, props.unit);
 });
 
 const fillStyle = computed(() => {

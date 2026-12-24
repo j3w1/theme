@@ -288,11 +288,13 @@ export const RECONCILE_STATE_MAP: Readonly<Record<J3ReconcileState, J3ReconcileS
   unmatched: { st: "failed", glyph: "✕", label: "Unmatched", cls: "j3-reconcile--unmatched" },
 };
 
+/** The state the app gave, or undefined for a missing or unknown one: the pair then reads as Unmatched without a note. */
+export function knownReconcileState(state: string | undefined): J3ReconcileState | undefined {
+  return state && Object.hasOwn(RECONCILE_STATE_MAP, state) ? state as J3ReconcileState : undefined;
+}
+
 export function resolveReconcileState(state: string | undefined): J3ReconcileStateConfig {
-  if (state && Object.hasOwn(RECONCILE_STATE_MAP, state)) {
-    return RECONCILE_STATE_MAP[state as J3ReconcileState];
-  }
-  return RECONCILE_STATE_MAP.awaiting;
+  return RECONCILE_STATE_MAP[knownReconcileState(state) ?? "unmatched"];
 }
 
 export function reconcileDiff(
