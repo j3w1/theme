@@ -108,7 +108,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - J3DocumentViewer
-- J3ImageViewer
-- J3Lightbox
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
 - J3SheetViewer
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

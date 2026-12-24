@@ -2520,6 +2520,52 @@ Import from `@j3w1/ui`.
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
 | `close-tab` | `tab: J3FileBrowserTab` | — |
 
+## J3ImageViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3ImageViewerItem[]` | No | — | Images with a local source, title and alternative text. |
+| `modelValue` | `number` | No | `0` | Zero-based index of the displayed image. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `index: number` | Write the new value to modelValue. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## J3Lightbox
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `alt` | `string` | No | — | Text alternative for the image. |
+| `index` | `number` | No | `0` | Zero-based position in the collection. |
+| `total` | `number` | No | `0` | Total number of items or units. |
+| `zoomed` | `boolean` | No | `false` | — |
+| `preload` | `readonly string[]` | No | — | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
+| `persistent` | `boolean` | No | `false` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `update:zoomed` | `zoomed: boolean` | — |
+| `previous` | — | Fires when the user requests previous. |
+| `next` | — | Fires when the user requests next. |
+
 ## J3RemoteFrame
 
 Import from `@j3w1/ui`.

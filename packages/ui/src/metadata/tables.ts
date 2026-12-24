@@ -382,6 +382,29 @@ export function tableColumnKey(column: J3TableColumn): string {
   return String(column ?? "");
 }
 
+/**
+ * Render keys that follow a column when it moves, is renamed, or another column on the same field joins or leaves.
+ * Call once per table: columns are matched to the previous list by field and label, then by field alone.
+ */
+export function tableColumnTracker(): (columns: readonly J3TableColumn[]) => string[] {
+  let last: { key: string; label: string; id: string }[] = [];
+  let count = 0;
+  return (columns) => {
+    const free = [...last];
+    const next = columns.map((column) => ({ key: tableColumnKey(column), label: tableColumnLabel(column), id: "" }));
+    for (const byLabel of [true, false]) {
+      for (const column of next) {
+        if (column.id) continue;
+        const at = free.findIndex((old) => old.key === column.key && (!byLabel || old.label === column.label));
+        if (at >= 0) column.id = free.splice(at, 1)[0]!.id;
+      }
+    }
+    for (const column of next) column.id ||= `${column.key}-${count++}`;
+    last = next;
+    return next.map((column) => column.id);
+  };
+}
+
 export function tableColumnWidth(column: J3TableColumn): { width: string } | undefined {
   const width = tableColumnObject(column)?.width;
   if (width == null || width === "") return undefined;
