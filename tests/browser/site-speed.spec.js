@@ -44,6 +44,8 @@ test(
   async () => {
     test.setTimeout(60_000);
     const report = await measureInteractionLatency({ distDir: builtDistDir });
+    // Printed on every run, so a page that comes close to the limit shows before it fails.
+    console.log(`blocking time: ${report.measured.routes.map((r) => `${r.route} ${Math.round(r.tbtMs)} ms`).join(", ")}`);
     expect(report.ok, `measure violations: ${JSON.stringify(report.violations)}`).toBe(true);
     expect(report.violations).toEqual([]);
     expect(report.fieldINP).toEqual({ status: "not_measured", value: null });
