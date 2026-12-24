@@ -81,7 +81,9 @@ In the catalogue, `package.version` identifies the UI release and the top-level
 
 ## Component documentation
 
-`src/metadata/navigation.json` lists shipped components in sidebar order. Each
+`src/metadata/navigation.json` lists shipped components in sidebar order, the
+most used first in each subgroup, with at most eight in a subgroup. The sidebar,
+Previous and Next, search, `llms.txt` and the Markdown twins all follow it. Each
 entry has a lowercase component ID including `j3`, a group and a route under
 the site base. Register the typed API and keyboard and accessibility notes in
 `scripts/lib/ui-metadata.mjs`. Add a complete Vue example in
@@ -99,9 +101,8 @@ the same lines. In `src/index.ts`, `src/styles/index.css`,
 imports and one for its boxes; the clean-install consumer in
 `scripts/verify-clean-install.mjs` has a block in the global usage template,
 one for its `import type` statements and one for its props checks.
-`src/metadata/navigation.json` holds no comments: C1 entries go after
-`j3button` and C2 entries at the end, and the ordered component lists in the
-tests follow the same order.
+`src/metadata/navigation.json` holds no comments and no blocks: put a new entry
+at its place in its subgroup.
 
 The catalogue lists public CSS variables referenced by the component's rules
 in `src/styles/index.css`, including fallbacks. It gives the documentation URL
