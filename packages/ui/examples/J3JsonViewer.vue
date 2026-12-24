@@ -12,6 +12,7 @@ const selected = ref<J3JsonSelectPayload | null>(null);
 
 <template>
   <J3JsonViewer
+    class="tree"
     label="order"
     :value="manifest"
     :expand-depth="2"
@@ -19,3 +20,9 @@ const selected = ref<J3JsonSelectPayload | null>(null);
     @select="(payload) => { selected = payload; }"
   />
 </template>
+
+<style scoped>
+.tree {
+  width: 100%;
+}
+</style>
