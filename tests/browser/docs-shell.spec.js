@@ -919,12 +919,11 @@ test(
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${origin}components/j3chart/`, { waitUntil: "networkidle" });
       const cells = page.locator("#examples .cell");
-      const detail = cells.locator(".j3-chart-gauge-detail");
+      const detail = cells.locator(".j3-chart-gauge svg text").last();
       await expect(detail).toHaveText("41.2 / 60 KB gzip");
       await expect.poll(() => painted(detail), `gauge reading at ${width}`).toBe(true);
-      const caption = cells.locator(".j3-chart > figcaption:not(.j3-chart-gauge-meta)").first();
-      await expect(caption).toBeAttached();
-      expect(await painted(caption), `other captions at ${width}`).toBe(false);
+      // Only the page hides the bar chart's caption; the kit itself hides an empty one, such as the line chart's.
+      await expect(cells.locator(".j3-chart-hbar > figcaption")).toHaveCSS("clip-path", "inset(50%)");
     }
   },
 );

@@ -192,6 +192,51 @@ test(
 );
 
 test(
+  "A gauge keeps a short reading inside its ring at the left, and wraps a long one below it",
+  verification({
+    component: "j3chart",
+    category: "layout",
+    states: ["rest"],
+    variants: ["gauge", "short-reading", "full-reading", "chinese-reading", "long-reading"],
+    note: "Chromium geometry (A497): the ring starts at the chart's left padding, 20 characters or 10 Chinese ones stay within the 151 units inside the ring, and a longer detail wraps below, no wider than 240 px. Also the line height of an hbar row.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const read = (id) =>
+      root.locator(id).evaluate((el) => {
+        const chart = el.matches(".j3-chart-gauge") ? el : el.querySelector(".j3-chart-gauge");
+        const svg = chart.querySelector("svg");
+        const text = svg.querySelectorAll("text")[1];
+        const caption = chart.querySelector("figcaption");
+        const style = getComputedStyle(chart);
+        const left = chart.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+        const box = caption?.getBoundingClientRect();
+        return {
+          ringOffset: Math.abs(svg.getBoundingClientRect().left - left),
+          inside: text ? text.getBBox().width : null,
+          caption: box && { top: box.top - svg.getBoundingClientRect().bottom, width: box.width, lines: box.height / parseFloat(getComputedStyle(caption).lineHeight), over: caption.scrollWidth - caption.clientWidth },
+        };
+      });
+    for (const id of ["#chart-gauge", "#chart-gauge-full", "#chart-gauge-zh"]) {
+      const gauge = await read(id);
+      expect(gauge.ringOffset, id).toBeLessThan(1);
+      expect(gauge.inside, id).toBeGreaterThan(20);
+      expect(gauge.inside, id).toBeLessThanOrEqual(151);
+      expect(gauge.caption, id).toBeUndefined();
+    }
+    const long = await read("#chart-gauge-long");
+    expect(long.ringOffset).toBeLessThan(1);
+    expect(long.inside).toBeNull();
+    expect(long.caption.top).toBeGreaterThanOrEqual(0);
+    expect(long.caption.width).toBeLessThanOrEqual(240);
+    expect(long.caption.lines).toBeGreaterThanOrEqual(2);
+    expect(long.caption.over).toBeLessThanOrEqual(0);
+
+    await expect(root.locator("#chart-hbar button.j3-hbar").first()).toHaveCSS("line-height", "18px");
+  },
+);
+
+test(
   "A horizontal bar is rose until hovered, and keeps a colour of its own",
   verification({
     component: "j3chart",
