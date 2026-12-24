@@ -618,8 +618,8 @@
   .j3-message-bubble .j3-message-bubble-reactions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--v5-size-space-4);
-    margin-top: -6px;
+    gap: var(--v5-size-space-8);
+    margin-top: var(--v5-size-space-8);
     padding-inline: var(--v5-size-space-8);
     position: relative;
     z-index: 1;

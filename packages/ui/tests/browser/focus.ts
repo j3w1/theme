@@ -488,6 +488,7 @@ createApp(() => [
         evidence: "Wire #W12",
       },
     ],
+    onEvidence: () => {},
   })),
   box("J3Reconcile", h(J3Reconcile, {
     left: { kind: "Wire W14", ref: "MT103-8910", title: "Tallowbox packaging transfer", party: "Alderstone Sample Bank", date: "Dec 13", amount: 4320.5, currency: "USD" },

@@ -15,7 +15,7 @@ const DatePickerTimeFieldBoundary = /* @__PURE__ */ defineComponent({
 </script>
 
 <script setup lang="ts">
-import { computed as vueComputed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
+import { computed as vueComputed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, useModel, useTemplateRef, watch } from "vue";
 import { useSelectable } from "../config";
 import {
   datePickerDefaults,
@@ -184,7 +184,8 @@ const model = useModel(props, "modelValue");
 const draft = ref<string | undefined>(undefined);
 const editing = ref(false);
 const bad = ref(false);
-const popOpen = ref(false);
+// In the docs' specimen mode the calendar starts open; J3Popover draws it in place.
+const popOpen = ref(inject<boolean>("j3-specimen", false));
 const focusedDayIso = ref<string | null>(null);
 const rootEl = useTemplateRef<HTMLDivElement>("rootEl");
 const hiddenInput = useTemplateRef<HTMLInputElement>("hiddenInput");
@@ -497,15 +498,19 @@ watch(popOpen, (shown) => {
     focusedDayIso.value = null;
     return;
   }
+  scheduleMidnightRefresh();
+  showMonth();
+});
+
+function showMonth(): void {
   const now = todayLocalCivil();
   todayIso.value = formatIso(now);
-  scheduleMidnightRefresh();
   const normalizedDraft = normalizeInput(currentDraft.value);
   const rawBase = parseIso(normalizedDraft, true) ?? parseIso(effectiveIso.value, true) ?? now;
   const base = closestSelectableBase(rawBase);
   viewMonth.value = civilDate(base.getUTCFullYear(), base.getUTCMonth(), 1);
   focusedDayIso.value = null;
-});
+}
 
 watch(
   () => isDisabled.value || props.readonly,
@@ -541,7 +546,13 @@ function syncNativeValidity(rawDraft: string = currentDraft.value): void {
   inputEl.setCustomValidity(parseIso(normalized) === null ? INVALID_MESSAGE : "");
 }
 
+if (popOpen.value) showMonth();
+
 onMounted(() => {
+  if (popOpen.value) {
+    showMonth();
+    scheduleMidnightRefresh();
+  }
   syncNativeValidity();
   bindSubmitTarget();
 });

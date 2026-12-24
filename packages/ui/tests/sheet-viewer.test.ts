@@ -128,6 +128,26 @@ describe("J3SheetViewer", () => {
     expect(selected(wrapper)).toEqual(["A-1"]);
   });
 
+  it("copies the selection on show after a key and then a cancelled press", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", Object.create(navigator, { clipboard: { value: { writeText }, configurable: true } }));
+    try {
+      const wrapper = viewer();
+      await press(cell(wrapper, 1, 1), {}, "");
+      await key(wrapper, "ArrowRight");
+      expect(selection(wrapper).ref).toBe("C2");
+      cell(wrapper, 1, 1).element.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 1 }));
+      await nextTick();
+      await key(wrapper, "c", { ctrlKey: true });
+      // The key finished a selection, so cancelling the press keeps it: shown, reported and copied alike.
+      expect(writeText.mock.lastCall).toEqual(selected(wrapper));
+      expect(selected(wrapper)).toEqual(["10"]);
+      expect(wrapper.get(".j3-chip").text()).toBe(selection(wrapper).ref);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("returns to A1 when a cancelled press would put back cells the sheet no longer has", async () => {
     const wrapper = viewer();
     await press(cell(wrapper, 2, 1));

@@ -219,6 +219,16 @@ createApp({
             empty: () => h("div", { id: "ml-own-empty", style: "height: 40px" }, "Start the thread below."),
           }),
         ]),
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [
+          h(J3MessageList, {
+            id: "ml-reactions",
+            messages: [
+              { id: 1, sender: "Lin", text: "Ships today.", time: "09:11", reactions: ["✓ 3", "🔥 1"] },
+              { id: 2, sender: "Lin", text: "Label attached.", time: "09:12" },
+            ],
+            height: 200,
+          }),
+        ]),
         ...([["wide", "480px", "ltr", {}], ["narrow", "280px", "ltr", {}], ["rtl", "480px", "rtl", {}],
           ["tight", "200px", "ltr", {}], ["tightrtl", "200px", "rtl", {}], ["group", "200px", "ltr", { group: "general" }], ["forward", "200px", "ltr", { forward: true }]] as const).map(([column, width, dir, extra]) =>
           h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
