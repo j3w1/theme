@@ -1,5 +1,5 @@
 import { createApp, h } from "vue";
-import UI, { J3Button, J3ButtonGroup, J3Checkbox, J3ConfirmDialog, J3Provider, J3SplitButton, J3Switch, J3Table, J3ToggleButton } from "../../src/index";
+import UI, { J3Button, J3ButtonGroup, J3Checkbox, J3ConfirmDialog, J3Provider, J3SplitButton, J3Switch, J3Table, J3TimePicker, J3ToggleButton } from "../../src/index";
 
 // #766: every place that draws the keyboard ring inside a button, with filled and unfilled buttons in it.
 document.getElementById("app")!.hidden = true;
@@ -21,6 +21,7 @@ const cells = () => [
   h(J3Checkbox, { id: "cell-unchecked", label: "Open", modelValue: false }),
   h(J3Switch, { id: "cell-on", label: "Live", modelValue: true }),
   h(J3Switch, { id: "cell-off", label: "Test", modelValue: false }),
+  h(J3TimePicker, { mode: "range", label: "Quiet hours", days: [0] }),
 ];
 // An open confirm dialog makes the rest of the page inert, so it has a page of its own.
 const confirm = () => [h(J3ConfirmDialog, { open: true, danger: true, title: "Delete it?", confirm: "Delete" })];
@@ -37,6 +38,8 @@ createApp(() => h(J3Provider, { style: "display:grid; justify-items:start; gap:1
     toggle("group-danger-on", "danger", true),
     toggle("group-primary-off", "primary", false),
     toggle("group-danger-off", "danger", false),
+    // Not a toggle: a plain primary button keeps its fill whatever the app's aria-pressed says.
+    h(J3Button, { id: "group-primary-unpressed", variant: "primary", "aria-pressed": "false" }, () => "Send"),
   ]),
   h(J3Table, { label: "Actions" }, () => h("tbody", null, cells().map(cell))),
 ])).use(UI).mount(target);

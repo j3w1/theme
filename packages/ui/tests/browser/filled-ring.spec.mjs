@@ -14,8 +14,8 @@ async function fixture(page, ring = "") {
   await page.mouse.move(0, 0);
 }
 // A scrolling table adds its own stop, so Tab may need more than one press to reach the next button.
-async function tabTo(page, target) {
-  for (let press = 0; press < 3; press += 1) {
+async function tabTo(page, target, most = 3) {
+  for (let press = 0; press < most; press += 1) {
     await page.keyboard.press("Tab");
     if (await target.evaluate(el => el === document.activeElement)) return;
   }
@@ -33,7 +33,7 @@ const RINGS = [
   [main("split-outline"), FOCUS, "-1px"], [trigger("split-outline"), FOCUS, "-1px"],
   ["#group-secondary", FOCUS, "-3px"], ["#group-primary", HEADING, "-3px"],
   ["#group-primary-on", HEADING, "-3px"], ["#group-danger-on", HEADING, "-3px"],
-  ["#group-primary-off", FOCUS, "-3px"], ["#group-danger-off", FOCUS, "-3px"],
+  ["#group-primary-off", FOCUS, "-3px"], ["#group-danger-off", FOCUS, "-3px"], ["#group-primary-unpressed", HEADING, "-3px"],
   ["#cell-secondary", FOCUS, "-3px"], ["#cell-primary", HEADING, "-3px"], ["#cell-danger-on", HEADING, "-3px"],
   [main("cell-split"), HEADING, "-3px"], [trigger("cell-split"), HEADING, "-3px"],
   ["#cell-group-primary", HEADING, "-3px"],
@@ -67,10 +67,10 @@ test("a keyboard ring inside a filled button is heading white and reaches 3:1, a
   }
 });
 
-test("a table cell's ring stays visible where it crosses a checked checkbox or a switch that is on, and on a confirm dialog's danger button (#766)", verification({
+test("a table cell's ring stays visible where it crosses a checked checkbox or a switch that is on, on a pressed day, and on a confirm dialog's danger button (#766)", verification({
   component: "j3table", category: "keyboard",
-  states: ["focus-visible", "checked", "mixed", "unchecked", "on", "off", "open"], variants: ["checkbox", "switch", "confirm-dialog", "table-cell"],
-  note: "Chromium, real Tab presses in J3Table cells: ring colour, width, style and offset, that the ring's box overlaps the checkbox box or switch track, and its contrast on that part's fill; and the same ring on the filled danger button of an open J3ConfirmDialog placed in a cell. Not Firefox or WebKit.",
+  states: ["focus-visible", "checked", "mixed", "unchecked", "on", "off", "open"], variants: ["checkbox", "switch", "day-chip", "confirm-dialog", "table-cell"],
+  note: "Chromium, real Tab presses in J3Table cells: ring colour, width, style and offset, that the ring's box overlaps the checkbox box or switch track, and its contrast on that part's fill; the ring on a pressed and an unpressed J3TimePicker day; and the same ring on the filled danger button of an open J3ConfirmDialog placed in a cell. Not Firefox or WebKit.",
 }), async ({ page }) => {
   await fixture(page);
   await page.locator("#cell-group-primary").focus();
@@ -88,6 +88,16 @@ test("a table cell's ring stays visible where it crosses a checked checkbox or a
     expect.soft(contrastHex(rgbCssToHex(color), rgbCssToHex(fill)), selector).toBeGreaterThanOrEqual(3);
   }
 
+  // The first day is pressed, the second is not; the range's two time buttons come before them.
+  const day = page.locator(".j3-table .j3-day-chip");
+  for (const [index, pressed, color] of [[0, "true", HEADING], [1, "false", FOCUS]]) {
+    await tabTo(page, day.nth(index), 6);
+    await expect(day.nth(index)).toHaveAttribute("aria-pressed", pressed);
+    await expect.soft(day.nth(index), `day ${index}`).toHaveCSS("outline", `1px solid ${color}`);
+    await expect.soft(day.nth(index), `day ${index}`).toHaveCSS("outline-offset", "-3px");
+    await expect.poll(() => contrast(day.nth(index)), `day ${index}`).toBeGreaterThanOrEqual(3);
+  }
+
   await fixture(page, "confirm");
   const remove = page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true });
   await expect(remove).toBeVisible();
@@ -100,7 +110,7 @@ test("a table cell's ring stays visible where it crosses a checked checkbox or a
 test("forced colours keep the system ring colours on filled buttons (#766)", verification({
   component: "j3buttongroup", category: "appearance",
   states: ["focus-visible", "on"], variants: ["primary", "danger", "grouped", "forced-colors"],
-  note: "Chromium's forced-colors emulation: the ring on a split button's filled half and on a grouped primary button is Highlight, and on a pressed grouped danger toggle, which is filled with Highlight, HighlightText.",
+  note: "Chromium's forced-colors emulation: the ring on a split button's filled half and on a grouped primary button is Highlight, and on a pressed danger toggle in a group or a table cell and a pressed day in a cell, which are filled with Highlight, HighlightText.",
 }), async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await fixture(page);
@@ -112,7 +122,8 @@ test("forced colours keep the system ring colours on filled buttons (#766)", ver
     probe.remove();
     return colours;
   });
-  for (const [selector, color] of [[main("split-primary"), highlight], ["#group-primary", highlight], ["#group-danger-on", highlightText]]) {
+  for (const [selector, color] of [[main("split-primary"), highlight], ["#group-primary", highlight], ["#group-danger-on", highlightText],
+    ["#cell-danger-on", highlightText], [".j3-table .j3-day-chip[aria-pressed=true]", highlightText]]) {
     const target = page.locator(selector);
     await page.keyboard.press("Tab");
     await target.focus();
