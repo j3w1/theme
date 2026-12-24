@@ -118,9 +118,9 @@ test("J3RemoteFrame's Connect is enabled at full strength and emits connect (A17
 test("J3RemoteFrame works from the keyboard and turns the slotted screen off while paused", verification({
   component: "j3remoteframe",
   category: "keyboard",
-  states: ["connected", "paused"],
+  states: ["connected", "paused", "pressed"],
   variants: ["phone"],
-  note: "Chromium: Tab order Send keys, Rotate, Full screen, Pause, slotted control; Enter and Space press; after Pause, focus is on Resume and the inert slotted control takes no focus; after Resume, focus is on Send keys. No screen-reader claim.",
+  note: "Chromium: Tab order Send keys, Rotate, Full screen, Pause, slotted control; Enter and Space press, and a held Space leaves an icon button without a fill; after Pause, focus is on Resume and the inert slotted control takes no focus; after Resume, focus is on Send keys. No screen-reader claim.",
 }), async ({ page }) => {
   const root = await open(page);
   const live = root.locator("#rf-live");
@@ -129,8 +129,15 @@ test("J3RemoteFrame works from the keyboard and turns the slotted screen off whi
   await page.keyboard.press("Enter");
   for (const name of ["Rotate", "Full screen"]) {
     await page.keyboard.press("Tab");
-    await expect(live.getByRole("button", { name })).toBeFocused();
-    await page.keyboard.press("Space");
+    const button = live.getByRole("button", { name });
+    await expect(button).toBeFocused();
+    // Held down, an icon button keeps no fill (J3IconButton). Read it once the button's colour transition has ended.
+    await page.keyboard.down("Space");
+    expect(await button.evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      return [el.matches(":active"), getComputedStyle(el).backgroundColor];
+    })).toEqual([true, "rgba(0, 0, 0, 0)"]);
+    await page.keyboard.up("Space");
   }
   await page.keyboard.press("Tab");
   await expect(live.getByRole("button", { name: "Pause" })).toBeFocused();
