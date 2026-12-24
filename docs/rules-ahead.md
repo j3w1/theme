@@ -59,7 +59,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | mobile.reach | the expand buttons of J3JsonViewer are 16 px wide in 22 px rows, without a larger hit area | #729 (PR #741); j3jsonviewer.css:33, 66 |
 | platform.release-scan | no scan of the built output for retired values and names | #730 (PR #747); scripts/ |
 | docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
-| field.colour-file-tag | a single J3FileInput takes the first valid file and drops the others without a message | #733 (PR #736); J3FileInput.vue:96 |
 | scroll.bar | J3JsonViewer, J3ButtonGroup and the table view of J3Chart still show the browser's own bar, and J3Money shows it in grey instead of thin and red | #734 (PR #741); j3jsonviewer.css:17, j3buttongroup.css:8, j3chart.css:553, j3money.css:71 |
 | component.tree | the order "most used first" in the sidebar, overview, search groups, llms.txt and Markdown twins | #674 does the sidebar, the rest #375 |
 | code.diff-terminal | comments and brackets on diff lines still use the editor colours (3.94 and 4.19 on added); a kit fix beside #746 | #746; j3diffview.css:13, :20 |

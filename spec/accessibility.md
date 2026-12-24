@@ -47,8 +47,8 @@ and `exports/contrast.md`):
 ## Text hierarchy
 
 The colour roles are in `spec/foundations.md`, Typography semantics (D-033);
-D-041 uses rose application text and terminal/agent prose; white is limited
-to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
+D-041 uses rose application text, D-089 a lighter rose for terminal and agent
+prose; white is limited to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
 context. Selection and
 contrast-critical on-fill roles are checked against their actual
 backgrounds. Heading level is conveyed through structure, size and weight,
@@ -137,7 +137,7 @@ difference by design, a recorded limit.
   screen-reader reading, zoom) need their own execution evidence; a missing
   protocol stays not run.
 - The default semantic terminal palette targets 4.5:1 for slots 1–15 on
-  true-black `terminal.bg` (D-041); ANSI 0 is the background. In
+  true-black `terminal.bg` (D-089); ANSI 0 is the background. In
   `heritage-ansi`, slots 1, 4, 6, 8, 9, 10, 12, 13, 14 and 15 fail 4.5:1.
   Host dimming, non-default backgrounds and explicit true-colour output need
   their own measurements.

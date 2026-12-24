@@ -487,6 +487,25 @@ test(
 );
 
 test(
+  "J3Chart draws a treemap without a frame, with 6 by 8 px tile padding (A309)",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["default"],
+    variants: ["treemap"],
+    note: "Chromium computed styles.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const treemap = root.locator("#chart-treemap .j3-chart-treemap, #chart-treemap.j3-chart-treemap").first();
+    await expect(treemap).toHaveCSS("border-top-width", "0px");
+    await expect(treemap).toHaveCSS("padding", "0px");
+    await expect(treemap.locator(".j3-treemap")).toHaveCSS("row-gap", "4px");
+    await expect(treemap.locator(".j3-treemap button").first()).toHaveCSS("padding", "6px 8px");
+  },
+);
+
+test(
   "J3Chart treemap preserves proportional unfocused rows and expands focused tiny rows inside bounds in Chromium (a12.3, a14.4, a14.6, a16.3)",
   verification({
     component: "j3chart",
