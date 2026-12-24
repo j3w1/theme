@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 142,
+    "shippedComponents": 146,
     "pages": 41,
     "total": 194
   },
@@ -2443,9 +2443,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3iconbutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3iconbutton.md"
     },
     {
       "id": "j3imageviewer",
@@ -2502,9 +2502,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3imageviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3imageviewer.md"
     },
     {
       "id": "j3inlineedit",
@@ -2716,9 +2716,9 @@
         ],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3lightbox/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3lightbox.md"
     },
     {
       "id": "j3link",
@@ -2750,9 +2750,9 @@
         "keys": [],
         "notes": []
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3link/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3link.md"
     },
     {
       "id": "j3list",
@@ -4928,7 +4928,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
+      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],

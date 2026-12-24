@@ -24,7 +24,7 @@ variants:
   - id: conflict
     name: Merge conflict
     description: Ours, theirs and the three marker lines inside a double border.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

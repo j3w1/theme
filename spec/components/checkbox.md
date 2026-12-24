@@ -17,7 +17,7 @@ variants:
   - id: group
     name: Group
     description: A fieldset of three independent options under one legend.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

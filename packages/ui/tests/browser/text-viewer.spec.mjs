@@ -177,6 +177,56 @@ test("J3TextViewer keys, buttons and full screen work from the keyboard", verifi
   expect(await page.evaluate(() => window.errors)).toEqual([]);
 });
 
+test("J3TextViewer opens its shortcuts sheet in the page and in full screen", verification({
+  component: "j3textviewer", category: "keyboard",
+  states: ["shortcuts", "full-screen"], variants: ["default"],
+  note: "Chromium: the ? button and key open the sheet, ?, Escape and Close close it and focus returns; in full screen Escape closes only the sheet first. At both sizes and at 200 % text the sheet and the bar stay inside the page.",
+}), async ({ page }) => {
+  const viewer = await fixture(page);
+  const sheet = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  const help = button(viewer, "Keyboard shortcuts");
+  await help.focus();
+  await page.keyboard.press("Enter");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator(".j3-shortcuts-dialog-row")).toHaveCount(4);
+  await page.keyboard.press("w");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(help).toBeFocused();
+  await expect(viewer.locator(".j3-text-viewer-body")).toHaveCSS("white-space", "pre-wrap");
+
+  await viewer.focus();
+  await page.keyboard.press("f");
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  // The sheet draws above the full-screen viewer and keeps Tab inside itself.
+  expect(await sheet.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  })).toBe(true);
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(await sheet.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(viewer).toHaveCSS("position", "fixed");
+  await expect(viewer).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCSS("position", "relative");
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await page.keyboard.press("?");
+  await expect(sheet).toBeVisible();
+  expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
+  const box = await sheet.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await page.keyboard.press("?");
+  await expect(sheet).toBeHidden();
+  expect(await page.evaluate(() => window.errors)).toEqual([]);
+});
+
 test("J3TextViewer keeps 100,000 lines responsive and holds the reader's line", verification({
   component: "j3textviewer", category: "enhancements",
   states: ["long-text"], variants: ["wrapped", "unwrapped"],

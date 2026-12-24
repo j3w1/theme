@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-hAf0H8HN5vVLfihP5gDlgqFn0nczY9KU9+DYMuwPch8=",
+  "sourceDigest": "sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=",
   "id": "tree",
   "family": "navigation",
   "maturity": "stable",
@@ -43,8 +43,7 @@
     }
   ],
   "sizes": [
-    "compact",
-    "comfortable"
+    "compact"
   ],
   "states": [
     "default",
@@ -205,18 +204,6 @@
       "status": "approved",
       "deprecated": false,
       "decisionId": "D-041",
-      "eligibility": {
-        "action": "use",
-        "reason": "Use within the role's documented scope and restrictions.",
-        "decisionIds": []
-      }
-    },
-    "dependency.role-density-comfortable-control-height": {
-      "alias": "density.comfortable.control-height",
-      "value": "32px",
-      "status": "observed",
-      "deprecated": false,
-      "decisionId": null,
       "eligibility": {
         "action": "use",
         "reason": "Use within the role's documented scope and restrictions.",
@@ -389,7 +376,7 @@
       "action": "Move to the next visible label starting with the character."
     }
   ],
-  "responsive": "Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.",
+  "responsive": "Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.",
   "portability": {
     "web": "Navigate hierarchical items with explicit expansion and a single roving tab stop. Selection differs from expansion. Caller-supplied nodes represent identities; activation emits an event and never invents file access.",
     "nativeFallbacks": [
