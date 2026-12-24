@@ -294,6 +294,8 @@ test("J3SheetViewer shows three-digit row numbers in full at text size 2", verif
 }), async ({ page }) => {
   const { root, view } = await sheet(page, "sheet-hundreds");
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  // Wider than the view, so the table leaves the number column no spare room.
+  expect(await view.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
   await view.evaluate(el => { el.scrollTop = el.scrollHeight; });
   const [text, box] = await root.locator('tr[data-row="149"] th').evaluate(el => {
     const range = document.createRange();
