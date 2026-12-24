@@ -77,8 +77,8 @@ keep the mapping, lock and deviation workflow below.
 - `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
 - `@j3w1/ui/documents` — reserved for PDF.js viewing. This alpha exports no viewer yet.
 - `@j3w1/ui/docs` — the parts of a docs page, such as the example frame, API table, outline and search. It needs no VitePress.
-- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws an app's Markdown pages from `themeConfig`: name, tabs, sidebar, search items, versions, edit link. For pages of its own an app extends it, wraps its exported `Layout` and sets the `page` prop. Route hooks of the app belong in `enhanceApp`.
-- `@j3w1/ui/docs/vitepress-config` — `defineDocsConfig(config)` for `.vitepress/config.mts`. Code blocks and notes become kit components, and the build writes each page's Markdown beside it and an `llms.txt`.
+- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws an app's Markdown pages from `themeConfig`: name, tabs, sidebar, search items, versions, edit link and repository. For pages of its own an app extends it, wraps its exported `Layout` and sets the `page` prop. Route hooks of the app belong in `enhanceApp`.
+- `@j3w1/ui/docs/vitepress-config` — `defineDocsConfig(config)` for `.vitepress/config.mts`. Code blocks and notes become kit components, and the build writes each page's Markdown beside it and an `llms.txt`. Code is coloured only when the theme file also imports `@j3w1/ui/code`, which needs `shiki`.
 - `@j3w1/ui/docs/vitepress.css` — the frame's styles. The theme imports them itself.
 - `@j3w1/ui/styles.css` — layered tokens, base styles and component styles.
 - `@j3w1/ui/tokens.css` — token custom properties only.
