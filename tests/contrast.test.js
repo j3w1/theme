@@ -88,7 +88,8 @@ test("every declared pair passes or carries a waiver, and waivers are decorative
 test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0 contrast floors", async () => {
   const report = await readJson("exports/contrast.json");
   const resolved = (await readJson("exports/tokens.resolved.json")).profiles.default.tokens;
-  assert.ok(Array.isArray(report.pairs) && report.pairs.length >= 1100);
+  // Lowered from 1100 per A128: rule-238 deletion of spec/components/icon-button.md (#220); J3IconButton replaces it.
+  assert.ok(Array.isArray(report.pairs) && report.pairs.length >= 1088);
 
   for (const pair of report.pairs) {
     if (!pair.pass) {

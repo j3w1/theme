@@ -316,7 +316,7 @@
   },
   "density": {
     "$type": "dimension",
-    "$description": "Two density modes (D-009), applied with data-density on any subtree.",
+    "$description": "One density, compact (D-087). It applies everywhere, with or without data-density.",
     "compact": {
       "control-height": {
         "$value": {
@@ -345,38 +345,6 @@
       "gap": {
         "$value": {
           "value": 2,
-          "unit": "px"
-        }
-      }
-    },
-    "comfortable": {
-      "control-height": {
-        "$value": {
-          "value": 32,
-          "unit": "px"
-        }
-      },
-      "row-height": {
-        "$value": {
-          "value": 36,
-          "unit": "px"
-        }
-      },
-      "control-padding-x": {
-        "$value": {
-          "value": 12,
-          "unit": "px"
-        }
-      },
-      "icon": {
-        "$value": {
-          "value": 16,
-          "unit": "px"
-        }
-      },
-      "gap": {
-        "$value": {
-          "value": 4,
           "unit": "px"
         }
       }
@@ -564,7 +532,7 @@
     "stroke": {
       "$type": "number",
       "$value": 1.8,
-      "$description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact and 1.2px at the 16px comfortable density icon size), stroke=currentColor, no fill.",
+      "$description": "D-051: J3Icon stroke width in viewBox units (24-unit viewBox; about 0.9px at the 12px compact density icon size), stroke=currentColor, no fill.",
       "$extensions": {
         "io.github.j3w1.theme": {
           "status": "approved",

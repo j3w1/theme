@@ -1,0 +1,24 @@
+/* J3IconButton (C1 row 2): a J3Button with no label, so its levels, 32 px square (36 px primary), 18 px icon (20 px
+   primary), hover lift, ring, busy arc, disabled look and row look are J3Button's. v1.38's default ghost level is
+   tertiary. Drawn here only, as measured in Chromium on the j3iconbutton page: a toggled icon button (aria-pressed
+   true) keeps the v5 hover lift with a heading icon, and a standalone tertiary one under the pointer turns its label
+   rose again (html:1011, :1638, :1688); and a pressed tertiary icon button never takes J3Button's select fill
+   (v1.38's ghost icon-only rule outranks its press fill, html:302): pressed by touch or a held Space it keeps no
+   fill, or the lift if toggled, and under a hovering pointer the lift. */
+@layer j3.components {
+  .j3-icon-button[aria-pressed="true"]:not(:disabled, .j3-button--danger) {
+    background-color: var(--color-v5-hover);
+    color: var(--color-v5-heading);
+  }
+
+  .j3-icon-button.j3-button--tertiary:active:not(:disabled) { background-color: transparent; }
+  .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:active:not(:disabled) { background-color: var(--color-v5-hover); }
+
+  @media (hover: hover) {
+    .j3-icon-button.j3-button--tertiary:active:hover:not(:disabled) { background-color: var(--color-v5-hover); }
+
+    .j3-icon-button.j3-button--tertiary[aria-pressed="true"]:not([data-j3-in-row], :disabled, .j3-button--busy):hover {
+      color: var(--color-v5-text);
+    }
+  }
+}

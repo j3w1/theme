@@ -7,14 +7,6 @@
     --density-icon: var(--density-compact-icon);
     --density-gap: var(--density-compact-gap);
   }
-
-  [data-density="comfortable"] {
-    --density-control-height: var(--density-comfortable-control-height);
-    --density-row-height: var(--density-comfortable-row-height);
-    --density-control-padding-x: var(--density-comfortable-control-padding-x);
-    --density-icon: var(--density-comfortable-icon);
-    --density-gap: var(--density-comfortable-gap);
-  }
 }
 
 @layer j3.base {
@@ -77,6 +69,9 @@
   :where(.j3-copy-button[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-copy-button[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-copy-button[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-link[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-link[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-link[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-wizard[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-wizard[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-wizard[data-j3-selectable="all"]) { user-select: all; }
