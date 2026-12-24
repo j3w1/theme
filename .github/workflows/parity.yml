@@ -12,6 +12,11 @@ on:
         required: false
         default: ""
         type: string
+      pages:
+        description: "Comma-separated docs page ids for the page compare and leak check (e.g. introduction,j3badge). Runs instead of the component matrix; leave components blank."
+        required: false
+        default: ""
+        type: string
       ref:
         description: "Git ref or commit SHA in this repository to test (defaults to the dispatched commit)."
         required: false
@@ -133,10 +138,14 @@ jobs:
           fc-match -v "Hack Nerd Font" | grep -iE 'rgba|hint|antialias|lcdfilter' || true
       - name: Build @j3w1/ui
         run: pnpm --filter @j3w1/ui build
+      - name: Build the docs site for the page compare
+        if: inputs.pages != ''
+        run: pnpm run site:build
       - name: Run hosted parity matrix and stage verified artifacts
         id: parity
         env:
           PARITY_COMPONENTS: ${{ inputs.components }}
+          PARITY_PAGES: ${{ inputs.pages }}
           PARITY_SCALES: ${{ inputs.scales }}
           PARITY_OUT: ${{ runner.temp }}/j3w1-parity-out
           PARITY_UPLOAD_DIR: ${{ runner.temp }}/j3w1-parity-upload

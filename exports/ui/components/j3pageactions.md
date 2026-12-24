@@ -30,7 +30,11 @@ const text = "# Track parcels\n\nChoose an open shipment.";
 
 ## Usage
 
-Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).
+Offer edit and playground links only when they have a destination.
+
+### Styling hooks
+
+A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).
 
 ### Do and don't
 
