@@ -141,6 +141,9 @@ jobs:
         run: |
           pnpm --filter @j3w1/ui build
           pnpm run site:build
+      - name: Check redirects, links and the 404 page, with and without JavaScript
+        if: matrix.shard == 1
+        run: pnpm exec playwright test -c playwright.ui.config.mjs --project site-links --project nojs --no-deps
       - name: Run RC site quality job (core mockup suite + page compare vs v1.38)
         id: quality
         shell: bash

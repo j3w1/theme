@@ -51,6 +51,8 @@ const CASES = [
   ["white-mass", "more than three light rows", "home", page_(`<h2 style="color:#f4eeee">Title</h2><p>${LONG}</p>`), page_(light(`${LONG} ${LONG} ${LONG}`)), /consecutive light visual rows/],
   ["white-mass", "a light block far below the first screen", "home", page_(`<div style="height:2400px"></div><p style="width:340px">${LONG}</p>`), page_(`<div style="height:2400px"></div>${light(LONG)}`), /window light share/],
   ["white-mass", "light text without a name where amounts and names pass", "home", page_(`<div style="width:220px">${'<div class="j3-list-row"><strong style="color:#f4eeee">Invoice April</strong><br>paid</div>'.repeat(4)}<span class="j3-money" style="color:#f4eeee">1,204.50</span></div>`), page_(`<div style="width:220px">${'<div><b style="color:#f4eeee">Invoice April</b><br>paid</div>'.repeat(4)}</div>`), /window light share/],
+  ["white-mass", "file names in no file row where rows with a size pass", "home", page_(`<div style="width:220px">${'<div class="j3-file-input-row"><span class="j3-file-input-name" style="color:#f4eeee">archive-full.zip</span><br><small>2 MB</small></div>'.repeat(4)}</div>`), page_(`<div style="width:220px">${'<div><span class="j3-file-input-name" style="color:#f4eeee">archive-full.zip</span><br><br></div>'.repeat(4)}</div>`), /window light share/],
+  ["body-colour", "an unknown colour where a graph region's own colour passes", "home", page_('<div class="j3-graph-region--has-color"><span style="color:#ace077">Trade desk</span></div>'), page_('<div><span style="color:#ace077">Trade desk</span></div>'), /not permitted/],
   ["body-colour", "a mixed colour as long text where the cents pass", "home", page_('<span style="color:color-mix(in srgb,#f4eeee 75%,#000)">.50</span>'), page_(`<p style="color:color-mix(in srgb,#f4eeee 75%,#000)">${LONG}</p>`), /not permitted/],
   ["overlay-collision", "a painted button where a bare row button passes", "home", page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:none;border:0"></button><button style="position:absolute;top:0;left:400px">Go</button></div>`), page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:#300;border:0"></button></div>`), /overlaps text/],
   ["overlay-collision", "a button in a floating wrapper over text", "home", floating(700), floating(0), /overlaps text/],
@@ -175,6 +177,7 @@ test("page-motion: a long transition anywhere on the page fails under reduced mo
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await whole(page, doc("<p>ok</p>"), "page-motion")).toEqual({ faults: [], ran: true });
   expect((await whole(page, doc("<p>ok</p>", "p{transition:opacity 200ms}"), "page-motion")).faults.join()).toMatch(/under reduced motion/);
+  expect((await whole(page, doc("<p>ok</p>", "p::before{content:'';transition:opacity 20ms}"), "page-motion")).faults.join()).toMatch(/p::before/);
 });
 
 test("reflow: each width and text size is measured, in the window and in the page's own column", verification({
@@ -190,4 +193,5 @@ test("reflow: each width and text size is measured, in the window and in the pag
   const wide = (await whole(page, column(box("500px")), "reflow")).faults;
   expect(wide).toHaveLength(3);
   expect(wide.join()).toMatch(/"box":"column"/);
+  expect(wide.join()).toMatch(/reaching out: \["div\. to 500"/);
 });

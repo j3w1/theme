@@ -66,7 +66,7 @@ export const CORE_SUITE_CHECKS = Object.freeze([
 export const WHOLE_PAGE_CHECKS = Object.freeze([
   { id: "axe", source: "axe-core", scope: "all-routes", description: "An axe-core scan of the whole page finds no WCAG 2.x A or AA violation (a scan, not a conformance claim)." },
   { id: "reflow", source: "spec/rules/motion-mobile.md", scope: "all-routes", description: "Neither the window nor a column that holds the page title scrolls sideways at 360 px, at 320 px, or at 360 px with 200% text." },
-  { id: "page-motion", source: "spec/rules/motion-mobile.md", scope: "all-routes", description: "Nothing visible on the page runs a transition or animation > 50 ms under prefers-reduced-motion: reduce." },
+  { id: "page-motion", source: "spec/rules/motion-mobile.md", scope: "all-routes", description: "Nothing visible on the page runs a transition or animation > 10 ms under prefers-reduced-motion: reduce." },
 ]);
 
 // Mockup-only parts of design/build/v138/*-check.mjs intentionally dropped on the real site (listed in PR + report per A61.2).

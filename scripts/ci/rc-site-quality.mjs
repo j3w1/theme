@@ -287,8 +287,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           "[aria-current]:not([aria-current=false]), [aria-selected=true], [aria-checked=true], [aria-pressed=true]",
         ].join(", ");
         // The one name per row, while its row also holds text that is not light.
-        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name";
-        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, tr, li";
+        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name, .j3-file-input-text strong, .j3-file-input-row .j3-file-input-name";
+        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, .j3-file-input-drop, .j3-file-input-row, tr, li";
         const channels = (el) => (getComputedStyle(el).color.match(/^rgba?\(([^)]+)\)$/)?.[1] ?? "").split(",").map(Number);
         const lightInk = (el, opacity = 1) => {
           const [r, g, b, a = 1] = channels(el).map((n, k) => (k < 3 ? n * opacity : n));
@@ -430,7 +430,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         const SYNTAX = "pre, code, .j3-code-editor, .j3-terminal, .j3-diff-view, .j3-log-viewer, .j3-json-viewer";
         const BLOCK = "p, li, dd, dt, blockquote, td, th, article, section, aside, ul, ol";
         for (const el of mainEl.querySelectorAll("*")) {
-          if (el.closest("svg, script, style, option") || !visible(el)) continue;
+          // A graph region takes the colour its app gave it: that is content, as in AGENTS.md.
+          if (el.closest("svg, script, style, option, .j3-graph-region--has-color") || !visible(el)) continue;
           const isField = el.matches("input:not([type=hidden]), textarea, select");
           const ownText = isField
             ? String(el.value || "").trim()
@@ -699,9 +700,9 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
 }
 
 // Longest transition or animation on the visible matches of a selector, their descendants and pseudo-elements.
-function measureLongMotion(page, selector, remaining) {
+function measureLongMotion(page, selector, remaining, limitMs = 50) {
   return withDeadline(
-    page.evaluate((sel) => {
+    page.evaluate(({ sel, limitMs }) => {
       const roots = [...document.querySelectorAll(sel)].filter((el) => el.checkVisibility({ visibilityProperty: true }));
       const long = [];
       for (const el of roots.flatMap((root) => [root, ...root.querySelectorAll("*")])) {
@@ -709,12 +710,12 @@ function measureLongMotion(page, selector, remaining) {
           const s = getComputedStyle(el, pseudo);
           for (const part of `${s.transitionDuration},${s.animationName === "none" ? "0s" : s.animationDuration}`.split(",")) {
             const ms = parseFloat(part) * (part.trim().endsWith("ms") ? 1 : 1000);
-            if (ms > 50) long.push({ tag: el.tagName.toLowerCase(), cls: String(el.getAttribute("class") ?? "").slice(0, 40), dur: part.trim() });
+            if (ms > limitMs) long.push({ tag: el.tagName.toLowerCase() + (pseudo ?? ""), cls: String(el.getAttribute("class") ?? "").slice(0, 40), dur: part.trim() });
           }
         }
       }
       return { found: roots.length, long };
-    }, selector),
+    }, { sel: selector, limitMs }),
     remaining(),
     "measure-motion",
   );
@@ -912,7 +913,10 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
       const speaking = () => [...document.querySelectorAll(".j3-live-status")].filter((el) => /Copied/.test(el.textContent || "")).length;
       await until(() => [...document.querySelectorAll(".j3-live-status")].some((el) => /Copied/.test(el.textContent || "")));
       const said = await run(speaking);
-      if (said !== 1) fault("copy", `One copy was announced by ${said} live regions`);
+      if (said !== 1) {
+        const heard = await run(() => [...document.querySelectorAll(".j3-live-status")].map((el) => el.textContent.slice(0, 40)));
+        fault("copy", `One copy was announced by ${said} live regions; they say ${JSON.stringify(heard)}`);
+      }
       const { regions, apps } = await run(() => ({
         regions: document.querySelectorAll(".j3-live-status").length,
         apps: [...document.querySelectorAll("[data-v-app]")].filter((x) => x.__vue_app__).length,
@@ -939,6 +943,8 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
   return { faults, metrics, exercised: [...exercised], notExercised };
 }
 
+// #368: with reduced motion nothing on a page runs longer than 0.01 s.
+const PAGE_MOTION_MS = 10;
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const REFLOW_STEPS = Object.freeze([
   { name: "360 px", width: 360, textScale: 1 },
@@ -965,9 +971,9 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
   }
 
   if (has("page-motion")) {
-    const { found, long } = await measureLongMotion(page, "body", remaining);
+    const { found, long } = await measureLongMotion(page, "body", remaining, PAGE_MOTION_MS);
     if (found) exercised.add("page-motion");
-    if (long.length) fault("page-motion", `${long.length} transitions or animations > 50 ms under reduced motion: ${JSON.stringify(long.slice(0, 3))}`);
+    if (long.length) fault("page-motion", `${long.length} transitions or animations > ${PAGE_MOTION_MS} ms under reduced motion: ${JSON.stringify(long.slice(0, 3))}`);
   }
 
   if (has("reflow")) {
@@ -990,13 +996,17 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
             const px = box.scrollWidth - box.clientWidth;
             if (px > 1 && getComputedStyle(box).overflowX !== "visible") out.push({ box: String(box.getAttribute("class") || box.tagName.toLowerCase()).slice(0, 60), px });
           }
-          return { found: Boolean(start), out };
+          // The innermost elements that reach furthest, so that a report names the cause.
+          const reach = out.length ? [...document.body.querySelectorAll("*")].map((el) => ({ el, right: el.getBoundingClientRect().right })).filter((x) => x.right > window.innerWidth + 1) : [];
+          const by = reach.filter((x) => !reach.some((y) => y !== x && x.el.contains(y.el) && y.right >= x.right - 1)).sort((a, b) => b.right - a.right).slice(0, 2)
+            .map(({ el, right }) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").slice(0, 60)} to ${Math.round(right)}`);
+          return { found: Boolean(start), out, by };
         }, textScale),
         remaining(),
         `reflow(${route.id},${name})`,
       );
       if (wide.found) exercised.add("reflow");
-      if (wide.out.length) fault("reflow", `Scrolls sideways at ${name}: ${JSON.stringify(wide.out.slice(0, 3))}`);
+      if (wide.out.length) fault("reflow", `Scrolls sideways at ${name}: ${JSON.stringify(wide.out.slice(0, 3))}; reaching out: ${JSON.stringify(wide.by)}`);
     }
   }
   return { faults, metrics, exercised: [...exercised] };
