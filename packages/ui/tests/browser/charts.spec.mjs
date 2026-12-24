@@ -303,6 +303,49 @@ test(
 );
 
 test(
+  "J3Chart's donut stands beside its legend from 192 px inside and above it when narrower",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["rest", "scale-200"],
+    variants: ["donut"],
+    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, and no legend entry wider than its place below 192 px. Not covered: compact, WebKit and Firefox.",
+  }),
+  async ({ page }) => {
+    await fixture(page);
+    for (const scale of [1, 2]) {
+      for (const inside of [260, 192, 191, 150]) {
+        const box = await page.evaluate(([size, width]) => {
+          document.documentElement.style.fontSize = `${16 * size}px`;
+          const chart = document.getElementById("chart-donut");
+          chart.style.boxSizing = "content-box";
+          chart.style.width = `${width}px`;
+          const ring = chart.querySelector("svg").getBoundingClientRect();
+          const legend = chart.querySelector(".j3-donut-key");
+          const { left, right, top, width: legendWidth } = legend.getBoundingClientRect();
+          return {
+            ring: { right: ring.right, bottom: ring.bottom },
+            legend: { left, right, top, width: legendWidth },
+            end: chart.getBoundingClientRect().right,
+            cut: [...legend.querySelectorAll("button")].filter((entry) => entry.scrollWidth > entry.clientWidth + 1).length,
+          };
+        }, [scale, inside]);
+        const at = `${inside} px inside, text ${scale}`;
+        expect(box.legend.right, at).toBeLessThanOrEqual(box.end + 0.5);
+        if (inside >= 192) {
+          expect(box.legend.left, at).toBeGreaterThanOrEqual(box.ring.right);
+          expect(box.legend.width, at).toBeCloseTo(Math.max(110, ((inside - 12) * 1.2) / 2.2), 0);
+        } else {
+          expect(box.legend.top, at).toBeGreaterThanOrEqual(box.ring.bottom);
+          expect(box.legend.width, at).toBeCloseTo(inside, 0);
+          expect(box.cut, at).toBe(0);
+        }
+      }
+    }
+  },
+);
+
+test(
   "J3Chart shows forced-colors Highlight focus rings and non-colour multi-series distinction",
   verification({
     component: "j3chart",

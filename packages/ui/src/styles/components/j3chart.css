@@ -325,9 +325,19 @@
 
   .j3-chart--donut {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 192px;
+    /* v1.38's columns (html:680, Analyst A450): 70 + 12 + 110 px need 192 px. Narrower, their minimums shrink in step. */
+    grid-template-columns: minmax(min(70px, (100% - 12px) * 7 / 18), 1fr) minmax(min(110px, (100% - 12px) * 11 / 18), 1.2fr);
     gap: var(--v5-size-space-8) var(--v5-size-space-12);
     align-items: center;
+  }
+
+  /* Too narrow for ring and legend side by side: the legend goes below the ring. */
+  @container (width < 192px) {
+    .j3-chart--donut > * {
+      grid-column: 1 / -1;
+    }
   }
 
   .j3-chart--compact.j3-chart--donut {

@@ -57,6 +57,28 @@ export default {
       kit,
       props: { items: [] },
     },
+    donut: {
+      inventory: "Donut with its legend, as in the chart gallery (A450)",
+      drive: "rest",
+      v138Hash: "gallery-charts",
+      v138: ".j3-chart.donut",
+      kit,
+      parts: {
+        ring: "svg.j3-point",
+        legend: ".j3-donut-key",
+        firstEntry: ".j3-donut-key > button:first-child",
+      },
+      props: {
+        type: "donut",
+        label: "Allocation",
+        items: [
+          { label: "Photos", value: 48 },
+          { label: "Logs", value: 26 },
+          { label: "Cache", value: 16 },
+          { label: "Free", value: 10 },
+        ],
+      },
+    },
   },
   allow: [
     {

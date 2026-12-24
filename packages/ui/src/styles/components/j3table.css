@@ -186,10 +186,6 @@
     opacity: 1;
   }
 
-  .j3-table .j3-money {
-    font-size: calc(0.923077rem * 0.8125);
-  }
-
   .j3-table td > .j3-status {
     white-space: nowrap;
   }

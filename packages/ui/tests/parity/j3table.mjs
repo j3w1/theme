@@ -77,6 +77,30 @@ export default {
         rows,
       },
     },
+    money: {
+      inventory: "Amounts drawn by the table itself, in and out, one row disabled (A450)",
+      drive: "rest",
+      v138Hash: "j3money",
+      v138: "#examples .movement-list ~ .j3-table-wrap",
+      kit,
+      parts: {
+        amount: "table tbody:first-of-type > tr:first-child .j3-money",
+        disabledAmount: "table tbody:first-of-type > tr:nth-child(4) .j3-money",
+      },
+      props: {
+        label: "Statement",
+        columns: [
+          { key: "title", label: "Entry" },
+          { key: "amount", label: "Amount (USD)", numeric: true },
+        ],
+        rows: [
+          { id: 1, title: "Loan", amount: 1800, kind: "loan" },
+          { id: 2, title: "Fee", amount: 20, kind: "fee", direction: "out" },
+          { id: 3, title: "Refund", amount: 80, kind: "refund", direction: "in" },
+          { id: 4, title: "Unavailable", amount: 420, disabled: true },
+        ],
+      },
+    },
   },
   allow: [
     ...[
