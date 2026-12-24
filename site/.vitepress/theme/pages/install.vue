@@ -116,7 +116,7 @@ const dev = import.meta.env.DEV
         :label="system"
         :text="plain(command)"
       />
-      <p>{{ section.paragraphs[1] }}</p>
+      <p><MarkedText :text="section.paragraphs[1]" /></p>
     </template>
 
     <template #section-configuration>

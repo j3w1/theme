@@ -10391,7 +10391,7 @@
           "title": "Install fonts",
           "paragraphs": [
             "Run the command for your system from the root of the theme repository. It checks the manifest and file hashes, then installs any missing or changed fonts for your account.",
-            "Keep the fonts folder next to the stylesheet for the web version."
+            "For a website, copy the fonts folder into your app and link its `fonts.css`."
           ],
           "bullets": [],
           "tables": [
