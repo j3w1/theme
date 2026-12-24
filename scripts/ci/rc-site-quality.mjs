@@ -910,7 +910,18 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
           await wheel(end, 0, end.dir * 200);
           handedOn = await handsOn();
         }
-        if (!handedOn) fault("scroll-all", `${end.name}: traps the wheel at its end`);
+        if (!handedOn) {
+          // Where each box stands, from the scroller outwards: position, range and what a wheel does past the end.
+          const boxes = await run((index) => {
+            const list = [];
+            for (let box = document.querySelector(`[data-rc-scroll="${index}"]`); box; box = box.parentElement) {
+              const style = getComputedStyle(box);
+              if (/auto|scroll/.test(style.overflowY)) list.push([+box.scrollTop.toFixed(2), box.scrollHeight - box.clientHeight, style.overscrollBehaviorY]);
+            }
+            return list;
+          }, i);
+          fault("scroll-all", `${end.name}: traps the wheel at its end; wheel ${end.dir * 200}, outer from ${end.outerTop}, boxes ${JSON.stringify(boxes)}`);
+        }
       }
     }
   }
