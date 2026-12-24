@@ -641,13 +641,14 @@ test(
 
     const fromKit = createRequire(path.join(repoRoot, "packages/ui/package.json"));
     const { getDocument } = await import(pathToFileURL(fromKit.resolve("pdfjs-dist/legacy/build/pdf.mjs")).href);
-    const pdf = await getDocument({ data: new Uint8Array(await page.pdf({ format: "A4" })) }).promise;
+    const task = getDocument({ data: new Uint8Array(await page.pdf({ format: "A4" })) });
+    const pdf = await task.promise;
     const sheets = [];
     for (let number = 1; number <= pdf.numPages; number += 1) {
       const { items } = await (await pdf.getPage(number)).getTextContent();
       sheets.push(items.map((item) => item.str).join("").replace(/\s+/g, ""));
     }
-    await pdf.destroy();
+    await task.destroy();
     expect(sheets.length).toBeGreaterThan(1);
     expect(sheets[0]).toContain("J3Link");
     expect(sheets.at(-1)).toContain("Related");
