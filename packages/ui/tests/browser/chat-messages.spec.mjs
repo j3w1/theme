@@ -247,6 +247,8 @@ test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scri
 
   // Safe link renders anchor; unsafe link renders plain group with zero anchors.
   await expect(root.locator("#mb-link-safe a.j3-message-bubble-link-card")).toHaveAttribute("href", "https://j3w1.github.io/theme/");
+  await expect(root.locator("#mb-link-safe").getByRole("link", { name: "Theme guide Tokens and components j3w1.github.io (opens in a new tab)", exact: true })).toBeVisible();
+  await expect(root.locator("#mb-link-short").getByRole("link", { name: "Catalogue example.com (opens in a new tab)", exact: true })).toBeVisible();
   await expect(root.locator("#mb-link-unsafe a")).toHaveCount(0);
   await expect(root.locator("#mb-link-unsafe .j3-message-bubble-link-card--plain")).toHaveAttribute("role", "group");
 
