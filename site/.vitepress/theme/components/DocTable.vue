@@ -14,6 +14,8 @@ const props = defineProps<{
   columnSet?: readonly (readonly string[])[];
   /** Beside running text: the lines sit closer and the wide column may get narrower than in a reference table. */
   reading?: boolean;
+  /** On phones, put the cells of a row under each other instead of scrolling sideways. */
+  stacked?: boolean;
 }>();
 
 const wide = computed(() => {
@@ -29,15 +31,16 @@ const cellClass = (column: string, index: number) => ({
 <template>
   <div class="docs-table-fit">
     <J3ScrollArea horizontal class="j3-prose-table" :label="label">
-      <table :aria-label="label" :class="['docs-table', { 'is-reference': !reading }]">
+      <!-- The roles keep it a table for screen readers where its rows are laid out as blocks. -->
+      <table :role="stacked ? 'table' : undefined" :aria-label="label" :class="['docs-table', { 'is-reference': !reading, 'is-stacked': stacked }]">
         <thead>
           <tr>
             <th v-for="(column, cell) in columns" :key="column" scope="col" :class="cellClass(column, cell)">{{ column }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, index) in rows" :key="index">
-            <td v-for="(column, cell) in columns" :key="column" :class="cellClass(column, cell)">
+          <tr v-for="(row, index) in rows" :key="index" :role="stacked ? 'row' : undefined">
+            <td v-for="(column, cell) in columns" :key="column" :role="stacked ? 'cell' : undefined" :class="cellClass(column, cell)">
               <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
             </td>
           </tr>
@@ -104,6 +107,28 @@ const cellClass = (column: string, index: number) => ({
 @media (max-width: 700px) {
   .is-reference td {
     padding-block: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .is-stacked,
+  .is-stacked :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .is-stacked thead {
+    display: none;
+  }
+
+  .is-stacked tr {
+    padding-block: 9px;
+  }
+
+  .is-stacked.is-stacked td {
+    width: auto;
+    min-width: 0;
+    padding-block: 6px;
+    white-space: normal;
   }
 }
 

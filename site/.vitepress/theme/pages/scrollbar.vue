@@ -85,7 +85,7 @@ const css = (rows: readonly (readonly string[])[]) =>
     </template>
 
     <template #body-state-table="{ section }">
-      <DocTable v-bind="section.tables[0]" class="docs-state-table">
+      <DocTable v-bind="section.tables[0]" class="docs-state-table" stacked>
         <template #cell="{ column, value }">
           <code v-if="column === 'State'">{{ value }}</code>
           <template v-else>{{ value }}</template>
@@ -163,8 +163,10 @@ h3 > small {
   }
 }
 
-.docs-state-table.docs-table-fit :deep(td) {
-  padding-block: 15px;
+@media (min-width: 701px) {
+  .docs-state-table.docs-table-fit :deep(td) {
+    padding-block: 15px;
+  }
 }
 
 .docs-log-row {
