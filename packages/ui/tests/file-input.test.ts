@@ -97,8 +97,11 @@ it("replaces the previous file in single mode and clears the compact row", async
   await pick(w, first);
   await drop(w, second, first);
   expect(w.emitted("update:modelValue")).toEqual([[[first]], [[second]]]);
-  expect(w.text()).toContain("two.txt");
-  expect(w.text()).not.toContain("one.MD");
+  const row = w.get(".j3-file-input-drop").text();
+  expect(row).toContain("two.txt");
+  expect(row).not.toContain("one.MD");
+  expect(w.get('[role="status"]').text()).toBe("Selected two.txt");
+  expect(w.findAll('[role="alert"]').map(a => a.text())).toEqual(["× one.MD was not added: this field takes one file."]);
   await w.get('[aria-label="Remove two.txt"]').trigger("click");
   expect(w.emitted("remove")).toEqual([[second]]);
   expect(w.emitted("update:modelValue")?.at(-1)).toEqual([[]]);
