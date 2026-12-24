@@ -10,15 +10,13 @@ Inspect a nested record and copy an exact property path or value.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3JsonViewer, type J3JsonSelectPayload } from "@j3w1/ui";
+import { J3JsonViewer } from "@j3w1/ui";
 
 const manifest = {
   name: "@j3w1/ui",
   components: 153,
   tokens: { canvas: "#000000", accent: "#f73f35" },
 };
-const selected = ref<J3JsonSelectPayload | null>(null);
 </script>
 
 <template>
@@ -28,7 +26,6 @@ const selected = ref<J3JsonSelectPayload | null>(null);
     :value="manifest"
     :expand-depth="2"
     selectable
-    @select="(payload) => { selected = payload; }"
   />
 </template>
 
