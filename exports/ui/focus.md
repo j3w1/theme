@@ -206,7 +206,7 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3PriceChart | The View as table toggle button | J3Button's ring |
 | J3Ledger | Its scroll area's viewport, when height is set and the list scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Ledger | Each movement row select button | 1 px solid v5 focus red, 2 px inside its edge |
-| J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Ledger | A movement's evidence (with an address or an evidence listener) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3BalanceHero | The session privacy toggle button (in the live state) | J3Button's ring |
