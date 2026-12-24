@@ -1697,6 +1697,8 @@ async function captureV138Page(
     const steadiness = await steadyPage(page, `main[data-page="${v138Hash}"]`, remaining, withDeadline);
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
     const breadcrumb = await withDeadline(page.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "v138-breadcrumb");
+    // Opening a page scrolls v1.38's sidebar to that page's row, and it hides the scroll thumb 1 s later. Ours is hidden by now.
+    await withDeadline(page.waitForTimeout(1300), remaining(), "v138-sidebar-thumb");
     const full = await captureFullScrollablePng(page, {
       rootSelector: `main[data-page="${v138Hash}"]`,
       dpr: profile.dpr,
