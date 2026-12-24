@@ -35,19 +35,19 @@ const cellClass = (column: string, index: number) => ({
       <table :role="stacked ? 'table' : undefined" :aria-label="label" :class="['docs-table', { 'is-reference': !reading, 'is-stacked': stacked }]">
         <thead>
           <tr>
-            <th v-for="(column, cell) in columns" :key="column" scope="col" :class="cellClass(column, cell)">{{ column }}</th>
+            <th v-for="(column, cell) in columns" :key="cell" scope="col" :class="cellClass(column, cell)">{{ column }}</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(row, index) in rows" :key="index" :role="stacked ? 'row' : undefined">
-            <td v-for="(column, cell) in columns" :key="column" :role="stacked ? 'cell' : undefined" :class="cellClass(column, cell)">
+            <td v-for="(column, cell) in columns" :key="cell" :role="stacked ? 'cell' : undefined" :class="cellClass(column, cell)">
               <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
             </td>
           </tr>
         </tbody>
         <tbody v-if="columnSet" aria-hidden="true" inert class="docs-column-set">
           <tr v-for="(row, index) in columnSet" :key="index">
-            <td v-for="(column, cell) in columns" :key="column" :class="cellClass(column, cell)">
+            <td v-for="(column, cell) in columns" :key="cell" :class="cellClass(column, cell)">
               <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
             </td>
           </tr>

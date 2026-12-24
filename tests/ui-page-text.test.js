@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readJson, readText } from "../scripts/lib/fs.mjs";
+import { exists, listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 import {
   buildPagesExport,
   getComponentPageText,
   getDocPageText,
   loadPageText,
+  renderRouteMarkdown,
   validatePageText,
 } from "../scripts/lib/ui-page-text.mjs";
 import { describeApis } from "../scripts/lib/ui-metadata.mjs";
@@ -142,6 +143,41 @@ test("site/lib/routes.mjs contains no duplicated doc or port descriptions (singl
   assert.doesNotMatch(routesSource, /PORT_META\s*=/);
   assert.doesNotMatch(routesSource, /Placeholder section for/);
   assert.doesNotMatch(routesSource, /component documentation and API reference/);
+});
+
+test("the editor tables take their colours from the tokens and their files from the ports", async () => {
+  const pageText = await loadPageText();
+  const rowsOf = (page, id) => getDocPageText(pageText, page).sections.find((section) => section.id === id).tables[0].rows;
+  const { defaultProfile, profiles } = await readJson("exports/tokens.resolved.json");
+  const { tokens } = profiles[defaultProfile];
+
+  const folders = [...new Set((await listFiles("ports")).map((file) => file.split("/")[1]))];
+  const shipped = new Map();
+  for (const folder of folders) {
+    const file = `ports/${folder}/port.json`;
+    if (await exists(file)) shipped.set(folder, (await readJson(file)).files.map(({ path }) => `\`ports/${folder}/${path}\``).join(", "));
+  }
+  const targets = rowsOf("editor-exports", "targets");
+  assert.deepEqual(targets.map(([name]) => name.toLowerCase().replaceAll(" ", "-")).sort(), [...shipped.keys()].sort());
+  for (const [name, files] of targets) assert.equal(files, shipped.get(name.toLowerCase().replaceAll(" ", "-")), name);
+
+  const ansi = rowsOf("editor-terminal", "ansi-16");
+  for (const [index, [, normal, , bright]] of ansi.entries()) {
+    assert.equal(normal, tokens[`color.terminal.ansi.${index}`].css);
+    assert.equal(bright, tokens[`color.terminal.ansi.${index + 8}`].css);
+  }
+  const plain = rowsOf("editor-colour-scheme", "tokens")[0];
+  assert.deepEqual(plain.slice(0, 2), ["plain", tokens["color.v5.syntax-plain"].css]);
+  assert.match(plain[2], /^\d+\.\d\d:1$/);
+});
+
+test("the Markdown twin of the syntax page holds every sample", async () => {
+  const detailed = await buildDetailedRoutes();
+  const route = detailed.orderedRoutes.find(({ id }) => id === "editor-syntax");
+  const twin = renderRouteMarkdown(route, detailed);
+  const { sections } = getDocPageText(detailed.pageText, "editor-syntax");
+  assert.equal(sections.length, 12);
+  for (const { title, code } of sections) assert.ok(twin.includes(`\`\`\`${code.lang}\n${code.text}\n\`\`\``), title);
 });
 
 test("every component needs either anatomy parts or an anatomy note, never both or neither", async () => {

@@ -129,6 +129,24 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "contrast-targets": anchorFor.siteSection("exceptions"),
     "approved-exceptions": anchorFor.siteSection("exceptions"),
   }),
+  "/editor-colour-scheme/": Object.freeze({
+    "syntax-roles": anchorFor.siteSection("tokens"),
+  }),
+  "/editor-syntax/": Object.freeze({
+    "language-samples": anchorFor.siteSection("typescript"),
+  }),
+  "/editor-chrome/": Object.freeze({
+    "chrome-layout": anchorFor.siteSection("chrome-sample"),
+  }),
+  "/editor-diff/": Object.freeze({
+    "diff-markers": anchorFor.siteSection("side-by-side"),
+  }),
+  "/editor-terminal/": Object.freeze({
+    "terminal-output": anchorFor.siteSection("session"),
+  }),
+  "/editor-exports/": Object.freeze({
+    "role-mapping": anchorFor.siteSection("targets"),
+  }),
 });
 
 export const HISTORICAL_TOC_TARGETS = Object.freeze({
@@ -162,7 +180,7 @@ export const DOC_SECTION_TARGETS = Object.freeze({
     "interaction-states": { path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` },
     actions: { path: "/components/", hash: `#${anchorFor.siteCategory("Actions")}` },
     "status-diagnostics-and-diffs-d-001": { path: "/colour/", hash: `#${anchorFor.siteSection("statuses")}` },
-    "code-and-terminal": { path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` },
+    "code-and-terminal": { path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("tokens")}` },
     type: { path: "/type/", hash: "" },
     typography: { path: "/type/", hash: "" },
     "type-scale": { path: "/type/", hash: `#${anchorFor.siteSection("reading")}` },
@@ -215,7 +233,7 @@ export const SPECIMEN_HUB_TARGETS = Object.freeze({
   "selection-focus": Object.freeze({ path: "/focus-and-selection/", hash: `#${anchorFor.siteSection("focus-ring")}` }),
   borders: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("canvas-and-text")}` }),
   status: Object.freeze({ path: "/colour/", hash: `#${anchorFor.siteSection("statuses")}` }),
-  "terminal-slots": Object.freeze({ path: "/editor-colour-scheme/", hash: `#${anchorFor.siteSection("syntax-roles")}` }),
+  "terminal-slots": Object.freeze({ path: "/editor-terminal/", hash: `#${anchorFor.siteSection("ansi-16")}` }),
   stress: Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),
   "non-examples": Object.freeze({ path: "/checklist/", hash: FIXTURE_TARGET_HASH }),
 });

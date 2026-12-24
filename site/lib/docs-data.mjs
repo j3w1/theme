@@ -567,6 +567,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
       paragraphs: content ? [...content.paragraphs] : [],
       bullets: content ? [...content.bullets] : [],
       tables: content?.tables ? [...content.tables] : [],
+      ...(content?.code && { code: content.code }),
       links,
     };
   });

@@ -127,6 +127,8 @@ export interface DocPageSection {
   paragraphs: string[];
   bullets: string[];
   tables: DocPageTable[];
+  /** The code sample of the section, which the page's own component draws. */
+  code?: { lang: string; label: string; text: string };
   links: DocsIconLink[];
 }
 

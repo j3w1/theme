@@ -8697,16 +8697,20 @@
     "editor-chrome": {
       "id": "editor-chrome",
       "title": "Editor chrome",
-      "description": "Filename headers, inline find controls and read-only code alignment.",
+      "description": "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output.",
       "sections": [
         {
-          "id": "chrome-layout",
-          "title": "Chrome layout",
+          "id": "chrome-sample",
+          "title": "All chrome roles together",
           "paragraphs": [
-            "Edit the source below. Find moves through matches and the read-only preview reflects every change. Copy excludes the line-number gutter.",
-            "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output."
+            "Edit the source below. Find moves through matches and the read-only preview reflects every change. Copy excludes the line-number gutter."
           ],
-          "bullets": []
+          "bullets": [],
+          "code": {
+            "lang": "js",
+            "label": "jobs.js",
+            "text": "const jobs = 24\nconst workers = 4\nconst batches = Math.ceil(jobs / workers)"
+          }
         }
       ],
       "related": [
@@ -8718,16 +8722,103 @@
     "editor-colour-scheme": {
       "id": "editor-colour-scheme",
       "title": "Ember colour scheme",
-      "description": "Syntax colour roles that stay distinct from red error states.",
+      "description": "Use the Ember palette to distinguish syntax without competing with a red error state.",
       "sections": [
         {
-          "id": "syntax-roles",
-          "title": "Syntax roles",
+          "id": "candidates",
+          "title": "Ember in use",
           "paragraphs": [
-            "Use red for brackets and keywords. Sky marks functions, violet marks types, mint marks strings and gold marks values.",
-            "Use the Ember palette to distinguish syntax without competing with a red error state."
+            "Use red for brackets and keywords. Sky marks functions, violet marks types, mint marks strings and gold marks values."
           ],
-          "bullets": []
+          "bullets": [],
+          "code": {
+            "lang": "ts",
+            "label": "TypeScript",
+            "text": "type Queue = { jobs: number, workers: number }\nfunction batches(q: Queue) {\n  return Math.ceil(q.jobs / q.workers)\n}"
+          }
+        },
+        {
+          "id": "tokens",
+          "title": "Ember token roles",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Ember token roles",
+              "columns": [
+                "Role",
+                "Hex",
+                "Ratio on black"
+              ],
+              "rows": [
+                [
+                  "plain",
+                  "{color.v5.syntax-plain}",
+                  "{color.v5.syntax-plain:ratio}"
+                ],
+                [
+                  "property",
+                  "{color.v5.syntax-property}",
+                  "{color.v5.syntax-property:ratio}"
+                ],
+                [
+                  "tag",
+                  "{color.v5.syntax-tag}",
+                  "{color.v5.syntax-tag:ratio}"
+                ],
+                [
+                  "keyword",
+                  "{color.v5.syntax-keyword}",
+                  "{color.v5.syntax-keyword:ratio}"
+                ],
+                [
+                  "function",
+                  "{color.v5.syntax-function}",
+                  "{color.v5.syntax-function:ratio}"
+                ],
+                [
+                  "type",
+                  "{color.v5.syntax-type}",
+                  "{color.v5.syntax-type:ratio}"
+                ],
+                [
+                  "string",
+                  "{color.v5.syntax-string}",
+                  "{color.v5.syntax-string:ratio}"
+                ],
+                [
+                  "number",
+                  "{color.v5.syntax-number}",
+                  "{color.v5.syntax-number:ratio}"
+                ],
+                [
+                  "bracket",
+                  "{color.v5.syntax-bracket}",
+                  "{color.v5.syntax-bracket:ratio}"
+                ],
+                [
+                  "operator",
+                  "{color.v5.syntax-operator}",
+                  "{color.v5.syntax-operator:ratio}"
+                ],
+                [
+                  "punctuation",
+                  "{color.v5.syntax-punctuation}",
+                  "{color.v5.syntax-punctuation:ratio}"
+                ],
+                [
+                  "comment",
+                  "{color.v5.syntax-comment}",
+                  "{color.v5.syntax-comment:ratio}"
+                ],
+                [
+                  "background",
+                  "{color.v5.code-surface}",
+                  "{color.v5.code-surface:ratio}"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8739,16 +8830,21 @@
     "editor-diff": {
       "id": "editor-diff",
       "title": "Diff",
-      "description": "Line signs, markers and subtle tints for readable keyboard patch review.",
+      "description": "Read a patch by its line sign and marker as well as its tint.",
       "sections": [
         {
-          "id": "diff-markers",
-          "title": "Diff markers",
+          "id": "side-by-side",
+          "title": "Side by side",
           "paragraphs": [
-            "Reserve the saturated tints for changed lines. Show nearby context on black. Keep the source line number available to someone reviewing a patch by keyboard.",
-            "Read a patch by its line sign and marker as well as its tint.",
-            "Keep removed lines on the left and additions on the right. Use line signs with the tinted backgrounds.",
-            "const jobs = 24"
+            "Keep removed lines on the left and additions on the right. Use line signs with the tinted backgrounds."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "inline",
+          "title": "Inline",
+          "paragraphs": [
+            "Reserve the saturated tints for changed lines. Show nearby context on black. Keep the source line number available to someone reviewing a patch by keyboard."
           ],
           "bullets": []
         }
@@ -8762,16 +8858,72 @@
     "editor-exports": {
       "id": "editor-exports",
       "title": "Editor exports",
-      "description": "Token role mappings shared with terminal and editor app themes.",
+      "description": "Inspect the mapping between theme colours and editor roles before preparing a port.",
       "sections": [
         {
-          "id": "role-mapping",
-          "title": "Role mapping",
+          "id": "targets",
+          "title": "Export targets",
           "paragraphs": [
-            "Read the resolved palette, map only supported roles and check the result against sample files. Keep each port’s token digest aligned with the source. The excerpt below is generated from this preview.",
-            "Inspect the mapping between theme colours and editor roles before preparing a port."
+            "Read the resolved palette, map only supported roles and check the result against sample files. Keep each port’s token digest aligned with the source. The values below are read from the theme's tokens."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Export targets",
+              "columns": [
+                "Target",
+                "File",
+                "Mapped roles"
+              ],
+              "rows": [
+                [
+                  "Windows",
+                  "{ports/windows}",
+                  "16 ANSI colours, desktop, taskbar, Start menu, File Explorer, PowerToys"
+                ],
+                [
+                  "Telegram",
+                  "{ports/telegram}",
+                  "Chat bubbles, composer, links"
+                ],
+                [
+                  "Orca",
+                  "{ports/orca}",
+                  "16 ANSI colours, app chrome, code editor, shell prompt"
+                ],
+                [
+                  "Obsidian",
+                  "{ports/obsidian}",
+                  "Markdown prose, code fences, callouts"
+                ],
+                [
+                  "Ghostty",
+                  "{ports/ghostty}",
+                  "16 ANSI colours, cursor, selection"
+                ],
+                [
+                  "Warp",
+                  "{ports/warp}",
+                  "16 ANSI colours, cursor, accent"
+                ],
+                [
+                  "Claude Code",
+                  "{ports/claude-code}",
+                  "Messages, diffs, status words"
+                ],
+                [
+                  "Codex",
+                  "{ports/codex}",
+                  "Syntax scopes, changed lines"
+                ],
+                [
+                  "ChatGPT",
+                  "{ports/chatgpt}",
+                  "Accent, background, text, fonts"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8783,16 +8935,139 @@
     "editor-syntax": {
       "id": "editor-syntax",
       "title": "Syntax samples",
-      "description": "Highlighted code samples across supported languages on true black.",
+      "description": "Compare the same order calculation across twelve languages on a single black canvas.",
       "sections": [
         {
-          "id": "language-samples",
-          "title": "Language samples",
-          "paragraphs": [
-            "These snippets share the lightweight Ember highlighter. It identifies common punctuation, names, literals and keywords. It does not parse a complete language grammar.",
-            "Compare the same order calculation across twelve languages on a single black canvas."
-          ],
-          "bullets": []
+          "id": "typescript",
+          "title": "TypeScript",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "text": "type Queue = { jobs: number, workers: number }\nfunction batches(q: Queue) {\n  return Math.ceil(q.jobs / q.workers)\n}"
+          }
+        },
+        {
+          "id": "vue",
+          "title": "Vue",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "vue",
+            "label": "Vue",
+            "text": "<script setup>\nimport { computed } from \"vue\"\nconst { jobs, workers } = defineProps([\"jobs\", \"workers\"])\nconst batches = computed(() => Math.ceil(jobs / workers))\n</script>\n<template><output>{{ batches }}</output></template>"
+          }
+        },
+        {
+          "id": "css",
+          "title": "CSS",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "css",
+            "label": "CSS",
+            "text": ".batch-count {\n  color: var(--heading);\n  font-variant-numeric: tabular-nums;\n}"
+          }
+        },
+        {
+          "id": "html",
+          "title": "HTML",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "html",
+            "label": "HTML",
+            "text": "<output aria-live=\"polite\">6 batches</output>"
+          }
+        },
+        {
+          "id": "json",
+          "title": "JSON",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "json",
+            "label": "JSON",
+            "text": "{\n  \"jobs\": 24,\n  \"workers\": 4,\n  \"batches\": 6\n}"
+          }
+        },
+        {
+          "id": "yaml",
+          "title": "YAML",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "yaml",
+            "label": "YAML",
+            "text": "queue:\n  jobs: 24\n  workers: 4\n  name: \"Packing list\""
+          }
+        },
+        {
+          "id": "python",
+          "title": "Python",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "python",
+            "label": "Python",
+            "text": "from math import ceil\n\ndef batches(jobs, workers):\n    return ceil(jobs / workers)"
+          }
+        },
+        {
+          "id": "rust",
+          "title": "Rust",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "rust",
+            "label": "Rust",
+            "text": "fn batches(jobs: u32, workers: u32) -> u32 {\n    jobs.div_ceil(workers)\n}"
+          }
+        },
+        {
+          "id": "shell",
+          "title": "Shell",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "shell",
+            "label": "Shell",
+            "text": "jobs=24\nworkers=4\necho \"$(( (jobs + workers - 1) / workers )) batches\""
+          }
+        },
+        {
+          "id": "markdown",
+          "title": "Markdown",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "markdown",
+            "label": "Markdown",
+            "text": "# Packing list\n\n- 24 jobs\n- 4 workers\n- **6 batches**"
+          }
+        },
+        {
+          "id": "javascript",
+          "title": "JavaScript",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "text": "// Schedule the next batch\nconst queue = { jobs: 24, workers: 4, active: true }\nconst count = Math.ceil(queue.jobs / queue.workers)\nconsole.log(`Ready: ${count}`)"
+          }
+        },
+        {
+          "id": "sql",
+          "title": "SQL",
+          "paragraphs": [],
+          "bullets": [],
+          "code": {
+            "lang": "sql",
+            "label": "SQL",
+            "text": "-- Count open batches\nSELECT orders.city, COUNT(*) AS batches\nFROM orders\nWHERE orders.ready = TRUE AND orders.jobs > 0\nGROUP BY orders.city"
+          }
         }
       ],
       "related": [
@@ -8804,14 +9079,79 @@
     "editor-terminal": {
       "id": "editor-terminal",
       "title": "Terminal",
-      "description": "Prompt markers, selectable output and severity emphasis in terminal transcripts.",
+      "description": "Use the prompt and severity words to guide attention through a recorded session.",
       "sections": [
         {
-          "id": "terminal-output",
-          "title": "Terminal output",
+          "id": "ansi-16",
+          "title": "16 ANSI colours",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "16 ANSI colours",
+              "columns": [
+                "Normal",
+                "Colour",
+                "Bright",
+                "Colour"
+              ],
+              "rows": [
+                [
+                  "0 · Black (canvas)",
+                  "{color.terminal.ansi.0}",
+                  "8 · Bright black (rose dim)",
+                  "{color.terminal.ansi.8}"
+                ],
+                [
+                  "1 · Red (errors)",
+                  "{color.terminal.ansi.1}",
+                  "9 · Bright red",
+                  "{color.terminal.ansi.9}"
+                ],
+                [
+                  "2 · Mint (✓ / added)",
+                  "{color.terminal.ansi.2}",
+                  "10 · Bright mint",
+                  "{color.terminal.ansi.10}"
+                ],
+                [
+                  "3 · Amber (warning)",
+                  "{color.terminal.ansi.3}",
+                  "11 · Bright amber",
+                  "{color.terminal.ansi.11}"
+                ],
+                [
+                  "4 · Sky blue (links)",
+                  "{color.terminal.ansi.4}",
+                  "12 · Bright sky",
+                  "{color.terminal.ansi.12}"
+                ],
+                [
+                  "5 · Lavender (types)",
+                  "{color.terminal.ansi.5}",
+                  "13 · Bright lavender",
+                  "{color.terminal.ansi.13}"
+                ],
+                [
+                  "6 · Aqua (info)",
+                  "{color.terminal.ansi.6}",
+                  "14 · Bright aqua",
+                  "{color.terminal.ansi.14}"
+                ],
+                [
+                  "7 · Warm rose (fg)",
+                  "{color.terminal.ansi.7}",
+                  "15 · Bright white",
+                  "{color.terminal.ansi.15}"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "session",
+          "title": "Realistic terminal session",
           "paragraphs": [
-            "Keep ordinary output quiet. Put warnings next to the reason and errors next to a recovery step. Terminal text stays selectable.",
-            "Use the prompt and severity words to guide attention through a recorded session.",
             "Simulated output. Commands are shown as text only."
           ],
           "bullets": []
