@@ -313,7 +313,10 @@ description is refused otherwise:
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
   `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
-  rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
+  rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
+  checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
+  forms: 0 changed pixels then does not make the pin stale, any third form still fails, it is not allowed inside
+  `byRunnerClass` or beside a list of two v1.38 checksums (A255), and each further use needs its own ruling. Under Analyst ruling A126, a profile pin may instead hold
   `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
   the host kernel release string, e.g. `aws` from `7.0.0-1018-aws` or `azure` from `7.0.0-1020-azure`, logged in
   `environment.runnerClass` and in `summary.md` as `Runner class: <class> (kernel <release>).`), with at most one
@@ -423,17 +426,14 @@ for every state and profile, and `summary.md` go to the given directory, which m
 repository and the reference's folder: use the job's evidence folder. Vite's dependency cache goes to a directory
 of the run under the OS temp folder and is removed after it.
 
-## Deferred 4.0 Astro site suites
+## Root browser suites
 
-The v5 build packs the UI library. It does not build or deploy the old portal.
-Until the portal is replaced, the workflow and
-`pnpm run test:all` exclude the following suites.
-
-- `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+The tests of the removed 4.0 Astro site are deleted (#726). The unit tests in
+`tests/site-*.test.js` build and check the VitePress site.
+`tests/browser/site-links.spec.js` covers its redirects in a browser; no hosted
+job runs that spec yet.
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs
 import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
-The portal-only helpers `helpers.mjs` and `tokens.mjs` belong to the deferred
-specs. Neither active suite writes `test-results/evidence.json`.
+Neither active suite writes `test-results/evidence.json`.

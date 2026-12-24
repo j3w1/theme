@@ -138,6 +138,7 @@ import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
 import J3AssetRow from "./components/J3AssetRow.vue";
 import J3Watchlist from "./components/J3Watchlist.vue";
+import J3PriceChart from "./components/J3PriceChart.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
 import J3BalanceHero from "./components/J3BalanceHero.vue";
@@ -150,10 +151,13 @@ import J3PnLCalendar from "./components/J3PnLCalendar.vue";
 // C5 components: imports (C5 coordinator).
 import J3PlatformMark from "./components/J3PlatformMark.vue";
 import { ensureBrandRenderer, installAppMarksStore, registerMarks } from "./icons/brands";
+import { registerAppGlyphs } from "./icons/brand-registry";
+import { glyphOf } from "./icons/glyphs";
 import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
+import J3DocumentViewer from "./components/J3DocumentViewer.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
 import J3ImageViewer from "./components/J3ImageViewer.vue";
 import J3Lightbox from "./components/J3Lightbox.vue";
@@ -523,6 +527,17 @@ export type {
   J3WatchlistSummaryTile,
   J3WatchlistTab,
 } from "./components/J3Watchlist.vue";
+export { J3PriceChart };
+export type {
+  J3PriceChartEvents,
+  J3PriceChartMode,
+  J3PriceChartPoint,
+  J3PriceChartPointObject,
+  J3PriceChartProps,
+  J3PriceChartSelectPayload,
+  J3PriceChartSelectPoint,
+  J3PriceChartSlots,
+} from "./components/J3PriceChart.vue";
 export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
@@ -577,6 +592,14 @@ export type {
   J3DocumentGalleryProps,
   J3DocumentGallerySlots,
 } from "./components/J3DocumentGallery.vue";
+export { J3DocumentViewer };
+export type {
+  J3DocumentViewerBlock,
+  J3DocumentViewerEvents,
+  J3DocumentViewerPage,
+  J3DocumentViewerProps,
+  J3DocumentViewerSlots,
+} from "./components/J3DocumentViewer.vue";
 export { J3FileBrowser };
 export type {
   J3FileBrowserEvents,
@@ -852,6 +875,7 @@ export const components: {
   readonly J3TimeRange: typeof J3TimeRange;
   readonly J3AssetRow: typeof J3AssetRow;
   readonly J3Watchlist: typeof J3Watchlist;
+  readonly J3PriceChart: typeof J3PriceChart;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
   readonly J3BalanceHero: typeof J3BalanceHero;
@@ -866,6 +890,7 @@ export const components: {
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
   readonly J3DocumentCard: typeof J3DocumentCard;
   readonly J3DocumentGallery: typeof J3DocumentGallery;
+  readonly J3DocumentViewer: typeof J3DocumentViewer;
   readonly J3FileBrowser: typeof J3FileBrowser;
   readonly J3ImageViewer: typeof J3ImageViewer;
   readonly J3Lightbox: typeof J3Lightbox;
@@ -999,6 +1024,7 @@ export const components: {
   J3TimeRange,
   J3AssetRow,
   J3Watchlist,
+  J3PriceChart,
   J3Ledger,
   J3Reconcile,
   J3BalanceHero,
@@ -1013,6 +1039,7 @@ export const components: {
   J3BarcodeLabel,
   J3DocumentCard,
   J3DocumentGallery,
+  J3DocumentViewer,
   J3FileBrowser,
   J3ImageViewer,
   J3Lightbox,
@@ -1036,7 +1063,9 @@ export const components: {
 };
 
 export function install(app: App, options?: J3Config): void {
-  ensureBrandRenderer((app as App & { _context?: object })._context);
+  const context = (app as App & { _context?: object })._context;
+  ensureBrandRenderer(context);
+  registerAppGlyphs(context, glyphOf);
   installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
@@ -1171,6 +1200,7 @@ declare module "vue" {
     J3TimeRange: typeof J3TimeRange;
     J3AssetRow: typeof J3AssetRow;
     J3Watchlist: typeof J3Watchlist;
+    J3PriceChart: typeof J3PriceChart;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
     J3BalanceHero: typeof J3BalanceHero;
@@ -1185,6 +1215,7 @@ declare module "vue" {
     J3BarcodeLabel: typeof J3BarcodeLabel;
     J3DocumentCard: typeof J3DocumentCard;
     J3DocumentGallery: typeof J3DocumentGallery;
+    J3DocumentViewer: typeof J3DocumentViewer;
     J3FileBrowser: typeof J3FileBrowser;
     J3ImageViewer: typeof J3ImageViewer;
     J3Lightbox: typeof J3Lightbox;

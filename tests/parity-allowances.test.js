@@ -1095,3 +1095,42 @@ test("A191: an entry counts only the profiles its states' pointer limits leave",
   assert.deepEqual(count({ touch: true }), ["rest,tap", 5, "true", 40]);
   assert.deepEqual(count({ state: "tap", touch: false }), ["", 0, "", 0], "no profile is left");
 });
+
+test("A291: the differences list marks an orZero pin as sometimes, and evidence may show either form", async () => {
+  const { runAllowances } = await import(libPath);
+  const capture = "j3money/rest/w1440-dpr1-s1";
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a291-two-forms", ruling: "Analyst A291", cause: "The browser smooths one line in two ways.",
+        removalTrigger: "permanent", state: "rest",
+        pixels: {
+          "w1440-dpr1-s1": {
+            v138Size: "242x28", kitSize: "242x28", v138Sha256: VALID_V138_SHA, kitSha256: VALID_KIT_SHA,
+            changed: 56, maxChannelDelta: 7, orZero: true,
+          },
+        },
+      }],
+    }),
+    [`second/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`second/${capture}/kit.png`]: VALID_KIT_BYTES,
+    [`equal/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`equal/${capture}/kit.png`]: VALID_V138_BYTES,
+    [`third/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`third/${capture}/kit.png`]: Buffer.from("a third form"),
+  });
+  const run = evidence => runAllowances({
+    dir: path.join(tmp, "parity"), write: false, checkIssueState: () => ({ state: "CLOSED" }),
+    ...(evidence ? { evidence: path.join(tmp, evidence) } : {}),
+  });
+  try {
+    for (const evidence of [undefined, "second", "equal"]) {
+      const result = await run(evidence);
+      assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
+      assert.match(result.markdown, /sometimes \(56 px or 0 px\)/);
+    }
+    assert.equal((await run("third")).pass, false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
