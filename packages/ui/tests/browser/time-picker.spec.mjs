@@ -207,6 +207,20 @@ test(
     await expect(trigger).toBeFocused();
     await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("23:30");
 
+    // Erasing the filter brings back the selected time, and Enter keeps it.
+    await page.keyboard.press("Space");
+    await expect(filter).toBeFocused();
+    await filter.fill("10p");
+    await expect(root.locator("#tp-rest .j3-time-opt--hi")).toHaveCount(1);
+    await filter.fill("");
+    await expect(root.locator("#tp-rest .j3-time-opt--hi")).toHaveCount(0);
+    await expect(lastOpt).toHaveAttribute("aria-selected", "true");
+    await expect(lastOpt).toBeInViewport();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(root.locator("#tp-rest .j3-time-val")).toHaveText("23:30");
+
     // Reopen via Space and dismiss with Escape without changing the chosen value.
     await page.keyboard.press("Space");
     await expect(panel).toBeVisible();
