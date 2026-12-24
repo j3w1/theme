@@ -90,7 +90,10 @@ test(
 
     // J3MilestoneTrack
     const mt = root.locator("#mt-populated");
-    await expect(mt.locator(".j3-milestone-track-row strong").first()).toHaveCSS("color", V138.heading);
+    await expect(mt.locator(".j3-milestone-track-stop > strong").first()).toHaveCSS("color", V138.heading);
+    // A480: v1.38 draws the dates light; they are values, so they take the text colour and stay bold.
+    await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("color", V138.rose);
+    await expect(mt.locator(".j3-milestone-track-dates > strong").first()).toHaveCSS("font-weight", "700");
     await expect(mt.locator(".j3-milestone-track-delay").first()).toHaveCSS("color", V138.moneyOut);
 
     // J3UptimeBar

@@ -1,6 +1,7 @@
+import { renderToString } from "@vue/server-renderer";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref } from "vue";
 import J3w1UI, { J3Provider, useJ3Config } from "../src/index";
 
 const ConfigReader = defineComponent({
@@ -145,5 +146,51 @@ describe("J3Provider and plugin", () => {
       addSpy.mockRestore();
       removeSpy.mockRestore();
     }
+  });
+});
+
+describe("J3Provider on a served page", () => {
+  /** Serves one provider, takes it over with other props, and records every attribute write on its root. */
+  async function takeOver(served: Record<string, unknown>, client = served) {
+    const props = ref(client);
+    const host = document.createElement("div");
+    host.innerHTML = await renderToString(createSSRApp(() => h(J3Provider, served, () => h("p", "Text"))));
+    const root = host.querySelector(".j3-provider")!;
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((seen) => records.push(...seen));
+    observer.observe(root, { attributes: true });
+    const app = createSSRApp(() => h(J3Provider, props.value, () => h("p", "Text")));
+    app.mount(host);
+    await nextTick();
+    records.push(...observer.takeRecords());
+    const written = records.map((record) => record.attributeName).filter((name) => name !== "data-window-inactive");
+    expect(host.querySelector(".j3-provider")).toBe(root);
+    return { app, props, root, written };
+  }
+
+  it("does not write an unchanged lang again, which would restyle the whole page, and still follows a new one (#941)", async () => {
+    const { app, props, root, written } = await takeOver({ locale: "es", motion: "reduce" });
+    expect(written).toEqual([]);
+    expect(root.getAttribute("lang")).toBe("es");
+
+    props.value = { locale: "en", motion: "auto", selectable: false };
+    await nextTick();
+    expect(root.getAttribute("lang")).toBe("en");
+    expect(root.hasAttribute("data-j3-motion")).toBe(false);
+    expect(root.getAttribute("data-j3-selectable")).toBe("false");
+    app.unmount();
+  });
+
+  it("corrects what the server rendered differently and keeps a lang the app sets itself", async () => {
+    const changed = await takeOver({ locale: "en", motion: "reduce" }, { locale: "es", selectable: false });
+    expect(changed.written).toContain("lang");
+    expect(changed.root.getAttribute("lang")).toBe("es");
+    expect(changed.root.hasAttribute("data-j3-motion")).toBe(false);
+    expect(changed.root.getAttribute("data-j3-selectable")).toBe("false");
+    changed.app.unmount();
+
+    const own = await takeOver({ locale: "en", lang: "zh" });
+    expect(own.root.getAttribute("lang")).toBe("zh");
+    own.app.unmount();
   });
 });
