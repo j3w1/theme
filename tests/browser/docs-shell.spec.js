@@ -557,6 +557,7 @@ test(
     const [x, , width, height] = await box(".docs-settings-toggle");
     expect([x + width, width, height]).toEqual([1428, 24, 24]);
     await expect(page.locator(".docs-bar")).toHaveCSS("border-width", "0px 0px 1px");
+    await expect(page.locator(".docs-bar :is(.j3-app-bar-version, .j3-app-bar-stamp-fallback)")).toHaveCount(0);
     expect((await box(".docs-side-nav"))[2]).toBe(227);
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
