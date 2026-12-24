@@ -3,7 +3,8 @@ import type { ComponentMetadata } from "./component";
 
 // J3NumberField: the stepper from the frozen v1.38 kit (NumberField.vue). Inside a J3Field it takes its id,
 // describing line, invalid, required and disabled state from the field (useField) and drops its own visible label; used
-// alone it needs a label, or an aria-label or aria-labelledby attribute.
+// alone it needs a label, or an aria-label or aria-labelledby attribute. With a name attribute a native form gets the plain
+// number (1234, -5), not the text shown (1,234, −5).
 
 export interface J3NumberFieldProps {
   /** The value, for v-model. Unset reads as min. Only a valid number in range on a step is ever emitted. */
@@ -89,8 +90,9 @@ export function numberText(value: number): string {
   return grouped.format(value || 0).replace(/^-/, "−");
 }
 
-const clean = (text: string) => text.replaceAll(",", "").replace("−", "-");
-const decimal = (value: number) => clean(numberText(value));
+/** Typed or shown text without its commas and with a hyphen for the minus sign. */
+export const ungroup = (text: string) => text.replaceAll(",", "").replace("−", "-");
+const decimal = (value: number) => ungroup(numberText(value));
 
 /** The next number JavaScript can represent above (1) or below (-1) a finite one. */
 function neighbour(value: number, direction: 1 | -1): number {
@@ -107,7 +109,7 @@ function neighbour(value: number, direction: 1 | -1): number {
  * it is undefined when none is left in that direction.
  */
 export function gridPoint(min: number, max: number, step: number, draft: string, steps: number | "end" = 0): number | undefined {
-  const raw = clean(draft);
+  const raw = ungroup(draft);
   if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || !Number.isFinite(Number(raw))) return;
   const parts = [decimal(min), decimal(max), decimal(step), raw].map(text => text.split("."));
   const places = Math.max(...parts.map(([, fraction]) => fraction?.length ?? 0));
