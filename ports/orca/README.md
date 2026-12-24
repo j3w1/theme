@@ -298,8 +298,9 @@ new shells load the final override automatically. Active agents need no restart.
 The plugin explicitly maps all 66 public app tokens accepted by Orca 1.4.246,
 including workspace selection, host badges, active/inactive tabs, split dividers,
 chat user messages, links, diff fills and Git decorations. This prevents omitted
-tokens from falling back to Orca's stock colors. Buttons and selected rows use
-rose foregrounds on dark canonical surfaces. Semantic green remains for additions
+tokens from falling back to Orca's stock colors. Selected rows and buttons use
+rose foregrounds on dark canonical surfaces; the primary button is black text on
+the red accent. Semantic green remains for additions
 and added/untracked files. Character diff emphasis uses the same dark semantic
 fill as the line, preserving readable syntax instead of a saturated opaque fill.
 
