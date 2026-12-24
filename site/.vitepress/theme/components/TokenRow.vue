@@ -26,9 +26,9 @@ onMounted(() => { started.value = true; });
             <template v-if="token.alias"><dt>Alias</dt><dd><code>{{ token.alias }}</code></dd></template>
             <dt>Used by</dt>
             <dd>
-              {{ token.users.length }}<template v-for="(name, index) in token.users.slice(0, 4)" :key="name">
+              {{ token.uses }}<template v-for="(name, index) in token.users" :key="name">
                 {{ index ? "" : " · " }}<a :href="withBase(`/components/${name.toLowerCase()}/`)">{{ name }}</a>
-              </template><template v-if="token.users.length > 4"> +{{ token.users.length - 4 }}</template>
+              </template><template v-if="token.uses > token.users.length"> +{{ token.uses - token.users.length }}</template>
             </dd>
           </dl>
         </template>

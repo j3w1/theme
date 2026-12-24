@@ -12,8 +12,10 @@ export interface Token {
   alias?: string;
   /** Contrast on black, for a solid colour. */
   ratio?: string;
-  /** Names of the components that read it. */
+  /** The first four components that read it. */
   users: string[];
+  /** How many components read it. */
+  uses: number;
 }
 
 export interface TokenData {
@@ -22,6 +24,8 @@ export interface TokenData {
   /** The terminal colours, density, radius and font weights that the app themes share with the kit. */
   reference: Token[];
 }
+
+const SHOWN_USERS = 4;
 
 declare const data: TokenData;
 export { data };
@@ -42,14 +46,19 @@ export default defineLoader({
       for (const name of component.tokens) users.set(name, [...(users.get(name) ?? []), component.name]);
     }
 
-    const token = (path: string, css: string, aliasOf: string | null, group: string): Token => ({
-      name: cssName(path),
-      value: readable(css),
-      group,
-      ...(aliasOf ? { alias: cssName(aliasOf) } : {}),
-      ...(/^#[0-9a-f]{6}$/i.test(css) ? { ratio: (contrastHex(css, "#000000") as number).toFixed(2) } : {}),
-      users: users.get(cssName(path)) ?? [],
-    });
+    const token = (path: string, css: string, aliasOf: string | null, group: string): Token => {
+      const all = users.get(cssName(path)) ?? [];
+      return {
+        name: cssName(path),
+        value: readable(css),
+        group,
+        ...(aliasOf ? { alias: cssName(aliasOf) } : {}),
+        ...(/^#[0-9a-f]{6}$/i.test(css) ? { ratio: (contrastHex(css, "#000000") as number).toFixed(2) } : {}),
+        // The page carries only the names its cards show.
+        users: all.slice(0, SHOWN_USERS),
+        uses: all.length,
+      };
+    };
 
     const isBundle = (path: string) => path.startsWith("color.v5.") || path.startsWith("v5.");
     return {

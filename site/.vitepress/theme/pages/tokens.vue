@@ -58,8 +58,8 @@ const shown = computed(() => {
 });
 
 // An even number, because every second row is shaded within its block. The key holds the filter: a block that has not
-// started cannot take other rows, so a new filter draws new blocks.
-const BLOCK = 8;
+// started cannot take other rows, so a new filter draws new blocks. Four, so that starting one stays a short task on a slow computer.
+const BLOCK = 4;
 const blocks = computed(() => Array.from({ length: Math.ceil(shown.value.length / BLOCK) }, (_, index) => ({
   key: [source.value, group.value, query.value, index].join("|"),
   tokens: shown.value.slice(index * BLOCK, (index + 1) * BLOCK),

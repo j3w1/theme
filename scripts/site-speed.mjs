@@ -457,6 +457,7 @@ export async function measureInteractionLatency({
                 lcpMs: rawLcp === null ? null : Math.round(rawLcp * 100) / 100,
                 cls: Math.round(rawCls * 10000) / 10000,
                 tbtMs: Math.round(rawTbt * 100) / 100,
+                longTasksMs: state.longTasks.map(({ duration }) => Math.round(duration)),
                 transferBytes: {
                   document: documentBytes,
                   stylesheet: stylesheetBytes,
@@ -469,7 +470,7 @@ export async function measureInteractionLatency({
             { currentPath: fullPath, siteBase: SITE_BASE, routeTitles: titlesByFullPath },
           );
 
-          const { fcpMs, lcpMs, cls, tbtMs, transferBytes, navCandidate } = collected;
+          const { fcpMs, lcpMs, cls, tbtMs, longTasksMs, transferBytes, navCandidate } = collected;
           let labInteractionLatencyMs = null;
           let interactionVerified = false;
           let interactionTargetRoute = navCandidate?.targetPathname ?? null;
@@ -615,6 +616,7 @@ export async function measureInteractionLatency({
             lcpMs,
             cls,
             tbtMs,
+            longTasksMs,
             transferBytes,
             labInteractionLatencyMs,
             interactionTargetRoute,
