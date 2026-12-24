@@ -352,6 +352,13 @@ test(
     await page.setViewportSize({ width: 412, height: 915 });
     await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeHidden();
     await expect(head.locator(".j3-page-actions-more")).toBeVisible();
+    // An icon in a link that was folded away on arrival is trimmed like the others once the link shows.
+    await page.reload({ waitUntil: "networkidle" });
+    const edit = head.getByRole("link", { name: /Edit on GitHub/ });
+    await expect(edit).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(edit).toBeVisible();
+    await expect(edit.locator("svg").first()).toHaveAttribute("preserveAspectRatio", "xMaxYMid meet");
 
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
     try {
@@ -719,8 +726,8 @@ test(
 
 test(
   "the Introduction shows its principles beside a working dispatch screen",
-  scope(["default"], "Pointing at a principle, sending an order, switching the view, and the two old section names."),
-  async ({ page }) => {
+  scope(["default"], "Pointing at a principle, sending an order, switching the view, the two old section names, and the links' columns on a touch phone."),
+  async ({ page, browser }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}introduction/#principles-at-a-glance`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/introduction\/#principles$/);
@@ -750,6 +757,16 @@ test(
     await expect(page.locator("#people-and-agents h2")).toBeInViewport();
     await page.goto(`${origin}principles/#design-principles`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/principles\/#black-first$/);
+
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+      const lefts = await touch.locator(".docs-principles a").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().left));
+      expect(new Set(lefts).size, "v1.38 shows one column on a touch phone").toBe(1);
+    } finally {
+      await phone.close();
+    }
   },
 );
 
@@ -819,7 +836,7 @@ test(
 
 test(
   "a gallery page switches group from its picker, and the graph page opens its second view at full width",
-  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns."),
+  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns, by link or Back, at 1440 and 412 px. Focus by keyboard; no screen reader."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}components/j3graph/`);
@@ -831,8 +848,33 @@ test(
     await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
     await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
     await expect(outline).toBeHidden();
-    await page.getByRole("link", { name: "Return to examples" }).click();
+    const title = page.locator(".docs-page-head h1");
+    await page.getByRole("link", { name: "Return to examples" }).press("Enter");
     await expect(outline).toBeVisible();
+    await expect(title, "the link that had the focus is gone").toBeFocused();
+
+    // Back leaves the view too. A window taller than the page has no empty band above the article.
+    await page.setViewportSize({ width: 1440, height: 2400 });
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).press("Enter");
+    const back = page.getByRole("link", { name: "Return to examples" });
+    await expect(back).toBeVisible();
+    const bar = await page.locator(".docs-bar").boundingBox();
+    expect((await page.locator(".docs-page-head").boundingBox()).y - (bar.y + bar.height)).toBeLessThan(200);
+    await back.focus();
+    await page.goBack();
+    await expect(outline).toBeVisible();
+    await expect(title).toBeFocused();
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).press("Enter");
+    await back.press("Enter");
+    await expect(back).toHaveCount(0);
+    await expect(title).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // The old address typed on the page itself.
+    await page.evaluate(() => { window.location.hash = "#gallery-graph-crown"; });
+    await expect(page).toHaveURL(/gallery-graph\/#crown$/);
+    await expect(back).toBeVisible();
 
     await page.goto(`${origin}#gallery-graph-crown`);
     await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
