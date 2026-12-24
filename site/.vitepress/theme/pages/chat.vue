@@ -80,9 +80,10 @@ const search = ref("");
 </template>
 
 <style scoped>
-/* Chinese text sits on its own line box, so it does not stretch the row. */
+/* Chinese text keeps the row's line height, so its row is as high as the others. */
 [lang="zh"] {
   display: block;
+  line-height: inherit;
 }
 
 /* The day label floats over the messages without a band behind it. */

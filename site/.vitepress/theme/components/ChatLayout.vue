@@ -127,7 +127,7 @@ function send(text: string) {
         <J3MessageList :messages="thread" :height="view === 'desktop' ? 400 : 540" :unread-count="2" :label="open.row.name" :scroll-key="`docs-chat-${view}`" />
       </div>
       <div class="docs-chat-reply">
-        <J3Composer v-model="draft" label="Message" placeholder="Type a message" emoji attach camera voice @send="send" />
+        <J3Composer v-model="draft" label="Message" :placeholder="view === 'desktop' ? 'Type a message' : 'Message'" emoji attach camera voice @send="send" />
       </div>
     </div>
   </div>
@@ -184,14 +184,14 @@ function send(text: string) {
 
 .docs-chat-place > b {
   position: absolute;
-  inset: 2px 0 auto auto;
+  inset: var(--v5-size-space-2) 0 auto auto;
   min-width: 16px;
   padding: 0 var(--v5-size-space-4);
   border-radius: 8px;
   background: var(--color-v5-primary);
   color: var(--color-v5-heading);
-  font-size: 10px;
-  line-height: 16px;
+  font-size: 0.625rem;
+  line-height: var(--v5-type-leading-reading);
   text-align: center;
   pointer-events: none;
 }
@@ -287,7 +287,7 @@ function send(text: string) {
 .docs-chat-search :deep(div > [data-j3-cmp="J3Icon"]) {
   width: 14px !important;
   height: 14px !important;
-  margin-inline-end: 8px;
+  margin-inline-end: var(--v5-size-space-8);
   color: var(--color-v5-rose);
 }
 
@@ -330,7 +330,7 @@ function send(text: string) {
 }
 
 .docs-chat-filter > span {
-  margin-inline-start: 6px;
+  margin-inline-start: var(--v5-size-space-6);
   color: var(--color-v5-bright);
 }
 
@@ -389,7 +389,7 @@ function send(text: string) {
 
 /* The list fills the thread, so its jump button stays just above the reply field. */
 .docs-chat-messages > * {
-  padding-inline: var(--v5-size-space-12);
+  padding: 0 var(--v5-size-space-12);
 }
 
 /* The day label floats over the messages without a band behind it. */
