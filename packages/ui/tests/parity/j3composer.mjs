@@ -163,7 +163,7 @@ export default {
       cause: "A220: v1.38 sets no placeholder colour on the composer; the browser's grey shows, where the kit keeps color.v5.muted. A26.2: the faded outlines and icons differ by at most 3 colour steps; values and positions equal.",
       removalTrigger: "permanent",
       state: "disabled",
-      count: 27,
+      count: 26,
       pixels: {
         "w1024-dpr1-s0.8": { "v138Size": "357x48", "kitSize": "357x48", "v138Sha256": "d0eda97883aba687008a26dbd5fd06c94948f47f4d57930fab12239883ab4bf8", "kitSha256": "9e97074f1f0aa5a6d583aff0dc1882a5c2460df7193d5fdfc3951b9b6b49a6da", "changed": 519 },
         "w1024-dpr1-s1": { "v138Size": "357x48", "kitSize": "357x48", "v138Sha256": "a3e3807e68f0a0607dbea19fc7b2d32da33ba18e063961c2f2d29372ff3e97d4", "kitSha256": "cce2baa2b21e0881077fe9564f60f40f42cf83aaff852e486059da7f81f93fce", "changed": 640 },
@@ -191,7 +191,6 @@ export default {
         "w1440-dpr1-s1.15": { "v138Size": "367x51", "kitSize": "367x51", "v138Sha256": "02c7eb48b45c5dc4ed9dce4358e4d3a4103c0cf29d62ff4d37754a8316b29f11", "kitSha256": "4367be7412d623d77e1bb5cf249bc7ad523b8470f90b5c45ce1a952b1e3df016", "changed": 712 },
         "w1440-dpr1-s2": { "v138Size": "367x68", "kitSize": "367x68", "v138Sha256": "a409bfa375533061a698930a123dc9cb6e93076a19b3d933ba74bf33e3436b9c", "kitSha256": "4d72aa0dbc393b680f84bb5a332a43322c2632ea6576305fedab219a14a3764a", "changed": 1362 },
         "w1440-dpr1.25-s1.3": { "v138Size": "459x68", "kitSize": "459x68", "v138Sha256": "b0534f5dc4597e1a2a07a17ebb22b40aa87650e107bf5d41778449a9c75a9b2a", "kitSha256": "2002eb843cd16d8d843c44e76a007a67e72975e6c26f37d4996ec015b049e9df", "changed": 1210 },
-        "w1440-dpr1.25-s2": { "v138Size": "459x85", "kitSize": "459x85", "v138Sha256": "adfd40d0515a982ea8b644489688f509c40ac2c91c450d6777fb43ebac980428", "kitSha256": "65d6834b062e876d7e396cf96840e26cd9a093c34cb6aeb1570c0fc672ef6a75", "changed": 2042 },
       },
     },
     {
@@ -343,16 +342,17 @@ export default {
         "w1440-dpr1.25-s1.15": { "v138Size": "459x64", "kitSize": "459x64", "v138Sha256": ["1be4de9891848b7d92b912e4164380e3fcc50aa480a8447863dacab22e77c03f", "2bb8bf287e3439beaf4e50b00196da834716ced1752d524015d5ea8b10e654d7"], "kitSha256": "af6b03e9b70cdbff57a3e1e0cc02be4a02be4e5f4e7ad439c52438d576cb401b", "changed": 1051 },
       },
     },
-    // The second form is from hosted run 51508336485 (aws).
+    // The second forms are from hosted runs 51508336485 (aws, text size 1) and 51518328209 (azure, text size 2).
     {
       id: "a329-disabled-two-v138-forms",
-      ruling: "A329 as A255, with A220 / A26.2 (permanent)",
+      ruling: "A329 / A346 as A255, with A220 / A26.2 (permanent)",
       cause: "A220: v1.38 sets no placeholder colour on the composer; the browser's grey shows, where the kit keeps color.v5.muted. A26.2: the faded outlines and icons differ by at most 3 colour steps; values and positions equal. A329, as A255: v1.38's own picture has two forms at this place (seen on azure and aws); the kit's is always the same.",
       removalTrigger: "permanent",
       state: "disabled",
-      count: 1,
+      count: 2,
       pixels: {
         "w1440-dpr1.25-s1": { "v138Size": "459x60", "kitSize": "459x60", "v138Sha256": ["c6be6ae4476ee747f4be93fc60d93e28dcd1474731f63b3f73918326a26c1063", "7b0ecad6d64c2083e70579dd3958b23fbfcc292d349cef3839cbb348500b3a58"], "kitSha256": "122faa60f54991467638459df6b54d461887e622c2644a62d556bac70d7b2188", "changed": 926 },
+        "w1440-dpr1.25-s2": { "v138Size": "459x85", "kitSize": "459x85", "v138Sha256": ["adfd40d0515a982ea8b644489688f509c40ac2c91c450d6777fb43ebac980428", "388777e4222334be406f19f4526caec87d69c393e07aa756368b22446d7d9d8d"], "kitSha256": "65d6834b062e876d7e396cf96840e26cd9a093c34cb6aeb1570c0fc672ef6a75", "changed": 2042 },
       },
     },
   ],
