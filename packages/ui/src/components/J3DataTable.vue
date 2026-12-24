@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, createTextVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type VNode } from "vue";
+import { computed, createTextVNode, defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, provide, ref, shallowRef, toRaw, useAttrs, watch, type ComponentPublicInstance, type VNode } from "vue";
 import { useSelectable } from "../config";
 import { matches } from "../metadata/display";
 import {
@@ -7,7 +7,6 @@ import {
   DATA_TABLE_WINDOW,
   dataTableDefaults,
   isTableMoneyCell,
-  paginationTokens,
   resolveTableMoneyKind,
   SELECT_COLUMN_KEY,
   TABLE_DATATABLE_CONTEXT_KEY,
@@ -38,6 +37,7 @@ import J3Button from "./J3Button.vue";
 import J3Checkbox from "./J3Checkbox.vue";
 import J3Match from "./J3Match.vue";
 import J3Money from "./J3Money.vue";
+import J3Pagination from "./J3Pagination.vue";
 import J3SearchField from "./J3SearchField.vue";
 import J3Select from "./J3Select.vue";
 import J3Switch from "./J3Switch.vue";
@@ -67,7 +67,7 @@ const attrs = useAttrs();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const rowKeyName = computed(() => props.rowKey ?? tableDefaults.rowKey);
 const rootEl = ref<HTMLElement | null>(null);
-const paginationNavEl = ref<HTMLElement | null>(null);
+const pager = ref<ComponentPublicInstance | null>(null);
 
 // Coarse-pointer layout switches only after mount so SSR and initial hydration markup match identically.
 const isPhone = ref(false);
@@ -764,9 +764,7 @@ const someSelected = computed(
 
 const bulkCountLabel = computed(() => tableCountText(activeSelectedList.value.length, "selected item"));
 
-// Private internal pagination tokens (v1.38 navigation.js:331-340; removal trigger: C2-09 #389 J3Pagination).
 const showPagination = computed(() => !props.loading && !props.error && totalPages.value > 1);
-const pageItems = computed(() => paginationTokens(page.value, totalPages.value));
 
 function entryKeyAt(row: J3TableRow, localIndex: number): J3TableRowKey {
   return visibleEntries.value[localIndex]?.key ?? tableRowId(row, rowKeyName.value, localIndex);
@@ -807,7 +805,7 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
   emit("update:selected", next);
 }
 
-function setPage(next: number, source?: "prev" | "next"): void {
+function setPage(next: number): void {
   const clamped = Math.min(totalPages.value, Math.max(1, next));
   const shown = visibleRows.value.length;
   const wasWindowed = windowed.value;
@@ -820,12 +818,10 @@ function setPage(next: number, source?: "prev" | "next"): void {
       scrollView()?.scrollIntoView?.({ block: "center" });
     });
   }
-  if ((source === "prev" && clamped <= 1) || (source === "next" && clamped >= totalPages.value)) {
+  // Previous and Next go disabled on the first and last page, so focus moves to the current page's button.
+  if (clamped <= 1 || clamped >= totalPages.value) {
     void nextTick(() => {
-      const currentBtn = paginationNavEl.value?.querySelector<HTMLElement>(
-        '.j3-data-table-page-btn[aria-current="page"]',
-      );
-      currentBtn?.focus();
+      (pager.value?.$el as HTMLElement | undefined)?.querySelector<HTMLElement>('.j3-pagination-page[aria-current="page"]')?.focus();
     });
   }
 }
@@ -1066,54 +1062,13 @@ defineExpose<J3DataTableMethods>({ measure, scrollToIndex });
       </template>
     </J3Table>
 
-    <!-- Private internal pagination matching v1.38 navigation.js:331-340; removal trigger: C2-09 (#389) J3Pagination. -->
-    <nav
-      v-if="showPagination && isPhone"
-      class="j3-data-table-pagination j3-data-table-pagination--more"
-      aria-label="Pagination"
-    >
-      <J3Button
-        variant="secondary"
-        class="j3-data-table-page-more"
-        :disabled="page >= totalPages"
-        :selectable="resolvedSelectable"
-        @click="setPage(page + 1)"
-      >Load more</J3Button>
-    </nav>
-    <nav
-      v-else-if="showPagination"
-      ref="paginationNavEl"
-      class="j3-data-table-pagination"
-      aria-label="Pagination"
-    >
-      <J3Button
-        variant="secondary"
-        class="j3-data-table-page-prev"
-        :disabled="page <= 1"
-        :selectable="resolvedSelectable"
-        @click="setPage(page - 1, 'prev')"
-      >Previous</J3Button>
-      <span class="j3-data-table-page-numbers">
-        <template v-for="(token, tokenIdx) in pageItems" :key="token === '…' ? `gap-${tokenIdx}` : `page-${token}`">
-          <span v-if="token === '…'" class="j3-data-table-page-gap" aria-hidden="true">…</span>
-          <J3Button
-            v-else
-            variant="tertiary"
-            class="j3-data-table-page-btn"
-            :aria-label="`Page ${token}`"
-            :aria-current="token === page ? 'page' : undefined"
-            :selectable="resolvedSelectable"
-            @click="setPage(token)"
-          >{{ token }}</J3Button>
-        </template>
-      </span>
-      <J3Button
-        variant="secondary"
-        class="j3-data-table-page-next"
-        :disabled="page >= totalPages"
-        :selectable="resolvedSelectable"
-        @click="setPage(page + 1, 'next')"
-      >Next</J3Button>
-    </nav>
+    <J3Pagination
+      v-if="showPagination"
+      ref="pager"
+      :model-value="page"
+      :pages="totalPages"
+      :selectable="resolvedSelectable"
+      @update:model-value="setPage"
+    />
   </div>
 </template>

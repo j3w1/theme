@@ -451,20 +451,6 @@ export function resolveTableMoneyKind(column: J3TableColumn, row: J3TableRow): J
   return (direction || moneyKind || rowKind || colKind) as J3MoneyKind | undefined;
 }
 
-/** Builds visible page numbers and ellipsis gaps matching v1.38 navigation.js:334. */
-export function paginationTokens(current: number, pages: number): Array<number | "…"> {
-  const nums = [...new Set([1, Math.max(2, current - 1), current, current + 1, pages])]
-    .filter((n) => n >= 1 && n <= pages)
-    .sort((a, b) => a - b);
-  const out: Array<number | "…"> = [];
-  for (let i = 0; i < nums.length; i += 1) {
-    const n = nums[i]!;
-    if (i > 0 && n - nums[i - 1]! > 1) out.push("…");
-    out.push(n);
-  }
-  return out;
-}
-
 export interface DataTableWindowInput {
   count: number;
   rowHeight: number;

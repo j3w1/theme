@@ -46,6 +46,21 @@
     text-decoration: none;
     cursor: pointer;
   }
+  /* The count pill of a flat row (v1.38 html:1939, A308). */
+  .j3-sidebar-nav > .j3-sidebar-nav-item > .j3-sidebar-nav-count {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    flex: none;
+    min-width: 18px;
+    height: 18px;
+    margin-inline-start: auto;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--color-v5-latest-count);
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-caption);
+  }
   .j3-sidebar-nav > .j3-sidebar-nav-item[aria-current="page"] {
     background: var(--color-v5-hover);
     color: var(--color-v5-heading);

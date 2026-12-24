@@ -196,10 +196,11 @@ it("draws groups as disclosures: top-level open, nested closed, the current bran
   expect(titleOf(overridden, "Workspace").attributes("aria-expanded")).toBe("false");
 });
 
-it("leaves a flat list's count out until J3Badge lands, and draws each item's icon", () => {
-  const wrapper = mount(J3SidebarNav, { props: { items: [{ label: "Releases", count: 3, icon: "folder" }] } });
-  expect(wrapper.find(".j3-sidebar-nav-count").exists()).toBe(false);
-  expect(wrapper.get(".j3-sidebar-nav-item").text()).toBe("Releases");
+it("ends a flat row in its count, written as in a grouped list, and draws each item's icon", () => {
+  const wrapper = mount(J3SidebarNav, { props: { items: [{ label: "Releases", count: 3, icon: "folder" }, { label: "Archive", count: 1234 }, { label: "Empty", count: 0 }, "Plain"] } });
+  const rows = wrapper.findAll(".j3-sidebar-nav-item");
+  expect(rows.map(row => row.find(".j3-sidebar-nav-item > small.j3-sidebar-nav-count").exists() && row.get(".j3-sidebar-nav-count").text())).toEqual(["3", "1,234", "0", false]);
+  expect(rows[0]!.element.lastElementChild!.classList.contains("j3-sidebar-nav-count")).toBe(true);
   expect(wrapper.find('.j3-sidebar-nav-item > [data-j3-cmp="J3Icon"]').exists()).toBe(true);
 });
 

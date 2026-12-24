@@ -68,12 +68,19 @@ test("J3Kbd pressed lights the legend red with a glow and a 2 px glare, and sink
   await expect(key).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 1)");
   await page.mouse.up();
   await expect(key).toHaveCSS("transform", "none");
-  // The lit showcase key: ember legend, 2 px lit edge below; pressed it turns the keyword colour.
+  // The lit showcase key is v1.38's whole (A308): ember 700 legend, 2 px canvas edge below, five shadows; pressed it turns the keyword colour.
   const lit = root.locator("#kbd-lit");
   await expect(lit).toHaveCSS("color", await colour(root, "--color-v5-ember"));
   await expect(lit).toHaveCSS("background-color", await colour(root, "--color-v5-cap"));
   await expect(lit).toHaveCSS("border-bottom-width", "2px");
-  await expect(lit).toHaveCSS("border-bottom-color", await colour(root, "--color-v5-key-lit-edge"));
+  await expect(lit).toHaveCSS("background-color", "rgb(5, 3, 3)");
+  await expect(lit).toHaveCSS("border-bottom-color", await colour(root, "--color-v5-canvas"));
+  await expect(lit).toHaveCSS("font-weight", "700");
+  await expect(lit).toHaveCSS("padding-left", "6px");
+  await expect(lit).toHaveCSS("padding-right", "6px");
+  await expect(lit).toHaveCSS("height", "20px");
+  const shadows = (await css(lit, "box-shadow")).split(/,(?![^(]*\))/).map(part => part.replace(/(?:rgba?|color)\([^)]*\)/, "").trim());
+  expect(shadows).toEqual(["0px 0px 6px 0px inset", "0px 1px 0px 0px inset", "0px -1px 0px 0px inset", "0px 2px 7px -1px", "0px 1px 0px 0px"]);
   await expect(lit).toHaveCSS("border-top-color", await colour(root, "--color-v5-accent", 60));
   await expect(lit).toHaveCSS("font-size", "12px");
   await expect(lit).toHaveCSS("line-height", "18px");

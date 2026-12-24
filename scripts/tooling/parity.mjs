@@ -505,8 +505,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
   try {
     const page = await ctx.newPage();
     await page.clock.setFixedTime(visualClock);
-    await page.goto(`${V138_PAGE}#${component.v138.hash}`);
-    await page.locator(`main[data-page="${component.v138.hash}"]`).waitFor({ state: "visible", timeout: 15_000 });
+    const hash = state.v138Hash ?? component.v138.hash;
+    await page.goto(`${V138_PAGE}#${hash}`);
+    await page.locator(`main[data-page="${hash}"]`).waitFor({ state: "visible", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
     let v138Selector = state.v138;

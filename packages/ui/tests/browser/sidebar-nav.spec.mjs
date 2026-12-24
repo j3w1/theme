@@ -430,3 +430,25 @@ test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, 
   await expect.poll(top).toBe(300);
   expect(await app()).toEqual({ app: "n" });
 });
+
+test("a flat row ends in v1.38's count pill (A308)", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["rest", "current"], variants: ["items", "count"],
+  note: "Chromium computed look and boxes of the count pill in a flat list, on a plain and on the current row, against v1.38 html:1939: 18 px high and at least 18 px wide, 9 px corners, 11 px heading text on #9e1d1a, 10 px from the row's end.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const pills = root.locator("#counts .j3-sidebar-nav-count");
+  await expect(pills).toHaveText(["3", "1,234"]);
+  const read = index => pills.nth(index).evaluate(el => {
+    const s = getComputedStyle(el), box = el.getBoundingClientRect(), row = el.parentElement.getBoundingClientRect();
+    return {
+      height: box.height, end: Math.round(row.right - box.right), centred: Math.abs((box.top + box.bottom) / 2 - (row.top + row.bottom) / 2) <= 0.5,
+      padding: s.padding, radius: s.borderTopLeftRadius, background: s.backgroundColor, color: s.color, fontSize: s.fontSize, rowHeight: row.height,
+    };
+  });
+  const pill = { height: 18, end: 10, centred: true, padding: "0px 5px", radius: "9px", background: "rgb(158, 29, 26)", color: V138.heading, fontSize: "11px", rowHeight: 24 };
+  expect(await read(0)).toEqual(pill);
+  expect(await read(1)).toEqual(pill);
+  expect(await pills.nth(0).evaluate(el => el.getBoundingClientRect().width)).toBe(18);
+  expect(await pills.nth(1).evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(18);
+});

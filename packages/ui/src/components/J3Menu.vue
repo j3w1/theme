@@ -554,6 +554,7 @@ const currentAttr: Record<string, string> = { "data-current": "true" };
         </TriggerSlotScope>
         <J3Button
           v-else
+          class="j3-menu-trigger"
           :variant="variant"
           :icon="icon"
           :disabled="disabled"

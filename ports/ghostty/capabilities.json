@@ -2239,11 +2239,6 @@
       "surface": "outside-terminal",
       "reason": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only."
     },
-    "color.v5.key-lit-edge": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role; a Ghostty theme file carries terminal colours only."
-    },
     "color.v5.keyword": {
       "state": "out-of-scope",
       "surface": "outside-terminal",

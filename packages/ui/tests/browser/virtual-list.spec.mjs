@@ -59,7 +59,7 @@ test("10,000 rows draw only the visible window plus the overscan, each at its in
   const root = await fixture(page);
   const { view, spacer } = list(root, "long");
   const state = await layout(view);
-  expect(state.viewport).toBe(260);
+  expect(state.viewport).toBe(258); // 260 px less the 1 px frame above and below
   expect(state.total).toBe(10000 * ROW);
   expect(state.rows.length).toBeLessThanOrEqual(10 + 1 + 2 * OVERSCAN);
   expectAligned(state);
@@ -158,35 +158,30 @@ test("an empty list shows its message and no list role", verification({
   expect(await page.evaluate(() => window.virtualRanges.empty)).toEqual([{ start: 0, end: 0 }]);
 });
 
-test("rows draw zebra from six rows and hairlines below that, on the resolved v5 roles", verification({
+test("a 1 px track frame counts in the given height, 12 px stay free at the end, and rows have no stripes or lines (A308)", verification({
   component: "j3virtuallist", category: "appearance",
-  states: ["windowed-rows", "zebra", "hairline"], variants: ["default"],
-  note: "Chromium computed background, border and padding of rows in a 10,000-row list and a 3-row list against the resolved --color-v5-zebra, --color-v5-hairline, --v5-size-hair and --v5-size-space-8.",
+  states: ["windowed-rows", "short"], variants: ["default"],
+  note: "Chromium computed frame, padding, row fill and row border of a 10,000-row list and a 3-row list against the resolved --color-v5-track, --v5-size-hair, --v5-size-gutter and --v5-size-space-8.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  const long = list(root, "long");
-  const zebra = await resolved(root, "--color-v5-zebra", "background-color");
+  const track = await resolved(root, "--color-v5-track");
   const inset = await resolved(root, "--v5-size-space-8", "padding-left");
-  await expect(long.rows.nth(0)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(long.rows.nth(1)).toHaveCSS("background-color", zebra);
-  await expect(long.rows.nth(2)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(long.rows.nth(3)).toHaveCSS("background-color", zebra);
-  await expect(long.rows.nth(1)).toHaveCSS("border-bottom-width", "0px");
-  await expect(long.rows.nth(0)).toHaveCSS("padding-left", inset);
-  const short = list(root, "short");
-  await expect(short.spacer).toHaveClass(/j3-virtual-list-rows--lined/);
-  const hairline = await resolved(root, "--color-v5-hairline", "border-bottom-color");
-  const hair = await resolved(root, "--v5-size-hair", "width");
-  await expect(short.rows).toHaveCount(3);
-  for (const i of [0, 1]) {
-    await expect(short.rows.nth(i)).toHaveCSS("border-bottom-color", hairline);
-    await expect(short.rows.nth(i)).toHaveCSS("border-bottom-style", "solid");
-    await expect(short.rows.nth(i)).toHaveCSS("border-bottom-width", hair);
-    await expect(short.rows.nth(i)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  for (const [id, height] of [["long", 260], ["short", 120]]) {
+    const { node, view, rows } = list(root, id);
+    for (const side of ["top", "right", "bottom", "left"]) {
+      await expect(node).toHaveCSS(`border-${side}-width`, "1px");
+      await expect(node).toHaveCSS(`border-${side}-style`, "solid");
+      await expect(node).toHaveCSS(`border-${side}-color`, track);
+    }
+    expect(await node.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
+    await expect(view).toHaveCSS("padding-right", "12px");
+    await expect(rows.nth(0)).toHaveCSS("padding-left", inset);
+    for (const i of [0, 1, 2]) {
+      await expect(rows.nth(i)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(rows.nth(i)).toHaveCSS("border-bottom-width", "0px");
+      expect(await rows.nth(i).evaluate(el => el.getBoundingClientRect().height)).toBe(26);
+    }
   }
-  await expect(short.rows.nth(2)).toHaveCSS("border-bottom-style", "none");
-  const boxes = await short.rows.evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
-  expect(boxes).toEqual([26, 26, 26]);
 });
 
 test("without a height prop the list stays bounded: 240 px by default, or the size its parent or flex column gives it", verification({

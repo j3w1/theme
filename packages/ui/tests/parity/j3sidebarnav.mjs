@@ -41,6 +41,9 @@ export default {
     "disabled-row": { inventory: "Disabled (38%), the row", drive: "rest", v138: `${disabled} > button:nth-child(1)`, kit: "#ps-disabled > button:nth-child(1)" },
     "disabled-row-hover": { inventory: "Disabled (38%), under the pointer", drive: "hover", v138: `${disabled} > button:nth-child(1)`, kit: "#ps-disabled > button:nth-child(1)" },
     examples: { inventory: "Active row (Examples)", drive: "rest", v138: "#examples nav.j3-side", kit: "#ps-examples" },
+    // Only the gallery page draws a flat list with a count (A308). Its row is the root: the list also holds a disabled row
+    // that a disclosure rule of that page frames, which A308 keeps out of the kit.
+    "count-row": { inventory: "Active row (a flat row with a count)", drive: "rest", v138Hash: "gallery-shell", v138: '[data-example="J3SidebarNav"] nav.j3-side > button:nth-child(2)', kit: "#ps-count > button:nth-child(2)" },
     groups: { inventory: "Active row (groups)", drive: "rest", v138: usage, kit: "#ps-groups" },
     "groups-title-hover": { inventory: "Hover (#0d0707 lift), a group title", drive: "hover", v138: `${usage} > .navgroup:nth-child(1) > .group-title`, kit: "#ps-groups > .j3-sidebar-nav-group:nth-child(1) > .j3-sidebar-nav-title" },
     "groups-item-hover": { inventory: "Hover (#0d0707 lift), a grouped item", drive: "hover", v138: `${usage} > .navgroup:nth-child(1) > .group-rows > button:nth-of-type(2)`, kit: "#ps-groups > .j3-sidebar-nav-group:nth-child(1) > .j3-sidebar-nav-rows > button:nth-of-type(2)" },

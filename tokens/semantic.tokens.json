@@ -2389,27 +2389,6 @@
           }
         }
       },
-      "key-lit-edge": {
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.502,
-            0.1216,
-            0.102
-          ],
-          "alpha": 1,
-          "hex": "#801f1a"
-        },
-        "$description": "Theme 5.0 colour role key-lit-edge: the 2px bottom edge of the opt-in lit keycap variant, a decorative structural line exempt from the 3:1 non-text floor (2.13:1 on #000000; D-053).",
-        "$extensions": {
-          "io.github.j3w1.theme": {
-            "status": "approved",
-            "approval": {
-              "decision": "D-053"
-            }
-          }
-        }
-      },
       "backdrop": {
         "$value": {
           "colorSpace": "srgb",
@@ -2670,7 +2649,7 @@
           "alpha": 1,
           "hex": "#9e1d1a"
         },
-        "$description": "Theme 5.0 colour role latest-count: the fill of the jump-to-latest unread count badge in J3MessageList; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
+        "$description": "Theme 5.0 colour role latest-count: the fill of a count pill: jump-to-latest in J3MessageList and flat sidebar rows in J3SidebarNav; exact v1.38 value #9e1d1a with color.v5.heading text passing at 6.92:1 (D-071).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
@@ -2945,8 +2924,17 @@
         }
       },
       "cap": {
-        "$value": "{color.primitive.ramp.wine-50}",
-        "$description": "Theme 5.0 colour role cap aliasing ramp step wine-50 (D-048).",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0196,
+            0.0118,
+            0.0118
+          ],
+          "alpha": 1,
+          "hex": "#050303"
+        },
+        "$description": "Theme 5.0 colour role cap: the face of the opt-in lit keycap in J3Kbd, exact v1.38 value #050303 (role D-048; value proposed in D-090).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",

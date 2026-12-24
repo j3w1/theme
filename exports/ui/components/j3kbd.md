@@ -43,7 +43,7 @@ The key cap is not focusable and adds no tab stop. It only names a key; the shor
 
 ## Accessibility
 
-Use one J3Kbd per key, never "Ctrl+K" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant "lit" is the opt-in showcase key. The key is chrome, so selection is off unless selectable turns it on.
+Use one J3Kbd per key, never "Ctrl+K" as plain text; assistive technology reads the key's text. The quiet key is 20 px tall with 3 px corners, a black face, a 1 px line frame and its legend at 11 px in the mono face. pressed (or holding it down) lights the legend red with a glow on the text and a faint red glare of about 2 px around the key, and sinks it 1 px, changing with v5.motion-fast; under reduced motion only the colour changes. variant "lit" is the opt-in showcase key: a bold v5 ember legend at 12 px on the v5 cap face, in a v5 accent frame with a 2 px canvas edge below and a red glow. The key is chrome, so selection is off unless selectable turns it on.
 
 ## Focus ring
 
@@ -73,10 +73,10 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-ember`
 - `--color-v5-key-legend-pressed`
-- `--color-v5-key-lit-edge`
 - `--color-v5-keyword`
 - `--color-v5-line`
 - `--color-v5-text`
+- `--color-v5-thumb-expanded`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
 - `--v5-size-key-radius`
