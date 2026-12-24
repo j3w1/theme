@@ -11,11 +11,13 @@ withDefaults(defineProps<{
   model: DocPageModel;
   /** Draw the related pages as a titled section, as a plain row of links, or not at all. */
   related?: "section" | "links" | "none";
+  /** A page of running text: more room above each paragraph. */
+  reading?: boolean;
 }>(), { related: "section" });
 </script>
 
 <template>
-  <div class="docs-page-body">
+  <div :class="['docs-page-body', { 'is-reading': reading }]">
     <section
       v-for="section in model.sections"
       :id="section.id"
@@ -29,7 +31,7 @@ withDefaults(defineProps<{
         <ul v-if="section.bullets.length">
           <li v-for="(bullet, idx) in section.bullets" :key="idx"><MarkedText :text="bullet" /></li>
         </ul>
-        <DocTable v-for="table in section.tables" :key="table.label" v-bind="table" />
+        <DocTable v-for="table in section.tables" :key="table.label" v-bind="table" :reading="reading" />
       </slot>
       <div v-if="section.links.some((link) => link.icon)" class="docs-icon-links">
         <a v-for="link in section.links" :key="link.id" :href="link.href">
@@ -44,7 +46,7 @@ withDefaults(defineProps<{
       <slot :name="`section-${section.id}`" :section="section" />
     </section>
 
-    <ArrowLinks v-if="related === 'links' && model.related.length" :links="model.related" />
+    <ArrowLinks v-if="related === 'links' && model.related.length" class="docs-next-links" :links="model.related" />
     <section v-else-if="related === 'section' && model.related.length" id="related" class="docs-section" tabindex="-1">
       <h2>Related</h2>
       <div class="docs-related-list">
@@ -57,3 +59,22 @@ withDefaults(defineProps<{
     </section>
   </div>
 </template>
+
+<style scoped>
+/* A page's own component draws part of these sections, so the rules reach its content too. */
+.docs-section > :deep(ul) {
+  padding-inline-start: 3ch;
+}
+
+.docs-section > :deep(small) {
+  line-height: 1.5;
+}
+
+.is-reading > .docs-section > :deep(p) {
+  margin-top: var(--v5-size-space-10);
+}
+
+.docs-next-links {
+  margin-block: 18px;
+}
+</style>

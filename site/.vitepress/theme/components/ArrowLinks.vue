@@ -26,6 +26,8 @@ defineProps<{ links: readonly { label: string; href: string }[] }>();
   display: inline-flex;
   align-items: center;
   gap: var(--v5-size-link-icon-gap);
+  /* The kit pads a link for its reach. The row stays one line high. */
+  margin-block: -0.4em;
 }
 
 .docs-arrow {
@@ -37,6 +39,12 @@ defineProps<{ links: readonly { label: string; href: string }[] }>();
 
 a:hover > .docs-arrow {
   transform: translateX(2px);
+}
+
+@media (max-width: 760px) {
+  .docs-arrow-links {
+    row-gap: var(--v5-size-space-8);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9809,18 +9809,6 @@
               ],
               "rows": [
                 [
-                  "motion-fast",
-                  "Hover, focus colours, copy and key feedback"
-                ],
-                [
-                  "motion-regular",
-                  "Switches, overlays, tab and segment transitions"
-                ],
-                [
-                  "motion-slow",
-                  "Scroll fade and page transitions"
-                ],
-                [
                   "expand-time",
                   "Scrollbar expansion"
                 ],
@@ -9839,6 +9827,18 @@
                 [
                   "progress-slide",
                   "Progress and skeleton loops"
+                ],
+                [
+                  "motion-fast",
+                  "Hover, focus colours, copy and key feedback"
+                ],
+                [
+                  "motion-regular",
+                  "Switches, overlays, tab and segment transitions"
+                ],
+                [
+                  "motion-slow",
+                  "Scroll fade and page transitions"
                 ],
                 [
                   "copy-hold",
@@ -10120,6 +10120,7 @@
         }
       ],
       "related": [
+        "gallery-actions",
         "j3grid",
         "j3splitter"
       ]

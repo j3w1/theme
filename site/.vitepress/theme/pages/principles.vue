@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from "vue";
 import { withBase } from "vitepress";
-import { J3Button, J3Card, J3Cluster, J3Link, J3MessageBubble, J3Status, J3Text } from "@j3w1/ui";
+import { J3Button, J3Card, J3Cluster, J3Icon, J3Link, J3MessageBubble, J3Status, J3Text } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import ArrowLinks from "../components/ArrowLinks.vue";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
@@ -32,15 +32,15 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="none">
+  <DocPageTemplate :model="model" related="none" reading>
     <template v-for="{ id } in model.sections" :key="id" #[`section-${id}`]>
       <div class="docs-pair">
         <div v-for="good in [true, false]" :key="String(good)" class="docs-pair-side">
           <strong :class="good ? 'is-do' : 'is-dont'">{{ good ? "✓ Do" : "× Don’t" }}</strong>
           <div class="docs-pair-example">
-            <div v-if="id === 'black-first'" :class="['docs-pickup', { 'docs-pickup--flat': !good }]">
-              <J3Card title="Pickup"><J3Text text="Ready at 14:30" /></J3Card>
-            </div>
+            <J3Card v-if="id === 'black-first'" title="Pickup" :class="good ? 'docs-card' : 'docs-card docs-card--flat'">
+              <J3Text text="Ready at 14:30" />
+            </J3Card>
             <J3Cluster v-else-if="id === 'red-with-restraint'">
               <J3Button :variant="good ? 'secondary' : 'primary'">Cancel</J3Button>
               <J3Button variant="primary">Save</J3Button>
@@ -65,7 +65,7 @@ onBeforeUnmount(() => clearTimeout(timer));
               <J3Text v-else text="The labels are ready." />
             </template>
             <template v-else-if="id === 'people-and-agents'">
-              <J3Link v-if="good" :href="withBase('/type.md')" label="Typography.md" />
+              <template v-if="good"><J3Icon name="file" /><J3Link :href="withBase('/type.md')" label="Typography.md" /></template>
               <J3Text v-else text="Ask someone for the font sizes." />
             </template>
           </div>
@@ -86,7 +86,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 .docs-pair-side {
   display: grid;
   align-content: start;
-  gap: var(--v5-size-space-8);
+  gap: var(--v5-size-space-6);
   min-width: 0;
   padding: var(--v5-size-space-8);
   border: 1px solid var(--color-v5-line);
@@ -108,8 +108,13 @@ onBeforeUnmount(() => clearTimeout(timer));
   font-size: var(--v5-type-font-ui);
 }
 
-/* The wrong card stands on the selected surface instead of black. */
-.docs-pickup--flat {
+/* The right card stands on black, the wrong one on the selected surface. */
+.docs-card {
+  border-color: var(--color-v5-line);
+  background: var(--color-v5-canvas);
+}
+
+.docs-card--flat {
   background: var(--color-v5-selected);
 }
 </style>

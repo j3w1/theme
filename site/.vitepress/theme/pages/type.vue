@@ -57,7 +57,7 @@ function reset() {
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="none">
+  <DocPageTemplate :model="model" related="none" reading>
     <template #body-reading="{ section }">
       <div class="docs-type-sample">
         <h3>Check the delivery address</h3>
@@ -72,12 +72,13 @@ function reset() {
         v-for="table in section.tables"
         :key="table.label"
         v-bind="table"
+        reading
         :numeric="['Size', 'Leading', 'Weight']"
       >
         <template #cell="{ column, value, row, index }">
           <span
             v-if="column === 'Role'"
-            :class="{ 'is-heading': index < 4, 'is-caption': index === table.rows.length - 1 }"
+            :class="['docs-type-role', { 'is-heading': index < 4, 'is-caption': index === table.rows.length - 1 }]"
             :style="sizeOf(row)"
           >{{ value }}</span>
           <template v-else>{{ type[value] ?? value }}</template>
@@ -113,6 +114,7 @@ function reset() {
         :columns="table.columns"
         :rows="inStack"
         :column-set="table.rows"
+        reading
       >
         <template #cell="{ column, value }">
           <template v-if="column === 'Family'">
@@ -125,7 +127,7 @@ function reset() {
       <small v-if="inStack.some(([name]) => missing.includes(name))">
         ○ The local face is unavailable. The sample uses the fallback.
       </small>
-      <J3Code lang="css" :label="`CSS · ${stack}`" :text="css" />
+      <div class="docs-stack-code"><J3Code lang="css" :label="`CSS · ${stack}`" :text="css" /></div>
     </template>
 
     <template #body-focus="{ section }">
@@ -152,6 +154,18 @@ function reset() {
 
 .docs-type-sample > :is(h3, p) {
   margin: 0;
+}
+
+.docs-type-sample > small {
+  line-height: 1.5;
+}
+
+.docs-type-role {
+  display: block;
+}
+
+.docs-stack-code {
+  margin-block: 14px;
 }
 
 .is-heading {
@@ -192,6 +206,11 @@ function reset() {
   align-items: flex-end;
   padding: var(--v5-size-space-16);
   background: var(--color-v5-raised);
+}
+
+/* Every control centres in a row 34 px high under the field's label. */
+.docs-focus-sample > * {
+  margin-block: 5px;
 }
 
 .docs-focus-field {

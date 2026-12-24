@@ -13,7 +13,7 @@ export default defineLoader({
     return Object.fromEntries(
       Object.entries(tokens)
         .filter(([name]) => name.startsWith("v5.motion."))
-        .map(([name, { css }]) => [name.slice("v5.motion.".length), css.replace(/^(\d+)ms$/, "$1 ms")]),
+        .map(([name, { css }]) => [name.slice("v5.motion.".length), css.replace(/^(\d+)ms$/, (_, ms) => `${Number(ms).toLocaleString("en-US")} ms`)]),
     );
   },
 });

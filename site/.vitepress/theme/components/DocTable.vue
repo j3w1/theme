@@ -1,47 +1,98 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { J3ScrollArea } from "@j3w1/ui";
 import MarkedText from "./MarkedText.vue";
 
-/* A table of a doc page, in the look J3Prose gives its own tables. `columnSet` holds every row the table can show,
-   so its columns keep their widths when the rows change. */
-defineProps<{
+/* A table of a doc page, in the look J3Prose gives its own tables. The last text column takes the spare width and
+   wraps; the others fit their content. `columnSet` holds every row the table can show, so its columns keep their
+   widths when the rows change. */
+const props = defineProps<{
   label: string;
   columns: readonly string[];
   rows: readonly (readonly string[])[];
   numeric?: readonly string[];
   columnSet?: readonly (readonly string[])[];
+  /** Beside running text: the lines sit closer and the wide column may get narrower than in a reference table. */
+  reading?: boolean;
 }>();
+
+const wide = computed(() => {
+  const last = props.columns.findLastIndex((column) => !props.numeric?.includes(column));
+  return last < 0 ? props.columns.length - 1 : last;
+});
+const cellClass = (column: string, index: number) => ({
+  "is-numeric": props.numeric?.includes(column),
+  "is-wide": index === wide.value,
+});
 </script>
 
 <template>
-  <J3ScrollArea horizontal class="j3-prose-table" :label="label">
-    <table :aria-label="label">
-      <thead>
-        <tr>
-          <th v-for="column in columns" :key="column" scope="col" :class="{ 'is-numeric': numeric?.includes(column) }">{{ column }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(row, index) in rows" :key="row[0]">
-          <td v-for="(column, cell) in columns" :key="column" :class="{ 'is-numeric': numeric?.includes(column) }">
-            <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
-          </td>
-        </tr>
-      </tbody>
-      <tbody v-if="columnSet" aria-hidden="true" inert class="docs-column-set">
-        <tr v-for="(row, index) in columnSet" :key="row[0]">
-          <td v-for="(column, cell) in columns" :key="column">
-            <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </J3ScrollArea>
+  <div class="docs-table-fit">
+    <J3ScrollArea horizontal class="j3-prose-table" :label="label">
+      <table :aria-label="label" :class="['docs-table', { 'is-reference': !reading }]">
+        <thead>
+          <tr>
+            <th v-for="(column, cell) in columns" :key="column" scope="col" :class="cellClass(column, cell)">{{ column }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, index) in rows" :key="row[0]">
+            <td v-for="(column, cell) in columns" :key="column" :class="cellClass(column, cell)">
+              <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
+            </td>
+          </tr>
+        </tbody>
+        <tbody v-if="columnSet" aria-hidden="true" inert class="docs-column-set">
+          <tr v-for="(row, index) in columnSet" :key="row[0]">
+            <td v-for="(column, cell) in columns" :key="column" :class="cellClass(column, cell)">
+              <slot name="cell" :column="column" :value="row[cell]" :row="row" :index="index"><MarkedText :text="row[cell]" /></slot>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </J3ScrollArea>
+  </div>
 </template>
 
 <style scoped>
-.is-numeric {
+/* The table is as wide as the page column, so its wide column wraps on a phone. It scrolls only when the other
+   columns leave that one less than its minimum. */
+.docs-table-fit {
+  container-type: inline-size;
+}
+
+.docs-table {
+  width: 100cqi;
+}
+
+/* J3Prose already fits every column but the last. */
+.docs-table :is(th, td):last-child:not(.is-wide) {
+  width: 1px;
+  white-space: nowrap;
+}
+
+.docs-table .is-wide {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 10ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.docs-table .is-numeric {
   text-align: end;
+}
+
+.is-reference .is-wide {
+  min-width: 24ch;
+}
+
+.is-reference td {
+  line-height: 1.125rem;
+}
+
+.is-reference th {
+  line-height: 1rem;
 }
 
 .docs-column-set {

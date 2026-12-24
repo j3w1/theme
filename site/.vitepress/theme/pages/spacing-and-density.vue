@@ -4,7 +4,8 @@ import { J3Avatar, J3Button, J3Cluster, J3SearchField, J3Status, J3Switch } from
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 
-/* The spacing steps drawn 12 times their size, a pair of compact controls, and the round shapes among square ones. */
+/* The spacing steps drawn 12 times their size, a pair of compact controls, and the round shapes among square ones. As
+   in v1.38, the sentence about the steps is only in the page's Markdown. */
 defineProps<{ model: DocPageModel }>();
 
 const STEPS = [2, 4, 6, 8, 10, 12, 16, 20, 24];
@@ -14,10 +15,10 @@ const term = ref("");
 
 <template>
   <DocPageTemplate :model="model" related="links">
-    <template #section-spacing-steps>
+    <template #body-spacing-steps>
       <div class="docs-steps">
         <div v-for="step in STEPS" :key="step">
-          <span>--space-{{ step }}</span><small>{{ step }} px</small>
+          <code>--space-{{ step }}</code><small>{{ step }} px</small>
           <i :style="{ width: `calc(var(--v5-size-space-${step}) * 12)` }" />
         </div>
       </div>
@@ -58,7 +59,8 @@ const term = ref("");
   min-height: 24px;
 }
 
-.docs-steps span {
+.docs-steps code {
+  justify-self: start;
   color: var(--color-v5-heading);
   font-size: var(--v5-type-font-panel);
   white-space: nowrap;
@@ -81,7 +83,7 @@ const term = ref("");
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--v5-size-space-20);
+  gap: var(--v5-size-space-24);
   min-height: 44px;
   padding-inline: var(--v5-size-space-10);
   border: 1px solid var(--color-v5-edge);

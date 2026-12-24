@@ -20,7 +20,7 @@ const withDurations = ({ label, columns: [token, use], rows }: DocPageTable) => 
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links">
+  <DocPageTemplate :model="model" class="docs-motion" related="links">
     <template #body-tokens="{ section }">
       <DocTable v-for="table in section.tables" :key="table.label" v-bind="withDurations(table)" />
     </template>
@@ -35,7 +35,7 @@ const withDurations = ({ label, columns: [token, use], rows }: DocPageTable) => 
         <J3Cluster>
           <J3Button loading variant="primary">Save</J3Button>
           <J3LoadingIndicator label="Loading orders" />
-          <J3Progress :value="60" label="Review" />
+          <div class="docs-motion-progress"><J3Progress :value="60" label="Review" /></div>
         </J3Cluster>
       </J3Provider>
       <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
@@ -45,6 +45,18 @@ const withDurations = ({ label, columns: [token, use], rows }: DocPageTable) => 
 </template>
 
 <style scoped>
+.docs-motion :deep(#allowed > ul) {
+  padding-inline-start: 18px;
+}
+
+.docs-motion :deep(#allowed > ul > li + li) {
+  margin-top: var(--v5-size-space-10);
+}
+
+.docs-motion-progress {
+  width: min-content;
+}
+
 .docs-motion-switch {
   justify-self: start;
 }

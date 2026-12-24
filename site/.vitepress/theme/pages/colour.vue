@@ -27,7 +27,7 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="none">
+  <DocPageTemplate :model="model" related="none" reading>
     <template #body-ramps="{ section }">
       <div class="docs-ramps">
         <div v-for="[hue, use] in section.tables[0].rows" :key="hue" class="docs-ramp">
@@ -71,6 +71,7 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
         v-for="table in section.tables"
         :key="table.label"
         v-bind="withContrast(table)"
+        reading
         :numeric="['Canvas', 'Own bubble']"
       >
         <template #cell="{ column, value, row }">
@@ -128,6 +129,10 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
   align-items: center;
   gap: var(--v5-size-space-12);
   font-size: var(--v5-type-font-ui);
+}
+
+.docs-ramp > span {
+  text-transform: capitalize;
 }
 
 .docs-ramp > div {
@@ -206,6 +211,23 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: var(--v5-size-space-8);
+}
+
+@media (max-width: 760px) {
+  .docs-ramp {
+    grid-template-columns: 6ch minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+  }
+
+  .docs-ramp > small {
+    display: none;
+  }
+
+  .docs-surfaces > div {
+    flex-basis: 33%;
+    min-height: 60px;
+    padding: var(--v5-size-space-8);
+  }
 }
 
 /* On phones each ramp stands under its name, and a long one wraps into aligned rows. */
