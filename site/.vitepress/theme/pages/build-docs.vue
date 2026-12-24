@@ -65,7 +65,7 @@ ${data}${END}
   <DocPageTemplate :model="model" related="none" reading>
     <template #body-setup="{ section }">
       <p><MarkedText :text="section.paragraphs[0]" /></p>
-      <J3Code lang="vue" label="vue · Layout.vue" :text="shell" />
+      <J3Code class="docs-code" lang="vue" label="vue · Layout.vue" :text="shell" />
       <p>{{ section.paragraphs[1] }}</p>
     </template>
 
@@ -74,7 +74,7 @@ ${data}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3ExampleFrame :code="saved"><J3Status state="ok" label="Saved" /></J3ExampleFrame>
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
     </template>
 
     <template #body-guides="{ section }">
@@ -82,7 +82,7 @@ ${data}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3Callout kind="tip" text="Pin the container for updates." />
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
     </template>
 
     <template #body-reference="{ section }">
@@ -90,7 +90,7 @@ ${data}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3ApiTable name="Shipment" :rows="rows" />
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
     </template>
 
     <template #body-changelog="{ section }">
@@ -98,12 +98,17 @@ ${data}${END}
         <p class="docs-template-text">{{ section.paragraphs[1] }}</p>
         <J3Pager :previous="{ href: withBase('/build-docs/#guides'), label: 'Tracking guide' }" />
       </J3Card>
-      <J3Code lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
+      <J3Code class="docs-code" lang="vue" :label="`vue · ${section.title}.vue`" :text="source(section)" />
     </template>
   </DocPageTemplate>
 </template>
 
 <style scoped>
+/* v1.38 leaves this room around the code of a reading page. */
+.docs-code {
+  margin-block: 14px;
+}
+
 .docs-template-text {
   max-width: var(--measure);
   margin: var(--v5-size-space-10) 0;

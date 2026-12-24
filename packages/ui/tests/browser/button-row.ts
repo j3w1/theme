@@ -27,7 +27,7 @@ createApp(() => [
   h("div", { id: "alone" }, [h(J3Button, { id: "alone-button", icon: "save" }, () => "Alone")]),
   // The field's own minus and plus are part of the field, not neighbours of the button.
   h(J3Cluster, { id: "row-field", align: "end" }, () => [
-    h(J3NumberField, { modelValue: 4, label: "Workers" }),
+    h(J3NumberField, { modelValue: 4, label: "Workers", min: 1, max: 12 }),
     h(J3Button, { id: "beside-field" }, () => "Review count"),
   ]),
   h("div", { id: "stacked", style: "display: grid; gap: 8px; justify-items: start" }, [
