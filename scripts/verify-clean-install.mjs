@@ -319,7 +319,7 @@ export function assertComponentBudget(name, size, budget = COMPONENT_GZIP_BUDGET
   assert.ok(size <= budget, `${name} single-import size ${size} B gzip exceeds its ${budget} B budget`);
 }
 
-function resolveTarball(argv) {
+export function resolveTarball(argv) {
   const idx = argv.indexOf("--tarball");
   if (idx >= 0) {
     const provided = argv[idx + 1];
@@ -373,7 +373,7 @@ function resolveVersion(argv, fallback) {
   return provided;
 }
 
-async function startLocalRegistry(tarball, pkg) {
+export async function startLocalRegistry(tarball, pkg) {
   const tarballBytes = readFileSync(tarball);
   const tarballName = path.basename(tarball);
   const shasum = createHash("sha1").update(tarballBytes).digest("hex");
@@ -1756,7 +1756,7 @@ const MIME = {
   ".svg": "image/svg+xml",
 };
 
-function startDistServer(distDir) {
+export function startDistServer(distDir) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const reqPath = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
