@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — code-editor
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-hAf0H8HN5vVLfihP5gDlgqFn0nczY9KU9+DYMuwPch8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/code-editor.json
 spec: spec/components/code-editor.md  site: https://j3w1.github.io/theme/reference/#c-code-editor
 maturity: stable  priority: R1
@@ -58,7 +58,7 @@ Keyboard:
   Escape: In hosts that trap Tab, Escape must release focus to the next stop; the theme does not provide it.
 
 ARIA: presentation of <pre> inside role=textbox with aria-multiline and aria-readonly; a real editor is a host surface (https://www.w3.org/WAI/ARIA/apg/patterns/)
-Responsive: The box fills its container with min-width 0 and scrolls horizontally inside itself; lines never wrap in the reference; at 320px the gutter stays and the text pane scrolls. Type is the code scale in both densities; density does not change editor metrics. RTL keeps code left-to-right (bidi isolation) while the gutter mirrors to the inline-start edge.
+Responsive: The box fills its container with min-width 0 and scrolls horizontally inside itself; lines never wrap in the reference; at 320px the gutter stays and the text pane scrolls. Type is the code scale in compact density; density does not change editor metrics. RTL keeps code left-to-right (bidi isolation) while the gutter mirrors to the inline-start edge.
 Portability: role=textbox aria-multiline=true aria-readonly=true over <pre>, tabindex=0, one focus stop; a live editor (CodeMirror, Monaco, contenteditable) is a host surface that maps these roles onto its own theme API and keeps its own caret, selection and keyboard handling.
   native: GTK: GtkSourceView style scheme; current-line, selection, bracket-match and the syntax roles map one to one; the container ring becomes the frame's focus outline.
   native: Qt: KSyntaxHighlighting theme JSON; editor colours and text styles carry the same roles; caret width follows the toolkit.

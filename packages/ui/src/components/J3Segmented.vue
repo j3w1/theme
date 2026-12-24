@@ -25,7 +25,7 @@ const attrs = useAttrs();
 const own = useId();
 const cmpName = inject(SEGMENTED_CMP_KEY, "J3Segmented");
 onMounted(() => {
-  if (!field && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
+  if (!field?.value && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
     warn("J3Segmented: give it a label, an aria-label or aria-labelledby, or put it in a J3Field, so it has an accessible name.");
   }
 });

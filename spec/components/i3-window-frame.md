@@ -21,7 +21,7 @@ variants:
   - id: floating
     name: Floating
     description: The terminal fills the workspace; the editor floats above it with the theme's only shadow and is focused.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - focus-visible

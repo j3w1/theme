@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 140,
+    "shippedComponents": 144,
     "pages": 41,
     "total": 194
   },
@@ -1875,9 +1875,9 @@
         "j3togglebutton"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3iconbutton/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3iconbutton.md"
     },
     {
       "id": "j3imageviewer",
@@ -2098,9 +2098,9 @@
         "components"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3link/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3link.md"
     },
     {
       "id": "j3list",
@@ -3005,9 +3005,9 @@
         "j3barcodelabel"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3remoteframe/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3remoteframe.md"
     },
     {
       "id": "j3routeprogress",
@@ -3372,8 +3372,7 @@
         "Menu open: the frame turns control red, the chevron turns over, and alternatives open in J3Menu (bottom sheet on coarse pointers)",
         "Primary, danger and outline variants. The chevron is heading white on the primary and danger fills in every enabled state; the rose chevron that brightens on hover and turns active red while open (decision 223) is the outline split button's",
         "Disabled (38%) and loading: the trigger is disabled and the menu closes",
-        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half",
-        "A label wider than its container is not shortened: the main half keeps its full width and the trigger can extend past a narrow container, so keep the main action's label short or give the split button room"
+        "Keyboard focus on either half: a 1 px focus ring 1 px inside the half"
       ],
       "related": [
         "j3button",
@@ -3787,7 +3786,7 @@
       "name": "J3TextViewer",
       "group": "Documents and media > Viewers",
       "purpose": "Read plain-text notices, payment instructions and transcripts with line numbers, wrap toggle, J3Match search and full-screen focus trap.",
-      "usage": "Press W to toggle wrapping, + or − to resize text and F for full screen.",
+      "usage": "Press W to toggle wrapping, + or − to resize text, F for full screen and ? for keyboard shortcuts.",
       "onPhones": "Wrap long lines for reading or swipe the text area to inspect unwrapped lines.",
       "doAndDont": {
         "do": [],
@@ -4242,9 +4241,9 @@
         "j3skiplink"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3workspaceswitcher/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3workspaceswitcher.md"
     }
   ],
   "pages": [

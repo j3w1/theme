@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - filled
@@ -42,7 +41,6 @@ tokens:
   dependency.role-color-code-search-match-bg: color.code.search-match-bg
   dependency.role-color-interaction-focus-ring-container: color.interaction.focus.ring-container
   dependency.role-color-surface-code: color.surface.code
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none
@@ -88,7 +86,7 @@ keyboard:
   - key: Escape
     action: Clear the query and retain focus.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Find literal text in a read-only code sample. Search, previous and next
