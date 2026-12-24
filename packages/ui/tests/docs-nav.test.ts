@@ -481,21 +481,21 @@ describe("J3PageActions", () => {
     expect(editLink.attributes("target")).toBe("_blank");
     expect(editLink.attributes("rel")).toBe("noopener noreferrer");
     expect(editLink.find(".j3-page-actions-link-out").exists()).toBe(true);
-    expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+    expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in a new tab");
 
     const playLink = safe.get("a.j3-page-actions-playground");
     expect(playLink.attributes("href")).toBe("https://j3w1.github.io/theme/playground/");
     expect(playLink.attributes("target")).toBe("_blank");
     expect(playLink.attributes("rel")).toBe("noopener noreferrer");
     expect(playLink.find(".j3-page-actions-link-out").exists()).toBe(true);
-    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in a new tab");
 
     // Narrow menu items keep matching new-tab SR announcements.
     await safe.get("button.j3-page-actions-more-btn").trigger("click");
     const menuItems = safe.findAll('[role="menuitem"]');
     expect(menuItems).toHaveLength(2);
-    expect(menuItems[0].text()).toContain("(opens in new tab)");
-    expect(menuItems[1].text()).toContain("(opens in new tab)");
+    expect(menuItems[0].text()).toContain("(opens in a new tab)");
+    expect(menuItems[1].text()).toContain("(opens in a new tab)");
     safe.unmount();
 
     const localPlay = mount(J3PageActions, {
