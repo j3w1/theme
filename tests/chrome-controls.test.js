@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parse } from "vue/compiler-sfc";
 import postcss from "postcss";
 import { listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 
@@ -146,30 +147,48 @@ const compounds = (selector) => {
   }
   return [...parts, selector.slice(start)].map((part) => part.trim()).filter(Boolean);
 };
-/* The classes that a file's templates put on J3 components: the words of class="", the quoted strings of :class="".
-   A Transition puts its -enter and -leave classes on the component inside it. J3ExampleFrame styles its first div, the stage. */
-const FRAME_STAGE = "docs-example-live";
-const kitClasses = (text) => new Set([...text.matchAll(/<J3\w+\b(?:"[^"]*"|[^">])*>/g)]
-  .flatMap(([tag]) => [...tag.matchAll(/\s:?class="([^"]*)"/g)].flatMap(([attribute, value]) => (/^\s:/.test(attribute)
-    ? [...value.matchAll(/(['`])(.*?)\1/g)].flatMap(([, , words]) => words.split(/\s+/)) : value.split(/\s+/))))
-  .concat([...text.matchAll(/<Transition(?:Group)?\b[^>]*?\sname="([^"]+)"[^>]*>\s*<J3/g)]
-    .flatMap(([, name]) => ["enter-active", "enter-from", "enter-to", "leave-active", "leave-from", "leave-to", "move"].map((step) => `${name}-${step}`)))
-  .filter(Boolean));
+/* The classes that a Vue file's template puts on kit parts, read with Vue's own parser: true for a component's root, false
+   for a part inside it. Every word of a :class expression counts. A Transition puts its step classes on the component in
+   it, and J3ExampleFrame styles the div in its slot, the stage. */
+const STEPS = ["enter-active", "enter-from", "enter-to", "leave-active", "leave-from", "leave-to", "move"];
+const kitClasses = (text) => {
+  const names = new Map();
+  const add = (words, whole) => words.split(/[^\w-]+/).filter(Boolean).forEach((name) => names.set(name, whole && names.get(name) !== false));
+  const valueOf = (node, wanted) => node.props.filter((prop) => wanted.test(prop.type === 6 ? prop.name : prop.name === "bind" ? prop.arg?.content ?? "" : ""))
+    .map((prop) => (prop.type === 6 ? prop.value?.content : prop.exp?.content) ?? "").join(" ");
+  const inside = (node) => node.children.filter((child) => child.type === 1).flatMap((child) => (child.tag === "template" ? inside(child) : [child]));
+  const isKit = ({ tag }) => /^J3[A-Z]/.test(tag);
+  const walk = (node) => {
+    if (node.type === 1) {
+      if (isKit(node)) add(valueOf(node, /^class$/), true);
+      if (node.tag === "J3ExampleFrame") for (const child of inside(node)) if (child.tag === "div") add(valueOf(child, /^class$/), false);
+      if (/^Transition(Group)?$/.test(node.tag) && inside(node).some(isKit)) {
+        for (const name of (valueOf(node, /^name$/) || "v").split(/[^\w-]+/).filter(Boolean)) for (const step of STEPS) add(`${name}-${step}`, true);
+        add(valueOf(node, /-class$/), true);
+      }
+    }
+    node.children?.forEach(walk);
+  };
+  const { descriptor, errors } = parse(text, { sourceMap: false });
+  assert.deepEqual(errors, []);
+  if (descriptor.template) walk(descriptor.template.ast);
+  return names;
+};
 // What :not() and :has() name is not the target itself.
 const bare = (part) => part.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, "");
 const hasRootClass = (part, roots) => [...bare(part).matchAll(/\.([\w-]+)/g)].some(([, name]) => roots.has(name));
-const reachesRoot = (selector, props, { roots = new Set(), scoped = true } = {}) => {
+const isWhole = (part, roots) => /\[data-j3-cmp/.test(bare(part)) || (hasRootClass(part, roots) && ![...bare(part).matchAll(/\.([\w-]+)/g)].some(([, name]) => roots.get(name) === false));
+const reachesRoot = (selector, props, { roots = new Map(), scoped = true } = {}) => {
   if (/(?::deep|:global|::v-deep)\(/.test(selector)) return false;
   const parts = compounds(selector);
   const target = parts.at(-1);
-  const isRoot = /\[data-j3-cmp/.test(bare(target)) || hasRootClass(target, roots);
-  if (GUARD.test(target) || props.every(isRoot ? isFree : (prop) => PLACEMENT.test(prop))) return false;
+  if (GUARD.test(target) || props.every(isWhole(target, roots) ? isFree : (prop) => PLACEMENT.test(prop))) return false;
   const onKit = (part) => /\.j3-|\[data-j3-cmp/.test(bare(part)) || hasRootClass(part, roots);
   if (onKit(target) || (parts.length > 1 && target.startsWith("*"))) return true;
   // A stylesheet without scope also reaches the plain elements inside a component.
   return !scoped && /^[a-z]/.test(target) && parts.slice(0, -1).some(onKit);
 };
-const reachesKit = (selector, props, roots = new Set()) => {
+const reachesKit = (selector, props, roots = new Map()) => {
   const deep = selector.match(/(?::deep|:global|::v-deep)\(/);
   let path = selector;
   if (deep) {
@@ -183,7 +202,7 @@ const reachesKit = (selector, props, roots = new Set()) => {
   if (GUARD.test(target) || (PAGE_OWN.test(target) && !root)) return false;
   // A bare element such as span or label is a part of a component; a component as a whole is named by an attribute or class.
   const whole = (parts.length === 1 && !/^[a-z]/.test(target)) || PAGE_OWN.test(parts.at(-2) ?? "");
-  return !(whole && props.every(root ? isFree : (prop) => PLACEMENT.test(prop)));
+  return !(whole && props.every(isWhole(target, roots) ? isFree : (prop) => PLACEMENT.test(prop)));
 };
 const PAGES = "site/.vitepress/theme/pages";
 const KIT_PARTS = {
@@ -249,12 +268,16 @@ const KIT_PARTS = {
     `site/.vitepress/theme/docs-chrome.css: .docs-example--bare > div.docs-example-live { padding: 0 }`,
     `site/.vitepress/theme/docs-chrome.css: .docs-example--bare > .docs-example-live + div { padding-inline: 0 }`,
   ],
-  "A371, A475 (html:6434, 6968): text size and room of a component page's own sample, in the kit's example frame (#695)": [
+  "A371, A475 (html:5651, 6434, 6968): text size and room of a component page's own sample, in the kit's example frame (#695)": [
     `site/.vitepress/theme/docs-chrome.css: .docs-example > :is(.docs-example-live, .docs-stage) { font-size: var(--v5-type-font-panel); line-height: 18px }`,
     `site/.vitepress/theme/docs-chrome.css: div.docs-example-live { padding: var(--v5-size-space-8) }`,
     `site/.vitepress/theme/docs-chrome.css: .docs-example-live.docs-tip-room { padding-top: 48px }`,
+    `site/.vitepress/theme/docs-chrome.css: .docs-live-grid { display: grid }`,
   ],
-  "A475 (html:5731-5732): the sample that shows a Vue transition fades its toasts": [
+  "A475: the gallery's own sample box, not a kit part; it shares the class docs-tip-room with the component pages": [
+    `site/.vitepress/theme/docs-chrome.css: .docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene) { padding-top: 48px }`,
+  ],
+  "A475 (html:5731-5732, there 140 ms): the sample that shows a Vue transition fades its toasts, and not with reduced motion": [
     `${PAGES}/use-in-vue.vue: .docs-fade-enter-active { transition: opacity var(--v5-motion-motion-fast) }`,
     `${PAGES}/use-in-vue.vue: .docs-fade-leave-active { transition: opacity var(--v5-motion-motion-fast) }`,
     `${PAGES}/use-in-vue.vue: .docs-fade-enter-from { opacity: 0 }`,
@@ -291,7 +314,8 @@ test("no page style changes a kit part, except the listed ones", async () => {
   const found = [];
   const roots = new Map();
   for (const file of source.filter((name) => /^site\/.*\.vue$/.test(name))) roots.set(file, kitClasses(await readText(file)));
-  const allRoots = new Set([...roots.values()].flatMap((names) => [...names]).concat(FRAME_STAGE));
+  const allRoots = new Map();
+  for (const names of roots.values()) for (const [name, whole] of names) allRoots.set(name, whole && allRoots.get(name) !== false);
   for (const [file, css, scoped] of chrome) for (const rule of rulesOf(css)) {
     const decls = rule.nodes.filter((node) => node.type === "decl");
     for (const selector of rule.selectors) {
@@ -317,21 +341,25 @@ test("the kit part guard recognises what reaches into a component", () => {
     [".docs-section > ul:where(:not([data-j3-cmp])) > li", "max-width"],
   ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 
-  assert.deepEqual([...kitClasses('<J3Card :class="`docs-tick ${mood}`" />')].slice(0, 1), ["docs-tick"]);
-  const moving = kitClasses('<TransitionGroup tag="div" name="docs-fade" class="docs-feed">\n  <J3Toast /></TransitionGroup><Transition name="docs-own"><div><J3Toast /></div></Transition>');
-  assert.ok(moving.has("docs-fade-enter-active") && moving.has("docs-fade-leave-to"));
-  assert.equal([...moving].some((name) => name.startsWith("docs-own")), false);
-  const roots = kitClasses('<J3Chip v-if="a > b" class="docs-chip x" /><J3Card :class="[\'docs-card\', { \'docs-flat\': flat }]"><p class="docs-own" /></J3Card>');
-  assert.deepEqual([...roots], ["docs-chip", "x", "docs-card", "docs-flat"]);
+  const inTemplate = (html) => kitClasses(`<template>${html}</template>`);
+  const quoted = inTemplate("<J3Card :class=\"`docs-tick ${on ? 'docs-warm' : ''}`\" /><J3Card :class=\"{ plain: on }\" />");
+  for (const name of ["docs-tick", "docs-warm", "plain"]) assert.equal(quoted.get(name), true, name);
+  const moving = inTemplate('<TransitionGroup tag="div" name="docs-fade" class="docs-feed" @after-leave="() => done()"><!-- x --><p /><J3Toast /></TransitionGroup><Transition name="docs-own"><div><J3Toast /></div></Transition>');
+  assert.deepEqual([...moving.keys()], STEPS.map((step) => `docs-fade-${step}`));
+  const roots = inTemplate('<J3Chip v-if="a > b" class="docs-chip x" /><J3Card :class="[\'docs-card\', { \'docs-flat\': flat }]"><p class="docs-own" /></J3Card><J3ExampleFrame><!-- x --><div v-if="a" :class="[\'docs-stage-box\']"><p class="docs-own" /></div></J3ExampleFrame>');
+  for (const name of ["docs-chip", "x", "docs-card", "docs-flat"]) assert.equal(roots.get(name), true, name);
+  assert.equal(roots.get("docs-stage-box"), false);
+  assert.equal(roots.has("docs-own"), false);
   for (const [selector, prop, scoped] of [
     [".docs-chip", "color", true], [".x > .docs-chip:not(:hover)", "background", true], [".docs-flat[aria-pressed]", "border", true],
     [".docs-chip", "--j3-no-such-setting", true], [".docs-chip", "--_j3-chip-gap", true], [".docs-chip", propsOf([{ prop: "position", value: "static" }])[0], true],
     [".docs-own > *", "padding", true], [".docs-own.j3-button", "color", true], [".docs-card strong", "color", false], [".docs-card > div.docs-own", "padding", false], [".docs-card > span", "position", false],
+    [".docs-stage-box", "padding", true], [".docs-example > .docs-stage-box", "display", false], [".docs-stage-box", "position", true],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), true, selector);
   for (const [selector, prop, scoped] of [
     [".docs-chip", "margin-top", true], [".docs-chip", "position", true], [".docs-chip", "inset", true], [".docs-chip", "vertical-align", true],
     [".docs-chip", "--j3-sidebar-nav-icon-gap", true], [".docs-own", "color", true], [".docs-chip > span", "color", true], [".docs-own:has(.docs-chip)", "gap", true],
-    [".docs-card > .docs-own", "color", false], [".docs-own > strong", "color", false],
+    [".docs-card > .docs-own", "color", false], [".docs-stage-box", "margin-top", true], [".docs-own > strong", "color", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), false, selector);
   assert.equal(reachesKit(".docs-own :deep(.docs-chip)", ["color"], roots), true);
   assert.equal(reachesKit(".docs-own :deep(.docs-chip)", ["top"], roots), false);
