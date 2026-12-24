@@ -104,6 +104,36 @@ it("replaces the previous file in single mode and clears the compact row", async
   expect(w.emitted("update:modelValue")?.at(-1)).toEqual([[]]);
 });
 
+it.each([false, true])("keeps the first valid file in single mode and says that the others were not added (compact: %s)", async compact => {
+  const w = mount(J3FileInput, { props: { label: "Note", compact } });
+  const alerts = () => w.findAll('[role="alert"]').map(a => a.text());
+  const third = file("three.txt");
+  await drop(w, first, second, third);
+  expect(w.emitted("update:modelValue")).toEqual([[[first]]]);
+  expect(w.emitted("reject")).toEqual([[second], [third]]);
+  expect(alerts()).toEqual([
+    "× two.txt was not added: this field takes one file.", "× three.txt was not added: this field takes one file.",
+  ]);
+  // The next single file replaces the first one and clears the messages.
+  await drop(w, second);
+  expect(w.emitted("update:modelValue")?.at(-1)).toEqual([[second]]);
+  expect(alerts()).toEqual([]);
+  await w.trigger("paste", { clipboardData: { files: [first, third] } });
+  expect(w.emitted("update:modelValue")?.at(-1)).toEqual([[first]]);
+  expect(alerts()).toEqual(["× three.txt was not added: this field takes one file."]);
+});
+
+it("keeps the one valid file among invalid ones in single mode, each with its own reason", async () => {
+  const w = mount(J3FileInput, { props: { label: "Note", accept: ".txt", maxBytes: 10 } });
+  const bad = file("bad.pdf", "application/pdf"), large = file("big.txt", "text/plain", 11);
+  await drop(w, bad, second, large);
+  expect(w.emitted("update:modelValue")).toEqual([[[second]]]);
+  expect(w.emitted("reject")).toEqual([[bad], [large]]);
+  const alerts = w.findAll('[role="alert"]').map(a => a.text());
+  expect(alerts).toEqual([expect.stringMatching(/bad.pdf.*format/), expect.stringMatching(/big.txt.*size/)]);
+  expect(alerts.join(" ")).not.toContain("takes one file");
+});
+
 it("ignores text drags and keeps normal files from a mixed directory drop", async () => {
   const w = mount(J3FileInput, { props: { label: "Files", multiple: true } });
   const area = w.get(".j3-file-input-drop");
