@@ -69,9 +69,9 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3TimelineItem[]` | No | — | Ordered entries to display. |
 | `current` | `string \| number` | No | — | Identifier of the current step. |
-| `day` | `boolean` | No | `false` | — |
-| `progress` | `boolean` | No | `false` | — |
-| `stepper` | `boolean` | No | `false` | — |
+| `day` | `boolean` | No | `false` | Draw a 24-hour lane for each item from its start and end hours. |
+| `progress` | `boolean` | No | `false` | Mark items as done, current or pending. |
+| `stepper` | `boolean` | No | `false` | Lay the steps out in a compact horizontal row with connecting lines. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

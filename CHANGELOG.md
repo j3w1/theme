@@ -2,11 +2,22 @@
 
 ## [Unreleased]
 
+- **The 4.x tokens are gone** (D-095). Every 4.x role and primitive is removed
+  (`color.surface.*`, `color.text.*`, `color.border.*`, `color.interaction.*`,
+  `color.action.*`, `color.status.*`, `color.code.*`, `color.diagnostic.*`,
+  `color.diff.*`, `color.chart.*`, `color.icon.*`, the 4.x primitives, and the
+  `space`, `border`, `font.size`, `font.line-height`, `font.family`, `focus`,
+  `motion`, `shadow`, `layout`, `breakpoint`, `icon` and `z` groups), with the
+  profiles `heritage-ansi` and `extended` and every `[data-profile]` block.
+  Migration: use `--color-v5-*` for colours and `--v5-*` for sizes, type and
+  motion. `--color-terminal-*`, `--font-weight-*`, `--radius-none` and
+  `--density-compact-*` keep their names and values.
 - **J3MessageList's empty thread.** The `empty` slot is drawn as it is; the
   list no longer puts padding, centring and a muted colour around it.
   Migration: slot text is now start-aligned, in the normal text colour and at
-  the reading size; an app that wants the old look sets it on its own content. Without the slot the list now shows a `J3EmptyState` titled
-  "No messages" instead of a plain line.
+  the reading size; an app that wants the old look sets it on its own content.
+  Without the slot the list now shows a `J3EmptyState` titled "No messages"
+  instead of a plain line.
 - **`focus.ring-contrast`** (D-040): the 1px dashed control ring in
   `interaction.focus.ring-container`, for controls on a fill and invalid
   fields beside the danger border. Twelve components use it instead of the

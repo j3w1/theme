@@ -11,7 +11,7 @@ Sort, filter and select multiple records before applying an action.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3DataTable, type J3TableColumn, type J3TableRowKey, type J3TableSort } from "@j3w1/ui";
+import { J3Button, J3DataTable, type J3TableColumn, type J3TableRowKey, type J3TableSort } from "@j3w1/ui";
 
 const columns: J3TableColumn[] = [
   { key: "id", label: "Component", filter: "text" },
@@ -24,11 +24,14 @@ const rows = [
   { id: "J3Table", group: "Data display", states: 5 },
   { id: "J3DataTable", group: "Data display", states: 8 },
   { id: "J3Button", group: "Actions", states: 6 },
+  { id: "J3Menu", group: "Navigation", states: 4 },
+  { id: "J3IconButton", group: "Actions", states: 5 },
 ];
 
-const sort = ref<J3TableSort>({ key: "id", direction: "asc" });
+const sort = ref<J3TableSort>({ key: "id", direction: "desc" });
 const selected = ref<J3TableRowKey[]>(["J3Tabs"]);
-const filters = ref<Record<string, string | number>>({ id: "", group: "" });
+const filters = ref<Record<string, string | number>>({ id: "tab", group: "" });
+const message = ref("");
 </script>
 
 <template>
@@ -38,11 +41,16 @@ const filters = ref<Record<string, string | number>>({ id: "", group: "" });
     :rows="rows"
     filterable
     select-rows
-    :page-size="3"
+    :page-size="2"
     v-model:sort="sort"
     v-model:selected="selected"
     v-model:filters="filters"
-  />
+  >
+    <template #bulk>
+      <J3Button variant="tertiary" @click="message = selected.join(', ')">Show names</J3Button>
+      <small role="status">{{ message }}</small>
+    </template>
+  </J3DataTable>
 </template>
 ```
 
@@ -117,10 +125,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `pageSize` | `number` | No | — | Rows to load at a time. |
 | `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
-| `virtual` | `boolean` | No | — | — |
+| `virtual` | `boolean` | No | — | Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
-| `rowHeight` | `number` | No | — | — |
-| `overscan` | `number` | No | — | — |
+| `rowHeight` | `number` | No | — | Estimated row height in pixels, used until a row is measured. |
+| `overscan` | `number` | No | — | Extra rows rendered above and below the visible ones. The default is 4. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -139,10 +147,10 @@ Import from `@j3w1/ui`.
 | `bulk` | `selected: J3TableRowKey[]` | Emits the selected row identifiers. |
 | `retry` | — | Emits the request to retry the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `measure` | — | `void` |
-| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `measure` | — | `void` | Measure the visible area and rows again after a size change. |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Scroll to a displayed row by zero-based index, with an optional alignment. |
 
 ## Tokens
 

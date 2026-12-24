@@ -96,7 +96,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | — |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Replace the built-in bubble of each message. Receives message and position. |
 | `empty` | — | Message shown when there are no records. |
 
 | Event | Payload | Description |

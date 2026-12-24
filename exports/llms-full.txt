@@ -10,19 +10,21 @@ Set shared defaults for a subtree without changing every child.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Provider, useSelectable, vJ3Selectable } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Cluster, J3LoadingIndicator, J3Money, J3Provider, J3Segmented, J3Stack, J3Text } from "@j3w1/ui";
 
-const content = useSelectable("content");
+const scope = ref<string | number>("content");
+const selectable = computed(() => (scope.value === "chrome" ? false : scope.value === "IDs" ? "all" : true));
 </script>
 
 <template>
-  <J3Provider locale="en" time-zone="Asia/Shanghai" motion="reduce" :selectable="false">
-    <J3Button>Save</J3Button>
-    <J3Provider :selectable="content">
-      <p>Changes saved.</p>
-      <code v-j3-selectable="'all'">INV-123</code>
+  <J3Stack>
+    <J3Segmented v-model="scope" :items="['chrome', 'content', 'IDs']" label="Selection scope" />
+    <J3Provider :selectable="selectable">
+      <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
+      <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
     </J3Provider>
-  </J3Provider>
+  </J3Stack>
 </template>
 ```
 
@@ -56,7 +58,7 @@ The wrapper adds no tab stop. Its children keep their own keyboard behavior.
 
 ## Accessibility
 
-Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.
+Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself, and v-j3-tooltip, the J3Tooltip hint on an element without a wrapper. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.
 
 ## Focus ring
 
@@ -112,14 +114,12 @@ Bound a scrolling region and keep the same scrollbar as the page.
 
 ```vue
 <script setup lang="ts">
-import { J3ScrollArea } from "@j3w1/ui";
-
-const orders = Array.from({ length: 40 }, (_, i) => `Order ${1001 + i}`);
+import { J3ListRow, J3ScrollArea } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3ScrollArea label="Recent orders" style="height: 240px">
-    <p v-for="order in orders" :key="order">{{ order }}</p>
+  <J3ScrollArea label="Order queue" selectable style="height: 156px">
+    <J3ListRow v-for="n in 20" :key="n" :title="`Batch ${n}`" meta="Awaiting review" />
   </J3ScrollArea>
 </template>
 ```
@@ -217,14 +217,13 @@ Space a vertical sequence of controls or messages.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Stack } from "@j3w1/ui";
+import { J3Stack, J3Text } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <p>Shipment 4471 cleared customs.</p>
-    <p>Pickup is booked for Friday.</p>
-    <J3Button>Open shipment</J3Button>
+  <J3Stack :gap="8" align="start">
+    <J3Text kind="strong" text="Packing list" />
+    <J3Text text="2 cartons ready" />
   </J3Stack>
 </template>
 ```
@@ -306,14 +305,13 @@ Group short labels or actions in a row that can wrap.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Cluster } from "@j3w1/ui";
+import { J3Badge, J3Chip, J3Cluster } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster justify="end">
-    <J3Button variant="tertiary">Cancel</J3Button>
-    <J3Button>Save draft</J3Button>
-    <J3Button variant="primary">Send</J3Button>
+  <J3Cluster :gap="8" justify="start">
+    <J3Badge tone="ok" label="Ready" />
+    <J3Chip label="Batch 14" />
   </J3Cluster>
 </template>
 ```
@@ -395,15 +393,15 @@ Lay out equally important summaries in columns.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid } from "@j3w1/ui";
+import { J3Grid, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="160">
-    <p>Orders 128</p>
-    <p>Pending 14</p>
-    <p>Shipped 96</p>
-    <p>Returned 2</p>
+  <!-- A fixed count suits short cells; :min="160" wraps the columns instead. -->
+  <J3Grid :columns="2" :gap="12">
+    <J3Stat label="Open" :value="18" />
+    <J3Stat label="Closed" :value="42" />
+    <J3Stat label="Review" :value="4" />
   </J3Grid>
 </template>
 ```
@@ -487,16 +485,16 @@ Use a familiar symbol at a consistent optical size.
 
 ```vue
 <script setup lang="ts">
-import { J3Icon } from "@j3w1/ui";
+import { J3Cluster, J3Icon, J3Text } from "@j3w1/ui";
+
+const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
 </script>
 
 <template>
-  <!-- J3Icon draws in currentColor; the element that holds it supplies the role. -->
-  <p style="color: var(--color-v5-icon)"><J3Icon name="incoming" /> Incoming</p>
-  <p style="color: var(--color-v5-muted)"><J3Icon name="outgoing" /> Outgoing</p>
-  <p style="color: var(--color-v5-active)"><J3Icon name="transfer" :size="18" /> Transfer</p>
-  <p style="color: var(--color-v5-heading)"><J3Icon name="exchange" brand /> Exchange</p>
-  <p><J3Icon name="j3w1" :size="24" /> j3w1</p>
+  <!-- J3Icon draws in currentColor, so it takes the text colour of the element that holds it. -->
+  <J3Cluster>
+    <J3Cluster v-for="name in names" :key="name"><J3Icon :name="name" :size="18" /><J3Text :text="name" /></J3Cluster>
+  </J3Cluster>
 </template>
 ```
 
@@ -571,12 +569,20 @@ Show a single physical key inside a shortcut.
 
 ```vue
 <script setup lang="ts">
-import { J3Kbd } from "@j3w1/ui";
+import { J3Cluster, J3Kbd, J3Stack, J3Text } from "@j3w1/ui";
 </script>
 
 <template>
-  <p>Open the command menu with <J3Kbd>Ctrl</J3Kbd> <J3Kbd>K</J3Kbd>.</p>
-  <p>Held: <J3Kbd pressed>Shift</J3Kbd> · Showcase: <J3Kbd variant="lit">Esc</J3Kbd></p>
+  <J3Stack :gap="12">
+    <J3Cluster :gap="16">
+      <J3Cluster><J3Kbd>Ctrl</J3Kbd> + <J3Kbd>K</J3Kbd></J3Cluster>
+      <J3Cluster><J3Kbd>Shift</J3Kbd> + <J3Kbd>Alt</J3Kbd> + <J3Kbd>F</J3Kbd></J3Cluster>
+      <J3Cluster><J3Kbd v-for="key in ['Esc', 'Enter', '↑', '↓']" :key="key">{{ key }}</J3Kbd></J3Cluster>
+    </J3Cluster>
+    <J3Cluster><J3Kbd>K</J3Kbd><J3Text kind="small" text="Rest · black face and rose legend" /></J3Cluster>
+    <J3Cluster><J3Kbd pressed>K</J3Kbd><J3Text kind="small" text="Pressed · 1 px sink and bright legend" /></J3Cluster>
+    <J3Cluster><J3Kbd variant="lit">K</J3Kbd><J3Text kind="small" text="Optional backlight" /></J3Cluster>
+  </J3Stack>
 </template>
 ```
 
@@ -674,9 +680,7 @@ import { J3Match } from "@j3w1/ui";
 </script>
 
 <template>
-  <p><J3Match text="Café delivery · Lima" query="cafe lim" /></p>
-  <p><J3Match text="Café delivery · Lima" query="Cusco" /></p>
-  <p><J3Match text="Café delivery · Lima" query="" /></p>
+  <J3Match text="Café delivery · Lima" query="cafe lim" />
 </template>
 ```
 
@@ -753,20 +757,20 @@ Use a button to change something on this page. Use a link to take the reader som
 
 ```vue
 <script setup lang="ts">
-import { J3Button } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Button, J3Cluster } from "@j3w1/ui";
 
-// The parent sets saving while the save runs; the busy button keeps its width and ignores further clicks.
-defineProps<{ saving?: boolean }>();
-const emit = defineEmits<{ save: []; preview: []; cancel: []; remove: [] }>();
+const message = ref("");
 </script>
 
 <template>
-  <J3Button variant="primary" icon="save" :loading="saving" @click="emit('save')">Save changes</J3Button>
-  <J3Button variant="secondary" @click="emit('preview')">Preview</J3Button>
-  <J3Button variant="tertiary" @click="emit('cancel')">Cancel</J3Button>
-  <J3Button variant="danger" icon="trash" @click="emit('remove')">Delete workspace</J3Button>
-  <J3Button icon="download" aria-label="Download" />
-  <J3Button disabled>Publish</J3Button>
+  <J3Cluster>
+    <J3Button variant="primary" @click="message = 'Draft saved locally'">Save changes</J3Button>
+    <J3Button @click="message = 'Preview opened'">Preview</J3Button>
+    <J3Button variant="tertiary" @click="message = 'Cancelled'">Cancel</J3Button>
+    <J3Button variant="danger" icon="trash" @click="message = 'Simulated removal'">Delete workspace</J3Button>
+    <span role="status">{{ message }}</span>
+  </J3Cluster>
 </template>
 ```
 
@@ -804,7 +808,7 @@ Tab to the button. Enter activates it on press and Space on release. A disabled 
 
 ## Accessibility
 
-A native button: name the action with a verb in the default slot. An icon-only button (an icon and no default slot) needs aria-label, aria-labelledby or title; development builds warn when it has none. Levels follow v1.38: primary is a deep red fill (#7d1310) in a 1 px v5 active frame (#e53935) with a bright label in bold; secondary is a black fill in a 1 px v5 line frame with a bright label; tertiary has no fill or frame and a bright label; danger has no fill, a 1 px v5 active frame and a v5 danger label in bold. Every level is 24 px tall with 8 px sides, 11.5 px mono labels and square corners; colours change over v5.motion-fast. Under a hovering pointer, primary takes the v5 primary-hover fill and the others the v5 hover fill, and danger's label turns heading; a mouse press keeps that look, while Space held with the pointer away fills tertiary and danger with the v5 select fill. icon draws a 16 px J3Icon 8 px before the label in the v5 icon colour (danger and disabled buttons keep the label colour); the icon slot takes its place. Without a label the button is an 18 px icon in a 32 px square, or 20 px in 36 px for primary. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill and a not-allowed cursor, unchanged under the pointer. loading sets aria-busy and aria-disabled, hides the label at the same width (the button keeps its label colour, primary's turns transparent, as v1.38; an element in the label is hidden by opacity, so a text or element label still names the button) and turns one 12 px arc in its middle once every v5.busy-turn (650 ms), in heading on primary, v5 active on secondary, the label colour on tertiary and v5 danger on danger; the arc stops under reduced motion. A busy button keeps its level's look under the pointer, on keyboard focus and when pressed, including the row look below and the v5 select fill of a tertiary or danger button held with Space. Announce the busy action's result yourself; the button does not speak. A button that shares a line with other controls (in a J3Cluster, a button group, a split button or a toolbar even when it wraps, or beside another control in any other parent) takes v1.38's row look once mounted: secondary and tertiary labels turn v5 text rose, heading on hover, keyboard focus and when pressed, selected, expanded or current (a touch press keeps the rose label, as v1.38), and icons on every level take the label colour; a standalone button keeps its bright label and heading icon. Each row container shares one ResizeObserver and one MutationObserver among its buttons, released with the last; server-rendered markup shows the standalone look until it hydrates, with no layout change. A parent that owns a button's place sets a tone with these CSS custom properties instead of restyling the button, and each falls back to the look above when unset: --j3-button-tertiary-border (a tertiary button's frame, default 1 px solid transparent), --j3-button-tertiary-icon-only-color (an enabled icon-only tertiary button's text colour outside a row, default v5 text; it colours slotted content and the busy arc, not a J3Icon glyph, which keeps its v5 icon colour), --j3-button-tertiary-press-bg (a tertiary button's fill while pressed with the pointer away, default v5 select), --j3-button-secondary-row-color (a secondary button's resting label in a row, default v5 text), --j3-button-danger-bg (a danger button's fill at rest and while pressed with the pointer away, default none at rest and v5 select pressed), --j3-button-danger-hover-color (a danger button's label under the pointer, default v5 heading), --j3-button-danger-color (its resting label, default v5 danger), --j3-button-danger-border (its border colour, default v5 active), --j3-button-danger-hover-bg (its fill under the pointer, busy or not, default v5 hover), --j3-button-danger-hover-border (its border colour under the pointer while not busy, default its resting border) and --j3-button-danger-arc (its busy arc, default v5 danger). They inherit, so set them on the button or on the region that holds it; J3Dialog sets them for its Close and footer buttons, and J3ConfirmDialog for its filled danger confirm. Disabled buttons keep their own fill and border colour. Not ported from v1.38: its mark slot (drawn before the icon), which no v1.38 specimen or rule draws, so it has no look to match. Selection follows the provider.
+A native button: name the action with a verb in the default slot. An icon-only button (an icon and no default slot) needs aria-label, aria-labelledby or title; development builds warn when it has none. Levels follow v1.38: primary is a deep red fill (#7d1310) in a 1 px v5 active frame (#e53935) with a bright label in bold; secondary is a black fill in a 1 px v5 line frame with a bright label; tertiary has no fill or frame and a bright label; danger has no fill, a 1 px v5 active frame and a v5 danger label in bold. Every level is 24 px tall with 8 px sides, 11.5 px mono labels and square corners; colours change over v5.motion-fast. Under a hovering pointer, primary takes the v5 primary-hover fill and the others the v5 hover fill, and danger's label turns heading; a mouse press keeps that look, while Space held with the pointer away fills tertiary and danger with the v5 select fill. icon draws a 16 px J3Icon 8 px before the label in the v5 icon colour (danger and disabled buttons keep the label colour); the icon slot takes its place. Without a label the button is an 18 px icon in a 32 px square, or 20 px in 36 px for primary. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill and a not-allowed cursor, unchanged under the pointer. An app's own aria-disabled looks the same and blocks activation, but the button keeps its tab stop, with the ring at full strength. loading sets aria-busy and aria-disabled, hides the label at the same width (the button keeps its label colour, primary's turns transparent, as v1.38; an element in the label is hidden by opacity, so a text or element label still names the button) and turns one 12 px arc in its middle once every v5.busy-turn (650 ms), in heading on primary, v5 active on secondary, the label colour on tertiary and v5 danger on danger; the arc stops under reduced motion. A busy button keeps its level's look under the pointer, on keyboard focus and when pressed, including the row look below and the v5 select fill of a tertiary or danger button held with Space. Announce the busy action's result yourself; the button does not speak. A button that shares a line with other controls (in a J3Cluster, a button group, a split button or a toolbar even when it wraps, or beside another control in any other parent) takes v1.38's row look once mounted: secondary and tertiary labels turn v5 text rose, heading on hover, keyboard focus and when pressed, selected, expanded or current (a touch press keeps the rose label, as v1.38), and icons on every level take the label colour; a standalone button keeps its bright label and heading icon. Each row container shares one ResizeObserver and one MutationObserver among its buttons, released with the last; server-rendered markup shows the standalone look until it hydrates, with no layout change. A parent that owns a button's place sets a tone with these CSS custom properties instead of restyling the button, and each falls back to the look above when unset: --j3-button-tertiary-border (a tertiary button's frame, default 1 px solid transparent), --j3-button-tertiary-icon-only-color (an enabled icon-only tertiary button's text colour outside a row, default v5 text; it colours slotted content and the busy arc, not a J3Icon glyph, which keeps its v5 icon colour), --j3-button-tertiary-press-bg (a tertiary button's fill while pressed with the pointer away, default v5 select), --j3-button-secondary-row-color (a secondary button's resting label in a row, default v5 text), --j3-button-danger-bg (a danger button's fill at rest and while pressed with the pointer away, default none at rest and v5 select pressed), --j3-button-danger-hover-color (a danger button's label under the pointer, default v5 heading), --j3-button-danger-color (its resting label, default v5 danger), --j3-button-danger-border (its border colour, default v5 active), --j3-button-danger-hover-bg (its fill under the pointer, busy or not, default v5 hover), --j3-button-danger-hover-border (its border colour under the pointer while not busy, default its resting border) and --j3-button-danger-arc (its busy arc, default v5 danger). They inherit, so set them on the button or on the region that holds it; J3Dialog sets them for its Close and footer buttons, and J3ConfirmDialog for its filled danger confirm. Disabled buttons keep their own fill and border colour. Not ported from v1.38: its mark slot (drawn before the icon), which no v1.38 specimen or rule draws, so it has no look to match. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -822,7 +826,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Remove the action from the tab order. Explain the prerequisite nearby. |
 | `loading` | `boolean` | No | `false` | Keep the label width, set aria-busy and suppress clicks. |
 | `icon` | `string` | No | — | Place a named icon before the label. The #icon slot takes priority. |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -1276,22 +1280,16 @@ Apply a binary setting as soon as it changes.
 import { ref } from "vue";
 import { J3Cluster, J3Switch } from "@j3w1/ui";
 
-// Settings that persist at once: the switch is busy until the save answers, and ignores presses meanwhile.
-const strict = ref(true);
-const verbose = ref(false);
-const saving = ref(false);
-async function save(value: boolean): Promise<void> {
-  saving.value = true;
-  await new Promise(done => setTimeout(done, 600));
-  verbose.value = value;
-  saving.value = false;
-}
+const wrap = ref(false);
+const autoSave = ref(true);
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Switch v-model="strict" label="Strict dark-only check" />
-    <J3Switch :model-value="verbose" :loading="saving" label="Verbose token log" @update:model-value="save" />
+  <J3Cluster :gap="16">
+    <J3Switch v-model="wrap" label="Wrap long lines" />
+    <J3Switch v-model="autoSave" label="Auto-save" />
+    <!-- loading: a saved setting still on its way. The switch ignores presses until it is done. -->
+    <J3Switch :model-value="true" loading label="Syncing" />
     <J3Switch :model-value="true" disabled label="Locked" />
   </J3Cluster>
 </template>
@@ -2225,24 +2223,14 @@ Switch between a small set of mutually exclusive views.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3Segmented, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
+import { J3Segmented } from "@j3w1/ui";
 
-// The value is a J3ChoiceValue: an item's value, else its text.
-const view = ref<J3ChoiceValue>("Compact");
-const filter = ref<J3ChoiceValue>("open");
+// The value is an item's value, else its text.
+const view = ref<string | number>("Compact");
 </script>
 
 <template>
-  <J3Stack>
-    <J3Segmented v-model="view" label="View" :items="['Compact', 'Wide', 'List']" />
-    <!-- Counts follow the label; a disabled segment is skipped by the arrow keys. Inside a J3Field the field's label names it. -->
-    <J3Field label="Issues" hint="Archived issues are read-only.">
-      <J3Segmented
-        v-model="filter"
-        :items="[{ label: 'Open', value: 'open', count: 12 }, { label: 'Closed', value: 'closed', count: 1480 }, { label: 'Archived', value: 'archived', disabled: true }]"
-      />
-    </J3Field>
-  </J3Stack>
+  <J3Segmented v-model="view" label="View" :items="['Compact', 'Wide', 'List']" />
 </template>
 ```
 
@@ -2479,15 +2467,28 @@ Copy a value with one action.
 
 ```vue
 <script setup lang="ts">
-import { J3CopyButton } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Button, J3Cluster, J3CopyButton, J3Stack } from "@j3w1/ui";
 
 defineProps<{ markdown: string }>();
+
+// Simulate a failed copy, then return to the resting button.
+const state = ref<"error" | undefined>();
+function fail() {
+  state.value = "error";
+  setTimeout(() => (state.value = undefined), 1600);
+}
 </script>
 
 <template>
-  <J3CopyButton text="var(--color-action-bg)" label="Copy token" />
-  <J3CopyButton :text="markdown" label="Copy page as Markdown" show-label />
-  <J3CopyButton value="pnpm run build" label="Copy build command" />
+  <J3Stack :gap="6">
+    <!-- value shows the text in a rail beside the button. -->
+    <J3Cluster :gap="8">
+      <J3CopyButton value="pnpm add @j3w1/ui" label="Copy install command" :state="state" />
+      <J3Button variant="tertiary" @click="fail">Simulate failure</J3Button>
+    </J3Cluster>
+    <J3CopyButton :text="markdown" label="Copy page as Markdown" show-label />
+  </J3Stack>
 </template>
 ```
 
@@ -2616,8 +2617,11 @@ const checked = ref(false);
 </script>
 
 <template>
-  <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
-  <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
+  <!-- One root keeps the empty status line from taking space. -->
+  <div>
+    <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
+    <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
+  </div>
 </template>
 ```
 
@@ -2720,17 +2724,18 @@ Keep related actions together while each retains its own focus stop.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3ButtonGroup } from "@j3w1/ui";
+import { J3Button, J3ButtonGroup, J3Cluster } from "@j3w1/ui";
 
-const page = ref(1);
+const message = ref("");
 </script>
 
 <template>
-  <J3ButtonGroup label="Pages">
-    <J3Button :disabled="page === 1" @click="page--">Back</J3Button>
-    <J3Button @click="page++">Next</J3Button>
-  </J3ButtonGroup>
-  <output>Page {{ page }}</output>
+  <J3Cluster :gap="8">
+    <J3ButtonGroup label="History">
+      <J3Button v-for="action in ['Back', 'Forward', 'Reload']" :key="action" @click="message = action">{{ action }}</J3Button>
+    </J3ButtonGroup>
+    <small role="status">{{ message }}</small>
+  </J3Cluster>
 </template>
 ```
 
@@ -3024,7 +3029,7 @@ Tab reaches the time trigger button (and in range mode, the seven circular day c
 
 ## Accessibility
 
-Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider (D-073) and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode="time" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode="duration" reuses the same filterable popup for preset or custom duration options. mode="range" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest (D-074) with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on D-062 v5 on-hover and v5 on-press), followed by "from" [Start] "to" [End] pickers and a "next day" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.
+Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider (D-073) and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode="time" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode="duration" reuses the same filterable popup for preset or custom duration options. mode="range" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest (D-074) with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on D-062 v5 on-hover and v5 on-press), followed by "from" [Start] "to" [End] pickers and a "next day" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid, turns the trigger's frame v5 active (both triggers in range mode) and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -4026,6 +4031,7 @@ Keep a common command one click away and place its alternatives in a menu.
 import { ref } from "vue";
 import { J3Cluster, J3SplitButton } from "@j3w1/ui";
 
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const message = ref("");
 </script>
 
@@ -4038,12 +4044,12 @@ const message = ref("");
       @select="message = String($event)"
     />
     <J3SplitButton
-      label="Rotate"
-      icon="rotate"
+      label="Refresh"
+      icon="refresh"
       icon-only
       variant="outline"
       :options="['Reload', 'Full history']"
-      @click="message = 'Rotate requested'"
+      @click="message = 'Refresh requested'"
       @select="message = String($event)"
     />
     <J3SplitButton
@@ -4053,7 +4059,7 @@ const message = ref("");
       @click="message = 'Study requested'"
       @select="message = String($event)"
     />
-    <span role="status" aria-live="polite">{{ message }}</span>
+    <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
 ```
@@ -4174,25 +4180,23 @@ Put a frequent action in a tight toolbar when the symbol is familiar.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3IconButton, J3Tooltip } from "@j3w1/ui";
+import { J3Cluster, J3IconButton } from "@j3w1/ui";
 
-// A toolbar of icon actions: each needs a label, which names it for assistive technology. The pin is a toggle
-// through aria-pressed; the parent sets saving while the save runs.
-defineProps<{ saving?: boolean }>();
-const emit = defineEmits<{ refresh: []; copy: []; close: []; save: [] }>();
+// Each icon action needs a label, which names it for assistive technology. The pin is a toggle through aria-pressed.
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
+const message = ref("");
 const pinned = ref(false);
 </script>
 
 <template>
-  <J3Cluster :gap="8">
-    <J3IconButton label="Refresh" icon="reset" @click="emit('refresh')" />
-    <J3IconButton label="Copy link" icon="copy" variant="secondary" @click="emit('copy')" />
-    <J3Tooltip text="Pin panel" shortcut="P">
-      <J3IconButton label="Pin panel" icon="pin" :aria-pressed="pinned" @click="pinned = !pinned" />
-    </J3Tooltip>
-    <J3IconButton label="Save" icon="save" :loading="saving" @click="emit('save')" />
-    <J3IconButton label="Close" icon="close" @click="emit('close')" />
-    <J3IconButton label="Add" icon="plus" disabled />
+  <J3Cluster>
+    <J3IconButton label="Refresh" icon="refresh" @click="message = 'Updated'" />
+    <J3IconButton label="Copy link" icon="copy" variant="secondary" @click="message = 'Copy requested'" />
+    <J3IconButton label="Pin panel" icon="pin" :aria-pressed="pinned" @click="pinned = !pinned" />
+    <J3IconButton label="Close" icon="close" @click="message = 'Closed'" />
+    <J3IconButton label="Saving" icon="save" loading />
+    <J3IconButton label="Unavailable" icon="plus" disabled />
+    <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
 ```
@@ -4230,7 +4234,7 @@ Tab to the button. Enter activates it on press and Space on release. A disabled 
 
 ## Accessibility
 
-A native button with no visible text, named by label (its aria-label): name the action, as "Refresh" or "Close". label is required, and development builds warn when it is blank and no aria-labelledby names the button. It is a J3Button with an icon and no default slot, so its look is J3Button's, measured on v1.38's j3iconbutton page in Chromium: an 18 px icon in a 32 px square with no fill or frame on the default tertiary level (v1.38's ghost), a v5 text label colour and the icon in the v5 icon colour; secondary adds the black fill and the 1 px v5 line frame, danger the v5 active frame and danger colour, primary is 36 px with a 20 px icon. Under a hovering pointer and while pressed it lifts to the v5 hover fill (#0d0707). Beside other controls it takes J3Button's row look: the icon in the v5 text colour, heading on hover, keyboard focus and when pressed or toggled. aria-pressed (passed through to the button) makes a toggle: pressed, it keeps the v5 hover lift with a heading icon, and a standalone tertiary one under the pointer shows its rose label again, as v1.38. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill, unchanged under the pointer. loading sets aria-busy and aria-disabled, hides the icon in place and turns J3Button's 12 px arc. No tooltip of its own (v1.38 has none): wrap it in a J3Tooltip to show its name. Selection follows the provider.
+A native button with no visible text, named by label (its aria-label): name the action, as "Refresh" or "Close". label is required, and development builds warn when it is blank and no aria-labelledby names the button. It is a J3Button with an icon and no default slot, so its look is J3Button's, measured on v1.38's j3iconbutton page in Chromium: an 18 px icon in a 32 px square with no fill or frame on the default tertiary level (v1.38's ghost), a v5 text label colour and the icon in the v5 icon colour; secondary adds the black fill and the 1 px v5 line frame, danger the v5 active frame and danger colour, primary is 36 px with a 20 px icon. Under a hovering pointer and while pressed it lifts to the v5 hover fill (#0d0707). Beside other controls it takes J3Button's row look: the icon in the v5 text colour, heading on hover, keyboard focus and when pressed or toggled. aria-pressed (passed through to the button) makes a toggle: pressed, it keeps the v5 hover lift with a heading icon, and a standalone tertiary one under the pointer shows its rose label again, as v1.38. disabled uses the native disabled state and aria-disabled: 38 % opacity, a 1 px v5 disabled border, no fill, unchanged under the pointer. loading sets aria-busy and aria-disabled, hides the icon in place and turns J3Button's 12 px arc. No tooltip of its own (v1.38 has none): wrap it in a J3Tooltip to show its name. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -4248,7 +4252,7 @@ Import from `@j3w1/ui`.
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | — |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props |
 | --- | --- |
@@ -4294,12 +4298,9 @@ import { J3Cluster, J3Link } from "@j3w1/ui";
 
 <template>
   <J3Cluster :gap="16">
-    <J3Link href="#usage" label="Read the changelog" />
-    <J3Link to="#api" label="Tokens route" />
-    <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
-    <J3Link href="/archive/2025" disabled>Archived link</J3Link>
+    <J3Link href="#main" label="Read the changelog" />
+    <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" external />
   </J3Cluster>
-  <p>Check the <J3Link href="#accessibility">colour contrast table</J3Link> before changing the palette.</p>
 </template>
 ```
 
@@ -4397,19 +4398,23 @@ Render only the visible slice of a large fixed-height list.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3VirtualList, type J3VirtualListRange } from "@j3w1/ui";
+import { J3Stack, J3Status, J3VirtualList } from "@j3w1/ui";
 
-const orders = Array.from({ length: 10000 }, (_, i) => `Order ${1001 + i}`);
-const shown = ref<J3VirtualListRange>({ start: 0, end: 0 });
+const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStart(5, "0")}  event.tokens.verified`);
 </script>
 
 <template>
-  <J3VirtualList :items="orders" label="Orders" :height="240" @range="shown = $event">
-    <template #item="{ item, index }">{{ index + 1 }}. {{ item }}</template>
-    <template #empty>No orders yet</template>
-  </J3VirtualList>
-  <p>Drawing rows {{ shown.start + 1 }} to {{ shown.end }} of {{ orders.length }}</p>
+  <J3Stack>
+    <small>10,000 rows · 26 px per row</small>
+    <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
+      <template #item="{ item }">
+        <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
+          <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ item }}</span>
+          <J3Status state="ok" label="OK" />
+        </div>
+      </template>
+    </J3VirtualList>
+  </J3Stack>
 </template>
 ```
 
@@ -4717,7 +4722,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Tooltip
@@ -4732,25 +4737,15 @@ Provide an extra hint for a control whose name already makes sense.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
 import { J3Button, J3Tooltip } from "@j3w1/ui";
 
-const copied = ref(false);
-function copy() {
-  copied.value = true;
-  setTimeout(() => (copied.value = false), 1500);
-}
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 </script>
 
 <template>
-  <p>
-    <J3Tooltip text="Reload keeps the current layout" shortcut="R">
-      <J3Button>Reload</J3Button>
-    </J3Tooltip>
-    <J3Tooltip :text="copied ? 'Copied' : 'Copy the SHA-256 digest'" :open="copied">
-      <J3Button @click="copy">Copy digest</J3Button>
-    </J3Tooltip>
-  </p>
+  <J3Tooltip text="Reload keeps the current layout (R)">
+    <J3Button icon="refresh">Reload</J3Button>
+  </J3Tooltip>
 </template>
 ```
 
@@ -4783,7 +4778,7 @@ The tooltip adds no tab stop. Focusing the trigger shows it at once, and leaving
 
 ## Accessibility
 
-Use the tooltip for an extra hint on a control whose name already makes sense, never as its only name, and never for buttons, links or other content people must reach; use a popover for that. While shown, the trigger (the first button, link, input or tabindex element in the slot, else the wrapper) is described by the tooltip through aria-describedby, which is removed again when it hides. Hover shows it after 500 ms; a mouse that leaves before then never shows it. On a touch screen a tap shows it, any press outside the trigger hides it unless open holds it, and the gap grows so the hint clears a 44 px touch target. It sits 8 px above the trigger, or below when it does not fit, centred on the trigger and kept 8 px inside the visible viewport; it hides when the trigger leaves the screen or neither side fits, and follows the trigger on scroll, resize and zoom. It is a black surface in a 1 px v5 control-red frame with v5 heading text at 12 / 16 px, 4 / 8 px padding, no arrow, no shadow and at most 320 px wide less the viewport margins. shortcut adds the key after the text as a J3Kbd. open holds it shown, so a control can change its one hint in place (for example "Copied"). It rises 4 px as it fades in over v5.motion-fast; under reduced motion it just appears. It opens in the top layer, so no clipping ancestor cuts it off, and it never takes the pointer, so the pointer cannot move onto it: keep the hint short enough to read without that. Its text is set at weight 400, upright, with no letter spacing or case change, whatever its trigger's text uses. When one page mounts several Vue apps, give each its own app.config.idPrefix so tooltip ids stay unique. Selection follows the provider.
+On one element, v-j3-tooltip shows the same hint without the wrapper; its value is the text, or an object with text, shortcut and open. Use the tooltip for an extra hint on a control whose name already makes sense, never as its only name, and never for buttons, links or other content people must reach; use a popover for that. While shown, the trigger (the first button, link, input or tabindex element in the slot, else the wrapper) is described by the tooltip through aria-describedby, which is removed again when it hides. Hover shows it after 500 ms; a mouse that leaves before then never shows it. On a touch screen a tap shows it, any press outside the trigger hides it unless open holds it, and the gap grows so the hint clears a 44 px touch target. It sits 8 px above the trigger, or below when it does not fit, centred on the trigger and kept 8 px inside the visible viewport; it hides when the trigger leaves the screen or neither side fits, and follows the trigger on scroll, resize and zoom. It is a black surface in a 1 px v5 control-red frame with v5 heading text at 12 / 16 px, 4 / 8 px padding, no arrow, no shadow and at most 320 px wide less the viewport margins. shortcut adds the key after the text as a J3Kbd. open holds it shown, so a control can change its one hint in place (for example "Copied"). It rises 4 px as it fades in over v5.motion-fast; under reduced motion it just appears. It opens in the top layer, so no clipping ancestor cuts it off, and it never takes the pointer, so the pointer cannot move onto it: keep the hint short enough to read without that. Its text is set at weight 400, upright, with no letter spacing or case change, whatever its trigger's text uses. When one page mounts several Vue apps, give each its own app.config.idPrefix so tooltip ids stay unique. Selection follows the provider.
 
 ## Focus ring
 
@@ -4835,29 +4830,19 @@ Reveal short contextual details beside a trigger.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Popover } from "@j3w1/ui";
+import { J3Checkbox, J3Popover, J3Stack } from "@j3w1/ui";
 
-const open = ref(false);
+const breaking = ref(false);
+const deprecated = ref(false);
 </script>
 
 <template>
-  <div>
-    <J3Popover label="Shipment">
-      <template #default="{ close }">
-        <p>Carton 4 of 6 shipped on 12 March.</p>
-        <J3Button @click="close">Done</J3Button>
-      </template>
-    </J3Popover>
-    <J3Popover label="Downloads" icon="download">
-      <p>Invoice 4471 and its packing list are ready.</p>
-    </J3Popover>
-    <J3Popover v-model:open="open" label="Filters">
-      <template #trigger="{ toggle, open: shown }">
-        <J3Button variant="tertiary" :aria-expanded="shown" @click="toggle">Filters</J3Button>
-      </template>
-      <p>Show only unpaid invoices.</p>
-    </J3Popover>
-  </div>
+  <J3Popover label="Filter options">
+    <J3Stack>
+      <J3Checkbox v-model="breaking" label="Only breaking changes" />
+      <J3Checkbox v-model="deprecated" label="Include deprecated" />
+    </J3Stack>
+  </J3Popover>
 </template>
 ```
 
@@ -4960,15 +4945,15 @@ Give a short line the right typography and semantic weight.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Stack, J3Text } from "@j3w1/ui";
+import { J3Cluster, J3Text } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <J3Text kind="h2" text="Shipment 4471" />
-    <J3Cluster><J3Text text="Standard" /><J3Text tone="bright" text="Bright" /><J3Text tone="violet" text="Violet" /></J3Cluster>
-    <J3Cluster><J3Text tone="ok" text="✓ Packed" /><J3Text kind="small" tone="quiet" :text="1280" /><J3Text kind="code" text="release/R14" selectable="all" /></J3Cluster>
-  </J3Stack>
+  <J3Cluster>
+    <J3Text text="Standard" />
+    <J3Text tone="bright" text="Bright" />
+    <J3Text tone="violet" text="Violet" />
+  </J3Cluster>
 </template>
 ```
 
@@ -5152,16 +5137,28 @@ Let the reader resize a list beside its detail view.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Splitter } from "@j3w1/ui";
+import { J3Splitter, J3Stack, J3Text } from "@j3w1/ui";
 
 // The first pane's share of the width, in percent.
-const split = ref(45);
+const split = ref(38);
 </script>
 
 <template>
-  <J3Splitter v-model="split" label="Resize order list" :min="25" :max="70" stack>
-    <template #first>Order 14</template>
-    <template #second>18 labels · Dispatch today ({{ split }} %)</template>
+  <J3Splitter v-model="split" label="Resize explorer" :min="10" :max="80">
+    <template #first>
+      <J3Stack :padding="8">
+        <J3Text kind="strong" text="Explorer" />
+        <J3Text text="tokens.css" />
+        <J3Text text="styles.css" />
+        <J3Text text="J3Button.vue" />
+      </J3Stack>
+    </template>
+    <template #second>
+      <J3Stack :padding="8">
+        <J3Text kind="strong" text="Editor" />
+        <J3Text :text="`Left pane · ${split}%`" />
+      </J3Stack>
+    </template>
   </J3Splitter>
 </template>
 ```
@@ -5259,18 +5256,12 @@ Frame a complete view with a single primary title.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Page, J3Status } from "@j3w1/ui";
+import { J3Page, J3Status } from "@j3w1/ui";
 </script>
 
 <template>
   <J3Page title="Batch review" description="5 orders awaiting sign-off">
-    <template #actions>
-      <J3Button>Export</J3Button>
-    </template>
     <J3Status state="review" label="Review in progress" />
-    <template #footer>
-      <J3Button variant="primary">Sign off</J3Button>
-    </template>
   </J3Page>
 </template>
 ```
@@ -5360,18 +5351,20 @@ Align a title, count and action without adding a panel.
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
 import { J3Button, J3PageHeader } from "@j3w1/ui";
+
+const last = ref("");
 </script>
 
 <template>
-  <section>
-    <J3PageHeader title="Shipments" description="8 in transit" :level="2">
-      <template #actions>
-        <J3Button>Refresh</J3Button>
-      </template>
+  <!-- One root keeps the empty status line from taking space. -->
+  <div>
+    <J3PageHeader title="Shipments" :count="8" :level="2">
+      <template #actions><J3Button @click="last = 'Refreshed'">Refresh</J3Button></template>
     </J3PageHeader>
-    <p>Carton 4471 cleared customs.</p>
-  </section>
+    <small role="status">{{ last }}</small>
+  </div>
 </template>
 ```
 
@@ -5586,7 +5579,6 @@ Import from `@j3w1/ui`.
 - `--v5-motion-quick`
 - `--v5-size-check-slot`
 - `--v5-size-control-height`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
@@ -5761,7 +5753,7 @@ const loading = ref(true);
     <J3AppBar brand="j3w1 / app">
       <J3Tabs v-model="selected" label="App sections" :items="['Overview', 'Releases', 'Settings']" />
       <template #actions>
-        <J3Text tone="ok" text="✓ ready" />
+        <J3Text tone="ok" text="✓ 5.0.0" />
         <J3Button variant="tertiary" icon="search" aria-label="Search" />
       </template>
       <template #route>
@@ -5802,7 +5794,7 @@ Tab moves through slotted controls and the version stamp (tabindex 0) in source 
 
 ## Accessibility
 
-Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.
+Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, at the roomiest step that keeps the end group on one row (the densest step if none does), and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -6095,32 +6087,23 @@ Navigate nested folders and select a file.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Provider, J3Tree, type J3TreeItem } from "@j3w1/ui";
+import { J3Tree, type J3TreeItem } from "@j3w1/ui";
 
-const selection = ref<string | number>("draft");
-const openBranches = ref<Array<string | number>>(["release"]);
+const selection = ref<string | number>("tokens.css");
+const openBranches = ref<Array<string | number>>(["packages", "ui", "docs"]);
 const items: J3TreeItem[] = [
   {
-    id: "release",
-    label: "Release notes",
-    children: [
-      { id: "draft", label: "draft.md" },
-      { id: "final", label: "signed.md" },
-    ],
+    id: "packages",
+    label: "packages",
+    children: [{ id: "ui", label: "ui", children: ["J3Button.vue", "J3CopyButton.vue", "tokens.css"] }],
   },
-  { id: "report", label: "checks.json" },
+  { id: "docs", label: "docs", children: ["index.md"] },
+  "package.json",
 ];
 </script>
 
 <template>
-  <J3Provider>
-    <J3Tree
-      v-model="selection"
-      v-model:expanded="openBranches"
-      label="Evidence"
-      :items="items"
-    />
-  </J3Provider>
+  <J3Tree v-model="selection" v-model:expanded="openBranches" label="Evidence" :items="items" />
 </template>
 ```
 
@@ -6231,10 +6214,11 @@ Offer commands from a trigger that has a clear action name.
 import { ref } from "vue";
 import { J3Cluster, J3Menu, type J3MenuEntry, type J3MenuItem } from "@j3w1/ui";
 
+// The layers icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const items: J3MenuEntry[] = [
   { label: "New file", value: "new", icon: "plus", keys: ["N"] },
   { label: "Duplicate", value: "duplicate", icon: "copy", keys: ["D"] },
-  { label: "Export as", value: "export", submenu: true },
+  { label: "Export as", value: "export", icon: "layers", submenu: true },
   { divider: true },
   { label: "Archive (locked)", value: "archive", icon: "lock", disabled: true },
   { label: "Delete", value: "delete", icon: "close", danger: true },
@@ -6282,7 +6266,7 @@ Tab reaches the trigger button. Enter, Space, Arrow Down or Arrow Up opens the m
 
 ## Accessibility
 
-Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
+Opens a role menu list of role menuitem commands and role separator dividers through the shared J3Popover: anchored to the trigger on desktop (joining framed triggers, 2 px clear of frameless triggers, flipping above to stay in view, capped at min(240 px, 48 dvh) inside an embedded J3ScrollArea) and a bottom sheet over the v5 backdrop dim on coarse pointers. The default trigger is a J3Button with aria-haspopup menu, aria-expanded and aria-controls naming the menu while it has rows; a default slot replaces the trigger with toggle, open and controls, and needs aria-haspopup and aria-expanded on its own control. Development builds warn when neither label nor a default trigger slot is given. Items carry label, optional value (defaulting to label), disabled (native disabled and aria-disabled, 38 % opacity, not-allowed cursor, no hover lift), icon (14 px J3Icon in a 16 px leading slot shown only when at least one item has an icon or check), href (validated by the safe link rule; external http(s) links open in a new tab with noopener noreferrer, draw the external arrow right after the label and add " (opens in a new tab)" to the name, refused schemes render as a button), danger (v5 danger ink), keys (16 px J3Kbd caps), checked (check icon and bold heading ink), submenu (aria-haspopup menu and trailing 12 px chevron) and count (locale-formatted in 11 / 16 px v5 caption muted ink). Dividers are a 1 device-pixel v5 line (--v5-size-hair). Rows are 24 px tall with 4 / 8 px padding, 4 px gap, 11.5 px mono text on a 16 px line, v5 hover (#0d0707) lift with v5 heading text under a hovering pointer, and v5 selected (#140808) fill with a 1 px solid v5 focus ring 1 px inside the row (-1 px) on keyboard focus. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -6333,8 +6317,8 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-check-slot`
-- `--v5-size-gutter`
 - `--v5-size-hair`
+- `--v5-size-link-icon-gap`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
 - `--v5-size-space-2`
@@ -6417,7 +6401,7 @@ While closed, the dialog adds no tab stop; open it from your own trigger via v-m
 
 ## Accessibility
 
-Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label="Dialog" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy="true" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.
+Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label="Dialog" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055) and square corners with no shadow. Setting busy=true sets aria-busy="true" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -6683,7 +6667,7 @@ Built on J3Dialog: while closed, the dialog adds no tab stop; open it from your 
 
 ## Accessibility
 
-J3Dialog's native modal dialog (role dialog, aria-modal true) named by title, which defaults to "Confirm", with J3Dialog's frame, title line, scrolling body, widths and phone layout over color.v5.backdrop (D-055). message is plain body text; the default slot replaces it. The footer holds two J3Buttons in reading order: the safe action (secondary, "Cancel" by default), then the confirm button (primary, "Confirm" by default). Name the confirm button after its action, such as "Delete draft". danger makes the confirm button a filled danger button: heading text on the v5 danger-fill (6.92:1) in a v5 danger-fill-border frame, with the v5 danger-fill-hover fill (5.57:1) and a bright border under the pointer, unchanged while busy (D-083); the wording, not the colour, must say that the action is destructive. loading sets aria-busy on the content and on the confirm button, whose label keeps its name and width behind the 12 px arc, marks the safe action aria-disabled while it stays focusable and keeps its look, as v1.38 does, and announces "Working" politely from inside the modal. Report a failed action in the default slot and clear loading, so that both choices work again. Under forced colours the browser draws the frame, buttons and labels in system colours, the busy arc uses ButtonText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
+J3Dialog's native modal dialog (role dialog, aria-modal true) named by title, which defaults to "Confirm", with J3Dialog's frame, title line, scrolling body, widths and phone layout over color.v5.backdrop (D-055). message is plain body text; the default slot replaces it. The footer holds two J3Buttons in reading order: the safe action (secondary, "Cancel" by default), then the confirm button (primary, "Confirm" by default). Name the confirm button after its action, such as "Delete draft". danger makes the confirm button a filled danger button: heading text on the v5 danger-fill (6.92:1) in a v5 danger-fill-border frame, with the v5 danger-fill-hover fill (5.57:1) and a bright border under the pointer, unchanged while busy (D-083); the wording, not the colour, must say that the action is destructive. loading sets aria-busy on the content and on the confirm button, whose label keeps its name and width behind the 12 px arc, marks the safe action aria-disabled: it looks disabled and does nothing, but stays focusable, with its focus ring at full strength, and announces "Working" politely from inside the modal. Report a failed action in the default slot and clear loading, so that both choices work again. Under forced colours the browser draws the frame, buttons and labels in system colours, the busy arc uses ButtonText and focus rings use Highlight. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -7544,26 +7528,15 @@ Show a balance or movement in four sizes with tabular digits and smaller decimal
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Money, J3Stack } from "@j3w1/ui";
+import { J3Cluster, J3Money } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <J3Cluster>
-      <J3Money :amount="1240" signed />
-      <J3Money :amount="-318.5" signed />
-      <J3Money :amount="0" signed />
-    </J3Cluster>
-    <J3Money
-      :amount="1234567.89"
-      currency="CNY"
-      size="hero"
-      kind="balance"
-      code
-      :change="{ pct: 2.4, amount: 1240, currency: 'CNY' }"
-      :sparkline="[118200, 119450, 121300, 126480.5]"
-    />
-  </J3Stack>
+  <J3Cluster>
+    <J3Money :amount="1240" signed />
+    <J3Money :amount="-318.5" signed />
+    <J3Money :amount="0" signed />
+  </J3Cluster>
 </template>
 ```
 
@@ -7619,10 +7592,10 @@ Import from `@j3w1/ui`.
 | `note` | `string` | No | — | Supporting note shown with the value. |
 | `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
 | `masked` | `boolean` | No | — | Hide the value while preserving its width. |
-| `tint` | `boolean` | No | `false` | — |
-| `disabled` | `boolean` | No | `false` | — |
+| `tint` | `boolean` | No | `false` | Add side padding for a tinted table cell. |
+| `disabled` | `boolean` | No | `false` | Dim the amount and stop its change flash. |
 | `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
-| `flash` | `boolean` | No | `false` | — |
+| `flash` | `boolean` | No | `false` | Accepted for compatibility and has no effect. Amount changes flash on their own. |
 | `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -7973,7 +7946,7 @@ Import from `@j3w1/ui`.
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
-| `boundary` | `boolean` | No | `false` | — |
+| `boundary` | `boolean` | No | `false` | Render the default slot and show the error state only after something inside it throws. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -7986,9 +7959,9 @@ Import from `@j3w1/ui`.
 | `retry` | — | Emits the request to retry the operation. |
 | `error` | `err: unknown` | Emits the error returned by the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `reset` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `reset` | — | `void` | Clear the caught error and render the default slot again. |
 
 ## Tokens
 
@@ -8168,14 +8141,15 @@ Give one high-priority number a label and a short qualifier.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid, J3Stat } from "@j3w1/ui";
+import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="160" :gap="12">
-    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week" />
-    <J3Stat framed label="Available cash" :value="84240.5" currency="USD" money-kind="balance" detail="+2.4% today" />
-    <J3Stat framed label="Feed status" error="Unavailable" />
+  <J3Grid :min="150">
+    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
+      <J3Sparkline label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
+    </J3Stat>
+    <J3Stat framed label="Bundle gzip" value="41.2 KB" detail="68% of 60 KB budget" />
   </J3Grid>
 </template>
 ```
@@ -8394,15 +8368,15 @@ Pair stable labels with facts about one record.
 import { J3DescriptionList } from "@j3w1/ui";
 
 const facts = {
-  Reference: "R14",
-  Commit: "cd721daf",
-  Supplier: "Lin",
-  Contents: "18 red labels",
+  Package: "@j3w1/ui · 5.0.0 proposal",
+  Tarball: "j3w1-ui-5.0.0.tgz",
+  Format: "Vue 3.5 components",
+  Dependencies: "Vue ^3.5 peer",
 };
 </script>
 
 <template>
-  <J3DescriptionList :items="facts" selectable="all" />
+  <J3DescriptionList :items="facts" selectable />
 </template>
 ```
 
@@ -8549,9 +8523,9 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3TimelineItem[]` | No | — | Ordered entries to display. |
 | `current` | `string \| number` | No | — | Identifier of the current step. |
-| `day` | `boolean` | No | `false` | — |
-| `progress` | `boolean` | No | `false` | — |
-| `stepper` | `boolean` | No | `false` | — |
+| `day` | `boolean` | No | `false` | Draw a 24-hour lane for each item from its start and end hours. |
+| `progress` | `boolean` | No | `false` | Mark items as done, current or pending. |
+| `stepper` | `boolean` | No | `false` | Lay the steps out in a compact horizontal row with connecting lines. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -9096,7 +9070,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `close` | — | — |
+| `close` | — | Fires when Dismiss is pressed or the duration ends. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
@@ -9232,10 +9206,10 @@ Import from `@j3w1/ui`.
 | `forecastFrom` | `number` | No | — | First point drawn as a forecast. |
 | `unit` | `string` | No | — | Unit printed beside the value. |
 | `height` | `number` | No | — | Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets. |
-| `compact` | `boolean` | No | `false` | — |
+| `compact` | `boolean` | No | `false` | Draw a small inline chart without the header, table toggle, frame or axis row. |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
-| `values` | `"all" \| "none"` | No | — | — |
+| `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
@@ -9243,9 +9217,9 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -9342,6 +9316,7 @@ const selected = ref("default");
   <J3List
     :items="profiles"
     sortable
+    style="max-width: 340px"
     @update:items="(next) => { profiles = next as ProfileItem[]; }"
   >
     <template #item="{ item }">
@@ -9540,10 +9515,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
 
@@ -9679,10 +9654,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
 
@@ -9788,7 +9763,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
-| `color` | `J3ChartColorRole` | No | — | — |
+| `color` | `J3ChartColorRole` | No | — | Theme colour role of the line or bars. Other CSS colours are ignored. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -10801,30 +10776,25 @@ Present compact data in a stable reading order.
 
 ```vue
 <script setup lang="ts">
-import { J3Money, J3Status, J3Table, type J3MoneyKind, type J3TableColumn } from "@j3w1/ui";
+import { J3Table, type J3TableColumn } from "@j3w1/ui";
 
 const columns: J3TableColumn[] = [
-  { key: "label", label: "Order" },
-  { key: "count", label: "Items", numeric: true },
-  { key: "amount", label: "Amount", numeric: true, money: true, currency: "USD" },
-  { key: "state", label: "State" },
+  { key: "id", label: "Component" },
+  { key: "family", label: "Family" },
+  { key: "priority", label: "Priority" },
+  { key: "states", label: "States", numeric: true },
 ];
 
 const rows = [
-  { id: "R14", label: "Red labels", count: 18, amount: 1240, state: "review" },
-  { id: "R15", label: "Packing slips", count: 8, amount: -318.5, state: "queued" },
-  { id: "R16", label: "Shelf markers", count: 42, amount: 640, kind: "fee" as J3MoneyKind, state: "ok" },
+  { id: "tabs", family: "navigation", priority: "R1", states: 7 },
+  { id: "menu", family: "navigation", priority: "R1", states: 8 },
+  { id: "table", family: "display", priority: "R1", states: 8 },
+  { id: "chart", family: "display", priority: "R2", states: 0 },
 ];
 </script>
 
 <template>
-  <J3Table label="Order totals" :columns="columns" :rows="rows">
-    <template #cell="{ row, column, value }">
-      <J3Status v-if="typeof column === 'object' && column.key === 'state'" size="sm" :state="String(value) as 'review' | 'queued' | 'ok'" />
-      <J3Money v-else-if="typeof column === 'object' && column.key === 'amount'" :amount="Number(value)" currency="USD" :kind="row.kind as J3MoneyKind | undefined" />
-      <template v-else>{{ value }}</template>
-    </template>
-  </J3Table>
+  <J3Table label="Component inventory" :columns="columns" :rows="rows" />
 </template>
 ```
 
@@ -10885,7 +10855,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
 | `header` | `scope: { column: J3TableColumn }` | Provide custom header content. |
-| `filters` | — | — |
+| `filters` | — | Extra header rows below the column names. |
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
 | `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
 | `empty` | — | Message shown when there are no records. |
@@ -10949,7 +10919,7 @@ Sort, filter and select multiple records before applying an action.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3DataTable, type J3TableColumn, type J3TableRowKey, type J3TableSort } from "@j3w1/ui";
+import { J3Button, J3DataTable, type J3TableColumn, type J3TableRowKey, type J3TableSort } from "@j3w1/ui";
 
 const columns: J3TableColumn[] = [
   { key: "id", label: "Component", filter: "text" },
@@ -10962,11 +10932,14 @@ const rows = [
   { id: "J3Table", group: "Data display", states: 5 },
   { id: "J3DataTable", group: "Data display", states: 8 },
   { id: "J3Button", group: "Actions", states: 6 },
+  { id: "J3Menu", group: "Navigation", states: 4 },
+  { id: "J3IconButton", group: "Actions", states: 5 },
 ];
 
-const sort = ref<J3TableSort>({ key: "id", direction: "asc" });
+const sort = ref<J3TableSort>({ key: "id", direction: "desc" });
 const selected = ref<J3TableRowKey[]>(["J3Tabs"]);
-const filters = ref<Record<string, string | number>>({ id: "", group: "" });
+const filters = ref<Record<string, string | number>>({ id: "tab", group: "" });
+const message = ref("");
 </script>
 
 <template>
@@ -10976,11 +10949,16 @@ const filters = ref<Record<string, string | number>>({ id: "", group: "" });
     :rows="rows"
     filterable
     select-rows
-    :page-size="3"
+    :page-size="2"
     v-model:sort="sort"
     v-model:selected="selected"
     v-model:filters="filters"
-  />
+  >
+    <template #bulk>
+      <J3Button variant="tertiary" @click="message = selected.join(', ')">Show names</J3Button>
+      <small role="status">{{ message }}</small>
+    </template>
+  </J3DataTable>
 </template>
 ```
 
@@ -11055,10 +11033,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `pageSize` | `number` | No | — | Rows to load at a time. |
 | `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
-| `virtual` | `boolean` | No | — | — |
+| `virtual` | `boolean` | No | — | Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
-| `rowHeight` | `number` | No | — | — |
-| `overscan` | `number` | No | — | — |
+| `rowHeight` | `number` | No | — | Estimated row height in pixels, used until a row is measured. |
+| `overscan` | `number` | No | — | Extra rows rendered above and below the visible ones. The default is 4. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -11077,10 +11055,10 @@ Import from `@j3w1/ui`.
 | `bulk` | `selected: J3TableRowKey[]` | Emits the selected row identifiers. |
 | `retry` | — | Emits the request to retry the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `measure` | — | `void` |
-| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `measure` | — | `void` | Measure the visible area and rows again after a size change. |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Scroll to a displayed row by zero-based index, with an optional alignment. |
 
 ## Tokens
 
@@ -11136,17 +11114,10 @@ import { J3FilterBar } from "@j3w1/ui";
 
 const query = ref("");
 const active = ref<string | number | undefined>("All");
-const filters = ["All", "Open", "Failed"];
 </script>
 
 <template>
-  <J3FilterBar
-    v-model="query"
-    v-model:active="active"
-    :filters="filters"
-    label="Find a shipment"
-    :count="12"
-  />
+  <J3FilterBar v-model="query" v-model:active="active" :filters="['All', 'Open', 'Failed']" label="Find a shipment" />
 </template>
 ```
 
@@ -11481,9 +11452,9 @@ Import from `@j3w1/ui`.
 | `meta` | `props: J3NodeChipSlotProps` | Supporting information for the entry. |
 | `counts` | `props: J3NodeChipSlotProps` | Summary counts below the title. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when the chip is pressed. |
 
 ## Tokens
 
@@ -11603,7 +11574,7 @@ Import from `@j3w1/ui`.
 | `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | — |
+| `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `decimals` | `number` | No | `4` | Number of decimal places shown in the rate. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -11731,7 +11702,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
 | `from` | `string` | No | `"USD"` | Parent value for from. |
-| `to` | `string` | No | `"CNY"` | — |
+| `to` | `string` | No | `"CNY"` | Target currency code. The default is CNY. |
 | `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
 | `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
 | `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
@@ -12676,7 +12647,7 @@ Import from `@j3w1/ui`.
 | `asOf` | `string` | No | — | Time of the most recent update. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | — |
+| `empty` | `boolean` | No | `false` | Show the “No balance yet” block instead of the amount. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -13528,10 +13499,10 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `platform` | `string` | No | — | — |
+| `platform` | `string` | No | — | Platform key of a built-in or registered mark. It takes priority over name. |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
-| `brand` | `boolean` | No | `true` | — |
+| `brand` | `boolean` | No | `true` | Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
@@ -13693,7 +13664,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3DocumentGallery
 
@@ -13826,7 +13797,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`
@@ -13841,7 +13811,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3DocumentCard
@@ -13927,7 +13897,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `id` | `string` | No | — | Stable identifier for this record. |
-| `type` | `string` | No | `"PDF"` | — |
+| `type` | `string` | No | `"PDF"` | Document type shown in the corner badge, such as PDF, XLSX or PNG. |
 | `title` | `string` | No | `"Document"` | Display name for the record. |
 | `parties` | `string` | No | — | Names associated with the document. |
 | `date` | `string` | No | — | Date shown with the record. |
@@ -13978,7 +13948,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3FileBrowser
@@ -14042,7 +14012,7 @@ In classic mode, Tab moves through any pinned place buttons, the J3Tree folder s
 
 ## Accessibility
 
-Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current="location" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.
+Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current="location" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with a bold color.v5.hover current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -14060,26 +14030,26 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `places` | `readonly J3FileBrowserPlace[]` | No | — | Navigation destinations. |
-| `treeLabel` | `string` | No | — | — |
+| `treeLabel` | `string` | No | — | Heading above the tree in the classic layout. |
 | `footer` | `string` | No | — | Content below the main body. |
 | `explorer` | `boolean` | No | `false` | The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar. |
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
 | `selected` | `string \| number` | No | — | Current selection. |
-| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | — |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
-| `clipboard` | `boolean` | No | `false` | — |
-| `canBack` | `boolean` | No | `true` | — |
-| `canForward` | `boolean` | No | `false` | — |
-| `canUp` | `boolean` | No | — | — |
-| `currentPlace` | `string` | No | — | — |
-| `stack` | `boolean` | No | `true` | — |
+| `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
+| `canBack` | `boolean` | No | `true` | Enable the Explorer Back button. The default is true. |
+| `canForward` | `boolean` | No | `false` | Enable the Explorer Forward button. The default is false. |
+| `canUp` | `boolean` | No | — | Enable Up and Backspace to the parent folder. By default this follows the path length. |
+| `currentPlace` | `string` | No | — | Label or id of the place marked as current in the Explorer navigation pane. |
+| `stack` | `boolean` | No | `true` | Stack the classic tree and detail panes on narrow screens. The default is true. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `scope: { id: string \| number \| undefined }` | — |
+| `detail` | `scope: { id: string \| number \| undefined }` | Detail pane beside the classic tree. Receives the selected id. |
 | `bar` | — | Provide custom bar content. |
 
 | Event | Payload | Description |
@@ -14092,7 +14062,7 @@ Import from `@j3w1/ui`.
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
-| `close-tab` | `tab: J3FileBrowserTab` | — |
+| `close-tab` | `tab: J3FileBrowserTab` | Emits the Explorer tab whose Close button was pressed. |
 
 ## Tokens
 
@@ -14107,7 +14077,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-line`
 - `--color-v5-muted`
-- `--color-v5-select`
+- `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
@@ -14116,6 +14086,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
+- `--v5-size-space-16`
 - `--v5-size-space-2`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
@@ -14133,7 +14104,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3DocumentViewer
@@ -14286,7 +14257,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
@@ -14305,7 +14275,7 @@ Import from `@j3w1/ui`.
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3ImageViewer
@@ -14448,7 +14418,7 @@ Import from `@j3w1/ui`.
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Lightbox
@@ -14546,10 +14516,10 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `index` | `number` | No | `0` | Zero-based position in the collection. |
 | `total` | `number` | No | `0` | Total number of items or units. |
-| `zoomed` | `boolean` | No | `false` | — |
-| `preload` | `readonly string[]` | No | — | — |
+| `zoomed` | `boolean` | No | `false` | Show the image at 200 % of its fitted size. |
+| `preload` | `readonly string[]` | No | — | Addresses of neighbouring images to load while the lightbox is open. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on backdrop presses. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -14559,7 +14529,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
-| `update:zoomed` | `zoomed: boolean` | — |
+| `update:zoomed` | `zoomed: boolean` | Emits true when the image is zoomed in and false when it returns to fit. |
 | `previous` | — | Fires when the user requests previous. |
 | `next` | — | Fires when the user requests next. |
 
@@ -14590,7 +14560,7 @@ Import from `@j3w1/ui`.
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3RemoteFrame
@@ -14682,7 +14652,7 @@ Import from `@j3w1/ui`.
 | `quality` | `"good" \| "fair" \| "poor"` | No | — | Connection quality shown in the toolbar. |
 | `latency` | `number` | No | — | Round-trip time in milliseconds. |
 | `resolution` | `string` | No | — | Dimensions of the displayed screen. |
-| `step` | `string` | No | — | — |
+| `step` | `string` | No | — | Text shown while connecting. The default is “Opening the session”. |
 | `reason` | `string` | No | — | Explanation for the current state. |
 | `status` | `string \| readonly string[]` | No | — | The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -14739,7 +14709,153 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
+
+# @j3w1/ui 5.0.0-alpha.0 — J3SheetViewer
+
+Theme 5.0.0-alpha.0 · Documents and media > Viewers
+
+[Documentation](https://j3w1.github.io/theme/components/j3sheetviewer/)
+
+Select cells or entire rows and columns in a read-only workbook.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { J3SheetViewer, type J3Sheet, type J3SheetSelection } from "@j3w1/ui";
+
+const active = ref("");
+const sheets: readonly J3Sheet[] = [
+  {
+    name: "Container Goods",
+    columns: ["SKU", "Description", "Supplier", "Cartons", "Unit (CNY)", "Total (CNY)", "Status"],
+    rows: [
+      ["NP-101", "Ceramic mug set 350 ml", "Tallowbox Packaging Co", 14, 420, 5880, "Confirmed"],
+      ["NP-102", "Display tray matte black", "Tallowbox Packaging Co", 10, 615, 6150, "Confirmed"],
+      ["NP-104", "Shelf bracket steel pair", "Larkspur Port Clearing", 18, 310.5, 5589, "Checking"],
+    ],
+  },
+  {
+    name: "FX Splits",
+    columns: ["Wire", "Date", "Sent (USD)", "Rate", "Received (CNY)"],
+    rows: [
+      ["W12", "Dec 14", 18400, 7.2485, 133372.4],
+      ["W14", "Dec 13", 4320.5, 7.241, 31284.74],
+    ],
+  },
+];
+
+function onSelect(selection: J3SheetSelection): void {
+  active.value = `${selection.sheet} ${selection.ref}`;
+}
+</script>
+
+<template>
+  <J3SheetViewer title="December container goods workbook.xlsx" :sheets="sheets" @select="onSelect" />
+  <p>Active cell: {{ active || "Container Goods A1" }}</p>
+</template>
+```
+
+## Usage
+
+Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.
+
+### Do and don't
+
+- Do: Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.
+- Don't: Avoid hiding essential information behind a hover action.
+
+### On phones
+
+Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.
+
+### Anatomy
+
+The formula bar names the selected cell. Row numbers and the first column stay visible while scrolling.
+
+## States
+
+- Multi-sheet workbook
+- Loading
+- Error
+
+## Keyboard
+
+The workbook is one tab stop where spreadsheet keys work: arrow keys move the active cell and Shift extends the selection, Ctrl or Cmd with an arrow goes to the sheet's edge, Home and End go to the first and last column (with Ctrl or Cmd, the first and last cell), Enter and Shift+Enter move down and up, Tab and Shift+Tab move across cells and rows, Ctrl or Cmd+A selects the whole sheet, Ctrl or Cmd+C copies the selection, F toggles full screen, and ? opens or closes the shortcuts sheet, a J3ShortcutsDialog that closes with Escape too and returns focus; while it is open the other keys do nothing. Tab past the last cell or Shift+Tab before the first leaves the grid, and so does Escape followed by Tab once full screen is left. Escape first leaves full screen, else it reduces a wider selection to the active cell. The copy buttons, the ? (Keyboard shortcuts) button, the Full screen button, the scroll viewport when the sheet overflows, and the J3Tabs sheet tabs are further tab stops. Keys pressed with Alt are left to the browser.
+
+## Accessibility
+
+Shows one sheet of a workbook as a read-only table with role grid, named by the sheet, with aria-selected on every cell. The card has role group, takes focus, is named by title, and points aria-activedescendant at the active cell while that cell is drawn. A press selects a cell and a drag a block; Shift extends the selection, Ctrl or Cmd adds a block, a column heading or row number selects its column or row, and the corner selects every cell. On touch a drag scrolls, and a press held for 420 ms shows two 44 px handles that change the selection. The line above the grid shows the active cell's address and value; the line below is a polite status with the count, sum and average. Copied text is tab-separated, holds the unformatted values, starts every line at the selection's first column, and quotes a value that holds a tab, a line break or a quotation mark. The column heading, the row numbers and the first column stay in place while the sheet scrolls. Numbers align right, show 4 decimals under a heading with rate in it and 2 under one with a currency code in brackets; a missing value shows a dash and an empty text stays blank. A sheet of more than 200 rows draws only the rows near the view, on one line each, and states its size with aria-rowcount and aria-rowindex. Selected cells fill color.v5.select and the active cell has a 1 px color.v5.active outline; in forced colours they use Highlight and HighlightText. Loading renders a two-line J3Skeleton, error a J3ErrorState whose button emits retry, and a workbook without sheets a J3EmptyState. The selectable prop sets text selection in the bar, the value line and the state messages; cells are selected as cells, never as text.
+
+## Focus ring
+
+- The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen): 1 px solid v5 focus red, 2 px outside its edge.
+- The Copy selection button: J3Button's ring.
+- The Copy sheet button: J3Button's ring.
+- The ? button, which opens the shortcuts sheet: J3Button's ring.
+- The Full screen button: J3Button's ring.
+- The grid's scroll viewport (when the sheet overflows): J3ScrollArea's ring.
+- The sheet tabs' one tab stop (when the workbook has two or more sheets): 1 px solid v5 focus red, 3 px inside its edge.
+
+## API
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Workbook"` | Heading for the content. |
+| `sheets` | `readonly J3Sheet[]` | No | — | Named sheets containing column labels and rows of values. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `selection: J3SheetSelection` | Returns the sheet name, active cell, raw value and selected ranges. |
+| `retry` | — | Emits the request to retry the operation. |
+
+## Tokens
+
+- `--color-v5-active`
+- `--color-v5-canvas`
+- `--color-v5-data-rule`
+- `--color-v5-focus`
+- `--color-v5-hairline`
+- `--color-v5-header-separator`
+- `--color-v5-heading`
+- `--color-v5-raised`
+- `--color-v5-rose`
+- `--color-v5-select`
+- `--color-v5-strip`
+- `--color-v5-structure`
+- `--color-v5-subtle`
+- `--color-v5-text`
+- `--color-v5-zebra`
+- `--font-weight-bold`
+- `--hair`
+- `--v5-size-hair`
+- `--v5-size-space-10`
+- `--v5-size-space-12`
+- `--v5-size-space-16`
+- `--v5-size-space-4`
+- `--v5-size-space-6`
+- `--v5-size-space-8`
+- `--v5-type-font-caption`
+- `--v5-type-font-ui`
+- `--v5-type-mono`
+
+## Related
+
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3TextViewer
 
@@ -14846,7 +14962,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--v5-size-gap`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
@@ -14864,7 +14979,7 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Code
 
@@ -14974,13 +15089,13 @@ Import from `@j3w1/ui`.
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Extra header content between the label and the tabs or actions. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `copy` | `value: string` | — |
+| `copy` | `value: string` | Emits the copied text when an inline value or the code block is copied. |
 | `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## Tokens
@@ -15022,6 +15137,22 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--color-v5-title-line`
 - `--font-weight-regular`
+- `--j3-code-foreground`
+- `--j3-code-token-changed`
+- `--j3-code-token-constant`
+- `--j3-code-token-deleted`
+- `--j3-code-token-function`
+- `--j3-code-token-inserted`
+- `--j3-code-token-keyword`
+- `--j3-code-token-link`
+- `--j3-code-token-operator`
+- `--j3-code-token-parameter`
+- `--j3-code-token-property`
+- `--j3-code-token-punctuation`
+- `--j3-code-token-string`
+- `--j3-code-token-string-expression`
+- `--j3-code-token-tag`
+- `--j3-code-token-type`
 - `--v5-motion-copy-hold`
 - `--v5-motion-motion-fast`
 - `--v5-size-hair`
@@ -15120,7 +15251,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `lines` | `readonly J3DiffLine[]` | No | — | Lines to display. |
 | `label` | `string` | No | `"Difference"` | Visible or accessible name of the control. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own. |
 | `split` | `boolean` | No | `false` | Show separate before and after columns with numbered rows. Narrow layouts stack the panes. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -15270,7 +15401,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Terminal"` | Visible or accessible name of the control. |
 | `height` | `number` | No | `240` | Height of the visible area in pixels. |
 | `cursor` | `boolean` | No | `false` | Show the insertion point at the prompt. |
-| `running` | `string` | No | — | — |
+| `running` | `string` | No | — | Name of the running command. When set, a moving progress line shows along the bottom edge. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -15408,12 +15539,12 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the text stays plain. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `rows` | `number` | No | `8` | Rows of content to show. |
-| `markers` | `J3CodeEditorMarkers` | No | — | — |
+| `markers` | `J3CodeEditorMarkers` | No | — | Gutter marks and underlines by line number, starting at 1: error, warning or info. |
 | `activeLine` | `number` | No | — | Line to highlight in the editor. |
 | `wrap` | `boolean` | No | `false` | Continue long lines on the next row. Off by default: lines stay whole and scroll sideways. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -15587,7 +15718,7 @@ Import from `@j3w1/ui`.
 | `replaceOpen` | `boolean` | No | `false` | Parent value for replaceOpen. |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — | Active search options. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
-| `incomplete` | `boolean` | No | `false` | — |
+| `incomplete` | `boolean` | No | `false` | Say that the search stopped early, so a zero count does not read as no results. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -16109,7 +16240,7 @@ Import from `@j3w1/ui`.
 | `sections` | `readonly J3SettingsSection[]` | No | — | Groups of settings and their controls. |
 | `activeSection` | `string` | No | — | Parent value for activeSection. |
 | `footerLink` | `J3SettingsFooterLink` | No | — | Destination placed below the navigation. |
-| `unsaved` | `number` | No | — | — |
+| `unsaved` | `number` | No | — | Number of changes waiting for Save. Above 0 a bar offers Reset and Save, and the browser warns before leaving. Omit it when changes apply at once. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -16123,7 +16254,7 @@ Import from `@j3w1/ui`.
 | `change` | `change: J3SettingsChange` | Fires when the user requests change. |
 | `action` | `row: J3SettingsAction` | Fires when the user requests action. |
 | `save` | — | Fires when the user requests save. |
-| `reset` | — | — |
+| `reset` | — | Fires when the user presses Reset. Discard the unsaved changes. |
 
 ## Tokens
 
@@ -16239,12 +16370,12 @@ Import from `@j3w1/ui/docs`.
 | --- | --- | --- | --- | --- |
 | `playground` | `string` | No | — | Local route to the interactive example. |
 | `code` | `string` | No | — | Plain Vue source. |
-| `lang` | `string` | No | `"vue"` | — |
-| `tabs` | `readonly J3CodeTab[]` | No | — | — |
+| `lang` | `string` | No | `"vue"` | Grammar of the source block. The default is vue. |
+| `tabs` | `readonly J3CodeTab[]` | No | — | Source sections, such as Script and Template, each with a label and text. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |
-| `highlights` | `readonly number[]` | No | — | — |
-| `copyable` | `boolean` | No | `true` | — |
+| `highlights` | `readonly number[]` | No | — | Line numbers to highlight in the source, starting at 1. |
+| `copyable` | `boolean` | No | `true` | Set false to remove the copy button from the source. |
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `expanded` | `boolean` | No | `false` | Show the code initially. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -16555,7 +16686,7 @@ Tab reaches Copy page as Markdown, View as Markdown (or View page), and when pre
 
 ## Accessibility
 
-Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel="noopener noreferrer" and visually hidden " (opens in a new tab)" text in both wide and narrow layouts, with the external arrow glyph shown on wide links), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to "Copy Markdown", "Read Markdown" and "Playground" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Composes J3CopyButton (24 px framed chip with show-label), a secondary J3Button toggle carrying aria-pressed for Markdown view (emitting toggle with the next boolean state and syncing with the markdown prop), an optional Edit on GitHub anchor and an optional Open in Playground anchor both validated against raw C0/C1 control characters, network paths and the shared safe URL allowlist (omitted when refused; external http(s) destinations open in a new tab with rel="noopener noreferrer" and visually hidden " (opens in a new tab)" text in both wide and narrow layouts, with the external arrow), and a 24 x 24 px More page actions J3Menu revealed under @container page-actions (max-width: 540px). On coarse pointers (pointer: coarse), labels shorten to "Copy Markdown", "Read Markdown" and "Playground" while keeping Copy and Read visible. Reduced motion suppresses chip colour and border transitions. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -16579,7 +16710,7 @@ Import from `@j3w1/ui/docs`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `toggle` | `markdown: boolean` | Fires when the user requests toggle. |
-| `copy` | `text: string` | — |
+| `copy` | `text: string` | Emits the page text after it is copied as Markdown. |
 
 ## Tokens
 
@@ -16679,7 +16810,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `wide` | `boolean` | No | `false` | — |
+| `wide` | `boolean` | No | `false` | Add the j3-docs-layout--wide class for the page’s own wide styles. The layout itself does not change. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -16799,7 +16930,6 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-rose`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`
@@ -17177,7 +17307,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | — |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | Choose note, tip, warning, danger or error. It sets the tone, the default glyph and the default title. |
 | `title` | `string` | No | — | Optional heading. |
 | `text` | `string` | No | — | Message body. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -17444,15 +17574,22 @@ Keep a scannable group of records and its actions together.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Panel } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Button, J3ListRow, J3Panel } from "@j3w1/ui";
+
+const last = ref("");
 </script>
 
 <template>
-  <J3Panel title="Packing list" description="12 cartons" :height="120" scroll-key="packing-list">
-    <template #actions><J3Button>Refresh</J3Button></template>
-    <p v-for="n in 12" :key="n">Carton {{ n }} packed and labelled.</p>
-    <template #footer><J3Button>Review</J3Button></template>
-  </J3Panel>
+  <!-- One root keeps the empty status line from taking space. -->
+  <div>
+    <J3Panel title="Packing list" :count="5">
+      <J3ListRow title="Labels" value="18" />
+      <J3ListRow title="Receipts" value="8" />
+      <template #footer><J3Button @click="last = 'Marked for review'">Review</J3Button></template>
+    </J3Panel>
+    <small role="status">{{ last }}</small>
+  </div>
 </template>
 ```
 
@@ -17548,17 +17685,13 @@ Separate a small, self-contained summary from its surroundings.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Card, J3Grid } from "@j3w1/ui";
+import { J3Card, J3Grid } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="220">
-    <J3Card title="Shipment 4471">Cleared customs on Friday.</J3Card>
-    <J3Card title="All shipments" href="#usage">Open the shipment list.</J3Card>
-    <J3Card title="Delivery" loading>
-      <template #actions><J3Button>Show result</J3Button></template>
-      Delivery window confirmed.
-    </J3Card>
+  <J3Grid :min="200">
+    <J3Card title="Static card (no hover)">Holds grouped information or a J3Stat strip without pretending to be clickable.</J3Card>
+    <J3Card title="Clickable card" href="#main">Open the Components index</J3Card>
   </J3Grid>
 </template>
 ```
@@ -17666,28 +17799,23 @@ Navigate a set of destinations with one current item.
 import { ref } from "vue";
 import { J3SidebarNav, type J3SidebarNavGroup, type J3SidebarNavValue } from "@j3w1/ui";
 
-const page = ref<J3SidebarNavValue>("overview");
-const view = ref<J3SidebarNavValue>("Labels");
+const page = ref<J3SidebarNavValue>("Overview");
 const sections: J3SidebarNavGroup[] = [
   {
-    id: "workspace", label: "Workspace", icon: "folder", items: [
+    id: "work", label: "Workspace", icon: "folder", items: [
       { caption: "Reports" },
-      { label: "Overview", value: "overview", href: "#usage" },
-      { label: "Releases", value: "releases", href: "#examples", count: 3 },
-      { label: "Billing", value: "billing", disabled: true },
+      { label: "Overview", value: "Overview" },
+      { label: "Releases", value: "Releases", count: 3 },
+      { label: "Billing", value: "Billing", disabled: true },
     ],
   },
-  { id: "settings", label: "Settings", items: [{ label: "Profile", value: "profile", href: "#api" }] },
+  { id: "account", label: "Settings", open: false, items: ["Profile", "Keys"] },
 ];
 </script>
 
 <template>
-  <div>
-    <!-- Groups: give the nav a height to scroll it; scrollKey keeps its place per history entry. -->
-    <J3SidebarNav v-model="page" label="Workspace" :groups="sections" scroll-key="workspace/sidebar" style="height: 240px" />
-    <!-- A flat list of views. -->
-    <J3SidebarNav v-model="view" label="Project" :items="['Labels', 'Orders', 'Receipts']" />
-  </div>
+  <!-- Give a long nav a height to scroll it, and a scroll-key to keep its place per history entry. -->
+  <J3SidebarNav v-model="page" label="Workspace" :groups="sections" />
 </template>
 ```
 
@@ -17721,7 +17849,7 @@ Tab moves through every visible item and group title in order; there is no rovin
 
 ## Accessibility
 
-A nav landmark named by label ("Pages" when unset). The first item matching the current value has aria-current="page". Items with an href are real links (an absolute http or https link opens in a new tab; a refused URL, such as javascript:, makes the item a button). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), an item with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; without a router, a safe string to renders a native anchor while an unsafe string or object location renders a button (object locations warn in development); href wins when both href and to are given. Other items are native buttons. Group titles follow the disclosure-navigation pattern: native buttons with aria-expanded and aria-controls naming their rows, which are hidden while closed. Choosing an item updates v-model (unbound, the nav keeps its own current item; clearing a bound v-model leaves no item current) and then emits select with the original item; a disabled item does nothing, and a link opened with a modifier key stays native and changes nothing. A top-level group starts open and a nested one closed unless its open says otherwise, and the current item's branch opens when its branch changes. The item slot replaces an item's content. The look is v1.38's final computed cascade, measured in Chromium. A flat list (items) is at least 168 px wide and as wide as its widest row, in a 1 px v5 track frame on the v5 canvas with 6 px above and below; rows are 24 px, 12 px text on an 18 px line in v5 text, 26 px from the start and 10 px from the end. The current row is v5 heading 700 on the v5 hover lift, a hovered row takes the same lift in v5 heading 400, and a disabled row fades to v5.state.disabled-opacity with no lift (A31). Under a coarse pointer (phones) the rows sit 4 px apart, as v1.38 places them; no size changes. A list of groups has 8 px above and 16 px below and 4 px under each group, with 28 px rows: a title in v5 rose 700 at 11.5 px (v5.type.font-ui) with an optional 12 px icon in v5 active, a count in v5 subtle at 11 px and a 12 px solid arrow, v5 muted while closed and v5 active turned a quarter while open (a nested title starts with its arrow, always v5 active, 28 px in); items 32 px in (48 px in a nested group) with an optional icon and count; captions in v5 subtle 700 at 10 px upper case with 0.1em tracking. The arrow turns over v5.motion-fast, at once under reduced motion, and mirrors right to left. Hover and press lift any row to v5 hover in v5 heading. The keyboard focus ring is 1 px solid v5 focus, 2 px outside a flat row and 3 px inside a grouped row or title. Only a list of groups scrolls (give the nav or its container a height): through v-j3-scroll, with the j3w1 bar. Memory is by scrollKey only (A8): with one, the scroll position is kept per history entry under that key and restored on Back, Forward and reload, through the same memory and key rules as J3ScrollArea and J3Panel, one mounted holder per key. Open groups are not stored: they last while the nav is mounted, and a new mount starts from the defaults with the current item's branch open; keeping them per history entry is tracked in #452 (J3SidebarNav per-entry memory journeys). Without a remembered position a new page or deep link brings the current item into view by the smallest scroll (A142). When colours are forced, the current row is Highlight with HighlightText and the arrows are ButtonText. Not yet ported from v1.38: a flat item's count, which v1.38 draws as a badge pill and waits for J3Badge (C3); v1.38's memoryKey and remember props: scrollKey replaces them for the scroll position, and open groups wait for #452. Selection follows the provider and defaults to off for chrome.
+A nav landmark named by label ("Pages" when unset). The first item matching the current value has aria-current="page". Items with an href are real links (an absolute http or https link opens in a new tab, draws the external arrow right after the label and adds " (opens in a new tab)" to the name, also around an item slot; a refused URL, such as javascript:, makes the item a button). Items also accept a vue-router to location without importing vue-router: when the app installs $router (globalProperties.$router), an item with to renders an anchor whose href comes from router.resolve(to).href, and a plain unmodified left click prevents the default and calls router.push(to) while modified clicks stay native; without a router, a safe string to renders a native anchor while an unsafe string or object location renders a button (object locations warn in development); href wins when both href and to are given. Other items are native buttons. Group titles follow the disclosure-navigation pattern: native buttons with aria-expanded and aria-controls naming their rows, which are hidden while closed. Choosing an item updates v-model (unbound, the nav keeps its own current item; clearing a bound v-model leaves no item current) and then emits select with the original item; a disabled item does nothing, and a link opened with a modifier key stays native and changes nothing. A top-level group starts open and a nested one closed unless its open says otherwise, and the current item's branch opens when its branch changes. The item slot replaces an item's content. The look is v1.38's final computed cascade, measured in Chromium. A flat list (items) is at least 168 px wide and as wide as its widest row, in a 1 px v5 track frame on the v5 canvas with 6 px above and below; rows are 24 px, 12 px text on an 18 px line in v5 text, 26 px from the start and 10 px from the end. The current row is v5 heading 700 on the v5 hover lift, a hovered row takes the same lift in v5 heading 400, and a disabled row fades to v5.state.disabled-opacity with no lift (A31). Under a coarse pointer (phones) the rows sit 4 px apart, as v1.38 places them; no size changes. A list of groups has 8 px above and 16 px below and 4 px under each group, with 28 px rows: a title in v5 rose 700 at 11.5 px (v5.type.font-ui) with an optional 12 px icon in v5 active, a count in v5 subtle at 11 px and a 12 px solid arrow, v5 muted while closed and v5 active turned a quarter while open (a nested title starts with its arrow, always v5 active, 28 px in); items 32 px in (48 px in a nested group) with an optional icon and count; captions in v5 subtle 700 at 10 px upper case with 0.1em tracking. The arrow turns over v5.motion-fast, at once under reduced motion, and mirrors right to left. Hover and press lift any row to v5 hover in v5 heading. The keyboard focus ring is 1 px solid v5 focus, 2 px outside a flat row and 3 px inside a grouped row or title. Only a list of groups scrolls (give the nav or its container a height): through v-j3-scroll, with the j3w1 bar. Memory is by scrollKey only (A8): with one, the scroll position is kept per history entry under that key and restored on Back, Forward and reload, through the same memory and key rules as J3ScrollArea and J3Panel, one mounted holder per key. Open groups are not stored: they last while the nav is mounted, and a new mount starts from the defaults with the current item's branch open; keeping them per history entry is tracked in #452 (J3SidebarNav per-entry memory journeys). Without a remembered position a new page or deep link brings the current item into view by the smallest scroll (A142). When colours are forced, the current row is Highlight with HighlightText and the arrows are ButtonText. Not yet ported from v1.38: a flat item's count, which v1.38 draws as a badge pill and waits for J3Badge (C3); v1.38's memoryKey and remember props: scrollKey replaces them for the scroll position, and open groups wait for #452. Selection follows the provider and defaults to off for chrome.
 
 ## Focus ring
 
@@ -17767,6 +17895,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`
 - `--v5-size-hair`
+- `--v5-size-link-icon-gap`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
 - `--v5-size-space-24`
@@ -18053,20 +18182,17 @@ Collect related tools in one keyboard group.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Cluster, J3Provider, J3Toolbar } from "@j3w1/ui";
+import { J3Cluster, J3LoadingIndicator, J3Toolbar, type J3ToolbarItem } from "@j3w1/ui";
 
-const view = ref<string | number>("List");
-const busy = ref(false);
-const items = ["List", "Grid", "Whitespace"];
+const view = ref<string | number>("Whitespace");
+const items: J3ToolbarItem[] = ["Undo", { label: "Redo", disabled: true }, "Wrap", "Whitespace"];
 </script>
 
 <template>
-  <J3Provider>
-    <J3Cluster>
-      <J3Toolbar v-model="view" label="View tools" :items="items" />
-      <J3Button :loading="busy" @click="busy = !busy">Save</J3Button>
-    </J3Cluster>
-  </J3Provider>
+  <J3Cluster :gap="8">
+    <J3Toolbar v-model="view" label="Editor" :items="items" />
+    <J3LoadingIndicator label="Saving" />
+  </J3Cluster>
 </template>
 ```
 
@@ -18304,7 +18430,9 @@ import { J3Button, J3Kbd, J3ShortcutsDialog, type J3Shortcut } from "@j3w1/ui";
 const visible = ref(false);
 
 const shortcuts: J3Shortcut[] = [
+  { label: "Keyboard shortcuts", keys: ["?"] },
   { label: "Open command palette", keys: ["Ctrl", "K"] },
+  { label: "Find in editor", keys: ["Ctrl", "F"] },
   { label: "Save active panel", keys: ["Ctrl", "S"] },
   { label: "Dismiss overlay", keys: ["Esc"] },
 ];
@@ -18483,7 +18611,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | — |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Replace the built-in bubble of each message. Receives message and position. |
 | `empty` | — | Message shown when there are no records. |
 
 | Event | Payload | Description |
@@ -18622,7 +18750,7 @@ Import from `@j3w1/ui`.
 | `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — | Current interaction or workflow state. |
 | `image` | `string` | No | — | Source of the displayed image. |
 | `images` | `readonly string[]` | No | — | Image sources in display order. |
-| `media` | `readonly string[]` | No | — | — |
+| `media` | `readonly string[]` | No | — | Another name for images, read when images is empty. |
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `translation` | `string` | No | — | Translated message below the original. |
 | `lang` | `string` | No | — | Language of the supplied content. |
@@ -18632,7 +18760,7 @@ Import from `@j3w1/ui`.
 | `quote` | `J3MessageQuote` | No | — | Earlier message shown above the reply. |
 | `reactions` | `readonly J3MessageReaction[]` | No | — | Reactions attached to the message. |
 | `file` | `string` | No | — | Attached file name or record. |
-| `size` | `string` | No | — | — |
+| `size` | `string` | No | — | File size shown beside the attached file, as text. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `link` | `J3MessageLink` | No | — | Destination or preview attached to this item. |
 | `forward` | `boolean` | No | `false` | Allow forwarding the message. |
@@ -18680,6 +18808,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-bubble`
 - `--v5-size-chip-height`
 - `--v5-size-control-height`
+- `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-joined`
 - `--v5-size-link-icon-gap`
@@ -18950,7 +19079,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `modelModifiers` | `{ trim?: boolean }` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect. |
 | `label` | `string` | No | — | Accessible name of the reply field. |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
 | `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |

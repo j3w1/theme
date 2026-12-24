@@ -8,6 +8,7 @@ import {
   type J3ChatRowSlots,
 } from "../metadata/chat-row";
 import { matchRuns } from "../metadata/display";
+import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { CHAT_MEDIA_MAP, chatInitials, countText, senderColour, unreadText } from "../primitives/messages";
 import { useRowActions } from "../primitives/row";
 import { linkAttrs } from "../primitives/row-url";
@@ -66,6 +67,8 @@ const previewText = computed(() =>
 );
 
 const safeLink = computed(() => (props.href && !props.disabled ? linkAttrs(props.href) : null));
+// Spoken with the name, because the row draws no arrow.
+const newTabText = computed(() => (safeLink.value?.target ? EXTERNAL_LINK_SUFFIX : ""));
 const hitTag = computed(() => (safeLink.value ? "a" : "button"));
 
 const avatarInk = computed(() => (props.avatar ? undefined : senderColour(displayName.value)));
@@ -172,7 +175,7 @@ function onTouchcancel(): void {
       :rel="safeLink?.rel"
       :type="safeLink ? undefined : 'button'"
       :disabled="safeLink ? undefined : disabled"
-      :aria-label="archivedLabel"
+      :aria-label="archivedLabel + newTabText"
       @click="onHitClick"
     >
       <span class="j3-chat-row-avatar j3-chat-row-avatar--archive">
@@ -209,7 +212,7 @@ function onTouchcancel(): void {
       :type="safeLink ? undefined : 'button'"
       :disabled="safeLink ? undefined : disabled"
       :aria-current="isSelected ? 'true' : undefined"
-      :aria-label="hasSlottedName() ? undefined : rowLabel || undefined"
+      :aria-label="hasSlottedName() || !rowLabel ? undefined : rowLabel + newTabText"
       :aria-labelledby="hasSlottedName() ? [rowId + '-name', rowId + '-preview', rowId + '-status'].join(' ') : undefined"
       @click="onHitClick"
     >
@@ -326,7 +329,7 @@ function onTouchcancel(): void {
           </span>
         </span>
       </span>
-      <span v-if="hasSlottedName()" :id="rowId + '-status'" hidden>{{ rowStatus }}</span>
+      <span v-if="hasSlottedName()" :id="rowId + '-status'" hidden>{{ rowStatus + newTabText }}</span>
     </component>
 
     <J3Button
