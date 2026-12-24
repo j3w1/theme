@@ -173,7 +173,9 @@ function buildDisplacementRemap(
 }
 
 function recomputeRowIdentity(): void {
-  const rows = sourceRows.value;
+  // Empty entries in the list are skipped.
+  const sourceIndexes: number[] = [];
+  const rows = sourceRows.value.filter((row, i) => row && sourceIndexes.push(i));
   const rowKeyProp = rowKeyName.value;
   const currentSelected = props.selected ?? [];
   const prevState = rowIdentity.value;
@@ -240,7 +242,8 @@ function recomputeRowIdentity(): void {
   // Pass 3: allocate non-colliding fallback keys for remaining keyless rows (new or displaced).
   let nextFallback = 0;
   const currentKeyByRow = new Map<J3TableRow, J3TableRowKey>();
-  const entries: IndexedTableRow[] = rows.map((row, sourceIndex) => {
+  const entries: IndexedTableRow[] = rows.map((row, i) => {
+    const sourceIndex = sourceIndexes[i]!;
     const raw = toRaw(row);
     const explicit = row[rowKeyProp];
     if (typeof explicit === "string" || typeof explicit === "number") {
@@ -641,7 +644,7 @@ function onFocusout(): void {
 
 // An update can move the focused control, which drops its focus, or remove it. Give focus back to a moved control with
 // its text selection; when a row or its action is gone, hand focus to the toolbar. Focus that went elsewhere stays there.
-let focused: { el: HTMLElement; inBody: boolean; caret: Parameters<HTMLInputElement["setSelectionRange"]> | null } | null = null;
+let focused: { el: HTMLElement; inBody: boolean; value: string | undefined; caret: Parameters<HTMLInputElement["setSelectionRange"]> | null } | null = null;
 onBeforeUpdate(() => {
   const el = document.activeElement as HTMLElement | null;
   const table = ownTable();
@@ -650,13 +653,21 @@ onBeforeUpdate(() => {
   focused = {
     el,
     inBody: Boolean(table.tBodies[0]?.contains(el)),
+    value: (el as HTMLInputElement).value,
     caret: typeof start === "number" ? [start, end, direction ?? undefined] : null,
   };
 });
 function restoreFocus(): void {
   const last = focused;
   focused = null;
-  if (!last || document.activeElement !== document.body) return;
+  if (!last) return;
+  const { value, selectionStart } = last.el as HTMLInputElement;
+  if (document.activeElement === last.el && last.caret && value !== last.value &&
+    selectionStart === value.length && last.caret[0] !== last.value?.length) {
+    // The browser moves the caret to the end when the parent sets a new value.
+    (last.el as HTMLInputElement).setSelectionRange(...last.caret);
+  }
+  if (document.activeElement !== document.body) return;
   if (last.el.isConnected) {
     last.el.focus({ preventScroll: true });
     if (last.caret) (last.el as HTMLInputElement).setSelectionRange(...last.caret);

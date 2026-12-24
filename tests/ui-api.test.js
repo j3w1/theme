@@ -80,6 +80,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3DocumentGallery",
     "J3DocumentCard",
     "J3FileBrowser",
+    "J3DocumentViewer",
     "J3ImageViewer",
     "J3Lightbox",
     "J3RemoteFrame",
