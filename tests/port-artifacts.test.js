@@ -73,7 +73,8 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
     if (port.format === "chatgpt-appearance") {
       const built = JSON.parse(text);
       const tokens = resolved.profiles[port.profile].tokens;
-      const value = (role) => tokens[role].value.hex?.toLowerCase() ?? `${tokens[role].value.value} px`;
+      const px = ({ value: size, unit }) => `${unit === "rem" ? size * 16 : size} px`; // 5.0 type sizes are rem
+      const value = (role) => tokens[role].value.hex?.toLowerCase() ?? px(tokens[role].value);
       const roleOf = (setting) => Object.entries(entry.mapping.mappings).filter(([, keys]) => keys.some((k) => k === setting || k.startsWith(`${setting} (`))).map(([role]) => role);
       for (const preset of built.presets) {
         for (const row of preset.settings.filter((r) => r.source !== "calibration")) {

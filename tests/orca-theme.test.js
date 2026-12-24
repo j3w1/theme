@@ -32,7 +32,7 @@ test("Orca app, syntax, terminal and legacy palette carry every mapped role exac
   for (const [role, keys] of Object.entries(mapping.mappings)) for (const key of keys) {
     assert.ok(!expected.has(key), `${key} is mapped once`);
     const css = tokens[role].css;
-    expected.set(key, key === "font-family" ? css.split(",")[0].trim().replace(/^"|"$/g, "") : key === "font-size" ? css.replace(/px$/, "") : css);
+    expected.set(key, key === "font-family" ? css.split(",")[0].trim().replace(/^"|"$/g, "") : key === "font-size" ? String(/rem$/.test(css) ? Number.parseFloat(css) * 16 : Number.parseFloat(css)) : css);
   }
   assert.deepEqual([...actual].sort(), [...expected].sort());
 });
