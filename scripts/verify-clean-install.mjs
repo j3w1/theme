@@ -574,7 +574,7 @@ export default defineConfig({
 </script>
 
 <template>
-  <J3Provider time-zone="America/Lima">
+  <J3Provider time-zone="America/Lima" selectable>
     <J3Stack :gap="4">
       <J3Cluster justify="end">
         <J3Icon name="incoming" brand :size="18" />
@@ -1797,7 +1797,7 @@ async function verifyRealBrowserMount(distDir) {
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--density-control-height").trim());
     assert.equal(comfortableHeight, "24px", "data-density=comfortable is removed and must stay compact");
 
-    // Verify nested provider in GlobalUsage inherited selectable=true.
+    // GlobalUsage's nested provider asks for selectable text, and that reaches its buttons (#714).
     const globalButton = page.locator('[data-test="comfortable-zone"] button.j3-button').first();
     assert.equal(await globalButton.getAttribute("data-j3-selectable"), "true");
 
