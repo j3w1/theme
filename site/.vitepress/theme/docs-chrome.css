@@ -142,7 +142,7 @@ body {
   flex: none;
 }
 
-/* v1.38 draws the 12.25 px mark inside a 14 px box, so it starts between two pixels. */
+/* v1.38 draws the mark's 16-unit box at 14 px. Ours has 14 units, so 14 x 14/16 = 12.25 px, inside the same 14 px box. */
 .docs-github-link svg {
   box-sizing: border-box;
   padding: 0.875px;
