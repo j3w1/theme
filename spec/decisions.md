@@ -88,6 +88,7 @@ ordered by topic.
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
 | D-084 | color.v5.document-page | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A195) |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
+| D-091 | color.v5.diff-word-add-shared, diff-word-remove-shared | accepted | 2026-12-24 | owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310) |
 
 ### Typography and density
 
@@ -1728,3 +1729,11 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** Rule 7 of the 5.0 plan: "One density: compact. `data-density="comfortable"` is removed". The approved v1.38 (decision 236) says "never reintroduce data-density="comfortable"" (`design/docs-site-v1.38.html:23940`). Analyst A266 found the mode still in the package and asked for its removal before the release. Supersedes D-009 and D-038 in part.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266).
+
+## D-091 color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared
+
+**Decision.** `color.v5.diff-word-add-shared` = `#2c6540` (was `color.diff.added.shared-word`) and `color.v5.diff-word-remove-shared` = `#953d46` (was `color.diff.removed.shared-word`). Only Claude Code's `diffAddedWord` and `diffRemovedWord` use them, because that host draws one key both as text on black and as the fill behind text. Every other changed-word fill uses `color.v5.diff-word-add` (D-067) or `color.v5.diff-word-remove` (D-068), which reach only about 2.6:1 and 2.0:1 as text on black. The values and the contrast limits are those of D-041, about 3:1 on black and beneath ordinary text; this adds no new waiver.
+
+**Why.** The 4.x roles are being removed (#746), and the values were already chosen in D-041. A changed value, or a second app that uses these roles, needs its own approval.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310).

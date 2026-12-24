@@ -10817,6 +10817,54 @@
             "decisionIds": []
           }
         },
+        "color.v5.diff-word-add-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.3961,
+              0.251
+            ],
+            "alpha": 1,
+            "hex": "#2c6540"
+          },
+          "css": "#2c6540",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-remove-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2392,
+              0.2745
+            ],
+            "alpha": 1,
+            "hex": "#953d46"
+          },
+          "css": "#953d46",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.document-page": {
           "type": "color",
           "value": {
@@ -26252,6 +26300,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-083",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-add-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.3961,
+              0.251
+            ],
+            "alpha": 1,
+            "hex": "#2c6540"
+          },
+          "css": "#2c6540",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-remove-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2392,
+              0.2745
+            ],
+            "alpha": 1,
+            "hex": "#953d46"
+          },
+          "css": "#953d46",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -41769,6 +41865,54 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-083",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-add-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1725,
+              0.3961,
+              0.251
+            ],
+            "alpha": 1,
+            "hex": "#2c6540"
+          },
+          "css": "#2c6540",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-add-shared (#2c6540): changed words in an added diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-add (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.diff-word-remove-shared": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2392,
+              0.2745
+            ],
+            "alpha": 1,
+            "hex": "#953d46"
+          },
+          "css": "#953d46",
+          "aliasOf": null,
+          "description": "Theme 5.0 colour role diff-word-remove-shared (#953d46): changed words in a removed diff line where a host uses one key as text on black and as the fill behind text, as Claude Code does. Everything else uses color.v5.diff-word-remove (D-091).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-091",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

@@ -131,7 +131,7 @@
       },
       {
         "key": "split-divider-color",
-        "token": "color.border.divider"
+        "token": "color.v5.line"
       },
       {
         "key": "font-family",
@@ -140,7 +140,7 @@
       },
       {
         "key": "font-size",
-        "token": "font.size.terminal",
+        "token": "v5.type.font-panel",
         "preference": "terminalFontSize"
       }
     ]
@@ -172,17 +172,17 @@
     },
     "settings": {
       "terminalDividerColorDark": {
-        "token": "color.border.divider"
+        "token": "color.v5.line"
       },
       "terminalDividerColorLight": {
-        "token": "color.border.divider"
+        "token": "color.v5.line"
       },
       "terminalFontFamily": {
         "token": "v5.type.mono",
         "pick": "first"
       },
       "terminalFontSize": {
-        "token": "font.size.terminal",
+        "token": "v5.type.font-panel",
         "preference": "terminalFontSize"
       },
       "terminalMinimumContrastRatio": {
@@ -243,7 +243,7 @@
       "component": "terminal",
       "target": "current line",
       "kind": "unsupported",
-      "specValue": "color.code.current-line",
+      "specValue": "color.v5.hover",
       "applied": null,
       "reason": "xterm.js has no cursor-line fill."
     },
@@ -251,7 +251,7 @@
       "component": "terminal",
       "target": "font size",
       "kind": "host-rule",
-      "specValue": "font.size.terminal",
+      "specValue": "v5.type.font-panel",
       "applied": "the Orca terminal font size already set on the machine, carried into the Ghostty block (none when the machine has none); the kit never sets or restores it",
       "reason": "Hosts keep the user's chosen size (spec/foundations.md, Typography)."
     },

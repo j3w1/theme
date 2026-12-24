@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 const colorRole = z.string().regex(/^color\.[a-z0-9.-]+$/);
-const sizeRole = z.string().regex(/^font\.size\.[a-z0-9.-]+$/);
+const sizeRole = z.string().regex(/^v5\.type\.font-[a-z0-9-]+$/);
 const hex = z.string().regex(/^#[0-9a-f]{6}$/);
 const anyHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 

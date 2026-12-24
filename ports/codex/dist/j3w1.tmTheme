@@ -28,7 +28,7 @@
 				<key>gutterForeground</key>
 				<string>#bd787d</string>
 				<key>findHighlight</key>
-				<string>#630f0d</string>
+				<string>#503b10</string>
 			</dict>
 		</dict>
 		<dict>
@@ -280,7 +280,7 @@
 			<key>settings</key>
 			<dict>
 				<key>background</key>
-				<string>#0f1a0e</string>
+				<string>#0f2a17</string>
 			</dict>
 		</dict>
 		<dict>
@@ -291,7 +291,7 @@
 			<key>settings</key>
 			<dict>
 				<key>background</key>
-				<string>#2b0e0d</string>
+				<string>#3a1110</string>
 			</dict>
 		</dict>
 		<dict>
@@ -304,7 +304,7 @@
 				<key>foreground</key>
 				<string>#e5c07b</string>
 				<key>background</key>
-				<string>#1f1a0c</string>
+				<string>#2a2210</string>
 			</dict>
 		</dict>
 		<dict>
