@@ -258,6 +258,51 @@ test("J3SheetViewer lines up the frozen columns of a long sheet and keeps its co
   expect(separator).toEqual(["3px", "rgba(0, 0, 0, 0)", true]);
 });
 
+test("J3SheetViewer keeps the column widths of a long sheet for text past the limit, by mouse and by touch", verification({
+  component, category: "rendering",
+  states: ["long-sheet", "scrolled"], variants: ["10000-rows", "fine-pointer", "coarse-pointer", "text-scale-2"],
+  note: "Chromium heading widths of a 10,000-row sheet at text sizes 1 and 2 with a mouse and with touch emulation at 412 px: the same at the top, where a 63-character description is drawn, and at the last, longest row reference.",
+}), async ({ browser }) => {
+  for (const [pointer, options] of [["mouse", {}], ["touch", { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }]]) {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    try {
+      const { root, view, cell } = await sheet(page, "sheet-long");
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(pointer === "touch");
+      for (const scale of ["100%", "200%"]) {
+        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, scale);
+        const widths = async row => {
+          await view.evaluate((el, part) => { el.scrollTop = part * (el.scrollHeight - el.clientHeight); }, row / 9999);
+          await expect(cell(row, 1)).toBeAttached();
+          return root.locator("thead th").evaluateAll(all => all.map(el => el.getBoundingClientRect().width));
+        };
+        const top = await widths(0);
+        // Soft, so one run shows each pointer and text size.
+        expect.soft(await widths(8000), `long text, ${pointer} at ${scale}`).toEqual(top);
+        expect.soft(await widths(9999), `last reference, ${pointer} at ${scale}`).toEqual(top);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("J3SheetViewer shows three-digit row numbers in full at text size 2", verification({
+  component, category: "rendering",
+  states: ["scrolled"], variants: ["150-rows", "text-scale-2"],
+  note: "Chromium text box of row number 150 against its cell at text size 2.",
+}), async ({ page }) => {
+  const { root, view } = await sheet(page, "sheet-hundreds");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await view.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const [text, box] = await root.locator('tr[data-row="149"] th').evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [range.getBoundingClientRect().right, el.getBoundingClientRect().right];
+  });
+  expect(text).toBeLessThanOrEqual(box);
+});
+
 test("J3SheetViewer works by touch: a drag scrolls, a long press shows handles that extend", verification({
   component, category: "rendering",
   states: ["tap", "scroll", "long-press", "handles"], variants: ["coarse-pointer"],

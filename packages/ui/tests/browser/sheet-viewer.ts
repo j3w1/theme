@@ -3,12 +3,12 @@ import UI, { J3Provider, J3SheetViewer, type J3Sheet, type J3SheetSelection } fr
 // @ts-expect-error The parity descriptions are plain JavaScript without types.
 import parity from "../parity/j3sheetviewer.mjs";
 
-// The inventory workbook, a 10,000-row sheet with one long description far down, and the loading, error and empty states.
+// The inventory workbook, a 10,000-row sheet with two long descriptions far down, a 150-row sheet, and the loading, error and empty states.
 const { title, sheets } = (parity.states["multi-sheet-workbook"] as { props: { title: string; sheets: J3Sheet[] } }).props;
 const long: J3Sheet[] = [{
   name: "Ledger",
   columns: ["Ref", "Description", "Party", "Qty", "Amount (USD)", "Rate"],
-  rows: Array.from({ length: 10_000 }, (_, i) => [`L-${i + 1}`, i === 6000 ? "Reinforced export carton, 40 × 30 cm" : `Line item ${i + 1}`, "North Pier Logistics", i % 40, i * 1.25, 7.2485]),
+  rows: Array.from({ length: 10_000 }, (_, i) => [`L-${i + 1}`, i === 6000 ? "Reinforced export carton, 40 × 30 cm" : i === 8000 ? "Reinforced export carton with moisture barrier and corner posts" : `Line item ${i + 1}`, "North Pier Logistics", i % 40, i * 1.25, 7.2485]),
 }];
 
 const Fixture = defineComponent({
@@ -24,6 +24,7 @@ const Fixture = defineComponent({
       h("output", { id: "sheet-selected" }, selected.value),
       h("button", { id: "after" }, "After"),
       h(J3SheetViewer, { id: "sheet-long", title: "Ledger.xlsx", sheets: long }),
+      h(J3SheetViewer, { id: "sheet-hundreds", title: "Rows.xlsx", sheets: [{ name: "Rows", columns: ["Ref"], rows: Array.from({ length: 150 }, (_, i) => [i + 1]) }] }),
       h(J3SheetViewer, { id: "sheet-loading", loading: true }),
       h(J3SheetViewer, { id: "sheet-error", error: "Spreadsheet preview failed.", onRetry: () => { retried.value++; } }),
       h("output", { id: "sheet-retried" }, String(retried.value)),

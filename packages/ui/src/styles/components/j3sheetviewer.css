@@ -196,9 +196,10 @@
   .j3-sheet-viewer-handle[data-edge="start"] { top: -16px; left: -16px; }
   .j3-sheet-viewer-handle[data-edge="end"] { right: -16px; bottom: -16px; }
 
-  /* Long sheets draw only the rows near the view, so every row keeps one line and one height. */
+  /* Long sheets draw only the rows near the view, so every row keeps one line and one height, and no cell grows past the
+     width its heading reserves (columnWidths: up to 40 characters). */
   .j3-sheet-viewer-table.j3-sheet-viewer-table--long :is(th, td):nth-child(n) { white-space: nowrap; }
-  .j3-sheet-viewer-table--long tr > :nth-child(n + 2) { min-width: var(--_j3-sheet-column, 0); max-width: 44ch; overflow: hidden; text-overflow: ellipsis; }
+  .j3-sheet-viewer-table--long tr > :nth-child(n + 2) { min-width: var(--_j3-sheet-column, 0); max-width: calc(40 * var(--_j3-sheet-ch) + 17px); overflow: hidden; text-overflow: ellipsis; }
   .j3-sheet-viewer-table .j3-sheet-viewer-gap > td { position: static; min-width: 0; max-width: none; padding: 0; border: 0; background: none; }
 
   .j3-sheet-viewer-summary {
@@ -224,6 +225,10 @@
       max-width: min(32vw, 11ch);
       box-shadow: -6px 0 0 var(--_j3-sheet-row, var(--color-v5-canvas));
       white-space: normal;
+    }
+    .j3-sheet-viewer-table--long tr > :nth-child(2) {
+      min-width: min(var(--_j3-sheet-column, 7ch), 32vw, 11 * var(--_j3-sheet-ch));
+      max-width: min(32vw, 11 * var(--_j3-sheet-ch));
     }
   }
 
