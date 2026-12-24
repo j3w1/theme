@@ -121,8 +121,8 @@ test.describe("cards on links, with touch", () => {
   test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 
   test(
-    "a tap on a related component or an icon opens its card and stays on the page",
-    scope(["pressed"], "J3Button's page and Icons at 412 px with touch. No screen reader."),
+    "a tap on a related component, an icon or a sample opens its card and stays on the page",
+    scope(["pressed"], "J3Button's page, Icons and J3HoverCard's page at 412 px with touch. No screen reader."),
     async ({ page }) => {
       const url = `${origin}components/j3button/`;
       await page.goto(url, { waitUntil: "networkidle" });
@@ -137,6 +137,17 @@ test.describe("cards on links, with touch", () => {
       await page.locator("#icon-search a").tap();
       await expect(page.getByRole("dialog", { name: "Icon search" })).toBeVisible();
       await expect(page).toHaveURL(`${origin}icons/`);
+
+      const own = `${origin}components/j3hovercard/`;
+      await page.goto(own, { waitUntil: "networkidle" });
+      const sample = page.getByRole("dialog", { name: "Token accent" });
+      for (const section of ["#examples", "#states"]) {
+        await page.locator(section).getByRole("link", { name: "--accent" }).tap();
+        await expect(sample, section).toBeVisible();
+        await expect(page).toHaveURL(own);
+        await page.keyboard.press("Escape");
+        await expect(sample, section).toHaveCount(0);
+      }
     },
   );
 });
