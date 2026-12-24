@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, useTemplateRef } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, useTemplateRef } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
 import UI, { J3Provider, J3ScrollArea } from "../src/index";
 import { SCROLL, scrollTrack } from "../src/metadata/scroll-area";
@@ -135,6 +135,27 @@ it("keeps the place of a server-rendered area that was scrolled before it hydrat
   window.dispatchEvent(new Event("pageshow"));
   await settled();
   expect(before.map((el) => el.scrollTop)).toEqual([40, 40, 30]);
+  app.unmount();
+  host.remove();
+});
+
+it("does not remember the place from before hydration in an area without a key (#906)", async () => {
+  const restore = ref(true);
+  const tree = () => h(J3ScrollArea, { restore: restore.value }, () => [h("p", "Line")]);
+  const host = document.body.appendChild(document.createElement("div"));
+  host.innerHTML = await renderToString(createSSRApp(tree).use(UI));
+  const view = host.querySelector(".j3-scroll-area-viewport") as HTMLElement;
+  view.scrollTop = 40;
+  const app = createSSRApp(tree).use(UI);
+  app.mount(host);
+  await settled();
+  expect(view.scrollTop).toBe(40);
+  restore.value = false;
+  await settled();
+  view.scrollTop = 12;
+  restore.value = true;
+  await settled();
+  expect(view.scrollTop).toBe(0);
   app.unmount();
   host.remove();
 });

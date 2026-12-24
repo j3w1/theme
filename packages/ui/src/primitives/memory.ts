@@ -392,9 +392,9 @@ export function useScrollMemory(
     };
     // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays. Only the
     // run at mount has no previous target (null when there was none): a target that arrives later is not the server's.
-    if (previous === undefined && !entry.hasStored.value && (el.scrollTop || el.scrollLeft)) {
-      entry.save(entry.state.value = { top: el.scrollTop, left: el.scrollLeft });
-    }
+    const stays = previous === undefined && !entry.hasStored.value && (el.scrollTop || el.scrollLeft);
+    if (stays) entry.save({ top: el.scrollTop, left: el.scrollLeft });
+    // An area without a key stores nothing, so it has no place to apply here.
     const stop = watch(entry.state, (stored) => {
       const { top, left } = stored;
       showing = stored;
@@ -414,7 +414,7 @@ export function useScrollMemory(
         else if (!entry.own()) close();
       };
       apply();
-    }, { immediate: true, flush: "post" });
+    }, { immediate: !stays || entry.hasStored.value, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
