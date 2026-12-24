@@ -426,6 +426,21 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
   }
 
+  const hidden = "<details>\n<summary>More</summary>\n\n### Rule\n\n</details>";
+  for (const [label, relFile, add] of [
+    ["a heading", "introduction/index.html", "<details><summary>More</summary><h3>Rule</h3></details>"],
+    ["a role=table", "introduction/index.html", '<details><summary>More</summary><div role="table">Rule</div></details>'],
+    ["a heading in a nested box's summary", "introduction/index.html", "<details><summary>A</summary><details><summary><h3>Rule</h3></summary></details></details>"],
+    ["a Markdown heading between blank lines", "introduction.md", `\n${hidden}\n`],
+  ]) {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, relFile);
+    const text = await fs.readFile(full, "utf8");
+    await fs.writeFile(full, relFile.endsWith(".html") ? text.replace("</main>", `${add}</main>`) : text + add, "utf8");
+    const res = await checkDocsLint(copyDir);
+    assert.ok(res.errors.some((e) => e.file === relFile && e.rule === "normative-in-details"), `${label} inside <details> must fail`);
+  }
+
   {
     const { copyDir } = await copyDist(t);
     const full = path.join(copyDir, "introduction/index.html");
@@ -529,6 +544,12 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       true,
       `radio/checkbox hidden submission values must not trigger docs-lint, got:\n${JSON.stringify(radioRes.errors, null, 2)}`,
     );
+
+    // Text taken over from a component source may not hide a heading or table either.
+    await fs.writeFile(path.join(fixtureDist, "components/j3button.md"), `---\ntitle: J3Button\n---\n\n${hidden}\n`, "utf8");
+    const hiddenLines = new Map(hidden.split("\n").filter(Boolean).map((line) => [line, 1]));
+    const hiddenRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map([["j3button", hiddenLines]]) });
+    assert.ok(hiddenRes.errors.some((e) => e.file === "components/j3button.md" && e.rule === "normative-in-details"), "an inherited hidden heading is an error, not a warning");
 
     // A clean component twin with no inherited stale lines reports zero warnings and passes.
     await fs.rm(path.join(fixtureDist, "llms-full.txt"));
