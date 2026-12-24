@@ -384,8 +384,7 @@ describe("data table rows without an ID, and rows listed more than once", () => 
       rows.value[0]!.id = 1;
       rows.value[1]!.id = 2;
       await nextTick();
-      // Each ID is reported as it arrives; the parent ends up with the last report.
-      expect(table.emitted("update:selected")!.at(-1)).toEqual([[1, 2, 3]]);
+      expect(table.emitted("update:selected")).toEqual([[[1, 2, 3]]]);
       await table.setProps({ selected: [3, 2, 1] });
       expect.soft(table.findAll('tbody tr[aria-selected="true"]')).toHaveLength(3);
       await table.get(".j3-data-table-bulk-apply").trigger("click");
@@ -431,5 +430,82 @@ describe("data table rows without an ID, and rows listed more than once", () => 
     expect(html).toContain("No matching rows");
     expect(html).not.toContain("aria-rowcount");
     expect(html).not.toContain("aria-rowindex");
+  });
+
+  it.each(["reverse", "sort", "swap"])("keeps the draft and selection of rows without an ID through an in-place %s", async (how) => {
+    const rows = ref([{ name: "C" }, { name: "B" }, { name: "A" }]);
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: rows.value, selectRows: true, selected: [2] },
+      slots: { cell: () => h("input") },
+    });
+    try {
+      const editor = table.findAll<HTMLInputElement>("tbody input")[2]!;
+      await editor.setValue("Unsubmitted");
+      if (how === "reverse") rows.value.reverse();
+      if (how === "sort") rows.value.sort((a, b) => a.name.localeCompare(b.name));
+      if (how === "swap") {
+        const last = rows.value[2]!;
+        rows.value[2] = rows.value[0]!;
+        rows.value[0] = last;
+      }
+      await nextTick();
+      expect(table.findAll("tbody input")[0]!.element === editor.element).toBe(true);
+      expect(editor.element.value).toBe("Unsubmitted");
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual(["true", undefined, undefined]);
+      expect(table.emitted("update:selected")).toBeUndefined();
+    } finally { table.unmount(); }
+  });
+
+  it("does not give a new row the selected number of a removed row that had it as its ID", async () => {
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: [{ id: 1, name: "Old" }, { id: 2, name: "Stays" }], selectRows: true, selected: [1] },
+    });
+    try {
+      await table.setProps({ rows: [{ id: 2, name: "Stays" }, { name: "New" }] });
+      expect(table.findAll('tbody tr[aria-selected="true"]')).toHaveLength(0);
+      await table.setProps({ rows: [{ id: 2, name: "Stays" }] });
+      await table.setProps({ rows: [{ id: 2, name: "Stays" }, { name: "Newer" }] });
+      expect(table.findAll('tbody tr[aria-selected="true"]')).toHaveLength(0);
+    } finally { table.unmount(); }
+  });
+
+  it("reads a selection that arrives together with new rows as meant for those rows", async () => {
+    const kept = { name: "Kept" };
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows: [kept], selectRows: true, selected: [] } });
+    try {
+      await table.setProps({ selected: [0], rows: [kept, { id: 0, name: "New" }] });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual([undefined, "true"]);
+      expect(table.emitted("update:selected")).toBeUndefined();
+    } finally { table.unmount(); }
+  });
+
+  it("follows the last report when the parent skipped an earlier one", async () => {
+    const rows = ref<Array<{ id?: number; name: string }>>([{ name: "A" }, { name: "B" }]);
+    const table = mount(J3DataTable, {
+      props: { columns: ["name"], rows: rows.value, selectRows: true, selected: [0, 1] },
+    });
+    try {
+      rows.value[0]!.id = 1;
+      rows.value[1]!.id = 2;
+      await nextTick();
+      expect(table.emitted("update:selected")).toEqual([[[1, 2]]]);
+      await table.findAll("tbody tr")[1]!.get("button.j3-checkbox-control").trigger("click");
+      expect(table.emitted("update:selected")!.at(-1)).toEqual([[1]]);
+      await table.setProps({ selected: [1] });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual(["true", undefined]);
+    } finally { table.unmount(); }
+  });
+
+  it("tells two copies of an object apart after it loses its ID", async () => {
+    const same = ref<{ id?: string; name: string }>({ id: "x", name: "Same" });
+    const rows = [same.value, same.value];
+    const table = mount(J3DataTable, { props: { columns: ["name"], rows, selectRows: true, selected: [] } });
+    try {
+      delete same.value.id;
+      await nextTick();
+      await table.findAll("tbody tr")[1]!.get("button.j3-checkbox-control").trigger("click");
+      await table.setProps({ selected: table.emitted("update:selected")!.at(-1)![0] as number[] });
+      expect(table.findAll("tbody tr").map((row) => row.attributes("aria-selected"))).toEqual([undefined, "true"]);
+    } finally { table.unmount(); }
   });
 });

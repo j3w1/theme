@@ -161,15 +161,19 @@ const rowIdentity = shallowRef<RowIdentityState>({
   nonFinite: new Map(),
 });
 
-let lastRemap: readonly J3TableRowKey[] | null = null;
+let lastEmitted: readonly J3TableRowKey[] | null = null;
+// The selection as of the last update: rows and selection that change together are worked out in that order.
+let knownSelected: readonly J3TableRowKey[] = [...(props.selected ?? [])];
+// Selected keys that some row has had. A new row without an ID never gets one of them.
+let heldKeys = new Set<J3TableRowKey>();
 let lastChooseAck: { addedKeys: Set<J3TableRowKey>; emitted: readonly J3TableRowKey[] } | null = null;
 
-function sameKeyArray(a: readonly J3TableRowKey[], b: readonly J3TableRowKey[]): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    if (!Object.is(a[i], b[i])) return false;
-  }
-  return true;
+function sameItems(a: readonly unknown[], b: readonly unknown[]): boolean {
+  return a.length === b.length && a.every((item, i) => Object.is(item, b[i]));
+}
+
+function sameKeySet(a: readonly J3TableRowKey[], b: readonly J3TableRowKey[] | null): boolean {
+  return b !== null && a.length === b.length && b.every((id) => a.includes(id));
 }
 
 function buildDisplacementRemap(
@@ -229,31 +233,45 @@ function rowOwners(rows: readonly J3TableRow[], rowKeyProp: string): RowOwner[] 
   const before = new Map<J3TableRow, number[]>();
   previous.forEach(({ row, owner }, i) => {
     const raw = toRaw(row);
-    if (owner !== raw || now.has(raw)) before.set(raw, [...(before.get(raw) ?? []), i]);
+    if (owner === raw && !now.has(raw)) return;
+    const was = before.get(raw);
+    if (was) was.push(i);
+    else before.set(raw, [i]);
   });
   let pairs: Map<number, number> | undefined;
+  let absent: Map<J3TableRow, RowOwner[]> | undefined;
   for (const [raw, at] of now) {
-    const was = before.get(raw) ?? [];
-    if (at.length === 1 && was.every((i) => previous[i]!.owner === raw)) continue;
-    if (at.length === was.length) {
-      at.forEach((i, nth) => { owners[i] = previous[was[nth]!]!.owner; });
+    const was = (before.get(raw) ?? []).map((i) => previous[i]!.owner);
+    if (at.length === 1 && was.every((owner) => owner === raw)) continue;
+    if (at.length === was.length && new Set(was).size === was.length) {
+      at.forEach((i, nth) => { owners[i] = was[nth]!; });
       continue;
     }
     const token = (row: J3TableRow) => (isRowKey(row[rowKeyProp]) ? row[rowKeyProp] : toRaw(row));
     pairs ??= alignRows(previous.map(({ row }) => token(row)), rows.map(token));
-    const matched = at.map((i) => pairs!.get(i)).map((i) => (i === undefined ? undefined : previous[i]!.owner));
+    const taken = new Set<RowOwner>();
+    const matched = at.map((i) => {
+      const from = pairs!.get(i);
+      const owner = from === undefined ? undefined : previous[from]!.owner;
+      if (!owner || taken.has(owner)) return undefined;
+      taken.add(owner);
+      return owner;
+    });
     // A copy that returns takes back the owner that is still selected; otherwise it gets a new one.
-    const spare = [...new Set<RowOwner>([
-      ...was.map((i) => previous[i]!.owner),
-      ...rowIdentity.value.pendingDisplacements.values(),
-      ...fallbackOwnerByKey.values(),
-    ])].filter((owner) => (repeatedRow.get(owner) ?? owner) === raw && !matched.includes(owner));
-    at.forEach((i, nth) => {
-      let owner = matched[nth] ?? spare.shift();
-      if (!owner) {
-        owner = matched.includes(raw) || at.slice(0, nth).some((j) => owners[j] === raw) ? {} : raw;
-        if (owner !== raw) repeatedRow.set(owner, raw);
+    if (!absent) {
+      absent = new Map();
+      for (const owner of new Set([...rowIdentity.value.pendingDisplacements.values(), ...fallbackOwnerByKey.values()])) {
+        const row = repeatedRow.get(owner) ?? (owner as J3TableRow);
+        const list = absent.get(row);
+        if (list) list.push(owner);
+        else absent.set(row, [owner]);
       }
+    }
+    const spare = [...new Set([...was, ...(absent.get(raw) ?? [])])].filter((owner) => !taken.has(owner));
+    at.forEach((i, nth) => {
+      const owner = matched[nth] ?? spare.shift() ?? (taken.has(raw) ? {} : raw);
+      if (owner !== raw) repeatedRow.set(owner, raw);
+      taken.add(owner);
       owners[i] = owner;
     });
   }
@@ -266,12 +284,17 @@ function renderKeyFor(owner: RowOwner): symbol {
   return key;
 }
 
-function recomputeRowIdentity(): void {
+// Returns whether a selected key now stands for a different row than before.
+function recomputeRowIdentity(): boolean {
   const sourceIndexes: number[] = [];
   const rows = sourceRows.value.filter((row, i) => row && sourceIndexes.push(i));
   const rowKeyProp = rowKeyName.value;
-  const currentSelected = props.selected ?? [];
+  const currentSelected = knownSelected;
   const prevState = rowIdentity.value;
+  const held = new Set<J3TableRowKey>();
+  const previousKeys = new Set(prevState.entries.map((entry) => entry.key));
+  for (const id of currentSelected) if (heldKeys.has(id) || previousKeys.has(id)) held.add(id);
+  heldKeys = held;
   const owners = rowOwners(rows, rowKeyProp);
 
   // Pass 1: reserve all explicit row[rowKey] IDs first.
@@ -351,14 +374,14 @@ function recomputeRowIdentity(): void {
       let numeric = sourceIndex;
       // A new row never takes over the selection of a removed one.
       const removed = fallbackOwnerByKey.get(numeric);
-      if (removed && removed !== raw && !usedKeys.has(numeric) && currentSelected.includes(numeric)) {
+      if (removed && removed !== raw && !usedKeys.has(numeric) && held.has(numeric)) {
         nextPendingDisplacements.set(numeric, removed);
         fallbackOwnerByKey.delete(numeric);
         fallbackKeyByRow.delete(removed);
       }
-      if (usedKeys.has(numeric) || nextPendingDisplacements.has(numeric)) {
-        while (usedKeys.has(nextFallback) || nextPendingDisplacements.has(nextFallback) ||
-          (fallbackOwnerByKey.has(nextFallback) && currentSelected.includes(nextFallback))) nextFallback += 1;
+      if (usedKeys.has(numeric) || nextPendingDisplacements.has(numeric) ||
+        (held.has(numeric) && prevState.currentKeyByRow.get(raw) !== numeric)) {
+        while (usedKeys.has(nextFallback) || nextPendingDisplacements.has(nextFallback) || held.has(nextFallback)) nextFallback += 1;
         numeric = nextFallback;
       }
       candidate = numeric;
@@ -409,38 +432,16 @@ function recomputeRowIdentity(): void {
     nonFinite,
   };
 
-  if (resolvedSelectionChanged) {
-    const remapped: J3TableRowKey[] = [];
-    const seen = new Set<J3TableRowKey>();
-    for (const id of currentSelected) {
-      const target = nextPendingDisplacements.has(id) ? nextRemap.get(id) : id;
-      if (target === undefined || seen.has(target)) continue;
-      seen.add(target);
-      remapped.push(target);
-    }
-    lastRemap = remapped;
-    emit("update:selected", remapped);
-  }
+  return resolvedSelectionChanged;
 }
 
-watch(
-  () => [rowKeyName.value, ...(props.rows ?? []).flatMap((row) => [row, row?.[rowKeyName.value]])],
-  recomputeRowIdentity,
-  { immediate: true, flush: "sync" },
-);
-
-watch(
-  () => [props.selected, ...(props.selected ?? [])],
-  () => {
-    const next = props.selected ?? [];
-    const { pendingDisplacements, currentKeyByRow } = rowIdentity.value;
+// The parent's selection changed: drop the displaced keys that it settles.
+function settleSelection(next: readonly J3TableRowKey[]): void {
+  knownSelected = [...next];
+  const { pendingDisplacements, currentKeyByRow } = rowIdentity.value;
+  if (pendingDisplacements.size) {
     // The parent took over the emitted keys, in any order: every one of them now means itself.
-    const accepted = lastRemap !== null && next.length === lastRemap.length && lastRemap.every((id) => next.includes(id));
-    if (!pendingDisplacements.size) {
-      lastChooseAck = null;
-      return;
-    }
-    let changed = false;
+    const accepted = sameKeySet(next, lastEmitted);
     const nextPending = new Map(pendingDisplacements);
     for (const [staleKey, ownerRaw] of pendingDisplacements) {
       const ownerKey = currentKeyByRow.get(ownerRaw);
@@ -449,19 +450,47 @@ watch(
         ownerKey === undefined &&
         lastChooseAck !== null &&
         lastChooseAck.addedKeys.has(staleKey) &&
-        sameKeyArray(next, lastChooseAck.emitted);
-      if (accepted || !next.includes(staleKey) || ownerSelectedDirectly || removedOwnerAck) {
-        nextPending.delete(staleKey);
-        changed = true;
-      }
+        sameItems(next, lastChooseAck.emitted);
+      if (accepted || !next.includes(staleKey) || ownerSelectedDirectly || removedOwnerAck) nextPending.delete(staleKey);
     }
-    lastChooseAck = null;
-    if (changed) {
-      const nextRemap = buildDisplacementRemap(nextPending, currentKeyByRow);
-      rowIdentity.value = { ...rowIdentity.value, pendingDisplacements: nextPending, remap: nextRemap };
+    if (nextPending.size !== pendingDisplacements.size) {
+      rowIdentity.value = {
+        ...rowIdentity.value,
+        pendingDisplacements: nextPending,
+        remap: buildDisplacementRemap(nextPending, currentKeyByRow),
+      };
     }
+  }
+  lastChooseAck = null;
+}
+
+// Once per update, not per write: halfway through an in-place sort or swap the same row is listed twice.
+watch(
+  [
+    () => [rowKeyName.value, ...(props.rows ?? []).flatMap((row) => [row, row?.[rowKeyName.value]])] as unknown[],
+    () => [props.selected, ...(props.selected ?? [])] as unknown[],
+  ],
+  ([rows, selection], [rowsBefore, selectionBefore]) => {
+    if (!rowsBefore || !selectionBefore) {
+      recomputeRowIdentity();
+      return;
+    }
+    const next = props.selected ?? [];
+    const selectionChanged = !sameItems(selection, selectionBefore);
+    // An answer to the last report refers to the rows of that report, any other selection to the rows it came with.
+    const answered = selectionChanged && sameKeySet(next, lastEmitted);
+    if (answered) settleSelection(next);
+    const moved = !sameItems(rows, rowsBefore) && recomputeRowIdentity();
+    if (selectionChanged && !answered) settleSelection(next);
+    if (!moved) return;
+    const { pendingDisplacements, remap } = rowIdentity.value;
+    const targets = next.map((id) => (pendingDisplacements.has(id) ? remap.get(id) : id));
+    const report = [...new Set(targets.filter((id) => id !== undefined))];
+    if (selectionChanged && sameItems(report, next)) return;
+    lastEmitted = report;
+    emit("update:selected", report);
   },
-  { flush: "sync" },
+  { immediate: true },
 );
 
 const indexedSourceRows = computed<IndexedTableRow[]>(() => rowIdentity.value.entries);
@@ -775,7 +804,8 @@ function restoreFocus(): void {
   focused = null;
   if (!last) return;
   const { value, selectionStart } = last.el as HTMLInputElement;
-  if (document.activeElement === last.el && last.caret && value !== last.value && selectionStart === value.length) {
+  if (document.activeElement === last.el && last.caret && value !== last.value &&
+    selectionStart === value.length && last.caret[0] !== last.value?.length) {
     // The browser moves the caret to the end when the parent sets a new value.
     (last.el as HTMLInputElement).setSelectionRange(...last.caret);
   }
@@ -927,6 +957,7 @@ function choose(checked: boolean, keys: readonly J3TableRowKey[]): void {
     ? [...new Set([...activeSelectedList.value, ...usableKeys])]
     : activeSelectedList.value.filter((item) => !targets.has(item));
   lastChooseAck = checked ? { addedKeys: new Set(usableKeys), emitted: next } : null;
+  lastEmitted = next;
   emit("update:selected", next);
 }
 

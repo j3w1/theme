@@ -1,0 +1,216 @@
+/* J3HoverCard: anchored detail card on desktop (D-054) and persistent bottom sheet on coarse pointers (D-055).
+   True black canvas with a 1 px active-red frame on desktop (control-red on the phone sheet), light text, rose labels,
+   D-061 text sizes (12 px and 18 px line), 140 ms fade and 4 px rise in, 100 ms fade out, disabled under reduced motion. */
+@layer j3.components {
+  .j3-hovercard-wrap {
+    display: inline-flex;
+    vertical-align: baseline;
+  }
+
+  /* Unclassed trigger links match v1.38 reading-link styling inside the hover card trigger. */
+  .j3-hovercard-trigger > a[href]:not([class]) {
+    --_j3-hc-link-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    color: var(--color-v5-link);
+    text-decoration: none;
+    padding-block: 0.2em;
+    justify-self: start;
+    inline-size: fit-content;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background-image: linear-gradient(var(--_j3-hc-link-ink) 0 var(--hair), transparent var(--hair));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.36em + 0.24em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+    transition: opacity var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+  }
+  .j3-hovercard-trigger > a[href]:not([class]):focus {
+    --_j3-hc-link-ink: var(--color-v5-link);
+  }
+  @media (hover: hover) {
+    .j3-hovercard-trigger > a[href]:not([class]):hover {
+      --_j3-hc-link-ink: var(--color-v5-link);
+    }
+  }
+  .j3-hovercard-trigger > a[href]:not([class]):focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .j3-hovercard-trigger > a[href]:not([class]) {
+      --_j3-hc-link-ink: LinkText;
+    }
+  }
+
+  .j3-hovercard {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: min(200px, calc(100vw - 16px));
+    max-width: min(var(--_j3-hc-width, 300px), calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    padding: var(--v5-size-space-8) var(--v5-size-space-10);
+    background: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    border: var(--v5-size-hair) solid var(--color-v5-active);
+    border-radius: 0;
+    box-shadow: none;
+    font: inherit;
+    font-family: var(--v5-type-mono);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    overflow: hidden;
+    outline: none;
+  }
+  .j3-hovercard:not(:popover-open) { display: none; }
+  .j3-hovercard:popover-open { display: flex; flex-direction: column; }
+
+  /* Plain bold text is a card title; a strong J3Text keeps its own tone, as in v1.38. :where() adds no weight, so a
+     status J3Stat keeps its tone too. */
+  .j3-hovercard strong:where(:not(.j3-text)) { color: var(--color-v5-heading); }
+  .j3-hovercard strong {
+    font-size: calc(0.923077rem * 0.8125);
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .j3-hovercard p {
+    margin: 2px 0 4px;
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+    color: var(--color-v5-text);
+  }
+  .j3-hovercard code {
+    font-size: var(--v5-type-font-caption);
+    color: var(--color-v5-heading);
+    overflow-wrap: normal;
+    word-break: keep-all;
+    white-space: nowrap;
+  }
+  .j3-hovercard a {
+    color: var(--color-v5-bright);
+  }
+  @media (hover: hover) {
+    .j3-hovercard a:hover {
+      color: var(--color-v5-heading);
+    }
+  }
+  .j3-hovercard a:focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
+
+  .j3-hovercard > .j3-hovercard-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-width: 100%;
+  }
+  .j3-hovercard > .j3-hovercard-scroll > .j3-scroll-area-viewport {
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 48px);
+  }
+
+  /* Coarse-pointer bottom sheet (D-055 backdrop, control-red frame, D-061 30.875 rem cap matching v1.38 38 rem on 13 px root). */
+  .j3-hovercard[data-sheet] {
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(100%, 30.875rem);
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    max-height: calc(var(--_j3-view-height, 100dvh) - 12px);
+    padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    background: var(--color-v5-canvas);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transform: none !important;
+    translate: none !important;
+  }
+  .j3-hovercard[data-sheet]::backdrop {
+    background: var(--color-v5-backdrop);
+  }
+  .j3-hovercard-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--v5-size-gap);
+    min-height: 32px;
+    margin-bottom: var(--v5-size-space-4);
+    flex: none;
+  }
+  .j3-hovercard-sheet-head strong {
+    color: var(--color-v5-heading);
+    font-size: calc(0.923077rem * 0.8125);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+  .j3-hovercard-close {
+    margin-inline-start: auto;
+    flex: none;
+  }
+  .j3-hovercard[data-sheet] > .j3-hovercard-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .j3-hovercard[data-sheet] > .j3-hovercard-scroll > .j3-scroll-area-viewport {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: min(68dvh, calc(var(--_j3-view-height, 100dvh) - 108px));
+    height: auto;
+  }
+
+  /* Transparent press-eating scrim directly beneath the bottom sheet in the top layer. */
+  .j3-hovercard > .j3-hovercard-scrim {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+  }
+  .j3-hovercard:not([data-sheet]) > .j3-hovercard-scrim,
+  .j3-hovercard > .j3-hovercard-scrim:not(:popover-open) {
+    display: none;
+  }
+
+  /* Motion: 140 ms fade and 4 px rise in, 100 ms fade out. */
+  .j3-hovercard:popover-open {
+    animation: j3-hovercard-in var(--v5-motion-motion-regular) var(--v5-motion-motion-ease);
+  }
+  .j3-hovercard.j3-hovercard-leave-active {
+    transition: opacity var(--v5-motion-motion-fast) var(--v5-motion-motion-ease);
+    pointer-events: none;
+  }
+  .j3-hovercard.j3-hovercard-leave-to {
+    opacity: 0;
+  }
+  @keyframes j3-hovercard-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-hovercard:popover-open { animation: none; }
+    .j3-hovercard.j3-hovercard-leave-active { transition: none; }
+    .j3-hovercard-trigger > a[href]:not([class]) { transition: none; }
+  }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-hovercard:popover-open { animation: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-hovercard.j3-hovercard-leave-active { transition: none; }
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-hovercard-trigger > a[href]:not([class]) { transition: none; }
+}

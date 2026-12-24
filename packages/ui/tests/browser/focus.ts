@@ -31,12 +31,14 @@ import { J3Page, J3PageHeader } from "../../src/index";
 import { J3CommandPalette } from "../../src/index";
 import { J3Tabs } from "../../src/index";
 import { J3AppBar } from "../../src/index";
+import { J3WorkspaceSwitcher } from "../../src/index";
 import { J3Disclosure, J3Tree } from "../../src/index";
 import { J3Menu } from "../../src/index";
 import { J3Card, J3Panel } from "../../src/index";
 import { J3Dialog, J3Drawer } from "../../src/index";
 import { J3Prose } from "../../src/index";
 import { J3Pagination, J3Toolbar } from "../../src/index";
+import { J3HoverCard } from "../../src/index";
 import { J3ShortcutsDialog } from "../../src/index";
 // C3 components: one import statement each (C3 coordinator).
 import { J3Avatar, J3Badge, J3Chip } from "../../src/index";
@@ -54,12 +56,14 @@ import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
 import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
+import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
 // C5 components: one import statement each (C5 coordinator).
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3RemoteFrame } from "../../src/index";
 import { J3TextViewer } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
 import { J3Code, J3CodeEditor, J3Diagnostics, J3DiffView, J3EditorSearch, J3JsonViewer, J3LogViewer, J3SettingsPanel, J3Terminal } from "../../src/index";
@@ -203,6 +207,7 @@ createApp(() => [
       { brand: () => h("span", { style: "display: inline-block; width: 110px" }, "Workspace") },
     ),
   ]),
+  box("J3WorkspaceSwitcher", h(J3WorkspaceSwitcher, { items: [{ id: "work", label: "Workboard" }, { id: "trade", label: "Trade" }], modelValue: "work" })),
   box("J3Disclosure", h(J3Disclosure, { label: "Details" }, { default: () => "No unresolved changes." })),
   box("J3Tree", h(J3Tree, {
     label: "Evidence",
@@ -232,6 +237,7 @@ createApp(() => [
   // One enabled page button: the walk names a stop by its part, so a second enabled button would read as a repeat.
   box("J3Pagination", h(J3Pagination, { modelValue: 1, pages: 1 })),
   box("J3Toolbar", h(J3Toolbar, { label: "Layout", modelValue: "List", items: ["List", "Grid"] })),
+  box("J3HoverCard", h(J3HoverCard, { label: "Token accent" }, { default: () => h("span", "--accent"), card: () => h("p", "Primary accent token.") })),
   box("J3ShortcutsDialog", h(J3ShortcutsDialog, {
     open: shortcutsOpen.value,
     items: Array.from({ length: 60 }, (_, index) => ({ label: `Go to order ${index + 1}`, keys: ["G", String(index % 10)] })),
@@ -438,6 +444,29 @@ createApp(() => [
     state: "partial",
     note: "$25.00 intermediary lifting fee deducted before credit.",
   })),
+  box("J3BalanceHero", h(J3BalanceHero, {
+    label: "Treasury balance",
+    amount: 126480.5,
+    currency: "USD",
+    approxAmount: 916793.9,
+    approxCurrency: "CNY",
+    asOf: "14:02",
+  })),
+  box("J3AmountField", h(J3AmountField, {
+    label: "Transfer amount",
+    modelValue: 12500,
+    "onUpdate:modelValue": () => undefined,
+    currency: "USD",
+    currencies: ["USD", "CNY"],
+    max: 50000,
+    quickAmounts: [2500],
+  })),
+  box("J3QuickActions", h(J3QuickActions, {
+    items: [
+      { id: "add", label: "Add", icon: "add", tone: "in" },
+      { id: "send", label: "Send", icon: "send", tone: "out", disabled: true },
+    ],
+  })),
   // One slice and one period so the focus walk sees one stop per repeated button part without a duplicate part name.
   box("J3AllocationSplit", h(J3AllocationSplit, {
     title: "December settlement split",
@@ -509,6 +538,10 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  box("J3RemoteFrame", [
+    h(J3RemoteFrame, { state: "connected", label: "Pixel 8", device: "phone" }),
+    h(J3RemoteFrame, { state: "disconnected", label: "Office PC", device: "desktop" }),
+  ]),
   box("J3TextViewer", h(J3TextViewer, {
     title: "payment-instruction.txt",
     text: Array.from({ length: 24 }, (_, index) => `Line ${index + 1}`).join("\n"),

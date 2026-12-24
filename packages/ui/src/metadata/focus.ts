@@ -242,6 +242,10 @@ export const focusRings = {
       ring: "J3Button",
     },
   ],
+  // v1.38 html:1454 on the select field it is built from; the open list's options draw J3Select's own ring.
+  J3WorkspaceSwitcher: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
+  ],
   // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
   J3Disclosure: [
     { part: "The disclosure trigger button", selector: "button.j3-disclosure-trigger", ring: { offset: -1 } },
@@ -278,6 +282,11 @@ export const focusRings = {
   // v1.38 html:3596 (.j3-toolbar > .j3-btn:focus-visible, outline-offset -1px inset; one roving tab stop).
   J3Toolbar: [
     { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  // The wrapper adds no tab stop. Close is drawn only on the coarse-pointer bottom sheet.
+  J3HoverCard: [
+    { part: "The close button (on the phone sheet, when open)", selector: "button.j3-hovercard-close", ring: "J3Button" },
+    { part: "The card's scroll area viewport, when open and its content scrolls (tabindex 0)", selector: ".j3-hovercard-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   // Closed, J3ShortcutsDialog adds no tab stop. Open, it has J3Dialog's two and no other: the rows and keys are text.
   J3ShortcutsDialog: [
@@ -455,6 +464,18 @@ export const focusRings = {
     { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
     { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
   ],
+  J3BalanceHero: [
+    { part: "The session privacy toggle button (in the live state)", selector: "button.j3-balance-hero-eye", ring: "J3Button" },
+  ],
+  J3AmountField: [
+    { part: "The Max shortcut button (when max is set)", selector: "button.j3-amount-field-max", ring: "J3Button" },
+    { part: "The amount input", selector: "input.j3-amount-field-input", ring: { frame: ".j3-amount-field-box" } },
+    { part: "The currency selector trigger (when multiple currencies are configured)", selector: ".j3-amount-field-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "Each quick-amount preset button (when quickAmounts is set)", selector: "button.j3-amount-field-chip", ring: "J3Button" },
+  ],
+  J3QuickActions: [
+    { part: "Each enabled circular action button", selector: "button.j3-quick-actions-btn:not(:disabled)", ring: "J3Button" },
+  ],
   // Interactive chart parts precede j3-plot-toggle because focus.spec.mjs clicks entries sequentially on one specimen
   // and clicking j3-plot-toggle switches to table view; Tab order is verified independently by DOM order.
   J3AllocationSplit: [
@@ -493,6 +514,13 @@ export const focusRings = {
     { part: "Each pinned place button (when places is set in classic mode)", selector: ".j3-files-places > button", ring: { offset: -1 } },
     { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
+  J3RemoteFrame: [
+    { part: "The Send keys button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Send keys"]', ring: "J3Button" },
+    { part: "The Rotate button (phone, while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Rotate"]', ring: "J3Button" },
+    { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
+    { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
+    { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
   ],
   J3TextViewer: [
     { part: "The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen)", selector: 'section.j3-text-viewer[tabindex="0"]', ring: { offset: 2 } },

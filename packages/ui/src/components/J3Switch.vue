@@ -18,7 +18,7 @@ const labelId = `${useId()}-label`;
 // disabled state.
 const field = useField();
 const fieldsetDisabled = useFieldsetDisabled();
-const disabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value.disabled));
+const disabled = computed(() => props.disabled || fieldsetDisabled.value || Boolean(field?.value?.disabled));
 // v-model as defineModel does it: a bound value follows the parent, an unbound switch keeps its own.
 const model = useModel(props, "modelValue");
 

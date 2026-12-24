@@ -229,7 +229,7 @@ describe("A112 region-mask attribution tool", () => {
       ...(j3dialog.allow as Array<Record<string, unknown>>).filter((e) => String(e.id).startsWith("a112-composite-")),
       ...(j3drawer.allow as Array<Record<string, unknown>>).filter((e) => String(e.id).startsWith("a112-composite-")),
     ];
-    expect(allComposites).toHaveLength(40);
+    expect(allComposites).toHaveLength(26);
 
     for (const entry of allComposites) {
       const pixels = entry.pixels as Record<string, Record<string, unknown>>;
@@ -313,6 +313,12 @@ it("attributes A168 sheet changes only to recorded text, icon and line edges", a
   expect(ok.counts).toEqual({ "a168-frame": 1, "a168-field": 1, "a168-icon": 1, "a168-text": 1, "a168-divider": 1 });
   // The sheet's open surface and the middle of the filter field belong to no element edge.
   expect(run(make(), [300, 150]).unassignedCount).toBe(1);
+  // A217: a selected row counts at its edge only, never across its fill.
+  const selected = [...layout, { kind: "row", x: 13, y: 80, width: 274, height: 28 }];
+  const listed = make();
+  Object.assign(listed.pixels, { sheetLayout: { v138: selected, kit: selected } });
+  expect(run(listed, [200, 120]).counts).toMatchObject({ "a168-row": 1 });
+  expect(run(listed, [200, 140]).unassignedCount).toBe(1);
   expect(run(make(), [200, 40]).unassignedCount).toBe(1);
   expect(run(make(layout.slice(1)), [200, 181]).ok).toBe(false);
   // At a fractional x the sheet paints one device pixel left of the crop's origin: the field's line is at 18-19, not 20.

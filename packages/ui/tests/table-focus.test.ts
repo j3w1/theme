@@ -272,4 +272,20 @@ describe("data table focus through updates", () => {
       wrapper.unmount();
     }
   });
+
+  it("leaves the caret at the end when the parent formats a value typed at the end", async () => {
+    const table = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { columns: [{ key: "id", filter: "text" }], rows: makeRows(3), rowKey: "id", filterable: true, filters: { id: "1000" } },
+    });
+    try {
+      const input = table.get<HTMLInputElement>("thead input").element;
+      input.focus();
+      input.setSelectionRange(4, 4);
+      await table.setProps({ filters: { id: "1,000" } });
+      await nextTick();
+      expect(input.value).toBe("1,000");
+      expect([input.selectionStart, input.selectionEnd]).toEqual([5, 5]);
+    } finally { table.unmount(); }
+  });
 });

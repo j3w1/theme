@@ -29,7 +29,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
 | `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
 | `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
-| `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test and, on shard 1, `pnpm run test:browser:ports` for generated Markdown and Search CSS |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
@@ -246,7 +246,10 @@ A description may also use these options; without them a run is the same as befo
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
   holder's given and measured width (`kit.holder`).
 - a state's `target`, a listed part name or `{ v138, kit }`: the pointer, Tab or held button drives that part
-  instead of the root, and the part must reach the driven state.
+  instead of the root, and the part must reach the driven state;
+- `hoverPoint: "first-line"` on a hover or pressed state (A213): on both sides the mouse goes to the middle of the
+  target's first line of text instead of the middle of its box, which can miss a link that wraps over two lines.
+  `values.json` records the point of each side (`hoverPoint`). A target that draws no text fails.
 
 `input` is not a part name: each side's input facts are recorded under it.
 
@@ -324,6 +327,14 @@ description is refused otherwise:
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  The box's right and bottom edges may be fractional (A237) when both sides have the same box to the last decimal;
+  otherwise the margin stays 4. The crop then ends at the device pixel the edge is drawn on. On both sides the last row
+  and column must be the card's own border and the next ones must not, or the capture fails. A row or column that is
+  part card, part page is left out on both sides, and `summary.md` and `summary.json` (`cropNote`) name the capture
+  with "1 mixed row below the crop left out" or "1 mixed column right of the crop left out".
+  Where the nearest whole position is outside the range the viewport allows the card, both sides are taken again at the
+  next whole position inside it (A237). `values.json` records `clamped` per axis: the position wanted, the limit and the
+  position used. If v1.38's own card stood outside that limit, or either side does not land there, the capture fails.
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
@@ -334,7 +345,7 @@ description is refused otherwise:
   or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
   fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
   they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
-  crop left out" (A215). `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  crop left out" (A215). `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
@@ -356,7 +367,7 @@ an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub iss
 every pinned profile (missing `v138Sha256` is tolerated only while `removalTrigger` points at an open issue, never on
 `"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (Job F release gate)
 to list every machine-data entry, fail while any trigger issue is open (via `gh issue view`), and write
-`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate` and `exports/digests.json`). Pass
+`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate`). Pass
 `--evidence <dir>` to verify paired `v138.png` and `kit.png` SHA-256 bytes against the pinned hashes (failing on mismatch)
 and `--images-out <dir>` (outside `exports/`, never committing PNGs) to copy verified pairs and embed image links.
 

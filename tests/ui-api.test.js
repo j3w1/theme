@@ -50,6 +50,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3CommandPalette",
     "J3Tabs",
     "J3AppBar",
+    "J3WorkspaceSwitcher",
     "J3Disclosure", "J3Tree",
     "J3Menu",
     "J3Dialog", "J3Drawer",
@@ -70,6 +71,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Graph", "J3NodeChip",
     "J3FxRate", "J3FxConverter", "J3AssetRow", "J3TimeRange",
     "J3Ledger", "J3Reconcile",
+    "J3BalanceHero", "J3AmountField", "J3QuickActions",
     "J3AllocationSplit", "J3CashFlow", "J3Budget", "J3PnLCalendar",
     // C5 components (C5 coordinator).
     "J3PlatformMark",
@@ -77,6 +79,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3DocumentGallery",
     "J3DocumentCard",
     "J3FileBrowser",
+    "J3RemoteFrame",
     "J3TextViewer",
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",
@@ -92,6 +95,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3SidebarNav",
     "J3Prose",
     "J3Pagination", "J3Toolbar",
+    "J3HoverCard",
     "J3ShortcutsDialog",
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
