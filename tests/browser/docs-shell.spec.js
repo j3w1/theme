@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
@@ -858,60 +859,60 @@ const HELD_PARTS = [
 // These two pages show one state at a time, chosen with a button that carries the state's name.
 const HELD_PICKERS = { J3Button: ["hover", "focus-visible", "pressed"], J3DatePicker: ["focus-visible"] };
 
-test(
-  "the held looks in the States sections equal the real hover, keyboard focus and press",
-  scope(["default"], "Text colour, fill, border and outline of every held cell at 1280 px with a mouse (ruling A286)."),
-  async ({ page }) => {
-    test.setTimeout(180_000);
-    const dir = path.join(repoRoot, "packages/ui/examples/states");
-    const names = [];
-    for (const file of (await fs.readdir(dir)).sort()) {
-      if (/docs-state-render--(hover|focus|pressed)/.test(await fs.readFile(path.join(dir, file), "utf8"))) names.push(file.slice(0, -4));
-    }
-    expect(names.length).toBeGreaterThan(0);
+// One test for each page with held cells, so that a fault on one page does not hide the others.
+const HELD_DIR = path.join(repoRoot, "packages/ui/examples/states");
+const HELD_PAGES = readdirSync(HELD_DIR).sort()
+  .filter((file) => /docs-state-render--(hover|focus|pressed)/.test(readFileSync(path.join(HELD_DIR, file), "utf8")))
+  .map((file) => file.slice(0, -4));
+if (!HELD_PAGES.length) throw new Error("No page has a held cell, so the held looks would go untested.");
 
-    const look = (part) => part.evaluate((el) => {
-      const css = getComputedStyle(el);
-      const sides = ["top", "right", "bottom", "left"].map((side) =>
-        ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
-      const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
-      return { color: css.color, fill: css.backgroundColor, border: sides, outline };
-    });
+const look = (part) => part.evaluate((el) => {
+  const css = getComputedStyle(el);
+  const sides = ["top", "right", "bottom", "left"].map((side) =>
+    ["style", "width", "color"].map((key) => css.getPropertyValue(`border-${side}-${key}`)).join(" "));
+  const outline = css.outlineStyle === "none" ? "none" : [css.outlineStyle, css.outlineWidth, css.outlineColor, css.outlineOffset].join(" ");
+  return { color: css.color, fill: css.backgroundColor, border: sides, outline };
+});
 
-    const compare = async (cell, label) => {
-      const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
-      let part;
-      let target;
-      for (const [selector, inner] of HELD_PARTS) {
-        if (!(await cell.locator(selector).count())) continue;
-        part = cell.locator(selector).first();
-        target = inner ? part.locator(inner).first() : part;
-        break;
-      }
-      expect(part, `${label}: no known part in the held cell`).toBeTruthy();
-      await page.mouse.move(0, 0);
-      const held = await look(part);
-      await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
-      const rest = await look(part);
-      expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
-      if (kind === "focus") {
-        // A Tab first, so that the browser treats the focus as keyboard focus.
-        await page.keyboard.press("Tab");
-        await target.focus();
-        expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
-      } else {
-        await target.hover();
-        if (kind === "pressed") await page.mouse.down();
-      }
-      const real = await look(part);
-      if (kind === "pressed") {
-        await page.mouse.move(0, 0);
-        await page.mouse.up();
-      }
-      expect.soft(held, `${label}: held ${kind}`).toEqual(real);
-    };
+async function compareHeld(page, cell, label) {
+  const kind = await cell.evaluate((el) => /docs-state-render--(hover|focus|pressed)/.exec(el.className)[1]);
+  let part;
+  let target;
+  for (const [selector, inner] of HELD_PARTS) {
+    if (!(await cell.locator(selector).count())) continue;
+    part = cell.locator(selector).first();
+    target = inner ? part.locator(inner).first() : part;
+    break;
+  }
+  expect(part, `${label}: no known part in the held cell`).toBeTruthy();
+  await page.mouse.move(0, 0);
+  const held = await look(part);
+  await cell.evaluate((el, name) => el.classList.remove(name), `docs-state-render--${kind}`);
+  const rest = await look(part);
+  expect.soft(held, `${label}: the held ${kind} look equals the rest look`).not.toEqual(rest);
+  if (kind === "focus") {
+    // A Tab first, so that the browser treats the focus as keyboard focus.
+    await page.keyboard.press("Tab");
+    await target.focus();
+    expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
+  } else {
+    await target.hover();
+    if (kind === "pressed") await page.mouse.down();
+  }
+  const real = await look(part);
+  if (kind === "pressed") {
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  expect.soft(held, `${label}: held ${kind}`).toEqual(real);
+}
 
-    for (const name of names) {
+for (const name of HELD_PAGES) {
+  test(
+    `the held looks in ${name}'s States equal the real hover, keyboard focus and press`,
+    scope(["default"], "Text colour, fill, border and outline of every held cell at 1280 px with a mouse (ruling A286)."),
+    async ({ page }) => {
+      page.setDefaultTimeout(10_000);
       await page.goto(`${origin}components/${name.toLowerCase()}/`, { waitUntil: "networkidle" });
       await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; animation: none !important; }" });
       const section = page.locator("#states");
@@ -920,9 +921,13 @@ test(
         for (const state of HELD_PICKERS[name]) {
           await section.getByRole("button", { name: state, exact: true }).click();
           await expect(held).toHaveCount(1);
-          await compare(held, `${name} ${state}`);
+          // Comparing removes the class that finds the cell, so the cell gets its own mark first.
+          await held.evaluate((el) => el.setAttribute("data-held", "picked"));
+          const cell = section.locator('[data-held="picked"]');
+          await compareHeld(page, cell, `${name} ${state}`);
+          await cell.evaluate((el) => el.removeAttribute("data-held"));
         }
-        continue;
+        return;
       }
       await expect(held.first(), name).toBeVisible();
       for (const [index, cell] of (await held.elementHandles()).entries()) {
@@ -931,8 +936,8 @@ test(
       }
       const total = await section.locator("[data-held]").count();
       for (let index = 0; index < total; index += 1) {
-        await compare(section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
+        await compareHeld(page, section.locator(`[data-held="${index}"]`), `${name} cell ${index + 1}`);
       }
-    }
-  },
-);
+    },
+  );
+}
