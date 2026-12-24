@@ -24,7 +24,6 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | chart.style | series without hatches or dashes outside forced colours | #755 (PR #758) |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
-| pattern.action-card | the wide form of J3FileInput from 480 px | #684 (PR #688) |
 
 ## B. Small gaps
 
