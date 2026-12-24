@@ -6,7 +6,7 @@ const last = ref("");
 </script>
 
 <template>
-  <J3Panel title="Packing list" :count="5" compact>
+  <J3Panel title="Packing list" :count="5">
     <J3ListRow title="Labels" value="18" />
     <J3ListRow title="Receipts" value="8" />
     <template #footer>

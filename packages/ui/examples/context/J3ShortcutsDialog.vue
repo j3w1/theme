@@ -28,3 +28,9 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   <J3ShortcutsDialog v-model:open="open" :items="shortcuts" />
   <small>The local useHotkeys example registers this page’s scope. The helper is not exported by the bundle.</small>
 </template>
+
+<style scoped>
+small {
+  line-height: 16px;
+}
+</style>

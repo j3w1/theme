@@ -9,7 +9,10 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>At rest</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3SkipLink href="#states" label="Skip to results" data-j3-component="J3SkipLink" data-j3-state="rest" />
+        <!-- v1.38 keeps the room of the hidden link. -->
+        <div class="rest-room">
+          <J3SkipLink href="#states" label="Skip to results" data-j3-component="J3SkipLink" data-j3-state="rest" />
+        </div>
         <J3Text kind="small" text="Tab to reveal the link." />
       </div>
     </div>
@@ -22,3 +25,9 @@ import StateGrid from "../parts/StateGrid.vue";
   </StateGrid>
   <HeldNote />
 </template>
+
+<style scoped>
+.rest-room {
+  min-height: 26px;
+}
+</style>

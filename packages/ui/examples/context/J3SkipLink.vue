@@ -23,6 +23,10 @@ import { J3SkipLink } from "@j3w1/ui";
 </template>
 
 <style scoped>
+small {
+  line-height: 16px;
+}
+
 .skip-landmarks {
   display: grid;
   gap: var(--v5-size-space-8);

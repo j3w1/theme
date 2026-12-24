@@ -9,3 +9,9 @@ const page = ref(4);
   <J3Pagination v-model="page" :pages="6" />
   <small>Page {{ page }} of 6</small>
 </template>
+
+<style scoped>
+small {
+  line-height: 16px;
+}
+</style>
