@@ -51,8 +51,8 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
                 <button type="button" class="docs-token-name"><code><J3Match :text="token.name" :query="query" /></code></button>
                 <template #card>
                   <dl class="docs-token-card">
-                    <dt>Variable</dt><dd><code>var({{ token.name }})</code></dd>
-                    <dt>Value</dt><dd><code>{{ token.value }}</code></dd>
+                    <dt>Variable</dt><dd><J3CopyButton :value="`var(${token.name})`" :label="`Copy var(${token.name})`" /></dd>
+                    <dt>Value</dt><dd><J3CopyButton :value="token.value" :label="`Copy ${token.value}`" /></dd>
                     <template v-if="token.ratio"><dt>On black</dt><dd>{{ token.ratio }}:1</dd></template>
                     <template v-if="token.alias"><dt>Alias</dt><dd><code>{{ token.alias }}</code></dd></template>
                     <dt>Used by</dt>
@@ -108,8 +108,23 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   position: sticky;
   z-index: 2;
   top: 0;
+  border-bottom: 1px solid var(--color-v5-structure);
   background: var(--color-v5-canvas);
   color: var(--color-v5-subtle);
+  font-size: var(--v5-type-font-caption);
+}
+
+/* The hairline between two headings, down to the header line, as in every kit table. */
+.docs-token.is-head > :not(:first-child) {
+  position: relative;
+}
+
+.docs-token.is-head > :not(:first-child)::before {
+  content: "";
+  position: absolute;
+  inset: calc(25% - 4px) auto -4px calc(var(--v5-size-space-8) / -2);
+  width: 1px;
+  background: var(--color-v5-header-separator);
 }
 
 /* The name stays in view while the list scrolls sideways. */

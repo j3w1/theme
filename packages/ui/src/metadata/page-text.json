@@ -8827,7 +8827,8 @@
           "id": "per-component-selectable",
           "title": "Selection by component",
           "paragraphs": [
-            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text."
+            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text.",
+            "Set it for the whole app with `app.use(J3w1UI, { selectable })`, for a region with `<J3Provider :selectable>`, on one element with `v-j3-selectable`, or in your own component with `useSelectable()`."
           ],
           "bullets": []
         }

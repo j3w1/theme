@@ -28,6 +28,8 @@ const shown = computed(() => (icons as IconEntry[]).filter((icon) => {
   return (set.value === "All" || SETS[icon.set] === set.value) && terms.value.every((term) => text.includes(term));
 }));
 
+const usage = (name: string) => `<J3Icon name="${name}" />`;
+
 /** The words that match the search, or the first Chinese word. */
 const tags = (icon: IconEntry) => {
   const matching = terms.value.length ? words(icon).filter((word) => terms.value.some((term) => plain(word).includes(term))) : [];
@@ -51,8 +53,9 @@ const tags = (icon: IconEntry) => {
             </button>
             <template #card>
               <dl class="docs-icon-card">
+                <dt>Preview</dt><dd><J3Icon :name="icon.name" :brand="brand" :size="24" /></dd>
                 <dt>Set</dt><dd>{{ SETS[icon.set] }}</dd>
-                <dt>Use</dt><dd><code>&lt;J3Icon name="{{ icon.name }}" /&gt;</code></dd>
+                <dt>Use</dt><dd><J3CopyButton :value="usage(icon.name)" :label="`Copy the usage of ${icon.name}`" /></dd>
                 <template v-if="icon.en"><dt>English</dt><dd>{{ icon.en }}</dd></template>
                 <template v-if="icon.es"><dt>Español</dt><dd lang="es">{{ icon.es }}</dd></template>
                 <template v-if="icon.zh"><dt>中文</dt><dd lang="zh">{{ icon.zh }}</dd></template>

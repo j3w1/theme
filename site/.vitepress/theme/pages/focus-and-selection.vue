@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { J3Button, J3Cluster, J3ListRow, J3Segmented, J3Text, J3TextField } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Code, J3ListRow, J3Segmented, J3Text, J3TextField } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 
@@ -12,6 +12,18 @@ const message = ref("");
 const draft = ref("Draft 18");
 const open = ref(false);
 const mode = ref("True");
+// The four places to set it, from the whole app down to one component's own code.
+const ways = `// Every component in the app
+app.use(J3w1UI, { selectable: false })
+
+<!-- Everything inside a provider -->
+<J3Provider :selectable="false">…</J3Provider>
+
+<!-- One element and what it holds -->
+<p v-j3-selectable="'all'">release/queue/R14</p>
+
+// In your own component: content is selectable unless something above says otherwise
+const selectable = useSelectable("content")`;
 const selectable = computed(() => (mode.value === "All" ? "all" : mode.value === "True"));
 </script>
 
@@ -38,6 +50,7 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
       <J3Segmented v-model="mode" class="docs-start" label="Selection" :items="['True', 'False', 'All']" />
       <J3Text kind="code" text="release/queue/R14" :selectable="selectable" />
       <div class="docs-field"><J3TextField v-model="draft" label="Editable value" :selectable="selectable" /></div>
+      <J3Code lang="vue" label="Four ways to set selectable" :text="ways" />
     </template>
   </DocPageTemplate>
 </template>
