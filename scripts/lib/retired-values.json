@@ -1,0 +1,85 @@
+{
+  "colours": {
+    "#090707": "primitive-ink-14",
+    "#0a0707": "primitive-ink-15, surface-sunken",
+    "#0c0909": "primitive-ink-20, primitive-ansi-0, surface-canvas, surface-input",
+    "#100909": "primitive-ink-25, surface-chrome",
+    "#140b0b": "primitive-modern-raised, surface-chrome-alt, surface-raised, status-neutral-tint",
+    "#1c1010": "primitive-modern-overlay, primitive-modern-hover, surface-overlay, interaction-hover-bg",
+    "#2b0e0d": "primitive-ink-60, status-danger-tint, diagnostic-error-bg, diff-removed-bg",
+    "#3d0c0a": "primitive-red-40, surface-accent",
+    "#630f0d": "primitive-red-150, action-primary-pressed-bg, action-secondary-hover-bg, code-search-match-bg",
+    "#7e9ebb": "primitive-blue-500, code-syntax-type, code-syntax-property, code-hued-type",
+    "#7fbf7a": "primitive-green-600, terminal-ansi-10",
+    "#86a46f": "primitive-green-500, code-syntax-string, code-hued-string, terminal-ansi-2",
+    "#871f19": "primitive-red-300, primitive-ansi-12, terminal-ansi-12",
+    "#8a5559": "primitive-rose-300",
+    "#8c1212": "primitive-red-250, primitive-ansi-4, terminal-prompt-bg, terminal-ansi-4",
+    "#9ab3c9": "primitive-blue-600, terminal-ansi-12",
+    "#9e474a": "primitive-rose-320, primitive-ansi-6, terminal-ansi-6",
+    "#a3676b": "primitive-rose-350, primitive-ansi-15, primitive-modern-disabled, text-disabled",
+    "#ab1612": "primitive-red-450, primitive-ansi-9, code-syntax-variable, terminal-ansi-9",
+    "#ad2721": "primitive-red-500, primitive-ansi-10, terminal-ansi-10",
+    "#ad7175": "primitive-rose-450, terminal-ansi-8",
+    "#b17e81": "primitive-ansi-readable-15",
+    "#b37175": "primitive-rose-550, primitive-ansi-11, terminal-ansi-11, code-syntax-punctuation",
+    "#b71c17": "primitive-ansi-readable-8",
+    "#c9973f": "primitive-amber-500, code-syntax-number, code-syntax-constant, code-syntax-function",
+    "#d6a24b": "primitive-amber-600, terminal-ansi-11",
+    "#db433a": "primitive-ansi-readable-12",
+    "#dc282e": "primitive-red-750, text-link-underline, action-destructive-hover-bg, action-destructive-filled-bg",
+    "#dc4f49": "primitive-ansi-readable-10",
+    "#e0292f": "primitive-red-760, primitive-ansi-14, terminal-ansi-14",
+    "#e53131": "primitive-ansi-readable-4",
+    "#e6565a": "primitive-ansi-readable-14",
+    "#e82132": "primitive-red-770, primitive-ansi-13, terminal-ansi-13",
+    "#e84b4b": "primitive-ansi-readable-1",
+    "#e95551": "primitive-red-810",
+    "#ea3833": "primitive-ansi-readable-9",
+    "#ed5360": "primitive-ansi-readable-13",
+    "#f7463c": "primitive-red-860",
+    "#f9faf9": "primitive-paper-100, text-on-danger, action-destructive-hover-text, action-destructive-filled-text",
+    "#ff7a66": "primitive-coral-700"
+  },
+  "names": [
+    "--density-comfortable-*",
+    "density.comfortable.*",
+    "@j3w1/ui/enhance/hover-helper"
+  ],
+  "assets": [
+    "exports/components/icon-button.json",
+    "exports/components/icon-button.brief.txt",
+    "exports/components/link.json",
+    "exports/components/link.brief.txt"
+  ],
+  "exceptions": [
+    {
+      "area": "package",
+      "file": "dist/tokens.css",
+      "reason": "It includes exports/tokens.css, which still defines the 4.x tokens",
+      "until": "#746",
+      "values": ["#090707", "#0a0707", "#0c0909", "#100909", "#140b0b", "#1c1010", "#2b0e0d", "#3d0c0a", "#630f0d", "#7e9ebb", "#7fbf7a", "#86a46f", "#871f19", "#8a5559", "#8c1212", "#9ab3c9", "#9e474a", "#a3676b", "#ab1612", "#ad2721", "#ad7175", "#b17e81", "#b37175", "#b71c17", "#c9973f", "#d6a24b", "#db433a", "#dc282e", "#dc4f49", "#e0292f", "#e53131", "#e6565a", "#e82132", "#e84b4b", "#e95551", "#ea3833", "#ed5360", "#f7463c", "#f9faf9", "#ff7a66"]
+    },
+    {
+      "area": "package",
+      "file": "dist/styles.css",
+      "reason": "It includes exports/tokens.css, which still defines the 4.x tokens",
+      "until": "#746",
+      "values": ["#090707", "#0a0707", "#0c0909", "#100909", "#140b0b", "#1c1010", "#2b0e0d", "#3d0c0a", "#630f0d", "#7e9ebb", "#7fbf7a", "#86a46f", "#871f19", "#8a5559", "#8c1212", "#9ab3c9", "#9e474a", "#a3676b", "#ab1612", "#ad2721", "#ad7175", "#b17e81", "#b37175", "#b71c17", "#c9973f", "#d6a24b", "#db433a", "#dc282e", "#dc4f49", "#e0292f", "#e53131", "#e6565a", "#e82132", "#e84b4b", "#e95551", "#ea3833", "#ed5360", "#f7463c", "#f9faf9", "#ff7a66"]
+    },
+    {
+      "area": "site",
+      "file": "assets/style.css",
+      "reason": "It includes exports/tokens.css, which still defines the 4.x tokens",
+      "until": "#746",
+      "values": ["#090707", "#0a0707", "#0c0909", "#100909", "#140b0b", "#1c1010", "#2b0e0d", "#3d0c0a", "#630f0d", "#7e9ebb", "#7fbf7a", "#86a46f", "#871f19", "#8a5559", "#8c1212", "#9ab3c9", "#9e474a", "#a3676b", "#ab1612", "#ad2721", "#ad7175", "#b17e81", "#b37175", "#b71c17", "#c9973f", "#d6a24b", "#db433a", "#dc282e", "#dc4f49", "#e0292f", "#e53131", "#e6565a", "#e82132", "#e84b4b", "#e95551", "#ea3833", "#ed5360", "#f7463c", "#f9faf9", "#ff7a66"]
+    },
+    {
+      "area": "package",
+      "file": "cli/metadata.generated.json",
+      "reason": "The CLI's palette is generated from the 4.x tokens",
+      "until": "#746",
+      "values": ["#140b0b", "#1c1010", "#2b0e0d", "#3d0c0a", "#630f0d", "#a3676b", "#dc282e", "#f9faf9"]
+    }
+  ]
+}
