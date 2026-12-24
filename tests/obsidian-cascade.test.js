@@ -278,7 +278,7 @@ for (const { version } of audit.versions) {
           const result = cascade(css, tab);
           assert.equal(result.value("border-bottom-width"), "2px");
           assert.equal(result.value("border-bottom-style"), "solid");
-          assert.equal(result.value("border-bottom-color"), active ? role(focused ? "color.v5.active" : "color.v5.structure") : "transparent");
+          assert.equal(result.value("border-bottom-color"), active ? role(focused ? "color.v5.active" : "color.v5.muted") : "transparent");
         }
       }
       assert.equal(cascade(native + removeRule(emitted, ".theme-dark .tree-item-self"), element("div", ["tree-item-self"], root)).value("border-inline-start-width"), undefined);

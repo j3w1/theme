@@ -134,6 +134,11 @@ test("obsidian port colours meet contrast floors", async () => {
     if (vars.has(prop)) assertContrast(`obsidian ${prop}/bg-primary`, vars.get(prop), bg, 4.5);
   }
   assertContrast("obsidian text-on-accent/interactive-accent", vars.get("--text-on-accent"), vars.get("--interactive-accent"), 4.5);
+  const inactiveTab = new Map();
+  root.walkRules(".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active", (rule) => {
+    rule.walkDecls((decl) => { inactiveTab.set(decl.prop, decl.value.trim()); });
+  });
+  assertContrast("obsidian inactive tab indicator/fill", inactiveTab.get("border-bottom-color"), inactiveTab.get("background-color"), 3);
 });
 
 test("orca port colours meet contrast floors across app, syntax, terminal, and prompt", async () => {

@@ -499,7 +499,7 @@
 /* Native tabs have inactive text but no inactive fill or indicator variables. */
 .theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active {
   background-color: #420f0c;
-  border-bottom-color: #6a1c1a;
+  border-bottom-color: #d4868b;
 }
 
 /* Native actions use the primary fill as text; use the text accent, whose selected-row scope supplies readable on-selection text. */

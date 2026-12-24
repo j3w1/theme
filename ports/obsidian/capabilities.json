@@ -205,7 +205,7 @@
     "color.border.selected-indicator-inactive": {
       "state": "out-of-scope",
       "surface": "interface",
-      "reason": "Replaced by color.v5.structure, the 5.0 role for what these keys paint."
+      "reason": "Replaced by color.v5.muted, which passes 3:1 on the inactive selection fill."
     },
     "color.border.strong": {
       "state": "inherited",
@@ -2588,9 +2588,9 @@
       "reason": "color.v5.string: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
     "color.v5.structure": {
-      "state": "mapped",
-      "surface": "interface",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
+      "state": "out-of-scope",
+      "surface": "extended-content",
+      "reason": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill."
     },
     "color.v5.subtle": {
       "state": "mapped",

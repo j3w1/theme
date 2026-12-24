@@ -77,7 +77,8 @@
       "--tab-text-color-focused",
       "--metadata-label-text-color",
       "--nav-heading-color-collapsed",
-      "--nav-tag-color"
+      "--nav-tag-color",
+      ".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | border-bottom-color"
     ],
     "color.v5.subtle": [
       "--text-faint",
@@ -310,9 +311,6 @@
     ],
     "color.v5.selection-inactive": [
       ".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | background-color"
-    ],
-    "color.v5.structure": [
-      ".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | border-bottom-color"
     ],
     "color.v5.edge": [
       ".theme-dark button:not(.clickable-icon) | border-color"
@@ -959,7 +957,7 @@
     "color.border.divider": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
     "color.border.default": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
     "color.border.disabled": "Replaced by color.v5.disabled-border, the 5.0 role for what these keys paint.",
-    "color.border.selected-indicator-inactive": "Replaced by color.v5.structure, the 5.0 role for what these keys paint.",
+    "color.border.selected-indicator-inactive": "Replaced by color.v5.muted, which passes 3:1 on the inactive selection fill.",
     "color.action.secondary.border": "Replaced by color.v5.edge, the 5.0 role for what these keys paint.",
     "color.interaction.focus.ring": "Replaced by color.v5.focus, the 5.0 role for what these keys paint.",
     "color.interaction.selection.bg": "Replaced by color.v5.select, the 5.0 role for what these keys paint.",
@@ -990,6 +988,7 @@
     "space.32": "Written as a plain 32px minimum height on the prompt field; 5.0 has no size token of this value.",
     "color.code.indent-guide": "Replaced by color.v5.line, the 5.0 role for what these keys paint.",
     "color.interaction.text-selection.bg": "Replaced by color.v5.select, the 5.0 role for what these keys paint.",
-    "color.text.disabled": "Replaced by color.v5.hint, the 5.0 role for what these keys paint."
+    "color.text.disabled": "Replaced by color.v5.hint, the 5.0 role for what these keys paint.",
+    "color.v5.structure": "Obsidian has no key for this 5.0 rule colour; the inactive tab indicator takes color.v5.muted, which is visible on its fill."
   }
 }
