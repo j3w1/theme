@@ -1866,6 +1866,7 @@ Import from `@j3w1/ui`.
 - `--j3-button-tertiary-border`
 - `--j3-button-tertiary-icon-only-color`
 - `--j3-button-tertiary-press-bg`
+- `--j3-page-actions-font-size`
 - `--mono`
 - `--radius-none`
 - `--v5-motion-busy-turn`
@@ -1882,6 +1883,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
+- `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
 
@@ -2489,6 +2491,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--j3-page-actions-font-size`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`
@@ -2496,6 +2499,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
+- `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
@@ -16587,7 +16591,7 @@ const text = "# Track parcels\n\nChoose an open shipment.";
 
 ## Usage
 
-Offer edit and playground links only when they have a destination.
+Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).
 
 ### Do and don't
 
@@ -16649,11 +16653,13 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-line`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--j3-page-actions-font-size`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-icon-gap`
 - `--v5-size-hair`
 - `--v5-size-space-8`
+- `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
 

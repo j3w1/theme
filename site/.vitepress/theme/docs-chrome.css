@@ -244,6 +244,7 @@ body {
 /* The container name lets J3PageActions fold its extra actions into a menu when the column is narrow. */
 .docs-page-head {
   container: page-actions / inline-size;
+  --j3-page-actions-font-size: var(--v5-type-font-ui);
   margin: 0 0 32px;
 }
 
