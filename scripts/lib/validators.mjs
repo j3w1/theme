@@ -13,8 +13,8 @@ import { safeKitPath } from "../../schemas/safe-path.mjs";
 import { portMappingSchema, assertPortMapping } from "../../schemas/usage.mjs";
 import { releaseCatalogueSchema } from "../../schemas/release-comparison.mjs";
 import { catalogueSchema, screenshotProvenanceSchema, sourcesSchema } from "../../schemas/provenance.mjs";
-import { EXTENSION_ALLOWED_GROUPS, EXTENSION_HUES, HERITAGE_ANSI, REQUIRED_ROLES } from "../../schemas/roles.mjs";
-import { cssVar, extensionOf, loadProfile, loadProfiles, loadResolvedProfile, resolveTokens, statusOf } from "./tokens.mjs";
+import { REQUIRED_ROLES } from "../../schemas/roles.mjs";
+import { cssVar, extensionOf, loadProfiles, loadResolvedProfile, resolveTokens, statusOf } from "./tokens.mjs";
 import { formatIssues } from "./schema-issues.mjs";
 import { evaluatePair } from "./contrast.mjs";
 import { loadDecisions, loadDoc, listDocs } from "./spec.mjs";
@@ -74,10 +74,6 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
   for (const profile of manifest.profiles) {
     const resolved = profiles.get(profile.id);
     for (const role of REQUIRED_ROLES) if (!resolved.has(role)) problems.push(`profile ${profile.id}: required role ${role} is missing`);
-    for (let i = 0; i < 16; i += 1) {
-      const token = resolved.get(`color.primitive.ansi.${i}`);
-      if (token && token.resolved.hex !== HERITAGE_ANSI[i]) problems.push(`profile ${profile.id}: color.primitive.ansi.${i} is ${token.resolved.hex}, expected ${HERITAGE_ANSI[i]}`);
-    }
     const vars = new Map();
     for (const path of resolved.keys()) {
       const v = cssVar(path);
@@ -86,10 +82,6 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
     }
     for (const [path, token] of resolved) {
       if (token.type !== "color" || !path.startsWith("color.") || path.startsWith("color.primitive.")) continue;
-      const group = path.split(".")[1];
-      if (EXTENSION_HUES.includes(token.resolved.hex) && !EXTENSION_ALLOWED_GROUPS.includes(group)) {
-        problems.push(`profile ${profile.id}: ${path} uses extension hue ${token.resolved.hex} outside the allowed groups (${EXTENSION_ALLOWED_GROUPS.join(", ")})`);
-      }
       const ext = extensionOf(token);
       if (ext?.status === "approved" && !ext.approval?.decision) problems.push(`profile ${profile.id}: ${path} is approved without a decision`);
       if (ext?.approval?.decision) {
@@ -104,13 +96,6 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
         }
       }
     }
-    if (profile.overlay) {
-      const base = profiles.get(profile.overlay);
-      const flat = await loadProfile(profile.tokens);
-      for (const [path, decl] of flat) {
-        if (decl.overrides && !base.has(path)) problems.push(`overlay ${profile.id} overrides ${path}, which ${profile.overlay} does not define`);
-      }
-    }
   }
   for (const [path, token] of profiles.get(defaultId)) {
     const ext = extensionOf(token);
@@ -123,7 +108,7 @@ export const validateTokens = async ({ manifest, decisions } = {}) => {
 /* Contrast pairs declared in spec/contrast.json. */
 export const loadDeclaredPairs = async ({ profiles, defaultId }) => {
   const resolved = profiles.get(defaultId);
-  const surface = resolved.get("color.surface.canvas").resolved;
+  const surface = resolved.get("color.v5.canvas").resolved;
   const pairs = [];
   const colorOf = (path, where) => {
     const token = resolved.get(path);

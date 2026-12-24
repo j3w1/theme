@@ -625,7 +625,7 @@ export default defineConfig({
       <J3Segmented :model-value="'All'" label="View" :items="['All', { label: 'Open', value: 'open', count: 12 }, { label: 'Archived', disabled: true }]" @update:model-value="(value: string | number) => value" />
       <J3Field label="View" hint="Archived issues are read-only."><J3Segmented :items="['All', 'Open']" disabled /></J3Field>
       <J3FileInput label="Notes" accept=".md" multiple :max-files="3" :max-bytes="1024" :progress="[50]" @reject="(file: File) => file.name" @remove="(file: File) => file.name" @update:model-value="(files: File[]) => files.length" />
-      <J3CopyButton label="Copy token" text="var(--color-action-bg)" />
+      <J3CopyButton label="Copy token" text="var(--color-v5-primary)" />
       <J3CopyButton label="Copy number" :value="0" show-label state="copied" />
       <J3ButtonGroup label="Review">
         <J3ToggleButton label="Check" :model-value="false" @update:model-value="(on: boolean) => on" />
@@ -1800,7 +1800,7 @@ async function verifyRealBrowserMount(distDir) {
         densityHeight: s.getPropertyValue("--density-control-height").trim(),
       };
     });
-    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-action-primary-bg (#7d1310)");
+    assert.equal(styles.bg, "rgb(125, 19, 16)", "built CSS must apply --color-v5-primary (#7d1310)");
     assert.equal(styles.borderRadius, "0px", "built CSS must apply --radius-none");
     assert.equal(styles.densityHeight, "24px", "compact density must be the default");
 
@@ -1975,7 +1975,7 @@ async function main(argv) {
     assert.equal(cliVersion, `@j3w1/ui ${installedPkg.version}`, `installed j3w1-ui --version output: ${cliVersion}`);
     writeFileSync(
       path.join(tmpDir, "src/CliCleanCheck.vue"),
-      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-text-default); transition: opacity var(--motion-fast); }</style>\n',
+      '<template><J3Button>OK</J3Button></template>\n<style scoped>.ok { color: var(--color-v5-text); transition: opacity var(--motion-fast); }</style>\n',
     );
     const cliCheckRaw = await execPnpmOutputAsync(["exec", "j3w1-ui", "check", "src/CliCleanCheck.vue", "--json"], { cwd: tmpDir });
     const cliCheck = JSON.parse(cliCheckRaw);
@@ -2015,7 +2015,7 @@ async function main(argv) {
       assert.ok(initCssFile, "initialized empty Vite app build must emit a CSS bundle");
       const initCss = readFileSync(path.join(initAssetsDir, initCssFile), "utf8");
       assert.match(initCss, /\.j3-button/, "initialized empty Vite app CSS must include J3Button styles");
-      assert.match(initCss, /--color-action-primary-bg/, "initialized empty Vite app CSS must include theme tokens");
+      assert.match(initCss, /--color-v5-primary/, "initialized empty Vite app CSS must include theme tokens");
     } finally {
       rmSync(initDir, { recursive: true, force: true });
     }
@@ -2037,7 +2037,7 @@ async function main(argv) {
     assert.ok(jsFile, "vite build must emit a JS bundle");
     const builtCss = readFileSync(path.join(assetsDir, cssFile), "utf8");
     assert.match(builtCss, /\.j3-button/, "built CSS must include J3Button styles");
-    assert.match(builtCss, /--color-action-primary-bg/, "built CSS must include theme tokens");
+    assert.match(builtCss, /--color-v5-primary/, "built CSS must include theme tokens");
 
     await verifyRealBrowserMount(path.join(tmpDir, "dist"));
     await verifyComponentBudgets(tmpDir, stylesGzip);

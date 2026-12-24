@@ -96,7 +96,7 @@ export const tokensGenerator = {
     const files = [];
     const resolved = {};
     for (const profile of manifest.profiles) {
-      resolved[profile.id] = { status: profile.status, default: profile.default, overlay: profile.overlay ?? null, tokens: toResolvedExport(profiles.get(profile.id), profile) };
+      resolved[profile.id] = { status: profile.status, default: profile.default, tokens: toResolvedExport(profiles.get(profile.id), profile) };
     }
     const json = { schemaVersion: 1, theme: manifest.name, version: manifest.version, tokenFormat: manifest.tokenFormat.spec, defaultProfile: defaultId, release: releaseOf(manifest.version), profiles: resolved };
     const resolvedText = stableJson(json);
@@ -292,7 +292,7 @@ export const readmeGenerator = {
     }
     if (readme.includes("<!-- downloads:start -->")) readme = replaceMarkerBlock(readme, "downloads", downloadsTable(manifest, ports).join("\n"));
     const resolved = profiles.get(defaultId);
-    const keyRoles = ["color.surface.canvas", "color.surface.default", "color.surface.raised", "color.text.default", "color.text.bright", "color.text.prose", "color.text.muted", "color.text.subtle", "color.border.control", "color.border.default", "color.interaction.focus.ring", "color.interaction.selection.bg", "color.action.primary.bg", "color.status.danger.text", "color.status.warning.text", "color.status.success.text", "color.status.info.text"];
+    const keyRoles = ["color.v5.canvas", "color.v5.raised", "color.v5.hover", "color.v5.text", "color.v5.heading", "color.v5.bright", "color.v5.muted", "color.v5.subtle", "color.v5.control", "color.v5.line", "color.v5.focus", "color.v5.select", "color.v5.selection", "color.v5.primary", "color.v5.status-danger", "color.v5.status-warn", "color.v5.status-ok", "color.v5.status-info"];
     const rows = keyRoles.map((path) => {
       const token = resolved.get(path);
       return `| \`${path}\` | \`${toCss(token.type, token.resolved)}\` | ${statusOf(token)}; ${eligibilityText(eligibilityOf(manifest.profiles.find((p) => p.id === defaultId), token, resolved))} | ${token.description ?? ""} |`;

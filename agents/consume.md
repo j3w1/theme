@@ -108,7 +108,7 @@ If your copy came from a different revision, fetch it again.
 ## 3. Pick a profile
 
 <!-- eligibility:start -->
-Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
+Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 <!-- eligibility:end -->
 
 The policy block above is generated. Each resolved token lists its pending
@@ -131,7 +131,7 @@ https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/digests.json         
 the approved rules. A release before 5.0.0 has `exports/components/<id>.json`
 instead.
 
-Optional: `exports/theme.full.md` for the whole specification except the components, which are in `exports/ui/briefs/` and `exports/ui/contracts/`;
+Optional: `exports/theme.full.md` for the whole specification except the components (`exports/ui/briefs/` and `exports/ui/contracts/`) and the rules (`spec/rules/`);
 `exports/tokens.css` for a ready-made custom-property sheet. The website
 `https://j3w1.github.io/theme/` is for visual confirmation only, never a source
 of values; screenshots never override tokens.
@@ -173,8 +173,7 @@ of values; screenshots never override tokens.
 - Invent, blend, lighten, darken or "harmonise" colours; use resolved values
   only.
 - Use a blocked value, deliver a proposed profile, or leave out the required
-  pending-decision disclosures; historical-only values are not approved UI
-  roles.
+  pending-decision disclosures.
 - Take values from the site's HTML, from screenshots or from memory.
 - Touch unrelated components, layouts, copy, dependencies or build
   configuration.
@@ -237,7 +236,7 @@ deviations again.
       "component": "j3textfield",
       "target": "read-only",
       "kind": "unsupported",
-      "specValue": "color.border.divider dotted bottom edge",
+      "specValue": "color.v5.muted value text",
       "applied": null,
       "reason": "The host renders read-only as disabled; no separate style hook."
     }

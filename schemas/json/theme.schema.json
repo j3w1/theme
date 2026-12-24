@@ -179,16 +179,11 @@
             "type": "string",
             "enum": [
               "approved",
-              "proposed",
-              "heritage"
+              "proposed"
             ]
           },
           "default": {
             "type": "boolean"
-          },
-          "overlay": {
-            "type": "string",
-            "pattern": "^[a-z0-9-]+$"
           },
           "tokens": {
             "minItems": 1,
