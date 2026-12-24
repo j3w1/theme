@@ -59,7 +59,8 @@
       "default": {
         "props": [
           "scope: { toggle: () => void; open: boolean; controls: string | undefined }"
-        ]
+        ],
+        "description": "Replace the default trigger button with your own control."
       },
       "item": {
         "props": [

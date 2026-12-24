@@ -44,7 +44,8 @@
       },
       "scrollKey": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height."
       },
       "selectable": {
         "type": "boolean | \"all\"",

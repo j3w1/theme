@@ -24,6 +24,7 @@
       "type": {
         "type": "\"text\" | \"email\" | \"url\" | \"tel\" | \"password\" | \"search\"",
         "required": false,
+        "description": "Kind of text to enter. Phones choose their keyboard from it.",
         "default": "text"
       },
       "placeholder": {
@@ -68,19 +69,23 @@
       },
       "modelModifiers": {
         "type": "{ trim?: boolean; lazy?: boolean }",
-        "required": false
+        "required": false,
+        "description": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit."
       },
       "autocomplete": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Autofill hint for the browser, such as username or off."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name the value submits under in a form."
       },
       "inputmode": {
         "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
-        "required": false
+        "required": false,
+        "description": "Keyboard a phone shows when type does not choose the right one."
       },
       "selectable": {
         "type": "boolean | \"all\"",
@@ -182,7 +187,7 @@
       "j3switch",
       "forms"
     ],
-    "change": "Use one labelled input. Pass external validation through error.",
+    "change": null,
     "a11y": {
       "keys": [
         [

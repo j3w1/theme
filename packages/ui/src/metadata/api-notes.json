@@ -156,14 +156,15 @@
     },
     "J3AppBar": {
       "#agents": "Provide custom agents content.",
-      "#brand": null,
+      "#brand": "Replace the brand name with your own content.",
       "#place": "Provide custom place content.",
       "#tabs": "Destinations shown in the tab strip.",
       "appVersion": "The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix.",
       "bottomTabs": "Place slotted tabs above the bottom safe area on phones.",
       "stamp": "Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself.",
-      "brand": null,
-      "version": null
+      "brand": "Workspace or app name at the start of the bar. The #brand slot replaces it.",
+      "version": "Older way to pass an app version. Only its app part is added after the theme version. Use appVersion instead.",
+      "#route": "Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content."
     },
     "J3AssetRow": {
       "code": "Short identifier shown beside the value.",
@@ -298,7 +299,7 @@
       "swatchesOnly": "Show only the named radio tiles for a fixed palette."
     },
     "J3CommandPalette": {
-      "items": "Commands with a label or title, details, group, icon, tags and optional shortcut."
+      "items": "Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as [\"Ctrl\", \"C\"]."
     },
     "J3Composer": {
       "@attach": "Requests an attachment from the device.",
@@ -320,13 +321,15 @@
       "cancel": "Text for the cancellation action.",
       "confirm": "Label for the confirmation action.",
       "danger": "Use the destructive action treatment.",
-      "loading": null,
-      "persistent": null
+      "loading": "Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work.",
+      "persistent": "Keep the dialog open on Escape and on a press outside it. Cancel and Close still work.",
+      "open()": "Ask the parent to open the dialog through v-model:open.",
+      "close()": "Ask the parent to close the dialog through v-model:open. It works while loading too."
     },
     "J3CopyButton": {
       "@copy": "Emits the copied value.",
       "showLabel": "Keep the label visible while the icon shows the result.",
-      "state": null,
+      "state": "Show the copied or error result without writing to the clipboard.",
       "text": "Clipboard payload for a standalone button.",
       "value": "Display this value and copy it from the trailing icon."
     },
@@ -371,10 +374,11 @@
       "close()": "Set the same model programmatically.",
       "fullscreenMobile": "Use the full visible viewport on phones, including for non-form content.",
       "open()": "Set the same model programmatically.",
-      "persistent": null,
+      "persistent": "Keep the dialog open on Escape and on a press outside it. The Close button still works.",
       "title": "Names the dialog through aria-labelledby.",
       "v-model:open": "Set the same model programmatically.",
-      "width": "Use 400, 560 or 720 px within the available viewport."
+      "width": "Use 400, 560 or 720 px within the available viewport.",
+      "busy": "Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work."
     },
     "J3DiffView": {
       "language": "Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own.",
@@ -437,8 +441,12 @@
       "good": "Recommended practice."
     },
     "J3Drawer": {
-      "persistent": null,
-      "side": "Edge the panel opens from."
+      "persistent": "Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works.",
+      "side": "Edge the panel opens from.",
+      "busy": "Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work.",
+      "#header-actions": "Add actions to the header, before the Close button.",
+      "open()": "Ask the parent to open the drawer through v-model:open.",
+      "close()": "Ask the parent to close the drawer through v-model:open. It works while busy too."
     },
     "J3EditorSearch": {
       "@options": "Emits the enabled case, word and expression modes.",
@@ -467,11 +475,11 @@
       "tabs": "Source sections, such as Script and Template, each with a label and text."
     },
     "J3Field": {
-      "count": null,
-      "max": null
+      "count": "Current length of the value. It shows beside the label as count / max when max is set.",
+      "max": "Highest allowed length. It turns the counter on, and the counter turns red above it."
     },
     "J3Fieldset": {
-      "legend": null
+      "legend": "Text that names the group of fields."
     },
     "J3FileBrowser": {
       "#bar": "Provide custom bar content.",
@@ -496,13 +504,14 @@
       "treeLabel": "Heading above the tree in the classic layout."
     },
     "J3FileInput": {
-      "@reject": null,
+      "@reject": "Emits each file that was refused.",
       "accept": "Allowed file extensions and MIME types.",
       "dragging": "Show the active drop area.",
       "maxBytes": "Maximum file size in bytes.",
       "maxFiles": "Maximum number of files accepted.",
       "multiple": "Allow more than one selection.",
-      "compact": null
+      "compact": "Show one Choose file button with the file name beside it, without the drop area and the file list.",
+      "progress": "Upload progress of each file in percent, in the order of the files."
     },
     "J3FilterBar": {
       "@clear": "Fires when the user requests clear.",
@@ -564,7 +573,7 @@
       "zoomOut()": "Zoom out around the centre."
     },
     "J3Grid": {
-      "min": null
+      "min": "Smallest column width in pixels. The grid then fits as many equal columns as it can."
     },
     "J3Heatmap": {
       "calendar": "Lay out dated results by weekday.",
@@ -576,34 +585,38 @@
     },
     "J3HoverCard": {
       "#card": "Provide custom card content.",
-      "#default": null,
+      "#default": "The content that shows the card on hover, focus or tap.",
       "delay": "Delay before the detail appears, in milliseconds.",
-      "disabled": null,
+      "disabled": "Keep the card closed.",
       "hide()": "Close the detail panel.",
       "maxWidth": "Maximum width in pixels.",
       "show()": "Open the detail panel."
     },
     "J3Icon": {
-      "brand": null,
+      "brand": "Draw a brand mark in its own colours. Without it, most marks take the text colour.",
       "name": "Movement symbols include incoming, outgoing, credit, refund and transfer."
     },
     "J3IconButton": {
-      "#icon": null
+      "#icon": "Draw your own symbol. It replaces the icon prop.",
+      "type": "Use submit or reset inside a form. The default is button."
     },
     "J3ImageViewer": {
       "items": "Images with a local source, title and alternative text.",
       "v-model": "Zero-based index of the displayed image."
     },
     "J3InlineEdit": {
-      "name": null,
-      "origin": null
+      "name": "Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it.",
+      "origin": "Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip.",
+      "v-model:editing": "Control edit mode from the parent. Left unset, the component keeps its own state.",
+      "autocomplete": "Autofill hint for the browser, such as username or off.",
+      "@update:editing": "Write the new value to editing."
     },
     "J3JsonViewer": {
       "copyable": "Allow the reader to copy values.",
       "expandDepth": "Number of levels opened initially."
     },
     "J3Kbd": {
-      "pressed": null,
+      "pressed": "Show the key held down, with a lit legend.",
       "variant": "The default and quiet keys have black faces. Set lit to opt into the backlit treatment."
     },
     "J3Ledger": {
@@ -636,7 +649,7 @@
       "v-model:follow": "Parent value for follow."
     },
     "J3Menu": {
-      "#default": null
+      "#default": "Replace the default trigger button with your own control."
     },
     "J3MessageBubble": {
       "file": "Attached file name or record.",
@@ -703,11 +716,11 @@
       "min": "Set inclusive bounds. The last reachable step can fall below max.",
       "readonly": "Allow copying and focus. Block edits and both buttons.",
       "selectable": "Controls the label. Input values stay selectable.",
-      "step": null,
-      "v-model": null
+      "step": "Increment between allowed values, counted from min. It must be above 0.",
+      "v-model": "The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted."
     },
     "J3Page": {
-      "compact": null
+      "compact": "Add the class j3-page--compact for your own styles. The page looks the same without them."
     },
     "J3PageActions": {
       "@copy": "Emits the page text after it is copied as Markdown.",
@@ -717,7 +730,7 @@
       "text": "Markdown for this page."
     },
     "J3PageHeader": {
-      "#default": null,
+      "#default": "Replace the title text. It stays inside the heading.",
       "level": "Heading level in the document hierarchy."
     },
     "J3Pager": {
@@ -726,8 +739,11 @@
     },
     "J3Pagination": {
       "@more": "Emits the request for the next page.",
-      "more": null,
+      "more": "Show one Show more button instead of page numbers. On touch the button is always shown, as Load more.",
       "pages": "Available pages or total page count."
+    },
+    "J3Panel": {
+      "scrollKey": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height."
     },
     "J3PlatformMark": {
       "brand": "Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white.",
@@ -753,13 +769,14 @@
     "J3Prose": {
       "as": "HTML element used for the outer container.",
       "copyable": "Set false to disable copying inline values.",
-      "markdown": null
+      "markdown": "Markdown text to render. Left unset, the default slot is shown."
     },
     "J3Provider": {
       "dev": "Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration.",
       "icons": "Icons available in this scope.",
       "locale": "Locale for language-sensitive labels.",
-      "motion": "Animation preference for this scope."
+      "motion": "Animation preference for this scope.",
+      "timeZone": "Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used."
     },
     "J3QuickActions": {
       "@select": "Emits the chosen action.",
@@ -768,7 +785,7 @@
     },
     "J3RadioGroup": {
       "hint": "One line of guidance below the options. Error replaces it.",
-      "legend": null,
+      "legend": "Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead.",
       "orientation": "Vertical by default. Choose horizontal for a few short options."
     },
     "J3Reconcile": {
@@ -778,7 +795,7 @@
       "right": "Counterpart record to reconcile."
     },
     "J3RelativeTime": {
-      "time": null
+      "time": "The moment to show, as a date, a timestamp or a date string."
     },
     "J3RemoteFrame": {
       "@connect": "Fires when the user requests connect.",
@@ -799,8 +816,8 @@
       "both": "Allow scrolling on both axes.",
       "horizontal": "Scroll along the horizontal axis.",
       "measure()": "Recalculate the scroll range after layout changes.",
-      "restore": null,
-      "scrollKey": null,
+      "restore": "Set it to false to stop keeping the scroll position. It has an effect only with a scrollKey.",
+      "scrollKey": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept.",
       "toTop()": "Return to the start of the scroll area."
     },
     "J3SearchField": {
@@ -822,12 +839,13 @@
       "sheets": "Named sheets containing column labels and rows of values."
     },
     "J3ShortcutsDialog": {
-      "persistent": null
+      "persistent": "Keep the dialog open on Escape and on a press outside it. The Close button still works."
     },
     "J3SidebarNav": {
       "@select": "Returns the original item after updating the model. Modified link clicks stay native.",
       "groups": "Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items.",
-      "items": "Flat list of links or buttons. A disabled entry cannot navigate."
+      "items": "Flat list of links or buttons. A disabled entry cannot navigate.",
+      "scrollKey": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept."
     },
     "J3SkipLink": {
       "href": "Destination opened on activation."
@@ -837,10 +855,10 @@
       "type": "Choose line or bar. Use the arrows to inspect a dense series."
     },
     "J3SplitButton": {
-      "#icon": null,
+      "#icon": "Draw your own symbol in the main half. It replaces the icon prop.",
       "icon": "Name of the primary symbol.",
       "iconOnly": "Show only the primary icon. Keep label for assistive technology.",
-      "variant": null
+      "variant": "Choose primary, outline or danger."
     },
     "J3Splitter": {
       "#first": "Provide custom first content.",
@@ -871,8 +889,9 @@
       "stack": "Show column labels beside the values of each record on phones."
     },
     "J3TagInput": {
-      "name": null,
-      "suggestions": "Optional list of strings. Type to filter or press Down to browse suggestions. Enter picks the current item."
+      "name": "Name that each tag submits under in a form.",
+      "suggestions": "Optional list of strings. Type to filter or press Down to browse suggestions. Enter picks the current item.",
+      "autocomplete": "Autofill hint for the browser, such as username or off."
     },
     "J3Terminal": {
       "cursor": "Show the insertion point at the prompt.",
@@ -889,19 +908,26 @@
       "error": "Attach an explanation with aria-describedby and set aria-invalid.",
       "label": "Identifies the input even when it has a value.",
       "loading": "Show a small arc while checking the input.",
-      "name": null,
+      "name": "Name the value submits under in a form.",
       "readonly": "Allow focus and copying, with no edits.",
       "selectable": "Controls the label. Input values stay selectable.",
-      "v-model": "Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces."
+      "v-model": "Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces.",
+      "type": "Kind of text to enter. Phones choose their keyboard from it.",
+      "modelModifiers": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit.",
+      "autocomplete": "Autofill hint for the browser, such as username or off.",
+      "inputmode": "Keyboard a phone shows when type does not choose the right one."
     },
     "J3Textarea": {
       "@submit": "Fires when the user requests submit.",
-      "name": null
+      "name": "Name the value submits under in a form.",
+      "modelModifiers": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit.",
+      "autocomplete": "Autofill hint for the browser, such as username or off.",
+      "inputmode": "Keyboard a phone shows when the default one does not fit."
     },
     "J3Thumbnail": {
-      "empty": null,
+      "empty": "Text shown when there is no image source.",
       "fit": "Use contain to keep a complete document visible, or cover for photos.",
-      "@error": null
+      "@error": "Fires when the image cannot be loaded."
     },
     "J3TimePicker": {
       "@update:days": "Write the new value to days.",
@@ -910,8 +936,8 @@
       "minuteStep": "Interval between times in minutes.",
       "mode": "Select the interaction or display mode.",
       "showDays": "Include weekday controls.",
-      "use24h": null,
-      "v-model:days": null,
+      "use24h": "Show times on the 24-hour clock. Set it to false for AM and PM.",
+      "v-model:days": "Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday.",
       "v-model:end": "Parent value for end.",
       "v-model:start": "Parent value for start."
     },
@@ -928,8 +954,9 @@
       "@close": "Fires when Dismiss is pressed or the duration ends."
     },
     "J3Tooltip": {
-      "#default": null,
-      "open": null
+      "#default": "The control that the tooltip describes.",
+      "open": "Keep the tooltip shown, for example to change its text to Copied.",
+      "shortcut": "Key that triggers the control. It shows as a key cap after the text."
     },
     "J3UptimeBar": {
       "items": "Checks in chronological order with state, response time and label."
@@ -942,7 +969,9 @@
       "@range": "Emits the range of visible rows.",
       "itemHeight": "Height of each virtual row in pixels.",
       "overscan": "Extra rows to mount outside the viewport.",
-      "scrollToIndex()": "Bring the requested row into view."
+      "scrollToIndex()": "Bring the requested row into view.",
+      "itemKey": "Return a unique key for each item, so a row keeps its state when the list changes.",
+      "measure()": "Measure the list again after its size changes."
     },
     "J3Watchlist": {
       "@update:tab": "Write the new value to tab.",
@@ -952,8 +981,11 @@
     "J3Wizard": {
       "@finish": "Fires when the user requests finish.",
       "busy": "Show progress and ignore repeated actions.",
-      "disabled": null,
-      "steps": "Ordered stages of the workflow."
+      "disabled": "Block the Next and Finish button. Back still works.",
+      "steps": "Ordered stages of the workflow.",
+      "backLabel": "Text of the Back button.",
+      "nextLabel": "Text of the Next button.",
+      "finishLabel": "Text of the forward button on the last step."
     }
   }
 }

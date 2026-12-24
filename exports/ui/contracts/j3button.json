@@ -169,7 +169,7 @@
       "j3link",
       "forms"
     ],
-    "change": "J3Button is 24 px tall. Labels use 12 px text.",
+    "change": null,
     "a11y": {
       "keys": [
         [

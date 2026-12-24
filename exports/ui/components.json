@@ -32,7 +32,8 @@
         },
         "timeZone": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used."
         },
         "icons": {
           "required": false,
@@ -132,7 +133,8 @@
         "compact": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Add the class j3-page--compact for your own styles. The page looks the same without them."
         },
         "height": {
           "required": false,
@@ -249,7 +251,8 @@
       },
       "slots": {
         "default": {
-          "props": []
+          "props": [],
+          "description": "Replace the title text. It stays inside the heading."
         },
         "actions": {
           "props": [],
@@ -363,7 +366,8 @@
         },
         "scrollKey": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height."
         },
         "selectable": {
           "required": false,
@@ -595,11 +599,13 @@
         "restore": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Set it to false to stop keeping the scroll position. It has an effect only with a scrollKey."
         },
         "scrollKey": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept."
         },
         "selectable": {
           "required": false,
@@ -892,7 +898,8 @@
         },
         "min": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Smallest column width in pixels. The grid then fits as many equal columns as it can."
         }
       },
       "slots": {
@@ -1188,7 +1195,8 @@
       "props": {
         "markdown": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Markdown text to render. Left unset, the default slot is shown."
         },
         "copyable": {
           "required": false,
@@ -1325,7 +1333,8 @@
         "pressed": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show the key held down, with a lit legend."
         },
         "selectable": {
           "required": false,
@@ -1481,7 +1490,8 @@
       "props": {
         "time": {
           "required": true,
-          "type": "string | number | Date"
+          "type": "string | number | Date",
+          "description": "The moment to show, as a date, a timestamp or a date string."
         },
         "selectable": {
           "required": false,
@@ -1558,7 +1568,8 @@
         "brand": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Draw a brand mark in its own colours. Without it, most marks take the text colour."
         },
         "selectable": {
           "required": false,
@@ -1811,7 +1822,7 @@
         "j3link",
         "forms"
       ],
-      "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -1920,7 +1931,8 @@
         "type": {
           "required": false,
           "type": "\"button\" | \"submit\" | \"reset\"",
-          "default": "button"
+          "default": "button",
+          "description": "Use submit or reset inside a form. The default is button."
         },
         "disabled": {
           "required": false,
@@ -1942,7 +1954,8 @@
       },
       "slots": {
         "icon": {
-          "props": []
+          "props": [],
+          "description": "Draw your own symbol. It replaces the icon prop."
         }
       },
       "events": {
@@ -2052,7 +2065,8 @@
         "variant": {
           "required": false,
           "type": "\"primary\" | \"outline\" | \"danger\"",
-          "default": "primary"
+          "default": "primary",
+          "description": "Choose primary, outline or danger."
         },
         "open": {
           "required": false,
@@ -2067,7 +2081,8 @@
       },
       "slots": {
         "icon": {
-          "props": []
+          "props": [],
+          "description": "Draw your own symbol in the main half. It replaces the icon prop."
         }
       },
       "events": {
@@ -2420,7 +2435,8 @@
         },
         "state": {
           "required": false,
-          "type": "\"copied\" | \"error\""
+          "type": "\"copied\" | \"error\"",
+          "description": "Show the copied or error result without writing to the clipboard."
         },
         "selectable": {
           "required": false,
@@ -2654,7 +2670,8 @@
         "type": {
           "required": false,
           "type": "\"text\" | \"email\" | \"url\" | \"tel\" | \"password\" | \"search\"",
-          "default": "text"
+          "default": "text",
+          "description": "Kind of text to enter. Phones choose their keyboard from it."
         },
         "placeholder": {
           "required": false,
@@ -2698,19 +2715,23 @@
         },
         "modelModifiers": {
           "required": false,
-          "type": "{ trim?: boolean; lazy?: boolean }"
+          "type": "{ trim?: boolean; lazy?: boolean }",
+          "description": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit."
         },
         "autocomplete": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Autofill hint for the browser, such as username or off."
         },
         "name": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name the value submits under in a form."
         },
         "inputmode": {
           "required": false,
-          "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\""
+          "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
+          "description": "Keyboard a phone shows when type does not choose the right one."
         },
         "selectable": {
           "required": false,
@@ -2785,7 +2806,7 @@
         "j3switch",
         "forms"
       ],
-      "change": "Use one labelled input. Pass external validation through error.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -2893,19 +2914,23 @@
         },
         "modelModifiers": {
           "required": false,
-          "type": "{ trim?: boolean; lazy?: boolean }"
+          "type": "{ trim?: boolean; lazy?: boolean }",
+          "description": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit."
         },
         "autocomplete": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Autofill hint for the browser, such as username or off."
         },
         "name": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name the value submits under in a form."
         },
         "inputmode": {
           "required": false,
-          "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\""
+          "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
+          "description": "Keyboard a phone shows when the default one does not fit."
         },
         "selectable": {
           "required": false,
@@ -3009,7 +3034,8 @@
       "props": {
         "modelValue": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted."
         },
         "label": {
           "required": false,
@@ -3029,7 +3055,8 @@
         "step": {
           "required": false,
           "type": "number",
-          "default": 1
+          "default": 1,
+          "description": "Increment between allowed values, counted from min. It must be above 0."
         },
         "readonly": {
           "required": false,
@@ -3138,7 +3165,7 @@
         "j3switch",
         "forms"
       ],
-      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -3150,7 +3177,9 @@
             "Jump to the first or last allowed step."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Hold a side button for 400 ms to repeat the step every 80 ms."
+        ]
       },
       "id": "j3numberfield",
       "group": "Forms > Text entry",
@@ -3372,11 +3401,13 @@
         },
         "name": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name that each tag submits under in a form."
         },
         "autocomplete": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Autofill hint for the browser, such as username or off."
         },
         "selectable": {
           "required": false,
@@ -3505,7 +3536,8 @@
         },
         "origin": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip."
         },
         "disabled": {
           "required": false,
@@ -3542,15 +3574,18 @@
         },
         "editing": {
           "required": false,
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Control edit mode from the parent. Left unset, the component keeps its own state."
         },
         "name": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it."
         },
         "autocomplete": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Autofill hint for the browser, such as username or off."
         },
         "selectable": {
           "required": false,
@@ -3569,7 +3604,8 @@
         "update:editing": {
           "payload": [
             "editing: boolean"
-          ]
+          ],
+          "description": "Write the new value to editing."
         },
         "save": {
           "payload": [
@@ -3824,7 +3860,8 @@
         },
         "legend": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead."
         },
         "hint": {
           "required": false,
@@ -4341,7 +4378,7 @@
         "j3checkbox",
         "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4357,7 +4394,9 @@
             "Close and return to the trigger."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter."
+        ]
       },
       "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "id": "j3select",
@@ -4533,7 +4572,7 @@
         "j3checkbox",
         "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4549,7 +4588,9 @@
             "Close and return to the trigger."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
+        ]
       },
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "id": "j3multiselect",
@@ -4763,7 +4804,8 @@
         "use24h": {
           "required": false,
           "type": "boolean",
-          "default": true
+          "default": true,
+          "description": "Show times on the 24-hour clock. Set it to false for AM and PM."
         },
         "minuteStep": {
           "required": false,
@@ -4790,7 +4832,8 @@
         },
         "days": {
           "required": false,
-          "type": "readonly number[]"
+          "type": "readonly number[]",
+          "description": "Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday."
         },
         "showDays": {
           "required": false,
@@ -5515,12 +5558,13 @@
         "progress": {
           "required": false,
           "type": "readonly number[]",
-          "description": "Current completion value."
+          "description": "Upload progress of each file in percent, in the order of the files."
         },
         "compact": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show one Choose file button with the file name beside it, without the drop area and the file list."
         },
         "selectable": {
           "required": false,
@@ -5539,7 +5583,8 @@
         "reject": {
           "payload": [
             "file: File"
-          ]
+          ],
+          "description": "Emits each file that was refused."
         },
         "remove": {
           "payload": [
@@ -5657,11 +5702,13 @@
         },
         "count": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Current length of the value. It shows beside the label as count / max when max is set."
         },
         "max": {
           "required": false,
-          "type": "number"
+          "type": "number",
+          "description": "Highest allowed length. It turns the counter on, and the counter turns red above it."
         },
         "selectable": {
           "required": false,
@@ -5742,7 +5789,8 @@
       "props": {
         "legend": {
           "required": true,
-          "type": "string"
+          "type": "string",
+          "description": "Text that names the group of fields."
         },
         "disabled": {
           "required": false,
@@ -5840,7 +5888,8 @@
         "disabled": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Block the Next and Finish button. Back still works."
         },
         "busy": {
           "required": false,
@@ -5851,17 +5900,20 @@
         "backLabel": {
           "required": false,
           "type": "string",
-          "default": "Back"
+          "default": "Back",
+          "description": "Text of the Back button."
         },
         "nextLabel": {
           "required": false,
           "type": "string",
-          "default": "Next"
+          "default": "Next",
+          "description": "Text of the Next button."
         },
         "finishLabel": {
           "required": false,
           "type": "string",
-          "default": "Finish"
+          "default": "Finish",
+          "description": "Text of the forward button on the last step."
         },
         "selectable": {
           "required": false,
@@ -5966,7 +6018,8 @@
       "props": {
         "brand": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Workspace or app name at the start of the bar. The #brand slot replaces it."
         },
         "bottomTabs": {
           "required": false,
@@ -5976,7 +6029,8 @@
         },
         "version": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Older way to pass an app version. Only its app part is added after the theme version. Use appVersion instead."
         },
         "appVersion": {
           "required": false,
@@ -5997,7 +6051,8 @@
       },
       "slots": {
         "brand": {
-          "props": []
+          "props": [],
+          "description": "Replace the brand name with your own content."
         },
         "default": {
           "props": [],
@@ -6020,7 +6075,8 @@
           "description": "Provide custom agents content."
         },
         "route": {
-          "props": []
+          "props": [],
+          "description": "Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content."
         }
       },
       "events": {},
@@ -6229,7 +6285,8 @@
         },
         "scrollKey": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept."
         },
         "selectable": {
           "required": false,
@@ -6696,7 +6753,8 @@
         "more": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Show one Show more button instead of page numbers. On touch the button is always shown, as Load more."
         },
         "selectable": {
           "required": false,
@@ -7252,7 +7310,8 @@
         "default": {
           "props": [
             "scope: { toggle: () => void; open: boolean; controls: string | undefined }"
-          ]
+          ],
+          "description": "Replace the default trigger button with your own control."
         },
         "item": {
           "props": [
@@ -7382,7 +7441,7 @@
         "items": {
           "required": false,
           "type": "readonly J3CommandPaletteItem[]",
-          "description": "Commands with a label or title, details, group, icon, tags and optional shortcut."
+          "description": "Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as [\"Ctrl\", \"C\"]."
         },
         "selectable": {
           "required": false,
@@ -8757,7 +8816,8 @@
         },
         "itemKey": {
           "required": false,
-          "type": "(item: unknown, index: number) => string | number"
+          "type": "(item: unknown, index: number) => string | number",
+          "description": "Return a unique key for each item, so a row keeps its state when the list changes."
         },
         "selectable": {
           "required": false,
@@ -8788,7 +8848,8 @@
       "methods": {
         "measure": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Measure the list again after its size changes."
         },
         "scrollToIndex": {
           "parameters": [
@@ -12901,12 +12962,14 @@
         "persistent": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the dialog open on Escape and on a press outside it. The Close button still works."
         },
         "busy": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work."
         },
         "fullscreenMobile": {
           "required": false,
@@ -12961,7 +13024,7 @@
       "keyboard": "While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy=\"true\" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. When idle, native <form method=\"dialog\"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.",
       "accessibility": "Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label=\"Dialog\" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055) and square corners with no shadow. Setting busy=true sets aria-busy=\"true\" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.",
+      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -12994,7 +13057,7 @@
         "j3hovercard",
         "scrollbar"
       ],
-      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -13077,7 +13140,8 @@
         "loading": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work."
         },
         "width": {
           "required": false,
@@ -13088,7 +13152,8 @@
         "persistent": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the dialog open on Escape and on a press outside it. Cancel and Close still work."
         },
         "selectable": {
           "required": false,
@@ -13121,11 +13186,13 @@
       "methods": {
         "open": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Ask the parent to open the dialog through v-model:open."
         },
         "close": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Ask the parent to close the dialog through v-model:open. It works while loading too."
         }
       },
       "keyboard": "Built on J3Dialog: while closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening moves focus to the safe action, the first button in the footer, unless an input in the default slot comes before it. Tab and Shift+Tab move between the safe action, the confirm button and Close (and a scrolling body) without leaving the dialog; Enter or Space presses the focused button. The safe action emits cancel and then update:open(false). Escape, a backdrop press and Close only emit update:open(false); persistent ignores Escape and backdrop presses. The confirm button only emits confirm: the parent runs the action, sets loading while it runs, and closes the model once it succeeds. While loading, focus stays where it is, and no key or press cancels, closes or confirms again. Closing returns focus to the element that was focused before opening.",
@@ -13219,12 +13286,14 @@
         "persistent": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works."
         },
         "busy": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work."
         },
         "selectable": {
           "required": false,
@@ -13240,7 +13309,8 @@
         "header-actions": {
           "props": [
             "scope: { close: () => void }"
-          ]
+          ],
+          "description": "Add actions to the header, before the Close button."
         },
         "footer": {
           "props": [
@@ -13260,11 +13330,13 @@
       "methods": {
         "open": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Ask the parent to open the drawer through v-model:open."
         },
         "close": {
           "parameters": [],
-          "returns": "void"
+          "returns": "void",
+          "description": "Ask the parent to close the drawer through v-model:open. It works while busy too."
         }
       },
       "keyboard": "Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.",
@@ -13357,7 +13429,8 @@
         "persistent": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the dialog open on Escape and on a press outside it. The Close button still works."
         },
         "selectable": {
           "required": false,
@@ -13444,12 +13517,14 @@
         },
         "shortcut": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Key that triggers the control. It shows as a key cap after the text."
         },
         "open": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the tooltip shown, for example to change its text to Copied."
         },
         "selectable": {
           "required": false,
@@ -13459,7 +13534,8 @@
       },
       "slots": {
         "default": {
-          "props": []
+          "props": [],
+          "description": "The control that the tooltip describes."
         }
       },
       "events": {},
@@ -13665,7 +13741,8 @@
         "disabled": {
           "required": false,
           "type": "boolean",
-          "default": false
+          "default": false,
+          "description": "Keep the card closed."
         },
         "open": {
           "required": false,
@@ -13680,7 +13757,8 @@
       },
       "slots": {
         "default": {
-          "props": []
+          "props": [],
+          "description": "The content that shows the card on hover, focus or tap."
         },
         "card": {
           "props": [
@@ -16913,7 +16991,8 @@
         },
         "empty": {
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Text shown when there is no image source."
         },
         "disabled": {
           "required": false,
@@ -16936,7 +17015,8 @@
           "description": "Emits the image or zoom request."
         },
         "error": {
-          "payload": []
+          "payload": [],
+          "description": "Fires when the image cannot be loaded."
         }
       },
       "methods": {},

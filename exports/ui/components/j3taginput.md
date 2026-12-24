@@ -75,8 +75,8 @@ Import from `@j3w1/ui`.
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `name` | `string` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
+| `name` | `string` | No | — | Name that each tag submits under in a form. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
