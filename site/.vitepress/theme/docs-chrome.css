@@ -340,7 +340,8 @@
 }
 
 /* As in the page head, J3PageActions folds its extra actions into a menu when its sample box is narrow. */
-:is(.docs-example-live, .docs-gallery-live):has(> .j3-page-actions) {
+.docs-example-live:has(> .j3-page-actions),
+.docs-gallery-live:has(> .j3-page-actions) {
   container: page-actions / inline-size;
 }
 
