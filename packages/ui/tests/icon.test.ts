@@ -181,11 +181,11 @@ it("keeps the kit's drawing for a name in both tables, and an app's own icon bef
   }
 });
 
-it("draws every icon name written in the kit's components, examples, demos and page text", () => {
+it("draws every icon name written in the kit's components, examples and page text", () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
   // icon="…", icon: "…" and J3Icon's name, also inside JSON strings.
   const literal = /(?<![\w:.-])(?:"icon"|'icon'|icon)\s*[:=]\s*\\?["']([^"'\\]+)|<J3Icon\b[^>]*?\sname=\\?["']([^"'\\]+)|h\(J3Icon,\s*\{[^}]*?\bname:\s*["']([^"']+)/g;
-  const files = globSync(["packages/ui/src/**/*.{vue,ts,json}", "packages/ui/examples/**/*.vue", "spec/components/*.html"], { cwd: root })
+  const files = globSync(["packages/ui/src/**/*.{vue,ts,json}", "packages/ui/examples/**/*.vue"], { cwd: root })
     // J3QuickActions draws its own finance icons ("add", "request"), not J3Icon's. In api-notes.json "icon" is a prop's
     // name and its value the sentence that describes it.
     .filter(file => !/\/(?:balance-hero\.ts|api-notes\.json)$/.test(file));

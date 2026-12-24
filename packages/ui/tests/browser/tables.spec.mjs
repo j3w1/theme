@@ -286,7 +286,7 @@ test("J3DataTable and J3FilterBar keyboard navigation, inset focus rings (A14) a
   await expect(root.locator("#datatable-main-host > .j3-data-table > .j3-data-table-table thead th").nth(1)).toHaveAttribute("aria-sort", "ascending");
 
   // Pagination button draws -1 px inset keyboard focus ring.
-  const pageBtn = root.locator('#datatable-main-host .j3-data-table-page-btn[aria-current="page"]');
+  const pageBtn = root.locator('#datatable-main-host .j3-pagination-page[aria-current="page"]');
   await pageBtn.focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
@@ -344,8 +344,8 @@ test("J3Table, J3DataTable and J3FilterBar hydrate from SSR markup with zero mis
   expect(warnings.filter((line) => /hydrat|mismatch|error/i.test(line))).toEqual([]);
 
   // Interactive check after hydration.
-  await page.locator("#tables-ssr button.j3-data-table-page-next").click();
-  await expect(page.locator('#tables-ssr .j3-data-table-page-btn[aria-current="page"]')).toHaveText("2");
+  await page.locator("#tables-ssr button.j3-pagination-next").click();
+  await expect(page.locator('#tables-ssr .j3-pagination-page[aria-current="page"]')).toHaveText("2");
 });
 
 test("J3Table, J3DataTable and J3FilterBar reflow at 1440, 412 and 320 px and 200% text scale with fine and coarse pointers", verification({
@@ -371,7 +371,7 @@ test("J3Table, J3DataTable and J3FilterBar reflow at 1440, 412 and 320 px and 20
       }
       if (touch) {
         await expect(root.locator("#table-stack-host table.j3-table--stack")).toHaveCSS("display", "block");
-        await expect(root.locator("#datatable-main-host button.j3-data-table-page-more")).toBeVisible();
+        await expect(root.locator("#datatable-main-host button.j3-pagination-more")).toBeVisible();
       }
       await page.setViewportSize({ width: 320, height: 900 });
       await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });

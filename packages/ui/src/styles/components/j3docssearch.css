@@ -2,7 +2,7 @@
    v1.38 docs-kit source and docs-site lines 4939, 5429-5430, 6891-6894). A page header sets
    --j3-docs-search-height, the trigger's height (32 px when unset); v1.38's docs header draws it 24 px high.
    --j3-docs-search-key-padding-x is the side padding of its key hint (5 px when unset, 4 px in that header), and
-   --j3-docs-search-icon-color the colour of its icon (v5 icon when unset, v5 bright in that header). */
+   --j3-docs-search-icon-color the colour of its icon (J3Button's own when unset, v5 bright in that header). */
 @layer j3.components {
   .j3-docs-search {
     display: contents;
@@ -28,8 +28,13 @@
     display: inline;
   }
 
-  .j3-docs-search[data-j3-cmp] > .j3-docs-search-trigger > .j3-button-label > [data-j3-cmp="J3Icon"] {
+  /* Each fallback is J3Button's own icon colour there: v5 icon, and the label's colour in a row. */
+  .j3-docs-search[data-j3-cmp] > .j3-docs-search-trigger:not([data-j3-in-row], :disabled) > .j3-button-label > [data-j3-cmp="J3Icon"] {
     color: var(--j3-docs-search-icon-color, var(--color-v5-icon));
+  }
+
+  .j3-docs-search[data-j3-cmp] > .j3-docs-search-trigger[data-j3-in-row]:not(:disabled) > .j3-button-label > [data-j3-cmp="J3Icon"] {
+    color: var(--j3-docs-search-icon-color, inherit);
   }
 
   .j3-docs-search[data-j3-cmp] > .j3-docs-search-trigger .j3-docs-search-kbd {

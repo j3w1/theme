@@ -351,6 +351,13 @@ test(
     await page.setViewportSize({ width: 412, height: 915 });
     await expect(head.getByRole("link", { name: /Edit on GitHub/ })).toBeHidden();
     await expect(head.locator(".j3-page-actions-more")).toBeVisible();
+    // An icon in a link that was folded away on arrival is trimmed like the others once the link shows.
+    await page.reload({ waitUntil: "networkidle" });
+    const edit = head.getByRole("link", { name: /Edit on GitHub/ });
+    await expect(edit).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(edit).toBeVisible();
+    await expect(edit.locator("svg").first()).toHaveAttribute("preserveAspectRatio", "xMaxYMid meet");
 
     const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
     try {
@@ -420,6 +427,33 @@ test(
     expect(await look()).toEqual(["9px", "9px", "12px", "12px", 2]);
     await page.setViewportSize({ width: 412, height: 900 });
     expect(await look()).toEqual(["9px", "9px", "8px", "8px", 1]);
+  },
+);
+
+test(
+  "long types leave the API descriptions room to read",
+  scope(["default"], "The three component pages with the longest types, at 1440 and 1024 px."),
+  async ({ page }) => {
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const id of ["j3graph", "j3datatable", "j3filebrowser"]) {
+        await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+        const table = page.locator("#api .j3-api-table").first();
+        await expect(table).toBeVisible();
+        const facts = await table.evaluate((el) => {
+          const rail = el.closest(".j3-scroll-area-viewport");
+          return {
+            sideways: rail.scrollWidth - rail.clientWidth,
+            description: el.querySelector(".j3-api-table-note").getBoundingClientRect().width,
+            cut: [...el.querySelectorAll(".j3-api-table-name, .j3-api-table-type")]
+              .filter((cell) => cell.scrollWidth > cell.clientWidth).map((cell) => cell.textContent),
+          };
+        });
+        expect(facts.sideways, `${id} at ${width}`).toBeLessThanOrEqual(0);
+        expect(facts.cut, `${id} at ${width}`).toEqual([]);
+        if (width === 1440) expect(facts.description, id).toBeGreaterThanOrEqual(300);
+      }
+    }
   },
 );
 
@@ -691,8 +725,8 @@ test(
 
 test(
   "the Introduction shows its principles beside a working dispatch screen",
-  scope(["default"], "Pointing at a principle, sending an order, switching the view, and the two old section names."),
-  async ({ page }) => {
+  scope(["default"], "Pointing at a principle, sending an order, switching the view, the two old section names, and the links' columns on a touch phone."),
+  async ({ page, browser }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}introduction/#principles-at-a-glance`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/introduction\/#principles$/);
@@ -722,6 +756,16 @@ test(
     await expect(page.locator("#people-and-agents h2")).toBeInViewport();
     await page.goto(`${origin}principles/#design-principles`, { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/principles\/#black-first$/);
+
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+      const lefts = await touch.locator(".docs-principles a").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().left));
+      expect(new Set(lefts).size, "v1.38 shows one column on a touch phone").toBe(1);
+    } finally {
+      await phone.close();
+    }
   },
 );
 
@@ -791,7 +835,7 @@ test(
 
 test(
   "a gallery page switches group from its picker, and the graph page opens its second view at full width",
-  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns."),
+  scope(["gallery-group", "gallery-crown"], "The overview group picker opens the chosen page, and #crown hides both side columns until the reader returns, by link or Back, at 1440 and 412 px. Focus by keyboard; no screen reader."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}components/j3graph/`);
@@ -803,8 +847,33 @@ test(
     await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
     await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
     await expect(outline).toBeHidden();
-    await page.getByRole("link", { name: "Return to examples" }).click();
+    const title = page.locator(".docs-page-head h1");
+    await page.getByRole("link", { name: "Return to examples" }).press("Enter");
     await expect(outline).toBeVisible();
+    await expect(title, "the link that had the focus is gone").toBeFocused();
+
+    // Back leaves the view too. A window taller than the page has no empty band above the article.
+    await page.setViewportSize({ width: 1440, height: 2400 });
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).press("Enter");
+    const back = page.getByRole("link", { name: "Return to examples" });
+    await expect(back).toBeVisible();
+    const bar = await page.locator(".docs-bar").boundingBox();
+    expect((await page.locator(".docs-page-head").boundingBox()).y - (bar.y + bar.height)).toBeLessThan(200);
+    await back.focus();
+    await page.goBack();
+    await expect(outline).toBeVisible();
+    await expect(title).toBeFocused();
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).press("Enter");
+    await back.press("Enter");
+    await expect(back).toHaveCount(0);
+    await expect(title).toBeFocused();
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // The old address typed on the page itself.
+    await page.evaluate(() => { window.location.hash = "#gallery-graph-crown"; });
+    await expect(page).toHaveURL(/gallery-graph\/#crown$/);
+    await expect(back).toBeVisible();
 
     await page.goto(`${origin}#gallery-graph-crown`);
     await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
@@ -813,5 +882,31 @@ test(
     await page.locator(".docs-gallery-nav").getByRole("button", { name: /Overview group/ }).click();
     await page.getByRole("option", { name: "Chat and composer" }).click();
     await arrived(page, `${origin}gallery-messages/`, "Chat and composer");
+  },
+);
+
+test(
+  "the Playground opens the component in the address, changes its props and writes them into the code",
+  scope(["playground"], "A changed prop reaches the live example and the code, Reset clears both, and another component starts clean."),
+  async ({ page }) => {
+    await page.goto(`${origin}playground/?c=j3badge`);
+    const view = page.locator(".docs-play-view");
+    const code = page.locator(".docs-play pre");
+    const first = view.locator(".j3-badge").first();
+    await expect(first).toContainText("ok");
+    const label = page.locator(".docs-play-controls").getByLabel("label", { exact: true });
+    await label.fill("ready to ship");
+    await expect(first).toContainText("ready to ship");
+    await expect(code).toContainText('label="ready to ship"');
+    await page.locator(".docs-play").getByRole("button", { name: "Reset" }).click();
+    await expect(first).not.toContainText("ready to ship");
+    await expect(code).not.toContainText("ready to ship");
+
+    await label.fill("ready to ship");
+    await page.locator(".docs-play-pick").getByRole("button", { name: /Component/ }).click();
+    await page.getByRole("option", { name: "J3Terminal", exact: true }).click();
+    await expect(page).toHaveURL(/\?c=j3terminal$/);
+    await expect(page.locator(".docs-play-status")).toHaveText("No props changed");
+    await expect(view.locator(".j3-terminal")).toBeVisible();
   },
 );

@@ -77,12 +77,6 @@
 
   .j3-text-viewer-scroll { height: 240px; background-color: var(--color-v5-raised); }
   .j3-text-viewer--fullscreen > .j3-text-viewer-scroll { flex: 1 1 auto; height: auto; }
-  /* Room for the vertical bar beside wrapped text; the two-axis area makes its own room. */
-  @media (forced-colors: none) {
-    .j3-text-viewer-scroll:not(.j3-scroll-area--both):has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-      padding-inline-end: var(--v5-size-gutter);
-    }
-  }
 
   .j3-text-viewer-body {
     width: max-content;

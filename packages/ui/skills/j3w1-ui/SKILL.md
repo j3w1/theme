@@ -137,6 +137,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3documentviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3documentviewer.md)
 - [j3imageviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3imageviewer.md)
 - [j3lightbox brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3lightbox.md)
+- [j3sheetviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3sheetviewer.md)
 - [j3textviewer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3textviewer.md)
 - [j3remoteframe brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3remoteframe.md)
 - [j3barcodelabel brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3barcodelabel.md)

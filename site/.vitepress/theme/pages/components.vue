@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { withBase } from "vitepress";
-import { J3EmptyState, J3Icon, J3Match, J3SearchField } from "@j3w1/ui";
+import { J3EmptyState, J3Icon, J3Match, J3SearchField, J3Segmented } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import { matchesAll, searchWords } from "../search";
-import { data as tree } from "./components.data";
+import { data } from "./components.data";
+import ComponentReference from "../components/ComponentReference.vue";
 
-/* Every component in the order of the sidebar, with a filter, then the example galleries. */
+/* Every component in the order of the sidebar, with a filter, then the example galleries, any
+   component's API, the kit's tokens and the rules every component follows. */
 const { model } = defineProps<{ model: DocPageModel }>();
+const { tree } = data;
 
 const ICONS: Record<string, string> = {
   Layout: "layers", "Text and content": "file", Actions: "button", Forms: "text", Navigation: "map",
@@ -31,6 +34,10 @@ const shown = computed(() => {
 });
 const total = computed(() => shown.value.reduce((sum, group) => sum + count(group), 0));
 const firstKit = computed(() => shown.value.find(({ kit }) => kit)?.id);
+const names = tree.flatMap(({ subgroups }) => subgroups.flatMap(({ components }) => components.map(({ name }) => name))).sort();
+const TOKEN_GROUPS = ["color", "size", "type", "motion", "state"];
+const tokenGroup = ref("color");
+const tokens = computed(() => data.tokens.filter(({ group }) => group === tokenGroup.value));
 const section = (id: string) => model.sections.find((entry) => entry.id === id);
 </script>
 
@@ -66,6 +73,31 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
           <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
         </a>
       </div>
+    </section>
+
+    <section id="component-reference" class="docs-section" tabindex="-1">
+      <h2>{{ section("component-reference")?.title }}</h2>
+      <p v-for="paragraph in section('component-reference')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
+      <ComponentReference :names="names" :interfaces="data.interfaces" />
+    </section>
+
+    <section id="theme-tokens" class="docs-section" tabindex="-1">
+      <h2>{{ section("theme-tokens")?.title }}</h2>
+      <J3Segmented v-model="tokenGroup" class="docs-overview-tokens-pick" label="Token group" :items="TOKEN_GROUPS" />
+      <div role="table" :aria-label="`Theme tokens: ${tokenGroup}`" class="docs-overview-tokens">
+        <div role="row" class="is-head"><span role="columnheader">Token</span><span role="columnheader">Value</span></div>
+        <div v-for="token in tokens" :key="token.name" role="row">
+          <span role="cell"><i v-if="token.ratio" :style="{ background: `var(${token.name})` }" /><code>{{ token.name }}</code></span>
+          <span role="cell">{{ token.value }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="interaction-rules" class="docs-section" tabindex="-1">
+      <h2>{{ section("interaction-rules")?.title }}</h2>
+      <dl class="docs-overview-rules">
+        <div v-for="[name, text] in section('interaction-rules')?.tables[0].rows" :key="name"><dt>{{ name }}</dt><dd>{{ text }}</dd></div>
+      </dl>
     </section>
   </div>
 </template>
@@ -159,6 +191,90 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-extra {
   justify-self: start;
   font-size: var(--v5-type-font-panel);
+}
+
+.docs-overview-tokens-pick {
+  justify-self: start;
+}
+
+.docs-overview-tokens {
+  font-size: var(--v5-type-font-ui);
+}
+
+.docs-overview-tokens > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--v5-size-space-12);
+  padding: 7px 12px;
+}
+
+.docs-overview-tokens > div:nth-of-type(odd):not(.is-head) {
+  background: var(--color-v5-zebra);
+}
+
+.docs-overview-tokens > .is-head {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--color-v5-structure);
+  color: var(--color-v5-subtle);
+  font-size: var(--v5-type-font-caption);
+  line-height: 16px;
+}
+
+/* The hairline between the two headings, down to the header line, as in every kit table. */
+.docs-overview-tokens > .is-head > :last-child {
+  position: relative;
+}
+
+.docs-overview-tokens > .is-head > :last-child::before {
+  content: "";
+  position: absolute;
+  inset: calc(25% - 3px) auto -6px calc(var(--v5-size-space-12) / -2);
+  width: 1px;
+  background: var(--color-v5-header-separator);
+}
+
+.docs-overview-tokens [role="cell"] {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.docs-overview-tokens code {
+  min-width: 0;
+}
+
+.docs-overview-tokens i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  box-shadow: 0 0 0 1px var(--color-v5-line);
+}
+
+.docs-overview-rules {
+  margin: 0;
+  font-size: var(--v5-type-font-ui);
+}
+
+.docs-overview-rules > div {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--color-v5-line);
+}
+
+.docs-overview-rules dt {
+  flex: none;
+  min-width: 10ch;
+  color: var(--color-v5-heading);
+  font-weight: 700;
+}
+
+.docs-overview-rules dd {
+  margin: 0 0 0 auto;
 }
 
 .docs-specimens {

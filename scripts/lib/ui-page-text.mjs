@@ -11,6 +11,16 @@ import { contrastHex } from "./contrast.mjs";
 import { readJson } from "./fs.mjs";
 import navigation from "../../packages/ui/src/metadata/navigation.json" with { type: "json" };
 
+/** The first page of each part of the site, on the home page. Its text there is one bullet each, in this order. */
+export const HOME_STARTS = Object.freeze([
+  { id: "install", label: "Getting started" },
+  { id: "colour", label: "Foundations" },
+  { id: "components", label: "Components" },
+  { id: "forms", label: "Patterns" },
+  { id: "app-themes", label: "App themes" },
+  { id: "playground", label: "Playground" },
+]);
+
 export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
 
 const FORBIDDEN_PATTERNS = [
@@ -203,7 +213,9 @@ async function fillValueCells(pageText) {
 }
 
 export async function loadPageText(file = PAGE_TEXT_PATH) {
-  return validatePageText(await fillValueCells(await readJson(file)));
+  // {n} stands for the number of components that ship.
+  const raw = JSON.parse(JSON.stringify(await readJson(file)).replaceAll("{n}", String(navigation.length)));
+  return validatePageText(await fillValueCells(raw));
 }
 
 export function getComponentPageText(pageText, id) {
@@ -409,11 +421,12 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
   for (const entry of route.sections) {
     lines.push(`## ${entry.title} {#${entry.id}}`, "");
     const content = Object.hasOwn(sectionById, entry.id) ? sectionById[entry.id] : null;
+    const startsHere = route.id === "home" && entry.id === "start-here";
     if (content) {
       for (const p of content.paragraphs) {
         lines.push(escapeVitePressProse(p), "");
       }
-      if (content.bullets.length) {
+      if (content.bullets.length && !startsHere) {
         for (const b of content.bullets) lines.push(`- ${escapeVitePressProse(b)}`);
         lines.push("");
       }
@@ -422,20 +435,15 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
       }
       if (content.code) lines.push(`\`\`\`${content.code.lang}`, content.code.text, "```", "");
     }
-    if (route.id === "home" && entry.id === "start") {
-      lines.push(
-        "- [Introduction](/introduction/)",
-        "- [Components](/components/)",
-        "- [Token reference](/tokens/)",
-        "- [App themes](/app-themes/)",
-        "",
-      );
+    if (startsHere) {
+      HOME_STARTS.forEach(({ id, label }, index) => lines.push(`- [${label}](${routePathForId(id)}) · ${escapeVitePressProse(content.bullets[index])}`));
+      lines.push("");
     } else if (route.id === "introduction" && entry.id === "principles") {
       for (const { id, title } of getDocPageText(pageText, "principles").sections) {
         lines.push(`- [${title}](/principles/#${id})`);
       }
       lines.push("");
-    } else if (route.id === "app-themes" && entry.id === "supported-apps") {
+    } else if (route.id === "app-themes" && entry.id === "all-apps") {
       for (const portRoute of portEntries) {
         lines.push(`- [${portRoute.title}](${portRoute.path})`);
       }
@@ -450,6 +458,8 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
     } else if (route.id === "components" && entry.id === "live-specimens") {
       for (const gallery of galleryEntries) lines.push(`- [${gallery.title}](${gallery.path})`);
       lines.push("");
+    } else if (route.id === "components" && entry.id === "theme-tokens") {
+      lines.push("The names and values are in the [Token reference](/tokens/).", "");
     } else if (route.kind === "gallery") {
       const component = componentForGallerySection(pageText, entry.id);
       if (component) lines.push(`[Open the ${component.name} page](${routePathForId(component.id)})`, "");

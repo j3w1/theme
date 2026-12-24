@@ -122,7 +122,7 @@ test("VitePress programmatic build (isolated outDir) emits Markdown twins, alter
   }
 
   const homeTwin = await fs.readFile(path.join(distDir, "index.md"), "utf8");
-  assert.match(homeTwin, /^## Start here \{#start\}$/m, "index.md must retain ## Start here {#start}");
+  assert.match(homeTwin, /^## Start here \{#start-here\}$/m, "index.md must retain ## Start here {#start-here}");
 
   // 3. dist/llms.txt names @j3w1/ui <version>, includes shared reuse rules, links to llms-full.txt & components.json,
   //    and lists every canonical route twin in exact sidebar order.
@@ -206,6 +206,16 @@ test("the built site publishes the licence of every font it serves", async () =>
   assert.deepEqual(licences.map(({ target }) => target), ["assets/hack-nerd-font-LICENSE.txt", "assets/inter-LICENSE.txt"]);
   for (const { source, target } of licences) {
     assert.ok((await fs.readFile(source)).equals(await fs.readFile(path.join(distDir, target))), `${target} is the licence in fonts/`);
+  }
+});
+
+test("every built page preloads the regular and bold text fonts", async () => {
+  for (const page of ["introduction/index.html", "components/j3button/index.html"]) {
+    const html = await fs.readFile(path.join(distDir, page), "utf8");
+    const hrefs = [...html.matchAll(/<link [^>]*>/g)].map(([tag]) => tag)
+      .filter((tag) => tag.includes('rel="preload"') && tag.includes('as="font"')).map((tag) => tag.match(/href="([^"]+)"/)[1]);
+    assert.deepEqual(hrefs.map((href) => href.match(/HackNerdFont-(\w+)\./)?.[1]).sort(), ["Bold", "Regular"], page);
+    for (const href of hrefs) await fs.access(path.join(distDir, href.replace(/^\/theme\//, "")));
   }
 });
 
@@ -470,7 +480,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["hex literal in CSS", "bad.css", ".x { color: #e53935; }\n"],
     ["named colour rebeccapurple in CSS", "bad-named.css", ".x { color: rebeccapurple; }\n"],
     ["oklch() literal in CSS", "bad-oklch.css", ".x { background: oklch(62% 0.1 34); }\n"],
-    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-surface-canvas) 80%, white); }\n"],
+    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-v5-canvas) 80%, white); }\n"],
     ["named colour inside Vue <style>", "Bad.vue", "<template><div /></template>\n<style>.x { color: rebeccapurple; }</style>\n"],
   ]) {
     const { scratch, copyDir } = await copyDist(t);
@@ -603,7 +613,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
       path.join(fakeThemeDir, "good.css"),
-      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-v5-text); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
@@ -1335,3 +1345,13 @@ test("the built CSS keeps the exact sizes of its sources", async () => {
   assert.deepEqual([...sources].filter((number) => !built.has(number)), []);
 });
 
+test("a styled underline carries Safari's prefix in the sources, and the build keeps it", async () => {
+  const cssIn = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".css")).map((name) => path.join(dir, name));
+  const read = async (files) => (await Promise.all(files.map((file) => fs.readFile(file, "utf8")))).join("\n");
+  const source = await read([...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))), path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css")]);
+  const styled = [...source.matchAll(/(?<!-webkit-)\btext-decoration:\s*([^;}]+)/g)].map(([, value]) => value.trim()).filter((value) => /var\(|wavy|dotted|dashed|double|\d/.test(value));
+  assert.ok(styled.length >= 3, "J3CodeEditor marks errors, warnings and notes");
+  assert.deepEqual(styled.filter((value) => !source.includes(`-webkit-text-decoration: ${value};\n    text-decoration: ${value};`)), []);
+  const built = await read(await cssIn(distDir));
+  assert.ok((built.match(/-webkit-text-decoration:underline (?:wavy|dotted)/g) ?? []).length >= 3);
+});

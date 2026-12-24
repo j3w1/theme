@@ -81,6 +81,18 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 59 d
   }
 });
 
+test("the Components overview counts the shipped components and carries every interaction rule in its twin", async () => {
+  const pageText = await loadPageText();
+  const { components } = await readJson("exports/ui/components.json");
+  const section = (id) => pageText.pages.components.sections.find((entry) => entry.id === id);
+  assert.match(section("component-reference").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
+  const { rows } = section("interaction-rules").tables[0];
+  assert.deepEqual(rows.map(([name]) => name), ["Selection", "Disabled", "Focus", "Busy", "Scroll", "Motion", "Shape", "Print"]);
+  const route = { id: "components", kind: "components-index", title: "Components", sections: pageText.pages.components.sections };
+  const twin = renderRouteMarkdown(route, { pageText });
+  for (const [name] of rows) assert.ok(twin.includes(`| ${name} | `), `${name} is missing from the Markdown twin`);
+});
+
 test("every shipped component in components.json and its Markdown twin share exact page-text.json fields", async () => {
   const pageText = await loadPageText();
   const catalogue = await readJson("exports/ui/components.json");
