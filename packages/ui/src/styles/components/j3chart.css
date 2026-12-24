@@ -391,13 +391,14 @@
   .j3-donut-key strong {
     flex: none;
     margin-left: auto;
+    color: var(--color-v5-heading);
     font-variant-numeric: tabular-nums;
   }
 
   .j3-chart-dot {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     flex: none;
   }
