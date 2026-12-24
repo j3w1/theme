@@ -11,7 +11,7 @@ import {
   useTemplateRef,
   watch,
 } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import {
   commandLabel,
   commandOption,
@@ -45,7 +45,6 @@ const emit = defineEmits<J3CommandPaletteEvents>();
 defineSlots<J3CommandPaletteSlots>();
 
 const attrs = useAttrs();
-const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
 const specimen = inject<boolean>("j3-specimen", false);
 
@@ -71,7 +70,7 @@ const preserveGroups = computed(() => coarsePointer.value && props.title === "Se
 const results = computed(() =>
   filterCommandItems(props.items ?? [], query.value, { preserveGroups: preserveGroups.value }),
 );
-const formattedCount = computed(() => textOf(results.value.length, config.value.locale));
+const formattedCount = computed(() => textOf(results.value.length));
 const countAriaLabel = computed(() => countResultsLabel(results.value.length, formattedCount.value));
 const activeDescendant = computed(() =>
   results.value.length ? `${listId}-o${active.value}` : undefined,
@@ -89,7 +88,7 @@ const rows = computed(() => {
     const group = opt?.group;
     const prevGroup = index > 0 ? commandOption(list[index - 1]!)?.group : undefined;
     const showGroup = Boolean(group && (index === 0 || prevGroup !== group));
-    const groupCount = group ? textOf(counts.get(group) ?? 0, config.value.locale) : "";
+    const groupCount = group ? textOf(counts.get(group) ?? 0) : "";
     const labelText = commandLabel(item);
     const detailsText = opt?.details ?? "";
     const labelRuns = matchRuns(labelText, query.value);

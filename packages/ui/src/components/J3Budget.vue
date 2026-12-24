@@ -17,12 +17,12 @@ import J3Status from "./J3Status.vue";
 export type { J3BudgetProps, J3BudgetVariant } from "../metadata/finance-planning";
 
 const props = withDefaults(defineProps<J3BudgetProps>(), {
-  label: "Monthly logistics budget",
+  label: "Budget",
   spent: 0,
-  limit: 1000,
+  limit: undefined,
   currency: "USD",
   variant: "both",
-  period: "Dec 2026 · day 14 of 31",
+  period: undefined,
   pacePct: undefined,
   loading: false,
   selectable: undefined,

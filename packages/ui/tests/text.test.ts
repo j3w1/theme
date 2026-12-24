@@ -59,18 +59,18 @@ it("J3Text tones: text tones as they are, J3Status states as their tone, anythin
 });
 
 it("J3Text formats a number like v1.38 numberText, prefers the slot, and shows a dash with neither", () => {
-  expect(textOf(1280.5, "en")).toBe("1,280.5");
-  expect(textOf(-1280, "en")).toBe("−1,280");
-  expect(textOf(-0, "en")).toBe("0");
-  expect(textOf(Number.NaN, "en")).toBe("NaN");
-  expect(textOf(undefined, "en")).toBe("—");
-  expect(textOf("4471", "en")).toBe("4471");
+  expect(textOf(1280.5)).toBe("1,280.5");
+  expect(textOf(-1280)).toBe("−1,280");
+  expect(textOf(-0)).toBe("0");
+  expect(textOf(Number.NaN)).toBe("NaN");
+  expect(textOf(undefined)).toBe("—");
+  expect(textOf("4471")).toBe("4471");
   expect(mount(J3Text, { props: { text: -4471 } }).text()).toBe("−4,471");
   expect(mount(J3Text).text()).toBe("—");
   expect(mount(J3Text, { props: { text: "ignored" }, slots: { default: () => "Slot" } }).text()).toBe("Slot");
-  // The provider's locale groups the digits.
+  // The provider's locale does not change a number.
   const german = mount(J3Provider, { props: { locale: "de-DE" }, slots: { default: () => h(J3Text, { text: 1280.5 }) } });
-  expect(german.find(".j3-text").text()).toBe("1.280,5");
+  expect(german.find(".j3-text").text()).toBe("1,280.5");
 });
 
 it("J3Text truncate, lang and selectable reach the element", () => {
@@ -371,7 +371,7 @@ it("an invalid provider locale tag never breaks J3Text or J3RelativeTime, on the
   vi.useFakeTimers({ now: NOW });
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
   for (const locale of ["en_US", "not a locale"]) {
-    expect(textOf(-1234.5, locale), locale).toBe(textOf(-1234.5, "en"));
+    expect(textOf(-1234.5), locale).toBe("−1,234.5");
     expect(relativeLabel(new Date(time), NOW, SHANGHAI, locale), locale).toBe("3 min ago");
     expect(relativeAbsolute(new Date(time), SHANGHAI, locale), locale).toBe(relativeAbsolute(new Date(time), SHANGHAI));
     const tree = () => h(J3Provider, { locale, timeZone: SHANGHAI }, () => [h(J3Text, { text: 1234 }), h(J3RelativeTime, { time })]);

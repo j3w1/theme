@@ -309,6 +309,23 @@ describe("J3DataTable", () => {
     expect(wrapper.find("tbody tr").text()).toContain("J3DataTable");
   });
 
+  it("sorts numbers by value and keeps the text order for everything else", () => {
+    const order = (values: unknown[], direction: "asc" | "desc") => {
+      const wrapper = withProvider(() => h(J3DataTable, {
+        label: "Orders",
+        columns: [{ key: "v", label: "Value" }],
+        rows: values.map((v) => ({ v })) as J3TableRow[],
+        sort: { key: "v", direction },
+      }));
+      const texts = wrapper.findAll("tbody tr").map((row) => row.text());
+      wrapper.unmount();
+      return texts;
+    };
+    expect(order([1.5, -5, 1.25, 10, -10, 2], "asc")).toEqual(["−10", "−5", "1.25", "1.5", "2", "10"]);
+    expect(order([1.5, -5, 1.25, 10, -10, 2], "desc")).toEqual(["10", "2", "1.5", "1.25", "−5", "−10"]);
+    expect(order(["W12", "W2", "A1"], "asc")).toEqual(["A1", "W2", "W12"]);
+  });
+
   it("sorts columns with aria-sort and arrow left of numeric header and right of text header", async () => {
     const sorts: Array<{ key: string; direction: string }> = [];
     const wrapper = withProvider(() =>

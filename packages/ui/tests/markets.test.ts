@@ -5,7 +5,7 @@ import ts from "typescript";
 import { compileTemplate, parse } from "vue/compiler-sfc";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, h, nextTick, ref } from "vue";
+import { createSSRApp, h, nextTick, ref, type Component } from "vue";
 import { renderToString } from "vue/server-renderer";
 import {
   J3AssetRow,
@@ -17,8 +17,14 @@ import {
   J3Watchlist,
   usePrivacyMode,
 } from "../src/index";
+import { J3_PRIVACY_KEY } from "../src/primitives/money";
 
 const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// The text a reader gets from the server, for a component mounted without props (#903).
+async function serverText(component: Component): Promise<string> {
+  return (await renderToString(createSSRApp(component))).replace(/<[^>]*>/g, " ");
+}
 
 afterEach(() => {
   vi.useRealTimers();
@@ -26,6 +32,33 @@ afterEach(() => {
 });
 
 describe("J3FxRate", () => {
+  it("states no rate, time or source that the app did not give (#903)", async () => {
+    const wrapper = mount(J3FxRate);
+    for (const text of [wrapper.text(), await serverText(J3FxRate)]) {
+      expect(text).toContain("No rate quoted");
+      expect(text).not.toMatch(/7\.2|As of|Interbank|undefined/);
+    }
+    wrapper.unmount();
+
+    const bare = mount(J3FxRate, { props: { rate: 3.7 } });
+    expect(bare.find(".j3-fx-fresh").exists()).toBe(false);
+    expect(bare.text()).not.toMatch(/As of|undefined/);
+    expect(bare.text()).not.toMatch(/Bid|Ask|Spread/);
+    await bare.setProps({ bid: 3.69 });
+    expect(bare.find(".j3-fx-spread").exists()).toBe(false);
+    await bare.setProps({ ask: 3.71 });
+    expect(bare.get(".j3-fx-spread").text()).toBe("Bid 3.6900·Ask 3.7100Spread 200.0 bp");
+    await bare.setProps({ source: "Reference feed" });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("Reference feed");
+    await bare.setProps({ stale: true });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("⚠ Stale · Reference feed");
+    await bare.setProps({ source: undefined });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("⚠ Stale");
+    await bare.setProps({ stale: false, asOf: "09:15" });
+    expect(bare.get(".j3-fx-fresh").text()).toBe("As of 09:15");
+    bare.unmount();
+  });
+
   it("renders live currency pair, fixed-pixel coins, tabular rate, bid/ask spread, change pill, and sparkline", () => {
     const wrapper = mount(J3FxRate, {
       props: {
@@ -78,11 +111,11 @@ describe("J3FxRate", () => {
   });
 
   it("switches to stale warning when stale is true or ageMinutes > 15", () => {
-    const fresh = mount(J3FxRate, { props: { ageMinutes: 15 } });
+    const fresh = mount(J3FxRate, { props: { rate: 7.2485, ageMinutes: 15 } });
     expect(fresh.classes()).not.toContain("j3-fx-rate--stale");
     fresh.unmount();
 
-    const staleByAge = mount(J3FxRate, { props: { ageMinutes: 16, asOf: "13:20", source: "Reference feed" } });
+    const staleByAge = mount(J3FxRate, { props: { rate: 7.2485, ageMinutes: 16, asOf: "13:20", source: "Reference feed" } });
     expect(staleByAge.classes()).toContain("j3-fx-rate--stale");
     expect(staleByAge.find(".j3-fx-fresh").classes()).toContain("j3-fx-fresh--stale");
     expect(staleByAge.find(".j3-fx-fresh").text()).toContain("Stale · as of 13:20 · Reference feed");
@@ -338,9 +371,35 @@ describe("J3FxRate", () => {
 });
 
 describe("J3FxConverter", () => {
+  // Typing, paste and overflow need a quoted pair, or the result reads "Quote unavailable" whatever the amount is.
+  const rates = { "USD/CNY": 7.2485, "CNY/USD": 0.13796 };
+
+  it("states no amount, rate, fee, time or source that the app did not give (#903)", async () => {
+    const wrapper = mount(J3FxConverter);
+    for (const text of [wrapper.text(), await serverText(J3FxConverter)]) {
+      expect(text).toContain("1 USD = — CNY");
+      expect(text).toContain("Quote unavailable");
+      expect(text).not.toMatch(/7\.2|Desk|As of|undefined/);
+    }
+    expect((wrapper.get("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("");
+    expect(wrapper.find(".j3-fxc-fresh").exists()).toBe(false);
+    expect(wrapper.find(".j3-fxc-fee").exists()).toBe(false);
+    expect(wrapper.get("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
+
+    // Without a fee the whole amount is converted.
+    await wrapper.setProps({ amount: 100, rates });
+    expect(wrapper.find(".j3-fxc-fee").exists()).toBe(false);
+    await wrapper.get("button.j3-fxc-submit").trigger("click");
+    expect(wrapper.emitted("convert")?.[0]?.[0]).toMatchObject({ amount: 100, converted: 724.85, fee: 0 });
+
+    await wrapper.setProps({ stale: true, source: "Treasury desk" });
+    expect(wrapper.get(".j3-fxc-fresh").text()).toBe("⚠ Stale · Treasury desk");
+    wrapper.unmount();
+  });
+
   it("computes live fee and recipient amount, swaps currencies, and emits convert payload", async () => {
     const wrapper = mount(J3FxConverter, {
-      props: { amount: 10000, from: "USD", to: "CNY", feePct: 0.25, asOf: "14:02", source: "Desk quote" },
+      props: { amount: 10000, from: "USD", to: "CNY", rates, feePct: 0.25, asOf: "14:02", source: "Desk quote" },
     });
     expect(wrapper.attributes("data-j3-cmp")).toBe("J3FxConverter");
     expect((wrapper.find("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("10,000.00");
@@ -420,7 +479,7 @@ describe("J3FxConverter", () => {
 
     // Number.MAX_VALUE and result overflow render unavailable-result state and disable convert
     const maxVal = mount(J3FxConverter, {
-      props: { amount: Number.MAX_VALUE, from: "USD", to: "CNY" },
+      props: { amount: Number.MAX_VALUE, from: "USD", to: "CNY", rates },
     });
     expect(maxVal.find(".j3-fxc-unavailable").text()).toBe("Amount out of range");
     expect(maxVal.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
@@ -446,7 +505,7 @@ describe("J3FxConverter", () => {
     overflow.unmount();
 
     // Validate input BEFORE stripping sign/exponent/invalid characters, with consistent supported range
-    const inputWrap = mount(J3FxConverter, { props: { amount: 0 } });
+    const inputWrap = mount(J3FxConverter, { props: { amount: 0, rates } });
     const input = inputWrap.find("input.j3-fxc-amt-input");
     await input.trigger("focus");
 
@@ -512,7 +571,7 @@ describe("J3FxConverter", () => {
     inputWrap.unmount();
 
     // Over-limit initial prop is rejected consistently (not accepted on mount then reset on blur)
-    const overProp = mount(J3FxConverter, { props: { amount: 1e14 } });
+    const overProp = mount(J3FxConverter, { props: { amount: 1e14, rates } });
     expect((overProp.find("input.j3-fxc-amt-input").element as HTMLInputElement).value).toBe("");
     expect(overProp.find(".j3-fxc-unavailable").exists()).toBe(true);
     expect(overProp.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
@@ -580,6 +639,7 @@ describe("J3FxConverter", () => {
         return () =>
           h(J3FxConverter, {
             amount: overflowInputAmount.value,
+            rates,
             "onUpdate:amount": (v: number) => {
               overflowInputAmount.value = v;
             },
@@ -608,6 +668,7 @@ describe("J3FxConverter", () => {
         return () =>
           h(J3FxConverter, {
             amount: overflowPasteAmount.value,
+            rates,
             "onUpdate:amount": (v: number) => {
               overflowPasteAmount.value = v;
             },
@@ -936,6 +997,21 @@ describe("J3AssetRow", () => {
     usePrivacyMode().set(false);
   });
 
+  it("shows its code, once, when the app gives no name (#903)", async () => {
+    const wrapper = mount(J3AssetRow);
+    expect(wrapper.get(".j3-asset-name").text()).toBe("USD");
+    expect(wrapper.find(".j3-asset-code").exists()).toBe(false);
+    for (const text of [wrapper.text(), await serverText(J3AssetRow)]) {
+      expect(text).not.toMatch(/Reserve|As of|undefined/);
+    }
+    await wrapper.trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "USD", amount: 0 }]]);
+    await wrapper.setProps({ code: "PEN", subtitle: "Retail Treasury" });
+    expect(wrapper.get(".j3-asset-name").text()).toBe("PEN");
+    expect(wrapper.get(".j3-asset-code").text()).toBe("Retail Treasury");
+    wrapper.unmount();
+  });
+
   it("gives the press fill precedence over hover for an unselected interactive row", () => {
     const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
     const hover = css.indexOf(".j3-asset-row--interactive:hover:not(:disabled)");
@@ -1032,6 +1108,25 @@ describe("J3AssetRow", () => {
 });
 
 describe("J3Watchlist", () => {
+  it("states no time, source or name that the app did not give (#903)", async () => {
+    const wrapper = mount(J3Watchlist);
+    for (const text of [wrapper.text(), await serverText(J3Watchlist)]) {
+      expect(text).toContain("No watchlist items");
+      expect(text).not.toMatch(/As of|Delayed|Reserve|undefined/);
+    }
+    expect(wrapper.find(".j3-watchlist-fresh").exists()).toBe(false);
+
+    await wrapper.setProps({ items: [{ code: "PEN", amount: 40, currency: "PEN" }] });
+    expect(wrapper.get(".j3-asset-name").text()).toBe("PEN");
+    await wrapper.setProps({ stale: true });
+    expect(wrapper.get(".j3-watchlist-fresh").text()).toBe("⚠ Stale");
+    await wrapper.setProps({ source: "Market feed" });
+    expect(wrapper.get(".j3-watchlist-fresh").text()).toBe("⚠ Stale · Market feed");
+    await wrapper.setProps({ stale: false });
+    expect(wrapper.get(".j3-watchlist-fresh").text()).toBe("Market feed");
+    wrapper.unmount();
+  });
+
   const sampleSummary = [
     { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
     { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
@@ -1391,6 +1486,29 @@ describe("J3Watchlist", () => {
 describe("J3PriceChart", () => {
   afterEach(() => {
     usePrivacyMode().set(false);
+  });
+
+  it("states no title or time that the app did not give, and keeps a neutral name (#903)", async () => {
+    const wrapper = mount(J3PriceChart);
+    for (const text of [wrapper.text(), await serverText(J3PriceChart)]) {
+      expect(text).toContain("No price history");
+      expect(text).not.toMatch(/Portfolio|As of|undefined/);
+    }
+
+    for (const mode of ["area", "candlestick"] as const) {
+      await wrapper.setProps({ mode, points: [3, 4], stale: false, source: undefined });
+      expect(wrapper.find(".j3-price-chart-title").exists()).toBe(false);
+      expect(wrapper.find(".j3-price-chart-fresh").exists()).toBe(false);
+      expect(wrapper.get('[role="slider"]').attributes("aria-label")).toBe("Price chart");
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      expect(wrapper.get('[role="region"]').attributes("aria-label")).toBe("Price chart");
+      expect(wrapper.get("caption").text()).toBe("Price chart");
+      expect(wrapper.text()).not.toMatch(/Portfolio|As of|undefined/);
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      await wrapper.setProps({ stale: true, source: "Market feed" });
+      expect(wrapper.get(".j3-price-chart-fresh").text()).toBe("⚠ Stale · Market feed");
+    }
+    wrapper.unmount();
   });
 
   const samplePoints = [
@@ -1855,6 +1973,47 @@ describe("J3PriceChart", () => {
     const rangeButtons = wrapper.findAll('.j3-time-range button[role="radio"]');
     await rangeButtons.find((b) => b.text() === "1Y")!.trigger("click");
     expect(wrapper.emitted("update:range")).toEqual([["1Y"]]);
+  });
+
+  it("masks every amount in a privacy scope, in the page and in the server HTML", async () => {
+    const privacy = ref(true);
+    const area = { title: "Treasury", currency: "USD", points: [{ label: "D1", value: 118200 }, { label: "D2", value: 119450 }] };
+    const candles = { title: "Rate", mode: "candlestick", points: [
+      { label: "D1", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+      { label: "D2", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+    ] } as const;
+    const global = { provide: { [J3_PRIVACY_KEY as symbol]: privacy } };
+    for (const [props, amount] of [[area, /118[,.]?\d|119[,.]?\d/], [candles, /7\.\d/]] as const) {
+      const app = createSSRApp({ render: () => h(J3PriceChart, props) });
+      app.provide(J3_PRIVACY_KEY, privacy);
+      const served = document.createElement("div");
+      served.innerHTML = await renderToString(app);
+      expect(served.textContent).toContain(props.title);
+      expect(served.textContent).not.toMatch(amount);
+      expect(served.querySelector('[role="slider"]')?.getAttribute("aria-valuetext")).not.toMatch(amount);
+
+      const wrapper = mount(J3PriceChart, { props, global });
+      expect(wrapper.find('[role="slider"]').attributes("aria-valuetext")).not.toMatch(amount);
+      expect(wrapper.find(".j3-change-pill").exists()).toBe(false);
+      for (const text of wrapper.findAll(".j3-price-chart-axis-txt")) expect(text.text()).not.toMatch(amount);
+      await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+      for (const cell of wrapper.findAll("td.j3-price-chart-num")) expect(cell.text()).toBe("••••");
+      wrapper.unmount();
+    }
+  });
+
+  it("hides its amounts on a server-rendered page until it knows the session's privacy mode", async () => {
+    const props = { title: "Treasury", currency: "USD", points: [{ label: "D1", value: 118200 }, { label: "D2", value: 119450 }] };
+    const parts = [".j3-price-chart-live", ".j3-price-chart-slider"];
+    const served = document.createElement("div");
+    served.innerHTML = await renderToString(createSSRApp({ render: () => h(J3PriceChart, props) }));
+    const wrapper = mount(J3PriceChart, { props });
+    await nextTick();
+    for (const part of parts) {
+      expect(served.querySelector(`${part}.j3-private-until-hydrated`)?.hasAttribute("data-j3-hydrated")).toBe(false);
+      expect(wrapper.find(part).attributes("data-j3-hydrated")).toBe("1");
+    }
+    wrapper.unmount();
   });
 
   it("supports candlestick mode, loading, empty/single-point, error delegation, sparse/extreme arrays, and O(n) huge series", async () => {

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, useAttrs, watch, type VNode } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import type { J3FxRateEvents, J3FxRateProps } from "../metadata/markets";
-import { changePill, FLASH_HOLD_MS, miniSparkline, numberText } from "../primitives/money";
+import { changePill, FLASH_HOLD_MS, freshnessLine, miniSparkline, numberText } from "../primitives/money";
 import J3CurrencyCoin from "./J3CurrencyCoin.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
@@ -50,14 +50,14 @@ function isSafeRootAttr(key: string): boolean {
 const props = withDefaults(defineProps<J3FxRateProps>(), {
   base: "USD",
   quote: "CNY",
-  rate: 7.2485,
+  rate: undefined,
   bid: undefined,
   ask: undefined,
   changePct: undefined,
   sparkline: undefined,
-  asOf: "14:02",
-  source: "Interbank mid",
-  ageMinutes: 2,
+  asOf: undefined,
+  source: undefined,
+  ageMinutes: undefined,
   stale: false,
   loading: false,
   empty: false,
@@ -178,25 +178,16 @@ const rateParts = computed(() => {
   };
 });
 
-const bidVal = computed(() => {
-  if (typeof props.bid === "number" && Number.isFinite(props.bid)) return props.bid;
-  if (!hasValidRate.value) return 0;
-  const derived = props.rate! - 0.0012;
-  return Number.isFinite(derived) ? derived : props.rate!;
-});
-
-const askVal = computed(() => {
-  if (typeof props.ask === "number" && Number.isFinite(props.ask)) return props.ask;
-  if (!hasValidRate.value) return 0;
-  const derived = props.rate! + 0.0012;
-  return Number.isFinite(derived) ? derived : props.rate!;
-});
-
-const bidStr = computed(() => numberText(bidVal.value, resolvedDecimals.value));
-const askStr = computed(() => numberText(askVal.value, resolvedDecimals.value));
-const spreadStr = computed(() => {
-  const bp = (askVal.value - bidVal.value) * 10000;
-  return Number.isFinite(bp) ? numberText(bp, 1) : "—";
+// The card never makes up a side: the line shows only when the app quotes both.
+const spread = computed(() => {
+  const { bid, ask } = props;
+  if (typeof bid !== "number" || typeof ask !== "number" || !Number.isFinite(bid) || !Number.isFinite(ask)) return null;
+  const bp = (ask - bid) * 10000;
+  return {
+    bid: numberText(bid, resolvedDecimals.value),
+    ask: numberText(ask, resolvedDecimals.value),
+    bp: Number.isFinite(bp) ? numberText(bp, 1) : "—",
+  };
 });
 
 const changeNode = computed(() =>
@@ -209,8 +200,8 @@ const sparkNode = computed(() => {
   return miniSparkline(finiteSparkline.value, { width: 84, height: 26, tone });
 });
 
-const freshText = computed(() => `As of ${props.asOf} · ${props.source}`);
-const staleText = computed(() => ` Stale · as of ${props.asOf} · ${props.source}`);
+const freshText = computed(() => freshnessLine(false, props.asOf, props.source));
+const staleText = computed(() => ` ${["Stale", props.asOf && `as of ${props.asOf}`, props.source].filter(Boolean).join(" · ")}`);
 
 // Read attrs at render time (never cached in computed) so dynamic root attributes forward cleanly
 // while keeping internal component identity and state attributes authoritative.
@@ -285,7 +276,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         <J3CurrencyCoin :code="baseCode" :quote="quoteCode" :size="24" :selectable="selectable" />
         <div class="j3-fx-pair-meta">
           <strong class="j3-fx-code">{{ baseCode }} / {{ quoteCode }}</strong>
-          <span :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
+          <span v-if="isStale || freshText" :class="['j3-fx-fresh', { 'j3-fx-fresh--stale': isStale }]">
             <template v-if="isStale">
               <span class="j3-fx-stale-glyph" aria-hidden="true">⚠</span>{{ staleText }}
             </template>
@@ -302,11 +293,11 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       </div>
       <RenderNode v-if="sparkNode" :node="sparkNode" />
     </div>
-    <div class="j3-fx-spread">
-      <span class="j3-fx-side"><small>Bid </small><strong>{{ bidStr }}</strong></span>
+    <div v-if="spread" class="j3-fx-spread">
+      <span class="j3-fx-side"><small>Bid </small><strong>{{ spread.bid }}</strong></span>
       <span class="j3-fx-sep" aria-hidden="true">·</span>
-      <span class="j3-fx-side"><small>Ask </small><strong>{{ askStr }}</strong></span>
-      <span class="j3-fx-spread-val">Spread {{ spreadStr }} bp</span>
+      <span class="j3-fx-side"><small>Ask </small><strong>{{ spread.ask }}</strong></span>
+      <span class="j3-fx-spread-val">Spread {{ spread.bp }} bp</span>
     </div>
     <span class="j3-fx-sr" aria-live="polite" aria-atomic="true">{{ liveMsg }}</span>
   </section>

@@ -60,7 +60,7 @@ Live, stale, loading and empty quotes add no tab stop. In the error state, the R
 
 ## Accessibility
 
-Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and a bid/ask spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
+Renders a currency-pair quote card on v5 canvas with a 1 px v5 control frame, overlapping fixed-pixel J3CurrencyCoin marks (24 px), tabular exchange-rate figures following comma thousands and dot decimals (never spaces in thousands) with 0.72 em fractional digits mixed 75 % into canvas, an optional directional change pill built on J3Status (unsigned percentage plus arrow), an optional inline 84 x 26 px mini sparkline (ignoring sparse holes and non-finite entries), and, when the app gives both bid and ask, a spread row in basis points over a 1 px v5 hairline. Quotes older than 15 minutes (or stale true) switch to the v5 gold stale warning with a decorative warning glyph; rate updates announce politely via an aria-live region and flash 14 % money-in or money-out over v5 raised for 600 ms unless reduced motion is active. Non-positive or non-finite rates or empty true show the centred finance empty state (clearing any prior live-region announcement and previous-rate history); loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -74,14 +74,14 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `base` | `string` | No | `"USD"` | First currency in the pair. |
 | `quote` | `string` | No | `"CNY"` | Currency used to price one unit of the base. |
-| `rate` | `number` | No | `7.2485` | Exchange rate between the selected currencies. |
+| `rate` | `number` | No | — | Exchange rate between the selected currencies. Without it the card shows “No rate quoted”. |
 | `bid` | `number` | No | — | Current price to sell the base currency. |
 | `ask` | `number` | No | — | Current price to buy the base currency. |
 | `changePct` | `number` | No | — | Percentage change since the previous reading. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
-| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
-| `source` | `string` | No | `"Interbank mid"` | Origin of the displayed data. |
-| `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
+| `asOf` | `string` | No | — | Time of the quote. Without it the “As of” part is left out. |
+| `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
+| `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |
