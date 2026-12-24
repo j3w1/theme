@@ -536,7 +536,7 @@ test("J3NumberField release below max stops the hold and accepts later Space and
 test("J3NumberField sends the plain number and answers a real form reset", verification({
   component: "j3numberfield", category: "rendering",
   states: ["rest", "invalid"], variants: ["form"],
-  note: "Chromium FormData and a native reset button: a bound field shows its model or the app's own answer, an unbound one its first value, also when the app stops the event; a cancelled reset changes nothing.",
+  note: "Chromium FormData and a native reset button: the field shows its value or the app's own answer again and never changes the model, also an unset one and when the app stops the event; a cancelled reset changes nothing.",
 }), async ({ page }) => {
   await page.goto("/tests/browser/harness.html");
   await page.evaluate(() => import("/tests/browser/number-field-reset.ts").then(() => undefined));
@@ -553,13 +553,13 @@ test("J3NumberField sends the plain number and answers a real form reset", verif
   await expect(limit).toHaveValue("−2,345");
   expect(await sent()).toBe("limit=-2345&boxes=7");
 
-  // A refused draft goes, the model stays, and the unbound field starts again.
+  // A refused draft goes and every model stays.
   await limit.fill("9999");
   await reset.click();
   await expect(limit).toHaveValue("−2,345");
-  await expect(boxes).toHaveValue("2");
+  await expect(boxes).toHaveValue("7");
   await expect(form.getByRole("alert")).toHaveCount(0);
-  expect(await sent()).toBe("limit=-2345&boxes=2");
+  expect(await sent()).toBe("limit=-2345&boxes=7");
 
   // The value the app sets in its own reset handler wins.
   await form.getByRole("button", { name: "Save 2000" }).click();
@@ -567,18 +567,24 @@ test("J3NumberField sends the plain number and answers a real form reset", verif
   await reset.click();
   await expect(limit).toHaveValue("2,000");
   await expect(form.locator("#model")).toHaveText("2000");
-  expect(await sent()).toBe("limit=2000&boxes=2");
+  expect(await sent()).toBe("limit=2000&boxes=7");
+
+  // So does an answer that unsets the model.
+  await form.getByRole("button", { name: "No limit" }).click();
+  await limit.fill("3000");
+  await reset.click();
+  await expect(limit).toHaveValue("−5,000");
+  await expect(form.locator("#model")).toHaveText("unset");
 
   await form.evaluate(el => { el.dataset.stop = "1"; });
-  await boxes.fill("5");
+  await boxes.fill("99");
   await reset.click();
-  await expect(boxes).toHaveValue("2");
-  await expect(limit).toHaveValue("2,000");
+  await expect(boxes).toHaveValue("7");
 
   await form.evaluate(el => { el.dataset.cancel = "1"; });
   await boxes.fill("8");
   await reset.click();
   await page.waitForTimeout(100);
   await expect(boxes).toHaveValue("8");
-  expect(await sent()).toBe("limit=2000&boxes=8");
+  expect(await sent()).toBe("limit=-5000&boxes=8");
 });

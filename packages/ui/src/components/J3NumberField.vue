@@ -104,8 +104,8 @@ function set(next: number | undefined) {
   syncNative();
   model.value = next;
 }
-// A native reset only empties the visible text. After it a bound field shows its model again, which is also the app's own
-// answer to the reset; an unbound one goes back to its first value. Capture and the task let every listener act first.
+// A native reset only empties the visible text. The field writes its value back, which is also the app's own answer to
+// the reset, and never changes the model itself. Capture and the task let every listener act first.
 watchPostEffect(onCleanup => {
   const root = input.value?.getRootNode();
   if (!root) return;
@@ -115,7 +115,6 @@ watchPostEffect(onCleanup => {
     if (!form || event.target !== form || !event.isTrusted) return;
     setTimeout(() => {
       if (event.defaultPrevented || !input.value) return;
-      if (props.modelValue === undefined) model.value = point(numberText(props.min));
       draft.value = numberText(value.value);
       problem.value = false;
       syncNative();
