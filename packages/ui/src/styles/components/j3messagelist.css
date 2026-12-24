@@ -140,12 +140,6 @@
     color: var(--color-v5-rose);
     border-color: var(--color-v5-line);
   }
-  .j3-message-list .j3-message-list-empty {
-    padding: var(--v5-size-space-16) var(--v5-size-space-8);
-    color: var(--color-v5-muted);
-    font-size: var(--v5-type-font-ui);
-    text-align: center;
-  }
   .j3-message-list .j3-message-list-typing {
     display: flex;
     align-items: center;

@@ -13,7 +13,8 @@
     "props": {
       "brand": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Workspace or app name at the start of the bar. The #brand slot replaces it."
       },
       "bottomTabs": {
         "type": "boolean",
@@ -23,7 +24,8 @@
       },
       "version": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Older way to pass an app version. Only its app part is added after the theme version. Use appVersion instead."
       },
       "appVersion": {
         "type": "string",
@@ -44,7 +46,8 @@
     },
     "slots": {
       "brand": {
-        "props": []
+        "props": [],
+        "description": "Replace the brand name with your own content."
       },
       "default": {
         "props": [],
@@ -67,7 +70,8 @@
         "description": "Provide custom agents content."
       },
       "route": {
-        "props": []
+        "props": [],
+        "description": "Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content."
       }
     },
     "events": {},

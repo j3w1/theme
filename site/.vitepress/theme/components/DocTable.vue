@@ -22,7 +22,8 @@ const wide = computed(() => {
   const last = props.columns.findLastIndex((column) => !props.numeric?.includes(column));
   return last < 0 ? props.columns.length - 1 : last;
 });
-/* Only running text needs room to wrap. Held open for short values, the table would scroll with nothing to show. */
+/* Only running text needs room to wrap. Short values stay on one line and take no more room than they need, so the
+   table scrolls only when it has something to show. */
 const hasText = computed(() =>
   [...props.rows, ...(props.columnSet ?? [])].some((row) => (row[wide.value]?.length ?? 0) > 24));
 const cellClass = (column: string, index: number) => ({
@@ -91,6 +92,11 @@ const cellClass = (column: string, index: number) => ({
 
 .is-reference.has-text .is-wide {
   min-width: 24ch;
+}
+
+.is-reference:not(.has-text) .is-wide {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .is-reference td {

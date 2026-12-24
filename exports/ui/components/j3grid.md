@@ -69,7 +69,7 @@ Import from `@j3w1/ui`.
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 | `columns` | `number \| string` | No | `2` | Column definitions or number of tracks. |
-| `min` | `number` | No | — | — |
+| `min` | `number` | No | — | Smallest column width in pixels. The grid then fits as many equal columns as it can. |
 
 | Slot | Props | Description |
 | --- | --- | --- |

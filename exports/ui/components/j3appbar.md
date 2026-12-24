@@ -80,22 +80,22 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `brand` | `string` | No | — | — |
+| `brand` | `string` | No | — | Workspace or app name at the start of the bar. The #brand slot replaces it. |
 | `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
-| `version` | `string` | No | — | — |
+| `version` | `string` | No | — | Older way to pass an app version. Only its app part is added after the theme version. Use appVersion instead. |
 | `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
 | `stamp` | `boolean` | No | `true` | Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `brand` | — | — |
+| `brand` | — | Replace the brand name with your own content. |
 | `default` | — | Main content supplied by the caller. |
 | `actions` | — | Provide custom actions content. |
 | `place` | — | Provide custom place content. |
 | `tabs` | — | Destinations shown in the tab strip. |
 | `agents` | — | Provide custom agents content. |
-| `route` | — | — |
+| `route` | — | Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content. |
 
 ## Tokens
 

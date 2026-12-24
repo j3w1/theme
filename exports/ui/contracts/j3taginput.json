@@ -56,11 +56,13 @@
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name that each tag submits under in a form."
       },
       "autocomplete": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Autofill hint for the browser, such as username or off."
       },
       "selectable": {
         "type": "boolean | \"all\"",

@@ -40,7 +40,8 @@
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Replace the title text. It stays inside the heading."
       },
       "actions": {
         "props": [],

@@ -80,14 +80,14 @@ Import from `@j3w1/ui`.
 | `label` | `string` | Yes | — | Visible or accessible name of the control. |
 | `icon` | `string` | No | — | Registered icon name. |
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` | Choose a visual treatment. |
-| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | — |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | Use submit or reset inside a form. The default is button. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `icon` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `icon` | — | Draw your own symbol. It replaces the icon prop. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

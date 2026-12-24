@@ -78,7 +78,7 @@ const workers = ref(4);
 }
 
 .docs-home-head > p {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin: 0;
 }
 
