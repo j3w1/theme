@@ -408,7 +408,7 @@ test("Inside J3Field the input and the textarea take the field's name and descri
 });
 
 test("J3TextField's busy word is one lasting polite status whose text changes, alone and in a J3Field (#236)", verification({
-  component: "j3textfield", category: "accessibility",
+  component: "j3textfield", category: "structure",
   states: ["rest", "busy"], variants: ["alone", "in-field"],
   note: "Chromium's own accessibility tree through CDP, before, during and after loading, twice: the same status element, polite and never ignored, holds nothing, then Checking, then nothing. The boxes keep their place and size, and the status adds no row under the box. No manual screen reader claim.",
 }), async ({ page }) => {
