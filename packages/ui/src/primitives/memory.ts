@@ -150,8 +150,8 @@ function schedule(urgent: boolean) {
 interface EntryOptions<T> {
   /** Writes that may use the reserve: rare, user-driven changes. */
   urgent?: boolean;
-  /** What the caller shows now, kept for an entry it leaves without writing there. */
-  current?: () => T | undefined;
+  /** What to keep for an entry the caller leaves. own: the entry it last read or wrote, whose stored value it holds. */
+  current?: (own: boolean) => T | undefined;
 }
 
 type Navigation = EventTarget & {
@@ -209,19 +209,19 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     window.dispatchEvent(new CustomEvent(changed, { detail: key }));
   }
   // Leaving an entry, even one this caller never wrote (a push it stayed on),
-  // keeps what it showed there in the document, so a traversal back finds it.
-  function keep(owner: object, field: string) {
-    const live = options.current?.();
+  // keeps its place there in the document, so a traversal back finds it.
+  function keep(owner: object, field: string, own: boolean) {
+    const live = options.current?.(own);
     if (live !== undefined) remember(owner, field, parse(live));
   }
   const left = (event: Event) => {
     const from = (event as Event & { from?: { key: string } }).from;
     const key = keyOf();
-    if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]));
+    if (key && from && from.key !== navigationApi()?.currentEntry?.key) keep(window, JSON.stringify([key, from.key]), seen?.entry === from.key);
   };
   // Without the Navigation API only an entry this caller last read or wrote is known.
   const traverse = () => {
-    if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field);
+    if (!navigationApi() && seen && seen.entry !== entryId()) keep(seen.owner, seen.field, true);
     read();
   };
   const sync = (event: Event) => {
@@ -271,7 +271,18 @@ export function useScrollMemory(
   onApply?: () => void,
 ) {
   let element: HTMLElement | null = null;
-  const shown = () => (element?.isConnected ? { top: element.scrollTop, left: element.scrollLeft } : undefined);
+  // What the last apply reached; an axis still there keeps its stored place, also
+  // when the pane is too short to show it.
+  let applied: Position = { top: 0, left: 0 };
+  const place = (el: HTMLElement): Position => ({
+    top: el.scrollTop === applied.top ? entry.state.value.top : el.scrollTop,
+    left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
+  });
+  // After a push the stored place is still the entry's before it: there only what the pane shows counts.
+  const shown = (own: boolean) => {
+    if (!element?.isConnected) return undefined;
+    return own ? place(element) : { top: element.scrollTop, left: element.scrollLeft };
+  };
   const entry = useEntry<Position>(typeof id === "string" ? `j3:scroll:${id}` : () => (id() ? `j3:scroll:${id()}` : ""), (data) => ({
     top: record(data) && finite(data.top) ? data.top : 0,
     left: record(data) && finite(data.left) ? data.left : 0,
@@ -282,7 +293,6 @@ export function useScrollMemory(
     element = next ?? null;
     if (!next) return;
     const el = next;
-    let applied: Position;
     let frame = 0;
     const cancel = () => {
       cancelAnimationFrame(frame);
@@ -309,10 +319,7 @@ export function useScrollMemory(
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
       cancel();
-      entry.save({
-        top: top === applied.top ? entry.state.value.top : top,
-        left: left === applied.left ? entry.state.value.left : left,
-      });
+      entry.save(place(el));
     };
     const inputs = ["wheel", "pointerdown", "keydown", "touchstart"] as const;
     el.addEventListener("scroll", save, { passive: true });
@@ -358,6 +365,21 @@ export function useMessageAnchorMemory(
         top: finite(data.top) ? Math.max(0, data.top) : 0,
       };
     },
+    routerKey,
+    { current },
+  );
+}
+
+export interface DocumentPlace {
+  page: number;
+  zoom: number;
+}
+
+/** Page and zoom of a document viewer. key is resolved on every read and write; an empty key keeps nothing. */
+export function useDocumentMemory(key: () => string, current: () => DocumentPlace | undefined, routerKey?: () => string) {
+  return useEntry<DocumentPlace | null>(
+    key,
+    (data) => (record(data) && finite(data.page) && finite(data.zoom) ? { page: data.page, zoom: data.zoom } : null),
     routerKey,
     { current },
   );

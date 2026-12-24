@@ -17,7 +17,7 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/styles.css` — layered token, base, and component styles.
 - `@j3w1/ui/tokens.css` — design token custom properties only.
 - `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
-- `@j3w1/ui/documents` — reserved for PDF.js viewing. This alpha exports no viewer yet.
+- `@j3w1/ui/documents` — `readPdfPages(source, { workerSrc })` reads a PDF's text with PDF.js into the pages `J3DocumentViewer` draws. The viewer itself is in `@j3w1/ui` and needs no PDF.js.
 - `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
 
 ## Usage

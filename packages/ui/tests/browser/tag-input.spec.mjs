@@ -262,8 +262,7 @@ test("J3TagInput long unbroken tag does not overflow at narrow slot or 200% text
 
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 800 } });
-  // #475: the sheet test fails rarely and only in hosted parallel runs (padding-left 2 px). Until it is understood, a
-  // failure records the panel's attributes and computed box styles next to its trace and screenshot.
+  // #475: a failure records the panel's attributes and computed box styles next to its trace and screenshot.
   // Diagnostics only: no behaviour and no assertion changes.
   test.afterEach(async ({ page }, testInfo) => {
     if (testInfo.status === testInfo.expectedStatus) return;
@@ -314,5 +313,32 @@ test.describe("coarse pointer", () => {
     expect(geom.paddingRight).toBeGreaterThanOrEqual(12);
     expect(geom.paddingBottom).toBeGreaterThanOrEqual(12);
     expect(geom.overscroll).toBe("contain");
+  });
+
+  test("J3TagInput's sheet has its own padding from its first frame under reduced motion (#475)", verification({
+    component: "j3taginput", category: "motion",
+    states: ["open"], variants: ["sheet", "reduced-motion"],
+    note: "Chromium touch emulation with prefers-reduced-motion: the opening sheet's computed padding, frame by frame. The same opening with every property transitioning again shows the anchored list's 2 px first, so the check can see the fault.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const input = root.locator(".j-overflow").getByRole("combobox", { name: "Overflow suggestions" });
+    const open = () => input.evaluate(async el => {
+      const type = value => { el.value = value; el.dispatchEvent(new Event("input", { bubbles: true })); };
+      const frame = () => new Promise(done => requestAnimationFrame(done));
+      const seen = [];
+      type("option");
+      for (let step = 0; step < 60 && seen.length < 6; step += 1) {
+        await frame();
+        const sheet = document.querySelector(".j3-tag-input-suggestions[data-sheet]:popover-open");
+        if (sheet) seen.push(getComputedStyle(sheet).paddingLeft);
+      }
+      type("");
+      return seen;
+    });
+    expect(await open()).toEqual(Array(6).fill("12px"));
+    await expect(page.locator(".j3-tag-input-suggestions")).toHaveCount(0);
+    await page.addStyleTag({ content: ".j3-tag-input > .j3-tag-input-suggestions { transition-property: all; }" });
+    const old = await open();
+    expect([old[0], old.at(-1)]).toEqual(["2px", "12px"]);
   });
 });

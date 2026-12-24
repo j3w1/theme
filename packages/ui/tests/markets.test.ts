@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { compileTemplate, parse } from "vue/compiler-sfc";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
@@ -11,6 +13,7 @@ import {
   J3FxRate,
   J3Provider,
   J3TimeRange,
+  J3Watchlist,
   usePrivacyMode,
 } from "../src/index";
 
@@ -460,9 +463,11 @@ describe("J3FxConverter", () => {
     expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
 
     const pasteEvent = { clipboardData: { getData: () => "1e+21" } };
+    // D-088: text refused as a number keeps the field's text and amount and emits nothing.
+    const emittedBefore = inputWrap.emitted("update:amount")!.length;
     await input.trigger("paste", pasteEvent);
-    expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
-    expect((input.element as HTMLInputElement).value).toBe("");
+    expect(inputWrap.emitted("update:amount")).toHaveLength(emittedBefore);
+    expect((input.element as HTMLInputElement).value).toBe("12345.67abc");
 
     const validPaste = { clipboardData: { getData: () => "1,234.56" } };
     await input.trigger("paste", validPaste);
@@ -470,10 +475,11 @@ describe("J3FxConverter", () => {
     expect((input.element as HTMLInputElement).value).toBe("1,234.56");
 
     // Validate comma grouping on paste: reject decimal-comma / malformed comma pastes without reinterpreting (a6.2)
+    const emittedValid = inputWrap.emitted("update:amount")!.length;
     for (const badCommaPaste of ["1,23", "1,2345", ",500", "1,,000", "1,234,"]) {
       await input.trigger("paste", { clipboardData: { getData: () => badCommaPaste } });
-      expect(inputWrap.emitted("update:amount")?.at(-1)).toEqual([0]);
-      expect((input.element as HTMLInputElement).value).toBe("");
+      expect(inputWrap.emitted("update:amount")).toHaveLength(emittedValid);
+      expect((input.element as HTMLInputElement).value).toBe("1,234.56");
       expect(inputWrap.find("button.j3-fxc-submit").attributes("disabled")).toBeDefined();
     }
     expect(inputWrap.emitted("update:amount")?.flat()).not.toContain(123);
@@ -823,7 +829,73 @@ describe("J3TimeRange", () => {
   });
 });
 
+// The watchlist needs two per-update indexes. Reject allocations anywhere else,
+// including a second, module-level script in the same Vue file.
+function hasOnlyLocalWatchlistMaps(source: string): boolean {
+  const { descriptor, errors } = parse(source);
+  if (errors.length || !descriptor.scriptSetup || descriptor.script) return false;
+  const setup = descriptor.scriptSetup;
+  const outside = source.slice(0, setup.loc.start.offset) + source.slice(setup.loc.end.offset);
+  if (/new\s+(?:Map|Set|WeakMap|Intl\.)/.test(outside)) return false;
+  // Vue decodes entities and rewrites directives, bindings and slot expressions.
+  // Inspect the emitted render function so alternate syntax is checked too.
+  if (descriptor.template) {
+    const render = compileTemplate({ source: descriptor.template.content, filename: "J3Watchlist.vue", id: "watchlist" });
+    if (render.errors.length) return false;
+    const template = ts.createSourceFile("render.js", render.code, ts.ScriptTarget.ES2023, true);
+    function createsCollection(node: ts.Node): boolean {
+      if (ts.isNewExpression(node)) return true;
+      if (ts.isPropertyAccessExpression(node) && node.name.text === "groupBy") return true;
+      if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression) &&
+          node.argumentExpression.text === "groupBy") return true;
+      return ts.forEachChild(node, createsCollection) === true;
+    }
+    if (createsCollection(template)) return false;
+  }
+  const code = setup.content;
+  const file = ts.createSourceFile("watchlist.ts", code, ts.ScriptTarget.ES2023, true);
+  const indexes = file.statements.filter(ts.isFunctionDeclaration).filter((fn) => fn.name?.text === "indexRows");
+  const body = indexes[0]?.body;
+  if (indexes.length !== 1 || !body) return false;
+  const allocations: ts.NewExpression[] = [];
+  function visit(node: ts.Node): void {
+    if (ts.isNewExpression(node)) allocations.push(node);
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  return allocations.length === 2 && allocations.every((node) =>
+    ts.isIdentifier(node.expression) && node.expression.text === "Map" &&
+    ts.isVariableDeclaration(node.parent) && ts.findAncestor(node, ts.isBlock) === body,
+  );
+}
+
 describe("C3-15 & C3-16 static source invariants", () => {
+  it("rejects an import-time Map even alongside the two local watchlist indexes", () => {
+    const local = "function indexRows() { const one = new Map(); const two = new Map(); }";
+    const fixture = (code: string) => `<script setup lang="ts">${code}</script>`;
+    expect(hasOnlyLocalWatchlistMaps(fixture(local))).toBe(true);
+    expect(hasOnlyLocalWatchlistMaps(fixture(local + " const leaked = new Map();"))).toBe(false);
+    expect(hasOnlyLocalWatchlistMaps(fixture("const leaked = new Map(); " + local))).toBe(false);
+  });
+
+  it("rejects allocations inside the watchlist template", () => {
+    const source = readFileSync(path.join(pkgRoot, "src/components/J3Watchlist.vue"), "utf8");
+    const changed = source.replace('v-if="summaryTiles.length"', 'v-if="new Set(summaryTiles).size"');
+    expect(changed).not.toBe(source);
+    expect(hasOnlyLocalWatchlistMaps(changed)).toBe(false);
+  });
+
+  it.each([
+    '<div v-if="new (Set)(items).size" />',
+    '<div v-for="item in new/**/Set(items)" :key="item.id" />',
+    '<div v-bind="{ rows: new&#32;Map() }" />',
+    '<Panel><template #default="{ items }">{{ new (Set)(items).size }}</template></Panel>',
+    '<div v-if="Map.groupBy(items, keyOf).size" />',
+  ])("rejects collection creation in compiled template %s", (template) => {
+    const local = "function indexRows() { const one = new Map(); const two = new Map(); }";
+    expect(hasOnlyLocalWatchlistMaps(`<script setup lang="ts">${local}</script><template>${template}</template>`)).toBe(false);
+  });
+
   it("contains zero module-scope side-effecting allocations and zero raw colour literals", () => {
     for (const rel of [
       "src/metadata/markets.ts",
@@ -831,9 +903,15 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/components/J3FxConverter.vue",
       "src/components/J3TimeRange.vue",
       "src/components/J3AssetRow.vue",
+      "src/components/J3Watchlist.vue",
     ]) {
       const src = readFileSync(path.join(pkgRoot, rel), "utf8");
-      expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
+      if (rel === "src/components/J3Watchlist.vue") {
+        expect(hasOnlyLocalWatchlistMaps(src)).toBe(true);
+        expect(src).not.toContain("Map.groupBy");
+      } else {
+        expect(src).not.toMatch(/new\s+(?:Map|Set|WeakMap|Intl\.)/);
+      }
       expect(src).not.toMatch(/default:\s*\w+Defaults\./);
       expect(src).not.toMatch(/Math\.(?:min|max)\(\s*\.\.\./);
     }
@@ -842,6 +920,7 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/styles/components/j3fxconverter.css",
       "src/styles/components/j3timerange.css",
       "src/styles/components/j3assetrow.css",
+      "src/styles/components/j3watchlist.css",
     ]) {
       const css = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
@@ -947,19 +1026,361 @@ describe("J3AssetRow", () => {
     await nextTick();
     expect(wrapper.find(".j3-money-mask").text()).toBe("••••");
   });
+});
 
-  it("renders SSR cleanly for J3AssetRow and keeps the stylesheet free of blue tokens (star 314)", async () => {
+describe("J3Watchlist", () => {
+  const sampleSummary = [
+    { label: "USD / CNY", value: "7.2485", changePct: 0.42 },
+    { label: "USD / PEN", value: "3.7420", changePct: -0.18 },
+    { label: "EUR / USD", value: "1.0842", changePct: 0.15 },
+    { label: "EXTRA", value: "9.9999", changePct: 1.0 },
+  ];
+  const sampleItems = [
+    { code: "USD", name: "US Dollar Reserve", amount: 84240.5, currency: "USD", changePct: 1.84, watched: true },
+    { code: "CNY", name: "Renminbi Settlement", amount: 305840, currency: "CNY", changePct: 0.62, watched: true },
+    { code: "PEN", name: "Sol Working Account", amount: 41280, currency: "PEN", changePct: -0.45, watched: true },
+    { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
+  ];
+
+  it.each([{ currency: "USD" }, { initials: "US" }, { subtitle: "USD" }])(
+    "retains an unchanged account when its display defaults or badge change: %o",
+    async (update) => {
+      const row = ref({ code: "USD", name: "US Dollar Reserve", amount: 8450 });
+      const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [row.value] } });
+      try {
+        const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+        button.focus();
+        Object.assign(row.value, update);
+        await nextTick();
+        expect(document.activeElement === button).toBe(true);
+        button.click();
+        expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: row.value.name, amount: 8450 }]]);
+      } finally {
+        wrapper.unmount();
+      }
+    },
+  );
+
+  it("retains selection focus for a copied sparkline but not a changed quote", async () => {
+    const reserve = { ...sampleItems[0], sparkline: [1, 2, 3] };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [...reserve.sparkline] }] });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [{ ...reserve, selected: true, sparkline: [1, 2, 4] }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([NaN, Infinity, -Infinity, undefined])("ignores skipped sparkline points on a selection clone (%s)", async (point) => {
+    const sparkline = [1, point ?? 0, 2, 3];
+    if (point === undefined) delete sparkline[1];
+    const row = { ...sampleItems[0], sparkline };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [row] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      sparkline.splice(1, 1);
+      await wrapper.setProps({ items: [{ ...row, selected: true }] });
+      expect(document.activeElement === button).toBe(true);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      await wrapper.setProps({ items: [{ ...row, sparkline: [1, 2] }] });
+      expect(button.isConnected).toBe(false);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("retains the focused account when another instrument is inserted before it", async () => {
+    const items = sampleItems.slice(1, 3).map((item) => ({ ...item, id: item.code }));
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items } });
+    try {
+      const pen = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      pen.focus();
+      expect(document.activeElement).toBe(pen);
+      await wrapper.setProps({ items: [{ ...sampleItems[0], id: "USD" }, ...items] });
+      expect(document.activeElement === pen).toBe(true);
+      expect(wrapper.findAll(".j3-asset-row")[2].element).toBe(pen);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each(["Gainers", "Losers"])("keeps focus through a %s feed reorder until the account leaves", async (tab) => {
+    const sign = tab === "Gainers" ? 1 : -1;
+    const eur = { ...sampleItems[3], id: "EUR", changePct: sign * 1.5 };
+    const pen = { ...sampleItems[2], id: "PEN", changePct: sign };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { tab, items: [eur, pen] } });
+    try {
+      const button = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      button.focus();
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: sign * 2, amount: 42000 }] });
+      expect(wrapper.get(".j3-asset-row").element).toBe(button);
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "PEN", name: pen.name, amount: 42000 }]]);
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: 0 }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps the Operating account focused when a same-name Escrow account is prepended without IDs", async () => {
+    const operating = { ...sampleItems[0], subtitle: "Operating", amount: 8450 };
+    const escrow = { ...operating, subtitle: "Escrow", amount: 150 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [operating] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [escrow, { ...operating }] });
+      expect(button.textContent).toContain("Operating");
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: operating.name, amount: 8450 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("never reassigns focus by position for indistinguishable rows (id %s)", async (id) => {
+    const first = { ...sampleItems[0], id, amount: 8450 };
+    const second = { ...first, amount: 150 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [first, second] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...second }, { ...first }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+      expect(wrapper.findAll(".j3-asset-row")).toHaveLength(2);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("drops focus when a different ID-less reserve replaces the only account", async () => {
+    const reserve = { ...sampleItems[0], subtitle: "Reserve", amount: 8450 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [{ ...reserve, amount: 150 }] });
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("drops focus when a reactive object changes accounts without a unique ID (id %s)", async (id) => {
+    const reserve = ref({ ...sampleItems[0], id, amount: 8450 });
+    const items = [reserve.value, ...(id ? [{ ...sampleItems[1], id }] : [])];
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      Object.assign(reserve.value, { code: "EUR", name: "Euro Reserve", currency: "EUR", amount: 150 });
+      await nextTick();
+      expect(wrapper.get(".j3-asset-name").text()).toBe("Euro Reserve");
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+      expect(wrapper.emitted("select")).toBeUndefined();
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps focus when the parent selects an otherwise unchanged ID-less clone", async () => {
+    const reserve = ref({ ...sampleItems[0], amount: 8450, selected: false });
+    const select = vi.fn(() => { reserve.value = { ...reserve.value, selected: true }; });
+    const wrapper = mount({
+      render: () => h(J3Watchlist, { items: [reserve.value], onSelect: select }),
+    }, { attachTo: document.body });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      expect(button.getAttribute("aria-pressed")).toBe("false");
+      button.click();
+      await nextTick();
+      expect(select).toHaveBeenCalledWith({ code: "USD", name: reserve.value.name, amount: 8450 });
+      expect(wrapper.get(".j3-asset-row").attributes("aria-pressed")).toBe("true");
+      expect(button.isConnected).toBe(true);
+      expect(document.activeElement).toBe(button);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("keeps the same ID-less object through a quote update and emits its latest amount", async () => {
+    const reserve = ref({ ...sampleItems[0], amount: 8450 });
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve.value] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      reserve.value.amount = 8460;
+      await nextTick();
+      expect(document.activeElement).toBe(button);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: reserve.value.name, amount: 8460 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("does not choose a focused occurrence when one account reference is repeated", async () => {
+    const reserve = { ...sampleItems[0], amount: 8450 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { items: [reserve] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [reserve, reserve] });
+      expect(wrapper.findAll(".j3-asset-row")).toHaveLength(2);
+      expect(button.isConnected).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each([undefined, "duplicate"])("keeps a surviving reserve through unrelated quotes and collisions (id %s)", async (id) => {
+    const reserve = { ...sampleItems[0], id, subtitle: "Reserve", amount: 8450 };
+    const other = { ...reserve, amount: 150 };
+    const pen = { ...sampleItems[2], changePct: 1 };
+    const wrapper = mount(J3Watchlist, { attachTo: document.body, props: { tab: "Gainers", items: [reserve, other, pen] } });
+    try {
+      const button = wrapper.get<HTMLButtonElement>(".j3-asset-row").element;
+      button.focus();
+      await wrapper.setProps({ items: [reserve, other, { ...pen, amount: 42000 }] });
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [pen, reserve] });
+      expect(document.activeElement === button).toBe(true);
+      await wrapper.setProps({ items: [other, reserve, pen] });
+      expect(document.activeElement === button).toBe(true);
+      button.click();
+      expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: reserve.name, amount: 8450 }]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it.each(["restore", "inside", "outside"])("handles shadow-root focus during a Gainers reorder (%s)", async (target) => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const shadow = host.attachShadow({ mode: "open" });
+    const other = (target === "inside" ? shadow : document.body).appendChild(document.createElement("button"));
+    const eur = { ...sampleItems[3], id: "EUR", changePct: 1.5 };
+    const pen = { ...sampleItems[2], id: "PEN", changePct: 1 };
+    const wrapper = mount(J3Watchlist, {
+      attachTo: shadow.appendChild(document.createElement("div")),
+      props: { tab: "Gainers", items: [eur, pen] },
+    });
+    try {
+      const button = wrapper.findAll<HTMLButtonElement>(".j3-asset-row")[1].element;
+      button.focus();
+      expect(document.activeElement === host && shadow.activeElement === button).toBe(true);
+      const list = button.parentElement!;
+      const insert = list.insertBefore.bind(list);
+      vi.spyOn(list, "insertBefore").mockImplementation((child, before) => {
+        const result = insert(child, before);
+        if (target !== "restore") other.focus();
+        return result;
+      });
+      await wrapper.setProps({ items: [eur, { ...pen, changePct: 2, amount: 42000 }] });
+      expect(wrapper.get(".j3-asset-row").element).toBe(button);
+      const active = target === "outside" ? document.activeElement : shadow.activeElement;
+      expect(active === (target === "restore" ? button : other)).toBe(true);
+    } finally {
+      wrapper.unmount();
+      host.remove();
+      other.remove();
+    }
+  });
+
+  it("marks non-finite summary values unavailable and preserves string precision", () => {
+    const wrapper = mount(J3Watchlist, { props: { summary: [
+      { label: "Missing quote", value: Number.NaN },
+      { label: "Zero denominator", value: Infinity },
+      { label: "USD / PEN", value: "3.7420" },
+    ] } });
+    expect(wrapper.findAll(".j3-watchlist-tile-val").map((tile) => tile.text())).toEqual(["—", "—", "3.7420"]);
+    wrapper.unmount();
+  });
+
+  it("caps summary tiles at 3, filters and sorts tabs cleanly, and emits update:tab and select", async () => {
+    const wrapper = mount(J3Watchlist, {
+      props: {
+        summary: sampleSummary,
+        items: sampleItems,
+        asOf: "14:02",
+        source: "Delayed 10 min",
+      },
+    });
+    expect(wrapper.findAll(".j3-watchlist-tile")).toHaveLength(3);
+    expect(wrapper.findAll(".j3-asset-row")).toHaveLength(3);
+
+    const tabs = wrapper.findAll('button[role="tab"]');
+    await tabs.find((t) => t.text() === "Losers")!.trigger("click");
+    expect(wrapper.emitted("update:tab")).toEqual([["Losers"]]);
+    expect(wrapper.findAll(".j3-asset-name").map((n) => n.text())).toEqual(["Euro Escrows", "Sol Working Account"]);
+
+    await tabs.find((t) => t.text() === "Gainers")!.trigger("click");
+    expect(wrapper.findAll(".j3-asset-name").map((n) => n.text())).toEqual(["US Dollar Reserve", "Renminbi Settlement"]);
+
+    await tabs.find((t) => t.text() === "All")!.trigger("click");
+    expect(wrapper.findAll(".j3-asset-row")).toHaveLength(4);
+
+    await wrapper.find(".j3-asset-row").trigger("click");
+    expect(wrapper.emitted("select")).toEqual([[{ code: "USD", name: "US Dollar Reserve", amount: 84240.5 }]]);
+  });
+
+  it("renders stale gold indicator, loading skeleton, J3ErrorState with retry, empty state, and sparse/duplicate safety", async () => {
+    const sparseItems: typeof sampleItems = [];
+    sparseItems[0] = { code: "USD", name: "Dup", amount: 100, currency: "USD", changePct: Number.NaN, watched: true };
+    sparseItems[2] = { code: "USD", name: "Dup", amount: 200, currency: "USD", changePct: 0, watched: true };
+
+    const emptyGainers = mount(J3Watchlist, {
+      props: { items: sparseItems, tab: "Gainers", stale: true, asOf: "13:05" },
+    });
+    expect(emptyGainers.find(".j3-watchlist-fresh--stale").text()).toContain("Stale · as of 13:05");
+    expect(emptyGainers.find(".j3-fin-empty-title").text()).toBe("No gainers items");
+
+    const loading = mount(J3Watchlist, { props: { loading: true } });
+    expect(loading.attributes("aria-busy")).toBe("true");
+    expect(loading.find(".j3-skeleton").exists()).toBe(true);
+
+    const errored = mount(J3Watchlist, { props: { error: "Market quotes failed to load." } });
+    expect(errored.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    await errored.find("button.j3-error-state-retry").trigger("click");
+    expect(errored.emitted("retry")).toEqual([[]]);
+  });
+
+  it("renders SSR cleanly for J3AssetRow and J3Watchlist and keeps stylesheets free of blue tokens (star 314)", async () => {
     const app = createSSRApp({
       render: () =>
         h(J3Provider, null, () => [
           h(J3AssetRow, { code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, sparkline: [1, 2, 3] }),
+          h(J3Watchlist, {
+            summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+            items: [{ code: "USD", name: "US Dollar Reserve", amount: 84240.5, changePct: 1.84, watched: true }],
+          }),
         ]),
     });
     const html = await renderToString(app);
     expect(html).toContain('data-j3-cmp="J3AssetRow"');
+    expect(html).toContain('data-j3-cmp="J3Watchlist"');
     expect(html).not.toMatch(/NaN|Infinity/);
 
-    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3assetrow.css"), "utf8");
-    expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
+    for (const file of ["j3assetrow.css", "j3watchlist.css"]) {
+      const css = readFileSync(path.join(pkgRoot, "src/styles/components", file), "utf8");
+      expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
+    }
   });
 });

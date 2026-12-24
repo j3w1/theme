@@ -96,6 +96,7 @@
   { "id": "j3fxrate", "group": "Finance > Markets", "route": "/components/j3fxrate/" },
   { "id": "j3fxconverter", "group": "Finance > Markets", "route": "/components/j3fxconverter/" },
   { "id": "j3assetrow", "group": "Finance > Markets", "route": "/components/j3assetrow/" },
+  { "id": "j3watchlist", "group": "Finance > Markets", "route": "/components/j3watchlist/" },
   { "id": "j3timerange", "group": "Finance > Markets", "route": "/components/j3timerange/" },
   { "id": "j3ledger", "group": "Finance > Ledger", "route": "/components/j3ledger/" },
   { "id": "j3reconcile", "group": "Finance > Ledger", "route": "/components/j3reconcile/" },
@@ -111,6 +112,7 @@
   { "id": "j3documentgallery", "group": "Documents and media > Files", "route": "/components/j3documentgallery/" },
   { "id": "j3documentcard", "group": "Documents and media > Files", "route": "/components/j3documentcard/" },
   { "id": "j3filebrowser", "group": "Documents and media > Files", "route": "/components/j3filebrowser/" },
+  { "id": "j3documentviewer", "group": "Documents and media > Viewers", "route": "/components/j3documentviewer/" },
   { "id": "j3imageviewer", "group": "Documents and media > Viewers", "route": "/components/j3imageviewer/" },
   { "id": "j3lightbox", "group": "Documents and media > Viewers", "route": "/components/j3lightbox/" },
   { "id": "j3remoteframe", "group": "Documents and media > Media", "route": "/components/j3remoteframe/" },
@@ -145,5 +147,7 @@
   { "id": "j3hovercard", "group": "Overlays > Floating", "route": "/components/j3hovercard/" },
   { "id": "j3shortcutsdialog", "group": "Overlays > Dialogs", "route": "/components/j3shortcutsdialog/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
-  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
+  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" },
+  { "id": "j3chatrow", "group": "Messaging > Conversations", "route": "/components/j3chatrow/" },
+  { "id": "j3composer", "group": "Messaging > Conversations", "route": "/components/j3composer/" }
 ]

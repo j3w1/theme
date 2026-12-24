@@ -14,61 +14,78 @@
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 0
       },
       "currency": {
         "type": "string",
         "required": false,
+        "description": "Selected currency code.",
         "default": "USD"
       },
       "currencies": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Codes available in the selector."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Amount"
       },
       "hint": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Help text below the control."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "max": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Upper limit and shortcut value."
       },
       "quickAmounts": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Preset amounts in major currency units."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
+      },
+      "pasteLocale": {
+        "type": "string",
+        "required": false
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -76,18 +93,21 @@
       "update:modelValue": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:currency": {
         "payload": [
           "currency: string"
-        ]
+        ],
+        "description": "Write the new value to currency."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -114,9 +134,18 @@
     "usage": "Pasting formatted text such as \"$12,500.00\" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.",
     "onPhones": "Enter a decimal amount using the numeric keyboard or tap a preset.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the currency visible when the value changes."
+      ],
+      "dont": [
+        "Avoid rounding while the user is still entering cents."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The currency symbol and input share a baseline. The limit sits above the field and preset amounts sit below."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Editable · quick chips",
       "Invalid",
@@ -126,11 +155,29 @@
     "related": [
       "j3money",
       "j3currencycoin",
-      "j3balancehero"
+      "j3balancehero",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow",
+      "j3watchlist"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Tab",
+          "Move between the limit, amount, currency and presets."
+        ],
+        [
+          "Ctrl V",
+          "Paste a value with a currency symbol or grouping commas."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab moves in source order through the optional Max shortcut button (J3Button's 1 px ring with a 2 px offset), the amount input (no outline; the 1 px box border turns v5 focus red on keyboard or pointer focus and resets on blur), the currency J3Select trigger when multiple currencies are configured (1 px ring with a 2 px offset), and each quick-amount preset button (J3Button's 1 px ring with a 2 px offset). Disabled controls are skipped; readonly keeps the input focusable and copyable while disabling the Max button, currency selector and preset chips.",
-    "accessibility": "Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. If the selected currency is unavailable, the field displays the first allowed code and emits update:currency. Max rounds down to whole cents. Presets round to the nearest cent. The limit alert does not block native form submission, so validate the amount on submit. Pasted or dropped text replaces the amount and accepts digits with optional US comma grouping, a leading minus, the matching currency symbol and at most two decimal places. The field accepts the selected currency’s kit mark or its narrow Intl symbol. Negative amounts clamp to zero. Amounts must fit a safe integer in cents and round-trip through the numeric model without changing a cent. A153: v1.38 mis-parses non-US paste silently; the kit rejects it. Dragging part of the amount within the field changes nothing. An invalid paste or drop preserves the draft, amount and currency and shows “Use digits like 1,234.56” until the next valid edit or a new amount from the parent. When a focused control is removed and nothing else takes focus, focus moves to the amount; an open currency list keeps focus on a remaining option. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+    "accessibility": "Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. If the selected currency is unavailable, the field displays the first allowed code and emits update:currency. Max rounds down to whole cents. Presets round to the nearest cent. The limit alert does not block native form submission, so validate the amount on submit. Pasted or dropped text replaces the amount. It is read in the kit’s format (1,234.56) with an optional leading minus, the currency’s mark and at most two decimal places. pasteLocale names one more format, such as de-DE for 1.234,56, and then the mark may also follow the amount; it has no fallback and changes neither typing nor display. Text with two possible readings, such as 1,234 from a de-DE source, is refused. The mark is the selected currency’s kit mark or its narrow Intl symbol. Negative amounts clamp to zero. Amounts must fit a safe integer in cents and round-trip through the numeric model without changing a cent. D-088 (A153): v1.38 mis-parses other formats silently; the kit refuses them. Dragging part of the amount within the field changes nothing. An invalid paste or drop preserves the draft, amount and currency and shows “Use digits like 1,234.56”, written in the pasteLocale format, until the next valid edit or a new amount from the parent. When a focused control is removed and nothing else takes focus, focus moves to the amount; an open currency list keeps focus on a remaining option. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3amountfield/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3amountfield.md"
   }

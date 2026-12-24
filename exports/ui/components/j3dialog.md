@@ -41,6 +41,12 @@ Explain the consequence clearly in the body, place the safe action first in the 
 
 Forms use the full viewport with a scrolling body and persistent action footer.
 
+### Anatomy
+
+1. **Backdrop** keeps the focus inside the dialog.
+2. **Header** separates the title from the body with an inset line.
+3. **Footer** keeps actions visible as the content scrolls.
+
 ## States
 
 - Standard (400 px)
@@ -48,7 +54,7 @@ Forms use the full viewport with a scrolling body and persistent action footer.
 
 ## Keyboard
 
-While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy="true" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. When idle, native <form method="dialog"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.
+While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy="true" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method="dialog"> submissions obey the same busy guard. When idle, native <form method="dialog"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.
 
 ## Accessibility
 
@@ -63,31 +69,31 @@ Renders a native modal dialog opened with showModal() (role dialog, aria-modal t
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `label` | `string` | No | — |
-| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
-| `persistent` | `boolean` | No | `false` |
-| `busy` | `boolean` | No | `false` |
-| `fullscreenMobile` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Set the same model programmatically. |
+| `title` | `string` | No | — | Names the dialog through aria-labelledby. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Use 400, 560 or 720 px within the available viewport. |
+| `persistent` | `boolean` | No | `false` | — |
+| `busy` | `boolean` | No | `false` | — |
+| `fullscreenMobile` | `boolean` | No | `false` | Use the full visible viewport on phones, including for non-form content. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `header-actions` | `scope: { close: () => void }` |
-| `footer` | `scope: { close: () => void }` |
-
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `open` | — | `void` |
-| `close` | — | `void` |
+| `default` | — | Explain the effect on the current work. |
+| `header-actions` | `scope: { close: () => void }` | Provide custom header actions content. |
+| `footer` | `scope: { close: () => void }` | Put the safe action first and the consequential action last. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `open` | — | `void` | Set the same model programmatically. |
+| `close` | — | `void` | Set the same model programmatically. |
 
 ## Tokens
 
@@ -118,6 +124,12 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
+- [J3ConfirmDialog](https://j3w1.github.io/theme/components/j3confirmdialog/)
+- [J3Drawer](https://j3w1.github.io/theme/components/j3drawer/)
+- [J3ShortcutsDialog](https://j3w1.github.io/theme/components/j3shortcutsdialog/)
+- [J3Tooltip](https://j3w1.github.io/theme/components/j3tooltip/)
+- [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
+- [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)
 - [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
 
 ## Change note

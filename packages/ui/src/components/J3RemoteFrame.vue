@@ -11,6 +11,7 @@ import {
 } from "../metadata/remote-frame";
 import { safeThumbSrc } from "../primitives/document-surface";
 import J3Button from "./J3Button.vue";
+import J3IconButton from "./J3IconButton.vue";
 import J3LoadingIndicator from "./J3LoadingIndicator.vue";
 import J3Status from "./J3Status.vue";
 
@@ -114,9 +115,9 @@ watch(state, () => {
       <span class="j3-remote-frame-tools">
         <slot name="actions">
           <template v-if="live">
-            <J3Button variant="tertiary" icon="keyboard" aria-label="Send keys" @click="emit('keyboard')" />
-            <J3Button v-if="device === 'phone'" variant="tertiary" icon="rotate" aria-label="Rotate" @click="emit('rotate')" />
-            <J3Button variant="tertiary" icon="fullscreen" aria-label="Full screen" @click="emit('fullscreen')" />
+            <J3IconButton icon="keyboard" label="Send keys" @click="emit('keyboard')" />
+            <J3IconButton v-if="device === 'phone'" icon="rotate" label="Rotate" @click="emit('rotate')" />
+            <J3IconButton icon="fullscreen" label="Full screen" @click="emit('fullscreen')" />
             <J3Button variant="tertiary" @click="emit('pause')">Pause</J3Button>
           </template>
         </slot>

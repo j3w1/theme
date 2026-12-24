@@ -41,6 +41,11 @@ Name each part and give it a value. Use the legend buttons to inspect a segment 
 
 Tap the labelled key to inspect a category without aiming at a thin segment.
 
+### Anatomy
+
+1. **Segments show** contributions to the total.
+2. **Legend** identifies the series.
+
 ## States
 
 - Populated
@@ -62,22 +67,22 @@ Compares parts against one total in a 14 px bar on v5 raised with 4 px gaps and 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3StackBarItem[]` | No | — |
-| `label` | `string` | No | — |
-| `max` | `number` | No | — |
-| `empty` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3StackBarItem[]` | No | — | Ordered entries to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `max` | `number` | No | — | Upper bound of the control. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `legend` | `props: J3StackBarLegendSlotProps` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `legend` | `props: J3StackBarLegendSlotProps` | Labelled key for the displayed series. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3StackBarItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3StackBarItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -112,4 +117,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
 - [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

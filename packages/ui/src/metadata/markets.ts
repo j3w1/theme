@@ -3,8 +3,8 @@ import type { J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3SegmentedItem } from "./segmented";
 
-// J3FxRate, J3FxConverter, J3AssetRow, and J3TimeRange metadata
-// (C3 rows 42-44, 46; Finance > Markets; promoted from frozen v1.38 finance.js).
+// J3FxRate, J3FxConverter, J3AssetRow, J3Watchlist, and J3TimeRange metadata
+// (C3 rows 42-46; Finance > Markets; promoted from frozen v1.38 finance.js).
 
 export const DEFAULT_FX_RATES: Readonly<Record<string, number>> = {
   "USD/CNY": 7.2485,
@@ -31,6 +31,9 @@ export const DEFAULT_TIME_RANGE_OPTIONS: readonly string[] = [
   "All",
   "Custom",
 ];
+
+export const DEFAULT_WATCHLIST_TABS = ["Watchlist", "Gainers", "Losers", "All"] as const;
+export type J3WatchlistTab = (typeof DEFAULT_WATCHLIST_TABS)[number];
 
 export interface J3FxRateProps {
   /** Base ISO 4217 currency code (e.g. "USD"). */
@@ -126,6 +129,8 @@ export interface J3FxConverterProps {
   ageMinutes?: number;
   /** Explicitly mark the quote as stale regardless of ageMinutes. */
   stale?: boolean;
+  /** BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. */
+  pasteLocale?: string;
   /** Renders a J3Skeleton card placeholder while the quote is loading. */
   loading?: boolean;
   /** Error message; renders J3ErrorState with Retry that emits retry. */
@@ -154,6 +159,7 @@ export const fxConverterMetadata = {
     source: { required: false, type: "string", default: "Desk quote" },
     ageMinutes: { required: false, type: "number", default: 3 },
     stale: { required: false, type: "boolean", default: false },
+    pasteLocale: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: false },
     error: { required: false, type: "string" },
     selectable: { required: false, type: 'boolean | "all"' },
@@ -263,3 +269,73 @@ export const assetRowMetadata = {
   },
   methods: {},
 } satisfies ComponentMetadata<J3AssetRowProps, J3AssetRowSlots, J3AssetRowEvents>;
+
+export interface J3WatchlistItem {
+  readonly id?: string;
+  readonly code?: string;
+  readonly name?: string;
+  readonly subtitle?: string;
+  readonly amount?: number;
+  readonly currency?: string;
+  readonly changePct?: number;
+  readonly sparkline?: readonly number[];
+  readonly initials?: string;
+  readonly interactive?: boolean;
+  readonly selected?: boolean;
+  readonly watched?: boolean;
+}
+
+export interface J3WatchlistSummaryTile {
+  readonly label: string;
+  readonly value: string | number;
+  readonly changePct?: number;
+}
+
+export interface J3WatchlistProps {
+  /** Tracked accounts or instruments filtered by the active market tab and rendered via J3AssetRow. */
+  items?: readonly J3WatchlistItem[];
+  /** Up to three market summary tiles rendered in a responsive 3-column strip above the filter bar. */
+  summary?: readonly J3WatchlistSummaryTile[];
+  /** Active filter tab: "Watchlist", "Gainers", "Losers", or "All" (v-model:tab). */
+  tab?: string;
+  /** Market quote timestamp label paired with source (e.g. "14:02"). */
+  asOf?: string;
+  /** Feed source or delay label (e.g. "Delayed 10 min"). */
+  source?: string;
+  /** Marks the market feed stale with gold warning styling and "⚠ Stale · as of …" copy. */
+  stale?: boolean;
+  /** Renders a 3-line J3Skeleton card placeholder while market data loads. */
+  loading?: boolean;
+  /** Error message; delegates to J3ErrorState with Retry that emits retry. */
+  error?: string;
+  selectable?: J3Selectable;
+}
+
+export interface J3WatchlistEvents {
+  "update:tab": [value: J3WatchlistTab];
+  select: [payload: J3AssetRowSelectPayload];
+  retry: [];
+}
+
+export type J3WatchlistSlots = Record<never, never>;
+
+export const watchlistMetadata = {
+  props: {
+    items: { required: false, type: "readonly J3WatchlistItem[]" },
+    summary: { required: false, type: "readonly J3WatchlistSummaryTile[]" },
+    tab: { required: false, type: "string", default: "Watchlist" },
+    asOf: { required: false, type: "string", default: "14:02" },
+    source: { required: false, type: "string", default: "Delayed 10 min" },
+    stale: { required: false, type: "boolean", default: false },
+    loading: { required: false, type: "boolean", default: false },
+    error: { required: false, type: "string" },
+    selectable: { required: false, type: 'boolean | "all"' },
+  },
+  slots: {},
+  events: {
+    "update:tab": { payload: ["value: J3WatchlistTab"] },
+    select: { payload: ["payload: J3AssetRowSelectPayload"] },
+    retry: { payload: [] },
+  },
+  methods: {},
+} satisfies ComponentMetadata<J3WatchlistProps, J3WatchlistSlots, J3WatchlistEvents>;
