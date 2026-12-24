@@ -46,7 +46,7 @@ const liveProps = computed(() =>
         <!-- A box of its own: a sample whose root is a kit component, such as J3Fieldset, would keep that component's padding. -->
         <div
           v-if="liveExample"
-          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar' }]"
+          :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar', 'docs-live-grid': model.name === 'J3HoverCard' }]"
         >
           <!-- v1.38 frames the side navigation on its own page only (A415). -->
           <div v-if="model.name === 'J3SidebarNav'" class="docs-nav-box"><component :is="liveExample" v-bind="liveProps" /></div>

@@ -28,11 +28,11 @@ const breakDuration = ref("1 h");
 <style scoped>
 .docs-time-group {
   min-width: 0;
+  font-size: var(--v5-type-font-panel);
+  line-height: 1.6;
 }
 
 .docs-time-group > small {
-  display: block;
-  margin-bottom: var(--v5-size-space-6);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
   line-height: calc(1.230769rem * 0.8125);
