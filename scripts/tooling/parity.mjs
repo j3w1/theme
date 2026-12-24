@@ -590,11 +590,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     const hoverPoint = await drive(page, v138Selector, how, partsOf(component, state)[target], state.hoverPoint);
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. That can leave it
     // off the whole device pixel, so measure and place it again (A175).
-    if (how === "focus") {
-      await centre();
-      placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, inside));
-      await settle(page);
-    }
+    if (how === "focus") { await centre(); placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, inside)); await settle(page); }
     const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
