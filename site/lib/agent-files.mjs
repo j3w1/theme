@@ -71,7 +71,7 @@ const CSS_NAMED_COLOURS = new Set([
 
 const BANNED_TEXT_RULES = Object.freeze([
   { rule: "stale-version-4.0.0", pattern: /\bv?4\.0\.0\b/gi, label: "4.0.0 version mention" },
-  { rule: "decision-number", pattern: /\bD-\d{3}\b/g, label: "internal decision number (D-###)" },
+  { rule: "decision-number", pattern: /\bD-\d{3}\b|\bdecisions? \d+\b/gi, label: "internal decision number (D-###)" },
   { rule: "internal-mockup-version", pattern: /\bv1\.\d+\b/gi, label: "internal mockup version (v1.##)" },
   { rule: "internal-work-label", pattern: /\bC\d-\d{2}\b/g, label: "internal work-item label (C#-##)" },
   { rule: "new-badge-marker", pattern: /\[NEW\]/gi, label: "[NEW] badge marker" },
@@ -969,7 +969,7 @@ function scanMarkdownWithInheritedD1(
   rules,
   { inheritedByComponent, mdRenderer, errors, inheritedD1Warnings },
 ) {
-  // Removal trigger: scrub ui-metadata.mjs and bump theme.json to 5.0.0 at Job F (Job F release gate fails while inheritedD1Warnings.length > 0).
+  // Listed apart so the report names the source; scripts/site-check.mjs fails while there is one.
   const lines = text.replaceAll("\r\n", "\n").split("\n");
   const componentMatch = /^components\/(j3[a-z0-9]+)\.md$/.exec(relFile);
   const isLlmsFull = relFile === "llms-full.txt";
@@ -1477,7 +1477,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   const resolvedDist = path.resolve(distDir);
   const themeDirs = options.themeDir ? [path.resolve(options.themeDir)] : THEME_DIRS;
   const errors = [];
-  // Removal trigger: scrub ui-metadata.mjs and bump theme.json to 5.0.0 at Job F (Job F release gate fails while inheritedD1Warnings.length > 0).
+  // Listed apart so the report names the source; scripts/site-check.mjs fails while there is one.
   const inheritedD1Warnings = [];
 
   let distWalk;

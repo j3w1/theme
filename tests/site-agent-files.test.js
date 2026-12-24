@@ -188,6 +188,7 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
     lint.inheritedD1Warnings.length,
     "checkDocsLint must report inheritedD1WarningsCount matching inheritedD1Warnings.length",
   );
+  assert.deepEqual(lint.inheritedD1Warnings, [], "component texts name no internal version, decision or work item");
   for (const warning of lint.inheritedD1Warnings) {
     assert.ok(
       warning.file.startsWith("components/") || warning.file === "llms-full.txt",

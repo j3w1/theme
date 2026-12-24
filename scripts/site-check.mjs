@@ -40,12 +40,15 @@ export async function runSiteChecks(distDir) {
     checkAnchors(resolvedDist),
     checkSiteOutput(resolvedDist),
   ]);
+  // Component texts are clean since 5.0.0: a banned word taken over from one fails like any other.
+  const inherited = docsLint.inheritedD1WarningsCount;
+  docsLint.ok = docsLint.ok && inherited === 0;
   const ok = agentDrift.ok && docsLint.ok && anchors.ok && siteOutput.ok;
-  const errorCount = agentDrift.errors.length + docsLint.errors.length + anchors.errors.length + siteOutput.errors.length;
+  const errorCount = agentDrift.errors.length + docsLint.errors.length + inherited + anchors.errors.length + siteOutput.errors.length;
   return {
     ok,
     errorCount,
-    inheritedD1WarningsCount: docsLint.inheritedD1WarningsCount,
+    inheritedD1WarningsCount: inherited,
     checks: {
       agentDrift,
       docsLint,
