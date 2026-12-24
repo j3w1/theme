@@ -1,19 +1,43 @@
-import { getCurrentInstance, onBeforeUnmount, onMounted, reactive, shallowReactive, type AppContext } from "vue";
+import { getCurrentInstance, onBeforeUnmount, onMounted, type AppContext } from "vue";
+import { topModal } from "./interaction";
 
-// v1.38 copy-live.js: one mounted owner per app. The next button takes over with the same text.
-// Register only on mount so the server and the hydrating client both start without a Teleport.
-function createRegion() {
-  return shallowReactive({
-    owners: reactive<number[]>([]), target: null as Element | null, message: "", frame: 0,
-    stopTracking: undefined as (() => void) | undefined,
-  });
+// v1.38 copy-live.js: one polite live region per app, shared by J3CopyButton, J3Code and J3Prose. No component draws it,
+// so a message outlives the button that caused it (#403). It exists from the first mount, so its text changes in place,
+// and goes once the last user has left and the last message has had time to be read.
+interface Region {
+  /** The mounted controls, by uid: a control can unmount without ever having mounted (a left Suspense branch). */
+  users: Set<number>;
+  node?: HTMLElement;
+  frame: number;
+  /** True from an announcement until its message has been there long enough to be read. */
+  reading: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+  stopTracking?: () => void;
 }
-const regions = new WeakMap<AppContext, ReturnType<typeof createRegion>>();
+const READ_MS = 1000;
+const regions = new WeakMap<AppContext, Region>();
+
+function drawRegion(doc: Document) {
+  const node = doc.createElement("div");
+  node.className = "j3-copy-button-live";
+  node.setAttribute("role", "status");
+  node.setAttribute("aria-live", "polite");
+  node.setAttribute("aria-atomic", "true");
+  return doc.body.appendChild(node);
+}
+
+function clearUnused(region: Region) {
+  if (region.users.size || region.reading) return;
+  region.stopTracking?.();
+  region.stopTracking = undefined;
+  region.node?.remove();
+  region.node = undefined;
+}
 
 const activeOverlay = ":is(dialog:modal, [popover]:popover-open)";
 
-function trackTarget(region: ReturnType<typeof createRegion>, source: HTMLElement) {
-  const body = source.ownerDocument.body;
+function trackTarget(region: Region, source: HTMLElement) {
+  const doc = source.ownerDocument;
   // Keep the enclosing destinations even if Vue removes the entire inner subtree.
   const overlays: Element[] = [];
   for (let el = source.closest(activeOverlay); el; el = el.parentElement?.closest(activeOverlay) ?? null) {
@@ -23,8 +47,10 @@ function trackTarget(region: ReturnType<typeof createRegion>, source: HTMLElemen
   function move() {
     region.stopTracking?.();
     region.stopTracking = undefined;
-    const target = overlays.find(el => el.isConnected && el.matches(activeOverlay));
-    region.target = target ?? body;
+    // With no enclosing overlay left, a modal opened beside the source's may still block the page around it.
+    const target = overlays.find(el => el.isConnected && el.matches(activeOverlay)) ?? topModal(doc);
+    const parent = target ?? doc.body;
+    if (region.node && region.node.parentNode !== parent) parent.append(region.node);
     if (!target) return;
     overlays.splice(0, overlays.indexOf(target) + 1);
 
@@ -50,32 +76,33 @@ function trackTarget(region: ReturnType<typeof createRegion>, source: HTMLElemen
 
 export function useCopyStatus() {
   const { appContext, uid } = getCurrentInstance()!;
-  const region = regions.get(appContext) ?? createRegion();
+  const region = regions.get(appContext) ?? { users: new Set<number>(), frame: 0, reading: false };
   regions.set(appContext, region);
   onMounted(() => {
-    region.target ??= document.body;
-    region.owners.push(uid);
+    region.users.add(uid);
+    region.node ??= drawRegion(document);
   });
   onBeforeUnmount(() => {
-    const index = region.owners.indexOf(uid);
-    if (index >= 0) region.owners.splice(index, 1);
-    if (!region.owners.length) {
-      cancelAnimationFrame(region.frame);
-      region.stopTracking?.();
-      region.stopTracking = undefined;
-      region.message = "";
-      region.target = null;
-    }
+    if (region.users.delete(uid)) clearUnused(region);
   });
 
   function announce(source: HTMLElement, message: string) {
     trackTarget(region, source);
-    // Clearing and refilling in separate frames makes consecutive identical results audible.
     cancelAnimationFrame(region.frame);
-    region.message = "";
-    region.frame = requestAnimationFrame(() => { region.message = message; });
+    clearTimeout(region.timer);
+    region.reading = true;
+    // Clearing and refilling in separate frames makes consecutive identical results audible.
+    if (region.node) region.node.textContent = "";
+    region.frame = requestAnimationFrame(() => {
+      if (region.node) region.node.textContent = message;
+      // The time to read starts with the text: a page in the background holds the frame back.
+      region.timer = setTimeout(() => {
+        region.reading = false;
+        clearUnused(region);
+      }, READ_MS);
+    });
   }
-  return { region, uid, announce };
+  return { announce };
 }
 
 // v1.38 copy-popup.js: only the most recent request in a document may change feedback.

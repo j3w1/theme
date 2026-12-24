@@ -301,7 +301,7 @@ function sheetMasks(values) {
   const onKey = (b, x, y) => onRing(b, x, y) || (inside(b, x, y) && near(b.x, x, radius) && near(b.y, y, radius));
   const kinds = [
     ["text", "text glyphs", inside], ["icon", "icon strokes", inside], ["key", "key cap borders", onKey],
-    ["divider", "divider line", inside], ["field", "filter field border", onRing], ["frame", "sheet border", onRing],
+    ["divider", "divider line", inside], ["field", "filter field border", onRing], ["row", "selected row edge", onRing], ["frame", "sheet border", onRing],
   ].map(([kind, label, test]) => ({ kind, label, test, boxes: v138.filter(m => m.kind === kind).map(box) }));
   const kindAt = (x, y) => kinds.find(k => k.boxes.some(b => k.test(b, x, y)))?.kind;
   return kinds.map(({ kind, label }) => ({
