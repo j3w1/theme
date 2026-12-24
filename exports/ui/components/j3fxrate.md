@@ -33,9 +33,18 @@ import { J3FxRate } from "@j3w1/ui";
 
 Always pair the rate with its "as of" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.
 
+### Do and don't
+
+- Do: Always pair the rate with its "as of" time and source. Quotes older than 15 minutes switch to the stale warning state automatically.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 The change stays beside the pair. The source and time wrap below the pair name.
+
+### Anatomy
+
+Read the base and quote first, then the rate, bid, ask and spread.
 
 ## States
 
@@ -61,28 +70,28 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `base` | `string` | No | `"USD"` |
-| `quote` | `string` | No | `"CNY"` |
-| `rate` | `number` | No | `7.2485` |
-| `bid` | `number` | No | — |
-| `ask` | `number` | No | — |
-| `changePct` | `number` | No | — |
-| `sparkline` | `readonly number[]` | No | — |
-| `asOf` | `string` | No | `"14:02"` |
-| `source` | `string` | No | `"Interbank mid"` |
-| `ageMinutes` | `number` | No | `2` |
-| `stale` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `empty` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `decimals` | `number` | No | `4` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `base` | `string` | No | `"USD"` | First currency in the pair. |
+| `quote` | `string` | No | `"CNY"` | Currency used to price one unit of the base. |
+| `rate` | `number` | No | `7.2485` | Exchange rate between the selected currencies. |
+| `bid` | `number` | No | — | Current price to sell the base currency. |
+| `ask` | `number` | No | — | Current price to buy the base currency. |
+| `changePct` | `number` | No | — | Percentage change since the previous reading. |
+| `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | `"Interbank mid"` | Origin of the displayed data. |
+| `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `decimals` | `number` | No | `4` | Number of decimal places shown in the rate. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -113,6 +122,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
 - [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
-- J3Watchlist
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

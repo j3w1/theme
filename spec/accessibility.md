@@ -21,49 +21,40 @@ under Limitations.
 - Large text (18.66px bold or 24px regular and above): at least 3:1.
 - Control boundaries, focus rings, meaningful icons and chart marks: at least
   3:1 (WCAG 1.4.11).
-- Disabled text is exempt under WCAG 1.4.3; house policy still needs 3:1
-  (`text.disabled`), below the ordinary-text floor by design.
+- Disabled controls are exempt under WCAG 1.4.3. The kit fades them; app
+  themes use `color.v5.hint`, which still reaches 4.5:1 on the canvas.
 - Never round a value into a pass. The report keeps the unrounded ratio and
   shows two decimals: `4.4996` reads 4.50 and fails.
-- Heritage values that fail (`#a3676b` as text, `#7d1310` anywhere as text)
-  are flagged `$deprecated` in the `heritage-ansi` profile, never shown as
-  ordinary passes.
 
-`exports/contrast.md` lists every declared pair (the global pairs in
-`spec/contrast.json` and every component's `stateTokens` and `contrast[]`
-entries) with its computed ratio. Waived pairs carry their reason; a waiver is
+`exports/contrast.md` lists every pair declared in `spec/contrast.json` with
+its computed ratio. Waived pairs carry their reason; a waiver is
 valid only for decorative graphics that are never the only boundary of a
 control.
 
-Scrollbar contrast (D-046; computed ratios are recorded in `spec/decisions.md`
-and `exports/contrast.md`):
+Scrollbar contrast (D-046, D-047, D-052; computed ratios are in
+`exports/contrast.md`):
 
 | Pair | Foreground | Background | Floor / note |
 | --- | --- | --- | --- |
-| Scrollbar thumb on track | `color.interaction.scrollbar.thumb` (`#c81a1a`) | `color.interaction.scrollbar.track` (`#000000`) | ≥ 3:1 non-text (WCAG 1.4.11); pass |
-| Scrollbar thumb hover on track | `color.interaction.scrollbar.thumb-hover` (`#9e231f`) | `color.interaction.scrollbar.track` (`#000000`) | Below the 3:1 non-text floor; waived (D-047): hover only darkens the thumb, which passes at rest, and is never the only channel |
-| Scrollbar thumb hover vs rest thumb | `color.interaction.scrollbar.thumb-hover` (`#9e231f`) | `color.interaction.scrollbar.thumb` (`#c81a1a`) | Below 3:1; hover state delta only (supplementary pointer cue, never the only channel) |
+| Thumb at rest on the canvas | `color.v5.thumb-indicator` (`#c81a1a`) | `color.v5.canvas` (`#000000`) | ≥ 3:1 non-text (WCAG 1.4.11); pass |
+| Thumb under the pointer on the canvas | `color.v5.thumb-expanded` (`#9e231f`) | `color.v5.canvas` (`#000000`) | Below the 3:1 non-text floor; waived (D-052): it only darkens the thumb, which passes at rest, and is never the only channel |
 
 ## Text hierarchy
 
-The colour roles are in `spec/foundations.md`, Typography semantics (D-033);
-D-041 uses rose application text and terminal/agent prose; white is limited
-to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
-context. Selection and
-contrast-critical on-fill roles are checked against their actual
-backgrounds. Heading level is conveyed through structure, size and weight,
-never colour alone.
+The colour roles are in `spec/foundations.md`, Text ladder and Typography
+semantics (D-033). Bold inherits its context. Text on a selection or a fill is
+checked against its actual background. Heading level is conveyed through
+structure, size and weight, never colour alone.
 
 ## Focus
 
 Focus is never lost and never invisible. The ring is defined once, in
-`spec/foundations.md`, Interaction states, rule 2 (D-006, D-015).
+`spec/foundations.md`, Interaction states, rule 2 (D-050).
 
-- `:focus` without `:focus-visible` draws nothing: pointer clicks stay quiet,
-  keyboard focus stays visible.
-- The state matrices render every declared combination, including
-  `selected+focus-visible` and `invalid+focus-visible`, where rings disappear
-  in practice.
+- `:focus` without `:focus-visible` draws nothing, except on fields: pointer
+  clicks stay quiet, keyboard focus stays visible.
+- Check the combinations where rings disappear in practice: selected and
+  focused, invalid and focused, and a ring drawn on a primary or danger fill.
 
 ## Keyboard
 
@@ -75,10 +66,9 @@ WAI-ARIA Authoring Practices pattern in their `aria.apg`:
 - focus trapping and `Escape` in dialogs and drawers;
 - arrow keys in radio groups and menus.
 
-Hover helpers (`spec/foundations.md`, Elevation and layering; D-042) open
-anchored on keyboard focus. Enter on a trigger whose helper overflows or
-holds a link or control pins it and moves focus into it; Escape closes it and
-returns focus to the trigger. Hovering never moves focus.
+A tooltip opens on keyboard focus and never holds a button or link. A hover
+card opens on focus and stays open while the focus is inside it; Escape closes
+it (D-054, `overlay.hovercard`). Hovering never moves focus.
 
 Positive `tabindex` is banned. Every icon-only control has an accessible name.
 The site's own controls (search, filters, inspector, copy) work with the
@@ -90,20 +80,16 @@ Motion follows `spec/foundations.md`, Interaction states, rule 7. Under
 `prefers-reduced-motion: reduce`:
 
 - toasts, dialogs and drawers appear in place;
-- indeterminate progress shows static stripes;
+- indeterminate progress holds still;
 - loading glyphs do not spin;
 - skeletons do not shimmer;
-- tab indicators do not slide;
-- a hover helper follows the pointer instantly, as it always does: its
-  position never eases (D-042).
+- tab indicators do not slide.
 
 ## Forced colours and high contrast
 
 Under `forced-colors: active`, rings use `Highlight` and selections
 `Highlight` / `HighlightText`. Borders survive because they are real borders,
-not box-shadows; pattern fills keep charts and diffs readable. A hover
-helper keeps its border in `CanvasText`, and a pinned helper's close button
-in `ButtonText`.
+not box-shadows; pattern fills keep charts and diffs readable.
 
 ## Reflow, zoom and text
 
@@ -116,68 +102,60 @@ Long labels wrap, or truncate with a visible affordance; the stress fixtures
 ## Colour is never the only channel
 
 Every status has a glyph; every state a border, pattern or ARIA change. Diffs
-keep their `+ − ~` markers. Charts carry pattern fills and a table fallback.
-The `heritage-ansi` terminal palette has less hue difference by design, a
-recorded limit.
+keep their `+ − ~` markers. Charts keep a fixed series order
+and name the series in every reading; full-size charts also offer a table view.
+In forced colours charts also carry pattern fills.
 
 ## Limitations (recorded, not hidden)
 
 - The theme specifies colours, states and reference markup. It cannot make a
   host application's own focus management, labels or reading order correct.
-- A hover helper follows the pointer (D-042), so the pointer cannot move onto
-  it: it is not "hoverable" in the sense of WCAG 1.4.13. It never covers what
-  the pointer points at, stays while the pointer or keyboard focus is on its
-  trigger, and Escape dismisses it. Content that does not fit is reached with
-  the wheel over the trigger, and anything that has to be read at length or
-  operated is reached by pinning the helper as a popover. No manual
-  screen-reader or switch-access pass of the pinned state is recorded.
+- A tooltip takes no pointer events, so it is not "hoverable" in the sense of
+  WCAG 1.4.13 (D-054). It holds short text only; content that has to be read at
+  length or operated belongs in a hover card, which can be hovered.
 - The automated scan uses axe-core with the WCAG 2.x A and AA rule sets and
   does not test every success criterion. Manual checks (keyboard walks,
   screen-reader reading, zoom) need their own execution evidence; a missing
   protocol stays not run.
-- The default semantic terminal palette targets 4.5:1 for slots 1–15 on
-  true-black `terminal.bg` (D-041); ANSI 0 is the background. In
-  `heritage-ansi`, slots 1, 4, 6, 8, 9, 10, 12, 13, 14 and 15 fail 4.5:1.
-  Host dimming, non-default backgrounds and explicit true-colour output need
+- The terminal palette reaches 4.5:1 for slots 1–15 on true-black
+  `color.terminal.bg` (D-089); ANSI 0 is the background. Host dimming, non-default backgrounds and explicit true-colour output need
   their own measurements.
 - Editors and diff viewers may preserve syntax foregrounds over selection
   or change fills. Check those actual pairs, not only syntax on the canvas.
   Claude Code reuses word-highlight backgrounds as edit-summary foregrounds;
   its port documents the resulting limitation separately from normal diff
   line contrast.
-- `interaction.text-selection.tint` (D-036) requires the host's compositing
+- Selected code: in an app that keeps each word's colour on selected text and
+  gives a theme no way to change it, such as Obsidian, code comments
+  (`color.v5.syntax-comment`) stay below 4.5:1 on the selection fill
+  (`color.v5.select`). Brackets (`color.v5.syntax-bracket`) would too; no app
+  theme uses that role today. Every other syntax colour reaches 4.5:1 there.
+  This is a limit of those apps only: where a theme can set the colour of
+  selected text, it is `color.v5.heading`, and J3Code turns selected comments
+  and brackets to it (rule `colour.selection`).
+- A translucent text-selection tint (D-036) requires the host's compositing
   behavior to be known. A tint under text and the same tint painted over text
-  have different contrast. The global pairs composite it over the canvas;
-  Telegram's tests cover its raised and accent surfaces. Those measurements
-  do not certify every host, selected link or syntax span. The earlier
-  rose-palette selection measurements are historical after D-041 and cannot
-  be carried forward as current results.
-- `border.quote-bar` (`#6e4448`, D-043) sits below the 3:1 non-text guideline
-  on `surface.raised` (`#140b0b`) and `surface.accent` (`#3d0c0a`); computed
-  ratios are in `exports/contrast.md`. Telegram derives its ~12% quote
-  background fill from the reply-bar colour with no separate fill key; this
-  role is scoped to decorative Telegram quote and reply bars only, where the
-  quote text carries the meaning, and is never a control boundary or state
-  indicator.
-- `text.peer-name` (`#a3676b`, D-044) sits below the 4.5:1 ordinary-text floor
-  on Telegram message bubbles (`surface.raised` `#140b0b`, `ink.30` `#160b0b`,
-  and `surface.accent` `#3d0c0a`; measured ratios are recorded in
-  `spec/decisions.md` and `tests/telegram-port.test.js`), and `#a3676b` as
-  text is already listed above as a heritage failure. Telegram Desktop derives
-  the received-message quote bar and ~12% quote fill from the sender name keys
-  (`historyPeer1NameFg`..`historyPeer8NameFg`) with no separate fill key; the
-  owner knowingly chose `#a3676b` (Telegram card 250260093) so received quote
-  fills stay dark. This role is scoped solely to Telegram Desktop sender names
-  and the received quote bar/fill they drive, and is never counted as a
-  contrast pass.
+  have different contrast. Telegram for Android takes `color.v5.primary-hover`
+  at 50%, and its tests cover the composer and both message bubbles. Those
+  measurements do not certify every host, selected link or syntax span.
+- `color.v5.quote-bar-app` (`#6e4448`, D-094) sits below the 3:1 non-text
+  guideline on both message bubbles (`color.v5.raised`,
+  `color.v5.message-own-app`). It is Telegram's decorative quote and reply bar,
+  never a control boundary or state indicator. Telegram derives its ~12% quote
+  background fill from the reply-bar colour with no separate fill key, and the
+  quote text carries the meaning. D-094 has the ratios.
+- `color.v5.peer-name-app` (`#a3676b`, D-094), for Desktop sender names
+  (`historyPeer1NameFg`..`historyPeer8NameFg`), passes 4.5:1 on the incoming
+  bubble (`color.v5.raised`). On your own bubble (`color.v5.message-own-app`) it
+  stays below, the limit accepted in D-044. Telegram Desktop derives the
+  received-message quote bar and ~12% quote fill from these keys with no
+  separate fill key, and the fill stays dark.
 
 ## Verification evidence and freshness
 
-**Source coverage.** The coverage ledger records source facts: specified,
-demonstrated and test implemented. `exports/coverage.json` schemaVersion 1
-adds `testImplemented` and keeps `tested` as a compatibility alias meaning the
-test file exists; component JSON and family totals use the same definitions.
-No coverage Boolean proves an execution or WCAG conformance.
+**Source coverage.** `exports/ui/components.json` lists each shipped component
+with its states, keys and accessibility notes. A listed state, or a test file
+that exists, proves neither an execution nor WCAG conformance.
 
 **Execution evidence.** Evidence schemaVersion 1 records the following
 for each result.

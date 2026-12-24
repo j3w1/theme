@@ -15,10 +15,11 @@ import { PNG } from "pngjs";
 import { svgBoxes, svgCaptures } from "./parity-svg-aa.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
-  captureFacts, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareValues, cropBox, CropOverflow, declaredProps, driveOf, evaluateZeroMarginPaint, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
-  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, notComparableFor, parityBrowserArgs, parseArgs, profileName, profiles, readReference,
-  rectDeltas, Refusal, runnerClassOf, scrollerContentSize, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeRasterOnly,
-  summarizeShiftCompares, summaryMarkdown, targetOf, viewportOf, wholePixelShift,
+  captureFacts, cardCropNote, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, cropCardEdges, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateCardPaint, evaluateSheetPaint, hasPartEdge, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
+  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, plannedCaptures, positionInsideLimit, profileName, profiles, readReference,
+  rectDeltas, Refusal, runnerClassOf, sameCardBox, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
+  summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, placementAfterFocus, wholePixelShift,
+  resetVisualViewport,
 } from "./parity-lib.mjs";
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -162,28 +163,51 @@ function watchRequests(ctx, blocked) {
   };
 }
 
+/** The middle of an element's first line of text, in the page, or null when it draws none (A213). */
+function firstLineMiddle(element) {
+  const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = element.ownerDocument.createRange();
+  const rects = [];
+  while (walker.nextNode()) {
+    range.selectNodeContents(walker.currentNode);
+    rects.push(...[...range.getClientRects()].filter(({ width, height }) => width > 0 && height > 0));
+  }
+  if (!rects.length) return null;
+  const [{ top, bottom }] = rects;
+  const line = rects.filter(rect => { const middle = (rect.top + rect.bottom) / 2; return middle > top && middle < bottom; });
+  return { x: (Math.min(...line.map(rect => rect.left)) + Math.max(...line.map(rect => rect.right))) / 2, y: (top + bottom) / 2 };
+}
+
 /**
  * Real input: a pointer move for hover, Shift+Tab then Tab for keyboard focus, a held button for pressed, on the root
- * or on the listed part the state names as its target.
+ * or on the listed part the state names as its target. The mouse goes to the middle of the part's box, or with
+ * hoverPoint "first-line" to the middle of its first line; that point is returned, for values.json.
  */
-async function drive(page, selector, how, partSelector = ":scope") {
+export async function drive(page, selector, how, partSelector = ":scope", hoverPoint) {
   const part = await page.locator(selector).evaluateHandle((root, partSelector) => {
     const found = partSelector === ":scope" ? [root] : [...root.querySelectorAll(partSelector)];
     if (found.length !== 1) throw new Error(`Drive target ${partSelector} matched ${found.length}, expected 1`);
     return found[0];
   }, partSelector);
-  const center = async () => {
-    const box = await part.boundingBox();
-    return [box.x + box.width / 2, box.y + box.height / 2];
-  };
-  if (how === "hover") await page.mouse.move(...await center());
-  if (how === "pressed") { await page.mouse.move(...await center()); await page.mouse.down(); }
+  let point = null;
+  if (how === "hover" || how === "pressed") {
+    if (hoverPoint === "first-line") {
+      point = await part.evaluate(firstLineMiddle);
+      if (!point) throw new Error(`hoverPoint "first-line": ${partSelector} draws no line box`);
+      await page.mouse.move(point.x, point.y);
+    } else {
+      const box = await part.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    }
+    if (how === "pressed") await page.mouse.down();
+  }
   if (how === "focus") {
     await part.evaluate(element => element.focus());
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
   }
   await settle(page);
+  return point;
 }
 
 /**
@@ -192,14 +216,17 @@ async function drive(page, selector, how, partSelector = ":scope") {
  * paint and makes no new containing block or stacking context. The kit root is then placed at the same whole-pixel
  * point, so the same content cannot rasterise differently by sub-pixel position. When no such ancestor exists, or the
  * specimen does not land exactly, the shift is undone and the capture keeps the fractional point, recorded as such.
+ * The exact offset is kept on the host for a second placement: Chromium serialises lengths to six significant digits,
+ * and adding to 1.82812 instead of 1.828125 lands 1/64 px off.
+ * `inside` names the whole position to use instead on an axis where the viewport limits the kit's card (A237).
  */
-async function wholePixel(page, selector, dpr) {
+async function wholePixel(page, selector, dpr, inside = null) {
   const before = await page.evaluate(selector => {
     const { x, y } = document.querySelector(selector).getBoundingClientRect();
     return { x, y };
   }, selector);
   const { dx, dy, step } = wholePixelShift(before, dpr);
-  return page.evaluate(({ selector, dx, dy, step, before }) => {
+  return page.evaluate(({ selector, dx, dy, step, before, inside }) => {
     const node = document.querySelector(selector);
     const nodeStyle = getComputedStyle(node);
     // Floating top-layer popovers are position:fixed with inline top/left (not bottom-anchored sheets).
@@ -208,8 +235,8 @@ async function wholePixel(page, selector, dpr) {
     // outside the panel's top border.
     const fixedFloating = nodeStyle.position === "fixed" && (node.style.top !== "" || node.style.left !== "");
     const effectiveStep = fixedFloating ? Math.max(step, 1) : step;
-    const effDx = fixedFloating ? Math.round(before.x / effectiveStep) * effectiveStep - before.x : dx;
-    const effDy = fixedFloating ? Math.round(before.y / effectiveStep) * effectiveStep - before.y : dy;
+    const effDx = fixedFloating ? (inside?.x?.position ?? Math.round(before.x / effectiveStep) * effectiveStep) - before.x : dx;
+    const effDy = fixedFloating ? (inside?.y?.position ?? Math.round(before.y / effectiveStep) * effectiveStep) - before.y : dy;
     const result = { from: before, step: effectiveStep };
     if (!effDx && !effDy) return { ...result, to: before, whole: true, shifted: null };
     let host = fixedFloating ? node : node.parentElement;
@@ -220,6 +247,7 @@ async function wholePixel(page, selector, dpr) {
     const style = getComputedStyle(host);
     const old = { top: host.style.top, left: host.style.left };
     const size = node.getBoundingClientRect();
+    let moved = null;
     if (fixedFloating) {
       // Use exact viewport rect minus margins (not getComputedStyle top/left, which Chromium truncates to 6 sig figs).
       const marginTop = parseFloat(style.marginTop) || 0;
@@ -227,26 +255,40 @@ async function wholePixel(page, selector, dpr) {
       host.style.top = `${before.y + effDy - marginTop}px`;
       host.style.left = `${before.x + effDx - marginLeft}px`;
     } else {
-      const topPx = parseFloat(style.top);
-      const leftPx = parseFloat(style.left);
+      const topPx = host.parityOffset?.top ?? parseFloat(style.top);
+      const leftPx = host.parityOffset?.left ?? parseFloat(style.left);
       if (!Number.isFinite(topPx) || !Number.isFinite(leftPx)) {
         return { ...result, to: before, whole: false, reason: "host top/left is not numeric" };
       }
       host.style.top = `${topPx + effDy}px`;
       host.style.left = `${leftPx + effDx}px`;
+      moved = { top: topPx + effDy, left: leftPx + effDx };
     }
     const after = node.getBoundingClientRect();
     const name = `${host.localName}${host.id ? `#${host.id}` : ""}${[...host.classList].map(item => `.${item}`).join("")}`;
     if (after.x !== before.x + effDx || after.y !== before.y + effDy || after.width !== size.width || after.height !== size.height) {
       Object.assign(host.style, old);
+      if (host.parityOffset) {
+        host.style.top = `${host.parityOffset.top}px`;
+        host.style.left = `${host.parityOffset.left}px`;
+      }
       return { ...result, to: before, whole: false, reason: `shifting ${name} did not land the specimen exactly` };
     }
+    if (moved) host.parityOffset = moved;
     return { ...result, to: { x: after.x, y: after.y }, whole: true, shifted: { host: name, dx: effDx, dy: effDy } };
-  }, { selector, dx, dy, step, before });
+  }, { selector, dx, dy, step, before, inside });
 }
 
-function crop(rect, viewport, side, margin = MARGIN) {
-  const box = cropBox(rect, viewport, margin);
+/** The kit's card stopped at the viewport's limit; `inside` holds the whole positions both sides can use (A237). */
+class PositionLimited extends Error {
+  constructor(message, inside) {
+    super(message);
+    this.inside = inside;
+  }
+}
+
+function crop(rect, viewport, side, margin = MARGIN, referenceSheet = null) {
+  const box = cropBox(rect, viewport, margin, referenceSheet);
   // Only a v1.38 reference crop exceeding the viewport is not comparable (A32.4); if v1.38 fit and kit overflowed,
   // the kit grew past the reference and must fail.
   if (box.overflow && side === "v138") throw new CropOverflow(side, box);
@@ -259,7 +301,52 @@ function crop(rect, viewport, side, margin = MARGIN) {
 /** Collects the A141 zero-margin paint containment snapshot via parity-lib's shared DOM collector (a1.1). */
 const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarginPaintSnapshot, selector);
 
+/**
+ * The crop is measured in the layout viewport, so an offset of the visual one is cleared first, on both sides (#597).
+ * Returns the cleared offset for values.json, or null when there was none.
+ */
+async function clearVisualViewport(page) {
+  const was = await page.evaluate(resetVisualViewport, null);
+  if (was.top === 0 && was.left === 0) return null;
+  await settle(page);
+  return was;
+}
+
 const shot = (page, clip) => page.screenshot({ clip, animations: "disabled", caret: "hide", scale: "device" });
+
+/**
+ * An open anchored card's crop at exactly its border box. With a fractional right or bottom edge (A237) the screenshot
+ * reaches past both edges and is cut at the last whole device row and column, each proved to be the card's border.
+ */
+async function shotCard(page, selector, rect, viewport, dpr, side) {
+  const clip = crop(rect, viewport, side, 0);
+  if (!hasPartEdge(rect)) return shot(page, clip);
+  const borders = await page.$eval(selector, card => {
+    const style = getComputedStyle(card);
+    return Object.fromEntries(["right", "bottom"].map(edge => [edge, {
+      width: style.getPropertyValue(`border-${edge}-width`), style: style.getPropertyValue(`border-${edge}-style`),
+      color: style.getPropertyValue(`border-${edge}-color`), fill: style.backgroundColor,
+    }]));
+  });
+  const past = {
+    x: rect.x, y: rect.y,
+    width: Math.min(Math.ceil(rect.width) + 2, viewport.width - rect.x), height: Math.min(Math.ceil(rect.height) + 2, viewport.height - rect.y),
+  };
+  return cropCardEdges(await shot(page, past), { rect, dpr, borders });
+}
+
+/**
+ * A live sheet's crop. With a fractional top (A210) the screenshot starts at the screen's top and the rows above the
+ * sheet are cut off, because Playwright rounds a clip's height down to a whole CSS pixel and would lose the last rows.
+ */
+export async function shotSheet(page, selector, clip, viewport, dpr) {
+  if (hasWholeTop(clip)) return shot(page, clip);
+  const border = await page.$eval(selector, sheet => {
+    const { borderTopWidth: width, borderTopStyle: style, borderTopColor: color, backgroundColor: fill } = getComputedStyle(sheet);
+    return { width, style, color, fill };
+  });
+  return cropSheetRows(await shot(page, { ...clip, y: 0, height: viewport.height }), { top: clip.y, dpr, border });
+}
 
 /** Changed pixels and a diff image: changed pixels magenta over the dimmed v1.38 crop; size differences count. */
 function diffImages(v138Png, kitPng) {
@@ -348,7 +435,111 @@ const markdownLayout = (page, component, state, side) =>
   component.id === "j3prose" && state === component.states.markdown
     ? page.$eval(state[side], proseLayout, side) : undefined;
 
-async function captureV138(browser, { origin, reference, fonts, component, state, profile }) {
+/**
+ * A245: makes v1.38's scroll areas measure again. Their thumb is sized from scrollWidth, but v1.38 watches only the
+ * viewport and the content box, so a table that widens inside them when a font arrives leaves the thumb at the old
+ * length in some runs. A viewport 1 px narrower for two frames, then restored, lets v1.38's own code size it from the
+ * final width. Returns every thumb's length before and after, and v1.38's formula (ScrollArea.vue rail) for the current
+ * widths, which the length after must equal. The viewport and the scroll position must come back as they were.
+ */
+export async function remeasureScrollAreas(root, selector) {
+  const views = [...root.querySelectorAll(selector)];
+  if (!views.length) throw new Error(`v138Remeasure ${selector} matched nothing in the v1.38 specimen`);
+  const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const geometry = view => [view.clientWidth, view.clientHeight, view.scrollWidth, view.scrollHeight, view.scrollLeft, view.scrollTop].join(" ");
+  const thumbs = view => [...view.parentElement.querySelectorAll(":scope > .gutter > .thumb")].map(thumb => {
+    const across = thumb.parentElement.classList.contains("across");
+    return { axis: across ? "x" : "y", length: parseFloat(across ? thumb.style.width : thumb.style.height) };
+  });
+  const formula = (view, axis) => {
+    const [size, total] = axis === "x" ? [view.clientWidth, view.scrollWidth] : [view.clientHeight, view.scrollHeight];
+    const run = size - 2 * (size < 160 ? 4 : 16);
+    return Math.min(run, Math.max(24, run * size / total));
+  };
+  const was = views.map(view => ({ geometry: geometry(view), thumbs: thumbs(view), style: view.getAttribute("style") }));
+  for (const view of views) view.style.setProperty("width", `${view.getBoundingClientRect().width - 1}px`, "important");
+  await frames();
+  views.forEach((view, i) => was[i].style === null ? view.removeAttribute("style") : view.setAttribute("style", was[i].style));
+  await frames();
+  return views.flatMap((view, i) => {
+    if (geometry(view) !== was[i].geometry) throw new Error(`v138Remeasure changed the scroll area from ${was[i].geometry} to ${geometry(view)}`);
+    const now = thumbs(view);
+    const scrolls = view.scrollWidth - view.clientWidth > 1 || view.scrollHeight - view.clientHeight > 1;
+    if (now.length !== was[i].thumbs.length || (scrolls && !now.length)) throw new Error(`v138Remeasure found ${now.length} scroll thumbs, ${was[i].thumbs.length} before`);
+    return now.map(({ axis, length }, n) => {
+      const expected = formula(view, axis);
+      // Chromium writes a style length with six significant digits.
+      if (!(Math.abs(length - expected) <= expected * 1e-5)) throw new Error(`v138Remeasure left the ${axis} thumb at ${length} px, not ${expected} px`);
+      return { axis, before: was[i].thumbs[n].length, after: length, formula: expected };
+    });
+  });
+}
+
+/**
+ * A168: where a live sheet draws text, icons and lines, relative to the sheet, so changed pixels can be counted per
+ * element. Structural, so v1.38 and the kit are read by the same rule whatever their class names are.
+ */
+export function sheetLayout(root) {
+  const origin = root.getBoundingClientRect();
+  const marks = [];
+  const add = (kind, { x, y, width, height }) => {
+    if (width > 0 && height > 0) marks.push({ kind, x: x - origin.x, y: y - origin.y, width, height });
+  };
+  const visit = el => {
+    const style = getComputedStyle(el);
+    if (style.display === "none" || style.visibility === "hidden") return;
+    const box = el.getBoundingClientRect();
+    if (box.width <= 1 && box.height <= 1 && style.overflowX !== "visible") return; // visually hidden text
+    if (el.localName === "svg") return add("icon", box);
+    const bordered = ["Top", "Right", "Bottom", "Left"].some(edge =>
+      parseFloat(style[`border${edge}Width`]) > 0 && !["none", "hidden"].includes(style[`border${edge}Style`]));
+    if (el === root) add("frame", box);
+    else if (box.height > 0 && box.height <= 2 && box.width > 20) add("divider", box);
+    else if (bordered) add(box.height > 24 ? "field" : "key", box);
+    // A list's selected row is a filled box without a border: its edge is one more line (A217).
+    else if (el.getAttribute("aria-selected") === "true" && style.backgroundColor !== "rgba(0, 0, 0, 0)") add("row", box);
+    for (const node of el.childNodes) {
+      if (node.nodeType === 1) visit(node);
+      else if (node.nodeType === 3 && node.textContent.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const rect of range.getClientRects()) add("text", rect);
+      }
+    }
+  };
+  visit(root);
+  return marks.sort((a, b) => a.y - b.y || a.x - b.x || a.kind.localeCompare(b.kind));
+}
+
+/** Throws unless a live sheet passes A168's paint containment; a sheet has no wider crop to fall back to. */
+function requireSheetPaint(snapshot, rect, side) {
+  const paint = evaluateSheetPaint(snapshot, { expectedRect: rect });
+  if (!paint.eligible) throw new Error(`${side} live sheet paint is not contained: ${paint.reasons.join("; ")}`);
+  return { paint, backdrop: snapshot.backdrop };
+}
+
+/**
+ * Opens v1.38's live trigger: a tap on touch profiles, a mouse click on the others. With pointer: "touch" (A182) the
+ * others get a finger's pointerdown and a click made in the page, because Playwright's click presses the mouse, and
+ * v1.38 then follows a trigger that is a link instead of opening its card.
+ */
+export async function openV138Trigger(trigger, open, profile) {
+  if (profile.touch) await trigger.tap();
+  else if (open.pointer === "touch") {
+    // Vue drops an event that is not later than the handler it reaches, and the page's clock stands still.
+    await trigger.page().clock.setFixedTime(visualClock + 1);
+    await trigger.evaluate(element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      element.dispatchEvent(new element.ownerDocument.defaultView.PointerEvent("pointerdown", {
+        bubbles: true, cancelable: true, composed: true, isPrimary: true, pointerType: "touch",
+        clientX: x + width / 2, clientY: y + height / 2,
+      }));
+      element.click();
+    });
+  } else await trigger.click();
+}
+
+async function captureV138(browser, { origin, reference, fonts, component, state, profile, inside = null }) {
   const ctx = await context(browser, profile, origin, state);
   const blocked = [];
   const served = new Set();
@@ -363,8 +554,9 @@ async function captureV138(browser, { origin, reference, fonts, component, state
   try {
     const page = await ctx.newPage();
     await page.clock.setFixedTime(visualClock);
-    await page.goto(`${V138_PAGE}#${component.v138.hash}`);
-    await page.locator(`main[data-page="${component.v138.hash}"]`).waitFor({ state: "visible", timeout: 15_000 });
+    const hash = state.v138Hash ?? component.v138.hash;
+    await page.goto(`${V138_PAGE}#${hash}`);
+    await page.locator(`main[data-page="${hash}"]`).waitFor({ state: "visible", timeout: 15_000 });
     await assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr });
     const root = await prepare(page, profile.scale);
     let v138Selector = state.v138;
@@ -381,8 +573,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
           throw new Error(`v1.38 open trigger ${state.v138Open.trigger} matched ${triggerCount}, expected 1`);
         }
         await triggerLoc.scrollIntoViewIfNeeded();
-        if (profile.touch) await triggerLoc.tap();
-        else await triggerLoc.click();
+        await openV138Trigger(triggerLoc, state.v138Open, profile);
         openedViaTrigger = true;
         v138Selector = state.v138Open.selector ?? state.v138;
         await page.locator(v138Selector).waitFor({ state: "visible", timeout: 5_000 });
@@ -412,7 +603,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
       await Promise.all([...matches[0].querySelectorAll("img")].map(image => image.decode()));
     }, v138Selector);
     await centre();
-    const placement = await wholePixel(page, v138Selector, profile.dpr);
+    let placement = await wholePixel(page, v138Selector, profile.dpr, inside);
     // The width of the specimen's parent content box, which kit.width "container" gives the kit (A15), and the
     // specimen's own margin box, recorded only: it is never given to the kit (#214 review a2.1).
     const widths = component.kit.width ? await page.evaluate(selector => {
@@ -427,21 +618,28 @@ async function captureV138(browser, { origin, reference, fonts, component, state
         specimen: node.getBoundingClientRect().width + parseFloat(own.marginLeft) + parseFloat(own.marginRight),
       };
     }, v138Selector) : null;
-    await loadPartFonts(page, v138Selector, component.parts);
+    await loadPartFonts(page, v138Selector, partsOf(component, state));
     const copy = await page.evaluate(({ selector, parts, copy }) => {
       const root = document.querySelector(selector);
       return Object.fromEntries(Object.entries(copy).map(([name, { part, attribute, text }]) => {
         const node = parts[part] === ":scope" ? root : root.querySelector(parts[part]);
         return [name, (text ? node?.textContent : node?.getAttribute(attribute)) ?? null];
       }));
-    }, { selector: v138Selector, parts: component.parts, copy: component.kit.copy ?? {} });
+    }, { selector: v138Selector, parts: partsOf(component, state), copy: component.kit.copy ?? {} });
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
-    await drive(page, v138Selector, how, component.parts[target]);
-    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
-    // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
-    if (how === "focus") { await centre(); await settle(page); }
-    const result = await measure(page, v138Selector, component.parts, fonts.families, target);
+    const hoverPoint = await drive(page, v138Selector, how, partsOf(component, state)[target], state.hoverPoint);
+    // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. That can leave it
+    // off the whole device pixel, so measure and place it again (A175).
+    if (how === "focus") { await centre(); placement = placementAfterFocus(placement, await wholePixel(page, v138Selector, profile.dpr, inside)); await settle(page); }
+    const visualOffset = await clearVisualViewport(page);
+    const result = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
+    if (state.v138Remeasure) {
+      const scrollThumbs = await page.$eval(v138Selector, remeasureScrollAreas, state.v138Remeasure);
+      const again = await measure(page, v138Selector, partsOf(component, state), fonts.families, target);
+      if (JSON.stringify(again) !== JSON.stringify(result)) throw new Error("v138Remeasure changed a value or box of the v1.38 specimen");
+      result.scrollThumbs = scrollThumbs;
+    }
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: v138Selector, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
     });
@@ -469,15 +667,23 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     let zeroMargin = null;
     let overflow4 = null;
     let outOfBounds4 = null;
-    if (openedViaTrigger) {
+    // A168: a live touch sheet is cropped at exactly its border box; its scrim is compared by value.
+    const referenceSheet = openedViaTrigger && profile.touch && result.rect.y + result.rect.height === result.viewport.height
+      ? result.rect : null;
+    let sheet = null;
+    if (referenceSheet) {
+      sheet = requireSheetPaint(zeroMarginSnap, result.rect, "v1.38");
+      png0 = await shotSheet(page, v138Selector, crop(result.rect, result.viewport, "v138", 0, referenceSheet), result.viewport, profile.dpr);
+      sheet.layout = await page.$eval(v138Selector, sheetLayout);
+    } else if (openedViaTrigger) {
       // a2.4: verify the post-input measured origin sits on the whole-device-pixel grid (not just pre-drive placement.whole).
-      zeroMargin = evaluateZeroMarginPaint(zeroMarginSnap, {
+      zeroMargin = evaluateCardPaint(zeroMarginSnap, {
         expectedRect: result.rect,
         placementWhole: placement.whole === true && isWholeDevicePixelOrigin(result.rect, profile.dpr),
       });
       const box4 = cropBox(result.rect, result.viewport, MARGIN);
       if (zeroMargin.eligible) {
-        png0 = await shot(page, crop(result.rect, result.viewport, "v138", 0));
+        png0 = await shotCard(page, v138Selector, result.rect, result.viewport, profile.dpr, "v138");
         if (!box4.overflow && !box4.outOfBounds) png = await shot(page, box4.clip);
         else if (box4.overflow) overflow4 = box4;
         else outOfBounds4 = box4;
@@ -489,7 +695,7 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }
     requestsClean("v1.38");
     return {
-      ...result, prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
+      ...result, ...(hoverPoint ? { hoverPoint } : {}), ...(visualOffset ? { visualOffset } : {}), prose: await markdownLayout(page, component, state, "v138"), png, png0, openedViaTrigger, referenceSheet, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), overflow4, outOfBounds4,
       copy, scroller, root, placement, ...(widths ? { widths } : {}), blocked, fonts: [...served].sort(),
     };
   } finally {
@@ -525,9 +731,54 @@ export async function mountFixtureInPage(page, { component, state, copy, at, scr
   }
 }
 
+/**
+ * In the page: moves the kit holder until the kit root sits at the v1.38 root's point, and returns where it landed.
+ * An open anchored card is position: fixed and stays behind when its holder moves; with follow, a resize makes it
+ * place itself again before each reading of the root. KIT_MOTION_CSS moves holder and card by a 0.01 ms transition, so
+ * both are read at the old place until it is finished.
+ */
+export function placeKitRoot({ selector, at, scroller, contentSize, follow = false }) {
+  const finish = () => {
+    for (const animation of document.getAnimations()) {
+      if (Number.isFinite(animation.effect?.getComputedTiming().endTime ?? Infinity)) animation.finish();
+    }
+  };
+  const reposition = () => {
+    if (!follow) return;
+    finish();
+    window.dispatchEvent(new Event("resize"));
+    finish();
+  };
+  const root = document.querySelector(selector);
+  const holder = document.getElementById("parity-at");
+  if (!root || !holder) throw new Error(`Kit ${selector} is missing`);
+  const scrollerEl = document.getElementById("parity-scroller");
+  const contentEl = document.getElementById("parity-content");
+  if (scroller && contentSize && scrollerEl && contentEl) {
+    contentEl.style.width = `${contentSize.width}px`;
+    contentEl.style.height = `${contentSize.height}px`;
+    scrollerEl.scrollTop = scroller.top;
+    scrollerEl.scrollLeft = scroller.left;
+  }
+  // Correct by the measured offset from the exact numbers the fixture recorded, never from the style text,
+  // which Chromium serialises to six significant digits.
+  reposition();
+  const now = root.getBoundingClientRect();
+  if (now.x !== at.x || now.y !== at.y) {
+    holder.dataset.x = String(Number(holder.dataset.x) + at.x - now.x);
+    holder.dataset.y = String(Number(holder.dataset.y) + at.y - now.y);
+    holder.style.left = `${holder.dataset.x}px`;
+    holder.style.top = `${holder.dataset.y}px`;
+    reposition();
+  }
+  const { x, y } = root.getBoundingClientRect();
+  return { x, y };
+}
+
 async function captureKit(browser, {
   origin, fonts, component, state, profile, at, scroller, copy, width, breakKitBorder, declared,
-  openedViaTrigger = false, v138ZeroMargin = null, v138HasPng4 = true, v138Overflow4 = null, v138OutOfBounds4 = null, v138Viewport = null,
+  openedViaTrigger = false, referenceSheet = null, v138ZeroMargin = null, v138HasPng4 = true, v138Overflow4 = null, v138OutOfBounds4 = null, v138Viewport = null,
+  v138Rect = null, v138Placement = null,
 }) {
   const ctx = await context(browser, profile, origin, state);
   const blocked = [];
@@ -554,36 +805,18 @@ async function captureKit(browser, {
     await page.evaluate(async selector => {
       await Promise.all([...(document.querySelector(selector)?.querySelectorAll("img") ?? [])].map(image => image.decode()));
     }, state.kit);
-    await loadPartFonts(page, state.kit, component.parts);
+    await loadPartFonts(page, state.kit, partsOf(component, state));
     // Put the kit root exactly where the v1.38 root sits, and preserve v1.38's scrollable dimensions on #parity-content
     // even when scrollTop/scrollLeft are 0 (A59b), so both crops share the same composited scroll layer and sub-pixel phase.
     const contentSize = scroller ? scrollerContentSize(scroller) : null;
-    const placed = await page.evaluate(({ selector, at, scroller, contentSize }) => {
-      const root = document.querySelector(selector);
-      const holder = document.getElementById("parity-at");
-      if (!root || !holder) throw new Error(`Kit ${selector} is missing`);
-      const scrollerEl = document.getElementById("parity-scroller");
-      const contentEl = document.getElementById("parity-content");
-      if (scroller && contentSize && scrollerEl && contentEl) {
-        contentEl.style.width = `${contentSize.width}px`;
-        contentEl.style.height = `${contentSize.height}px`;
-        scrollerEl.scrollTop = scroller.top;
-        scrollerEl.scrollLeft = scroller.left;
-      }
-      // Correct by the measured offset from the exact numbers the fixture recorded, never from the style text,
-      // which Chromium serialises to six significant digits.
-      const now = root.getBoundingClientRect();
-      if (now.x !== at.x || now.y !== at.y) {
-        holder.dataset.x = String(Number(holder.dataset.x) + at.x - now.x);
-        holder.dataset.y = String(Number(holder.dataset.y) + at.y - now.y);
-        holder.style.left = `${holder.dataset.x}px`;
-        holder.style.top = `${holder.dataset.y}px`;
-      }
-      const { x, y } = root.getBoundingClientRect();
-      return { x, y };
-    }, { selector: state.kit, at, scroller, contentSize });
+    const placed = await page.evaluate(placeKitRoot, {
+      selector: state.kit, at, scroller, contentSize, follow: state.v138Open?.pointer === "touch",
+    });
     if (Math.abs(placed.x - at.x) > 1e-3 || Math.abs(placed.y - at.y) > 1e-3) {
-      throw new Error(`Kit root could not be placed at ${at.x}, ${at.y} (got ${placed.x}, ${placed.y})`);
+      const message = `Kit root could not be placed at ${at.x}, ${at.y} (got ${placed.x}, ${placed.y})`;
+      const inside = openedViaTrigger && !referenceSheet && v138Placement?.whole ?
+        positionInsideLimit({ wish: at, got: placed, natural: v138Placement.from, step: v138Placement.step }) : null;
+      throw inside ? new PositionLimited(message, inside) : new Error(message);
     }
     if (breakKitBorder) {
       // The self-test: a deliberately broken kit fixture, its border 1 px wider than the component draws it.
@@ -595,8 +828,9 @@ async function captureKit(browser, {
     await settle(page);
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
-    await drive(page, state.kit, how, component.parts[target]);
-    const result = await measure(page, state.kit, component.parts, fonts.families, target);
+    const hoverPoint = await drive(page, state.kit, how, partsOf(component, state)[target], state.hoverPoint);
+    const visualOffset = await clearVisualViewport(page);
+    const result = await measure(page, state.kit, partsOf(component, state), fonts.families, target);
     if (state.svgSelectors) result.svgBoxes = await page.evaluate(svgBoxes, {
       root: state.kit, selectors: state.svgSelectors, badge: state.badge, margin: MARGIN, dpr: profile.dpr,
     });
@@ -615,21 +849,27 @@ async function captureKit(browser, {
     }
     const zeroMarginSnap = openedViaTrigger ? await inspectZeroMarginPaint(page, state.kit) : null;
     requestsClean("Kit");
-    const zeroMargin = openedViaTrigger
-      ? evaluateZeroMarginPaint(zeroMarginSnap, {
+    const sheet = referenceSheet ? requireSheetPaint(zeroMarginSnap, result.rect, "Kit") : null;
+    const zeroMargin = openedViaTrigger && !sheet
+      ? evaluateCardPaint(zeroMarginSnap, {
           expectedRect: result.rect,
           placementWhole: isWholeDevicePixelOrigin(result.rect, profile.dpr),
         })
       : null;
-    const cropMargin = chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin });
+    const cropMargin = sheet ? 0 : chooseCropMargin({
+      openedViaTrigger, v138ZeroMargin, kitZeroMargin: zeroMargin, sameBox: !v138Rect || sameCardBox(v138Rect, result.rect),
+    });
     // Classify deferred v1.38 4 px reference overflow/out-of-bounds BEFORE attempting kit crop (#520 a1.7).
     if (cropMargin !== 0 && !v138HasPng4) {
       if (v138Overflow4) throw new CropOverflow("v138", v138Overflow4);
       throw new Error(`The crop ${JSON.stringify(v138OutOfBounds4?.clip)} leaves the ${v138Viewport?.width} x ${v138Viewport?.height} viewport`);
     }
-    const png = await shot(page, crop(result.rect, result.viewport, "kit", cropMargin));
+    const png = !sheet && cropMargin === 0 ? await shotCard(page, state.kit, result.rect, result.viewport, profile.dpr, "kit") :
+      await (clip => sheet ? shotSheet(page, state.kit, clip, result.viewport, profile.dpr) : shot(page, clip))(
+        crop(result.rect, result.viewport, "kit", cropMargin, referenceSheet));
+    if (sheet) sheet.layout = await page.$eval(state.kit, sheetLayout);
     requestsClean("Kit");
-    return { ...result, prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
+    return { ...result, ...(hoverPoint ? { hoverPoint } : {}), ...(visualOffset ? { visualOffset } : {}), prose: await markdownLayout(page, component, state, "kit"), png, cropMargin, ...(sheet ? { sheet } : {}), ...(zeroMargin ? { zeroMargin } : {}), root, holder: { ...holder, given: width }, blocked, fonts: [...served].sort() };
   } finally {
     await ctx.close();
   }
@@ -674,71 +914,83 @@ async function run(argv) {
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
     };
-    for (const profile of profiles(options)) {
-      for (const name of stateNames) {
-        const svg = svgCaptures[`${component.id}/${name}/${profileName(profile)}`];
-        const state = svg ? { ...component.states[name], svgSelectors: svg.selectors, badge: svg.badge } : component.states[name];
-        const capture = {
-          state: name, inventory: state.inventory, profile, differences: [], pixels: { changed: 0 },
-          ...(state.scrollLayer === true ? { scrollLayer: true } : {}),
-          ...(!profile.touch && state.viewportHeight?.[profile.scale] ? { viewportHeight: state.viewportHeight[profile.scale] } : {}),
-        };
-        captures.push(capture);
-        const declaredNotComparable = notComparableFor(component.allow, capture, component);
-        if (declaredNotComparable) {
-          capture.status = declaredNotComparable.reason;
-          capture.notComparable = {
-            reason: declaredNotComparable.reason,
-            ...(declaredNotComparable.id ? { id: declaredNotComparable.id } : {}),
-            ruling: declaredNotComparable.ruling,
-          };
-          capture.record = { environment };
-          continue;
-        }
-        let v138 = null;
-        try {
-          v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile });
-          const kit = await captureKit(browser, {
+    for (const [name, profile] of plannedCaptures(component, stateNames, options)) {
+      const svg = svgCaptures[`${component.id}/${name}/${profileName(profile)}`];
+      const state = svg ? { ...component.states[name], svgSelectors: svg.selectors, badge: svg.badge } : component.states[name];
+      const capture = planCapture(component, name, profile);
+      captures.push(capture);
+      if (capture.status) {
+        capture.record = { environment };
+        continue;
+      }
+      let v138 = null;
+      try {
+        const take = async (inside = null) => {
+          v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile, inside });
+          for (const [axis, { position }] of Object.entries(inside ?? {})) {
+            if (v138.rect[axis] !== position) throw new Error(`v1.38 did not land at ${axis} ${position} inside the limit (got ${v138.rect[axis]})`);
+          }
+          return captureKit(browser, {
             origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
             width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
-            openedViaTrigger: v138.openedViaTrigger, v138ZeroMargin: v138.zeroMargin,
+            openedViaTrigger: v138.openedViaTrigger, referenceSheet: v138.referenceSheet, v138ZeroMargin: v138.zeroMargin,
             v138HasPng4: Boolean(v138.png), v138Overflow4: v138.overflow4, v138OutOfBounds4: v138.outOfBounds4, v138Viewport: v138.viewport,
+            v138Rect: v138.rect, v138Placement: v138.placement,
           });
-          if (svg && kit.cropMargin !== MARGIN) throw new Error("D-082 requires the standard crop margin");
-          if (kit.cropMargin !== 0 && !v138.png) {
-            if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);
-            throw new Error(`The crop ${JSON.stringify(v138.outOfBounds4?.clip)} leaves the ${v138.viewport.width} x ${v138.viewport.height} viewport`);
-          }
-          const v138Png = kit.cropMargin === 0 ? v138.png0 : v138.png;
-          const diff = diffImages(v138Png, kit.png);
-          artifacts.set(capture, { v138: v138Png, kit: kit.png, diff: diff.png });
-          // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
-          const held = driveOf(state, "v138") !== driveOf(state, "kit");
-          capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
-          capture.pixels = {
-            changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
-            v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
-            ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
-          };
-          capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
-          capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
-          const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {
-            void png; void png0; void overflow4; void outOfBounds4; void copy; return rest;
-          };
-          capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit) };
-        } catch (error) {
-          if (error instanceof Refusal) throw error;
-          if (error instanceof CropOverflow) {
-            capture.status = NOT_COMPARABLE_OVERFLOW;
-            capture.notComparable = error;
-            capture.record = { environment };
-          } else {
-            capture.error = String(error?.message ?? error).trim().split("\n")[0] || "Capture failed without a diagnostic";
-            if (v138) {
-              const { png, png0, overflow4, outOfBounds4, copy, ...rest } = v138;
-              void png; void png0; void overflow4; void outOfBounds4; void copy;
-              capture.record = { environment, v138: rest };
-            }
+        };
+        // A237: where the viewport limits the card, both sides are taken again at the next whole position inside it.
+        const kit = await take().catch(error => {
+          if (!(error instanceof PositionLimited)) throw error;
+          capture.clamped = error.inside;
+          return take(error.inside);
+        });
+        if (svg && kit.cropMargin !== MARGIN) throw new Error("D-082 requires the standard crop margin");
+        if (kit.cropMargin !== 0 && !v138.png) {
+          if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);
+          throw new Error(`The crop ${JSON.stringify(v138.outOfBounds4?.clip)} leaves the ${v138.viewport.width} x ${v138.viewport.height} viewport`);
+        }
+        const v138Png = kit.cropMargin === 0 ? v138.png0 : v138.png;
+        const diff = diffImages(v138Png, kit.png);
+        artifacts.set(capture, { v138: v138Png, kit: kit.png, diff: diff.png });
+        // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
+        const held = driveOf(state, "v138") !== driveOf(state, "kit");
+        capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
+        if (v138.sheet) {
+          const scrim = compareBackdrops(v138.sheet.backdrop, kit.sheet.backdrop);
+          capture.backdrop = { v138: v138.sheet.backdrop, kit: kit.sheet.backdrop, equal: scrim.length === 0 };
+          capture.differences.push(...scrim);
+          const cropNote = sheetCropNote(v138.rect.y, profile.dpr);
+          if (cropNote) capture.cropNote = cropNote;
+        }
+        if (v138.openedViaTrigger && !v138.sheet && kit.cropMargin === 0) {
+          const cropNote = cardCropNote(v138.rect, profile.dpr);
+          if (cropNote) capture.cropNote = cropNote;
+        }
+        capture.pixels = {
+          changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
+          v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
+          ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
+          ...(v138.sheet ? { sheetLayout: { v138: v138.sheet.layout, kit: kit.sheet.layout } } : {}),
+        };
+        if (v138.scrollThumbs) capture.scrollThumbs = v138.scrollThumbs;
+        capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
+        capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
+        const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {
+          void png; void png0; void overflow4; void outOfBounds4; void copy; return rest;
+        };
+        capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit) };
+      } catch (error) {
+        if (error instanceof Refusal) throw error;
+        if (error instanceof CropOverflow) {
+          capture.status = NOT_COMPARABLE_OVERFLOW;
+          capture.notComparable = error;
+          capture.record = { environment };
+        } else {
+          capture.error = String(error?.message ?? error).trim().split("\n")[0] || "Capture failed without a diagnostic";
+          if (v138) {
+            const { png, png0, overflow4, outOfBounds4, copy, ...rest } = v138;
+            void png; void png0; void overflow4; void outOfBounds4; void copy;
+            capture.record = { environment, v138: rest };
           }
         }
       }
@@ -748,11 +1000,15 @@ async function run(argv) {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });
   }
-  const matrix = matrixName(options, stateNames, Object.keys(component.states));
-  const verdict = judge(captures, component.allow, stateNames, { spec: component, images: artifacts, runnerClass: environment.runnerClass });
+  const matrix = matrixName(options, stateNames, Object.keys(component.states), component.states);
+  const verdict = judge(captures, component.allow, stateNames, {
+    spec: component, images: artifacts, runnerClass: environment.runnerClass, profiles: profiles(options),
+  });
   const rasterOnly = summarizeRasterOnly(captures, { componentId: component.id, browser: environment.browser, previous, states: stateNames, matrix });
   const shiftedCompares = summarizeShiftCompares(captures);
+  const notApplicable = summarizeNotApplicable(captures);
   for (const capture of captures) {
+    if (capture.notApplicable) continue; // Never taken, so it has no folder.
     const dir = path.join(out, capture.state, profileName(capture.profile));
     mkdirSync(dir, { recursive: true });
     const pngs = artifacts.get(capture);
@@ -774,7 +1030,7 @@ async function run(argv) {
   writeFileSync(path.join(out, "summary.md"), summary);
   writeFileSync(path.join(out, "summary.json"), JSON.stringify({
     component: component.id, environment, matrix,
-    pass: verdict.pass, problems: verdict.problems, rasterOnly, shiftedCompares,
+    pass: verdict.pass, problems: verdict.problems, rasterOnly, shiftedCompares, ...(notApplicable.count ? { notApplicable } : {}),
     captures: captures.map(({ record, ...rest }) => { void record; return rest; }),
   }, null, 2) + "\n");
   process.stdout.write(summary);

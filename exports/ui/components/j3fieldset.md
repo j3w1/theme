@@ -11,22 +11,18 @@ Group related inputs under one shared legend.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Field, J3Fieldset } from "@j3w1/ui";
+import { J3Checkbox, J3Fieldset, J3TextField } from "@j3w1/ui";
 
-const locked = ref(false);
 const tag = ref("v5.0.0");
+const verified = ref(false);
 </script>
 
 <template>
-  <!-- Disabling the fieldset disables every control inside and tells each J3Field. -->
-  <J3Fieldset legend="Release target" :disabled="locked">
-    <J3Field label="Tag" hint="Pushed with the release.">
-      <template #default="{ id, describedBy, disabled }">
-        <input :id="id" v-model="tag" :aria-describedby="describedBy" :disabled="disabled" />
-      </template>
-    </J3Field>
+  <!-- Setting disabled on the fieldset disables every control inside it. -->
+  <J3Fieldset legend="Release target">
+    <J3TextField v-model="tag" label="Tag" />
+    <J3Checkbox v-model="verified" label="Verified" />
   </J3Fieldset>
-  <J3Button @click="locked = !locked">{{ locked ? "Unlock" : "Lock" }} the release</J3Button>
 </template>
 ```
 
@@ -42,6 +38,11 @@ Disabling the group prevents editing all its fields. The legend supplies context
 ### On phones
 
 The legend stays above the group and the fields stack on narrow screens.
+
+### Anatomy
+
+1. **Legend** groups related fields.
+2. **Body** keeps each label with its control.
 
 ## States
 
@@ -64,15 +65,15 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `legend` | `string` | Yes | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `legend` | `string` | Yes | — | Text that names the group of fields. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -90,5 +91,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Field](https://j3w1.github.io/theme/components/j3field/)
-- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

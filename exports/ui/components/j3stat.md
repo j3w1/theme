@@ -10,14 +10,15 @@ Give one high-priority number a label and a short qualifier.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid, J3Stat } from "@j3w1/ui";
+import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="160" :gap="12">
-    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week" />
-    <J3Stat framed label="Available cash" :value="84240.5" currency="USD" money-kind="balance" detail="+2.4% today" />
-    <J3Stat framed label="Feed status" error="Unavailable" />
+  <J3Grid :min="150">
+    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
+      <J3Sparkline label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
+    </J3Stat>
+    <J3Stat framed label="Bundle gzip" value="41.2 KB" detail="68% of 60 KB budget" />
   </J3Grid>
 </template>
 ```
@@ -34,6 +35,12 @@ Put the unit or time period next to the value. Keep comparisons in a chart or ta
 ### On phones
 
 The value stays with its label. Place multiple metrics in a wrapping grid.
+
+### Anatomy
+
+1. **Label** names the metric. A status also adds its symbol.
+2. **Value** follows the status tone when one is set.
+3. **Change keeps** its own gain or loss colour.
 
 ## States
 
@@ -57,23 +64,23 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `value` | `string \| number` | No | — |
-| `detail` | `string` | No | — |
-| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — |
-| `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — |
-| `currency` | `string` | No | — |
-| `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — |
-| `framed` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `value` | `string \| number` | No | — | Current value to display. |
+| `detail` | `string` | No | — | Secondary text for this record. |
+| `tone` | `"normal" \| "ok" \| "warn" \| "danger" \| "info" \| "quiet" \| "online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "fail" \| "down"` | No | — | Semantic colour treatment. |
+| `status` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "info" \| "warn" \| "fail" \| "down"` | No | — | Use ok, warn, fail or working for a leading glyph and matching label and value. |
+| `currency` | `string` | No | — | Format a numeric value as a neutral currency amount. |
+| `moneyKind` | `"in" \| "out" \| "neutral" \| "balance" \| "total" \| "own" \| "bill" \| "credit" \| "fee" \| "charge" \| "loan" \| "refund"` | No | — | Use in or out to mark a movement. |
+| `framed` | `boolean` | No | `false` | Opt into a standalone frame. Nested cards supply their own. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -97,4 +104,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
 - [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

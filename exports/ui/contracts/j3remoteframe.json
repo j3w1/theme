@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3remoteframe",
+    "name": "J3RemoteFrame",
+    "import": "@j3w1/ui",
+    "group": "Documents and media > Media",
+    "props": {
+      "state": {
+        "type": "\"connected\" | \"connecting\" | \"lost\" | \"paused\" | \"disconnected\"",
+        "required": false,
+        "description": "Current interaction or workflow state.",
+        "default": "disconnected"
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "description": "Visible or accessible name of the control."
+      },
+      "device": {
+        "type": "\"phone\" | \"desktop\" | \"none\"",
+        "required": false,
+        "description": "none (no bezel), phone (rounded bezel and notch) or desktop. The bezel is opt-in.",
+        "default": "none"
+      },
+      "src": {
+        "type": "string",
+        "required": false,
+        "description": "Local or application-supplied media source."
+      },
+      "quality": {
+        "type": "\"good\" | \"fair\" | \"poor\"",
+        "required": false,
+        "description": "Connection quality shown in the toolbar."
+      },
+      "latency": {
+        "type": "number",
+        "required": false,
+        "description": "Round-trip time in milliseconds."
+      },
+      "resolution": {
+        "type": "string",
+        "required": false,
+        "description": "Dimensions of the displayed screen."
+      },
+      "step": {
+        "type": "string",
+        "required": false,
+        "description": "Text shown while connecting. The default is “Opening the session”."
+      },
+      "reason": {
+        "type": "string",
+        "required": false,
+        "description": "Explanation for the current state."
+      },
+      "status": {
+        "type": "string | readonly string[]",
+        "required": false,
+        "description": "The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {
+      "default": {
+        "props": [],
+        "description": "Main content supplied by the caller."
+      },
+      "actions": {
+        "props": [],
+        "description": "Provide custom actions content."
+      }
+    },
+    "events": {
+      "connect": {
+        "payload": [],
+        "description": "Fires when the user requests connect."
+      },
+      "reconnect": {
+        "payload": [],
+        "description": "Fires when the user requests reconnect."
+      },
+      "pause": {
+        "payload": [],
+        "description": "Fires when the user requests pause."
+      },
+      "fullscreen": {
+        "payload": [],
+        "description": "Fires when the user requests fullscreen."
+      },
+      "rotate": {
+        "payload": [],
+        "description": "Fires when the user requests rotate."
+      },
+      "keyboard": {
+        "payload": [],
+        "description": "Fires when the user requests keyboard."
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-canvas",
+      "--color-v5-danger",
+      "--color-v5-device-bezel",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-remote-scrim",
+      "--color-v5-rose",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--font-weight-bold",
+      "--v5-motion-motion-fast",
+      "--v5-motion-progress-slide",
+      "--v5-size-hair",
+      "--v5-size-space-10",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-mono"
+    ],
+    "purpose": "Show a remote phone or desktop in a device frame with its connection state, quality and lag.",
+    "usage": "The parent supplies the stream, quality and latency; the frame shows connected, connecting and lost clearly and sends no device commands itself.",
+    "onPhones": "The frame scales to the panel. Connection controls remain outside the image.",
+    "doAndDont": {
+      "do": [
+        "Offer a retry action when the connection is lost."
+      ],
+      "dont": [
+        "Keep missing content distinct from a connection failure."
+      ]
+    },
+    "anatomy": {
+      "parts": [
+        "The screen area has a connection status, optional reason and connection controls. The host supplies the actual media."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Live device frame with state, quality and lag",
+    "states": [
+      "Connected · good · 42 ms",
+      "Connecting",
+      "Connection lost",
+      "Paused",
+      "Disconnected"
+    ],
+    "related": [
+      "j3filebrowser",
+      "j3documentgallery",
+      "j3documentcard",
+      "j3thumbnail",
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox",
+      "j3sheetviewer"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
+    "keyboard": "While connected, Tab moves through Send keys, Rotate (phone only), Full screen and Pause, then into the slotted screen if it takes focus. While lost, paused or disconnected, the frame's own stop is the one button on the screen: Reconnect, Resume or Connect. Enter or Space presses a button. While connecting the frame adds no tab stop. When a state change removes the focused button, focus moves to the button on the screen or, once connected, to the first toolbar button. While connecting there is none, so focus waits for the next state. Focus that the app or the user moved elsewhere stays there. The actions slot replaces the toolbar buttons in every state. A slotted screen is inert while lost or paused.",
+    "accessibility": "With a label, the root is a role group named by it. The bar shows a J3Status with the state's word, so state is never colour alone, then the label in bold v5 heading. While connected or paused, a valid quality adds an image named Quality Good, Fair or Poor (four signal bars and the word); while connected, a finite latency adds N ms in v5 green below 80, v5 gold below 200 and v5 danger from 200, and resolution adds its text in v5 muted. Connecting shows a J3LoadingIndicator (role status) with step on the color.v5.remote-scrim (D-078) overlay. Lost, paused and disconnected show one screen icon, heading, explanation and action on the same overlay; the lost overlay has role alert. The overlay content is centred both ways, below the notch on a phone. The phone bezel is color.v5.device-bezel (D-077) and the desktop frame v5 line; both turn v5 active when connected and pulse to it while connecting. Hovering an overlay card lifts its icon 2 px and turns it v5 active. Reduced motion stops the lift, and stops the pulse at v5 active. Forced colours draw the bars and the overlay in system colours. src accepts relative, http(s) and blob addresses and SVG, PNG, JPEG, WebP, GIF and AVIF data URLs; a slotted screen replaces the picture, and without one a refused or missing URL shows the label, if there is one. The picture's alt text is the label, or Remote screen; it is grey and dimmed while lost, and dimmed while paused. The component opens no connection and enters no full-screen view: it only emits its six events, and key and pointer events from the slotted screen reach listeners set on the component. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3remoteframe/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3remoteframe.md"
+  }
+}

@@ -10,30 +10,25 @@ Present compact data in a stable reading order.
 
 ```vue
 <script setup lang="ts">
-import { J3Money, J3Status, J3Table, type J3MoneyKind, type J3TableColumn } from "@j3w1/ui";
+import { J3Table, type J3TableColumn } from "@j3w1/ui";
 
 const columns: J3TableColumn[] = [
-  { key: "label", label: "Order" },
-  { key: "count", label: "Items", numeric: true },
-  { key: "amount", label: "Amount", numeric: true, money: true, currency: "USD" },
-  { key: "state", label: "State" },
+  { key: "id", label: "Component" },
+  { key: "family", label: "Family" },
+  { key: "priority", label: "Priority" },
+  { key: "states", label: "States", numeric: true },
 ];
 
 const rows = [
-  { id: "R14", label: "Red labels", count: 18, amount: 1240, state: "review" },
-  { id: "R15", label: "Packing slips", count: 8, amount: -318.5, state: "queued" },
-  { id: "R16", label: "Shelf markers", count: 42, amount: 640, kind: "fee" as J3MoneyKind, state: "ok" },
+  { id: "tabs", family: "navigation", priority: "R1", states: 7 },
+  { id: "menu", family: "navigation", priority: "R1", states: 8 },
+  { id: "table", family: "display", priority: "R1", states: 8 },
+  { id: "chart", family: "display", priority: "R2", states: 0 },
 ];
 </script>
 
 <template>
-  <J3Table label="Order totals" :columns="columns" :rows="rows">
-    <template #cell="{ row, column, value }">
-      <J3Status v-if="typeof column === 'object' && column.key === 'state'" size="sm" :state="String(value) as 'review' | 'queued' | 'ok'" />
-      <J3Money v-else-if="typeof column === 'object' && column.key === 'amount'" :amount="Number(value)" currency="USD" :kind="row.kind as J3MoneyKind | undefined" />
-      <template v-else>{{ value }}</template>
-    </template>
-  </J3Table>
+  <J3Table label="Component inventory" :columns="columns" :rows="rows" />
 </template>
 ```
 
@@ -43,12 +38,17 @@ Give the table an accessible name and mark numeric columns. Use J3DataTable for 
 
 ### Do and don't
 
-- Do: Right-align numeric columns with tabular numerals.
-- Don't: Don’t add row hover highlights to non-interactive J3Table rows.
+- Do: Set fill on the description column. Share columnSet across tabs.
+- Don't: Avoid splitting short names across lines.
 
 ### On phones
 
 Choose stacked rows for short records or scroll a wide table with the first column pinned.
+
+### Anatomy
+
+1. **Header** carries a single inset divider.
+2. **Rows** use a subtle alternating fill in long tables. Numbers align on the right.
 
 ## States
 
@@ -56,7 +56,7 @@ Choose stacked rows for short records or scroll a wide table with the first colu
 
 ## Keyboard
 
-Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge. When error is set, the J3ErrorState Retry button is reachable by Tab.
+Adds no row tab stops of its own. When columns overflow horizontally, its J3ScrollArea viewport is one tab stop scrolled natively with arrow keys, Page Up, Page Down, Home and End (drawing J3ScrollArea's 1 px focus ring 3 px inside its edge). Interactive controls placed inside header, filter or cell slots keep their own keyboard order and draw a 1 px solid v5 focus ring 3 px inside their edge (v5 heading on a red-filled button, a pressed J3TimePicker day, a checked checkbox and a switch that is on). When error is set, the J3ErrorState Retry button is reachable by Tab.
 
 ## Accessibility
 
@@ -70,33 +70,33 @@ Renders a semantic HTML table inside a horizontal J3ScrollArea named by label (d
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `stack` | `boolean` | No | `false` |
-| `columns` | `readonly J3TableColumn[]` | No | — |
-| `columnSet` | `readonly J3TableRow[]` | No | — |
-| `rows` | `readonly J3TableRow[]` | No | — |
-| `rowKey` | `string` | No | `"id"` |
-| `label` | `string` | No | — |
-| `empty` | `string` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `showNumbers` | `boolean` | No | `false` |
-| `selected` | `readonly J3TableRowKey[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stack` | `boolean` | No | `false` | Show column labels beside the values of each record on phones. |
+| `columns` | `readonly J3TableColumn[]` | No | — | Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column. |
+| `columnSet` | `readonly J3TableRow[]` | No | — | Pass the full set of rows to share widths across alternate views. |
+| `rows` | `readonly J3TableRow[]` | No | — | Rows of content to show. |
+| `rowKey` | `string` | No | `"id"` | Property that uniquely identifies each row. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `showNumbers` | `boolean` | No | `false` | Show row numbers. |
+| `selected` | `readonly J3TableRowKey[]` | No | — | Current selection. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `header` | `scope: { column: J3TableColumn }` |
-| `filters` | — |
-| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` |
-| `row` | `scope: { row: J3TableRow; index: number }` |
-| `empty` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `header` | `scope: { column: J3TableColumn }` | Provide custom header content. |
+| `filters` | — | Extra header rows below the column names. |
+| `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
+| `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
+| `empty` | — | Message shown when there are no records. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -131,5 +131,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
-- [J3FilterBar](https://j3w1.github.io/theme/components/j3filterbar/)
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)

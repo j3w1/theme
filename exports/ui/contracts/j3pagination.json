@@ -14,21 +14,25 @@
       "modelValue": {
         "type": "number",
         "required": false,
+        "description": "Parent value for modelValue.",
         "default": 1
       },
       "pages": {
         "type": "number",
         "required": false,
+        "description": "Available pages or total page count.",
         "default": 1
       },
       "more": {
         "type": "boolean",
         "required": false,
+        "description": "Show one Show more button instead of page numbers. On touch the button is always shown, as Load more.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -36,10 +40,12 @@
       "update:modelValue": {
         "payload": [
           "page: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "more": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request for the next page."
       }
     },
     "methods": {},
@@ -75,16 +81,33 @@
         "Don’t hide disabled Prev/Next buttons — hiding shifts button positions."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Page** numbers show the current page on a wine fill.",
+        "**Previous** and next actions disable at the limits."
+      ],
+      "note": null
+    },
+    "examplesTitle": "With item range readout",
     "states": [
       "At first page (Prev 38%)",
       "At last page (Next 38%)"
     ],
     "related": [
+      "j3appbar",
+      "j3workspaceswitcher",
+      "j3sidebarnav",
+      "j3skiplink",
       "j3tabs",
       "j3breadcrumbs",
-      "j3toolbar"
+      "j3toolbar",
+      "j3disclosure"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Each enabled button (Previous, numbered pages, Next, or the append Show more / Load more button) is a native button tab stop in source order. Enter and Space activate the focused button; disabled boundary controls (Previous on page 1, Next or append on the last page) are skipped by Tab and ignore activation. When modelValue lies outside the pages, Previous or Next moves to the nearest real page.",
     "accessibility": "Renders a nav landmark (aria-label \"Pagination\" by default, or custom aria-label / aria-labelledby) holding Previous, the compact v1.38 page window (first page, neighbors of current, last page, separated by decorative aria-hidden ellipses), and Next inside a 1 px v5 edge frame on v5 canvas with 1 px v5 structure vertical seams between adjacent page numbers. Each page button carries aria-label=\"Page N\" and the active page carries aria-current=\"page\" with bold v5 heading ink on v5 select (v5 on-hover / v5 on-press, D-062). Disabled Previous and Next keep opacity 1 on the button and fade their label to 38 % so the joined frame stays intact. When more is true or on coarse pointers, it renders a single Show more / Load more J3Button. Keyboard focus draws a 1 px solid v5 focus ring 1 px inside every enabled button, never after a mouse press; under forced colours, focus rings use Highlight, and the current page uses a Highlight fill with HighlightText ink and a HighlightText ring. Selection follows the provider and defaults to off for chrome.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3pagination/",

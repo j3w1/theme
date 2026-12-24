@@ -19,23 +19,26 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | --- | --- | --- |
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
 | `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
-| `linux-core` | Always | Remaining root tests including CI, private material, components, forms, styling and new unassigned files |
-| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility, recipes and references |
+| `linux-core` | Always | Two parallel shards of whole files, each with its own 15-minute limit. `release-gate` needs both. Build `@j3w1/ui`, then the remaining root tests including CI, private material, components, forms, styling and new unassigned files. Shard 1 runs the files named in `CORE_FIRST_SHARD` (`scripts/ci/shards.mjs`), shard 2 all others |
+| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
 | `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
 | `linux-orca` | Orca | Orca installation and theme |
 | `linux-windows` | Windows | Windows files except the long generated port suite |
 | `linux-windows-port` | Windows | All of `tests/windows-port.test.js` on Linux |
 | `pack` | After `check` | Build the UI package, run `tests/density-default.test.js` and `tests/css-prefix.test.js` with `REQUIRE_UI_DIST=1`, run `pnpm run ui:pack` and upload the tarball and `release.json` |
-| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki |
+| `clean-install-proof` | After `pack` | Install Chromium, download that artifact and run `node scripts/verify-clean-install.mjs` outside the workspace in a fresh Vue/Vite app (installing `@j3w1/ui` through a local registry). Check declarations with `vue-tsc --noEmit` and `skipLibCheck: false`, CSS, production build, a real click, notices, and the optional code entry without Shiki. Then build a two-page VitePress docs site from the same package and open it in Chromium |
 | `release-dry-run` | After `pack` | Read-only dry run (`node scripts/ci/release-dry-run.mjs --dry-run`) verifying one pack, digest, and notices on every push and PR with no publish, environment, or secrets |
-| `ui-browser` | After `check` | Use the pinned Playwright image and run `pnpm run test:browser:ui` for the Vue harness and visual self-test and `pnpm run test:browser:ports` for generated Markdown and Search CSS |
+| `ui-browser` | After `check` | Three parallel Playwright shards, each with its own 15-minute limit. `release-gate` needs all of them. Use the pinned Playwright image and run `pnpm run test:browser:ui` (one shard per job) for the Vue harness and visual self-test, then build `@j3w1/ui`. Shard 1 also runs `pnpm run test:browser:ports` for generated Markdown and Search CSS, the site speed checks and the docs shell, which each build the site |
 | `windows-port` | Native Windows group selected | Run `tests/windows-port.test.js` serially excluding names matching `lock-screen` |
 | `windows-lockscreen` | Native Windows group selected | Run the complementary `lock-screen` subset serially |
 | `windows-install` | Native Windows group selected | Run Windows install, font, compatibility and setup tests serially |
 | `windows-native` | Native Windows group selected | Prepare the pinned compiler with `scripts/ci/prepare-windows-compiler.ps1` and run `tests/windows-native.test.js` with `J3W1_WINDHAWK_ROOT` pointing at that toolchain |
 
 ## Selection and gate
+
+Pushes to `v5` and pull requests from a batch branch named `theme5/batch-<number>` always run
+everything, and `release-gate` refuses a narrower selection for them. Name a batch branch that way.
 
 Pull requests compare the merge base with the PR head. Pushes compare the
 before and after commits directly. Both sides of renames and deleted paths
@@ -44,7 +47,9 @@ stay on core. Port files select their owner, with Orca also selected for
 Claude Code and Codex host maps. Dedicated generators follow their ports.
 Shared setup, host-install code, tokens, shared generators and CI controls
 select every port. Changes to the contrast source or report select Telegram
-because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
+because its suite checks the report for peer-name contrast. Kit-only and
+docs-site inputs stay on core only when no port suite reads them; a test in
+`tests/ci-select.test.js` follows those suites' imports to prove it. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
 Generated documentation in `exports/token-tables/` and `exports/ui/` stays
@@ -82,7 +87,8 @@ None of these jobs contributes to the gate.
 
 - `release` runs only on `v*` tag pushes after `pack`, `clean-install-proof`
   and `release-gate` succeed, in the `npm` GitHub environment. It verifies the
-  packed `.tgz` digest from `release.json`, publishes that exact tarball to npm
+  packed `.tgz` digest from `release.json`, requires the full
+  `exports/digests.json` ledger and a clean parity allowances check, publishes that exact tarball to npm
   via trusted publishing (`id-token: write`, `--provenance --access public`),
   and creates the GitHub release with the same `.tgz` and `release.json`. Only
   this job has write access to `contents` and `id-token`. See `docs/release.md`.
@@ -96,6 +102,9 @@ None of these jobs contributes to the gate.
 
 ## Local inspection
 
+Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
+The check loop. The commands in this section are for another computer.
+
 ```sh
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
@@ -108,6 +117,7 @@ and ref. Runtime checks still decide publication and Dependabot eligibility.
 
 To run a single shard after generation and a UI build, use
 `REQUIRE_UI_DIST=1 node scripts/ci/shards.mjs linux-core` with its job name.
+Add `1/2` or `2/2` for one half of `linux-core`; without it the whole job runs.
 The local default selects all ports. Set `PORTS='["warp"]'` to reproduce a
 Warp-only selection on `linux-ports`. Empty shards and shards with zero
 passes fail. The file partition test compares full coverage to the root glob.
@@ -115,19 +125,16 @@ passes fail. The file partition test compares full coverage to the root glob.
 
 `pnpm run test:all` remains the defined whole-suite command in `package.json`
 for the active Linux suites, while hosted CI (PR selection and
-`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
-or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
-jobs require `windows-latest`. Local unit runs can skip platform-specific tests
+`workflow_dispatch`) runs those suites as separate jobs. The four native runner
+jobs require `windows-latest`. Unit runs outside CI can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
-`node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
+`tests/ci-visual.test.js` exercises the exact RGBA and geometry
 comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
-fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
-run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
-with the same Playwright Chromium installed by `ui-browser`. This exercises
-only the harness. Activate each ported check with its batch.
+fixtures run hosted in `ui-browser`. They exercise only the harness. Activate
+each ported check with its batch.
 
 The desktop and narrow projects each render a reference and an independent
 matching specimen. Deliberate one-pixel changes, shifted boxes, missing
@@ -147,6 +154,10 @@ version together when upgrading Playwright.
 
 ## v1.38 parity tool
 
+On the shared development host, run parity only through the hosted
+`.github/workflows/parity.yml`. The commands below are for CI or another
+computer.
+
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
 `84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. The repository does not hold that page;
@@ -156,9 +167,14 @@ same pinned Playwright Ubuntu 24.04 image as `ui-browser`, serially per componen
 `.github/workflows/parity.yml` or `scripts/ci/hosted-parity.mjs` are selected as CI controls by `scripts/ci/select.mjs`
 without making `ui-parity` a required check.
 
-For `j3graph` and `j3documentgallery` only, the parity browser uses `--disable-skia-runtime-opts` for both pages,
-because their D-082 references were confirmed in runs that used it. Every other component runs without it: the switch also changes
-text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
+For `j3graph`, `j3documentgallery`, the five operations charts (`j3heatmap`, `j3funnel`, `j3gantt`,
+`j3milestonetrack`, `j3uptimebar`), `j3chatrow` and `j3composer` only, the parity browser uses
+`--disable-skia-runtime-opts` for both pages: the first two because their D-082 references were confirmed in runs that
+used it, the others because their pins come from such runs (A170, A236). Every other component runs without it: the
+switch also changes text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3chatrow`, `j3composer`,
+`j3sheetviewer` and `j3textviewer` use `--disable-partial-raster`, also for both pages: partial repaint moved the round
+edges of the first two (A251, A253) and short lines at the sheet's frozen cells (A264) between runs, and drew the text
+viewer's search icon in two forms (A256). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
@@ -185,6 +201,25 @@ gh workflow run parity.yml --ref v5 -f components=j3radiogroup -f ref=<commit-or
 gh run download <run-id> -n parity-report-<run-id>-1
 ```
 
+To compare whole docs pages with v1.38 and run the A61 leak check, name them by page id instead:
+
+```sh
+gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit-or-branch>
+```
+
+`pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
+412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
+on it. Component pages also get the leak check, except the 12
+components without a parity file (`NO_PARITY_FILE` in `page-check.mjs`): theirs is reported as not run. If a page's States block does not mark the component for
+it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
+state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`.
+Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
+ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
+rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is
+taken after that, so a change to one of these places touches one file. The report names what came off and prints the found values
+of an entry that did not match. The release gate reads this file too. The artifact has the same name and holds `parity-report.json`, each page's
+`summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
+
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
 `origin/v5`, resolving shared browser fixtures directly from `packages/ui/tests/parity/*.mjs`), `ref` (target git ref
 or SHA in this repository; defaults to the dispatched commit), and `scales` (default `0.8,1,2`; pass
@@ -206,7 +241,7 @@ driven state. Both run in the `visual.mjs` environment, with the real `fonts/fon
 `fonts/manifest.json` on both sides. Each part's fonts load and are checked with the part's own text, and a part
 whose first family is not a `fonts/fonts.css` face reads `system font (<family>)`, which is always a difference. A
 blocked or failed request, or an HTTP error, on either side fails that capture. It compares the
-computed values of the listed parts and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
+computed values of the listed parts (`parts` for every state, and a state's own `parts` for what only it draws) and a crop with a 4 px margin, at widths 1440, 1280, 1024 and 412 by default,
 plus 1600, `--touch` at 412, `--dpr` 1, 1.25, 1.5 or 2, and `--scale` 0.8, 1, 1.15, 1.3 or 2 (the reader's text
 size; ruling A16 adds 1.15 and 1.3 to the Job C scales). The summary's first line names the widths, DPRs, touch,
 scales and states run, and says whether that is the full Job C matrix (every Job C scale, with or without 1.15 and
@@ -234,28 +269,36 @@ A description may also use these options; without them a run is the same as befo
   accessor, no cycle and no Vue internal (a `__v_` key) at any depth, so a VNode-shaped object cannot mount an element;
   `kit.slot` is text. A component name must match its contract's name.
 - `viewportHeight: { 2: 1400 }` on a state gives both sides a taller pointer viewport (900 px by default, at most 4000)
-  at the named text scales only, for a specimen that does not fit; touch captures keep 915 px, every other capture is
-  unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
+  at the named text scales only, for a specimen that does not fit; `{ 2: { 412: 1000 } }` limits it to the named
+  viewport widths, because a taller window can move the specimen and so its pixels at the others; touch captures keep
+  915 px, every other capture is unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
-  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
+  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field),
+  or one whose text wraps at its container's width (a radio group's help line);
   one that the States card sets to `justify-self: start` (a button, a kbd, a thumbnail) keeps the default holder, and
   under `container` it fails rather than pass. The specimen's own width is never given to the kit, because the kit's
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
   holder's given and measured width (`kit.holder`).
 - a state's `target`, a listed part name or `{ v138, kit }`: the pointer, Tab or held button drives that part
-  instead of the root, and the part must reach the driven state.
+  instead of the root, and the part must reach the driven state;
+- `hoverPoint: "first-line"` on a hover or pressed state (A213): on both sides the mouse goes to the middle of the
+  target's first line of text instead of the middle of its box, which can miss a link that wraps over two lines.
+  `values.json` records the point of each side (`hoverPoint`). A target that draws no text fails.
 
 `input` is not a part name: each side's input facts are recorded under it.
 
-Every run also does three things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
+Every run also does four things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
 the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so a capture never catches a
 mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest point that is a whole number of device pixels and that layout holds
 exactly, in steps of 1 CSS px at DPR 1, 4 at 1.25, 2 at 1.5 and 0.5 at 2 (so a move can reach 2 CSS px), by a
 relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
 paint, and the kit root is placed at the same point inside a scroller preserving `v1.38`'s `scrollWidth` and
 `scrollHeight` even when `scrollTop`/`scrollLeft` are 0 (A59b), so both crops share the same composited scroll layer
-and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
+and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. After the drive and before measuring,
+both sides move the visual viewport back over the layout viewport (#597), because a touch focus can scroll only the
+visual one and the crop would miss by that offset; `visualOffset` records an offset that was cleared, and one that
+stays fails the capture. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
 colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255. Value comparison skips
@@ -280,9 +323,19 @@ description is refused otherwise:
   closed to exact string comparison);
 - a pixel entry has `pixels`, a non-empty plain object (never `null`) mapping each profile name it rules on (such as
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
-  needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. A pin on
+  needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
+  own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
+  `changed` count; either passes and a third fails (A255). Where the count belongs to the form, `changed` is a list of
+  two different counts in the same order (A264). The kit side stays one exact checksum, with two exceptions: `orZero`
+  below (A291), and Analyst ruling A386: a permanent pin with one `v138Sha256` may name a list of exactly two different
+  `kitSha256` checksums, with `changed` a list of two counts in the same order, each checksum only with its own count.
+  It is not allowed beside two v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own
+  ruling. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
-  rects, so a real difference is never accepted as noise. Under Analyst ruling A126, a profile pin may instead hold
+  rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
+  checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
+  forms: 0 changed pixels then does not make the pin stale, any third form still fails, it is not allowed inside
+  `byRunnerClass` or beside a list of two v1.38 checksums (A255), and each further use needs its own ruling. Under Analyst ruling A126, a profile pin may instead hold
   `{ byRunnerClass: { <class>: <pin | { passAtZero: true }>, ... } }` keyed by lowercase runner class (derived from
   the host kernel release string, e.g. `aws` from `7.0.0-1018-aws` or `azure` from `7.0.0-1020-azure`, logged in
   `environment.runnerClass` and in `summary.md` as `Runner class: <class> (kernel <release>).`), with at most one
@@ -311,12 +364,63 @@ description is refused otherwise:
   starting with `"not comparable: "`, `ruling` citing an Analyst A-number, `cause`, `removalTrigger`, and explicit
   `scope` (or scalar filter). Both `parity.mjs` and `judge()` report matching captures under `reason` apart from passes
   and failures (never counted as passing, exempt from failing `verdict.pass`, never pinnable/shiftable, and still
-  failing if zero comparable captures remain). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
+  failing if zero comparable captures remain). A state may name another v1.38 page with
+  `v138Hash` when only that page draws it (A308). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
+  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
+  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
+  moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
+  itself again. Without the key nothing changes.
+  A state may also name v1.38 scroll viewports in `v138Remeasure: "<selector>"`. The tool makes them 1 px narrower for
+  two frames and restores them before it measures, so v1.38 sizes their thumb from the final content width. Without it
+  the thumb can keep the width from before the last font arrived, which changes bytes between runs (J3SheetViewer).
+  The report records each thumb's length before and after beside v1.38's own formula. The capture fails when the length
+  after differs from the formula, or when the viewport, the scroll position, a value or a box has changed (A245).
   For a live top-layer `:popover-open` popover opened via `v138Open`, `parity.mjs` uses `margin: 0` (exact panel border
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  The box's right and bottom edges may be fractional (A237) when both sides have the same box to the last decimal;
+  otherwise the margin stays 4. The crop then ends at the device pixel the edge is drawn on. On both sides the last row
+  and column must be the card's own border and the next ones must not, or the capture fails. A row or column that is
+  part card, part page is left out on both sides, and `summary.md` and `summary.json` (`cropNote`) name the capture
+  with "1 mixed row below the crop left out" or "1 mixed column right of the crop left out".
+  Where the nearest whole position is outside the range the viewport allows the card, both sides are taken again at the
+  next whole position inside it (A237). `values.json` records `clamped` per axis: the position wanted, the limit and the
+  position used. If v1.38's own card stood outside that limit, or either side does not land there, the capture fails.
+  A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
+  behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
+  capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
+  `summary.md`. The sheet's top edge may be fractional (A210) when it is the same on both sides to the last decimal and
+  the bottom is on the screen's edge. The crop then starts at the device pixel row the edge is drawn on (820.1875 is
+  820 at DPR 1, 807.59375 is 808 at DPR 1 and 1616 at DPR 2), or at the first row wholly inside the sheet when the
+  edge falls between two rows. On both sides that first row must be the sheet's top border and the row above must not,
+  or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
+  fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
+  they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
+  crop left out" (A215). `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
+  `region-mask-attribution.mjs` uses to count changed pixels per element.
+
+A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader
+refuses any other key or value, and a ruling without an Analyst A-number. Without the field the state runs on every
+profile. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. The other
+profiles are not captured and have no folder. They get the status `not applicable`, never pass, raster-only or not
+comparable, and are listed by name with their own count: the result line reads `20 compared, 80 not applicable`, and
+`summary.md` (also printed to the console) and `summary.json` (`notApplicable`) name each one. A run in which a limited
+state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
+profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
+also covers applicable ones stays valid.
+
+A state may have its own size instead of the run's matrix: `at: { width: 412 | 384, ruling: "A267" }` (A267). It is
+captured once, with a fine pointer at that width, DPR 1 and text scale 1, whatever `--widths`, `--dpr`, `--scale` and
+`--touch` say, and `summary.md` names its size apart from the matrix. It takes no `pointer` limit, and a run in which it
+compares nothing fails. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. `j3appbar-gallery`
+uses it to compare the full app bar of v1.38's Shell gallery page in the bar's two tightest layouts.
+
+J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
+show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
+card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.
 
 Every committed allow entry in `packages/ui/tests/parity/*.mjs` carries A61.1 machine data: a unique kebab-case `id`,
 an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub issue number or `"permanent"`), a plain-word
@@ -324,7 +428,7 @@ an Analyst A-number in `ruling`, a `removalTrigger` (positive integer GitHub iss
 every pinned profile (missing `v138Sha256` is tolerated only while `removalTrigger` points at an open issue, never on
 `"permanent"`). No allow entry may be left as a comment only. Run `pnpm run ui:parity:allowances` (Job F release gate)
 to list every machine-data entry, fail while any trigger issue is open (via `gh issue view`), and write
-`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate` and `exports/digests.json`). Pass
+`exports/parity/permanent-differences.md` (also kept in sync by `pnpm run generate`). Pass
 `--evidence <dir>` to verify paired `v138.png` and `kit.png` SHA-256 bytes against the pinned hashes (failing on mismatch)
 and `--images-out <dir>` (outside `exports/`, never committing PNGs) to copy verified pairs and embed image links.
 
@@ -354,17 +458,14 @@ for every state and profile, and `summary.md` go to the given directory, which m
 repository and the reference's folder: use the job's evidence folder. Vite's dependency cache goes to a directory
 of the run under the OS temp folder and is removed after it.
 
-## Deferred 4.0 Astro site suites
+## Root browser suites
 
-The v5 build packs the UI library. It does not build or deploy the old portal.
-Until the portal is replaced, the workflow and
-`pnpm run test:all` exclude the following suites.
-
-- `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+The tests of the removed 4.0 Astro site are deleted (#726). The unit tests in
+`tests/site-*.test.js` build and check the VitePress site.
+`tests/browser/site-links.spec.js` covers its redirects in a browser; no hosted
+job runs that spec yet.
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs
 import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
-The portal-only helpers `helpers.mjs` and `tokens.mjs` belong to the deferred
-specs. Neither active suite writes `test-results/evidence.json`.
+Neither active suite writes `test-results/evidence.json`.

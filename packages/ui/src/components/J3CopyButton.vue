@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import J3Button from "./J3Button.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import { useJ3Config, useSelectable } from "../config";
-import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
+import { beginCopy, copyHold } from "../primitives/copy";
+import { useLiveStatus } from "../primitives/live-status";
 import { copyButtonDefaults, type J3CopyButtonProps, type J3CopyButtonEvents, type J3CopyButtonState } from "../metadata/copy-button";
 
 export type { J3CopyButtonProps, J3CopyButtonState } from "../metadata/copy-button";
@@ -17,7 +18,7 @@ const host = useTemplateRef<HTMLElement>("host");
 const content = computed(() => String(props.value ?? props.text ?? ""));
 const feedback = ref<J3CopyButtonState>();
 const shown = computed(() => feedback.value ?? props.state);
-const { region, uid, announce } = useCopyStatus();
+const { announce } = useLiveStatus();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let pending: AbortController | undefined;
 
@@ -79,8 +80,5 @@ onBeforeUnmount(() => {
       :icon="shown === 'copied' ? 'check' : shown === 'error' ? 'close' : 'copy'" @click="copy">
       <template v-if="showLabel" #default><span class="j3-copy-button-label">{{ label }}</span></template>
     </J3Button>
-    <Teleport v-if="region.owners[0] === uid && region.target" :to="region.target">
-      <div class="j3-copy-button-live" role="status" aria-live="polite" aria-atomic="true">{{ region.message }}</div>
-    </Teleport>
   </span>
 </template>

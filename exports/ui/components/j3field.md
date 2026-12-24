@@ -10,19 +10,18 @@ Attach a visible label and help text to a custom control.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Field } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Field, J3TextField } from "@j3w1/ui";
 
 const slug = ref("theme-renovation");
-const error = computed(() => (/^[a-z0-9-]+$/.test(slug.value) ? "" : "Use lowercase letters, digits and hyphens."));
+// Plain HTML attributes reach the input inside the text field.
+const limit = { maxlength: 40 };
 </script>
 
 <template>
-  <!-- The default slot gives the control its id and the wiring for the help or error line under it. -->
-  <J3Field label="Task slug" required hint="Used in worktree paths and branch names." :error="error" :count="slug.length" :max="40">
-    <template #default="{ id, describedBy, invalid, required, disabled }">
-      <input :id="id" v-model="slug" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" maxlength="40" />
-    </template>
+  <!-- The field's label and help line name and describe the text field inside it. -->
+  <J3Field label="Task slug" required hint="Used in worktree paths and branch names." :count="slug.length" :max="40">
+    <J3TextField v-model="slug" v-bind="limit" />
   </J3Field>
 </template>
 ```
@@ -39,6 +38,11 @@ Pass the scoped id and describedBy values to the input. An error replaces the hi
 ### On phones
 
 The label, help and error stay beside their control in reading order.
+
+### Anatomy
+
+1. **Label** connects to the control by id.
+2. **Hint** gives way to a validation message when the value is invalid.
 
 ## States
 
@@ -62,20 +66,20 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | Yes | — |
-| `hint` | `string` | No | — |
-| `error` | `string` | No | — |
-| `required` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `count` | `number` | No | — |
-| `max` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | Yes | — | Visible or accessible name of the control. |
+| `hint` | `string` | No | — | Help text below the control. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `count` | `number` | No | — | Current length of the value. It shows beside the label as count / max when max is set. |
+| `max` | `number` | No | — | Highest allowed length. It turns the counter on, and the counter turns red above it. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | `scope: { id: string; labelId: string; describedBy: string \| undefined; invalid: boolean; required: boolean; disabled: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { id: string; labelId: string; describedBy: string \| undefined; invalid: boolean; required: boolean; disabled: boolean }` | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -91,5 +95,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
-- [J3Wizard](https://j3w1.github.io/theme/components/j3wizard/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

@@ -11,25 +11,81 @@ Represent one message, its translation and its delivery state.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3MessageBubble, J3Stack } from "@j3w1/ui";
+import { J3Button, J3Card, J3Link, J3MessageBubble } from "@j3w1/ui";
+import parcel from "./assets/parcel.svg";
 
-const state = ref<"failed" | "sending">("failed");
+const note = ref("");
+const upload = ref<"failed" | "sent">("failed");
 </script>
 
 <template>
-  <J3Stack :gap="8">
-    <J3MessageBubble sender="Ana" text="Please confirm the carton count." time="15:20" />
-    <J3MessageBubble text="Confirmed, 14 cartons." own state="read" time="15:21" />
-    <J3MessageBubble
-      text="Uploading build"
-      :state="state"
-      own
-      time="15:22"
-      error="Network timeout"
-      @retry="state = 'sending'"
-    />
-  </J3Stack>
+  <div class="variants">
+    <div role="list" aria-label="Message bubble variants">
+      <small class="caption">Edited message</small>
+      <J3MessageBubble
+        text="Updated the Ember syntax contrast ratios on #000000."
+        time="09:12"
+        state="edited"
+        :reactions="['✓ 3', '🔥 1']"
+        @react="note = 'Reaction selected'"
+      />
+      <small class="caption own">Reply</small>
+      <J3MessageBubble
+        text="Checked every token."
+        reply="Ana · Updated the Ember syntax contrast ratios on #000000."
+        time="09:14"
+        state="read"
+        own
+      />
+      <small class="caption">Link preview &amp; file attachment</small>
+      <J3MessageBubble text="Release notes" time="09:15" position="first">
+        Release notes · <J3Link href="#main" label="docs/changelog" />
+        <J3Card title="Release 5.0.0">Components, motion tokens, Ember scheme.</J3Card>
+      </J3MessageBubble>
+      <J3MessageBubble text="Signed tarball" file="j3w1-ui-5.0.0.tgz" size="412 KB" time="09:16" position="last" />
+      <small class="caption">Review an image</small>
+      <J3MessageBubble text="Review the package" :image="parcel" alt="Packing slip" time="09:17">
+        <template #actions>
+          <J3Button variant="primary" @click="note = 'Approved locally'">Approve</J3Button>
+          <J3Button @click="note = 'On hold'">Hold</J3Button>
+        </template>
+      </J3MessageBubble>
+      <small class="caption own">Delivery exceptions</small>
+      <J3MessageBubble
+        text="Uploading build"
+        :state="upload"
+        error="Network timeout"
+        time="09:18"
+        own
+        @retry="upload = 'sent'"
+      />
+      <J3MessageBubble state="deleted" time="09:19" own />
+    </div>
+    <small role="status">{{ note }}</small>
+  </div>
 </template>
+
+<style scoped>
+.variants {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.caption {
+  display: block;
+  margin-block: 12px 4px;
+  color: var(--color-v5-subtle);
+  font-size: 11px;
+}
+
+.caption:first-child {
+  margin-top: 0;
+}
+
+.caption.own {
+  text-align: end;
+}
+</style>
 ```
 
 ## Usage
@@ -38,14 +94,18 @@ Keep delivery metadata inside the bubble. A failed message offers Retry. Interac
 
 ### Do and don't
 
-- Do: Use
-- Do: square
-- Do: whenever a bubble embeds buttons, fields, or cards.
-- Don't: Don’t repeat sender avatar and name on every consecutive bubble in the same group.
+- Do: Keep a reply beside the message it quotes.
+- Don't: Avoid repeating the sender on consecutive messages.
 
 ### On phones
 
 Time and delivery state stay inside the bubble and sender notes wrap.
+
+### Anatomy
+
+1. **Sender** identifies the first message in a group.
+2. **Body** and quoted replies use Inter. Code stays in Hack.
+3. **Time** and delivery marks follow the last line when space allows.
 
 ## States
 
@@ -74,47 +134,47 @@ Renders a role listitem when standalone (and omits nested role listitem inside J
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `text` | `string` | No | — |
-| `own` | `boolean` | No | `false` |
-| `sender` | `string` | No | — |
-| `senderNote` | `string` | No | — |
-| `senderColor` | `string` | No | — |
-| `time` | `string` | No | — |
-| `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — |
-| `image` | `string` | No | — |
-| `images` | `readonly string[]` | No | — |
-| `media` | `readonly string[]` | No | — |
-| `alt` | `string` | No | — |
-| `translation` | `string` | No | — |
-| `lang` | `string` | No | — |
-| `position` | `"single" \| "first" \| "middle" \| "last"` | No | — |
-| `group` | `string` | No | — |
-| `reply` | `string` | No | — |
-| `quote` | `J3MessageQuote` | No | — |
-| `reactions` | `readonly J3MessageReaction[]` | No | — |
-| `file` | `string` | No | — |
-| `size` | `string` | No | — |
-| `error` | `string` | No | — |
-| `link` | `J3MessageLink` | No | — |
-| `forward` | `boolean` | No | `false` |
-| `system` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `text` | `string` | No | — | Text to display. |
+| `own` | `boolean` | No | `false` | Mark this message as outgoing. |
+| `sender` | `string` | No | — | Name of the person who sent the message. |
+| `senderNote` | `string` | No | — | Additional context beside the sender. |
+| `senderColor` | `string` | No | — | Colour used for the sender name. |
+| `time` | `string` | No | — | Short time displayed with the entry. |
+| `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — | Current interaction or workflow state. |
+| `image` | `string` | No | — | Source of the displayed image. |
+| `images` | `readonly string[]` | No | — | Image sources in display order. |
+| `media` | `readonly string[]` | No | — | Another name for images, read when images is empty. |
+| `alt` | `string` | No | — | Text alternative for the image. |
+| `translation` | `string` | No | — | Translated message below the original. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `position` | `"single" \| "first" \| "middle" \| "last"` | No | — | Placement within the surrounding group. |
+| `group` | `string` | No | — | Group label or grouping key. |
+| `reply` | `string` | No | — | Earlier message being answered. |
+| `quote` | `J3MessageQuote` | No | — | Earlier message shown above the reply. |
+| `reactions` | `readonly J3MessageReaction[]` | No | — | Reactions attached to the message. |
+| `file` | `string` | No | — | Attached file name or record. |
+| `size` | `string` | No | — | File size shown beside the attached file, as text. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `link` | `J3MessageLink` | No | — | Destination or preview attached to this item. |
+| `forward` | `boolean` | No | `false` | Allow forwarding the message. |
+| `system` | `boolean` | No | `false` | Present this as a system message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `actions` | — |
-| `meta` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
+| `meta` | — | Supporting information for the entry. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | — |
-| `zoom` | `src: string` |
-| `react` | `reaction: J3MessageReaction` |
-| `forward` | — |
-| `quote` | `quote: J3MessageQuote` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | — | Emits the request to retry the operation. |
+| `zoom` | `src: string` | Emits the image or zoom request. |
+| `react` | `reaction: J3MessageReaction` | Fires when the user requests react. |
+| `forward` | — | Fires when the user requests forward. |
+| `quote` | `quote: J3MessageQuote` | Fires when the user requests quote. |
 
 ## Tokens
 
@@ -139,9 +199,11 @@ Import from `@j3w1/ui`.
 - `--color-v5-rose`
 - `--color-v5-text`
 - `--color-v5-track`
+- `--hair`
 - `--v5-size-bubble`
 - `--v5-size-chip-height`
 - `--v5-size-control-height`
+- `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-joined`
 - `--v5-size-link-icon-gap`
@@ -162,6 +224,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3ChatRow
+- [J3ChatRow](https://j3w1.github.io/theme/components/j3chatrow/)
 - [J3MessageList](https://j3w1.github.io/theme/components/j3messagelist/)
-- J3Composer
+- [J3Composer](https://j3w1.github.io/theme/components/j3composer/)

@@ -236,6 +236,25 @@ createApp(() =>
           },
         ],
       }),
+      ...(
+        [
+          ["ball", "\u26BD"],
+          ["watch", "\u231A"],
+          ["rocket", "\u{1F680}"],
+          ["kana", "\u{1B000}"],
+        ] as const
+      ).map(([name, symbol]) =>
+        h("div", { style: { width: "170px" } }, [
+          h(J3Chart, {
+            id: `chart-histogram-wide-${name}`,
+            label: `Compact wide ${name} category histogram`,
+            type: "histogram",
+            compact: true,
+            height: 44,
+            items: [{ label: symbol.repeat(31), value: 420 }],
+          }),
+        ]),
+      ),
       h(J3Chart, {
         id: "chart-histogram-cjk-full",
         label: "Full CJK long category histogram",
@@ -254,6 +273,8 @@ createApp(() =>
         items: [
           { label: "Current", value: 31480 },
           { label: "1-30 d", value: 15840 },
+          { label: "31-60 d", value: 6270, color: "gold" },
+          { label: "60+ d", value: 2410, money: "out" },
         ],
         onSelect: record("hbar"),
       }),

@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h, nextTick, ref } from "vue";
-import { J3Button, J3ButtonGroup, J3Cluster, J3Icon, J3Provider } from "../src/index";
+import { J3Button, J3ButtonGroup, J3Cluster, J3Icon, J3IconButton, J3Provider, J3ToggleButton } from "../src/index";
 
 describe("J3Button", () => {
   it("renders with j3-button classes and emits click when enabled", async () => {
@@ -32,13 +32,15 @@ describe("J3Button", () => {
     expect(wrapper.emitted("click")).toBeUndefined();
   });
 
-  it("inherits selectable from J3Provider (including default true) and allows component override", () => {
+  it("inherits selectable from J3Provider (off by default) and allows component override", () => {
     const defaultProvider = mount(J3Provider, {
       slots: {
         default: () => h(J3Button, null, { default: () => "Default" }),
       },
     });
-    expect(defaultProvider.get("button").attributes("data-j3-selectable")).toBe("true");
+    expect(defaultProvider.get("button").attributes("data-j3-selectable")).toBe("false");
+    expect(mount(J3Button, { slots: { default: "Alone" } }).get("button").attributes("data-j3-selectable")).toBe("false");
+    expect(mount(J3Button, { props: { selectable: true }, slots: { default: "Alone" } }).get("button").attributes("data-j3-selectable")).toBe("true");
 
     const inherited = mount(J3Provider, {
       props: { selectable: false },
@@ -135,6 +137,55 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     expect(button.classes()).not.toContain("j3-button--busy");
   });
 
+  it.each(["true", true])("aria-disabled %s from the app blocks clicks and submits, takes the disabled look and keeps the button focusable", async value => {
+    let submits = 0;
+    const form = document.body.appendChild(document.createElement("form"));
+    form.addEventListener("submit", event => { submits += 1; event.preventDefault(); });
+    const wrapper = mount(J3Button, { props: { type: "submit" }, attrs: { "aria-disabled": value }, slots: { default: "Send" }, attachTo: form });
+    const button = wrapper.get("button");
+    expect(button.attributes("disabled")).toBeUndefined();
+    expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.classes()).toContain("j3-button--disabled");
+    button.element.focus();
+    expect(document.activeElement).toBe(button.element);
+    // Enter and Space reach a native button as a click.
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    button.element.dispatchEvent(click);
+    button.element.click();
+    expect(click.defaultPrevented).toBe(true);
+    expect(submits).toBe(0);
+    expect(wrapper.emitted("click")).toBeUndefined();
+
+    await wrapper.setProps({ "aria-disabled": "false" } as Record<string, unknown>);
+    expect(button.classes()).not.toContain("j3-button--disabled");
+    button.element.click();
+    expect(wrapper.emitted("click")).toHaveLength(1);
+    expect(submits).toBe(1);
+    wrapper.unmount();
+    form.remove();
+  });
+
+  it("keeps the app's ariaDisabled on the button after loading ends", async () => {
+    const wrapper = mount(J3Button, { props: { loading: true }, attrs: { ariaDisabled: true }, slots: { default: "Save" } });
+    await wrapper.setProps({ loading: false });
+    expect(wrapper.get("button").attributes("aria-disabled")).toBe("true");
+    expect(wrapper.get("button").classes()).toContain("j3-button--disabled");
+  });
+
+  it("aria-disabled wins over loading, as disabled does, and reaches an icon button and a toggle", () => {
+    const busy = mount(J3Button, { props: { loading: true }, attrs: { "aria-disabled": "true" }, slots: { default: "Save" } }).get("button");
+    expect(busy.classes()).not.toContain("j3-button--busy");
+    expect(busy.attributes("aria-busy")).toBeUndefined();
+    const icon = mount(J3IconButton, { props: { label: "Refresh", icon: "reset" }, attrs: { "aria-disabled": "true" } });
+    icon.get("button").element.click();
+    expect(icon.get("button").classes()).toContain("j3-button--disabled");
+    expect(icon.emitted("click")).toBeUndefined();
+    const toggle = mount(J3ToggleButton, { props: { label: "Wrap", modelValue: false }, attrs: { "aria-disabled": "true" } });
+    toggle.get("button").element.click();
+    expect(toggle.get("button").classes()).toContain("j3-button--disabled");
+    expect(toggle.emitted("update:modelValue")).toBeUndefined();
+  });
+
   it("draws its icon prop as a 16 px J3Icon before the label, and 18 px (primary 20 px) when it has no label", () => {
     const labelled = mount(J3Button, { props: { icon: "save" }, slots: { default: "Save" } });
     const icon = labelled.getComponent(J3Icon);
@@ -159,6 +210,17 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     expect(wrapper.get("button > span.j3-button-label").element.firstElementChild?.classList.contains("own-icon")).toBe(true);
   });
 
+  it("draws the mark slot first, then the icon, then the text; a mark alone is icon-only", () => {
+    const mark = () => h("svg", { class: "own-mark" });
+    const wrapper = mount(J3Button, { props: { icon: "save" }, slots: { default: () => h("b", "Send"), mark } });
+    const label = wrapper.get("button > span.j3-button-label");
+    expect([...label.element.children].map(child => child.getAttribute("class") ?? child.tagName)).toEqual(["own-mark", expect.stringContaining("j3-icon"), "B"]);
+    expect(wrapper.get("button").classes()).not.toContain("j3-button--icon-only");
+    const only = mount(J3Button, { slots: { mark }, attrs: { "aria-label": "Send to North" } });
+    expect(only.get("button").classes()).toContain("j3-button--icon-only");
+    expect(only.get("button > span.j3-button-label").element.firstElementChild?.classList.contains("own-mark")).toBe(true);
+  });
+
   it("exposes focus()", () => {
     const wrapper = mount(J3Button, { slots: { default: "Focus me" }, attachTo: document.body });
     (wrapper.vm as unknown as { focus(): void }).focus();
@@ -172,12 +234,12 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     vi.stubGlobal("window", undefined);
     vi.stubGlobal("document", undefined);
     try {
-      expect(await render({}, "Save")).toBe('<button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true"><span class="j3-button-label"><!--[-->Save<!--]--></span></button>');
+      expect(await render({}, "Save")).toBe('<button type="button" class="j3-button j3-button--secondary" data-j3-selectable="false"><span class="j3-button-label"><!--[-->Save<!--]--></span></button>');
       expect(await render({ variant: "primary", loading: true }, "Save")).toBe(
-        '<button type="button" class="j3-button j3-button--primary j3-button--busy" data-j3-selectable="true" aria-disabled="true" aria-busy="true"><span class="j3-button-label"><!--[-->Save<!--]--></span>'
+        '<button type="button" class="j3-button j3-button--primary j3-button--busy" data-j3-selectable="false" aria-disabled="true" aria-busy="true"><span class="j3-button-label"><!--[-->Save<!--]--></span>'
         + '<svg class="j3-button-arc" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1.5A4.5 4.5 0 1 1 1.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>');
       const icon = await render({ icon: "save", disabled: true }, "Save");
-      expect(icon).toMatch(/^<button type="button" disabled class="j3-button j3-button--secondary" data-j3-selectable="true" aria-disabled="true"><span class="j3-button-label"><span class="j3-icon" [^>]*style="width:16px;height:16px;"[^>]*><svg [^>]*><path d="[^"]+"><\/path><\/svg><\/span><!--\[-->Save<!--\]--><\/span><\/button>$/);
+      expect(icon).toMatch(/^<button type="button" disabled class="j3-button j3-button--secondary" data-j3-selectable="false" aria-disabled="true"><span class="j3-button-label"><span class="j3-icon" [^>]*style="width:16px;height:16px;"[^>]*><svg [^>]*><path d="[^"]+"><\/path><\/svg><\/span><!--\[-->Save<!--\]--><\/span><\/button>$/);
     } finally {
       vi.unstubAllGlobals();
     }

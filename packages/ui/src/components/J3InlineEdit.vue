@@ -19,8 +19,8 @@ const props = withDefaults(defineProps<J3InlineEditProps>(), inlineEditDefaults)
 const emit = defineEmits<J3InlineEditEvents>();
 
 const selectable = useSelectable("content", () => props.selectable);
-// One control per J3Field (#211), sharing field-control.ts wiring with J3TextField.
-const wiring = useFieldControl(props, "J3InlineEdit");
+// While editing, its J3TextField is the field's control, so the two share one claim (#224).
+const wiring = useFieldControl(props, "J3InlineEdit", { share: true });
 const attrs = useControlAttrs();
 const rawAttrs = useAttrs();
 const externalDescribedBy = computed(() =>
@@ -244,6 +244,7 @@ defineExpose({
         class="j3-inline-edit-field"
         v-model="draft"
         v-bind="{
+          enterkeyhint: 'done',
           ...attrs.control.value,
           id: wiring.inField ? undefined : wiring.id,
           lang,

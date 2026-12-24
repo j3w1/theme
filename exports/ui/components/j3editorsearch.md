@@ -11,7 +11,7 @@ Move between matches without replacing the current document.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3EditorSearch, type J3EditorSearchMode } from "@j3w1/ui";
+import { J3EditorSearch, J3Stack, type J3EditorSearchMode } from "@j3w1/ui";
 
 const query = ref("radius");
 const replacement = ref("border-radius");
@@ -26,19 +26,49 @@ function step(delta: number): void {
 </script>
 
 <template>
-  <J3EditorSearch
-    v-model="query"
-    v-model:replace-text="replacement"
-    v-model:replace-open="replaceOpen"
-    :count="query ? count : 0"
-    :index="index"
-    :modes="modes"
-    @options="modes = $event"
-    @next="step(1)"
-    @previous="step(-1)"
-    @close="query = ''"
-  />
+  <J3Stack class="bars">
+    <strong>Find</strong>
+    <J3EditorSearch
+      v-model="query"
+      :count="query ? count : 0"
+      :index="index"
+      :modes="modes"
+      @options="modes = $event"
+      @next="step(1)"
+      @previous="step(-1)"
+      @close="query = ''"
+    />
+    <strong>Replace</strong>
+    <J3EditorSearch
+      v-model="query"
+      v-model:replace-text="replacement"
+      v-model:replace-open="replaceOpen"
+      :count="query ? count : 0"
+      :index="index"
+      :modes="modes"
+      @options="modes = $event"
+      @next="step(1)"
+      @previous="step(-1)"
+      @close="query = ''"
+    />
+  </J3Stack>
 </template>
+
+<style scoped>
+/* The column may shrink, so a bar wraps inside its frame on phones. */
+.bars {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+strong {
+  color: var(--color-v5-rose);
+  font-size: 11.5px;
+}
+
+strong:not(:first-child) {
+  margin-top: 8px;
+}
+</style>
 ```
 
 ## Usage
@@ -47,14 +77,18 @@ Enter advances and Shift with Enter moves back. The parent supplies the match co
 
 ### Do and don't
 
-- Do: Dock J3EditorSearch at the top-right of the editor without shifting document line numbers.
-- Don't: Don’t use browser
-- Don't: window.find()
-- Don't: chrome when editing inside J3CodeEditor.
+- Do: Keep the active match visible as the reader moves through results.
+- Don't: Avoid shifting line numbers when the search panel opens.
 
 ### On phones
 
 Match and replace actions wrap below the query when the row is full.
+
+### Anatomy
+
+1. **Query** matches text in the editor.
+2. **Counter** identifies the current match.
+3. **Arrows** step through the results.
 
 ## States
 
@@ -87,33 +121,33 @@ Compact find-and-replace bar on v5 canvas with a 1 px v5 tool-frame border (D-07
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `count` | `number` | No | `0` |
-| `index` | `number` | No | `0` |
-| `replaceText` | `string` | No | — |
-| `replaceOpen` | `boolean` | No | `false` |
-| `modes` | `readonly J3EditorSearchMode[]` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `incomplete` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `count` | `number` | No | `0` | Number of associated items. |
+| `index` | `number` | No | `0` | Zero-based position in the collection. |
+| `replaceText` | `string` | No | — | Parent value for replaceText. |
+| `replaceOpen` | `boolean` | No | `false` | Parent value for replaceOpen. |
+| `modes` | `readonly J3EditorSearchMode[]` | No | — | Active search options. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `incomplete` | `boolean` | No | `false` | Say that the search stopped early, so a zero count does not read as no results. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `update:replaceText` | `value: string` |
-| `update:replaceOpen` | `open: boolean` |
-| `next` | — |
-| `previous` | — |
-| `close` | — |
-| `options` | `modes: J3EditorSearchMode[]` |
-| `replace` | `text: string` |
-| `replace-all` | `text: string` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `update:replaceText` | `value: string` | Write the new value to replaceText. |
+| `update:replaceOpen` | `open: boolean` | Write the new value to replaceOpen. |
+| `next` | — | Fires when the user requests next. |
+| `previous` | — | Fires when the user requests previous. |
+| `close` | — | Fires when the user requests close. |
+| `options` | `modes: J3EditorSearchMode[]` | Emits the enabled case, word and expression modes. |
+| `replace` | `text: string` | Fires when the user requests replace. |
+| `replace-all` | `text: string` | Fires when the user requests replace all. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -140,3 +174,8 @@ Import from `@j3w1/ui`.
 - [J3Code](https://j3w1.github.io/theme/components/j3code/)
 - [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
 - [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
+- [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
+- [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
+- [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

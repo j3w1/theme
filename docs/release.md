@@ -4,7 +4,14 @@ The theme specification (`theme.json`) and `@j3w1/ui` (`packages/ui/package.json
 share one version number (for example, `5.0.0` for tag `v5.0.0`). Every public
 change carries a changeset under `.changeset/`. Because Changesets versions
 `packages/ui/package.json` only, the release PR must also synchronize
-`theme.json`'s `version` and run `pnpm run generate`; live publication refuses
+`theme.json`'s `version` and run `node scripts/generate.mjs --release`, which
+also writes every export into `exports/digests.json` (other commits list only
+`exports/tokens.resolved.json`, so branches do not conflict on it); the
+`release` job refuses a tag without that full ledger. After the release PR
+takes in its target branch again, rerun `node scripts/generate.mjs --release`:
+git can merge an export change next to the full ledger without a conflict, and
+the ledger is then stale. After a release, the first PR that changes an export
+returns to the short ledger with `pnpm run generate`. Live publication refuses
 to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 `v*` tag do not all match, or if the tagged commit is not reachable from
 `origin/main`.
@@ -13,7 +20,7 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 | Surface | Patch (`x.y.Z`) | Minor (`x.Y.0`) | Major (`X.0.0`) |
 | --- | --- | --- | --- |
-| **Vue component API** (`@j3w1/ui`, `@j3w1/ui/code`, `@j3w1/ui/documents`, `@j3w1/ui/docs`) | Bug fixes, accessibility fixes, visual parity fixes within existing rules, internal refactors | New components, new optional props/slots/events, new optional entry points | Removing/renaming components, props, slots, events, or entry points; narrowing prop types; changing default behaviour incompatibly |
+| **Vue component API** (`@j3w1/ui`, `@j3w1/ui/code`, `@j3w1/ui/documents`, `@j3w1/ui/docs`, `@j3w1/ui/docs/vitepress`, `@j3w1/ui/docs/vitepress-config`) | Bug fixes, accessibility fixes, visual parity fixes within existing rules, internal refactors | New components, new optional props/slots/events, new optional entry points | Removing/renaming components, props, slots, events, or entry points; narrowing prop types; changing default behaviour incompatibly |
 | **Design tokens & CSS** (`tokens/`, `@j3w1/ui/styles.css`, `@j3w1/ui/tokens.css`, `exports/tokens.*`) | Documentation, contrast/evidence fixes, exact rounding fixes that preserve visual intent | New approved roles or profiles; additive CSS custom properties | Removing/renaming approved roles or CSS custom properties; breaking changes to focus, selection, density, or contrast rules |
 | **CLI** (`j3w1-ui` init / kit / check) | Bug fixes, improved diagnostics, non-breaking output clarifications | New subcommands, new optional flags, new check rules that are opt-in | Removing/renaming subcommands or flags; breaking exit-code or output-schema changes |
 
@@ -43,12 +50,36 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 ## Pre-tag release gates (A61)
 
-Before tagging `v5.0.0`, the release operator verifies all three A61 gates, and
-the tag-only `release` workflow repeats the allowances check before publication:
+Before tagging `v5.0.0`, the release operator verifies all three A61 gates, the
+A173 size budgets and the full digest ledger, and the tag-only `release`
+workflow repeats the allowances and ledger checks before publication:
 
 - **Enforced in CI (`release` job before `npm publish`):**
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
   allowances referencing an open trigger issue.
+- **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
+  stylesheet, script and total size budgets are gates again. They are
+  report-only until the release candidate. Set each limit to the measured size
+  plus 10%, rounded up to the next KiB: the `gzipBytes` limits in
+  `SPEED_BUDGETS` (`site/lib/seo.mjs`) from `site-speed.mjs --budgets`, and the
+  transfer limits there and in `lighthouserc.json` from `--measure`. Raw sizes
+  have no limit; never set a transfer limit from one (A176). Then change `warn` back to `error`, and empty
+  `reportOnlySizes`. In `tests/site-seo.test.js`, restore the upper bounds on
+  `cssGzipBytes`, `jsGzipBytes` and `totalGzipBytes`
+  (`<= parsed.budgets.gzipBytes.css`, `.js` and `.total`). `node scripts/site-speed.mjs --budgets` prints each size
+  and its change from `site/speed-sizes.json`; `--record` updates that file.
+- **Pre-tag operator requirement, repeated in the `release` job:**
+  `node scripts/generate.mjs --check --release --only=digests` passes on the
+  merged commit to be tagged. Ordinary checks accept the short ledger, so they
+  do not report a missing full one.
+- **Enforced in CI (retired values):** `scripts/ci/release-dry-run.mjs` scans the
+  packed package on every run, and `tests/site-agent-files.test.js` scans the
+  built site, for the colours, names and files in
+  `scripts/lib/retired-values.json` and for private material. The package may
+  have at most 2 MiB. An exception names one file, its values and a reason, and
+  fails when it matches nothing any more. `exports/` and the ports are reported
+  on every run. The `release` job, which passes `--tag`, fails on any hit there
+  and on any exception that names an end (`until`), also in a dry run.
 - **Pre-tag operator requirement:** the owner (`j3w1`) has signed
   `exports/parity/permanent-differences.md`.
 - **Pre-tag operator requirement:** the release-candidate site quality job

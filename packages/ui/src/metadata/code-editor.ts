@@ -193,6 +193,8 @@ const DEFAULT_MAX_STEPS = 500_000;
 const MAX_NATIVE_MATCHES = 100_000;
 const MAX_NATIVE_MS = 25;
 const DEFAULT_WORKER_DEADLINE_MS = 50;
+// A worker that has not started by then counts as one that cannot start.
+const WORKER_START_MS = 5000;
 
 type AnchorKind = "^" | "$" | "b" | "B";
 
@@ -1286,7 +1288,8 @@ function fallbackBoundedRegex(
 /**
  * Runs native non-u RegExp search off the UI thread inside a same-origin module Web Worker
  * (`worker-src 'self'` compatible, no Blob URLs) with a hard `worker.terminate()` deadline so
- * in-flight slow exec calls can be interrupted without blocking UI. When Workers are unavailable
+ * in-flight slow exec calls can be interrupted without blocking UI. The deadline counts from the
+ * worker's start, not from its fetch (#869). When Workers are unavailable
  * or fail to start, falls back strictly to the linear-time bounded Pike VM (never unrestricted
  * native exec on the UI thread).
  */
@@ -1333,6 +1336,7 @@ export function runEditorRegexAsync(
   }
 
   let settled = false;
+  let started = false;
   let worker: Worker | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -1366,9 +1370,16 @@ export function runEditorRegexAsync(
     options.onResult(result);
   };
 
-  worker.onmessage = (event: MessageEvent<EditorSearchResult>) => {
+  worker.onmessage = (event: MessageEvent<Partial<EditorSearchResult> & { started?: true }>) => {
     const data = event.data;
-    if (data && Array.isArray(data.matches)) {
+    if (data?.started) {
+      if (settled || started) return;
+      started = true;
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(() => {
+        finish({ matches: [], incomplete: true });
+      }, deadlineMs);
+    } else if (data && Array.isArray(data.matches)) {
       finish({ matches: data.matches, incomplete: Boolean(data.incomplete) });
     } else {
       finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
@@ -1379,8 +1390,8 @@ export function runEditorRegexAsync(
   };
 
   timer = setTimeout(() => {
-    finish({ matches: [], incomplete: true });
-  }, deadlineMs);
+    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
+  }, WORKER_START_MS);
 
   try {
     worker.postMessage({ source, effective, flags, maxMatches, maxSteps, deadlineMs });

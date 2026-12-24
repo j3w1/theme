@@ -192,6 +192,37 @@ test(
 );
 
 test(
+  "A horizontal bar is rose until hovered, and keeps a colour of its own",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["rest", "hover"],
+    variants: ["hbar", "default-colour", "item-colour", "money-tone"],
+    note: "Chromium computed bar colours of a J3Chart hbar at rest and under the pointer (A406): bars without a colour take rose and turn to the heading colour, a gold bar and a money-out bar keep theirs.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const rows = root.locator("#chart-hbar button.j3-hbar");
+    await expect(rows).toHaveCount(4);
+    const bar = (i) => rows.nth(i).locator(".j3-hbar-track > i");
+    for (const i of [0, 1]) await expect(bar(i)).toHaveCSS("background-color", V138.rose);
+    const own = [];
+    for (const i of [2, 3]) own.push((await styleOf(bar(i), ["background-color"]))["background-color"]);
+    expect(own[0]).toBe("rgb(242, 198, 114)");
+    expect(own[1]).toBe("rgb(229, 57, 53)");
+
+    for (const i of [0, 1]) {
+      await rows.nth(i).hover();
+      await expect(bar(i)).toHaveCSS("background-color", V138.heading);
+    }
+    for (const i of [2, 3]) {
+      await rows.nth(i).hover();
+      await expect(bar(i)).toHaveCSS("background-color", own[i - 2]);
+    }
+  },
+);
+
+test(
   "J3Chart passes axe-core with zero violations in both chart and table views",
   verification({
     component: "j3chart",
@@ -445,6 +476,63 @@ test(
     await page.locator("#ssr-chart-bar button.j3-plot-toggle").click();
     await expect(page.locator("#ssr-chart-bar table.j3-plot-table")).toBeVisible();
     expect(errors).toEqual([]);
+  },
+);
+
+test(
+  "J3Chart draws solid series with round legend dots and shows patterns in forced colours only (A309)",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["default", "forced-colors"],
+    variants: ["grouped", "stacked", "multi-line"],
+    note: "Chromium computed styles with and without forced colours emulation. The forced colours test above covers the patterns themselves.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const shown = (selector) => root.locator(selector).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+    for (const id of ["#chart-grouped", "#chart-stacked", "#chart-multiline"]) {
+      expect(await shown(`${id} .j3-chart-pattern`), `${id} patterns`).toBe(0);
+      expect(await shown(`${id} .j3-plot-swatch`), `${id} pattern swatches`).toBe(0);
+      const dots = root.locator(`${id} .j3-plot-key-dot`);
+      expect(await dots.count()).toBeGreaterThan(1);
+      for (const dot of await dots.all()) {
+        await expect(dot).toHaveCSS("width", "8px");
+        await expect(dot).toHaveCSS("height", "8px");
+        await expect(dot).toHaveCSS("border-radius", "50%");
+      }
+    }
+    const lines = root.locator("#chart-multiline .j3-plot-svg .j3-plot-line");
+    expect(await lines.count()).toBe(3);
+    for (const line of await lines.all()) await expect(line).toHaveCSS("stroke-dasharray", "none");
+    expect(await shown('#chart-multiline .j3-plot-svg .j3-plot-mark:not([data-series="0"])')).toBe(0);
+    expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBeGreaterThan(0);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await shown("#chart-grouped .j3-plot-swatch")).toBe(2);
+    expect(await shown("#chart-grouped .j3-plot-key-dot")).toBe(0);
+    expect(await shown("#chart-grouped .j3-chart-pattern")).toBeGreaterThan(0);
+    expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBe(0);
+    await expect(lines.nth(1)).not.toHaveCSS("stroke-dasharray", "none");
+  },
+);
+
+test(
+  "J3Chart draws a treemap without a frame, with 6 by 8 px tile padding (A309)",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["default"],
+    variants: ["treemap"],
+    note: "Chromium computed styles.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const treemap = root.locator("#chart-treemap .j3-chart-treemap, #chart-treemap.j3-chart-treemap").first();
+    await expect(treemap).toHaveCSS("border-top-width", "0px");
+    await expect(treemap).toHaveCSS("padding", "0px");
+    await expect(treemap.locator(".j3-treemap")).toHaveCSS("row-gap", "4px");
+    await expect(treemap.locator(".j3-treemap button").first()).toHaveCSS("padding", "6px 8px");
   },
 );
 
@@ -884,6 +972,42 @@ test(
 );
 
 test(
+  "J3Chart keeps emoji and supplementary kana category labels strictly inside a 170 px chart in Chromium (#478 a24.2)",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["populated"],
+    variants: ["histogram"],
+    note: "Chromium bounding-box verification of 31-character U+26BD, U+231A, U+1F680 and U+1B000 category labels in 170x44 compact histograms at 100% text: each label is truncated and its left and right edges lie strictly inside the SVG. Glyph widths are those of the fonts installed on the test host.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const root = await fixture(page);
+    for (const name of ["ball", "watch", "rocket", "kana"]) {
+      const chart = root.locator(`#chart-histogram-wide-${name}`);
+      await expect(chart.locator("svg.j3-plot-svg")).toBeVisible();
+      const report = await chart.evaluate((chartRoot) => {
+        const svg = chartRoot.querySelector("svg.j3-plot-svg").getBoundingClientRect();
+        return {
+          svg: { left: svg.left, right: svg.right, width: svg.width },
+          labels: [...chartRoot.querySelectorAll('text[data-axis="x"]')].map((el) => {
+            const r = el.getBoundingClientRect();
+            return { text: el.textContent, left: r.left, right: r.right, width: r.width };
+          }),
+        };
+      });
+      expect(report.svg.width).toBeLessThanOrEqual(170);
+      expect(report.labels).toHaveLength(1);
+      const [label] = report.labels;
+      expect(label.text).toMatch(/…$/);
+      expect(label.width).toBeGreaterThan(10);
+      expect(label.left, `${name} label '${label.text}' left inside SVG`).toBeGreaterThan(report.svg.left);
+      expect(label.right, `${name} label '${label.text}' right inside SVG`).toBeLessThan(report.svg.right);
+    }
+  },
+);
+
+test(
   "J3Chart keeps RTL SVG ticks left of bars, keeps RTL 10-series badges disjoint from axis ticks, and bounds wide CJK category labels in Chromium (a22.2, a22.3)",
   verification({
     component: "j3chart",
@@ -981,8 +1105,8 @@ test(
     for (const label of cjkCompactReport.xLabels) {
       expect(label.text).toMatch(/…$/);
       expect(label.width).toBeGreaterThan(10);
-      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThanOrEqual(cjkCompactReport.svg.left - 0.5);
-      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThanOrEqual(cjkCompactReport.svg.right + 0.5);
+      expect(label.left, `CJK label '${label.text}' left inside SVG`).toBeGreaterThan(cjkCompactReport.svg.left);
+      expect(label.right, `CJK label '${label.text}' right inside SVG`).toBeLessThan(cjkCompactReport.svg.right);
     }
     expect(cjkCompactReport.valueText).toContain(LONG_CJK);
 

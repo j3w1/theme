@@ -20,8 +20,11 @@ const checked = ref(false);
 </script>
 
 <template>
-  <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
-  <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
+  <!-- One root keeps the empty status line from taking space. -->
+  <div>
+    <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
+    <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
+  </div>
 </template>
 ```
 
@@ -29,9 +32,19 @@ const checked = ref(false);
 
 Keep the label stable. The aria-pressed value changes each time the action is toggled.
 
+### Do and don't
+
+- Do: Keep the same word in both states.
+- Don't: Avoid a second check mark inside the selected button.
+
 ### On phones
 
 Tap once to toggle. The selected fill remains visible after release.
+
+### Anatomy
+
+1. **Label** names a persistent option.
+2. **Pressed state** stays visible after the pointer leaves.
 
 ## States
 
@@ -43,7 +56,7 @@ Tab focuses the toggle. Enter toggles on press and Space on release. Disabled to
 
 ## Accessibility
 
-Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Announce the busy action in a polite status region mounted outside the button before loading starts. Under forced colours a pressed toggle uses Highlight and HighlightText when enabled and GrayText and Canvas when disabled. If a slotted child changes its own text, the group may reserve the old bold width until the toggle updates (#306, slotted text updates). Selection follows the provider and defaults to off.
+Bind v-model to a boolean. The native button exposes aria-pressed and emits update:modelValue before click. Keep the name stable. The default slot replaces label. Give an icon-only toggle an aria-label. J3Button supplies the icon, size, loading arc and levels. The default secondary toggle is 24 px tall with 8 px sides and an 11.5 px label. Off uses a rose label on black with a line frame and the selected fill on hover and mouse press. On uses a bold heading label and a select fill and frame that darken on press. Disabled content stays at 38% under the pointer. Loading sets aria-busy and aria-disabled. Announce the busy action in a polite status region mounted outside the button before loading starts. Under forced colours a pressed toggle uses Highlight and HighlightText when enabled and GrayText and Canvas when disabled. If a slotted child changes its own text, the reserved bold width follows it. Selection follows the provider and defaults to off.
 
 ## Focus ring
 
@@ -53,24 +66,24 @@ Bind v-model to a boolean. The native button exposes aria-pressed and emits upda
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `boolean` | No | `false` |
-| `label` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-| `icon` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — |
-| `loading` | `boolean` | No | `false` |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `icon` | `string` | No | — | Registered icon name. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | — | Choose a visual treatment. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: boolean` |
-| `click` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: boolean` | Write the new value to modelValue. |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
 
 ## Tokens
 
@@ -95,5 +108,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
-- J3IconButton
+- [J3IconButton](https://j3w1.github.io/theme/components/j3iconbutton/)
 - [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
+- [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
+- [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
+- [J3Link](https://j3w1.github.io/theme/components/j3link/)

@@ -5,11 +5,13 @@ import manifestJson from "../../theme.json" with { type: "json" };
 import { PORTS } from "../../scripts/ci/shards.mjs";
 import { anchorFor, SITE_COMPONENT_SECTIONS } from "../../scripts/lib/anchors.mjs";
 import {
+  formatComponentMetaDescription,
   getComponentPageText,
   getDocPageText,
   loadPageText,
   renderRouteMarkdown as renderPageTextMarkdown,
 } from "../../scripts/lib/ui-page-text.mjs";
+import { GALLERY_FAMILIES } from "./gallery.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -81,8 +83,8 @@ export const COMPONENT_TREE = Object.freeze(
 // packages/ui/src/metadata/page-text.json (D2-07, #373).
 const DOC_PAGES = Object.freeze([
   { id: "home", kind: "home", path: "/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("overview", "Overview"), section("start", "Start here")] },
-  { id: "introduction", kind: "doc", path: "/introduction/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("principles-at-a-glance", "Principles at a glance"), section("identity-in-one-screen", "Identity in one screen")] },
-  { id: "principles", kind: "doc", path: "/principles/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("design-principles", "Design principles")] },
+  { id: "introduction", kind: "doc", path: "/introduction/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("principles", "Principles")] },
+  { id: "principles", kind: "doc", path: "/principles/", group: "Introduction", subgroup: null, tab: "Docs", sections: [section("black-first", "Black first"), section("red-with-restraint", "Red with restraint"), section("say-it-once", "Say it once"), section("compact", "Compact, never cramped"), section("nothing-jumps", "Nothing jumps"), section("glyphs", "Glyphs over words"), section("one-voice", "One monospace voice"), section("people-and-agents", "Made for people and agents")] },
   { id: "install", kind: "doc", path: "/install/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("install-the-package", "Install the package"), section("import-styles", "Import styles")] },
   { id: "use-in-vue", kind: "doc", path: "/use-in-vue/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("provider-setup", "Provider setup"), section("using-components", "Using components")] },
   { id: "use-with-agents", kind: "doc", path: "/use-with-agents/", group: "Getting started", subgroup: null, tab: "Docs", sections: [section("agent-prompt", "Copy-ready prompt"), section("machine-readable-files", "Machine-readable files")] },
@@ -107,8 +109,11 @@ const DOC_PAGES = Object.freeze([
     sections: [
       section("overview", "Overview"),
       ...COMPONENT_TREE.map((cat) => ({ id: cat.slug, title: cat.name })),
+      section("live-specimens", "Live specimens"),
     ],
   },
+  // Their sections come from page-text.json, one for each component that ships.
+  ...GALLERY_FAMILIES.map(({ id, path, icon }) => ({ id, kind: "gallery", path, group: "Specimen gallery", subgroup: null, tab: "Components", icon })),
   { id: "forms", kind: "doc", path: "/forms/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("validation-and-recovery", "Validation and recovery")] },
   { id: "tables-and-filters", kind: "doc", path: "/tables-and-filters/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("filtering-and-selection", "Filtering and selection")] },
   { id: "chat", kind: "doc", path: "/chat/", group: "Patterns", subgroup: null, tab: "Docs", sections: [section("conversation-flow", "Conversation flow")] },
@@ -203,6 +208,8 @@ function parseComponentGroup(groupText) {
   };
 }
 
+// Inside a subgroup the order is that of packages/ui/src/metadata/navigation.json, most used first (A297).
+// The sidebar, Previous and Next, the overview, search, llms.txt and the Markdown twins all follow it.
 function componentSortKey(component) {
   const { group, subgroup } = parseComponentGroup(component.group);
   const catIndex = COMPONENT_TREE.findIndex((cat) => cat.name === group);
@@ -211,7 +218,6 @@ function componentSortKey(component) {
   return [
     catIndex >= 0 ? catIndex : Number.MAX_SAFE_INTEGER,
     subIndex >= 0 ? subIndex : Number.MAX_SAFE_INTEGER,
-    component.id,
   ];
 }
 
@@ -237,10 +243,14 @@ export async function buildDetailedRoutes(inputs = {}) {
     ...PORTS.filter((port) => !PORT_ORDER.includes(port)).sort(),
   ];
 
+  const shipping = new Set(componentsExport.components.map(({ id }) => id));
+  const unshipped = new Set(Object.keys(pageText.components).filter((id) => !shipping.has(id)).map(anchorFor.gallerySample));
+
   const docEntries = DOC_PAGES.map((doc) => {
     const text = getDocPageText(pageText, doc.id);
-    return makeRouteEntry({
+    const entry = makeRouteEntry({
       ...doc,
+      sections: doc.sections ?? text.sections.filter(({ id }) => !unshipped.has(id)).map(({ id, title }) => ({ id, title })),
       title: text.title,
       description: text.description,
       version,
@@ -248,6 +258,7 @@ export async function buildDetailedRoutes(inputs = {}) {
       siteOrigin,
       routePath: doc.path,
     });
+    return doc.icon ? { ...entry, icon: doc.icon } : entry;
   });
 
   const componentEntries = [...componentsExport.components]
@@ -255,20 +266,22 @@ export async function buildDetailedRoutes(inputs = {}) {
       const ka = componentSortKey(a);
       const kb = componentSortKey(b);
       if (ka[0] !== kb[0]) return ka[0] - kb[0];
-      if (ka[1] !== kb[1]) return ka[1] - kb[1];
-      return ka[2].localeCompare(kb[2]);
+      return ka[1] - kb[1];
     })
     .map((comp) => {
       if (!/^j3[a-z0-9]+$/.test(comp.id)) {
         throw new Error(`Invalid component route id in exports/ui/components.json: ${comp.id}`);
       }
       const { group, subgroup } = parseComponentGroup(comp.group);
-      const description =
+      const rawPurpose =
         typeof comp.purpose === "string" && comp.purpose
           ? comp.purpose
           : Object.hasOwn(pageText.components, comp.id)
             ? getComponentPageText(pageText, comp.id).purpose
-            : `${comp.name} (${uiPkg.name}).`;
+            : "";
+      const description = rawPurpose
+        ? formatComponentMetaDescription(rawPurpose, comp.name)
+        : `${comp.name} (${uiPkg.name}).`;
       const entry = {
         ...makeRouteEntry({
           id: comp.id,
@@ -284,6 +297,7 @@ export async function buildDetailedRoutes(inputs = {}) {
           routePath: `/components/${comp.id}/`,
           sections: COMPONENT_SECTIONS,
         }),
+        purpose: rawPurpose,
         importPath: comp.import || uiPkg.name,
       };
       if (comp.docsUrl !== entry.url) {
@@ -339,6 +353,7 @@ export async function buildDetailedRoutes(inputs = {}) {
     shippedIds,
     docEntries,
     componentEntries,
+    galleryEntries: docEntries.filter((entry) => entry.kind === "gallery"),
     portEntries,
     orderedRoutes,
   };
@@ -374,7 +389,7 @@ export async function buildRouteTable(inputs = {}) {
       appThemes: portEntries.length,
     },
     routes: orderedRoutes.map(
-      ({ sections: _sections, importPath: _importPath, port: _port, routeParam: _routeParam, ...route }) => route,
+      ({ sections: _sections, importPath: _importPath, port: _port, routeParam: _routeParam, icon: _icon, ...route }) => route,
     ),
   };
 }

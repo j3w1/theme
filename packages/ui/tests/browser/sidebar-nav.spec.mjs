@@ -318,6 +318,81 @@ test("J3SidebarNav scroll: the list of groups scrolls through v-j3-scroll and re
   await expect.poll(async () => { const e = await edges(); return e.rowTop - e.viewTop; }).toBe(0);
 });
 
+test("J3SidebarNav in a J3ScrollArea of its own: the area scrolls to the current item, and Back and a reload keep its place", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["reveal", "restore"], variants: ["groups", "scroll-area"],
+  note: "Chromium, real component, history and reload (#865): the nav is all a 200 px J3ScrollArea holds, as v1.38's docs sidebar, so the area scrolls by the smallest scroll on mount, for a pushed page and for a change without a new address; Back, Forward and a reload keep the place the area remembers, whether the current item follows before the area has read it or later. A nav that shares its area with other content leaves it alone. No manual screen reader claim.",
+}), async ({ page }) => {
+  const load = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+  const view = page.locator("#area .j3-scroll-area-viewport");
+  const top = () => view.evaluate(el => el.scrollTop);
+  const gaps = () => view.evaluate(el => {
+    const row = el.querySelector('[aria-current="page"]').getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return { above: Math.round(row.top - box.top), below: Math.round(box.bottom - row.bottom) };
+  });
+  const frames = () => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  await fixture(page, "?area=own&key=app/area");
+  await expect.poll(async () => (await gaps()).below).toBe(0);
+  expect(await top()).toBeGreaterThan(0);
+  // The reader moves away from the current row; a reload keeps that place.
+  await view.evaluate(el => { el.scrollTop = 120; });
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/area"]?.top)).toBe(120);
+  await page.reload();
+  // Added before the nav mounts, as vue-router's own listener: the current item changes before the area has read its place.
+  await page.evaluate(() => addEventListener("popstate", () => {
+    const { to, late } = window.travel;
+    const go = () => {
+      window.sidebarCases.page.value = to;
+      window.travel.done?.();
+    };
+    if (late) setTimeout(go, 100);
+    else go();
+  }));
+  const travel = async (by, to, late) => {
+    await page.evaluate(([by, to, late]) => { window.travel = { to, late }; history.go(by); }, [by, to, late]);
+    await expect(view.locator('[aria-current="page"]')).toHaveText(to === "p3-6" ? "Page 4.7" : "Page 1.1");
+    await frames();
+  };
+  await load();
+  await expect.poll(top).toBe(120);
+  await frames();
+  expect(await top()).toBe(120);
+  // A new page above the view brings its row to the top edge.
+  await page.evaluate(() => { history.pushState(null, "", "#second"); window.sidebarCases.page.value = "p0-0"; });
+  await expect.poll(async () => (await gaps()).above).toBe(0);
+  const second = await top();
+  expect(second).toBeLessThan(120);
+  // Back and Forward: the area's own place wins, whether the current item follows at once or once its page has loaded.
+  for (const late of [false, true]) {
+    await travel(-1, "p3-6", late);
+    await expect.poll(top).toBe(120);
+    await travel(1, "p0-0", late);
+    await expect.poll(top).toBe(second);
+  }
+  // Back right after a push, while the new page's row may still wait for its frame.
+  await travel(-1, "p3-6", true);
+  await expect.poll(top).toBe(120);
+  await page.evaluate(() => new Promise(done => {
+    window.travel = { to: "p3-6", late: true, done };
+    history.pushState(null, "", "#third");
+    window.sidebarCases.page.value = "p0-0";
+    history.back();
+  }));
+  await frames();
+  await expect.poll(top).toBe(120);
+  // A first visit: the current item changes without a new address.
+  await fixture(page, "?area=own&key=app/first");
+  await expect.poll(async () => (await gaps()).below).toBe(0);
+  await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/first"]?.top)).toBeGreaterThan(0);
+  await page.evaluate(() => { window.sidebarCases.page.value = "p0-0"; });
+  await expect.poll(async () => (await gaps()).above).toBe(0);
+  // With other content in the area, the nav does not scroll it.
+  await fixture(page, "?area=shared");
+  await frames();
+  expect(await top()).toBe(0);
+});
+
 test("J3SidebarNav memory: with a scrollKey the scroll position survives a reload; without one nothing is kept", verification({
   component: "j3sidebarnav", category: "structure",
   states: ["restore"], variants: ["groups", "scroll-key"],
@@ -330,7 +405,7 @@ test("J3SidebarNav memory: with a scrollKey the scroll position survives a reloa
   await expect(group2()).toHaveAttribute("aria-expanded", "false");
   await nav.evaluate(el => (el.scrollTop = 120));
   await expect.poll(() => page.evaluate(() => history.state?.["j3:scroll:app/sidebar"]?.top)).toBe(120);
-  expect(await page.evaluate(() => Object.keys(history.state).filter(key => key.startsWith("j3:")))).toEqual(["j3:scroll:app/sidebar"]);
+  expect(await page.evaluate(() => Object.keys(history.state).filter(key => key.startsWith("j3:")))).toEqual(["j3:scroll:app/sidebar", "j3:entry"]);
   await page.reload();
   root = await page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined)).then(() => page.locator("#sidebar"));
   nav = root.locator("#scroll nav");
@@ -398,7 +473,139 @@ test("J3SidebarNav marks the current row, arrows and focus with system colours w
     await expect(row).toBeFocused();
     expect(await ring(row)).toEqual({ visible: true, style: "solid", width: "1px", color: outline, offset });
   }
+  // The count pill of the current flat row drops its red fill, so its text stays readable on Highlight.
+  const pill = root.locator('#counts [aria-current="page"] .j3-sidebar-nav-count');
+  await expect(pill).toHaveText("1,234");
+  await expect(pill).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(pill).toHaveCSS("color", ink);
   for (const open of ["true", "false"]) {
     await expect(root.locator(`#usage .j3-sidebar-nav-title[aria-expanded="${open}"] .j3-sidebar-nav-arrow`)).toHaveCSS("background-color", arrow);
   }
+});
+
+test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, also through a reload", verification({
+  component: "j3sidebarnav", category: "structure",
+  states: ["restore"], variants: ["groups", "scroll-key", "app-state"],
+  note: "Chromium, real history and reloads (#452, A199), also with the scroll and the reload in one task. Firefox and WebKit not run.",
+}), async ({ page }) => {
+  const open = () => page.evaluate(() => import("/tests/browser/sidebar-nav.ts").then(() => undefined));
+  const root = await fixture(page, "?key=app/state");
+  const nav = root.locator("#scroll nav");
+  const app = () => page.evaluate(() => navigation.currentEntry.getState());
+  const top = () => nav.evaluate(el => el.scrollTop);
+  const kept = () => page.evaluate(() => history.state?.["j3:scroll:app/state"]?.top);
+  await page.evaluate(() => navigation.updateCurrentEntry({ state: { app: "n" } }));
+  await nav.evaluate(el => { el.scrollTop = 200; });
+  await expect.poll(kept).toBe(200);
+  expect(await app()).toEqual({ app: "n" });
+  await page.reload();
+  await open();
+  await expect.poll(top).toBe(200);
+  expect(await app()).toEqual({ app: "n" });
+  await Promise.all([page.waitForEvent("load"), nav.evaluate(el => {
+    for (let to = 201; to <= 300; to++) { el.scrollTop = to; el.dispatchEvent(new Event("scroll")); }
+    location.reload();
+  })]);
+  await open();
+  await expect.poll(top).toBe(300);
+  expect(await app()).toEqual({ app: "n" });
+});
+
+test("a flat row ends in v1.38's count pill (A308)", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["rest", "current"], variants: ["items", "count"],
+  note: "Chromium computed look and boxes of the count pill in a flat list, on a plain and on the current row, against v1.38 html:1939: 18 px high and at least 18 px wide, 9 px corners, 11/16 px heading text on #9e1d1a, 10 px from the row's end.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const pills = root.locator("#counts .j3-sidebar-nav-count");
+  await expect(pills).toHaveText(["3", "1,234"]);
+  const read = index => pills.nth(index).evaluate(el => {
+    const s = getComputedStyle(el), box = el.getBoundingClientRect(), row = el.parentElement.getBoundingClientRect();
+    return {
+      height: box.height, end: Math.round(row.right - box.right), centred: Math.abs((box.top + box.bottom) / 2 - (row.top + row.bottom) / 2) <= 0.5,
+      padding: s.padding, radius: s.borderTopLeftRadius, background: s.backgroundColor, color: s.color, fontSize: s.fontSize, lineHeight: Math.round(parseFloat(s.lineHeight)), rowHeight: row.height,
+    };
+  });
+  const pill = { height: 18, end: 10, centred: true, padding: "0px 5px", radius: "9px", background: "rgb(158, 29, 26)", color: V138.heading, fontSize: "11px", lineHeight: 16, rowHeight: 24 };
+  expect(await read(0)).toEqual(pill);
+  expect(await read(1)).toEqual(pill);
+  expect(await pills.nth(0).evaluate(el => el.getBoundingClientRect().width)).toBe(18);
+  expect(await pills.nth(1).evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(18);
+});
+
+for (const [id, gap, size] of [["new-tab-flat", 0, 12], ["new-tab-groups", 8, 11.5], ["new-tab-slot", 8, 11.5]]) {
+  test(`J3SidebarNav marks an item that opens a new tab with an arrow after its label and in its name (${id}, #799)`, verification({
+    component: "j3sidebarnav", category: "appearance",
+    states: ["rest", "hover", "disabled"], variants: ["external-link", id],
+    note: "Chromium desktop, SPEC link.icons (A360): the 1em arrow stands the row's own gap (0 flat, 8 px in groups) plus the link icon gap after the label, in its colour, not underlined and not raised; the row keeps its height, a count stays at the right edge, a label that wraps keeps the arrow beside it, and a disabled item has neither.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const rows = root.locator(`#${id} .j3-sidebar-nav-item`);
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(0)).toHaveAccessibleName(/^Guide \(opens in a new tab\)/);
+    await expect(rows.nth(1)).toHaveAccessibleName(/^Guide here(?!.*new tab)/);
+    await expect(rows.nth(2)).toHaveAccessibleName(/that wraps \(opens in a new tab\)/);
+    await expect(rows.nth(3)).toHaveAccessibleName("Guide locked");
+    const read = () => rows.evaluateAll(all => all.map(row => {
+      const box = el => {
+        if (!el) return null;
+        const { left, right, top, width, height } = el.getBoundingClientRect();
+        return { left, right, width, height, middle: top + height / 2 };
+      };
+      const label = row.querySelector(".j3-sidebar-nav-label, em");
+      const out = row.querySelector(".j3-sidebar-nav-out");
+      return {
+        row: box(row), label: box(label), out: box(out), count: box(row.querySelector(".j3-sidebar-nav-count")),
+        colour: getComputedStyle(label).color, ink: out && getComputedStyle(out).backgroundColor,
+        line: getComputedStyle(row).textDecorationLine,
+      };
+    }));
+    const [guide, here, long, locked] = await read();
+    expect([here.out, locked.out]).toEqual([null, null]);
+    expect(guide.row.height).toBe(here.row.height);
+    for (const item of [guide, long]) {
+      expect(item.out.width).toBeCloseTo(size, 1);
+      expect(item.out.height).toBeCloseTo(size, 1);
+      expect(item.out.left - item.label.right).toBeCloseTo(gap + size / 4, 1);
+      expect(item.out.middle).toBeCloseTo(item.row.middle, 1);
+      expect(item.out.right).toBeLessThanOrEqual(item.row.right);
+      expect(item.ink).toBe(item.colour);
+      expect(item.line).toBe("none");
+    }
+    if (id === "new-tab-groups") {
+      expect(long.label.height).toBeGreaterThan(guide.label.height);
+      expect(guide.count.right).toBeCloseTo(here.count.right, 1);
+      expect(long.count.right).toBeCloseTo(here.count.right, 1);
+      expect(long.out.right).toBeLessThanOrEqual(long.count.left);
+    }
+    // The nav holds the hidden text, so it moves and is clipped with the rows of a scrolling nav.
+    expect(await rows.nth(0).locator(".j3-sidebar-nav-sr").evaluate(el => el.offsetParent?.matches("nav.j3-sidebar-nav"))).toBe(true);
+    await rows.nth(0).hover();
+    const [hovered] = await read();
+    expect([hovered.colour, hovered.ink]).toEqual([V138.heading, V138.heading]);
+  });
+}
+
+test("a current item that opens a new tab leaves the focus ring of the next flat item whole (#799)", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["focus-visible", "current"], variants: ["external-link", "flat"],
+  note: "Chromium desktop, read from pixels: flat rows touch and their ring is drawn 2 px outside, so its upper line lies on the filled current row above. The line must be painted there.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const rows = root.locator("#new-tab-ring .j3-sidebar-nav-item");
+  await expect(rows.nth(0)).toHaveAttribute("aria-current", "page");
+  await rows.nth(1).scrollIntoViewIfNeeded();
+  await rows.nth(0).focus();
+  await page.keyboard.press("Tab");
+  await expect(rows.nth(1)).toBeFocused();
+  const box = await rows.nth(1).boundingBox();
+  const shot = await page.screenshot({ clip: { x: Math.round(box.x) + 10, y: Math.round(box.y) - 5, width: 4, height: 5 } });
+  const red = await page.evaluate(async data => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    canvas.drawImage(image, 0, 0);
+    const { data: bytes } = canvas.getImageData(0, 0, 1, image.height);
+    return Array.from({ length: image.height }, (_, y) => bytes[y * 4] > 200 && bytes[y * 4 + 1] < 100);
+  }, shot.toString("base64"));
+  expect(red.filter(Boolean)).toHaveLength(1);
 });

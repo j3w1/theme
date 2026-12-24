@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type VNode } from "vue";
+import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type Ref, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   isCaption, isGroup, itemLabel, itemValue, sidebarNavDefaults,
   type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavEvents, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
+import { externalLinkChildren } from "../primitives/external-link";
 import { useScrollMemory } from "../primitives/memory";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
@@ -20,6 +21,7 @@ export type {
 const props = withDefaults(defineProps<J3SidebarNavProps>(), sidebarNavDefaults);
 const emit = defineEmits<J3SidebarNavEvents>();
 const slots = defineSlots<J3SidebarNavSlots>();
+const NEW_TAB = { arrow: "j3-sidebar-nav-out", srOnly: "j3-sidebar-nav-sr" };
 const selectable = useSelectable("chrome", () => props.selectable);
 const root = useTemplateRef<HTMLElement>("root");
 // useId is the same on the server and the client, so each title's aria-controls hydrates unchanged.
@@ -86,6 +88,8 @@ const flatCurrent = computed(() => {
 // server, so the first render and hydration agree. They last while the nav is mounted (#452 keeps them per history entry).
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
+// A closed group has no rows until it is first opened, so long menus stay out of the page. After that it keeps them.
+const drawn = new Set<string>();
 const openBranch = () => {
   for (const path of active.value?.parents ?? []) open[path] = true;
 };
@@ -118,7 +122,7 @@ const routerCurrentRoute = (): {
 const key = useAreaKey(() => props.scrollKey ?? "", () => {
   memory.reread();
   arrive();
-});
+}, undefined, () => memory.close());
 const memory = useScrollMemory(key, root);
 let mounted = false;
 let navToken = 0;
@@ -127,37 +131,87 @@ let navToken = 0;
 let unseen = false;
 // The page whose position was restored on arrival, until the current item follows it.
 let landed: string | null = null;
+// Where a mount, Back or Forward arrived, until the current item follows it, and whether the scroll area around the nav
+// had a place to put back there.
+interface Arrival { href: string; kept?: boolean }
+let reached: Arrival | null = null;
+// The arrival a waiting or coming reveal is for; none after a push.
+let shownFor: Arrival | null = null;
+// When the current item last changed.
+let changedAt = -Infinity;
+function reach(event?: Event) {
+  const arrival: Arrival = { href: window.location.href };
+  shownFor = arrival;
+  // A router that heard of this Back or Forward first has changed the current item since the event began.
+  reached = event && changedAt >= event.timeStamp ? null : arrival;
+  requestAnimationFrame(() => note(arrival));
+}
+/** Runs a frame after the arrival, when the area has read its place, and before a reveal moves the area. */
+function note(arrival: Arrival) {
+  arrival.kept ??= !!(root.value && areaOf(root.value)?.restored.value);
+}
 /**
  * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
  * router may set the current item only afterwards.
  */
-function arrive() {
+function arrive(arrival = reached) {
   landed = key() && memory.restored.value ? window.location.href : null;
-  if (landed === null) show();
+  if (landed === null) show(arrival);
   else unseen = false;
 }
-function show() {
+function show(arrival: Arrival | null) {
   unseen = true;
+  shownFor = arrival;
   void nextTick(reveal);
 }
 /** Brings the current item into view by the smallest scroll, as v1.38 does for a new page or a deep link. */
 function reveal() {
-  const view = root.value;
-  const row = view?.querySelector<HTMLElement>('[aria-current="page"]');
-  if (!unseen || !view || !row?.getClientRects().length) return;
+  const nav = root.value;
+  const row = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!unseen || !nav || !row?.getClientRects().length) return;
   unseen = false;
-  if (view.scrollHeight <= view.clientHeight) return;
+  if (nav.scrollHeight > nav.clientHeight) {
+    place(nav, row);
+    return;
+  }
+  const area = areaOf(nav);
+  if (!area) return;
+  requestAnimationFrame(() => {
+    if (shownFor) note(shownFor);
+    if (row.isConnected && !shownFor?.kept) place(area.view.value, row, area.hush);
+  });
+}
+function place(view: HTMLElement, row: HTMLElement, before?: () => void) {
   const a = row.getBoundingClientRect();
   const b = view.getBoundingClientRect();
-  view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
+  const by = Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
+  if (!by) return;
+  before?.();
+  view.scrollTop += by;
 }
 
-const onPopstate = () => {
-  if (key()) arrive();
+interface Area { view: Ref<HTMLElement>; restored: Ref<boolean>; hush: () => void }
+/** The J3ScrollArea that holds this nav and nothing else. An area shared with other content is not the nav's to scroll. */
+function areaOf(nav: HTMLElement): Area | null {
+  const content = nav.parentElement;
+  const alone = [...content?.childNodes ?? []].every((node) =>
+    node === nav || (node instanceof Element ? node.classList.contains("j3-scroll-overlay") : node.nodeType === 8 || !node.textContent?.trim()));
+  if (!alone) return null;
+  for (let at = instance?.parent; at; at = at.parent) {
+    const view = at.exposed?.view as Ref<HTMLElement | null> | undefined;
+    if (view?.value && view.value === content?.parentElement) return at.exposed as unknown as Area;
+  }
+  return null;
+}
+
+const onPopstate = (event: Event) => {
+  reach(event);
+  if (key()) arrive(shownFor);
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
+  reach();
   arrive();
 });
 onBeforeUnmount(() => {
@@ -168,15 +222,17 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   openBranch();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
-    if (nextBranch !== null && (unseen || !memory.restored.value)) show();
+    if (nextBranch !== null && (unseen || !memory.restored.value)) show(shownFor);
     return;
   }
   unseen = false;
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
+  changedAt = performance.now();
   const returned = landed === window.location.href;
-  landed = null;
-  if (!returned) show();
+  const arrival = reached?.href === window.location.href ? reached : null;
+  landed = reached = null;
+  if (!returned) show(arrival);
 });
 
 function toggle(path: string, button: HTMLElement) {
@@ -188,7 +244,7 @@ function toggle(path: string, button: HTMLElement) {
 
 function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
-  landed = null;
+  landed = reached = null;
   if (!isBound()) own.value = value;
   emit("update:modelValue", value);
   emit("select", item);
@@ -196,8 +252,8 @@ function choose(item: J3SidebarNavItem) {
 
 const counts = new Intl.NumberFormat("en-US", { maximumFractionDigits: 15 });
 const countText = (n: number) => (Number.isFinite(n) ? counts.format(n || 0).replace(/^-/, "−") : String(n));
-const meta = (count: number | undefined) => count == null ? null
-  : h("span", { class: "j3-sidebar-nav-meta" }, [h("small", { class: "j3-sidebar-nav-count" }, countText(count))]);
+const badge = (count: number | undefined) => count == null ? null : h("small", { class: "j3-sidebar-nav-count" }, countText(count));
+const meta = (count: number | undefined) => count == null ? null : h("span", { class: "j3-sidebar-nav-meta" }, [badge(count)]);
 
 const resolveHrefUrl = (href?: string): string | null => {
   if (!href || typeof window === "undefined") return null;
@@ -232,13 +288,17 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
   const entry = typeof item === "string" ? undefined : item;
   const off = !!entry?.disabled;
   const link = off ? null : routeLink(entry?.to, entry?.href);
+  const newTab = link?.target === "_blank";
+  // The arrow and the spoken text without their label, which is a slot's content or the span below.
+  const mark = externalLinkChildren(null, newTab, NEW_TAB).slice(1) as VNode[];
+  const slotted = slots.item?.({ item }) as VNode[] | undefined;
   return h(link ? "a" : "button", {
     key: path,
     href: link?.href,
     target: link?.target,
     rel: link?.rel,
     type: link ? undefined : "button",
-    class: "j3-sidebar-nav-item",
+    class: ["j3-sidebar-nav-item", { "j3-sidebar-nav-item--external": newTab }],
     "aria-current": isCurrent ? "page" : undefined,
     disabled: off || undefined,
     "aria-disabled": off ? "true" : undefined,
@@ -289,20 +349,25 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
       navToken += 1;
       choose(item);
     },
-  }, (slots.item?.({ item }) as VNode[] | undefined) ?? [
+  }, slotted ? [...slotted, ...mark] : [
     entry?.icon ? h(J3Icon, { name: entry.icon, size: 14 }) : null,
     h("span", { class: "j3-sidebar-nav-label" }, itemLabel(item)),
-    // A flat list's count is v1.38's badge pill, which waits for J3Badge (C3).
-    grouped ? meta(entry?.count) : null,
+    ...mark,
+    // A flat row ends in v1.38's count pill (A308); a grouped row in the quiet count of the groups look.
+    grouped ? meta(entry?.count) : badge(entry?.count),
   ]);
 }
 
 function draw(nodes: Node[]): VNode[] {
   return nodes.map((node) => {
-    if (node.kind === "caption") return h("div", { key: node.path, class: "j3-sidebar-nav-caption" }, (node.entry as J3SidebarNavCaption).caption);
+    if (node.kind === "caption") {
+      const { caption, divider } = node.entry as J3SidebarNavCaption;
+      return h("div", { key: node.path, class: ["j3-sidebar-nav-caption", { "j3-sidebar-nav-caption--divider": divider }] }, caption);
+    }
     if (node.kind === "item") return leaf(node.entry as J3SidebarNavItem, active.value?.path === node.path, true, node.path);
     const group = node.entry as J3SidebarNavGroup;
     const opened = isOpen(node.path);
+    if (opened) drawn.add(node.path);
     const nested = node.depth > 0;
     const arrow = h("i", { class: "j3-sidebar-nav-arrow", "aria-hidden": "true" });
     return h("div", {
@@ -342,7 +407,7 @@ function draw(nodes: Node[]): VNode[] {
           event.stopPropagation();
           toggle(node.path, (event.currentTarget as HTMLElement).previousElementSibling as HTMLElement);
         },
-      }, draw(node.rows ?? [])),
+      }, drawn.has(node.path) ? draw(node.rows ?? []) : []),
     ]);
   });
 }

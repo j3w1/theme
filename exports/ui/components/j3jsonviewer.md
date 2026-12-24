@@ -10,26 +10,30 @@ Inspect a nested record and copy an exact property path or value.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3JsonViewer, type J3JsonSelectPayload } from "@j3w1/ui";
+import { J3JsonViewer } from "@j3w1/ui";
 
-const order = {
-  id: "R14",
-  items: 18,
-  shipment: { origin: "Yiwu", verified: true },
+const manifest = {
+  name: "@j3w1/ui",
+  components: 153,
+  tokens: { canvas: "#000000", accent: "#f73f35" },
 };
-const selected = ref<J3JsonSelectPayload | null>(null);
 </script>
 
 <template>
   <J3JsonViewer
+    class="tree"
     label="order"
-    :value="order"
+    :value="manifest"
     :expand-depth="2"
     selectable
-    @select="(payload) => { selected = payload; }"
   />
 </template>
+
+<style scoped>
+.tree {
+  width: 100%;
+}
+</style>
 ```
 
 ## Usage
@@ -38,12 +42,18 @@ Use disclosure controls to expand each branch. Selecting a property emits its pa
 
 ### Do and don't
 
-- Do: Default expandDepth to 1–2 for large manifests so users scan top-level keys immediately.
-- Don't: Don’t dump 400-key JSON payloads into an uncollapsible plain `<pre>` block.
+- Do: Start large documents with only the first level open.
+- Don't: Avoid expanding every branch on load.
 
 ### On phones
 
 Tap a disclosure control to open a branch. The copy action stays visible.
+
+### Anatomy
+
+1. **Keys** identify nested values.
+2. **Disclosure** reveals children.
+3. **Path action** copies the address of a value.
 
 ## States
 
@@ -56,7 +66,7 @@ Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus 
 
 ## Accessibility
 
-Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
+Exposes role tree named by label (default "JSON") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable under the kit scrollbar for long literals; on touch each branch arrow has a 24 px target) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as "[Circular]". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -67,17 +77,17 @@ Exposes role tree named by label (default "JSON") with role treeitem rows carryi
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `value` | `unknown` | No | — |
-| `label` | `string` | No | — |
-| `expandDepth` | `number` | No | `2` |
-| `copyable` | `boolean` | No | `true` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `value` | `unknown` | No | — | Current value to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `expandDepth` | `number` | No | `2` | Number of levels opened initially. |
+| `copyable` | `boolean` | No | `true` | Allow the reader to copy values. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `payload: J3JsonSelectPayload` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `payload: J3JsonSelectPayload` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -94,6 +104,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-syntax-string`
 - `--color-v5-text`
 - `--v5-size-gap`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`
@@ -105,6 +116,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
 - [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
 - [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

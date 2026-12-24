@@ -10,15 +10,11 @@ Mark a currency in a circular badge, or overlap two coins for an FX pair.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3CurrencyCoin } from "@j3w1/ui";
+import { J3CurrencyCoin } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster>
-    <J3CurrencyCoin code="USD" :size="24" />
-    <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
-    <J3CurrencyCoin code="XTS" quote="XXX" :size="32" />
-  </J3Cluster>
+  <J3CurrencyCoin code="USD" quote="CNY" :size="24" />
 </template>
 ```
 
@@ -26,9 +22,18 @@ import { J3Cluster, J3CurrencyCoin } from "@j3w1/ui";
 
 Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.
 
+### Do and don't
+
+- Do: Keep each coin circular with a crisp hairline ring. Pass quote to overlap a pair without stretching either mark.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 The front coin keeps its cut ring. Short codes fit inside the circular mark.
+
+### Anatomy
+
+The front coin identifies the base. A black ring separates it from the quote behind it.
 
 ## States
 
@@ -52,13 +57,13 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `code` | `string` | No | `"USD"` |
-| `quote` | `string` | No | — |
-| `size` | `number` | No | `24` |
-| `showCode` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `code` | `string` | No | `"USD"` | The front currency. |
+| `quote` | `string` | No | — | Optional second currency behind the first. |
+| `size` | `number` | No | `24` | Circle diameter in pixels. |
+| `showCode` | `boolean` | No | `false` | Use the three-letter code on a single coin. Pairs prefer symbols. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -76,5 +81,10 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
-- J3BalanceHero
-- J3AmountField
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

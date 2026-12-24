@@ -152,10 +152,26 @@
   .j3-message-bubble--tail.j3-message-bubble--own > .j3-message-bubble-row > .j3-message-bubble-card--failed::after {
     right: -6px;
   }
+  /* A picture-only bubble takes its width from the row, not from the picture or the time, so it keeps its size
+     while the message is being sent (A374). */
+  .j3-message-bubble > .j3-message-bubble-row:has(> .j3-message-bubble-card--media:not(.j3-message-bubble-card--deleted)) {
+    width: 100%;
+  }
+  @media (pointer: coarse) {
+    .j3-message-bubble > .j3-message-bubble-row:has(> .j3-message-bubble-card--media:not(.j3-message-bubble-card--deleted)) {
+      flex-wrap: wrap;
+    }
+  }
   .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card--media {
     padding: 3px;
     flex: 0 1 288px;
     grid-template-columns: minmax(0, 1fr);
+  }
+  @media (pointer: coarse) {
+    /* Room for the forward button (28 px) and its gap, so that it stays beside the picture on a phone. */
+    .j3-message-bubble > .j3-message-bubble-row:has(> .j3-message-bubble-forward) > .j3-message-bubble-card--media {
+      max-width: calc(100% - 28px - var(--v5-size-space-8));
+    }
   }
   .j3-message-bubble > .j3-message-bubble-row > .j3-message-bubble-card--deleted {
     border-style: none;
@@ -379,6 +395,34 @@
     color: var(--color-v5-link);
     font-family: var(--v5-type-mono);
   }
+  /* A plain link in the text takes the shared link look (the link text rule, v1.38 html:3205-3232). */
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]) {
+    --_j3-bubble-link-ink: color-mix(in srgb, var(--color-v5-link) 60%, transparent);
+    text-decoration: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-block: 0.2em;
+    background-image: linear-gradient(var(--_j3-bubble-link-ink) 0 var(--hair), transparent var(--hair));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.6em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
+  }
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):focus {
+    --_j3-bubble-link-ink: var(--color-v5-link);
+  }
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):hover {
+      --_j3-bubble-link-ink: var(--color-v5-link);
+    }
+  }
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):active {
+    opacity: 0.8;
+  }
+  .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):focus-visible {
+    outline: var(--v5-size-hair) solid var(--color-v5-focus);
+    outline-offset: 2px;
+  }
   .j3-message-bubble .j3-message-bubble-deleted {
     display: block;
     font-style: italic;
@@ -467,6 +511,19 @@
     pointer-events: none;
     user-select: none;
   }
+  /* The ring has no text baseline of its own: centre the indicator, so it does not move the time. Text smaller
+     than 100% has a line below 16 px; the ring then reaches over it instead of raising the bubble. */
+  .j3-message-bubble .j3-message-bubble-meta > .j3-loading-indicator {
+    align-self: center;
+    margin-block: min(0px, calc((1lh - 16px) / 2));
+    line-height: inherit;
+  }
+  /* Room for the whole loading indicator drawn over it: 16 px ring, gap and word (A328). */
+  .j3-message-bubble .j3-message-bubble-sending-ghost {
+    align-self: center;
+    padding-inline-start: calc(16px + var(--v5-size-gap));
+    font-size: var(--v5-type-font-ui);
+  }
   .j3-message-bubble .j3-message-bubble-card--square .j3-message-bubble-meta-spacer {
     margin-inline-start: var(--v5-size-space-16);
   }
@@ -488,6 +545,34 @@
     padding: 0 var(--v5-size-space-4);
     background: none;
     color: var(--color-v5-muted);
+  }
+  /* The label, the time, "edited" and a state such as Failed always show in full: they may take a second line. */
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay {
+    --_j3-tick: calc(0.6 * var(--v5-type-font-caption));
+    flex-wrap: wrap;
+  }
+  /* Only "Sending" may drop its word (A414), so that the bubble keeps its height. The row fills the bubble and breaks
+     as if the ring were as narrow as the tick that follows it (one mono character); the ring and the word then take
+     the room left on the line. Without room the word moves to a second line that is cut off, and screen readers still
+     read it; with less than 16 px left the ring is drawn smaller. */
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay:has(> .j3-loading-indicator) {
+    justify-self: stretch;
+  }
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay > .j3-loading-indicator {
+    flex: 1 1 var(--_j3-tick);
+    justify-content: flex-end;
+    row-gap: 1lh;
+    min-width: var(--_j3-tick);
+    max-width: max-content;
+    max-height: max(16px, 1lh);
+    overflow: clip;
+  }
+  .j3-message-bubble .j3-message-bubble-card--media > .j3-message-bubble-meta--overlay > .j3-loading-indicator > .j3-loading-indicator-ring {
+    flex: 0 1 16px;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+    margin-block: max(0px, calc((1lh - 16px) / 2));
   }
   .j3-message-bubble .j3-message-bubble-ticks {
     position: relative;
@@ -520,9 +605,11 @@
     cursor: pointer;
     flex: none;
   }
-  .j3-message-bubble .j3-message-bubble-forward:hover {
-    color: var(--color-v5-heading);
-    background-color: var(--color-v5-hover);
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-forward:hover {
+      color: var(--color-v5-heading);
+      background-color: var(--color-v5-hover);
+    }
   }
   .j3-message-bubble .j3-message-bubble-forward:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
@@ -531,8 +618,8 @@
   .j3-message-bubble .j3-message-bubble-reactions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--v5-size-space-4);
-    margin-top: -6px;
+    gap: var(--v5-size-space-8);
+    margin-top: var(--v5-size-space-8);
     padding-inline: var(--v5-size-space-8);
     position: relative;
     z-index: 1;
@@ -549,8 +636,10 @@
     line-height: calc(1.538462rem * 0.8125);
     cursor: pointer;
   }
-  .j3-message-bubble .j3-message-bubble-reaction:hover {
-    background-color: var(--color-v5-hover);
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-reaction:hover {
+      background-color: var(--color-v5-hover);
+    }
   }
   .j3-message-bubble .j3-message-bubble-reaction:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
@@ -601,9 +690,11 @@
     color: var(--color-v5-rose);
     cursor: pointer;
   }
-  .j3-message-bubble .j3-message-bubble-lightbox-close:hover {
-    background-color: var(--color-v5-hover);
-    color: var(--color-v5-heading);
+  @media (hover: hover) {
+    .j3-message-bubble .j3-message-bubble-lightbox-close:hover {
+      background-color: var(--color-v5-hover);
+      color: var(--color-v5-heading);
+    }
   }
   .j3-message-bubble .j3-message-bubble-lightbox-close:focus-visible {
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
@@ -616,6 +707,13 @@
     object-fit: contain;
   }
   @media (forced-colors: active) {
+    .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]) {
+      background-image: none;
+      text-decoration: underline LinkText;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.24em;
+    }
+    .j3-message-bubble .j3-message-bubble-text a[href]:is(:not([class]), [class="j3-selectable"]):focus-visible,
     .j3-message-bubble .j3-message-bubble-quote:focus-visible,
     .j3-message-bubble .j3-message-bubble-media-cell:focus-visible,
     .j3-message-bubble .j3-message-bubble-link-card:focus-visible,

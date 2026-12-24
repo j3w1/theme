@@ -29,6 +29,11 @@ export const REFERENCE_FILENAME = "docs-site-v1.38.html";
 export const ALLOWED_SCALES = ["0.8", "1", "1.15", "1.3", "2"];
 export const DEFAULT_WIDTHS = "1440,1280,1024,412";
 export const DEFAULT_DPRS = "1,1.25,1.5,2";
+export const PAGE_ALLOW_DIR = "tests/page-allow";
+// The accepted differences in the top bar of every page. No page id starts with an underscore.
+export const PAGE_FRAME_FILE = `${PAGE_ALLOW_DIR}/_frame.json`;
+export const PAGE_LEAK_DIR = "tests/page-leak";
+export const PAGE_TIMEOUT_MS = 600_000;
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const OPEN_TRIGGER_PROBLEM_RE = /^Temporary allowance .+ waits on issue #(\d+) \(OPEN\)/;
@@ -255,6 +260,17 @@ export function parseComponents(raw, { repoDir = process.cwd() } = {}) {
   return unique;
 }
 
+// Page ids are the site's route ids; page-check.mjs refuses one its page map does not know.
+export function parsePages(raw) {
+  const text = String(raw ?? "");
+  const ids = text.split(/[\s,]+/).filter(Boolean);
+  if (text && !ids.length) throw new Error("inputs.pages names no page.");
+  for (const id of ids) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`Page id "${id}" is not kebab-case.`);
+  }
+  return [...new Set(ids)];
+}
+
 export function resolveChangedComponents(changedPaths, { repoDir = process.cwd() } = {}) {
   const found = new Set();
   const fixtures = parityFixtureMap(repoDir);
@@ -326,6 +342,7 @@ export function summarizeCaptures(summaryJson) {
   let rasterOnly = 0;
   let failed = 0;
   let notComparable = 0;
+  let notApplicable = 0;
   let other = 0;
   for (const cap of captures) {
     const status = String(cap?.status ?? "");
@@ -333,10 +350,12 @@ export function summarizeCaptures(summaryJson) {
         (status === "svg-aa-bounded" && cap.pass === true)) passed += 1;
     else if (status === "raster-only") rasterOnly += 1;
     else if (status.startsWith("not comparable")) notComparable += 1;
+    else if (status === "not applicable" && cap.pass !== true) notApplicable += 1;
+    else if (status === "not applicable") failed += 1; // It was never compared, so it cannot pass (A191).
     else if (status === "FAIL" || cap?.pass === false) failed += 1;
     else other += 1;
   }
-  return { total: captures.length, passed, rasterOnly, failed, notComparable, other };
+  return { total: captures.length, passed, rasterOnly, failed, notComparable, other, ...(notApplicable ? { notApplicable } : {}) };
 }
 
 export function evaluateAllowancesReport(exitCode, parsed) {
@@ -477,17 +496,18 @@ export function stageUploadArtifacts({
 }
 
 function formatMarkdownSummary(report) {
+  const skipped = report.components.some(item => item.counts.notApplicable);
   const lines = [
     "### Hosted v1.38 parity matrix",
     "",
     `- Scales: \`${report.scales.join(",")}\` · Widths: \`${DEFAULT_WIDTHS}\` · DPR: \`${DEFAULT_DPRS}\` · Touch at 412`,
     "",
-    "| Component | Exit | Total | Pass | Raster-only | Fail | Not comparable |",
-    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    `| Component | Exit | Total | Pass | Raster-only | Fail | Not comparable |${skipped ? " Not applicable |" : ""}`,
+    `| --- | ---: | ---: | ---: | ---: | ---: | ---: |${skipped ? " ---: |" : ""}`,
   ];
   for (const item of report.components) {
     const c = item.counts;
-    lines.push(`| \`${item.component}\` | ${item.exitCode} | ${c.total} | ${c.passed} | ${c.rasterOnly} | ${c.failed} | ${c.notComparable} |`);
+    lines.push(`| \`${item.component}\` | ${item.exitCode} | ${c.total} | ${c.passed} | ${c.rasterOnly} | ${c.failed} | ${c.notComparable} |${skipped ? ` ${c.notApplicable ?? 0} |` : ""}`);
   }
   if (report.allowances.skipped) {
     lines.push("", `Allowance report: skipped (${report.allowances.reason}).`);
@@ -641,6 +661,97 @@ export async function runHostedParity({
   return { ok, exitCode: ok ? 0 : 1, report, uploadedFiles };
 }
 
+function formatPagesSummary(report) {
+  return [
+    "### Hosted v1.38 page compare and leak check",
+    "",
+    `- Widths: \`${DEFAULT_WIDTHS}\` · DPR: \`1\` · Scale: \`1\``,
+    "",
+    "| Page | Exit | Captures | Pass | Fail | Leak check |",
+    "| --- | ---: | ---: | ---: | ---: | --- |",
+    ...report.pages.map(({ page, exitCode, counts, leak }) =>
+      `| \`${page}\` | ${exitCode} | ${counts.total} | ${counts.passed} | ${counts.total - counts.passed} | ${leak} |`),
+    "",
+  ].join("\n");
+}
+
+// Where the leak check finds its specimen on a page whose States block does not mark one, as page-check.mjs options.
+function leakSpecimenArgs(repoDir, page) {
+  const file = path.join(repoDir, PAGE_LEAK_DIR, `${page}.json`);
+  if (!existsSync(file)) return [];
+  const { state, selector, ...rest } = JSON.parse(readFileSync(file, "utf8"));
+  if (![state, selector].every((value) => typeof value === "string" && value.trim()) || Object.keys(rest).length) {
+    throw new Error(`${PAGE_LEAK_DIR}/${page}.json must hold exactly a state and a selector.`);
+  }
+  return ["--state", state, "--selector", selector];
+}
+
+// The page compare and the A61 leak check of page-check.mjs for named docs pages, one after the other,
+// against the site already built into dist/. A page's declared differences live in tests/page-allow/<id>.json.
+export function runHostedPages({
+  repoDir = process.cwd(),
+  outDir,
+  uploadDir,
+  refDir,
+  referenceFile,
+  pages,
+  expectedSha256 = REFERENCE_SHA256,
+  stepSummaryPath = null,
+  githubOutputPath = null,
+  env = process.env,
+  spawnSyncImpl = spawnSync,
+}) {
+  assertSafeDirs({ repoDir, outDir, refDir, uploadDir });
+  verifyStagedReference(referenceFile, expectedSha256);
+  if (!pages.length) throw new Error("No pages selected.");
+  const entry = path.join(repoDir, "scripts/tooling/page-check.mjs");
+  if (!existsSync(entry)) throw new Error(`Missing page compare script at ${entry}.`);
+  mkdirSync(outDir, { recursive: true });
+  assertNoSymlinks(outDir);
+
+  const frameFile = path.join(repoDir, PAGE_FRAME_FILE);
+  const results = pages.map((page) => {
+    const pageOut = path.join(outDir, page);
+    const allowFile = path.join(repoDir, PAGE_ALLOW_DIR, `${page}.json`);
+    const child = spawnSyncImpl(process.execPath, [
+      entry,
+      "--mode", "both",
+      "--route", page,
+      "--v138", referenceFile,
+      "--dist", path.join(repoDir, "dist"),
+      "--out", pageOut,
+      "--widths", DEFAULT_WIDTHS,
+      "--timeout", String(PAGE_TIMEOUT_MS),
+      ...(existsSync(allowFile) ? ["--allow", allowFile] : []),
+      ...(existsSync(frameFile) ? ["--frame", frameFile] : []),
+      ...leakSpecimenArgs(repoDir, page),
+    ], { cwd: repoDir, env: cleanChildEnv(env), stdio: "inherit" });
+    const exitCode = child.status ?? 1;
+    let summary = null;
+    try { summary = JSON.parse(readFileSync(path.join(pageOut, "summary.json"), "utf8")); } catch { summary = null; }
+    const captures = Array.isArray(summary?.captures) ? summary.captures : [];
+    const passed = captures.filter((capture) => capture?.pass === true).length;
+    // A leak check counts only inside the final docs layout and prose; page-check.mjs reports that apart from ok.
+    const check = summary?.leakCheck;
+    const leak = !check ? "not run" : check.ok !== true ? "FAIL" : check.gateEligible === true ? "pass" : "not eligible";
+    return {
+      page,
+      exitCode,
+      pass: exitCode === 0 && summary?.ok === true && captures.length > 0 && ["pass", "not run"].includes(leak),
+      counts: { total: captures.length, passed },
+      leak,
+    };
+  });
+
+  const ok = results.every((result) => result.pass);
+  const report = { schemaVersion: 1, ok, pages: results };
+  writeFileSync(path.join(outDir, "parity-report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  const uploadedFiles = stageUploadArtifacts({ outDir, uploadDir, components: pages, referenceSha256: expectedSha256 });
+  if (githubOutputPath) appendFileSync(githubOutputPath, "has_artifacts=true\n");
+  if (stepSummaryPath) appendFileSync(stepSummaryPath, formatPagesSummary(report));
+  return { ok, exitCode: ok ? 0 : 1, report, uploadedFiles };
+}
+
 async function main(argv = process.argv.slice(2)) {
   const repoDir = process.cwd();
   if (argv.includes("--stage-reference")) {
@@ -662,6 +773,21 @@ async function main(argv = process.argv.slice(2)) {
   assertSafeDirs({ repoDir, outDir, refDir, uploadDir });
 
   const explicit = String(process.env.PARITY_COMPONENTS ?? "").trim();
+  const pages = parsePages(process.env.PARITY_PAGES);
+  if (pages.length) {
+    if (explicit) throw new Error("Pass either inputs.pages or inputs.components, not both.");
+    process.exitCode = runHostedPages({
+      repoDir,
+      outDir,
+      uploadDir,
+      refDir,
+      referenceFile: verifyStagedReference(path.join(refDir, REFERENCE_FILENAME), REFERENCE_SHA256),
+      pages,
+      stepSummaryPath: process.env.GITHUB_STEP_SUMMARY || null,
+      githubOutputPath: process.env.GITHUB_OUTPUT || null,
+    }).exitCode;
+    return;
+  }
   const components = explicit
     ? parseComponents(explicit, { repoDir })
     : resolveChangedComponents(changedPathsAgainstBase(repoDir), { repoDir });

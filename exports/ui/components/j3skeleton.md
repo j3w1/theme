@@ -10,13 +10,16 @@ Reserve space for content while its first data arrives.
 
 ```vue
 <script setup lang="ts">
-import { J3Skeleton, J3Stack } from "@j3w1/ui";
+import { J3Skeleton, J3Stack, J3Text } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack :gap="12">
+  <J3Stack>
+    <J3Text kind="small" text="Text lines (10 px pill · mixed widths 100 / 92 / 78 / 64 / 40%)" />
     <J3Skeleton :lines="5" label="Loading release notes" />
+    <J3Text kind="small" text="Card with round avatar" />
     <J3Skeleton avatar label="Loading author card" />
+    <J3Text kind="small" text="Table rows" />
     <J3Skeleton :lines="4" label="Loading table rows" />
   </J3Stack>
 </template>
@@ -34,6 +37,11 @@ Vary line lengths to match the eventual rows. Use a named loading region and rem
 ### On phones
 
 Placeholder lines scale with the container. Reduced motion keeps them still.
+
+### Anatomy
+
+1. **Placeholders** reserve the space of the incoming content.
+2. **Motion** stops when reduced motion is active.
 
 ## States
 
@@ -56,12 +64,12 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `lines` | `number` | No | `3` |
-| `avatar` | `boolean` | No | `false` |
-| `label` | `string` | No | `"Loading"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `lines` | `number` | No | `3` | Lines to display. |
+| `avatar` | `boolean` | No | `false` | Profile image or avatar placeholder. |
+| `label` | `string` | No | `"Loading"` | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -71,6 +79,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
 - [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
 - [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
 - [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

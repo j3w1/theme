@@ -11,20 +11,22 @@ Choose a number field for an exact count with useful limits. Keep invalid input 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3NumberField } from "@j3w1/ui";
+import { J3Cluster, J3NumberField } from "@j3w1/ui";
 
-const workers = ref(5);
-const retries = ref(10);
-const valid = ref(true);
+const workspaces = ref(10);
+const lowest = ref(1);
+const highest = ref(20);
+const share = ref(50);
 </script>
 
 <template>
-  <!-- Alone, the number field draws its own label; the − fades at min and the + at max. -->
-  <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" />
-  <!-- Inside a J3Field the field's label and help name and describe the input; a bad draft shows the range message. -->
-  <J3Field label="Retries" hint="Steps of 5; Shift steps by 50." required>
-    <J3NumberField v-model="retries" :min="0" :max="100" :step="5" @validity="(ok: boolean) => (valid = ok)" />
-  </J3Field>
+  <!-- The minus button fades at the minimum and the plus button at the maximum. -->
+  <J3Cluster :gap="16" align="start">
+    <J3NumberField v-model="workspaces" label="Workspaces (1–20)" :min="1" :max="20" />
+    <J3NumberField v-model="lowest" label="At minimum (1)" :min="1" :max="20" />
+    <J3NumberField v-model="highest" label="At maximum (20)" :min="1" :max="20" />
+    <J3NumberField v-model="share" label="Step 5 · Shift ×10 (0–100)" :min="0" :max="100" :step="5" />
+  </J3Cluster>
 </template>
 ```
 
@@ -41,6 +43,11 @@ Set inclusive min, max, and step bounds so the input width reflects the expected
 
 The numeric keyboard supports direct entry alongside the two step controls.
 
+### Anatomy
+
+1. **Stepper** buttons decrease and increase the value. Each fades at its limit.
+2. **Input** uses `type="text"`, `inputmode="numeric"` and `role="spinbutton"`.
+
 ## States
 
 - Default
@@ -49,7 +56,7 @@ The numeric keyboard supports direct entry alongside the two step controls.
 
 ## Keyboard
 
-Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End can leave the value unchanged and Increase can stay disabled below the limit (see #326, step grid precision). From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.
+Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End and Increase reach the highest step it can represent. On a range where it can represent almost none of the steps, End can leave the value unchanged. From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.
 
 ## Accessibility
 
@@ -63,34 +70,34 @@ The text input uses inputmode numeric (decimal for a fractional min or step) and
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `number` | No | — |
-| `label` | `string` | No | — |
-| `min` | `number` | Yes | — |
-| `max` | `number` | Yes | — |
-| `step` | `number` | No | `1` |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | — | The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted. |
+| `label` | `string` | No | — | Names the input and the increase and decrease buttons. |
+| `min` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
+| `max` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
+| `step` | `number` | No | `1` | Increment between allowed values, counted from min. It must be above 0. |
+| `readonly` | `boolean` | No | `false` | Allow copying and focus. Block edits and both buttons. |
+| `disabled` | `boolean` | No | `false` | Skip the whole control in the tab order. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 
-| Slot | Props |
-| --- | --- |
-| `prefix` | — |
-| `suffix` | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: number` |
-| `validity` | `valid: boolean` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
-| `increment` | — | `void` |
-| `decrement` | — | `void` |
+| `prefix` | — | Keep units outside the numeric value. |
+| `suffix` | — | Keep units outside the numeric value. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: number` | Write the new value to modelValue. |
+| `validity` | `valid: boolean` | Emits the validation result. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+| `increment` | — | `void` | Move one step within bounds. |
+| `decrement` | — | `void` | Move one step within bounds. |
 
 ## Tokens
 
@@ -120,8 +127,11 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.

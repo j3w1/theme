@@ -14,12 +14,14 @@ import {
   type SlotsType,
   type VNode,
   type VNodeChild,
+  withDirectives,
 } from "vue";
 import { useSelectable, type J3Selectable } from "../config";
 import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
+import { vJ3Scroll } from "../scroll";
 import { moneyFill, numberText } from "../primitives/money";
 import {
   AXIS_CHAR_WIDTH_RATIO,
@@ -46,8 +48,8 @@ import {
   itemLabel,
   itemMissing,
   navigation,
-  needsBarSeriesBadges,
-  needsLineSeriesBadges,
+  colorsRepeat,
+  groupedBarColorsRepeat,
   normalizeFlexWeights,
   normalizePlotData,
   numeric,
@@ -592,48 +594,56 @@ function measureBoxSize(el: Element | null, axis: "width" | "height"): number | 
 interface ClickSuppressor {
   begin: (pointerId: number) => void;
   suppress: (pointerId: number) => void;
+  release: (pointerId: number) => void;
   consume: (e: MouseEvent) => boolean;
   clear: () => void;
 }
 
-/** Per-pointer click suppression (setup-local, zero module-scope allocations) so one pointer's click never clears another pointer's suppression. */
+/** Cancelled pointers often never click, so only the most recent suppressed ids are kept. */
+const MAX_SUPPRESSED_POINTERS = 32;
+
+/** Per-pointer click suppression (setup-local) so one pointer's click never spends another pointer's suppression. */
 function createClickSuppressor(): ClickSuppressor {
-  let suppressedIds: Set<number> | undefined;
-  let pendingFallback = 0;
+  // Suppressed pointer id -> whether it may still swallow one ID-less click that no release explains.
+  let suppressed: Map<number, boolean> | undefined;
+  // Last pointer released on the surface whose click has not arrived: an ID-less click belongs to it.
+  let released: number | undefined;
 
   return {
     begin(pointerId: number): void {
-      if (suppressedIds?.delete(pointerId)) {
-        pendingFallback = Math.max(0, pendingFallback - 1);
-      }
+      suppressed?.delete(pointerId);
+      if (released === pointerId) released = undefined;
     },
     suppress(pointerId: number): void {
-      if (!suppressedIds?.has(pointerId)) {
-        (suppressedIds ??= new Set()).add(pointerId);
-        pendingFallback += 1;
-      }
+      if (suppressed?.has(pointerId)) return;
+      (suppressed ??= new Map()).set(pointerId, true);
+      if (suppressed.size > MAX_SUPPRESSED_POINTERS) suppressed.delete(suppressed.keys().next().value!);
+    },
+    release(pointerId: number): void {
+      released = pointerId;
     },
     consume(e: MouseEvent): boolean {
       const rawPid = (e as Partial<PointerEvent>).pointerId;
-      if (typeof rawPid === "number" && Number.isFinite(rawPid)) {
-        if (rawPid < 0) return false;
-        if (suppressedIds?.delete(rawPid)) {
-          pendingFallback = Math.max(0, pendingFallback - 1);
-          if (pendingFallback === 0) suppressedIds.clear();
-          return true;
-        }
-        return false;
+      const hasId = typeof rawPid === "number" && Number.isFinite(rawPid);
+      if (hasId && rawPid < 0) return false;
+      const pid = hasId ? rawPid : released;
+      if (pid !== undefined) {
+        if (released === pid) released = undefined;
+        if (suppressed?.delete(pid)) return true;
+        // An ID-less click may trail a release of a pointer the chart never tracked, so it can still belong to a suppressed one.
+        if (hasId) return false;
       }
-      if (pendingFallback > 0) {
-        pendingFallback -= 1;
-        if (pendingFallback === 0) suppressedIds?.clear();
+      for (const [id, available] of suppressed ?? []) {
+        if (!available) continue;
+        // Keep the id: its pointer may still be held, and its own click must stay suppressed.
+        suppressed!.set(id, false);
         return true;
       }
       return false;
     },
     clear(): void {
-      suppressedIds?.clear();
-      pendingFallback = 0;
+      suppressed?.clear();
+      released = undefined;
     },
   };
 }
@@ -965,31 +975,23 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function hasNumberedSeriesKey(legendEntries: readonly PlotLegendEntry[]): boolean {
-      const barCount = legendEntries.filter((entry) => entry.kind === "bar").length;
-      const lineCount = legendEntries.filter((entry) => entry.kind === "line").length;
-      return needsBarSeriesBadges(barCount) || needsLineSeriesBadges(lineCount);
+      return (
+        colorsRepeat(legendEntries.map((entry) => entry.color)) ||
+        (isGroupedBarChart(props.type, props.grouped) && groupedBarColorsRepeat(props.items ?? [], props.series ?? []))
+      );
     }
 
     function renderPlotKey(legendEntries: readonly PlotLegendEntry[], isCompact = false): VNode | null {
       if (!legendEntries.length) return null;
-      const barLegendCount = legendEntries.filter((entry) => entry.kind === "bar").length;
-      const lineLegendCount = legendEntries.filter((entry) => entry.kind === "line").length;
+      const showIndexBadge = hasNumberedSeriesKey(legendEntries);
       return h(
         "div",
         { class: ["j3-plot-key", { "j3-plot-key--compact": isCompact }] },
         legendEntries.map((v, j) => {
-          const showIndexBadge =
-            v.kind === "bar"
-              ? needsBarSeriesBadges(barLegendCount)
-              : needsLineSeriesBadges(lineLegendCount);
+          const color = v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
           return h("span", [
-            renderLegendSwatch(
-              {
-                ...v,
-                color: v.color || PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!,
-              },
-              patternId,
-            ),
+            h("i", { class: "j3-plot-key-dot", style: { backgroundColor: color }, "aria-hidden": "true" }),
+            renderLegendSwatch({ ...v, color }, patternId),
             showIndexBadge
               ? h(
                   "small",
@@ -1257,17 +1259,15 @@ export default /* @__PURE__ */ defineComponent({
       const maxAxisX0 = Math.max(12, Math.floor(w * 0.4));
       const maxAxisTickChars = Math.max(1, Math.floor((maxAxisX0 - 8) / axisCharW));
       const fmtAxisTick = (val: number) => formatScaledTick(roundTick(val), 1, undefined, maxAxisTickChars);
+      const axisTicks = [domainMax, domainMin, midTick].map(fmtAxisTick);
+      // v1.38 starts the plot at 12 px plus 7 px per character. Wide or enlarged numbers need the estimate's room (A345).
       const x0 = axis
         ? Math.min(
             maxAxisX0,
-            10 +
-              Math.ceil(
-                Math.max(
-                  estimateTextEmWidth(fmtAxisTick(domainMax)),
-                  estimateTextEmWidth(fmtAxisTick(domainMin)),
-                  estimateTextEmWidth(fmtAxisTick(midTick)),
-                ) * axisFontPx,
-              ),
+            Math.max(
+              12 + 7 * Math.max(...axisTicks.map((tick) => [...tick].length)),
+              10 + Math.ceil(Math.max(...axisTicks.map(estimateTextEmWidth)) * axisFontPx),
+            ),
           )
         : 0;
       const pitch = ((w - x0) * 0.84) / (n * count);
@@ -1439,7 +1439,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
-      const showGroupedBadges = group && needsBarSeriesBadges(Math.max(count, seriesList.length));
+      const showGroupedBadges = group && hasNumberedSeriesKey(normalized.legend);
       if (donut && !drawableDonutIndices.length) {
         chart.push(
           h("circle", {
@@ -1651,7 +1651,7 @@ export default /* @__PURE__ */ defineComponent({
               anchor === "start"
                 ? bounded(x(i), Math.max(x0, w - 2 - labelW), x0)
                 : anchor === "end"
-                  ? bounded(x(i), w - 2, Math.min(w - 2, x0 + labelW))
+                  ? bounded(x(i), w, Math.min(w, x0 + labelW)) // ends under the last point, as v1.38 (A410)
                   : bounded(x(i), Math.max(midX, w - 2 - labelW / 2), Math.min(midX, x0 + labelW / 2));
             chart.push(svgText(lx, ht - 3, displayName, anchor));
           }
@@ -1766,6 +1766,7 @@ export default /* @__PURE__ */ defineComponent({
             coreDragging.value = true;
             cursor.value = initialHit;
           },
+          onPointerup: (e: PointerEvent) => coreClick.release(e.pointerId),
           onPointermove: (e: PointerEvent) => {
             if (!coreDragging.value && !e.buttons) cursor.value = hit(e);
           },
@@ -1888,7 +1889,7 @@ export default /* @__PURE__ */ defineComponent({
     function renderTableFallback(title: string, columns: readonly string[], rows: readonly (readonly unknown[])[]): VNode {
       const numericCols = columns.map((_, j) => rows.some((r) => typeof r[j] === "number"));
       // Private semantic table view matching v1.38 table.lines until J3Table lands in C3-10.
-      return h(
+      return withDirectives(h(
         "div",
         {
           class: "j3-plot-table-wrap",
@@ -1922,7 +1923,7 @@ export default /* @__PURE__ */ defineComponent({
             ),
           ]),
         ],
-      );
+      ), [[vJ3Scroll]]);
     }
 
     function renderView(): VNode {
@@ -2078,6 +2079,7 @@ export default /* @__PURE__ */ defineComponent({
                 plotClick.suppress(pid);
               }
             },
+            onPointerup: (e: PointerEvent) => plotClick.release(e.pointerId),
             onPointermove: (e: PointerEvent) => {
               if (!plotTracking && !e.buttons) hitPlot(e);
             },

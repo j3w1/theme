@@ -178,6 +178,42 @@ describe("J3Menu", () => {
     wrapper.unmount();
   });
 
+  it("draws the arrow and says that a row opens a new tab, only on external links (#795)", async () => {
+    const items: J3MenuItem[] = [
+      { label: "Docs", href: "https://example.com/docs", count: 3, keys: ["D"] },
+      { label: "Docs here", href: "/docs" },
+      { label: "Docs refused", href: "javascript:alert(1)" },
+      { label: "Docs locked", href: "https://example.com/locked", disabled: true },
+    ];
+    const said = " (opens in a new tab)";
+    const wrapper = mount(J3Menu, { props: { label: "Links", items, open: true, searchable: true }, attachTo: document.body });
+    const rows = () => wrapper.findAll('[role="menuitem"]');
+    expect(rows().map(row => row.findAll("svg.j3-menu-out").length)).toEqual([1, 0, 0, 0]);
+    expect(rows().map(row => row.findAll(".j3-menu-sr").length)).toEqual([1, 0, 0, 0]);
+    expect(rows()[0].get(".j3-menu-out").attributes("aria-hidden")).toBe("true");
+    expect(rows()[0].get(".j3-menu-sr").element.textContent).toBe(said);
+    expect([...rows()[0].element.children].map(el => el.classList[0])).toEqual([
+      "j3-menu-label", "j3-menu-out", "j3-menu-sr", "j3-menu-count", "j3-menu-keys",
+    ]);
+
+    await wrapper.get("input").setValue("docs");
+    expect(rows().map(row => row.attributes("aria-label"))).toEqual([`Docs${said}`, "Docs here", "Docs refused", "Docs locked"]);
+    expect(rows().map(row => row.findAll("svg.j3-menu-out").length)).toEqual([1, 0, 0, 0]);
+    wrapper.unmount();
+
+    const slotted = mount(J3Menu, {
+      props: { label: "Links", items, open: true },
+      slots: { item: ({ item }: { item: J3MenuItem }) => h("b", item.label) },
+      attachTo: document.body,
+    });
+    const first = slotted.findAll('[role="menuitem"]')[0];
+    expect(first.get(".j3-menu-label").element.innerHTML).toContain("<b>Docs</b>");
+    expect(first.findAll("svg.j3-menu-out")).toHaveLength(1);
+    expect(first.get(".j3-menu-sr").element.textContent).toBe(said);
+    expect(slotted.findAll(".j3-menu-sr")).toHaveLength(1);
+    slotted.unmount();
+  });
+
   it("handles ArrowDown, ArrowUp, Home, End, wrapping, and skips disabled items", async () => {
     const wrapper = mount(J3Menu, {
       props: { label: "File", items: SAMPLE },
@@ -794,7 +830,7 @@ describe("J3Menu", () => {
     expect(dangerFocusColor).toBe("var(--color-v5-danger)");
   });
 
-  it("A133/A145: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and records both touch not-comparable groups", async () => {
+  it("A133/A145: J3Menu parity declares v138Open on example, drops the A55.3 exclusion, and compares the live touch example while excluding only static states", async () => {
     const parityHref = pathToFileURL(path.join(pkgRoot, "tests/parity/j3menu.mjs")).href;
     const paritySpec = ((await import(/* @vite-ignore */ parityHref)) as {
       default: {
@@ -810,21 +846,16 @@ describe("J3Menu", () => {
     expect(ncStatic?.removalTrigger).toBe("permanent");
     expect(ncStatic?.scope).toEqual({ states: ["hover", "disabled"], widths: [412], touch: [true] });
 
-    const ncFollowup = paritySpec.allow.find(e => e.id === "a145-example-touch-sheet-followup");
-    expect(ncFollowup?.kind).toBe("not-comparable");
-    expect(ncFollowup?.reason).toBe("not comparable: kit sheet lacks v1.38's phone filter field and width (A145), follow-up #517");
-    expect(ncFollowup?.removalTrigger).toBe(517);
-    expect(ncFollowup?.scope).toEqual({ states: ["example"], widths: [412], touch: [true] });
+    expect(paritySpec.allow.some(e => e.id === "a145-example-touch-sheet-followup")).toBe(false);
 
     const exclusions = JSON.parse(readFileSync(path.join(pkgRoot, "tests/parity/j3menu-exclusions.json"), "utf8"));
     expect(exclusions.component).toBe("j3menu");
-    expect(exclusions.totalNonMatrixComparable).toBe(60);
+    expect(exclusions.totalNonMatrixComparable).toBe(40);
     expect(exclusions.countedAsPassing).toBe(0);
     expect(exclusions.groups.map((g: { id: string; status: string; count: number; removalTrigger: string | number; countedAsPassing: boolean }) => ({
       id: g.id, status: g.status, count: g.count, removalTrigger: g.removalTrigger, countedAsPassing: g.countedAsPassing,
     }))).toEqual([
       { id: "a133-touch-sheet-vs-static", status: "not comparable", count: 40, removalTrigger: "permanent", countedAsPassing: false },
-      { id: "a145-example-touch-sheet-followup", status: "not comparable", count: 20, removalTrigger: 517, countedAsPassing: false },
     ]);
   });
 
@@ -1057,5 +1088,347 @@ describe("J3Menu", () => {
 
     wrapper.unmount();
     outside.remove();
+  });
+
+  it("activates the filtered link once, preserves slot naming and reopens at the unfiltered end", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Commands", items: [{ label: "First", href: "#first" }, "Last"], searchable: true },
+      slots: { item: '<template #item="{ item }">Go to {{ item.label }}</template>' },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("button.j3-button");
+    await trigger.trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    await input.setValue("First");
+    const link = wrapper.get('a[role="menuitem"]');
+    expect(link.attributes("aria-label")).toBeUndefined();
+    expect(link.text()).toBe("Go to First");
+    const click = vi.fn((event: Event) => event.preventDefault());
+    link.element.addEventListener("click", click);
+    await input.trigger("keydown", { key: "Enter" });
+    expect(click).toHaveBeenCalledOnce();
+    expect(wrapper.emitted("select")).toHaveLength(1);
+    await trigger.trigger("keydown", { key: "ArrowUp" });
+    await nextTick();
+    expect(wrapper.get('[role="menuitem"][tabindex="0"]').text()).toBe("Go to Last");
+    const commands = wrapper.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(commands[1].element);
+    await commands[1].trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(commands[0].element);
+    wrapper.unmount();
+  });
+
+  it("keeps the menu filter independent of an enclosing field", async () => {
+    const wrapper = mount(defineComponent({
+      template: '<J3Field label="Outer" required><J3Menu label="Commands" :items="[1, 2].map(String)" searchable /></J3Field>',
+    }), { global: { plugins: [UI] }, attachTo: document.body });
+    await wrapper.get("button.j3-button").trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    const label = wrapper.get(".j3-menu-search label");
+    expect(label.text()).toBe("Filter options");
+    expect(label.attributes("for")).toBe(input.attributes("id"));
+    expect(input.attributes("required")).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it("keeps duplicate-value rows stable and drops menu controls when filtering leaves no commands", async () => {
+    const wrapper = mount(J3Menu, {
+      props: {
+        label: "Actions", searchable: true,
+        items: [{ label: "First", value: "same" }, { label: "Second", value: "same" }],
+      },
+      attachTo: document.body,
+    });
+    const trigger = wrapper.get("button.j3-button");
+    await trigger.trigger("click");
+    const input = wrapper.get(".j3-menu-search input");
+    const second = wrapper.findAll('[role="menuitem"]')[1].element;
+    await input.setValue("Second");
+    expect(wrapper.get('[role="menuitem"]').element).toBe(second);
+    await input.setValue("missing");
+    expect(trigger.attributes("aria-controls")).toBeUndefined();
+    expect(input.attributes("aria-controls")).toBeUndefined();
+    expect(wrapper.get('.j3-menu-empty[role="status"]').text()).toBe("No matches");
+    await input.setValue("");
+    expect(trigger.attributes("aria-controls")).toBe(wrapper.get('[role="menu"]').attributes("id"));
+    wrapper.unmount();
+  });
+
+  it("A145: shows the Filter options search bar on coarse-pointer sheets when items.length >= 5 without auto-focusing the input, and omits it below 5", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q === "(pointer: coarse)",
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const longMenu = mount(J3Menu, {
+      props: { label: "File", items: SAMPLE },
+      attachTo: document.body,
+    });
+    await longMenu.find("button.j3-button").trigger("click");
+    await nextTick();
+    const input = longMenu.find<HTMLInputElement>('.j3-menu-search input[type="text"]');
+    expect(input.exists()).toBe(true);
+    expect(longMenu.find(".j3-menu-search label").text()).toBe("Filter options");
+    expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("6");
+    expect(document.activeElement).not.toBe(input.element);
+    expect(document.activeElement).toBe(longMenu.get('[role="menuitem"]').element);
+
+    // Filtering removes dividers, updates count, highlights matches, handles empty state, ArrowDown and Enter.
+    await input.setValue("dup");
+    expect(longMenu.findAll('[role="menuitem"]')).toHaveLength(1);
+    expect(longMenu.findAll('[role="separator"]')).toHaveLength(0);
+    expect(longMenu.find("mark.j3-match").text()).toBe("Dup");
+    expect(longMenu.find('.j3-menu-search .j3-search-field-count span[aria-hidden="true"]').text()).toBe("1");
+
+    await input.setValue("zzz");
+    expect(longMenu.find('[role="menu"]').exists()).toBe(false);
+    expect(longMenu.get(".j3-menu-empty").text()).toBe("No matches");
+    const enterEmpty = input.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true, bubbles: true }));
+    expect(enterEmpty).toBe(false);
+    expect(longMenu.emitted("select")).toBeUndefined();
+
+    await input.setValue("new");
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(longMenu.get('[role="menuitem"]').element);
+
+    await input.trigger("keydown", { key: "Enter" });
+    expect(longMenu.emitted("select")?.[0]?.[0]).toMatchObject({ label: "New file", value: "new" });
+    expect(longMenu.find('[role="menu"]').exists()).toBe(false);
+    longMenu.unmount();
+
+    const shortMenu = mount(J3Menu, {
+      props: { label: "Short", items: ["One", "-", "Two", "Three"] },
+      attachTo: document.body,
+    });
+    await shortMenu.find("button.j3-button").trigger("click");
+    await nextTick();
+    expect(shortMenu.find(".j3-menu-search").exists()).toBe(false);
+    shortMenu.unmount();
+  });
+
+  it("A145: supports searchable prop on desktop, resets query on reopen, keeps Tab inside panel open, and converts sheet width to 30.875rem", async () => {
+    const wrapper = mount(J3Menu, {
+      props: { label: "Commands", items: ["Alpha", "Beta", "Gamma"], searchable: true },
+      attachTo: document.body,
+    });
+    await wrapper.find("button.j3-button").trigger("click");
+    await nextTick();
+    const input = wrapper.get<HTMLInputElement>('.j3-menu-search input[type="text"]');
+    expect(document.activeElement).toBe(input.element);
+    await input.setValue("bet");
+    expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(1);
+
+    // Tabbing from filter input to a menuitem inside the same panel keeps the menu open.
+    const item = wrapper.get('[role="menuitem"]');
+    await input.trigger("keydown", { key: "Tab" });
+    await input.trigger("focusout", { relatedTarget: item.element });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(wrapper.find('[role="menu"]').exists()).toBe(true);
+
+    // First Escape clears the query while keeping the menu open; closing and reopening resets query.
+    await input.trigger("keydown", { key: "Escape" });
+    expect(input.element.value).toBe("");
+    expect(wrapper.findAll('[role="menuitem"]')).toHaveLength(3);
+
+    await wrapper.find("button.j3-button").trigger("click");
+    await wrapper.find("button.j3-button").trigger("click");
+    expect(wrapper.get<HTMLInputElement>('.j3-menu-search input[type="text"]').element.value).toBe("");
+    wrapper.unmount();
+
+    const popoverCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3popover.css"), "utf8");
+    const tagInputCss = readFileSync(path.join(pkgRoot, "src/styles/components/j3taginput.css"), "utf8");
+    expect(popoverCss).toContain("width: min(100%, 30.875rem);");
+    expect(popoverCss).not.toContain("38rem");
+    expect(tagInputCss).toContain("width: min(100%, 30.875rem);");
+    expect(tagInputCss).not.toContain("38rem");
+  });
+});
+
+// Happy DOM neither retargets events at a shadow boundary nor routes them through native slots, so the closed-root and
+// projected-trigger cases also run in Chromium (tests/browser/menu.spec.mjs).
+describe("J3Menu: focus landing outside after an item blurred to nothing (#513)", () => {
+  type Tree = "light DOM" | "an open ShadowRoot" | "a closed ShadowRoot";
+
+  function button(parent: ParentNode & Node, text: string) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = text;
+    return parent.appendChild(el);
+  }
+
+  function place(tree: Tree) {
+    const host = document.body.appendChild(document.createElement("div"));
+    const scope = tree === "light DOM" ? host : host.attachShadow({ mode: tree === "a closed ShadowRoot" ? "closed" : "open" });
+    return { host, scope, target: scope.appendChild(document.createElement("div")), outside: button(scope, "Outside") };
+  }
+
+  async function openMenu(target: HTMLElement, { controlled = false, trigger }: { controlled?: boolean; trigger?: () => unknown } = {}) {
+    const updates: boolean[] = [];
+    const open = ref(false);
+    const wrapper = mount(() => h(J3Menu, {
+      label: "Actions",
+      items: ["One", { label: "Locked", disabled: true }, "Two"],
+      ...(controlled ? { open: open.value } : {}),
+      "onUpdate:open": (next: boolean) => { updates.push(next); open.value = next; },
+    }, trigger ? { default: trigger } : undefined), { attachTo: target });
+    if (controlled) open.value = true;
+    else (wrapper.getComponent(J3Popover).vm.$emit as (event: string, value: boolean) => void)("update:open", true);
+    await nextTick();
+    await nextTick();
+    updates.length = 0;
+    const item = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    item.focus();
+    return { wrapper, updates, open, item, isOpen: () => wrapper.find('[role="menu"]').exists() };
+  }
+
+  for (const tree of ["light DOM", "an open ShadowRoot", "a closed ShadowRoot"] as const) {
+    for (const controlled of [false, true]) {
+      it(`closes once in ${tree}, ${controlled ? "controlled" : "uncontrolled"}`, async () => {
+        const { target, outside } = place(tree);
+        const menu = await openMenu(target, { controlled });
+        menu.item.blur();
+        await nextTick();
+        expect(menu.isOpen()).toBe(true);
+        expect(menu.updates).toEqual([]);
+
+        outside.focus();
+        expect(menu.updates).toEqual([false]);
+        await nextTick();
+        expect(menu.updates).toEqual([false]);
+        expect(menu.isOpen()).toBe(false);
+        expect(menu.wrapper.get("button").attributes("aria-expanded")).toBe("false");
+        expect((outside.getRootNode() as Document | ShadowRoot).activeElement).toBe(outside);
+        menu.wrapper.unmount();
+      });
+    }
+
+    it(`stays open in ${tree} when focus returns to the panel or the trigger, and acts only on a lost focus`, async () => {
+      const { target, outside } = place(tree);
+      const menu = await openMenu(target);
+      const trigger = menu.wrapper.get("button").element as HTMLElement;
+      const panel = menu.wrapper.get(".j3-popover-panel").element as HTMLElement;
+      for (const inside of [menu.item, panel, trigger]) {
+        menu.item.focus();
+        menu.item.blur();
+        inside.focus();
+        await nextTick();
+        expect(menu.isOpen()).toBe(true);
+      }
+      // Focus on the trigger cleared the lost focus, so this later move is not the menu's to judge.
+      outside.focus();
+      await nextTick();
+      expect(menu.updates).toEqual([]);
+      menu.wrapper.unmount();
+    });
+
+    it(`restores the trigger on Escape after a lost focus in ${tree}`, async () => {
+      const { target } = place(tree);
+      const menu = await openMenu(target);
+      const trigger = menu.wrapper.get("button").element as HTMLElement;
+      menu.item.blur();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await nextTick();
+      expect(menu.updates).toEqual([false]);
+      expect(menu.isOpen()).toBe(false);
+      expect((trigger.getRootNode() as Document | ShadowRoot).activeElement).toBe(trigger);
+      menu.wrapper.unmount();
+    });
+  }
+
+  it("closes once when focus lands in a tree around the menu's own shadow root", async () => {
+    for (const mode of ["open", "closed"] as const) {
+      const outer = document.body.appendChild(document.createElement("div")).attachShadow({ mode });
+      const inner = outer.appendChild(document.createElement("div")).attachShadow({ mode });
+      const menu = await openMenu(inner.appendChild(document.createElement("div")));
+      for (const outside of [button(outer, "Around the host"), button(document.body, "In the document")]) {
+        menu.item.blur();
+        outside.focus();
+        expect(menu.updates).toEqual([false]);
+        await nextTick();
+        expect(menu.isOpen()).toBe(false);
+        (menu.wrapper.getComponent(J3Popover).vm.$emit as (event: string, value: boolean) => void)("update:open", true);
+        await nextTick();
+        await nextTick();
+        menu.item = menu.wrapper.get('[role="menuitem"]').element as HTMLElement;
+        menu.item.focus();
+        menu.updates.length = 0;
+      }
+      menu.wrapper.unmount();
+    }
+  });
+
+  it("a10.1: does not misread a focusin retargeted to the closed host, and still hears the menu's own root", async () => {
+    const { host, target, outside } = place("a closed ShadowRoot");
+    const menu = await openMenu(target);
+    menu.item.blur();
+    // What a browser shows the document for any focus inside the closed root.
+    host.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+    await nextTick();
+    expect(menu.updates).toEqual([]);
+    expect(menu.isOpen()).toBe(true);
+    outside.focus();
+    await nextTick();
+    expect(menu.updates).toEqual([false]);
+    expect(menu.isOpen()).toBe(false);
+    menu.wrapper.unmount();
+  });
+
+  it("a12.1: keeps the menu open when focus lands on a slotted trigger or a custom element's own shadow button", async () => {
+    for (const mode of ["open", "closed"] as const) {
+      const { host, target } = place(mode === "open" ? "an open ShadowRoot" : "a closed ShadowRoot");
+      const projected = button(host, "Projected");
+      projected.slot = "trigger";
+      const slotted = await openMenu(target, { trigger: () => h("span", h("slot", { name: "trigger" })) });
+      slotted.item.blur();
+      projected.focus();
+      await nextTick();
+      expect(slotted.updates).toEqual([]);
+      expect(slotted.isOpen()).toBe(true);
+      slotted.wrapper.unmount();
+
+      const custom = await openMenu(place("light DOM").target, { trigger: () => h("x-menu-trigger") });
+      const own = button(custom.wrapper.get("x-menu-trigger").element.attachShadow({ mode }), "Own");
+      custom.item.blur();
+      own.focus();
+      await nextTick();
+      expect(custom.updates).toEqual([]);
+      expect(custom.isOpen()).toBe(true);
+      custom.wrapper.unmount();
+    }
+  });
+
+  it("a10.2/a12.2: emits a second close made in the parent's nextTick", async () => {
+    const outside = button(document.body, "Outside");
+    const updates: boolean[] = [];
+    let again: (() => void) | undefined;
+    // The parent keeps the menu open, so each close is a separate request it must hear.
+    const wrapper = mount(() => h(J3Menu, {
+      label: "Actions",
+      items: ["One", "Two"],
+      open: true,
+      "onUpdate:open": (next: boolean) => {
+        updates.push(next);
+        const run = again;
+        again = undefined;
+        if (run) void nextTick(run);
+      },
+    }), { attachTo: document.body });
+    await nextTick();
+    await nextTick();
+    const item = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    const lose = () => { item.focus(); item.blur(); outside.focus(); };
+    const leave = () => { item.focus(); outside.focus(); };
+    for (const [first, second] of [[lose, lose], [lose, leave], [leave, lose]]) {
+      updates.length = 0;
+      again = second;
+      first();
+      expect(updates).toEqual([false]);
+      await nextTick();
+      await nextTick();
+      expect(updates).toEqual([false, false]);
+    }
+    wrapper.unmount();
   });
 });

@@ -1,11 +1,12 @@
 /* Single typed source reader and deterministic renderer for Theme 5.0 page text
    (D2-07, #373). Reads packages/ui/src/metadata/page-text.json (all 153 components
-   and all 41 doc/index/app-theme pages) for both D1 metadata exports
+   and all 59 doc/index/gallery/app-theme pages) for both D1 metadata exports
    (scripts/lib/ui-metadata.mjs -> components.json, pages.json, contracts, twins, llms)
    and the VitePress site (site/lib/routes.mjs, site/pages/[route].paths.mjs,
    site/lib/agent-files.mjs). */
 
 import { z } from "zod";
+import { anchorFor } from "./anchors.mjs";
 import { readJson } from "./fs.mjs";
 
 export const PAGE_TEXT_PATH = "packages/ui/src/metadata/page-text.json";
@@ -32,9 +33,24 @@ export const componentPageTextFieldsSchema = (zod = z) => {
       do: zod.array(text),
       dont: zod.array(text),
     }).strict(),
+    // Numbered parts, or one note instead of them. Parts may mark **words** and `code`.
+    anatomy: zod.object({
+      parts: zod.array(text),
+      note: text.nullable(),
+    }).strict(),
+    examplesTitle: text,
     states: zod.array(text).min(1),
     related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
     change: text.nullable(),
+    a11y: zod.object({
+      keys: zod.array(zod.tuple([text, text])),
+      notes: zod.array(text),
+    }).strict(),
+    // For the few components that need it: a titled note after the import, and a second table under API.
+    usageNote: zod.object({ title: text, paragraphs: zod.array(text).min(1) }).strict().optional(),
+    // CSS variables a parent may set. Only the contract and the Markdown show it; the page does not (A344).
+    stylingHooks: text.optional(),
+    apiContract: zod.object({ title: text, rows: zod.array(zod.tuple([text, text])).min(1) }).strict().optional(),
   };
 };
 
@@ -110,6 +126,9 @@ export function validatePageText(raw) {
     if (comp.name.toLowerCase() !== key) {
       throw new Error(`page-text.json component ${key} mismatches name ${comp.name}`);
     }
+    if ((comp.anatomy.parts.length > 0) === (comp.anatomy.note !== null)) {
+      throw new Error(`page-text.json component ${key} needs either anatomy parts or an anatomy note`);
+    }
     for (const rel of comp.related) {
       if (!allIds.has(rel)) {
         throw new Error(`page-text.json component ${key} references unknown related id ${rel}`);
@@ -138,8 +157,27 @@ export function getComponentPageText(pageText, id) {
   if (!Object.hasOwn(pageText.components, key)) {
     throw new Error(`Missing page-text.json entry for component ${id}`);
   }
-  const { purpose, usage, onPhones, doAndDont, states, related, change } = pageText.components[key];
-  return { purpose, usage, onPhones, doAndDont, states, related, change };
+  const { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y, usageNote, stylingHooks, apiContract } = pageText.components[key];
+  return {
+    purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y,
+    ...(usageNote && { usageNote }),
+    ...(stylingHooks && { stylingHooks }),
+    ...(apiContract && { apiContract }),
+  };
+}
+
+export const A11Y_FALLBACK_NOTE = "Interactive children keep their keyboard controls and focus indicators.";
+
+/**
+ * Format component meta description per A148: exact approved purpose line +
+ * " <Name> for Vue 3.5 in @j3w1/ui." when the combined text stays under 155 characters.
+ */
+export function formatComponentMetaDescription(purpose, name) {
+  const base = String(purpose ?? "").trim();
+  const suffix = `${name} for Vue 3.5 in @j3w1/ui.`;
+  if (!base) return suffix;
+  const combined = `${base} ${suffix}`;
+  return combined.length < 155 ? combined : base;
 }
 
 export function getDocPageText(pageText, id) {
@@ -163,6 +201,11 @@ export function labelForId(pageText, id) {
   return id;
 }
 
+/** The component a gallery section shows, or null for a section of the combined scene. */
+export function componentForGallerySection(pageText, sectionId) {
+  return Object.values(pageText.components).find(({ id }) => anchorFor.gallerySample(id) === sectionId) ?? null;
+}
+
 function formatRelatedItem(id, { pageText, shippedIds, siteUrl }) {
   const label = labelForId(pageText, id);
   const isDocPage = Object.hasOwn(pageText.pages, id);
@@ -182,6 +225,10 @@ function formatRelatedItem(id, { pageText, shippedIds, siteUrl }) {
  */
 export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } = {}) {
   const usageLines = ["## Usage", "", item.usage, ""];
+  if (item.usageNote) {
+    usageLines.push(`### ${item.usageNote.title}`, "", ...item.usageNote.paragraphs.flatMap((paragraph) => [paragraph, ""]));
+  }
+  if (item.stylingHooks) usageLines.push("### Styling hooks", "", item.stylingHooks, "");
   if (item.doAndDont.do.length || item.doAndDont.dont.length) {
     usageLines.push("### Do and don't", "");
     for (const entry of item.doAndDont.do) usageLines.push(`- Do: ${entry}`);
@@ -189,6 +236,9 @@ export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } 
     usageLines.push("");
   }
   usageLines.push("### On phones", "", item.onPhones, "");
+  usageLines.push("### Anatomy", "");
+  if (item.anatomy.note) usageLines.push(item.anatomy.note, "");
+  else usageLines.push(...item.anatomy.parts.map((part, i) => `${i + 1}. ${part}`), "");
 
   const statesLines = [
     "## States",
@@ -212,7 +262,18 @@ export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } 
     ? ["## Change note", "", item.change, ""]
     : [];
 
-  return { usageLines, statesLines, relatedLines, changeLines };
+  const a11yKeys = Array.isArray(item.a11y?.keys) ? item.a11y.keys : [];
+  const a11yNotes = Array.isArray(item.a11y?.notes) ? item.a11y.notes : [];
+  const a11yLines = ["## Accessibility", ""];
+  if (a11yKeys.length) {
+    for (const [key, desc] of a11yKeys) a11yLines.push(`- \`${key}\` — ${desc}`);
+    a11yLines.push("");
+  } else if (!a11yNotes.length) {
+    a11yLines.push(A11Y_FALLBACK_NOTE, "");
+  }
+  for (const note of a11yNotes) a11yLines.push(note, "");
+
+  return { usageLines, statesLines, a11yLines, relatedLines, changeLines };
 }
 
 function escapeVitePressProse(text) {
@@ -235,14 +296,14 @@ function escapeVitePressProse(text) {
  * Deterministic Markdown renderer for any VitePress route (doc, index, app-theme, or component)
  * reading exclusively from page-text.json (zero duplicated text in site/).
  */
-export function renderRouteMarkdown(route, { pageText, portEntries = [], shippedIds = null } = {}) {
+export function renderRouteMarkdown(route, { pageText, portEntries = [], galleryEntries = [], shippedIds = null } = {}) {
   if (!pageText) {
     throw new Error("renderRouteMarkdown requires pageText from loadPageText()");
   }
 
   if (route.kind === "component") {
     const comp = getComponentPageText(pageText, route.id);
-    const { usageLines, statesLines, relatedLines, changeLines } = renderComponentTwinText(comp, {
+    const { usageLines, statesLines, a11yLines, relatedLines, changeLines } = renderComponentTwinText(comp, {
       pageText,
       shippedIds,
     });
@@ -267,8 +328,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
       ...statesLines.slice(2).map(escapeVitePressProse),
       "## Accessibility {#accessibility}",
       "",
-      `Follow keyboard and screen-reader rules in the \`${route.title}\` component contract.`,
-      "",
+      ...a11yLines.slice(2).map(escapeVitePressProse),
       "## API {#api}",
       "",
       `See \`exports/ui/contracts/${route.id}.json\` for the typed prop, slot, event, and method contract.`,
@@ -310,11 +370,22 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
         "- [App themes](/app-themes/)",
         "",
       );
+    } else if (route.id === "introduction" && entry.id === "principles") {
+      for (const { id, title } of getDocPageText(pageText, "principles").sections) {
+        lines.push(`- [${title}](/principles/#${id})`);
+      }
+      lines.push("");
     } else if (route.id === "app-themes" && entry.id === "supported-apps") {
       for (const portRoute of portEntries) {
         lines.push(`- [${portRoute.title}](${portRoute.path})`);
       }
       lines.push("");
+    } else if (route.id === "components" && entry.id === "live-specimens") {
+      for (const gallery of galleryEntries) lines.push(`- [${gallery.title}](${gallery.path})`);
+      lines.push("");
+    } else if (route.kind === "gallery") {
+      const component = componentForGallerySection(pageText, entry.id);
+      if (component) lines.push(`[Open the ${component.name} page](${routePathForId(component.id)})`, "");
     }
   }
 
@@ -331,7 +402,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], shipped
 
 /**
  * Build deterministic exports/ui/pages.json covering all 153 components' page text
- * and all 41 doc/index/app-theme pages (no timestamps, sorted keys).
+ * and all 59 doc/index/gallery/app-theme pages (no timestamps, sorted keys).
  * Only currently shipped components (present in shippedIds) advertise live docsUrl
  * and markdownUrl; unshipped components record shipped: false with null URLs so
  * pages.json never advertises 404 routes.

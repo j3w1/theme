@@ -34,9 +34,19 @@ const state = ref<"failed" | "ok">("failed");
 
 A failed row should offer a relevant retry action. Keep the time short and preserve the original record.
 
+### Do and don't
+
+- Do: Put the event first and its time at the end.
+- Don't: Do not let a status replace the name of the record.
+
 ### On phones
 
 Open row actions from the visible control when swiping is inconvenient.
+
+### Anatomy
+
+1. **Actor** and action describe the event.
+2. **Time** places the event in context.
 
 ## States
 
@@ -59,34 +69,34 @@ Shares the compact row layout (5 / 10 px padding, 8 px gaps, 1 px v5 line bottom
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | — |
-| `meta` | `string` | No | — |
-| `value` | `string \| number` | No | — |
-| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
-| `detail` | `string` | No | — |
-| `time` | `string` | No | — |
-| `count` | `number` | No | — |
-| `unread` | `boolean` | No | `false` |
-| `active` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `interactive` | `boolean` | No | `false` |
-| `href` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | — | Heading for the content. |
+| `meta` | `string` | No | — | Supporting information for the entry. |
+| `value` | `string \| number` | No | — | Current value to display. |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — | Current interaction or workflow state. |
+| `detail` | `string` | No | — | Secondary text for this record. |
+| `time` | `string` | No | — | Short time displayed with the entry. |
+| `count` | `number` | No | — | Number of associated items. |
+| `unread` | `boolean` | No | `false` | First unread entry or unread state. |
+| `active` | `boolean` | No | `false` | Current item or active state. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `interactive` | `boolean` | No | `false` | Enable selection and keyboard interaction. |
+| `href` | `string` | No | — | Make the row a link. Nested controls remain separate. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `leading` | — |
-| `default` | — |
-| `meta` | — |
-| `trailing` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `leading` | — | Provide custom leading content. |
+| `default` | — | Main content supplied by the caller. |
+| `meta` | — | Supporting information for the entry. |
+| `trailing` | — | Provide custom trailing content. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
 
@@ -113,6 +123,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
-- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)

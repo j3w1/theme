@@ -1,16 +1,57 @@
 <script setup lang="ts">
-// D2-early placeholder layout. Replaced by @j3w1/ui/docs (J3DocsLayout) after C6-02 lands.
-import { nextTick, onBeforeUnmount, onMounted, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { useData, useRoute, withBase } from "vitepress";
+import { J3Icon } from "@j3w1/ui";
+import { Layout as DocsLayout, type J3DocsPage } from "@j3w1/ui/docs/vitepress";
+import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
+import DocPageTemplate from "./components/DocPageTemplate.vue";
+import GalleryPage from "./components/GalleryPage.vue";
+import IntroductionPage from "./components/IntroductionPage.vue";
+import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 
-const { site, theme, page } = useData();
+interface DocsPage {
+  chrome: DocsChromeModel;
+  model: ComponentPageModel | DocPageModel | GalleryPageModel;
+  markdown: string;
+}
+
+const { theme, page } = useData();
 const route = useRoute();
+const docs = computed(() => (page.value as { docs?: DocsPage }).docs);
+const framed = computed<J3DocsPage | undefined>(() => {
+  if (!docs.value) return undefined;
+  const { chrome, model, markdown } = docs.value;
+  return {
+    id: chrome.routeId,
+    title: chrome.title,
+    lead: "purpose" in model ? model.purpose : model.description,
+    tab: chrome.activeTab,
+    breadcrumbs: chrome.breadcrumbs,
+    outline: chrome.outline,
+    previous: chrome.pager.previous,
+    next: chrome.pager.next,
+    markdown,
+    editHref: chrome.actions.editHref,
+    sourceHref: chrome.actions.sourceHref,
+    playground: chrome.actions.playgroundHref,
+    updated: chrome.updated,
+  };
+});
+const mainClass = computed(() => {
+  if (docs.value && "groups" in docs.value.model) return "docs-main--gallery";
+  return docs.value?.chrome.routeId === "home" ? "docs-main--home" : undefined;
+});
+const frame = useTemplateRef<{ updateWide(): void }>("frame");
+
+// The graph gallery page has a second view that takes the whole width. Its address is #crown.
+const showsCrown = () => docs.value?.chrome.routeId === "gallery-graph" && window.location.hash === "#crown";
 
 const translateLegacyHash = () => {
   if (typeof window === "undefined") return;
   if (page.value.isNotFound) return;
-  applyLegacyHashTranslation(theme.value?.routeIndex);
+  // The old address of the full-width view, typed on its own page, becomes #crown without a navigation.
+  if (applyLegacyHashTranslation(theme.value?.routeIndex)?.samePage) frame.value?.updateWide();
 };
 
 onMounted(() => {
@@ -19,9 +60,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if (typeof window !== "undefined") {
-    window.removeEventListener("hashchange", translateLegacyHash);
-  }
+  if (typeof window !== "undefined") window.removeEventListener("hashchange", translateLegacyHash);
 });
 
 watch(
@@ -33,62 +72,42 @@ watch(
 </script>
 
 <template>
-  <div class="j3-docs-placeholder">
-    <a class="j3-placeholder-skip" href="#main">Skip to content</a>
-    <header class="j3-placeholder-header">
-      <a class="j3-placeholder-brand" :href="withBase('/')">{{ site.title }}</a>
-      <nav aria-label="Primary sections" class="j3-placeholder-nav">
-        <a
-          v-for="tab in theme.tabs ?? []"
-          :key="tab.id"
-          class="j3-placeholder-link"
-          :href="withBase(tab.path)"
-        >
-          {{ tab.label }}
-        </a>
+  <DocsLayout
+    ref="frame"
+    :page="framed"
+    :wide="showsCrown"
+    :main-class="mainClass"
+  >
+    <template #mark="{ page: { id } }">
+      <J3Icon v-if="id === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />
+    </template>
+    <template #default="{ wide }">
+      <template v-if="docs">
+        <ComponentPageTemplate
+          v-if="'purpose' in docs.model"
+          :key="docs.model.id"
+          :model="docs.model"
+          :markdown-text="docs.markdown"
+        />
+        <GalleryPage v-else-if="'groups' in docs.model" :key="docs.model.id" :model="docs.model" :crown="wide" />
+        <IntroductionPage v-else-if="docs.model.id === 'introduction'" :model="docs.model" />
+        <DocPageTemplate v-else :model="docs.model" />
+      </template>
+    </template>
+    <template #not-found>
+      <h1 id="not-found-title" tabindex="-1">Page not found</h1>
+      <p class="docs-not-found-copy">
+        The page you requested does not exist at this address. It may have moved in the v5
+        documentation or the bookmark may be out of date.
+      </p>
+      <nav aria-label="Recovery links" class="docs-not-found-nav">
+        <ul>
+          <li><a :href="withBase('/')">Home</a></li>
+          <li><a :href="withBase('/introduction/')">Introduction</a></li>
+          <li><a :href="withBase('/components/')">Components</a></li>
+          <li><a :href="withBase('/tokens/')">Token reference</a></li>
+        </ul>
       </nav>
-    </header>
-    <main id="main" class="j3-placeholder-main" :data-route="page.relativePath">
-      <section v-if="page.isNotFound" class="j3-not-found" aria-labelledby="not-found-title">
-        <h1 id="not-found-title">Page not found</h1>
-        <p class="j3-not-found-copy">
-          The page you requested does not exist at this address. It may have moved in the v5
-          documentation or the bookmark may be out of date.
-        </p>
-        <nav aria-label="Recovery links" class="j3-not-found-nav">
-          <ul>
-            <li><a :href="withBase('/')">Home</a></li>
-            <li><a :href="withBase('/introduction/')">Introduction</a></li>
-            <li><a :href="withBase('/components/')">Components</a></li>
-            <li><a :href="withBase('/tokens/')">Token reference</a></li>
-          </ul>
-        </nav>
-      </section>
-      <Content v-else />
-    </main>
-  </div>
+    </template>
+  </DocsLayout>
 </template>
-
-<style scoped>
-.j3-not-found {
-  display: grid;
-  gap: var(--space-12);
-  padding: var(--space-16);
-  border: 1px solid var(--color-border-default);
-  background: var(--color-surface-default);
-}
-
-.j3-not-found-copy {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.j3-not-found-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-12);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-</style>

@@ -11,16 +11,28 @@ Let the reader resize a list beside its detail view.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Splitter } from "@j3w1/ui";
+import { J3Splitter, J3Stack, J3Text } from "@j3w1/ui";
 
 // The first pane's share of the width, in percent.
-const split = ref(45);
+const split = ref(38);
 </script>
 
 <template>
-  <J3Splitter v-model="split" label="Resize order list" :min="25" :max="70" stack>
-    <template #first>Order 14</template>
-    <template #second>18 labels · Dispatch today ({{ split }} %)</template>
+  <J3Splitter v-model="split" label="Resize explorer" :min="10" :max="80">
+    <template #first>
+      <J3Stack :padding="8">
+        <J3Text kind="strong" text="Explorer" />
+        <J3Text text="tokens.css" />
+        <J3Text text="styles.css" />
+        <J3Text text="J3Button.vue" />
+      </J3Stack>
+    </template>
+    <template #second>
+      <J3Stack :padding="8">
+        <J3Text kind="strong" text="Editor" />
+        <J3Text :text="`Left pane · ${split}%`" />
+      </J3Stack>
+    </template>
   </J3Splitter>
 </template>
 ```
@@ -37,6 +49,11 @@ Use Left and Right on the separator. The model is a percentage. Enable stack whe
 ### On phones
 
 Drag the divider horizontally. A vertical swipe still scrolls the page.
+
+### Anatomy
+
+1. **Grip** moves the boundary between panes.
+2. **Arrow** keys adjust the split without dragging.
 
 ## States
 
@@ -59,23 +76,23 @@ The divider is a vertical separator named by label (default "Resize panels") wit
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `number` | No | `42` |
-| `min` | `number` | No | `15` |
-| `max` | `number` | No | `85` |
-| `label` | `string` | No | — |
-| `stack` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | `42` | Parent value for modelValue. |
+| `min` | `number` | No | `15` | Lower bound of the control. |
+| `max` | `number` | No | `85` | Upper bound of the control. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `stack` | `boolean` | No | `false` | Stack content on narrow screens. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `first` | — |
-| `second` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `first` | — | Provide custom first content. |
+| `second` | — | Provide custom second content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: number` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: number` | Write the new value to modelValue. |
 
 ## Tokens
 
@@ -95,3 +112,8 @@ Import from `@j3w1/ui`.
 - [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
 - [J3Page](https://j3w1.github.io/theme/components/j3page/)
 - [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
+- [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
+- [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
+- [J3Grid](https://j3w1.github.io/theme/components/j3grid/)

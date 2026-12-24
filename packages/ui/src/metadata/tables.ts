@@ -4,6 +4,7 @@ import type { J3ChoiceItem, J3ChoiceValue } from "../primitives/options";
 import type { ComponentMetadata } from "./component";
 import type { J3MoneyKind } from "./money";
 import type { J3TabsItem } from "./tabs";
+import type { J3VirtualListAlign } from "./virtual-list.ts";
 
 // J3Table (C3 row 12), J3DataTable (C3 row 13) and J3FilterBar (C3 row 14):
 // Data display > Tables, ported from frozen v1.38 data.js:1-96 and layout.js:109-112.
@@ -143,6 +144,9 @@ export const tableMetadata = {
 } satisfies ComponentMetadata<J3TableProps, J3TableSlots, J3TableEvents>;
 
 export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
+  /** Property holding each row's unique ID (reads `"id"` when omitted). Row windowing needs it to be set explicitly.
+   * A row without an ID is known by its object, so a new object is a new row, without the old tick or unsaved edit. */
+  rowKey?: string;
   /** Controlled active sort state (`v-model:sort`). */
   sort?: J3TableSort;
   /** Controlled selected row keys (`v-model:selected`). */
@@ -159,6 +163,15 @@ export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
   pageSize?: number;
   /** Label for the default bulk action button (defaults to `"Apply to selection"`). */
   bulkLabel?: string;
+  /** Row windowing: automatic above 200 displayed rows, `true` for any count, `false` for never. Only read-only tables
+   * with an explicit `rowKey` and unique IDs are windowed; every other table renders all rows, even with `true`. */
+  virtual?: boolean;
+  /** Maximum height of a windowed table's scroll region in pixels (default 360). */
+  height?: number;
+  /** Row height estimate in pixels, used on the server and until a row is measured. */
+  rowHeight?: number;
+  /** Extra rows rendered above and below the visible window (default 4). */
+  overscan?: number;
 }
 
 export interface J3DataTableEvents {
@@ -183,8 +196,31 @@ export interface J3DataTableSlots {
   actions?(): unknown;
 }
 
+export interface J3DataTableMethods {
+  measure(): void;
+  scrollToIndex(index: number, align?: J3VirtualListAlign): void;
+}
+
+/** Row windowing geometry (Analyst A57); none of these is a colour. */
+export const DATA_TABLE_WINDOW = {
+  /** Windowing starts strictly above this many displayed rows. */
+  threshold: 200,
+  /** Row height estimate in pixels: an 18 px line plus 12 px padding. */
+  rowHeight: 30,
+  /** Row height estimate in pixels with selection checkboxes: a 24 px control plus 12 px padding. */
+  selectableRowHeight: 36,
+  /** Rows rendered beyond each edge of the visible window. */
+  overscan: 4,
+  /** Default scroll region height in pixels. */
+  viewport: 360,
+  /** J3Table draws zebra stripes from this many rows. */
+  zebraFrom: 6,
+} as const;
+
 export const dataTableDefaults = {
   ...tableDefaults,
+  // Left undefined so the table can tell an ID source the application named from the "id" fallback.
+  rowKey: undefined,
   sort: undefined,
   selectRows: false,
   filterable: false,
@@ -192,6 +228,10 @@ export const dataTableDefaults = {
   query: undefined,
   pageSize: undefined,
   bulkLabel: undefined,
+  virtual: undefined,
+  height: undefined,
+  rowHeight: undefined,
+  overscan: undefined,
 } as const satisfies Partial<J3DataTableProps>;
 
 export const dataTableMetadata = {
@@ -200,7 +240,7 @@ export const dataTableMetadata = {
     columns: { required: false, type: "readonly J3TableColumn[]" },
     columnSet: { required: false, type: "readonly J3TableRow[]" },
     rows: { required: false, type: "readonly J3TableRow[]" },
-    rowKey: { required: false, type: "string", default: dataTableDefaults.rowKey },
+    rowKey: { required: false, type: "string" },
     label: { required: false, type: "string" },
     empty: { required: false, type: "string" },
     loading: { required: false, type: "boolean", default: dataTableDefaults.loading },
@@ -214,6 +254,10 @@ export const dataTableMetadata = {
     query: { required: false, type: "string" },
     pageSize: { required: false, type: "number" },
     bulkLabel: { required: false, type: "string" },
+    virtual: { required: false, type: "boolean" },
+    height: { required: false, type: "number" },
+    rowHeight: { required: false, type: "number" },
+    overscan: { required: false, type: "number" },
     selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: {
@@ -230,8 +274,11 @@ export const dataTableMetadata = {
     bulk: { payload: ["selected: J3TableRowKey[]"] },
     retry: { payload: [] },
   },
-  methods: {},
-} satisfies ComponentMetadata<J3DataTableProps, J3DataTableSlots, J3DataTableEvents>;
+  methods: {
+    measure: { parameters: [], returns: "void" },
+    scrollToIndex: { parameters: ["index: number", 'align?: "start" | "center" | "end" | "nearest"'], returns: "void" },
+  },
+} satisfies ComponentMetadata<J3DataTableProps, J3DataTableSlots, J3DataTableEvents, J3DataTableMethods>;
 
 export interface J3FilterBarProps {
   /** Controlled search query (`v-model`). */
@@ -302,9 +349,21 @@ export const TABLE_NEUTRAL_MONEY_KINDS: ReadonlySet<string> = new Set([
 
 export const SELECT_COLUMN_KEY = "__selected";
 
+/** The part of a windowed table's rows that J3Table renders; indexes count every displayed row. */
+export interface J3TableRowWindow {
+  rows: readonly { row: J3TableRow; index: number; pinned: boolean }[];
+  topSpacer: number;
+  bottomSpacer: number;
+  rowCount: number;
+  headerRows: number;
+}
+
 export interface J3DataTableBridge {
   rows: readonly J3TableRow[];
   rowKeys: readonly J3TableRowKey[];
+  /** Follows a row without an ID when it moves; never handed to a different row. */
+  renderKeys: readonly PropertyKey[];
+  windowFor(rows: readonly J3TableRow[]): J3TableRowWindow | undefined;
 }
 
 /** Module-internal bridge letting J3DataTable supply stable source row keys to J3Table without extra public props. */
@@ -324,6 +383,29 @@ export function tableColumnKey(column: J3TableColumn): string {
   const obj = tableColumnObject(column);
   if (obj) return obj.key ?? obj.value ?? obj.id ?? tableColumnLabel(obj);
   return String(column ?? "");
+}
+
+/**
+ * Render keys that follow a column when it moves, is renamed, or another column on the same field joins or leaves.
+ * Call once per table: columns are matched to the previous list by field and label, then by field alone.
+ */
+export function tableColumnTracker(): (columns: readonly J3TableColumn[]) => string[] {
+  let last: { key: string; label: string; id: string }[] = [];
+  let count = 0;
+  return (columns) => {
+    const free = [...last];
+    const next = columns.map((column) => ({ key: tableColumnKey(column), label: tableColumnLabel(column), id: "" }));
+    for (const byLabel of [true, false]) {
+      for (const column of next) {
+        if (column.id) continue;
+        const at = free.findIndex((old) => old.key === column.key && (!byLabel || old.label === column.label));
+        if (at >= 0) column.id = free.splice(at, 1)[0]!.id;
+      }
+    }
+    for (const column of next) column.id ||= `${column.key}-${count++}`;
+    last = next;
+    return next.map((column) => column.id);
+  };
 }
 
 export function tableColumnWidth(column: J3TableColumn): { width: string } | undefined {
@@ -372,16 +454,87 @@ export function resolveTableMoneyKind(column: J3TableColumn, row: J3TableRow): J
   return (direction || moneyKind || rowKind || colKind) as J3MoneyKind | undefined;
 }
 
-/** Builds visible page numbers and ellipsis gaps matching v1.38 navigation.js:334. */
-export function paginationTokens(current: number, pages: number): Array<number | "…"> {
-  const nums = [...new Set([1, Math.max(2, current - 1), current, current + 1, pages])]
-    .filter((n) => n >= 1 && n <= pages)
-    .sort((a, b) => a - b);
-  const out: Array<number | "…"> = [];
-  for (let i = 0; i < nums.length; i += 1) {
-    const n = nums[i]!;
-    if (i > 0 && n - nums[i - 1]! > 1) out.push("…");
-    out.push(n);
-  }
-  return out;
+export interface DataTableWindowInput {
+  count: number;
+  rowHeight: number;
+  /** The top of each row and, last, the total height. Without it every row is `rowHeight` tall. */
+  tops?: readonly number[];
+  overscan: number;
+  offset: number;
+  viewport: number;
+}
+
+/** A positive pixel row height; anything else gives `fallback`. */
+export function tableWindowRowHeight(value: number | undefined, fallback: number = DATA_TABLE_WINDOW.rowHeight): number {
+  return value !== undefined && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** A whole, non-negative overscan; anything else gives the default. */
+export function tableWindowOverscan(value: number | undefined): number {
+  return value !== undefined && Number.isFinite(value) && value >= 0 ? Math.floor(value) : DATA_TABLE_WINDOW.overscan;
+}
+
+type RowGeometry = Pick<DataTableWindowInput, "count" | "rowHeight" | "tops">;
+
+/** The top of each row and, last, the total height. `heightOf` gives a row that is not `rowHeight` tall. */
+export function tableRowTops(count: number, rowHeight: number, heightOf?: (index: number) => number | undefined): number[] {
+  // Equal rows stay exact multiples of the height; only the differences add up.
+  let extra = 0;
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const top = i * rowHeight + extra;
+    extra += (heightOf?.(i) ?? rowHeight) - rowHeight;
+    return top;
+  });
+}
+
+const topsOf = ({ count, rowHeight, tops }: RowGeometry) => tops ?? tableRowTops(count, rowHeight);
+
+/** The first row that starts below `offset`, or the row count. */
+const rowBelow = (tops: readonly number[], offset: number) => {
+  const row = tops.findIndex((top) => top > offset);
+  return row < 0 ? tops.length - 1 : row;
+};
+
+/** The row at `offset`. */
+export const tableRowAt = (tops: readonly number[], offset: number) => Math.max(0, rowBelow(tops, offset) - 1);
+
+// Tops that differ by less than this are rounding.
+const ROUNDING = 0.01;
+
+/** The rows to render, `[start, end)`, and the heights of the spacer rows that stand in for the rest. */
+export function computeTableWindow({ overscan, offset, viewport, ...rows }: DataTableWindowInput) {
+  const { count } = rows;
+  const tops = topsOf(rows);
+  const totalHeight = tops[count]!;
+  const top = Math.min(Math.max(0, offset), Math.max(0, totalHeight - viewport));
+  const last = Math.min(count, rowBelow(tops, top + viewport - ROUNDING) + overscan);
+  // J3Table needs six rows in the DOM to draw stripes instead of dividers.
+  const start = Math.max(0, Math.min(tableRowAt(tops, top) - overscan, last - DATA_TABLE_WINDOW.zebraFrom));
+  const end = Math.max(last, Math.min(count, start + DATA_TABLE_WINDOW.zebraFrom));
+  return { start, end, topSpacer: tops[start]!, bottomSpacer: totalHeight - tops[end]!, totalHeight };
+}
+
+/** The row `distance` pixels below row `index`, or above it when negative; always at least one row away. */
+export function tableRowPage(index: number, distance: number, rows: RowGeometry): number {
+  const tops = topsOf(rows);
+  const to = tops[index]! + distance;
+  return distance > 0
+    ? Math.max(index + 1, tableRowAt(tops, to + ROUNDING))
+    : Math.min(index - 1, rowBelow(tops, to - ROUNDING));
+}
+
+/** The scroll offset that shows row `index` with the given alignment, clamped to the table. */
+export function tableRowIndexOffset(index: number, align: J3VirtualListAlign, input: Omit<DataTableWindowInput, "overscan">): number {
+  const { count, offset, viewport } = input;
+  if (!count) return 0;
+  const tops = topsOf(input);
+  const row = Math.min(count - 1, Math.max(0, Number.isFinite(index) ? Math.trunc(index) : 0));
+  const top = tops[row]!;
+  const bottom = tops[row + 1]! - viewport;
+  const to = align === "center" ? (top + bottom) / 2
+    : align === "end" ? bottom
+      // A row taller than the view shows its start.
+      : align === "nearest" ? Math.min(top, Math.max(offset, bottom))
+        : top;
+  return Math.min(Math.max(0, tops[count]! - viewport), Math.max(0, to));
 }

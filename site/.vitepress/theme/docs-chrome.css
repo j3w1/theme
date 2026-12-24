@@ -1,0 +1,381 @@
+/* Styles of this site's own page templates; the page frame's are in packages/ui/src/docs/vitepress.css.
+   Never targets any @j3w1/ui component class, never uses literal colour values, and never
+   overrides :root font-size. */
+
+/* Home: v1.38 keeps 12 px above the breadcrumb. Its mark, 51 x 56 px, starts level with the title and has the title and
+   lead beside it; on touch screens the lead goes below it. */
+.docs-main--home {
+  padding-top: var(--v5-size-space-12);
+}
+
+.docs-hero-mark {
+  display: block;
+  float: inline-start;
+  margin-top: var(--v5-size-space-6);
+  margin-inline-end: var(--v5-size-space-16);
+}
+
+@media (pointer: coarse) {
+  .docs-main--home .docs-lead {
+    clear: both;
+  }
+}
+
+/* Page body sections. */
+.docs-component-body,
+.docs-page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.docs-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
+  scroll-margin-top: var(--v5-size-space-12);
+}
+
+.docs-section > :is(h2, p, ul) {
+  margin: 0;
+}
+
+.docs-section > :is(p, ul),
+.docs-phone-note > p {
+  max-width: var(--measure);
+}
+
+.docs-section > h2 {
+  scroll-margin-top: var(--v5-size-space-12);
+}
+
+.docs-phone-note {
+  display: grid;
+  gap: var(--v5-size-space-6);
+  margin-top: var(--v5-size-space-4);
+}
+
+.docs-phone-note strong {
+  color: var(--color-v5-heading);
+}
+
+.docs-anatomy > h3 {
+  margin: 0;
+}
+
+.docs-section > h3 {
+  margin: 0 0 calc(-1 * var(--v5-size-space-4));
+}
+
+/* A heading further down a component page's section stands 12 px lower than one directly under the section title. */
+.docs-component-body > .docs-section > :not(h2) + h3 {
+  margin-top: var(--v5-size-space-12);
+}
+
+.docs-anatomy {
+  display: grid;
+  gap: var(--v5-size-space-8);
+  margin-top: var(--v5-size-space-12);
+}
+
+/* v1.38 lets this note use the whole column; only the text directly in a section keeps the reading width. */
+.docs-anatomy > p {
+  max-width: none;
+  margin: 0;
+}
+
+.docs-anatomy-list {
+  display: grid;
+  gap: var(--v5-size-space-6);
+  max-width: var(--measure);
+  margin: 0;
+  padding-inline-start: var(--v5-size-space-24);
+}
+
+.docs-anatomy-drawn {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--v5-size-space-16);
+  align-items: start;
+}
+
+.docs-anatomy-figure {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+}
+
+.docs-anatomy-focus {
+  outline: var(--v5-size-hair) solid var(--color-v5-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .docs-anatomy-drawn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The article's prose spacing would add to the list's own gap. */
+.docs-anatomy-list > li {
+  margin: 0;
+}
+
+.docs-anatomy-list b {
+  color: var(--color-v5-rose);
+}
+
+/* Live content of the Examples and States sections. */
+.docs-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-primary);
+}
+
+/* The box's gap already spaces a small heading, and a button of its own keeps its width. The headings that kit
+   components draw themselves (with a class, or in a drawn document's section) keep their own spacing. */
+.docs-case h4:not([class], section > h4) {
+  margin: 0;
+}
+
+.docs-case > button {
+  justify-self: start;
+  max-width: 100%;
+}
+
+/* v1.38's tighter boxes on phones; its labelled States grid keeps 12 px. Touch screens keep the 12 px around the main
+   example. */
+@media (max-width: 580px) {
+  .docs-case--states:not(:has(.docs-state-grid)) {
+    padding: var(--v5-size-space-10);
+  }
+}
+
+@media (max-width: 600px) and (not (pointer: coarse)) {
+  div.docs-example-live {
+    padding: var(--v5-size-space-8);
+  }
+}
+
+.docs-states-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-8);
+  padding: 0;
+  margin: var(--v5-size-space-8) 0 0;
+  list-style: none;
+}
+
+.docs-state-item {
+  padding: var(--v5-size-space-2) var(--v5-size-space-8);
+  border: 1px solid var(--color-v5-line);
+  font-size: var(--v5-type-font-ui);
+  color: var(--color-v5-text);
+}
+
+.docs-key-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
+  gap: var(--v5-size-space-12);
+  padding: 9px 0;
+  font-size: var(--v5-type-font-ui);
+}
+
+@media (max-width: 800px) {
+  .docs-key-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+  }
+}
+
+.docs-key-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-4);
+}
+
+.docs-related-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-8) var(--v5-size-space-16);
+  line-height: var(--v5-size-space-24);
+}
+
+.docs-related-list > a {
+  font-size: 0.97em;
+}
+
+.docs-related-list > a,
+.docs-related-guides > a {
+  padding-block: 0;
+}
+
+.docs-related-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-12);
+}
+
+/* Lists of links with icons, such as the gallery pages on the components index. */
+.docs-icon-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0 var(--v5-size-space-24);
+}
+
+.docs-icon-links > a {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: 7px var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
+  font-size: var(--v5-type-font-ui);
+  text-decoration: none;
+}
+
+.docs-icon-links > a > :last-child {
+  margin-left: auto;
+}
+
+/* Example gallery pages. */
+@media screen {
+  .docs-main--gallery {
+    max-width: 960px;
+  }
+}
+
+/* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
+.docs-gallery-body {
+  gap: 26px;
+  margin-top: calc(-1 * var(--v5-size-space-16));
+}
+
+/* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */
+.docs-gallery-body > .docs-section > h2 {
+  padding-bottom: var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
+}
+
+.docs-gallery-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--v5-size-space-8);
+}
+
+/* The link to the graph page's second view stands directly under the picker, and the first sample 18 px lower than on
+   other pages. The link's grid row is already 0 px high, so the last 8 px come off the sample's own margin. */
+.docs-gallery-second-view {
+  margin-top: -26px;
+  font-size: var(--v5-type-font-ui);
+  line-height: 18px;
+}
+
+.docs-gallery-second-view > p {
+  font: inherit;
+}
+
+.docs-gallery-second-view + .docs-section {
+  margin-top: calc(-1 * var(--v5-size-space-8));
+}
+
+.docs-gallery-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v5-size-space-8);
+  position: relative;
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-primary);
+  background: var(--color-v5-canvas);
+  font-size: var(--v5-type-font-panel);
+  line-height: 18px;
+}
+
+/* Room above the J3Tooltip sample, so that its tooltip does not cover the heading. */
+.docs-gallery-live.docs-tip-room:not(.docs-gallery-live--scene),
+.docs-example-live.docs-tip-room {
+  padding-top: 48px;
+}
+
+/* v1.38 keeps the stacked bar's frame narrow. */
+.docs-narrow-frame {
+  max-width: 560px;
+}
+
+/* A single control keeps its own width; panels, lists and tables fill the frame. */
+.docs-gallery-live > :is(a, button, kbd, span, svg) {
+  justify-self: start;
+}
+
+/* Each part of the combined scene draws its own frames. */
+.docs-gallery-live--scene {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.docs-gallery-api {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: var(--v5-size-space-6) var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
+  border-top: 0;
+  background: var(--color-v5-surface);
+  font-size: var(--v5-type-font-caption);
+  line-height: 18px;
+}
+
+@media (pointer: coarse) {
+  .docs-gallery-api {
+    gap: var(--v5-size-space-12);
+  }
+}
+
+.docs-gallery-api > small {
+  color: var(--color-v5-muted);
+  font-size: inherit;
+  letter-spacing: 1px;
+}
+
+.docs-gallery-api > a {
+  color: var(--color-v5-bright);
+  text-decoration: none;
+}
+
+.docs-gallery-api > a:hover {
+  color: var(--color-v5-heading);
+}
+
+.docs-gallery-open {
+  margin-left: auto;
+}
+
+/* v1.38 sets the note 8 px under the API line, closer than the 12 px between other parts of a section. */
+.docs-section > .docs-gallery-note {
+  margin: calc(-1 * var(--v5-size-space-4)) 0 0;
+  color: var(--color-v5-muted);
+  font-size: calc(0.923077rem * 0.8125);
+  line-height: 18px;
+}
+
+@media (max-width: 580px) {
+  .docs-gallery-live:not(.docs-gallery-live--scene) {
+    padding: var(--v5-size-space-10);
+  }
+
+  .docs-gallery-nav > * {
+    flex-basis: 100%;
+  }
+}
+
+@media print {
+  .docs-prose #related {
+    break-inside: avoid;
+  }
+}

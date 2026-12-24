@@ -18,6 +18,7 @@ import {
   inject,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   provide,
   ref,
   useAttrs,
@@ -64,7 +65,7 @@ onBeforeUnmount(() => {
 });
 const isRangePrimary = computed(() => Boolean(inRange?.active.value && inRange.primaryToken.value === rangeSelf));
 
-const rawField = useField();
+const rawField = useField({ share: true });
 const field = computed(() => (isRangeChild.value ? null : rawField?.value ?? null));
 const fieldsetDisabled = useFieldsetDisabled();
 
@@ -261,7 +262,8 @@ const allOptions = computed<ResolvedOption[]>(() => {
 
 const query = ref("");
 const hi = ref(-1);
-const open = ref(false);
+// In the docs' specimen mode the list starts open; J3Popover draws it in place.
+const open = ref(inject<boolean>("j3-specimen", false));
 const popEl = ref<HTMLElement | null>(null);
 const filterPointerFocus = ref(false);
 
@@ -350,6 +352,10 @@ watch(
   },
   { flush: "post" },
 );
+
+onMounted(() => {
+  if (open.value) scrollSelected();
+});
 
 watch(
   () => model.value,
@@ -571,6 +577,7 @@ function updateEnd(value: string): void {
           <div class="j3-time-filter-wrap">
             <input
               type="text"
+              enterkeyhint="done"
               :class="['j3-time-filter', { 'j3-time-filter--pointer': filterPointerFocus }]"
               :value="query"
               :placeholder="mode === 'duration' ? 'Filter duration…' : 'Jump (22, 10p)…'"

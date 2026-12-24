@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3dosanddonts",
+    "name": "J3DosAndDonts",
+    "import": "@j3w1/ui/docs",
+    "group": "Docs kit > Page content",
+    "props": {
+      "good": {
+        "type": "string",
+        "required": false,
+        "description": "Recommended practice."
+      },
+      "bad": {
+        "type": "string",
+        "required": false,
+        "description": "Mistake to avoid."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {},
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-danger",
+      "--color-v5-green",
+      "--color-v5-line",
+      "--color-v5-text",
+      "--v5-size-hair",
+      "--v5-size-space-12",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-mono"
+    ],
+    "purpose": "Show one useful practice and one common mistake.",
+    "usage": "Use specific advice that a reader can apply immediately.",
+    "onPhones": "The pair becomes one column when both examples cannot fit side by side.",
+    "doAndDont": {
+      "do": [
+        "Use specific advice that a reader can apply immediately."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
+    },
+    "anatomy": {
+      "parts": [],
+      "note": "A labelled pair gives a concrete action and explains what to avoid."
+    },
+    "examplesTitle": "In context",
+    "states": [
+      "Paired guidance"
+    ],
+    "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
+    "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+    "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose auto-fit two-column grid (min 295 px per card, 12 px gap, stacking cleanly on narrow screens) pairing two 1 px v5 line bordered cards with no fill and 8 px padding: \"✓ Do\" headed in v5 green and \"× Don’t\" headed in v5 danger, each paired with body copy in v5 text. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3dosanddonts/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3dosanddonts.md"
+  }
+}

@@ -61,7 +61,8 @@
     line-height: calc(1.384615rem * 0.8125);
   }
   /* Paragraphs, lists, quotes, tables, code and callouts follow each other 12 px apart. Ruling A23: a component placed
-     in the prose is never styled by it, neither its root margin nor its internals. A kit component root carries
+     in the prose is never styled by it, neither its root margin nor its internals, except the outer margin of J3Code
+     and J3Callout (A294, below). A kit component root carries
      data-j3-cmp; J3Button and J3CopyButton carry none, so they are named by their classes. The prose's own Markdown
      tables (.j3-prose-table) and Markdown fenced code blocks (.j3-prose-code) join the 12 px prose flow rhythm; the
      @scope below still stops at J3Code to preserve slotted J3Code styles. The v-j3-selectable directive marks plain
@@ -70,6 +71,14 @@
   .j3-prose > * + :is(.j3-prose-table, .j3-prose-code) { margin-block-start: var(--_j3-prose-flow); }
   .j3-prose > :first-child:not([data-j3-cmp], .j3-button, .j3-copy-button),
   .j3-prose > :first-child:is(.j3-prose-table, .j3-prose-code) { margin-block-start: 0; }
+  /* The one exception to A23 (A294): a J3Code block placed in the slot takes v1.38's 14 px above and below, and a
+     J3Callout the 12 px flow above it. Only this outer margin; nothing inside them changes. Neighbouring margins
+     collapse, so the larger gap wins, and the prose adds none above its first child or below its last. A callout is
+     itself a J3Prose whose grid gap already spaces its content, so it is left out. */
+  .j3-prose:not(.j3-callout) > .j3-code:not(.j3-code--inline, .j3-prose-code) { margin-block: 14px; }
+  .j3-prose:not(.j3-callout) > .j3-code:not(.j3-code--inline, .j3-prose-code):first-child { margin-block-start: 0; }
+  .j3-prose:not(.j3-callout) > .j3-code:not(.j3-code--inline, .j3-prose-code):last-child { margin-block-end: 0; }
+  .j3-prose:not(.j3-callout) > * + .j3-callout { margin-block-start: var(--_j3-prose-flow); }
 
   /* A29 applies to the Markdown renderer's fence bar, never an arbitrary slotted J3Code. */
   @media (1.25dppx <= resolution < 2dppx) {
@@ -225,7 +234,10 @@
       text-decoration: none;
       outline: 0;
     }
-    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):is(:hover, :focus) { --_j3-prose-ink: var(--_j3-prose-link); }
+    :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):focus { --_j3-prose-ink: var(--_j3-prose-link); }
+    @media (hover: hover) {
+      :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):hover { --_j3-prose-ink: var(--_j3-prose-link); }
+    }
     :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):active { opacity: 0.8; }
     :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]):focus-visible {
       outline: var(--_j3-prose-ring) solid var(--_j3-prose-focus);
@@ -282,7 +294,13 @@
         color: LinkText;
         line-height: 1;
       }
-      :scope.j3-prose a[href]:is(.j3-prose-link, [class~="external"], :not([class]), [class="j3-selectable"]) { --_j3-prose-ink: LinkText; }
+      /* Forced colours drop gradients, so the strip becomes a real underline in LinkText. */
+      :scope.j3-prose :is(a[href]:is([class~="external"], :not([class]), [class="j3-selectable"]), .j3-prose-ink) {
+        background-image: none;
+        text-decoration: underline LinkText;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.24em;
+      }
       :scope.j3-prose code:not(pre code)[data-copy-chip]:focus-visible { outline-color: Highlight; }
     }
     /* Tables (rule table lines): ui text, one header line, hairlines between short bodies, zebra from 6 rows. */

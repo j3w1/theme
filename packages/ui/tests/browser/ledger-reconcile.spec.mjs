@@ -384,3 +384,116 @@ test(
     }
   },
 );
+
+test(
+  "J3Ledger evidence link draws the shared painted underline only while pressed",
+  verification({
+    component: "j3ledger", category: "appearance",
+    states: ["rest", "hover", "pressed", "forced-colors"], variants: ["evidence"],
+    note: "Chromium computed style (#723): no line at rest or on hover, as in v1.38; pressed, a one-pixel painted line in the link colour without text decoration or layout shift; a real underline in forced colours.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const evidence = root.locator("#lg-grouped .j3-ledger-ev").first(), ink = evidence.locator(".j3-link-ink");
+    const row = root.locator("#lg-grouped .j3-ledger-row").first();
+    const look = () => styleOf(ink, ["text-decoration-line", "background-image"]);
+    const none = { "text-decoration-line": "none", "background-image": "none" };
+    const height = () => row.evaluate((el) => el.getBoundingClientRect().height);
+    const width = () => evidence.evaluate((el) => el.getBoundingClientRect().width);
+    const size = [await height(), await width()];
+    expect(await look()).toEqual(none);
+    await evidence.hover();
+    expect(await look()).toEqual(none);
+    await page.mouse.down();
+    await expect(evidence).toHaveCSS("text-decoration-line", "none");
+    expect(await look()).toEqual({
+      "text-decoration-line": "none",
+      "background-image": `linear-gradient(${V5.accent} 0px, ${V5.accent} 1px, rgba(0, 0, 0, 0) 1px)`,
+    });
+    expect([await height(), await width()]).toEqual(size);
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await look()).toEqual({ "text-decoration-line": "underline", "background-image": "none" });
+    await page.mouse.up();
+  },
+);
+
+test(
+  "A wrapped J3Ledger evidence link is underlined on each line while pressed",
+  verification({
+    component: "j3ledger", category: "appearance",
+    states: ["rest", "pressed"], variants: ["evidence", "link", "wrapped"],
+    note: "Chromium computed style and line boxes (#723): a long evidence label with evidenceHref wraps in a 260 px ledger; pressed, its inline ink repeats the painted line in every line box and moves nothing.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const evidence = root.locator("#lg-link a.j3-ledger-ev"), ink = evidence.locator(".j3-link-ink");
+    await expect(evidence).toHaveAttribute("href", "/evidence/wechat");
+    const lines = () => ink.evaluate((el) => el.getClientRects().length);
+    const size = () => evidence.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.width, r.height]; });
+    expect(await lines()).toBeGreaterThan(1);
+    const rest = [await lines(), await size()];
+    await evidence.hover();
+    await page.mouse.down();
+    expect(await styleOf(ink, ["display", "box-decoration-break", "text-decoration-line", "background-image"])).toEqual({
+      display: "inline",
+      "box-decoration-break": "clone",
+      "text-decoration-line": "none",
+      "background-image": `linear-gradient(${V5.accent} 0px, ${V5.accent} 1px, rgba(0, 0, 0, 0) 1px)`,
+    });
+    expect([await lines(), await size()]).toEqual(rest);
+    // Release elsewhere, so the link is not followed.
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  },
+);
+
+test(
+  "J3Ledger evidence sends the event, opens its address, or is plain text",
+  verification({
+    component: "j3ledger", category: "enhancements",
+    states: ["rest", "clicked", "ctrl-clicked"], variants: ["evidence", "link", "button", "text", "wrapped"],
+    note: "Chromium (A401): with a listener a plain click sends the event and Ctrl+click opens the address in a new tab without it; without one the address opens, an outside link has the arrow and the spoken text, and evidence with no address is text in its line's colour with no focus stop. A long button label has the box and the start alignment of the link.",
+  }),
+  async ({ page, context }) => {
+    const root = await fixture(page);
+    const events = () => page.evaluate(() => window.__ledgerEvents());
+    await page.evaluate(() => window.__clearLedgerEvents());
+
+    const both = root.locator("#lg-both a.j3-ledger-ev");
+    const before = page.url();
+    await both.click();
+    expect(await events()).toEqual(["evidence:mv-both"]);
+    expect(page.url()).toBe(before);
+    const [tab] = await Promise.all([context.waitForEvent("page"), both.click({ modifiers: ["ControlOrMeta"] })]);
+    await tab.waitForURL(/#both$/);
+    await tab.close();
+    expect(await events()).toEqual(["evidence:mv-both"]);
+
+    const [local, external, text] = await root.locator("#lg-opens .j3-ledger-ev").all();
+    await local.click();
+    await expect(page).toHaveURL(/#opened$/);
+    await expect(external).toHaveAccessibleName("Receipt (opens in a new tab)");
+    const arrow = await external.locator(".j3-ledger-ev-out").boundingBox(), ink = await external.locator(".j3-link-ink").boundingBox();
+    expect(arrow.x).toBeGreaterThan(ink.x + ink.width);
+    expect(arrow.x - ink.x - ink.width).toBeLessThan(6);
+    expect(await text.evaluate((el) => [el.tagName, el.tabIndex, getComputedStyle(el).color === getComputedStyle(el.parentElement).color])).toEqual(["SPAN", -1, true]);
+    expect(await text.evaluate((el) => getComputedStyle(el, "::after").content)).toBe("none");
+    const look = () => text.locator(".j3-link-ink").evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundImage]);
+    const rest = await look();
+    await text.hover();
+    await page.mouse.down();
+    expect(await look()).toEqual(rest);
+    await page.mouse.up();
+    expect(await events()).toEqual(["evidence:mv-both"]);
+
+    const box = (id) => root.locator(`${id} .j3-ledger-ev`).evaluate((el) => {
+      const row = el.closest(".j3-ledger-row").getBoundingClientRect(), r = el.getBoundingClientRect();
+      const lines = [...el.querySelector(".j3-link-ink").getClientRects()].map((line) => [line.left - r.left, line.width]);
+      return { x: r.left - row.left, y: r.top - row.top, width: r.width, height: r.height, lines };
+    });
+    const button = await box("#lg-button"), link = await box("#lg-link");
+    expect(button).toEqual(link);
+    expect(button.lines.length).toBeGreaterThan(1);
+    for (const [left] of button.lines) expect(left).toBeCloseTo(button.lines[0][0], 1);
+  },
+);

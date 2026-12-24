@@ -11,32 +11,23 @@ Navigate nested folders and select a file.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Provider, J3Tree, type J3TreeItem } from "@j3w1/ui";
+import { J3Tree, type J3TreeItem } from "@j3w1/ui";
 
-const selection = ref<string | number>("draft");
-const openBranches = ref<Array<string | number>>(["release"]);
+const selection = ref<string | number>("tokens.css");
+const openBranches = ref<Array<string | number>>(["packages", "ui", "docs"]);
 const items: J3TreeItem[] = [
   {
-    id: "release",
-    label: "Release notes",
-    children: [
-      { id: "draft", label: "draft.md" },
-      { id: "final", label: "signed.md" },
-    ],
+    id: "packages",
+    label: "packages",
+    children: [{ id: "ui", label: "ui", children: ["J3Button.vue", "J3CopyButton.vue", "tokens.css"] }],
   },
-  { id: "report", label: "checks.json" },
+  { id: "docs", label: "docs", children: ["index.md"] },
+  "package.json",
 ];
 </script>
 
 <template>
-  <J3Provider>
-    <J3Tree
-      v-model="selection"
-      v-model:expanded="openBranches"
-      label="Evidence"
-      :items="items"
-    />
-  </J3Provider>
+  <J3Tree v-model="selection" v-model:expanded="openBranches" label="Evidence" :items="items" />
 </template>
 ```
 
@@ -46,12 +37,18 @@ Right expands a branch or enters its first child. Left collapses it or returns t
 
 ### Do and don't
 
-- Do: Keep nesting to 3–4 levels and pair folders with the rotating 8 x 10 px triangle.
-- Don't: Don’t use J3Tree for flat one-level lists (use J3List or J3SidebarNav).
+- Do: Make branch names distinct within a folder.
+- Don't: Avoid deeply nested branches.
 
 ### On phones
 
 Tap a folder to expand it. Indentation keeps children associated with their parent.
+
+### Anatomy
+
+1. **Disclosure** arrows appear on branches only.
+2. **Indentation** shows depth.
+3. **Selection** distinguishes the current item from keyboard focus.
 
 ## States
 
@@ -75,24 +72,24 @@ Renders role="tree" (named by label or aria-labelledby, defaulting to "Folders")
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `query` | `string` | No | — |
-| `items` | `readonly J3TreeItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `expanded` | `readonly (string \| number)[]` | No | — |
-| `label` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `query` | `string` | No | — | Text used to filter or highlight matches. |
+| `items` | `readonly J3TreeItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3TreeItem; query: string \| undefined }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3TreeItem; query: string \| undefined }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `update:expanded` | `expanded: (string \| number)[]` |
-| `select` | `item: J3TreeItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `update:expanded` | `expanded: (string \| number)[]` | Write the new value to expanded. |
+| `select` | `item: J3TreeItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -117,6 +114,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)

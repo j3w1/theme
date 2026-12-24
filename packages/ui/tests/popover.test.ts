@@ -1,10 +1,10 @@
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref } from "vue";
+import { createSSRApp, defineComponent, h, KeepAlive, nextTick, provide, ref, type VNodeChild } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { J3Button, J3ButtonGroup, J3Popover, J3Provider } from "../src/index";
-import { headOf, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
+import { J3Button, J3ButtonGroup, J3DatePicker, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3TimePicker } from "../src/index";
+import { headOf, PICKER_MAX_WIDTH, POPUP_MARGIN, POPUP_MAX_WIDTH, popupPlace, popupWidth } from "../src/primitives/popup";
 
 const view = { x: 0, y: 0, width: 800, height: 600 };
 const rect = (top: number, left: number, height = 24, width = 80) => ({ top, left, height, width, bottom: top + height, right: left + width });
@@ -75,6 +75,10 @@ it("is at least the trigger's width and at most 320 px less the margins", () => 
   expect(POPUP_MAX_WIDTH).toBe(320);
   expect(popupWidth({ width: 80 }, view)).toEqual({ margin: 6, min: 80, max: 320 });
   expect(popupWidth({ width: 80 }, { ...view, width: 300 })).toEqual({ margin: 6, min: 80, max: 288 });
+  expect(PICKER_MAX_WIDTH).toBe(360);
+  expect(popupWidth({ width: 80 }, view, PICKER_MAX_WIDTH)).toEqual({ margin: 6, min: 80, max: 360 });
+  expect(popupWidth({ width: 80 }, { ...view, width: 300 }, PICKER_MAX_WIDTH)).toEqual({ margin: 6, min: 80, max: 288 });
+  expect(popupWidth({ width: 400 }, view, PICKER_MAX_WIDTH)).toEqual({ margin: 6, min: 400, max: 400 });
   expect(popupWidth({ width: 400 }, view)).toEqual({ margin: 6, min: 400, max: 400 });
   // A trigger nearly as wide as the viewport narrows the margins so the panel still fits.
   expect(popupWidth({ width: 296 }, { ...view, width: 300 })).toEqual({ margin: 2, min: 296, max: 296 });
@@ -461,7 +465,7 @@ it("follows the provider's selection on the panel", async () => {
 
 it("renders on the server: a closed trigger with no panel, and an open one with a manual popover panel", async () => {
   const closed = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment" }, () => "Text") }));
-  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
+  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="false" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
   const shown = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment", open: true }, () => "Text") }));
   expect(shown).toMatch(/<div id="([^"]+)" popover="manual" class="j3-popover-panel" role="group" aria-label="Shipment" tabindex="-1" data-j3-selectable="true">/);
   expect(shown).toContain("Text");
@@ -510,4 +514,73 @@ it("keeps its trigger's chevron state styling inside a J3ButtonGroup (#430 revie
   const member = row.findAll("button").find(button => button.text() === "Save");
   expect(member?.find(".j3-button-label > .j3-button-text").exists()).toBe(true);
   row.unmount();
+});
+
+// The docs draw an open panel in place, under its trigger (A357).
+const inSpecimen = (children: () => VNodeChild) => defineComponent({
+  setup() {
+    provide("j3-specimen", true);
+    return () => h(J3Provider, null, children);
+  },
+});
+const openPanels = () => [
+  h(J3Popover, { label: "Filters", open: true }, () => "Last checked at 14:00"),
+  h(J3Menu, { label: "File", items: [{ label: "Rename" }], open: true }),
+  h(J3Select, { label: "Workspace", options: ["1: terminal", "2: editor"], modelValue: "2: editor", open: true }),
+  h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"], modelValue: ["Guides"], open: true }),
+  h(J3DatePicker, { label: "Release date", modelValue: "2031-03-12" }),
+  h(J3TimePicker, { label: "End time", modelValue: "14:30" }),
+];
+
+it("draws open panels in place in the docs' specimen mode, in the server HTML too", async () => {
+  const html = await renderToString(createSSRApp(inSpecimen(openPanels)));
+  expect(html.match(/class="j3-popover-panel"/g)).toHaveLength(6);
+  for (const text of ["Last checked at 14:00", "Rename", "1: terminal", "Releases", "March 2031", "j3-time-pop"]) expect(html).toContain(text);
+  expect(html).not.toContain('popover="manual"');
+  expect(html).not.toContain("j3-popover-scrim");
+});
+
+it("keeps specimen panels out of the top layer, without focus, placement or sheet, on a phone too", async () => {
+  for (const touch of [false, true]) {
+    coarse = touch;
+    const before = document.body.appendChild(document.createElement("button"));
+    before.focus();
+    const wrapper = mount(inSpecimen(openPanels), { attachTo: document.body });
+    await nextTick();
+    await nextTick();
+    expect(open.size).toBe(0);
+    expect(document.activeElement).toBe(before);
+    const panels = wrapper.findAll<HTMLElement>(".j3-popover-panel");
+    expect(panels).toHaveLength(6);
+    for (const panel of panels) {
+      expect(panel.attributes("popover")).toBeUndefined();
+      expect(panel.attributes("data-sheet")).toBeUndefined();
+      expect(panel.element.style.left + panel.element.style.top).toBe("");
+    }
+    // Escape and a press outside dismiss live popups only.
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true, composed: true }));
+    await nextTick();
+    expect(wrapper.findAll(".j3-popover-panel")).toHaveLength(6);
+    wrapper.unmount();
+    before.remove();
+  }
+});
+
+it("leaves a popup that is not open closed in specimen mode, and live pickers closed outside it", async () => {
+  const closed = mount(inSpecimen(() => [
+    h(J3Popover, { label: "Filters" }, () => "Hidden"),
+    h(J3Menu, { label: "File", items: [{ label: "Rename" }] }),
+    h(J3Select, { label: "Workspace", options: ["1: terminal"] }),
+    h(J3DatePicker, { label: "Release date", disabled: true }),
+    h(J3TimePicker, { label: "End time", disabled: true }),
+  ]), { attachTo: document.body });
+  await nextTick();
+  expect(closed.find(".j3-popover-panel").exists()).toBe(false);
+  expect(closed.find(".j3-popover--inline").exists()).toBe(false);
+  closed.unmount();
+  const live = mount(() => [h(J3DatePicker, { label: "Release date" }), h(J3TimePicker, { label: "End time" })], { attachTo: document.body });
+  await nextTick();
+  expect(live.find(".j3-popover-panel").exists()).toBe(false);
+  live.unmount();
 });

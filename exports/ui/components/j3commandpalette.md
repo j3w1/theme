@@ -14,28 +14,24 @@ import { ref } from "vue";
 import { J3Button, J3CommandPalette, type J3CommandPaletteItem } from "@j3w1/ui";
 
 const visible = ref(false);
-const lastSelected = ref("");
-
-const commands: J3CommandPaletteItem[] = [
-  { label: "Colour roles", group: "Foundations", icon: "arrow", details: "Tokens › Colour", shortcut: ["G", "C"] },
-  { label: "Scrollbar spec", group: "Foundations", icon: "arrow", details: "Tokens › Scroll", shortcut: ["G", "S"] },
-  { label: "Copy link", group: "Actions", icon: "copy", shortcut: ["Ctrl", "C"] },
+const picked = ref("");
+const orders: J3CommandPaletteItem[] = [
+  { value: "R14", label: "Red labels" },
+  { value: "R15", label: "Packing slips" },
+  { value: "R16", label: "Shelf markers" },
+  { value: "R17", label: "Return labels" },
+  { value: "R18", label: "Receipt rolls" },
 ];
 
-function runCommand(item: J3CommandPaletteItem): void {
-  lastSelected.value = typeof item === "object" ? (item.label ?? "") : String(item);
+function open(item: J3CommandPaletteItem): void {
+  picked.value = typeof item === "object" ? String(item.label) : String(item);
 }
 </script>
 
 <template>
-  <J3Button @click="visible = true">Open commands</J3Button>
-  <J3CommandPalette
-    v-model:open="visible"
-    title="Commands"
-    :items="commands"
-    @select="runCommand"
-  />
-  <span v-if="lastSelected">Selected: {{ lastSelected }}</span>
+  <J3Button @click="visible = true">Open preview</J3Button>
+  <J3CommandPalette v-model:open="visible" title="Open an order" :items="orders" @select="open" />
+  <small v-if="picked" role="status">{{ picked }}</small>
 </template>
 ```
 
@@ -51,6 +47,12 @@ Search by name or purpose. Use the arrow keys to move, Enter to select and Escap
 ### On phones
 
 Search takes the full screen. Results scroll beneath the query.
+
+### Anatomy
+
+1. **Search** filters commands by name and purpose.
+2. **Results** keep the command name visible. Long descriptions end with an ellipsis.
+3. **Shortcuts** use one keycap per key. Set `shortcut` on the command item.
 
 ## States
 
@@ -77,21 +79,21 @@ Renders a native modal dialog opened in the top layer via showModal() (aria-moda
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `open` | `boolean` | No | `false` |
-| `title` | `string` | No | — |
-| `items` | `readonly J3CommandPaletteItem[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` | Parent value for open. |
+| `title` | `string` | No | — | Heading for the content. |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3CommandPaletteItem }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3CommandPaletteItem }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:open` | `open: boolean` |
-| `select` | `item: J3CommandPaletteItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:open` | `open: boolean` | Write the new value to open. |
+| `select` | `item: J3CommandPaletteItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -119,9 +121,7 @@ Import from `@j3w1/ui`.
 - `--v5-motion-quick`
 - `--v5-size-check-slot`
 - `--v5-size-control-height`
-- `--v5-size-gutter`
 - `--v5-size-hair`
-- `--v5-size-key-radius`
 - `--v5-size-option-height`
 - `--v5-size-option-inset`
 - `--v5-size-space-12`
@@ -137,4 +137,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Menu](https://j3w1.github.io/theme/components/j3menu/)
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
+- [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
+- [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
+- [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)

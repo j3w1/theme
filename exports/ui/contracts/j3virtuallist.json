@@ -13,75 +13,87 @@
     "props": {
       "items": {
         "type": "readonly unknown[]",
-        "required": true
+        "required": true,
+        "description": "Ordered entries to display."
       },
       "itemHeight": {
         "type": "number",
         "required": false,
+        "description": "Height of each virtual row in pixels.",
         "default": 26
       },
       "overscan": {
         "type": "number",
         "required": false,
+        "description": "Extra rows to mount outside the viewport.",
         "default": 4
       },
       "height": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Height of the visible area in pixels."
       },
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Rows"
       },
       "itemKey": {
         "type": "(item: unknown, index: number) => string | number",
-        "required": false
+        "required": false,
+        "description": "Return a unique key for each item, so a row keeps its state when the list changes."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: unknown; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       }
     },
     "events": {
       "range": {
         "payload": [
           "range: { start: number; end: number }"
-        ]
+        ],
+        "description": "Emits the range of visible rows."
       }
     },
     "methods": {
       "measure": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Measure the list again after its size changes."
       },
       "scrollToIndex": {
         "parameters": [
           "index: number",
           "align?: \"start\" | \"center\" | \"end\" | \"nearest\""
         ],
-        "returns": "void"
+        "returns": "void",
+        "description": "Bring the requested row into view."
       }
     },
     "tokens": [
-      "--color-v5-hairline",
       "--color-v5-muted",
-      "--color-v5-zebra",
+      "--color-v5-track",
+      "--v5-size-gutter",
       "--v5-size-hair",
       "--v5-size-space-8"
     ],
     "purpose": "Render only the visible slice of a large fixed-height list.",
-    "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.",
+    "usage": "Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.",
     "onPhones": "Only nearby rows mount as you scroll through a long list.",
     "doAndDont": {
       "do": [
@@ -91,18 +103,35 @@
         "Don’t mount 5,000 unvirtualised DOM rows inside a settings or log pane."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Viewport** renders the visible rows and a buffer.",
+        "**Row height** determines the offset for a requested index."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Windowed rows in J3LogViewer",
     "states": [
       "Windowed rows",
       "Empty list"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3activityrow"
+      "j3listrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The list scrolls inside J3ScrollArea: when the rows overflow, its viewport is one tab stop and arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. Rows add no tab stops of their own.",
-    "accessibility": "Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. The scroll region is named by label (default \"Rows\"); give each list its own. It is 240 px tall unless the height prop or your CSS sizes it (height: 100% inside a sized parent, a grid cell or a flex row, or flex: 1 in a column); before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. Lists of 6 or more rows use zebra rows (v5 zebra on even rows); shorter lists separate rows with a v5 hairline, none after the last. An empty list shows the empty slot (default \"No items\") and no list role. Selection follows the provider and defaults to on for content. The component is not generic: items and the item slot's item are typed unknown, so cast the item to your row type inside the slot.",
+    "accessibility": "Draws only the visible rows plus the overscan on each side, each placed at its index times itemHeight (26 px by default). The rows form a list; each row is a listitem with aria-setsize and aria-posinset for its place in the whole list, so assistive technology reports the full count. The scroll region is named by label (default \"Rows\"); give each list its own. It is 240 px tall unless the height prop or your CSS sizes it (height: 100% inside a sized parent, a grid cell or a flex row, or flex: 1 in a column); before it can measure (on the server) the window assumes that height or 240 px. Rows are keyed by itemKey, else the item's id, else the index. A 1 px v5 track frame counts in that height, and 12 px stay free at the end of the viewport. Rows have no stripes and no lines between them, as in v1.38. An empty list shows the empty slot (default \"No items\") and no list role. Selection follows the provider and defaults to on for content. The component is not generic: items and the item slot's item are typed unknown, so cast the item to your row type inside the slot.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3virtuallist/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3virtuallist.md"
   }

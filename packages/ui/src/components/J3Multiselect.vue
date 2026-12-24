@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends J3SelectValue = J3SelectValue">
-import { computed, nextTick, toRaw, useTemplateRef } from "vue";
+import { computed, nextTick, provide, toRaw, useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import type { J3MultiselectEvents, J3MultiselectProps, J3MultiselectSlots } from "../metadata/multiselect";
 import { selectDefaults, type J3SelectValue } from "../metadata/select";
@@ -7,6 +7,7 @@ import { useChooser } from "../primitives/chooser";
 import ChooserPanel from "../primitives/ChooserPanel.vue";
 import { useFieldsetDisabled } from "../primitives/field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
+import { popupOwnScrollKey } from "../primitives/popup";
 import { numberText } from "../primitives/money";
 import J3Chip from "./J3Chip.vue";
 import J3Icon from "./J3Icon.vue";
@@ -23,6 +24,7 @@ const disabled = computed(() => wiring.value.disabled || fieldset.value);
 const selectable = useSelectable("chrome", () => props.selectable);
 const model = computed(() => props.modelValue ?? []);
 const selected = computed(() => new Set<J3SelectValue>(model.value.map(value => toRaw(value))));
+provide(popupOwnScrollKey, true);
 const chooser = useChooser(props, () => disabled.value, value => selected.value.has(value), value => emit("update:open", value));
 const { open, setOpen, options, chosen, rowKey, triggerKey, leave } = chooser;
 const choices = computed(() => options.value.filter(row => !row.divider && chosen(row)));
@@ -56,7 +58,7 @@ function clear() {
 </script>
 
 <template>
-  <div v-bind="attrs.root.value" class="j3-select j3-multiselect" @keydown="triggerKey" @focusout="leave"
+  <div v-bind="{ ...attrs.root.value, ...(label && !wiring.inField ? { 'data-j3-labelled': '' } : {}) }" class="j3-select j3-multiselect" @keydown="triggerKey" @focusout="leave"
     data-j3-cmp="J3Multiselect" :data-j3-selectable="String(selectable)">
     <span v-if="label && !wiring.inField" class="j3-select-label">{{ label }}</span>
     <J3Popover

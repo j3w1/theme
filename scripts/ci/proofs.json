@@ -25,7 +25,7 @@
   "proofs": {
     "check": "pnpm run generate && changes=$(git status --porcelain --untracked-files=all) && printf '%s\\n' \"$changes\" && test -z \"$changes\" && pnpm run validate && pnpm run check && pnpm --filter @j3w1/ui typecheck && pnpm --filter @j3w1/ui test",
     "clean-install-proof": "node scripts/verify-clean-install.mjs",
-    "linux-core": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
+    "linux-core": "pnpm --filter @j3w1/ui build && node scripts/ci/shards.mjs \"$GITHUB_JOB\" ${{ matrix.shard }}/${{ strategy.job-total }}",
     "linux-exports": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-host": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-orca": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
@@ -35,7 +35,7 @@
     "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
     "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run",
     "select": "node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
-    "ui-browser": "pnpm run test:browser:ui && pnpm run test:browser:ports",
+    "ui-browser": "cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/ && fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; } && fetch_font || { echo \"::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com.\"; { grep -rl 'azure\\.archive\\.ubuntu\\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\\.archive\\.ubuntu\\.com/archive.ubuntu.com/g'; fetch_font; } && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk && pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }} && pnpm --filter @j3w1/ui build && pnpm run test:browser:ports",
     "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
     "windows-lockscreen": "windows-latest: node --test --test-concurrency=1 --test-name-pattern=lock-screen tests/windows-port.test.js",
     "windows-native": "windows-latest: ./scripts/ci/prepare-windows-compiler.ps1 -Root \"$env:RUNNER_TEMP/j3w1-native-toolchain\" && node --test tests/windows-native.test.js",
@@ -48,7 +48,7 @@
       ],
       "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
       "gatesRelease": false,
-      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
     },
     "telegram-gate": {
       "events": [

@@ -13,43 +13,55 @@
     "props": {
       "items": {
         "type": "readonly J3CommandPaletteItem[]",
-        "required": false
+        "required": false,
+        "description": "Page names, groups, details and ids."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "title": {
         "type": "string",
         "required": false,
+        "description": "Heading for the content.",
         "default": "Search docs"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3CommandPaletteItem }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       },
       "select": {
         "payload": [
           "item: J3CommandPaletteItem"
-        ]
+        ],
+        "description": "Returns the chosen page."
       }
     },
     "methods": {},
     "tokens": [
+      "--color-v5-icon",
+      "--j3-docs-search-height",
+      "--j3-docs-search-icon-color",
+      "--j3-docs-search-key-padding-x",
+      "--j3-docs-search-padding-x",
       "--v5-size-control-icon-gap",
       "--v5-size-control-padding"
     ],
@@ -57,18 +69,50 @@
     "usage": "Keep the current page open until the reader selects a result.",
     "onPhones": "The search palette fills the screen with the query above scrollable results.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the current page open until the reader selects a result."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The search trigger opens the shared command palette. Group captions separate matches."
+    },
+    "examplesTitle": "In context",
     "states": [
       "No entries"
     ],
     "related": [
       "j3docslayout",
       "j3docsoutline",
-      "j3versionswitch"
+      "j3versionswitch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter",
+          "Open the search or follow a result."
+        ],
+        [
+          "↑ ↓",
+          "Change the active result."
+        ],
+        [
+          "Escape",
+          "Close the search."
+        ]
+      ],
+      "notes": []
+    },
+    "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
     "keyboard": "Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
     "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default \"Search docs\"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",

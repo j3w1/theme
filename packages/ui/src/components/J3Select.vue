@@ -1,10 +1,11 @@
 <script setup lang="ts" generic="T extends J3SelectValue = J3SelectValue">
-import { computed, toRaw } from "vue";
+import { computed, provide, toRaw } from "vue";
 import { useSelectable } from "../config";
 import { selectDefaults, type J3SelectEvents, type J3SelectProps, type J3SelectSlots, type J3SelectValue } from "../metadata/select";
 import { useChooser } from "../primitives/chooser";
 import { useFieldsetDisabled } from "../primitives/field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
+import { popupOwnScrollKey } from "../primitives/popup";
 import ChooserPanel from "../primitives/ChooserPanel.vue";
 import J3Icon from "./J3Icon.vue";
 import J3Popover from "./J3Popover.vue";
@@ -18,6 +19,7 @@ const attrs = useControlAttrs();
 const fieldset = useFieldsetDisabled();
 const disabled = computed(() => wiring.value.disabled || fieldset.value);
 const selectable = useSelectable("chrome", () => props.selectable);
+provide(popupOwnScrollKey, true);
 const chooser = useChooser(props, () => disabled.value, value => value === toRaw(props.modelValue), value => emit("update:open", value));
 const { open, setOpen, options, rows, chosen, triggerKey, leave } = chooser;
 const choice = computed(() => options.value.find(chosen));
@@ -34,7 +36,7 @@ function pick(row: typeof rows.value[number], close: () => void) {
 </script>
 
 <template>
-  <div v-bind="attrs.root.value" class="j3-select" @keydown="triggerKey" @focusout="leave" data-j3-cmp="J3Select" :data-j3-selectable="String(selectable)">
+  <div v-bind="{ ...attrs.root.value, ...(label && !wiring.inField ? { 'data-j3-labelled': '' } : {}) }" class="j3-select" @keydown="triggerKey" @focusout="leave" data-j3-cmp="J3Select" :data-j3-selectable="String(selectable)">
     <span v-if="label && !wiring.inField" class="j3-select-label">{{ label }}</span>
     <J3Popover
       class="j3-select-popup" :open="open" :disabled="disabled" :label="label || 'Options'" :selectable="selectable"

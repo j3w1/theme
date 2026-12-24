@@ -13,67 +13,81 @@
     "props": {
       "playground": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local route to the interactive example."
       },
       "code": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Plain Vue source."
       },
       "lang": {
         "type": "string",
         "required": false,
+        "description": "Grammar of the source block. The default is vue.",
         "default": "vue"
       },
       "tabs": {
         "type": "readonly J3CodeTab[]",
-        "required": false
+        "required": false,
+        "description": "Source sections, such as Script and Template, each with a label and text."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "lineNumbers": {
         "type": "boolean",
         "required": false,
+        "description": "Show line numbers beside the content.",
         "default": false
       },
       "highlights": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Line numbers to highlight in the source, starting at 1."
       },
       "copyable": {
         "type": "boolean",
         "required": false,
+        "description": "Set false to remove the copy button from the source.",
         "default": true
       },
       "wrap": {
         "type": "boolean",
         "required": false,
+        "description": "Allow content to continue on another line.",
         "default": false
       },
       "expanded": {
         "type": "boolean",
         "required": false,
+        "description": "Show the code initially.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Live component."
       },
       "source": {
-        "props": []
+        "props": [],
+        "description": "Optional custom source tabs."
       }
     },
     "events": {
       "toggle": {
         "payload": [
           "shown: boolean"
-        ]
+        ],
+        "description": "Fires when the user requests toggle."
       }
     },
     "methods": {},
@@ -101,18 +115,41 @@
     "usage": "Start with the working component. Keep its code close to the result.",
     "onPhones": "Toggle the code below the live preview. Long lines scroll in the code frame.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Start with the working component. Keep its code close to the result."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "The result comes first. A source toggle and optional playground link remain in one action bar."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Source open"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3pageactions",
       "j3apitable",
       "j3dosanddonts"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter Space",
+          "Show or hide the source."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab reaches the Show code / Hide code toggle button and, when playground is set, the Open in Playground anchor in source order. Enter and Space toggle the collapsible source panel and update aria-expanded; while expanded, Tab continues into the source panel's J3Code controls. The toggle draws J3Button's 1 px solid v5 focus ring 2 px outside its edge and the Playground link draws a 1 px solid v5 focus ring 2 px outside its edge, on keyboard focus only.",
     "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components (shared styles.css remains a single stylesheet). Pairs a live example in the default slot (falling back to a \"Live example\" span; a block div stage child takes 12 px padding) on the v5 canvas inside a 1 px v5 line frame with an action bar (32 px minimum height that grows cleanly when wrapped at large text sizes, 0 12 px padding, 8 px gap, top 1 px v5 line border) and a collapsible source panel (8 px padding, 8 px grid gap, top 1 px v5 line border, hidden via display: none when collapsed so server and client DOM match). The tertiary J3Button with code icon toggles Show code / Hide code, exposes aria-expanded and aria-controls linked to the panel id, and emits toggle with the next boolean state while syncing reactively with the expanded prop (closing any open fullscreen J3Code modal and restoring focus to the toggle button when collapse hides the focused control). When playground is set, an anchor links to a local # hash/slug, root-relative (/…), dot-relative (./…, ../…), or http(s):// destination (rejecting unsafe non-HTTP(S) schemes) with 11 / 24 px caption typography (D-061 rem products) in v5 rose (v5 heading on hover, focus-visible and active) and an arrow J3Icon that shifts 2 px right on hover over v5.motion-fast (still under prefers-reduced-motion or provider motion reduce). The source slot overrides the default J3Code (lang=\"vue\") block. Content selection follows the provider, defaults to on, and forwards the frame's resolved preference to the default J3Code source; action bar chrome stays non-selectable.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3exampleframe/",

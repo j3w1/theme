@@ -97,11 +97,12 @@
     background: var(--color-v5-surface);
   }
 
-  .j3-graph-region--has-color {
+  /* As strong as the compact rule above, so that a group keeps its colour in a compact graph. */
+  .j3-graph-plane .j3-graph-region--has-color {
     border-color: var(--_j3-region-frame);
   }
 
-  .j3-graph-region--has-color > span {
+  .j3-graph-plane .j3-graph-region--has-color > span {
     color: var(--_j3-region-ink);
   }
 
@@ -234,6 +235,7 @@
     min-width: 0;
     max-width: 100%;
     font-size: max(calc(0.923077rem * 0.8125), 1em);
+    line-height: var(--v5-type-leading-ui);
   }
 
   .j3-graph-legend small {

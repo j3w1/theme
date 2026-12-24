@@ -15,10 +15,9 @@ import { J3Avatar, J3Cluster } from "@j3w1/ui";
 
 <template>
   <J3Cluster>
-    <J3Avatar name="Ana" :size="24" presence="online" />
-    <J3Avatar name="J3" :size="32" presence="away" />
-    <J3Avatar name="Ming" :size="32" presence="busy" />
-    <J3Avatar name="Rafael" :size="40" presence="offline" />
+    <J3Avatar name="AK" :size="24" />
+    <J3Avatar name="J3" :size="32" />
+    <J3Avatar name="MR" :size="40" />
   </J3Cluster>
 </template>
 ```
@@ -29,14 +28,17 @@ Supply a name for the accessible label and fallback initials. Keep delivery stat
 
 ### Do and don't
 
-- Do: Always pass
-- Do: name
-- Do: so initials render crisply whenever an image is missing.
-- Don't: Don’t use square avatars — circular 50% shape is reserved semantically for people.
+- Do: Supply a name so the avatar can fall back to initials.
+- Don't: Avoid a blank image when the portrait fails to load.
 
 ### On phones
 
 The circular mark keeps its proportions as the adjacent name wraps.
+
+### Anatomy
+
+1. **Picture** identifies the sender.
+2. **Initials** provide a fallback when the picture is missing.
 
 ## States
 
@@ -60,13 +62,13 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `name` | `string` | No | — |
-| `src` | `string` | No | — |
-| `size` | `number` | No | `28` |
-| `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | No | — | Name of the displayed item. |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `size` | `number` | No | `28` | Size variant or display dimension. |
+| `presence` | `"online" \| "away" \| "busy" \| "offline"` | No | — | Availability of the person. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -85,3 +87,8 @@ Import from `@j3w1/ui`.
 - [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
 - [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
 - [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
+- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

@@ -10,30 +10,19 @@ Record one independent choice, or indicate a partial group selection.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Button, J3Checkbox, J3Stack } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Checkbox, J3Cluster } from "@j3w1/ui";
 
-// A group with an indeterminate parent: the parent is mixed while some, not all, children are checked.
-const files = ["tokens.css", "tokens.resolved.json", "digests.json"];
-const picked = ref([true, true, false]);
-const count = computed(() => picked.value.filter(Boolean).length);
-const all = computed(() => count.value === files.length);
-const some = computed(() => count.value > 0 && !all.value);
-function setAll(value: boolean): void {
-  picked.value = files.map(() => value || some.value);
-}
-const accepted = ref(false);
-const submitted = ref(false);
+const editor = ref(false);
+const terminal = ref(true);
+const frame = "border: 1px solid var(--color-v5-line); padding: 8px 12px";
 </script>
 
 <template>
-  <J3Stack>
-    <J3Checkbox :model-value="all" :indeterminate="some" :label="`All exports (${count} of ${files.length})`" @update:model-value="setAll" />
-    <J3Checkbox v-for="(file, index) in files" :key="file" v-model="picked[index]" :label="file" style="margin-inline-start: 20px" />
-    <!-- The error appears after a submit and pulses the box once. -->
-    <J3Checkbox v-model="accepted" label="Accept release checklist" :error="submitted && !accepted ? 'Confirm the checklist before publishing.' : ''" />
-    <J3Button variant="primary" @click="submitted = true">Publish</J3Button>
-  </J3Stack>
+  <J3Cluster :gap="16">
+    <div :style="frame"><J3Checkbox v-model="editor" label="Wrap long lines" /></div>
+    <div :style="frame"><J3Checkbox v-model="terminal" label="Wrap long lines" /></div>
+  </J3Cluster>
 </template>
 ```
 
@@ -43,12 +32,18 @@ Space toggles the choice. Set indeterminate when only some children are checked.
 
 ### Do and don't
 
-- Do: Use checkboxes for independent yes/no options and pair invalid state with a short ✕ message.
+- Do: Use checkboxes for independent yes/no options and pair invalid state with a short × message.
 - Don't: Don’t use checkboxes for mutually exclusive choices (use J3RadioGroup) or instant system toggles (use J3Switch).
 
 ### On phones
 
 Tap the whole labelled row to change its value.
+
+### Anatomy
+
+1. **Box** marks a selected or mixed state.
+2. **Label** and box share a single focus target.
+3. **Error text** identifies an invalid choice.
 
 ## States
 
@@ -74,24 +69,24 @@ A button with role checkbox: aria-checked is true, false or mixed (indeterminate
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `boolean` | No | `false` |
-| `indeterminate` | `boolean` | No | `false` |
-| `label` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `boolean` | No | `false` | Parent value for modelValue. |
+| `indeterminate` | `boolean` | No | `false` | Show a partial selection or unknown progress. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: boolean` | Write the new value to modelValue. |
 
 ## Tokens
 
@@ -102,6 +97,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-danger`
 - `--color-v5-disabled-border`
 - `--color-v5-focus`
+- `--color-v5-heading`
 - `--color-v5-primary`
 - `--color-v5-text`
 - `--color-v5-track`
@@ -118,6 +114,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
-- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

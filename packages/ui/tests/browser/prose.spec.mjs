@@ -303,10 +303,45 @@ test("J3Prose title lines: H2 and rule draw one device pixel of v5 title line, f
   }
 });
 
+test("J3Prose spaces a slotted J3Code by 14 px and a slotted J3Callout by 12 px, the one exception to A23 (A294)", verification({
+  component: "j3prose", category: "structure",
+  states: ["standard"], variants: ["slot", "nested-component", "code", "callout"],
+  note: "Chromium layout, ruling A294: the measured distance between neighbours is 14 px around J3Code and 12 px above J3Callout after a paragraph; the larger gap wins where both meet; nothing is added above the first child or below the last, inside the two components, or around J3Code inside a callout. Markdown code blocks keep the 12 px flow.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const gaps = root.locator("#gaps");
+  const layout = await gaps.evaluate((el) => {
+    const rects = [...el.children].map(child => child.getBoundingClientRect());
+    return {
+      kinds: [...el.children].map(child => child.dataset.j3Cmp ?? child.localName),
+      between: rects.slice(1).map((rect, i) => Math.round((rect.top - rects[i].bottom) * 100) / 100),
+    };
+  });
+  expect(layout.kinds).toHaveLength(8);
+  // code-p, p-code, code-p, p-callout, callout-code, code-callout, callout-code
+  expect(layout.between).toEqual([14, 14, 14, 12, 14, 14, 14]);
+  // Outer margins collapse through the prose, so its own box cannot show them: read the margins themselves.
+  const blocks = gaps.locator(":scope > .j3-code");
+  await expect(blocks.first()).toHaveCSS("margin-top", "0px");
+  await expect(blocks.first()).toHaveCSS("margin-bottom", "14px");
+  await expect(blocks.last()).toHaveCSS("margin-top", "14px");
+  await expect(blocks.last()).toHaveCSS("margin-bottom", "0px");
+  const callout = gaps.locator(":scope > .j3-callout").first();
+  for (const [property, value] of [["padding-top", "8px"], ["padding-left", "12px"], ["row-gap", "4px"], ["margin-bottom", "0px"]]) {
+    await expect(callout, property).toHaveCSS(property, value);
+  }
+  const inside = root.locator("#callout-code > .j3-code");
+  await expect(inside).toHaveCSS("margin-top", "0px");
+  await expect(inside).toHaveCSS("margin-bottom", "0px");
+  const fence = root.locator("#sample > .j3-prose-code");
+  await expect(fence).toHaveCSS("margin-top", "12px");
+  await expect(fence).toHaveCSS("margin-bottom", "0px");
+});
+
 test("J3Prose styles only its own content: a component placed inside it keeps its own heading, padding and margins (A23)", verification({
   component: "j3prose", category: "structure",
   states: ["standard"], variants: ["slot", "nested-component"],
-  note: "Chromium computed style, ruling A23: a stand-in page header (a j3- root with data-j3-cmp, its own stylesheet loaded before the kit's so a tie would go to the prose) keeps its root margins 20 / 4 px and its h2's 0 margins, 2 px bottom padding, inherited colour and no title line; a real J3Stack's h2 and paragraph take no prose heading size, colour, padding, line or paragraph margins; a plain h2 in the same slot still takes the prose H2.",
+  note: "Chromium computed style, ruling A23, whose one exception is the outer margin of J3Code and J3Callout (A294): a stand-in page header (a j3- root with data-j3-cmp, its own stylesheet loaded before the kit's so a tie would go to the prose) keeps its root margins 20 / 4 px and its h2's 0 margins, 2 px bottom padding, inherited colour and no title line; a real J3Stack's h2 and paragraph take no prose heading size, colour, padding, line or paragraph margins; a plain h2 in the same slot still takes the prose H2.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nested = root.locator("#nested");
@@ -419,7 +454,7 @@ test("J3Prose links: v5 link red with a one-pixel underline at 60 %, full on hov
   const external = sample.locator("a.j3-prose-link--external");
   await expect(external).toHaveAttribute("target", "_blank");
   await expect(external).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(external).toHaveAttribute("aria-label", "1688 seller page (opens in new tab)");
+  await expect(external).toHaveAttribute("aria-label", "1688 seller page (opens in a new tab)");
   const out = external.locator("svg.j3-prose-out");
   await expect(out).toHaveCSS("mask-size", "70% 70%");
   expect(await box(out)).toMatchObject({ width: 13, height: 13 });
@@ -740,6 +775,45 @@ test("J3Prose very long hostile Markdown: 200,000-character and single-line inpu
   expect(errors).toEqual([]);
 });
 
+test("J3Prose links keep a LinkText underline at rest, under the pointer and on focus in forced colours", verification({
+  component: "j3prose", category: "appearance",
+  states: ["rest", "hover", "focus-visible"], variants: ["internal", "external", "slot", "forced-colors"],
+  note: "Chromium forcedColors: active emulation with a real pointer and real focus: a rendered internal link, a rendered external link and a plain slotted link each have a solid 1 px underline in the system LinkText, because forced colours drop the gradient strip. No Windows High Contrast run.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const system = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "color: LinkText; forced-color-adjust: none";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  const expected = { line: "underline", style: "solid", thickness: "1px", color: system, image: "none" };
+  const internal = root.locator("#sample a.j3-prose-link").first();
+  const external = root.locator("#sample a.j3-prose-link--external");
+  const slotted = root.locator("#slot a");
+  for (const [name, link, drawn] of [
+    ["internal", internal, internal.locator(".j3-prose-ink")],
+    ["external", external, external.locator(".j3-prose-ink")],
+    ["slot", slotted, slotted],
+  ]) {
+    const underline = () => drawn.evaluate(el => {
+      const s = getComputedStyle(el);
+      return {
+        line: s.textDecorationLine, style: s.textDecorationStyle, thickness: s.textDecorationThickness,
+        color: s.textDecorationColor, image: s.backgroundImage,
+      };
+    });
+    expect.soft(await underline(), `${name} at rest`).toEqual(expected);
+    await link.hover();
+    expect.soft(await underline(), `${name} hover`).toEqual(expected);
+    await page.mouse.move(0, 0);
+    await link.focus();
+    expect.soft(await underline(), `${name} focus`).toEqual(expected);
+  }
+});
+
 test("J3Prose slotted new-tab links retain an arrow in forced colors", verification({
   component: "j3prose", category: "appearance", states: ["rest"], variants: ["slot", "forced-colors"],
   note: "Checks the computed glyph and accessible name in Chromium forced colors. No native screen reader coverage.",
@@ -750,7 +824,7 @@ test("J3Prose slotted new-tab links retain an arrow in forced colors", verificat
     el.className = "external";
     el.setAttribute("target", "_blank");
   });
-  await expect(link).toHaveAccessibleName(/\(opens in new tab\)$/);
+  await expect(link).toHaveAccessibleName(/\(opens in a new tab\)$/);
   expect(await css(link, "content", "::after")).toContain("↗");
 });
 
@@ -779,4 +853,129 @@ test("J3Prose forwarded slots keep every link and its name and avoid inactive ke
   });
   await expect(chip).not.toHaveAttribute("tabindex");
   await expect(chip).not.toHaveAttribute("role");
+});
+
+test("J3Prose rich links keep their native names and inline code yields to an interactive parent", verification({
+  component: "j3prose", category: "structure", states: ["rest", "updated"],
+  variants: ["slot", "image", "code", "labelledby"],
+  note: "Chromium accessible names and DOM tab stops after slot changes. No screen reader or manual keyboard claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const slot = root.locator("#slot");
+  await slot.evaluate(el => {
+    el.insertAdjacentHTML("beforeend", [
+      '<a href="#image" target="_blank"><span aria-hidden="true">★</span><img alt="Installation guide"></a>',
+      '<a href="#code" target="_blank"><code>install</code></a>',
+      '<span id="guide-heading">Read me</span><a href="#guide" target="_blank" aria-labelledby="guide-heading">Guide</a>',
+      '<span id="code-parent"><code>example</code></span>',
+    ].join(""));
+  });
+  await expect(slot.locator('a[href="#image"]')).toHaveAccessibleName("Installation guide");
+  await expect(slot.locator('a[href="#code"]')).toHaveAccessibleName("install");
+  const guide = slot.locator('a[href="#guide"]');
+  await expect(guide).toHaveAccessibleName("Read me");
+  const chip = slot.locator("#code-parent code");
+  await expect(chip).toHaveAttribute("tabindex", "0");
+  await slot.evaluate(el => {
+    el.querySelector("#guide-heading").remove();
+    const parent = el.querySelector("#code-parent");
+    parent.setAttribute("role", "button");
+    parent.tabIndex = 0;
+  });
+  await expect(guide).toHaveAccessibleName("Guide");
+  await expect(chip).not.toHaveAttribute("tabindex");
+  await expect(chip).not.toHaveAttribute("role");
+});
+
+test("J3Prose adds the new-tab cue to plain text links only and keeps every other name the browser computes", verification({
+  component: "j3prose", category: "structure", states: ["rest", "updated"],
+  variants: ["slot", "image", "title", "labelledby", "decorative"],
+  note: "Chromium accessible names. No screen reader claim.",
+}), async ({ page }) => {
+  const slot = (await fixture(page)).locator("#slot");
+  await slot.evaluate(el => {
+    const star = '<span aria-hidden="true">★</span>';
+    // A div: a block inside the link would close a paragraph and split the link in two.
+    const link = (id, attrs, body) => `<div><a href="#${id}" target="_blank" ${attrs}>${body}</a></div>`;
+    el.insertAdjacentHTML("beforeend", [
+      '<span id="void-name"></span><span id="alt-name"><img alt="Diagram"></span><span id="hidden-name" hidden>Hidden label</span>',
+      link("title", 'title="Titled"', star), link("decorative", "", star), link("mixed", "", "Read the <b>guide</b>"),
+      link("void", 'aria-labelledby="void-name"', "Fallback"), link("alt", 'aria-labelledby="alt-name"', "x"),
+      link("hidden", 'aria-labelledby="hidden-name"', "x"), link("cued", "", "<b>Guide</b> (opens in a new tab)"),
+      link("none", 'title="Docs"', `${star}<span style="display:none">Docs</span>`), link("svg", 'title="Docs"', "<svg><style>.a{fill:red}</style><path/></svg>"),
+      link("empty-alt", "", '<img alt="" title="Foo">'), link("invisible", "", '<span style="visibility:hidden">Docs</span>'),
+      '<h3 id="cued-heading"><a href="#h" target="_blank"><code>x</code></a></h3>', link("by-cued", 'aria-labelledby="cued-heading"', "More"),
+      '<style>@media (max-width: 500px) { #slot .wide { display: none } }</style>', link("responsive", 'title="Docs"', `${star}<b class="wide">Documentation</b>`),
+      '<style>@media (max-width: 1000px) { .late { display: none } } .shut .veiled { display: none }</style>',
+      link("same-box", 'title="Docs"', `${star}<b class="late">Documentation</b>`), link("veiled", 'title="Docs"', `${star}<b class="veiled">Documentation</b>`),
+      // Names the browser takes from labels inside the content (review a3).
+      '<p id="cap">Sales by month</p>', link("chart", "", '<svg role="img" aria-labelledby="cap"></svg>'), link("inner", "", '<b aria-labelledby="cap">Inner</b>'),
+      link("logo", "", '<svg role="img" aria-labelledby="lt ld"><title id="lt">GitHub</title><desc id="ld">Logo</desc></svg>'),
+      link("figure", "", '<figure><img alt="Factory"><figcaption>Our factory</figcaption></figure>'), link("icon-title", "", '<i title="GitHub"></i>'),
+      link("svg-desc", "", "<svg><desc>Created with Sketch.</desc><path/></svg>"), link("article", "", "<article>Card</article>"),
+      link("heading", "", "<h3>Heading</h3>"),
+      link("plain", "", "Plain"),
+      // Labels the browser does not read (reviews a5 and a6).
+      '<details><summary>Part</summary><p id="folded">Guide</p></details><div inert><p id="held">Guide</p></div><p id="part"><span hidden>Guide</span></p>',
+      link("folded", 'aria-labelledby="folded"', "Docs"), link("held", 'aria-labelledby="held"', "Docs"), link("part", 'aria-labelledby="part"', "Docs"),
+      '<div hidden="until-found"><p id="found">Guide</p></div>', link("found", 'aria-labelledby="found"', "Docs"),
+      link("spaced", 'id="my link"', "<b>Guide</b>"), link("twin", 'id="twin"', "<b>Guide</b>"),
+    ].join(""));
+  });
+  const cue = "(opens in a new tab)";
+  const names = {
+    plain: `Plain ${cue}`, void: "Fallback", hidden: "Hidden label", folded: "Docs", held: "Docs", part: "Docs", found: "Docs",
+    title: "Titled", decorative: "", mixed: "Read the guide", alt: "Diagram", cued: `Guide ${cue}`,
+    none: "Docs", svg: "Docs", "empty-alt": "", invisible: "", "by-cued": "x",
+    chart: "Sales by month", inner: "Sales by month", logo: "GitHub Logo", figure: "", "icon-title": "", "svg-desc": "", article: "", heading: "Heading", spaced: "Guide", twin: "Guide",
+  };
+  // Chromium's own accessibility tree: Playwright's name computation differs from it on decorative images.
+  const cdp = await page.context().newCDPSession(page);
+  const nameOf = async id => {
+    const { result } = await cdp.send("Runtime.evaluate", { expression: `document.querySelector('#slot a[href="#${id}"]')` });
+    const { nodes } = await cdp.send("Accessibility.getPartialAXTree", { objectId: result.objectId, fetchRelatives: false });
+    return nodes[0].name?.value ?? "";
+  };
+  for (const [id, name] of Object.entries(names)) await expect.poll(() => nameOf(id), id).toBe(name);
+  for (const [width, name] of [[900, "Documentation"], [400, "Docs"], [900, "Documentation"]]) {
+    await page.setViewportSize({ width, height: 800 });
+    // A title beside content: the browser's own name, without the cue.
+    await expect.poll(() => nameOf("responsive")).toBe(name);
+  }
+  // Hidden by a breakpoint that leaves the prose's size alone, and by a class outside the prose (review a2).
+  for (const [width, name] of [[1280, "Documentation"], [900, "Docs"], [1280, "Documentation"]]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(shut => document.body.classList.toggle("shut", shut), width === 900);
+    await expect.poll(() => nameOf("same-box")).toBe(name);
+    await expect.poll(() => nameOf("veiled")).toBe(name);
+  }
+  await page.evaluate(() => document.body.prepend(Object.assign(document.createElement("div"), { id: "twin", textContent: "Somewhere else" })));
+  await expect.poll(() => nameOf("twin")).toBe("Guide");
+  // The browser reads the label once its part opens, and the text again when it closes.
+  for (const [open, name] of [[true, "Guide"], [false, "Docs"]]) {
+    await slot.locator("details").last().evaluate((el, value) => { el.open = value; }, open);
+    await expect.poll(() => nameOf("folded")).toBe(name);
+  }
+});
+
+test.describe("J3Prose links on a touch device", () => {
+  test.use({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true });
+
+  test("a J3Prose link under a touch pointer keeps its resting underline until it has focus", verification({
+    component: "j3prose", category: "enhancements",
+    states: ["rest", "focus"], variants: ["internal", "coarse-pointer"],
+    note: "Chromium mobile emulation (hasTouch, isMobile; hover: none): the link matches :hover and keeps the 60 % underline; focus still draws it full (rule mobile.layout, #717).",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const link = root.locator("#sample a.j3-prose-link").first(), ink = link.locator(".j3-prose-ink");
+    const strip = value => `linear-gradient(${value} 0px, ${value} 1px, rgba(0, 0, 0, 0) 1px)`;
+    const faint = strip(await colour(root, "--color-v5-link", 60)), full = strip(await colour(root, "--color-v5-link"));
+    await expect(ink).toHaveCSS("background-image", faint);
+    await link.hover();
+    expect(await link.evaluate(el => el.matches(":hover"))).toBe(true);
+    await expect(ink).toHaveCSS("background-image", faint);
+    await link.focus();
+    await expect(ink).toHaveCSS("background-image", full);
+  });
 });

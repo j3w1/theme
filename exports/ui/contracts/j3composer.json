@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3composer",
+    "name": "J3Composer",
+    "import": "@j3w1/ui",
+    "group": "Messaging > Conversations",
+    "props": {
+      "modelValue": {
+        "type": "string",
+        "required": false,
+        "description": "Parent value for modelValue."
+      },
+      "modelModifiers": {
+        "type": "{ trim?: boolean }",
+        "required": false,
+        "description": "Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect."
+      },
+      "label": {
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the reply field."
+      },
+      "state": {
+        "type": "\"draft\" | \"proposed\" | \"approved\" | \"held\" | (string & {})",
+        "required": false,
+        "description": "Review stage shown above the draft, such as proposed, approved or held."
+      },
+      "placeholder": {
+        "type": "string",
+        "required": false,
+        "description": "Prompt shown while the draft is empty."
+      },
+      "disabled": {
+        "type": "boolean",
+        "required": false,
+        "description": "Keep the control visible and block interaction.",
+        "default": false
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "description": "Keep the draft visible while the reply is sending.",
+        "default": false
+      },
+      "attach": {
+        "type": "boolean",
+        "required": false,
+        "description": "Offer a file attachment action.",
+        "default": true
+      },
+      "camera": {
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the camera beside an empty draft.",
+        "default": true
+      },
+      "emoji": {
+        "type": "boolean",
+        "required": false,
+        "description": "Offer the emoji picker.",
+        "default": true
+      },
+      "voice": {
+        "type": "boolean",
+        "required": false,
+        "description": "Show a microphone while there is no draft.",
+        "default": true
+      },
+      "readonly": {
+        "type": "boolean",
+        "required": false,
+        "description": "Allow reading and selection without edits.",
+        "default": false
+      },
+      "lang": {
+        "type": "string",
+        "required": false,
+        "description": "Language of the supplied content."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {
+      "actions": {
+        "props": [],
+        "description": "Provide custom actions content."
+      }
+    },
+    "events": {
+      "update:modelValue": {
+        "payload": [
+          "value: string"
+        ],
+        "description": "Write the new value to modelValue."
+      },
+      "send": {
+        "payload": [
+          "value: string"
+        ],
+        "description": "Emits the draft text after the user taps Send or presses Enter."
+      },
+      "attach": {
+        "payload": [],
+        "description": "Requests an attachment from the device."
+      },
+      "camera": {
+        "payload": [],
+        "description": "Requests the device camera."
+      },
+      "emoji": {
+        "payload": [],
+        "description": "Requests the emoji chooser."
+      },
+      "record": {
+        "payload": [],
+        "description": "Requests a voice recording when the draft is empty."
+      }
+    },
+    "methods": {
+      "focus": {
+        "parameters": [],
+        "returns": "void",
+        "description": "Focus the underlying control."
+      }
+    },
+    "tokens": [
+      "--color-v5-active",
+      "--color-v5-ghost-hover",
+      "--color-v5-gold",
+      "--color-v5-green",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-muted",
+      "--color-v5-rose",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--color-v5-violet",
+      "--v5-motion-motion-ease",
+      "--v5-motion-motion-fast",
+      "--v5-motion-regular",
+      "--v5-size-hair",
+      "--v5-size-space-4",
+      "--v5-size-space-8",
+      "--v5-state-disabled-opacity",
+      "--v5-type-font-caption",
+      "--v5-type-font-lead",
+      "--v5-type-font-panel",
+      "--v5-type-mono"
+    ],
+    "purpose": "Review and send a multi-line reply without losing a local draft.",
+    "usage": "Enter submits a non-empty draft. Shift and Enter insert a line. The caller clears text only after accepting the send.",
+    "onPhones": "The reply field stays above the keyboard. Voice and send share one bottom-aligned action.",
+    "doAndDont": {
+      "do": [
+        "Keep Attach and Send anchored to the bottom edge as the draft grows across multiple lines."
+      ],
+      "dont": [
+        "Don’t show a native browser scrollbar inside the rounded composer frame."
+      ]
+    },
+    "anatomy": {
+      "parts": [
+        "**Draft** grows to fit the message.",
+        "**Attachment** and send actions sit beside the last line."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Composer with attachment chip above input",
+    "states": [
+      "Empty · mic",
+      "Typing · send",
+      "Sending",
+      "Disabled (38%)"
+    ],
+    "related": [
+      "j3chatrow",
+      "j3messagelist",
+      "j3messagebubble"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter",
+          "Send a nonempty reply."
+        ],
+        [
+          "Shift Enter",
+          "Insert a new line."
+        ]
+      ],
+      "notes": []
+    },
+    "keyboard": "Tab visits the enabled controls in source order: emoji button (J3Button's ring), message textarea (whose 1 px pill border turns v5 active red on any focus with no outer outline), any actions slot controls, attach button (J3Button's ring), camera button while empty (J3Button's ring), and the round primary record or send button (1 px solid v5 focus ring 1 px outside its edge). Pressing Enter sends a non-empty draft on every device including phones unless IME composition is active or Shift is held; Shift+Enter inserts a newline. Every edit emits update:modelValue at once; v-model.trim is supported and v-model.lazy has no effect. The caller clears modelValue after accepting the draft. If the caller declines it, edit the retained draft before retrying. Repeated Enter and the Enter key confirming IME text do not submit.",
+    "accessibility": "Pill reply composer (40 px minimum height, 20 px pill radius, 1 px color.v5.line border on color.v5.track) pairing bottom-anchored 32 px icon actions (emoji, attach, and camera while empty) with a multi-line textarea (14 px lead size, 20 px line height, 38 px minimum height, enterkeyhint=\"send\") inside a named J3ScrollArea whose viewport caps auto-growth at 170 px (calc(9 * 18px + 8px)) before scrolling under the themed bar without a native scrollbar. Beside the pill sits a 40 x 40 px round primary button with a 20 px icon that switches between Record voice message (when voice is enabled and draft is empty) and Send (when typing or voice is disabled, disabled while empty), or shows a busy arc with aria-busy while loading (making the textarea read-only). Optional state renders a status caption above the row (draft, Agent-proposed draft in color.v5.violet, Approved in color.v5.green, On hold in color.v5.gold). Emits attach without a built-in attachment preview interface. Supports v-model.trim and exposes focus(). Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3composer/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3composer.md"
+  }
+}

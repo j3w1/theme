@@ -1,0 +1,117 @@
+/* J3BalanceHero (C3 row 39): framed treasury balance card on canvas with control-red border, level-2 heading
+   underlined by a one-device-pixel title line (D-058), freshness stamp (subtle or stale gold), session privacy
+   eye toggle, hero J3Money, optional approx conversion row, optional footer actions slot, plus loading skeleton,
+   empty finance hairline block (D-073) and error state. Exact D-061 rem products and approved v5 roles only. */
+@layer j3.components {
+  .j3-balance-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--v5-size-panel-padding);
+    background-color: var(--color-v5-canvas);
+    border: var(--v5-size-hair) solid var(--color-v5-control);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--color-v5-text);
+    font-size: var(--v5-type-font-panel);
+    font-weight: 400;
+    line-height: calc(1.384615rem * 0.8125);
+    letter-spacing: normal;
+    text-decoration-line: none;
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+  }
+
+  .j3-balance-hero > .j3-page-header {
+    flex-wrap: wrap;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+  }
+
+  .j3-balance-hero > .j3-page-header > .j3-page-header-text {
+    min-width: 0;
+  }
+
+  .j3-balance-hero > .j3-page-header > .j3-page-header-actions {
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 480px) {
+    .j3-balance-hero > .j3-page-header > .j3-page-header-text {
+      flex-basis: 100%;
+    }
+    .j3-balance-hero > .j3-page-header > .j3-page-header-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .j3-balance-hero .j3-balance-hero-fresh {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.153846rem * 0.8125);
+    color: var(--color-v5-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j3-balance-hero .j3-balance-hero-fresh--stale {
+    color: var(--color-v5-gold);
+  }
+
+  .j3-balance-hero > .j3-balance-hero-main {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  /* Analyst A200: shrink the unbroken amount to the card, down to the card-size amount; below that it scrolls
+     sideways. */
+  .j3-balance-hero > .j3-balance-hero-main .j3-money--hero {
+    font-size: max(
+      calc(1.538462rem * 0.8125),
+      min(calc(2.461538rem * 0.8125), calc(100cqi / var(--_j3-amount-em)))
+    );
+  }
+
+  .j3-balance-hero > .j3-balance-hero-approx {
+    /* The gap after the "≈" leaves space before the amount, so its first character is not cut (Analyst A230). */
+    --j3-money-start-room: 1px;
+    display: flex;
+    align-items: baseline;
+    gap: var(--v5-size-space-4);
+    min-width: 0;
+    color: var(--color-v5-subtle);
+  }
+
+  .j3-balance-hero > .j3-balance-hero-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: var(--v5-size-gap);
+    min-width: 0;
+    border-top: var(--v5-size-hair) solid var(--color-v5-line);
+    padding-top: var(--v5-size-gap);
+  }
+
+  .j3-balance-hero .j3-fin-empty {
+    gap: var(--v5-size-space-6);
+  }
+
+  .j3-balance-hero .j3-empty-hairline {
+    background-color: var(--color-v5-data-rule);
+  }
+
+  .j3-balance-hero .j3-fin-empty-zero {
+    color: var(--color-v5-money-label);
+  }
+
+  @media (forced-colors: active) {
+    .j3-balance-hero .j3-empty-hairline {
+      background-color: CanvasText;
+    }
+  }
+}

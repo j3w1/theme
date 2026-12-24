@@ -823,12 +823,12 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
       const unfocusable = await run(() => [...document.querySelectorAll(".j3-copy-button button:enabled")].filter((b) => b.tabIndex < 0).length);
       if (unfocusable) fault("copy", `${unfocusable} enabled copy buttons are not focusable`);
       await withDeadline(button.click({ timeout: 2000 }).catch((err) => fault("copy", `Copy button could not be pressed: ${String(err.message).split("\n")[0]}`)), remaining(), "copy-click");
-      const speaking = () => [...document.querySelectorAll(".j3-copy-button-live, .j3-code-live")].filter((el) => /Copied/.test(el.textContent || "")).length;
-      await until(() => [...document.querySelectorAll(".j3-copy-button-live")].some((el) => /Copied/.test(el.textContent || "")));
+      const speaking = () => [...document.querySelectorAll(".j3-live-status")].filter((el) => /Copied/.test(el.textContent || "")).length;
+      await until(() => [...document.querySelectorAll(".j3-live-status")].some((el) => /Copied/.test(el.textContent || "")));
       const said = await run(speaking);
       if (said !== 1) fault("copy", `One copy was announced by ${said} live regions`);
       const { regions, apps } = await run(() => ({
-        regions: document.querySelectorAll(".j3-copy-button-live").length,
+        regions: document.querySelectorAll(".j3-live-status").length,
         apps: [...document.querySelectorAll("[data-v-app]")].filter((x) => x.__vue_app__).length,
       }));
       if (apps > 0 && regions > apps) fault("copy", `${regions} copy live regions for ${apps} mounted Vue apps`);

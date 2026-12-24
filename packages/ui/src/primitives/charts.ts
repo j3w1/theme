@@ -3,7 +3,6 @@ import { moneyFill, numberText } from "./money";
 import {
   CHART_COLOR_ROLES,
   CHART_SERIES_PALETTE,
-  HBAR_SERIES_PALETTE,
   PLOT_SERIES_PALETTE,
   type J3ChartColorRole,
   type J3ChartItem,
@@ -77,14 +76,18 @@ export function seriesMarkerShape(seriesIndex: number): SeriesMarkerShape {
   return SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
 }
 
-/** True when bar series exceed unique solid + hatch pattern encodings (1 + BAR_PATTERN_COUNT = 9). */
-export function needsBarSeriesBadges(seriesCount: number): boolean {
-  return seriesCount > BAR_PATTERN_COUNT + 1;
-}
+/** Colour roles that look like another role, mapped to that role. The chart test compares this list with the tokens. */
+const SAME_CHART_COLOR: Readonly<Record<string, string>> = {
+  "var(--color-v5-money-in)": "var(--color-v5-green)",
+  "var(--color-v5-rose)": "var(--color-v5-text)",
+  "var(--color-v5-money-label)": "var(--color-v5-muted)",
+  // Nearly equal, not the same: two reds that readers cannot tell apart (A370). The only such pair.
+  "var(--color-v5-money-out-fill)": "var(--color-v5-accent)",
+};
 
-/** True when line series exceed unique base marker shapes (SERIES_MARKER_SHAPES.length = 6). */
-export function needsLineSeriesBadges(seriesCount: number): boolean {
-  return seriesCount > SERIES_MARKER_SHAPES.length;
+/** True when two of the colours look the same, so the series that have them need numbers (A309, D-092). */
+export function colorsRepeat(colors: readonly string[]): boolean {
+  return new Set(colors.map((color) => SAME_CHART_COLOR[color] ?? color)).size < colors.length;
 }
 
 export const MIN_POSITIVE_WEIGHT = 1e-5;
@@ -308,19 +311,44 @@ export function formatScaledTick(v: number, scale = 1, digits?: number, maxChars
 
 export const AXIS_CHAR_WIDTH_RATIO = 0.66;
 export const WIDE_CHAR_EM_WIDTH = 1.12;
+/** Colour emoji fonts advance further than CJK fonts: Noto Color Emoji 1.27em at 11 px, Segoe UI Emoji about 1.37em. */
+export const EMOJI_EM_WIDTH = 1.38;
 export const ELLIPSIS_EM_WIDTH = 1.0;
 
+/** Default-emoji symbols only: text-presentation symbols such as U+2713 are not matched. */
+const EMOJI_PRESENTATION = /\p{Emoji_Presentation}/u;
+
+/**
+ * Emoji are the U+1F000 to U+1FFFF blocks and BMP symbols with default emoji presentation. Wide is the rest of
+ * East Asian Width W and F (Unicode 16), taken by block so unassigned gaps count as wide. Everything
+ * else, including ambiguous-width and text-presentation symbols, is narrow.
+ */
 function codePointEmWidth(cp: number): number {
   if (cp === 0x2026) return ELLIPSIS_EM_WIDTH;
+  if (cp < 0x1100) return AXIS_CHAR_WIDTH_RATIO;
   if (
-    (cp >= 0x1100 && cp <= 0x115f) ||
+    (cp >= 0x1f000 && cp <= 0x1ffff) ||
+    (cp >= 0x231a && cp <= 0x2b55 && EMOJI_PRESENTATION.test(String.fromCodePoint(cp)))
+  ) {
+    return EMOJI_EM_WIDTH;
+  }
+  if (
+    cp <= 0x115f ||
+    cp === 0x2329 ||
+    cp === 0x232a ||
+    (cp >= 0x2630 && cp <= 0x2637) ||
+    (cp >= 0x268a && cp <= 0x268f) ||
     (cp >= 0x2e80 && cp <= 0xa4cf) ||
+    (cp >= 0xa960 && cp <= 0xa97c) ||
     (cp >= 0xac00 && cp <= 0xd7a3) ||
     (cp >= 0xf900 && cp <= 0xfaff) ||
     (cp >= 0xfe10 && cp <= 0xfe6f) ||
     (cp >= 0xff00 && cp <= 0xff60) ||
     (cp >= 0xffe0 && cp <= 0xffe6) ||
-    cp >= 0x1f000
+    (cp >= 0x16fe0 && cp <= 0x18dff) ||
+    (cp >= 0x1aff0 && cp <= 0x1b2ff) ||
+    (cp >= 0x1d300 && cp <= 0x1d376) ||
+    cp >= 0x20000
   ) {
     return WIDE_CHAR_EM_WIDTH;
   }
@@ -331,14 +359,21 @@ function codePointEmWidth(cp: number): number {
 export function estimateTextEmWidth(text: string): number {
   let narrow = 0;
   let wide = 0;
+  let emoji = 0;
   let ellipsis = 0;
   for (const ch of String(text ?? "")) {
-    const cp = ch.codePointAt(0)!;
-    if (cp === 0x2026) ellipsis += 1;
-    else if (codePointEmWidth(cp) === WIDE_CHAR_EM_WIDTH) wide += 1;
+    const w = codePointEmWidth(ch.codePointAt(0)!);
+    if (w === ELLIPSIS_EM_WIDTH) ellipsis += 1;
+    else if (w === WIDE_CHAR_EM_WIDTH) wide += 1;
+    else if (w === EMOJI_EM_WIDTH) emoji += 1;
     else narrow += 1;
   }
-  return narrow * AXIS_CHAR_WIDTH_RATIO + wide * WIDE_CHAR_EM_WIDTH + ellipsis * ELLIPSIS_EM_WIDTH;
+  return (
+    narrow * AXIS_CHAR_WIDTH_RATIO +
+    wide * WIDE_CHAR_EM_WIDTH +
+    emoji * EMOJI_EM_WIDTH +
+    ellipsis * ELLIPSIS_EM_WIDTH
+  );
 }
 
 /** Truncates visible SVG text with an ellipsis so its estimated em width never exceeds maxEm. */
@@ -358,18 +393,6 @@ export function truncateTextToEmWidth(raw: string, maxEm: number): string {
     used += w;
   }
   return `${out.trimEnd()}…`;
-}
-
-/** Truncates visible SVG category/axis labels with an ellipsis to stay within maxChars. */
-export function truncateAxisLabel(raw: string, maxChars: number): string {
-  const str = String(raw ?? "");
-  const limit = Math.floor(maxChars);
-  if (limit <= 0) return "";
-  if (str.length <= limit) return str;
-  const chars = Array.from(str);
-  if (chars.length <= limit) return str;
-  if (limit === 1) return "…";
-  return `${chars.slice(0, limit - 1).join("").trimEnd()}…`;
 }
 
 /** Overflow-safe linear interpolation between finite low and high for t in [0, 1]. */
@@ -476,7 +499,22 @@ export function paintSeries(x: unknown, i: number, series?: J3ChartSeries): stri
   );
 }
 
-/** Non-colour SVG hatch/crosshatch patterns for multi-series bars (seriesIndex >= 1), surviving forced-colors. */
+/** True when two bars of one group are painted alike, also by the money or colour of an item or a single value. */
+export function groupedBarColorsRepeat(items: readonly J3ChartItem[], series: readonly J3ChartSeries[]): boolean {
+  return items.some((item) => {
+    const itemFill = isItemObject(item) ? moneyFill(item) : null;
+    const colors: string[] = [];
+    seriesValues(item).forEach((v, j) => {
+      if (finiteValue(v) === null) return;
+      colors.push(
+        moneyFill(isValueObject(v) ? v : null) || seriesMoneyFill(series[j]) || itemFill || paintSeries(v, j, series[j]),
+      );
+    });
+    return colorsRepeat(colors);
+  });
+}
+
+/** SVG hatch/crosshatch patterns for multi-series bars (seriesIndex >= 1), shown in forced colours only: elsewhere a hatch means forecast (A309). */
 export function seriesPatternVariant(seriesIndex: number): number {
   if (seriesIndex < 1) return 0;
   return ((seriesIndex - 1) % BAR_PATTERN_COUNT) + 1;
@@ -594,7 +632,7 @@ export function seriesMarkerNode(
   });
 }
 
-/** Inline mini SVG legend swatch matching exact bar pattern or line dash + marker geometry. */
+/** Inline mini SVG legend swatch with the bar pattern or line dash + marker, shown in forced colours only. */
 export function renderLegendSwatch(entry: PlotLegendEntry, patternPrefix: string): VNode {
   if (entry.kind === "line") {
     const dash = seriesDashPattern(entry.seriesIndex);
@@ -866,24 +904,26 @@ export function renderExtraChart(
             const obj = isItemObject(x) ? x : null;
             const name = obj?.label ?? String(i + 1);
             const fv = resolvedValue(i);
-            const fill = moneyFill(obj) || resolveChartColor(obj?.color) || HBAR_SERIES_PALETTE[Math.min(i, 2)];
+            const fill = moneyFill(obj) || resolveChartColor(obj?.color);
+            // A bar without its own colour gets rose from the stylesheet, so the hover rule still reaches it.
+            const own: Record<string, string> = fill ? { background: fill } : {};
             let barStyle: Record<string, string>;
             let isNeg = false;
             if (hasNegative) {
               if (fv === null) {
-                barStyle = { width: "0%", marginInlineStart: `${zeroPct}%`, background: fill };
+                barStyle = { width: "0%", marginInlineStart: `${zeroPct}%`, ...own };
               } else {
                 const clamped = bounded(fv, signedMax, signedMin);
                 const valPct = bounded(domainRatio(clamped, signedMin, signedMax) * 100, 100, 0);
                 const leftPct = Math.min(zeroPct, valPct);
                 const widthPct = Math.abs(valPct - zeroPct);
                 isNeg = fv < 0;
-                barStyle = { width: `${widthPct}%`, marginInlineStart: `${leftPct}%`, background: fill };
+                barStyle = { width: `${widthPct}%`, marginInlineStart: `${leftPct}%`, ...own };
               }
             } else {
               const clamped = fv !== null ? bounded(fv, positiveMax, 0) : 0;
               const pct = fv !== null ? bounded(domainRatio(clamped, 0, positiveMax) * 100, 100, 0) : 0;
-              barStyle = { width: `${pct}%`, background: fill };
+              barStyle = { width: `${pct}%`, ...own };
             }
             return h(
               "button",
@@ -1691,8 +1731,8 @@ export function drawSpecialSeries(
     resolveSeriesColor(series[j]) ||
     PLOT_SERIES_PALETTE[j % PLOT_SERIES_PALETTE.length]!;
 
-  const showStackedBadges = stack && needsBarSeriesBadges(seriesCount);
-  const showLineBadges = type === "multi-line" && needsLineSeriesBadges(seriesCount);
+  const seriesColors = Array.from({ length: seriesCount }, (_, j) => seriesColor(j));
+  const showSeriesBadges = (stack || combo || type === "multi-line") && colorsRepeat(seriesColors);
   const pendingPlotBadges: { i: number; j: number; cx: number; cy: number }[] = [];
 
   const placePlotBadges = (
@@ -1886,12 +1926,13 @@ export function drawSpecialSeries(
     }
 
     // Pass 1: give every populated series one in-bounds collision-free badge first,
-    // prioritizing series that repeat non-colour encodings before base-encoded series,
+    // prioritizing series that repeat a palette colour before those that use it first,
     // preferring the rightmost finite point with bounded fallback probes before omission.
-    const uniqueEncodingCount = preferCenter ? BAR_PATTERN_COUNT + 1 : SERIES_MARKER_SHAPES.length;
+    const repeats = (j: number): boolean => seriesColors.slice(0, j).some((color) => colorsRepeat([color, seriesColors[j]!]));
+    const firstUses: number[] = [];
     const pass1Order: number[] = [];
-    for (let j = uniqueEncodingCount; j < bySeries.length; j++) pass1Order.push(j);
-    for (let j = 0; j < Math.min(uniqueEncodingCount, bySeries.length); j++) pass1Order.push(j);
+    for (let j = 0; j < bySeries.length; j++) (repeats(j) ? pass1Order : firstUses).push(j);
+    pass1Order.push(...firstUses);
 
     const remainingBySeries: { i: number; j: number; cx: number; cy: number }[][] = Array.from(
       { length: seriesCount },
@@ -2008,11 +2049,10 @@ export function drawSpecialSeries(
       const cx = x(i);
       const cy = y(val);
       segment.push(`${cx},${cy}`);
-      marks.push(
-        seriesMarkerNode(j, cx, cy, i === hot ? 4 : 2.5, color, {
-          "data-plot-index": i,
-        }),
-      );
+      const r = i === hot ? 4 : 2.5;
+      // Every series has a round dot; the shapes of the later series replace it in forced colours.
+      if (j > 0) marks.push(h("circle", { class: "j3-plot-dot", cx, cy, r, fill: color, "data-plot-index": i }));
+      marks.push(seriesMarkerNode(j, cx, cy, r, color, { "data-plot-index": i }));
       if (withBadge) {
         pendingPlotBadges.push({ i, j, cx, cy });
       }
@@ -2022,7 +2062,7 @@ export function drawSpecialSeries(
 
   if (type === "multi-line") {
     for (let j = 0; j < seriesCount; j++) {
-      drawLine(j, seriesColor(j), showLineBadges);
+      drawLine(j, seriesColor(j), showSeriesBadges);
     }
     placePlotBadges(pendingPlotBadges, false);
   } else {
@@ -2074,7 +2114,7 @@ export function drawSpecialSeries(
         const segs = stackedSegments[i]!;
         for (let k = 0; k < segs.length; k++) {
           const seg = segs[k]!;
-          marks.push(...bar(i, seg.from, seg.to, seriesColor(seg.j), step * 0.58, x(i), seg.j, seg.j >= 1, showStackedBadges));
+          marks.push(...bar(i, seg.from, seg.to, seriesColor(seg.j), step * 0.58, x(i), seg.j, seg.j >= 1, showSeriesBadges));
         }
       } else {
         const val = bars[i]?.[0] ?? null;
@@ -2088,16 +2128,18 @@ export function drawSpecialSeries(
               hist ? step - 1 : step * 0.62,
               x(i),
               0,
+              false,
+              combo && showSeriesBadges,
             ),
           );
         }
       }
     }
+    if (combo && seriesCount >= 2) drawLine(1, seriesColor(1), showSeriesBadges);
     if (pendingPlotBadges.length) {
       placePlotBadges(pendingPlotBadges, true);
     }
   }
-  if (combo && seriesCount >= 2) drawLine(1, seriesColor(1));
 
   const children: (VNode | null)[] = [];
   if (defs) children.push(defs);

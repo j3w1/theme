@@ -40,6 +40,8 @@
 @import "./components/j3datepicker.css";
 @import "./components/j3colorfield.css";
 @import "./components/j3splitbutton.css";
+@import "./components/j3iconbutton.css";
+@import "./components/j3link.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
@@ -58,10 +60,13 @@
 @import "./components/j3card.css";
 @import "./components/j3dialog.css";
 @import "./components/j3drawer.css";
+@import "./components/j3confirmdialog.css";
 @import "./components/j3sidebarnav.css";
 @import "./components/j3prose.css";
 @import "./components/j3pagination.css";
 @import "./components/j3toolbar.css";
+@import "./components/j3hovercard.css";
+@import "./components/j3shortcutsdialog.css";
 /* C3 components (C3 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3badge.css";
 @import "./components/j3chip.css";
@@ -100,14 +105,34 @@
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
 @import "./components/j3assetrow.css";
+@import "./components/j3watchlist.css";
+@import "./components/j3pricechart.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
+@import "./components/j3balancehero.css";
+@import "./components/j3amountfield.css";
+@import "./components/j3quickactions.css";
+@import "./components/j3allocationsplit.css";
+@import "./components/j3cashflow.css";
+@import "./components/j3budget.css";
+@import "./components/j3pnlcalendar.css";
+@import "./components/j3heatmap.css";
+@import "./components/j3funnel.css";
+@import "./components/j3gantt.css";
+@import "./components/j3milestonetrack.css";
+@import "./components/j3uptimebar.css";
 /* C5 components (C5 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3platformmark.css";
 @import "./components/j3barcodelabel.css";
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
+@import "./components/j3documentviewer.css";
+@import "./components/j3sheetviewer.css";
 @import "./components/j3filebrowser.css";
+@import "./components/j3imageviewer.css";
+@import "./components/j3lightbox.css";
+@import "./components/j3remoteframe.css";
+@import "./components/j3textviewer.css";
 /* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3code.css";
 @import "./components/j3diffview.css";
@@ -117,9 +142,18 @@
 @import "./components/j3logviewer.css";
 @import "./components/j3jsonviewer.css";
 @import "./components/j3diagnostics.css";
+@import "./components/j3settingspanel.css";
 @import "./components/j3exampleframe.css";
+@import "./components/j3docslayout.css";
+@import "./components/j3docsoutline.css";
+@import "./components/j3pager.css";
+@import "./components/j3apitable.css";
+@import "./components/j3dosanddonts.css";
+@import "./components/j3callout.css";
 @import "./components/j3docssearch.css";
 @import "./components/j3versionswitch.css";
 @import "./components/j3pageactions.css";
 @import "./components/j3messagebubble.css";
 @import "./components/j3messagelist.css";
+@import "./components/j3chatrow.css";
+@import "./components/j3composer.css";

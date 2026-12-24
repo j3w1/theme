@@ -13,71 +13,86 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "message": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message to show the reader."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
         "required": false,
+        "description": "Current interaction or workflow state.",
         "default": "error"
       },
       "inline": {
         "type": "boolean",
         "required": false,
+        "description": "Use the compact inline presentation.",
         "default": false
       },
       "closable": {
         "type": "boolean",
         "required": false,
+        "description": "Provide a dismiss button.",
         "default": false
       },
       "details": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Additional context or error details."
       },
       "retry": {
         "type": "boolean",
         "required": false,
+        "description": "Offer another attempt after an error.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       },
       "boundary": {
         "type": "boolean",
         "required": false,
+        "description": "Render the default slot and show the error state only after something inside it throws.",
         "default": false
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       }
     },
     "events": {
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests close."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       },
       "error": {
         "payload": [
           "err: unknown"
-        ]
+        ],
+        "description": "Emits the error returned by the operation."
       }
     },
     "methods": {
       "reset": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Clear the caught error and render the default slot again."
       }
     },
     "tokens": [
@@ -117,15 +132,34 @@
         "Don’t enclose the warning icon inside a circle or square badge, or dump raw stack traces inline by default."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Warning symbol** marks the failure.",
+        "**Message** explains the problem.",
+        "**Retry** repeats the action when recovery is possible."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline one-line variant",
     "states": [
       "Block (details closed)",
       "Inline one-line"
     ],
     "related": [
-      "j3emptystate",
-      "j3waitstate"
+      "j3alert",
+      "j3banner",
+      "j3toast",
+      "j3progress",
+      "j3routeprogress",
+      "j3loadingindicator",
+      "j3skeleton",
+      "j3emptystate"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab moves through Retry, any actions-slot controls, the Show details / Hide details toggle and Dismiss in source order. Enter and Space activate each button; toggling details updates aria-expanded and reveals or hides the linked details block.",
     "accessibility": "Always exposed with role alert when displaying an error so assistive technology announces it. Also acts as a client-side Vue 3 onErrorCaptured error boundary: any error thrown by a descendant in the default slot on the client is captured (stopping propagation to app.config.errorHandler), emits error, renders the block error fallback exposing the error message, stack in details (unless details prop is explicitly passed, including details=\"\" to suppress details), and Retry, and recovers via Retry or the exposed reset() method; during SSR, child errors propagate to the server error handler rather than being suppressed without a fallback. With boundary true, healthy default-slot children render transparently with no error chrome until a descendant throws. The block form (inline false, and any captured boundary error) applies title, message or default slot, details, retry, closable, boundary and actions slot, centred vertically and horizontally within a 32ch copy measure (decision 287 / Analyst A35), rendering a 16 px decorative danger warning triangle with a soft v5 accent drop shadow, bold heading title at 13 / 20 px (defaulting to \"Couldn’t finish\"), rose message or default slot at 13 / 18 px, a primary Retry button, optional actions slot, a tertiary Show details / Hide details toggle wired to the details pre block with aria-expanded and aria-controls (and a rotating triangle indicator that turns v5 active when open), and an optional Dismiss button labelled \"Dismiss\". Technical details live in their own full-width left-aligned black monospace pre block with a 1 px v5 track frame at 12 / 18 px, never inside the message prose. The inline form (inline true, when no boundary error is captured) renders one frameless 24 px quiet line with a 14 px danger warning icon, danger title (falling back to the default slot or message when title is omitted, else \"Couldn’t finish\"), muted middot separator hidden from assistive technology, heading-ink tertiary Retry button, actions slot and optional Dismiss button; both block and inline layouts always render the danger warning icon, and details apply to the block form and to captured boundary errors. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3errorstate/",

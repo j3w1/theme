@@ -212,6 +212,40 @@ it("steps through fit levels (compact -> tight -> fallback -> fallback-dense) an
   expect(wrappedBar.find(".j3-app-bar-row").attributes("data-fit")).toBe("full");
 });
 
+it("renders no stamp, tooltip, tab stop, More popover or menu note with stamp off, and still steps (#375, A292)", async () => {
+  let provided: VersionContext | null = null;
+  const Probe = defineComponent({
+    setup() {
+      provided = inject(J3_APP_BAR_VERSION_KEY, null);
+      return () => h("div", { class: "j3-menu" }, [h("button", { type: "button", "aria-label": "More" }, "More")]);
+    },
+  });
+  const overflowAt = new Set(["full", "compact", "tight"]);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    const row = this.closest<HTMLElement>(".j3-app-bar-row");
+    const isRow = this === row;
+    const right = !isRow && overflowAt.has(row?.dataset.fit ?? "full") ? 240 : 200;
+    return { left: 0, right, top: 0, bottom: 24, width: right, height: 24, x: 0, y: 0, toJSON() {} } as DOMRect;
+  });
+
+  const bar = mount(J3AppBar, {
+    props: { brand: "App", appVersion: "Dev v4.0", stamp: false },
+    slots: { actions: () => h(Probe) },
+  });
+  const parts = "small, .j3-app-bar-stamp-host, .j3-app-bar-stamp-fallback, .j3-popover, [role='tooltip'], [tabindex]";
+  expect(bar.findAll(parts)).toHaveLength(0);
+  expect(bar.text()).toBe("AppMore");
+  expect(bar.find(".j3-app-bar-row").attributes("data-fit")).toBe("more");
+  expect(provided!.menu.value).toBeNull();
+  expect(provided!.text.value).toBe("");
+
+  await bar.setProps({ stamp: true });
+  expect(bar.find("small.j3-app-bar-version").attributes("aria-label")).toBe(`theme ${VERSION} · Dev v4.0`);
+  expect(bar.find(".j3-app-bar-stamp-fallback").exists()).toBe(true);
+  expect(provided!.menu.value).toBe(bar.find(".j3-menu").element);
+  expect(provided!.text.value).toBe(`theme ${VERSION} · Dev v4.0`);
+});
+
 it("checks both physical row edges so a narrow 320 px RTL bar compacts and stays inside its row", () => {
   // Mirrors a 320 px shell (298 px row [0, 298]) with Workspace / Stop / Agents 3:
   // at data-fit="full" the RTL end group extends across the physical left edge to [-134, 166];
@@ -958,7 +992,7 @@ it("uses only approved v5 tokens and D-061 rem products with zero literal colour
   expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
 });
 
-it("fails A84.1 parity self-check when package version loses prerelease and builds permanent pixel + #319 stamp entries", async () => {
+it("fails A84.1 parity self-check when package version loses prerelease and builds #319 pixel entries", async () => {
   const parityFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "parity/j3appbar.mjs");
   const mod = existsSync(parityFile)
     ? ((await import(/* @vite-ignore */ parityFile)) as {
@@ -982,21 +1016,20 @@ it("fails A84.1 parity self-check when package version loses prerelease and buil
   const permanentPixels = entries.filter(
     (e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === "permanent",
   );
-  expect(permanentPixels.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
-    { id: "a84-2-route-navigating-pixels", state: "route-navigating", count: 80 },
-    { id: "a84-2-a86-1-route-navigating-s0-8-pixels", state: "route-navigating", count: 20 },
-    { id: "a86-1-idle-s0-8-pixels", state: "idle", count: 20 },
-    { id: "a86-1-focus-s0-8-pixels", state: "focus", count: 20 },
-  ]);
+  expect(permanentPixels.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([]);
 
   const widthEntries = entries.filter((e) => e.property === "width" && e.removalTrigger === 319);
   expect(widthEntries).toHaveLength(10);
   expect(widthEntries.every((e) => e.part === "end" || e.part === "version")).toBe(true);
 
-  const stampOnlyPixels319 = entries.filter(
+  const pixels319 = entries.filter(
     (e) => typeof e.pixels === "object" && e.pixels !== null && e.removalTrigger === 319,
   );
-  expect(stampOnlyPixels319.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
+  expect(pixels319.map((e) => ({ id: e.id, state: e.state, count: e.count }))).toEqual([
+    { id: "a84-2-route-navigating-pixels", state: "route-navigating", count: 80 },
+    { id: "a84-2-a86-1-route-navigating-s0-8-pixels", state: "route-navigating", count: 20 },
+    { id: "a86-1-idle-s0-8-pixels", state: "idle", count: 20 },
+    { id: "a86-1-focus-s0-8-pixels", state: "focus", count: 20 },
     { id: "a84-1-idle-stamp-pixels", state: "idle", count: 80 },
     { id: "a84-1-focus-stamp-pixels", state: "focus", count: 80 },
   ]);
@@ -1017,12 +1050,12 @@ const spec = snapshotPlainData(parityMod.default, "j3appbar");
 validateComponent(spec, "j3appbar", { strictAllowances: true });
 const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"));
 const permanent = normalized.filter((e) => e.removalTrigger === "permanent");
-const named319 = normalized.filter((e) => e.kind === "named" && e.removalTrigger === 319);
+const named = normalized.filter((e) => e.kind === "named");
 const pixels319 = normalized.filter((e) => e.kind === "pixels" && e.removalTrigger === 319);
 process.stdout.write(JSON.stringify({
-  permanent: permanent.map((e) => ({ entryId: e.entryId, kind: e.kind, scope: e.scope, count: e.count })),
-  named319: named319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count, cause: e.cause })),
-  pixels319: pixels319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count })),
+  permanent: permanent.map((e) => e.entryId),
+  named: named.map((e) => e.entryId),
+  pixels319: pixels319.map((e) => ({ entryId: e.entryId, rulings: e.rulings, scope: e.scope, count: e.count, cause: e.cause })),
 }));
 `;
 
@@ -1031,50 +1064,33 @@ process.stdout.write(JSON.stringify({
     encoding: "utf8",
   });
   const result = JSON.parse(raw) as {
-    permanent: Array<{
-      entryId: string;
-      kind: string;
-      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
-      count: number;
-    }>;
-    named319: Array<{
+    permanent: string[];
+    named: string[];
+    pixels319: Array<{
       entryId: string;
       rulings: string[];
       scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
       count: number;
       cause: string | null;
     }>;
-    pixels319: Array<{
-      entryId: string;
-      rulings: string[];
-      scope: { states: string[]; widths: number[]; dprs: number[]; scales: number[]; touch: boolean[] };
-      count: number;
-    }>;
   };
 
-  expect(result.named319.map((e) => ({ entryId: e.entryId, states: e.scope.states, scales: e.scope.scales, count: e.count }))).toEqual([
-    { entryId: "a84-1-route-navigating-stamp-pixels", states: ["route-navigating"], scales: [1, 1.15, 1.3, 2], count: 80 },
-    { entryId: "a84-1-route-navigating-s0-8-stamp-pixels", states: ["route-navigating"], scales: [0.8], count: 20 },
-    { entryId: "a84-1-idle-s0-8-stamp-pixels", states: ["idle"], scales: [0.8], count: 20 },
-    { entryId: "a84-1-focus-s0-8-stamp-pixels", states: ["focus"], scales: [0.8], count: 20 },
+  // A211: the images that hold a lasting difference and the stamp are temporary exact pins, with no named twins
+  expect(result.named).toEqual([]);
+  expect(result.permanent).toEqual([]);
+  const combined = result.pixels319.filter((e) => e.rulings.includes("A84.2") || e.rulings.includes("A86.1"));
+  expect(combined.map((e) => ({ entryId: e.entryId, states: e.scope.states, scales: e.scope.scales, count: e.count }))).toEqual([
+    { entryId: "a84-2-route-navigating-pixels", states: ["route-navigating"], scales: [1, 1.15, 1.3, 2], count: 80 },
+    { entryId: "a84-2-a86-1-route-navigating-s0-8-pixels", states: ["route-navigating"], scales: [0.8], count: 20 },
+    { entryId: "a86-1-idle-s0-8-pixels", states: ["idle"], scales: [0.8], count: 20 },
+    { entryId: "a86-1-focus-s0-8-pixels", states: ["focus"], scales: [0.8], count: 20 },
   ]);
-  for (const entry of result.named319) {
+  for (const entry of combined) {
     expect(entry.rulings).toContain("A84.1");
-    expect(entry.cause).toContain("#319");
-  }
-  // Every permanent pixel entry scope is matched 1-to-1 by a #319 named entry
-  for (const perm of result.permanent) {
-    const match = result.named319.find(
-      (n) =>
-        JSON.stringify(n.scope) === JSON.stringify(perm.scope) &&
-        n.count === perm.count,
-    );
-    expect(match).toBeDefined();
+    expect(entry.cause).toContain("cut again without it when the version becomes 5.0.0, then permanent");
   }
   // Total #319 crop-stamp coverage across idle (100), route-navigating (100), and focus (100) = 300 captures
-  const total319CropCount =
-    result.pixels319.reduce((sum, e) => sum + e.count, 0) +
-    result.named319.reduce((sum, e) => sum + e.count, 0);
+  const total319CropCount = result.pixels319.reduce((sum, e) => sum + e.count, 0);
   expect(total319CropCount).toBe(300);
 });
 
@@ -1095,7 +1111,9 @@ const { snapshotPlainData, validateComponent } = await import(${JSON.stringify(p
 const { normalizeEntry, renderPermanentDifferencesMarkdown, resolvePairedImages } = await import(${JSON.stringify(allowancesLibUrl)});
 const spec = snapshotPlainData(parityMod.default, "j3appbar");
 validateComponent(spec, "j3appbar", { strictAllowances: true });
-const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"));
+// A211: these entries wait for the 5.0.0 stamp; the probe treats them as the permanent entries they become then.
+const normalized = spec.allow.map((entry) => normalizeEntry(spec, entry, "packages/ui/tests/parity/j3appbar.mjs"))
+  .map((entry) => entry.rulings.includes("A84.2") || entry.rulings.includes("A86.1") ? { ...entry, removalTrigger: "permanent" } : entry);
 const permanent = normalized.filter((entry) => entry.removalTrigger === "permanent");
 const seenCapturePins = new Set();
 const duplicateCapturePins = [];
@@ -1234,4 +1252,87 @@ try {
     expect(result.signOffWithImages).toContain(`![v1.38 j3appbar ${rep.state} ${rep.profile}]`);
     expect(result.signOffWithImages).toContain(`![kit j3appbar ${rep.state} ${rep.profile}]`);
   }
+});
+
+it("sets only the documented density hooks of its controls, at the fit steps v1.38 uses (#448)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const row = ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row";
+  const hooks = (selector: string): Record<string, string> => {
+    const at = block.indexOf(`\n  ${selector} {\n    --j3-`);
+    if (at < 0) return {};
+    const body = block.slice(block.indexOf("{", at) + 1, block.indexOf("}", at));
+    return Object.fromEntries(
+      body.split(";").map((line) => line.trim()).filter(Boolean).map((line) => line.split(/:\s*/) as [string, string]),
+    );
+  };
+
+  // html:1115 (every step below full), 1121-1123 (dense and fallback-dense), 1125-1129 (dense), 2199 (fallback-dense).
+  const selectLabel = hooks(`${row}:not([data-fit="full"])`);
+  const picker = hooks(`${row}:is([data-fit="dense"], [data-fit="fallback-dense"])`);
+  const dense = hooks(`${row}[data-fit="dense"]`);
+  const tabs = hooks(`${row}[data-fit="fallback-dense"]`);
+  expect(selectLabel).toEqual({
+    "--j3-select-label-position": "absolute",
+    "--j3-select-label-clip-path": "inset(50%)",
+    "--j3-select-label-width": "1px",
+    "--j3-select-label-height": "1px",
+    "--j3-select-label-overflow": "hidden",
+  });
+  expect(picker).toEqual({
+    "--j3-select-trigger-min-width": "44px",
+    "--j3-select-trigger-max-width": "72px",
+    "--j3-select-content-gap": "var(--v5-size-space-4)",
+    "--j3-select-value-max-width": "5ch",
+  });
+  expect(dense).toEqual({
+    "--j3-switch-min-width": "44px",
+    "--j3-switch-justify-content": "center",
+    "--j3-switch-label-position": "absolute",
+    "--j3-switch-label-clip-path": "inset(50%)",
+    "--j3-switch-label-width": "0",
+    "--j3-switch-label-height": "1px",
+    "--j3-switch-label-overflow": "hidden",
+  });
+  expect(tabs).toEqual({ "--j3-tabs-tab-padding-x": "var(--v5-size-space-6)" });
+
+  // Every hook the bar sets is one its component reads with a fallback, so a misspelt hook fails here.
+  const set = [selectLabel, picker, dense, tabs].flatMap((rule) => Object.keys(rule));
+  for (const name of set) expect(css, name).toContain(`var(${name}, `);
+  // No other hook is set. A labelled v1.38 button keeps 8 px at dense (html:1437 outranks 1125), as J3Button ships.
+  // The resets for overlays (`initial`) have their own test below.
+  expect([...block.matchAll(/(--(?:j3|density)-[\w-]+):(?! initial;)/g)].map((match) => match[1]).sort()).toEqual([...set].sort());
+});
+
+it("pads the row at every step only for a picker that draws its own label (#448, A179)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const padded = [...block.matchAll(/^ {2}([^\n{]+) \{\s*padding-block: ([^;]+);/gm)].map((m) => [m[1], m[2]]);
+  expect(padded).toEqual([
+    [
+      ".j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row:has([data-j3-labelled]:not(.j3-app-bar-row .j3-popover-panel *, .j3-app-bar-row .j3-dialog *))",
+      "var(--v5-size-space-6)",
+    ],
+  ]);
+});
+
+it("resets every density hook it sets for a popover or dialog opened from the row (#448)", () => {
+  const css = readUiStyles();
+  const start = css.indexOf("/* J3AppBar:");
+  const block = css.slice(start, css.indexOf("/* J3", start + 12));
+  const at = block.indexOf('.j3-app-bar-row:not([data-fit="full"]) :is(.j3-popover-panel, .j3-dialog) {');
+  expect(at).toBeGreaterThan(0);
+  const body = block.slice(block.indexOf("{", at) + 1, block.indexOf("}", at));
+  const reset = [...body.matchAll(/(--j3-[a-z-]+): initial;/g)].map((m) => m[1]).sort();
+  const set = [...new Set([...block.slice(0, at).matchAll(/^ {4}(--j3-(?:select|switch|tabs)-[a-z-]+): /gm)].map((m) => m[1]))].sort();
+  expect(set).toHaveLength(17);
+  expect(reset).toEqual(set);
+});
+
+it("reads the frame width hook with the shipped 1 px frame as its fallback (#375)", () => {
+  const bar = readUiStyles().match(/\n  \.j3-app-bar \{([^}]*)\}/)?.[1] ?? "";
+  expect(bar).toContain("border-width: var(--j3-app-bar-border-width, var(--v5-size-hair));");
+  expect(bar).toContain("padding: 0 var(--j3-app-bar-padding-x, var(--v5-size-space-10));");
 });

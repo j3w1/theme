@@ -13,78 +13,115 @@
     "props": {
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading for the content."
       },
       "description": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Explanation below the heading."
       },
       "count": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Number of associated items."
       },
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Use smaller internal spacing.",
         "default": false
       },
       "height": {
         "type": "number | string",
-        "required": false
+        "required": false,
+        "description": "Height of the visible area in pixels."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "scrollKey": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "header": {
-        "props": []
+        "props": [],
+        "description": "Provide custom header content."
       },
       "actions": {
-        "props": []
+        "props": [],
+        "description": "Provide custom actions content."
       },
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "footer": {
-        "props": []
+        "props": [],
+        "description": "Content below the main body."
       }
     },
     "events": {},
     "methods": {},
     "tokens": [
       "--color-v5-canvas",
+      "--color-v5-control",
       "--color-v5-focus",
       "--color-v5-line",
+      "--color-v5-text",
       "--v5-size-gap",
       "--v5-size-hair",
-      "--v5-size-panel-padding"
+      "--v5-size-panel-padding",
+      "--v5-size-space-12",
+      "--v5-type-font-panel",
+      "--v5-type-mono"
     ],
     "purpose": "Keep a scannable group of records and its actions together.",
     "usage": "For long content, bound the body height. Actions belong in the header or footer so they remain reachable.",
     "onPhones": "The heading stays outside the scrollable body to keep its context visible.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Keep the panel title visible while long content scrolls."
+      ],
+      "dont": [
+        "Avoid a second frame around an already bordered region."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "A count and short actions share the header. The height prop bounds the body. The footer stays outside that scroll region."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
       "j3provider",
       "j3page",
-      "j3pageheader"
+      "j3pageheader",
+      "j3splitter",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
+      "j3grid"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The panel adds no tab stop of its own; its content keeps its own keyboard behavior and source order. With a height, content that overflows scrolls: Firefox makes the scrolling content one tab stop; Chromium does so only when the content holds no focusable control, and otherwise Tab reaches the controls inside it; Safari is not verified; arrow keys, Page Up, Page Down, Home, End and Space scroll it natively. The j3w1 bar is pointer-only and hidden from assistive technology.",
     "accessibility": "A section that frames related content: its header, the content and the footer slot, in source order, as a grid with the v5 gap (8 px). As in v1.38, a title (or an actions slot) draws the header as a J3PageHeader at level 2: the title as a level 2 heading, the description under it, any count as a J3Badge beside it, the actions at the row's end, and the level 2 title line, one device pixel in v5 title-line across the header's bottom edge, 8 px under its text; the header slot replaces that header. It is drawn with a 1 px v5 line border on the v5 canvas, v5 panel padding (12 px; compact uses the v5 gap, 8 px), square corners and no shadow, as measured on the v1.38 panel; its text follows the page around it. The footer is a row of its content aligned to the end, with the v5 gap, 8 px above it and a 1 px v5 line rule on top. A panel or card inside a panel draws no frame, fill or padding. height (a positive number of pixels, or a CSS length) fixes the content's height; 0 or an empty string leaves it unset, as in v1.38; taller content scrolls through v-j3-scroll with the j3w1 bar, and without JavaScript the browser's own bar shows. label names that scrolling content as a region, and the title names it when label is unset. Only a panel with a height and a scrollKey remembers its scroll position, under exactly that key and with the same rules as J3ScrollArea's scrollKey: kept per history entry, restored on Back, Forward and reload, and unique among mounted areas. Its keyboard focus ring is the scroll area's: 1 px v5 focus red, 3 px inside the edge, never after a mouse press. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3panel/",

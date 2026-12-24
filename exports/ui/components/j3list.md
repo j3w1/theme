@@ -33,6 +33,7 @@ const selected = ref("default");
   <J3List
     :items="profiles"
     sortable
+    style="max-width: 340px"
     @update:items="(next) => { profiles = next as ProfileItem[]; }"
   >
     <template #item="{ item }">
@@ -66,6 +67,11 @@ Give items a stable id. Use the item slot for custom rows and a virtual list for
 
 Use the handle to reorder a sortable list. The row itself remains available for scrolling.
 
+### Anatomy
+
+1. **Rows** keep one primary value per item.
+2. **Empty state** replaces the list when there are no matches.
+
 ## States
 
 - Clickable hover (#0d0707 lift)
@@ -88,24 +94,24 @@ Renders a short vertical collection of rows (skipping sparse array holes cleanly
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly unknown[]` | No | — |
-| `empty` | `string` | No | — |
-| `sortable` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | No | — | Ordered entries to display. |
+| `empty` | `string` | No | — | Message shown when there are no records. |
+| `sortable` | `boolean` | No | `false` | Show reorder handles. Drag or use the arrow keys to move a row. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `item` | `scope: { item: unknown; index: number }` |
-| `empty` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
+| `empty` | — | Message shown when there are no records. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: unknown` |
-| `update:items` | `items: unknown[]` |
-| `reorder` | `payload: { from: number; to: number; items: unknown[] }` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: unknown` | Emits the chosen entry. |
+| `update:items` | `items: unknown[]` | Write the new value to items. |
+| `reorder` | `payload: { from: number; to: number; items: unknown[] }` | Emits the original index, target index and ordered items. |
 
 ## Tokens
 
@@ -124,6 +130,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
 - [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)
-- [J3VirtualList](https://j3w1.github.io/theme/components/j3virtuallist/)

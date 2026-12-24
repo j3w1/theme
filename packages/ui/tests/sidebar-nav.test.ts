@@ -128,6 +128,33 @@ it("updates the model, then emits select with the original item; a disabled item
   expect(wrapper.findAll("[aria-current]").map((row) => row.text())).toEqual(["Overview"]);
 });
 
+it("draws the arrow and says that an item opens a new tab, only on external links (#799)", () => {
+  const said = " (opens in a new tab)";
+  const items = [
+    { label: "Site", href: "https://example.com/x", count: 3 },
+    { label: "Docs", href: "/docs" },
+    { label: "Script", href: "javascript:alert(1)" },
+    { label: "Locked", href: "https://example.com/locked", disabled: true },
+  ];
+  const item = ({ item }: { item: unknown }) => h("b", (item as { label: string }).label);
+  for (const props of [{ items }, { groups: [{ id: "g", label: "Group", items }] }]) {
+    for (const slots of [{}, { item }]) {
+      const wrapper = mount(J3SidebarNav, { props, slots });
+      const rows = wrapper.findAll(".j3-sidebar-nav-item");
+      expect(rows.map((row) => row.findAll("svg.j3-sidebar-nav-out").length)).toEqual([1, 0, 0, 0]);
+      expect(rows.map((row) => row.findAll(".j3-sidebar-nav-sr").length)).toEqual([1, 0, 0, 0]);
+      expect(rows[0]!.get(".j3-sidebar-nav-out").attributes("aria-hidden")).toBe("true");
+      expect(rows[0]!.get(".j3-sidebar-nav-sr").element.textContent).toBe(said);
+      const order = [...rows[0]!.element.children].map((el) => el.classList[0] ?? el.tagName);
+      expect(order).toEqual([
+        "item" in slots ? "B" : "j3-sidebar-nav-label", "j3-sidebar-nav-out", "j3-sidebar-nav-sr",
+        ...("item" in slots ? [] : ["groups" in props ? "j3-sidebar-nav-meta" : "j3-sidebar-nav-count"]),
+      ]);
+      wrapper.unmount();
+    }
+  }
+});
+
 it("renders links for safe hrefs, buttons for refused ones, and leaves modified link clicks native", async () => {
   const wrapper = mount(J3SidebarNav, {
     props: {
@@ -196,10 +223,11 @@ it("draws groups as disclosures: top-level open, nested closed, the current bran
   expect(titleOf(overridden, "Workspace").attributes("aria-expanded")).toBe("false");
 });
 
-it("leaves a flat list's count out until J3Badge lands, and draws each item's icon", () => {
-  const wrapper = mount(J3SidebarNav, { props: { items: [{ label: "Releases", count: 3, icon: "folder" }] } });
-  expect(wrapper.find(".j3-sidebar-nav-count").exists()).toBe(false);
-  expect(wrapper.get(".j3-sidebar-nav-item").text()).toBe("Releases");
+it("ends a flat row in its count, written as in a grouped list, and draws each item's icon", () => {
+  const wrapper = mount(J3SidebarNav, { props: { items: [{ label: "Releases", count: 3, icon: "folder" }, { label: "Archive", count: 1234 }, { label: "Empty", count: 0 }, "Plain"] } });
+  const rows = wrapper.findAll(".j3-sidebar-nav-item");
+  expect(rows.map(row => row.find(".j3-sidebar-nav-item > small.j3-sidebar-nav-count").exists() && row.get(".j3-sidebar-nav-count").text())).toEqual(["3", "1,234", "0", false]);
+  expect(rows[0]!.element.lastElementChild!.classList.contains("j3-sidebar-nav-count")).toBe(true);
   expect(wrapper.find('.j3-sidebar-nav-item > [data-j3-cmp="J3Icon"]').exists()).toBe(true);
 });
 
@@ -229,6 +257,35 @@ it("opens and closes a group from its title, and Escape inside it closes it and 
   wrapper.unmount();
 });
 
+it("draws the rows of a closed group when it first opens, and keeps them afterwards (A404)", async () => {
+  const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview" }, attachTo: document.body });
+  const archive = titleOf(wrapper, "Archive");
+  const rows = wrapper.get(`#${CSS.escape(archive.attributes("aria-controls")!)}`);
+  // The empty container stays for aria-controls; the title keeps its count.
+  expect(rows.attributes("hidden")).toBeDefined();
+  expect(rows.element.childElementCount).toBe(0);
+  expect(archive.get(".j3-sidebar-nav-count").text()).toBe("1,234");
+  await archive.trigger("click");
+  expect(rows.attributes("hidden")).toBeUndefined();
+  const link = rows.get("a");
+  expect(link.text()).toBe("2024");
+  (link.element as HTMLElement).focus();
+  await link.trigger("keydown", { key: "Escape" });
+  expect(archive.attributes("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(archive.element);
+  expect(rows.get("a").element).toBe(link.element);
+  await archive.trigger("click");
+  expect(rows.get("a").element).toBe(link.element);
+  wrapper.unmount();
+});
+
+it("draws the current item's group before it shows that item, also when the current item changes (A404)", async () => {
+  const wrapper = mount(J3SidebarNav, { props: { groups, modelValue: "overview" } });
+  expect(wrapper.text()).not.toContain("2024");
+  await wrapper.setProps({ modelValue: "y2024" });
+  expect(wrapper.get('[aria-current="page"]').text()).toBe("2024");
+});
+
 it("replaces an item's content with the item slot", () => {
   const wrapper = mount(J3SidebarNav, {
     props: { items: ["Alpha", { label: "Beta" }] },
@@ -243,14 +300,18 @@ it("renders the same markup on the server and hydrates without mismatch warnings
   const tree = () => h("div", [
     h(J3SidebarNav, { label: "Workspace", groups, modelValue: "y2024", scrollKey: "ssr/sidebar" }),
     h(J3SidebarNav, { label: "Views", items: ["Overview", { label: "Tasks", disabled: true }], modelValue: "Overview" }),
+    h(J3SidebarNav, { label: "Sites", items: [{ label: "Site", href: "https://example.com/x" }] }),
+    h(J3SidebarNav, { label: "Closed", groups: [{ id: "later", label: "Later", open: false, items: ["Not in the page yet"] }] }),
   ]);
   vi.stubGlobal("window", undefined);
   const html = await renderToString(createSSRApp(tree).use(UI));
   expect(await renderToString(createSSRApp(tree).use(UI))).toBe(html);
   vi.unstubAllGlobals();
   expect(html).toContain('aria-current="page"');
+  expect(html).toContain('<span class="j3-sidebar-nav-sr"> (opens in a new tab)</span>');
   const controls = Array.from(html.matchAll(/aria-controls="([^"]+)"/g), (match) => match[1]);
-  expect(controls).toHaveLength(3);
+  expect(controls).toHaveLength(4);
+  expect(html).not.toContain("Not in the page yet");
   for (const id of controls) expect(html).toContain(`id="${id}"`);
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   const host = document.body.appendChild(document.createElement("div"));
@@ -274,7 +335,7 @@ it("writes every J3SidebarNav text size and line height as v1.38's rem times 0.8
     // A literal size is only ever v1.38's rem kept as the product, never rounded (D-061); the rest are type roles.
     expect(declaration.replace(/calc\(\d+\.\d{6}rem \* 0\.8125\)/g, ""), declaration).not.toMatch(/\d(?:\.\d+)?rem/);
   }
-  expect(text.filter((declaration) => declaration.includes("rem * 0.8125")).length).toBe(6);
+  expect(text.filter((declaration) => declaration.includes("rem * 0.8125")).length).toBe(7);
 });
 
 it("keeps a deliberately closed active group closed on equal groups rerender, but opens newly available active branches", async () => {
@@ -461,11 +522,13 @@ it("keeps the scroll position under a scrollKey only, and never stores open grou
     await titleOf(first, "Workspace").trigger("click");
     first.get("nav").element.scrollTop = 40;
     await first.get("nav").trigger("scroll");
-    expect(history.state).toEqual({ router: 1, "j3:scroll:app/sidebar": { top: 40, left: 0 } });
+    expect(history.state).toEqual({ router: 1, "j3:entry": "key-1", "j3:scroll:app/sidebar": { top: 40, left: 0 } });
     first.unmount();
 
-    // A later mount keeps the position; its groups start from the defaults with the current branch open.
+    // A later mount keeps the position; its groups start from the defaults with the current branch open. Its rows are
+    // there in the first render, before the position is set (A404).
     const again = mount(J3SidebarNav, { props: { groups, modelValue: "y2024", scrollKey: "app/sidebar" }, attachTo: document.body });
+    expect(again.get('[aria-current="page"]').text()).toBe("2024");
     await nextTick();
     expect(again.get("nav").element.scrollTop).toBe(40);
     for (const label of ["Workspace", "Archive", "Settings"]) expect(titleOf(again, label).attributes("aria-expanded")).toBe("true");
@@ -729,4 +792,11 @@ it("does not let late groups or a cleared filter scroll over a position the nav 
   } finally {
     navHost.cleanup();
   }
+});
+
+it("marks a caption that starts a new part of a group with a line", () => {
+  const items = [{ caption: "Text" }, "Heading", { caption: "Kits", divider: true }, "Finance"];
+  const wrapper = mount(J3SidebarNav, { props: { groups: [{ id: "components", label: "Components", items }] } });
+  const divided = wrapper.findAll(".j3-sidebar-nav-caption").filter((caption) => caption.classes("j3-sidebar-nav-caption--divider"));
+  expect(divided.map((caption) => caption.text())).toEqual(["Kits"]);
 });

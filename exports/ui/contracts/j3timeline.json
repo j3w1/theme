@@ -13,37 +13,44 @@
     "props": {
       "items": {
         "type": "readonly J3TimelineItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "current": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Identifier of the current step."
       },
       "day": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a 24-hour lane for each item from its start and end hours.",
         "default": false
       },
       "progress": {
         "type": "boolean",
         "required": false,
+        "description": "Mark items as done, current or pending.",
         "default": false
       },
       "stepper": {
         "type": "boolean",
         "required": false,
+        "description": "Lay the steps out in a compact horizontal row with connecting lines.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3TimelineItem }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {},
@@ -85,17 +92,35 @@
         "Don’t crowd more than 6 steps into a horizontal stepper (switch to vertical)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Nodes** mark milestones.",
+        "**Current step** has a red marker and a bold label.",
+        "**Connector** shows the sequence."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Compact horizontal stepper (3–6 steps)",
     "states": [
       "Done node",
       "Current node",
       "Pending node"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3list",
-      "j3listrow",
-      "j3activityrow"
+      "j3listrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Adds no tab stop of its own. Controls placed inside the #item slot keep their own keyboard order and focus rings.",
     "accessibility": "Renders an ordered list (ol) of milestones or scheduled work with 13 / 18 px mono typography (D-061 rem products). The active step matched by current sets aria-current=\"step\" with bold v5 heading text; progress and stepper modes draw 10 px circular progress nodes (money-in ✓ for done, accent dot with a 2 px canvas inner ring for current, hollow edge ring and muted text for pending), horizontal stepper mode connects adjacent steps with 1 px v5 line rules, meta lines render as muted 11 / 16 px rows under the title in a subgrid, and day mode plots bounded 0–24 hour accent bars on 4 px v5 track lanes (aria-hidden). Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3timeline/",

@@ -91,7 +91,9 @@ test("Astro entry points are retired and VitePress scaffold scripts are configur
     "site/.vitepress/env.d.ts",
     "site/.vitepress/theme/index.ts",
     "site/.vitepress/theme/Layout.vue",
-    "site/.vitepress/theme/placeholder.css",
+    "site/.vitepress/theme/docs-chrome.css",
+    "packages/ui/src/docs/VitePressLayout.vue",
+    "packages/ui/src/docs/vitepress.css",
     "site/lib/routes.mjs",
     "site/pages/[route].md",
     "site/pages/[route].paths.mjs",
@@ -101,13 +103,14 @@ test("Astro entry points are retired and VitePress scaffold scripts are configur
   }
 });
 
-test("VitePress placeholder layout uses tokens only and never sets :root font-size 81.25% (A16)", async () => {
+test("VitePress docs layout uses tokens only and never sets :root font-size 81.25% (A16)", async () => {
   const configText = await readText("site/.vitepress/config.mts");
   assert.match(configText, /base:\s*["']\/theme\/["']|base:\s*SITE_BASE/, "VitePress base must be /theme/");
   assert.match(configText, /outDir:\s*["']\.\.\/dist["']/, "VitePress outDir must target root dist/");
   assert.match(configText, /cacheDir:\s*["']\.\.\/\.cache\/vitepress["']/, "VitePress cacheDir must target root .cache/vitepress");
 
-  for (const file of ["site/.vitepress/theme/Layout.vue", "site/.vitepress/theme/placeholder.css"]) {
+  assert.equal(await exists("site/.vitepress/theme/placeholder.css"), false);
+  for (const file of ["site/.vitepress/theme/Layout.vue", "site/.vitepress/theme/docs-chrome.css", "packages/ui/src/docs/VitePressLayout.vue", "packages/ui/src/docs/vitepress.css"]) {
     const text = await readText(file);
     assert.doesNotMatch(
       text,

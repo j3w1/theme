@@ -9,8 +9,8 @@ import { PNG } from "pngjs";
 import * as parityLib from "../scripts/tooling/parity-lib.mjs";
 const {
   captureFacts, checkOutput, compareValues, DPRS, holderWidth, judge, KIT_MOTION_CSS, kitProps, loadComponent, matrixName, parseArgs,
-  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
-  wholePixelStep,
+  profileName, profiles, readReference, Refusal, REFERENCE_SHA256, summaryMarkdown, partsOf, targetOf, validateComponent, fixtureInputs, splitInputs, notData, declaredProps, wholePixelShift,
+  wholePixelStep, placementAfterFocus,
 } = parityLib;
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
@@ -279,6 +279,105 @@ test("a pixel allowance pins the crop sizes and the kit crop's SHA-256 or change
   assert.deepEqual(judge([shot("rest", 0)], byCount, ["rest"]).problems,
     ['Stale allow-list entry: "A15 size" matched no difference at w1440-dpr1-s1']);
   assert.equal(judge([shot("rest", 0, { width: 1280 })], byCount, ["rest"]).pass, true);
+});
+
+test("A255: a pin may name exactly two v1.38 checksums; everything else stays one exact value (#261)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: 775, ...extra });
+  const entry = extra => [{
+    id: "a255-two-forms", ruling: "A255", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent",
+    state: "rest", pixels: { "w1440-dpr1-s1": pin(extra) },
+  }];
+  const passes = (v138Sha256, { changed = 775, sha = kit } = {}) => {
+    const taken = shot("rest", changed, { sha });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry(), ["rest"]).pass;
+  };
+  assert.equal(passes(a), true);
+  assert.equal(passes(b), true);
+  assert.equal(passes(c), false, "a third v1.38 picture");
+  assert.equal(passes(undefined), false, "no v1.38 checksum");
+  assert.equal(passes(a, { sha: c }), false, "another kit picture");
+  assert.equal(passes(a, { changed: 776 }), false, "another changed count");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = pixels => validateComponent({ ...structuredClone(thumbnail), allow: [{ ...entry()[0], pixels }] }, "j3thumbnail");
+  validate({ "w1440-dpr1-s1": pin() });
+  for (const forms of [[], [a], [a, a], [a, b, c]]) {
+    assert.throws(() => validate({ "w1440-dpr1-s1": pin({ v138Sha256: forms }) }), /exactly two different checksums/, JSON.stringify(forms));
+  }
+  assert.throws(() => validate({ "w1440-dpr1-s1": pin({ v138Sha256: [a, "abc"] }) }), /v138Sha256 must be 64 hex digits/);
+  assert.throws(() => validate({ "w1440-dpr1-s1": pin({ kitSha256: [kit, c] }) }), /kitSha256 must be 64 hex digits/);
+  const uncounted = pin();
+  delete uncounted.changed;
+  assert.throws(() => validate({ "w1440-dpr1-s1": uncounted }), /needs the exact changed count/);
+  assert.throws(() => validate({ "w1440-dpr1-s1": { byRunnerClass: { aws: pin() } } }), /must be one checksum here/);
+});
+
+test("A264: a two-form pin may hold two counts, and each v1.38 checksum takes only its own (#293)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: [775, 777], ...extra });
+  const entry = pixels => [{
+    id: "a264-two-counts", ruling: "A264", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest", pixels,
+  }];
+  const passes = (v138Sha256, changed, sha = kit) => {
+    const taken = shot("rest", changed, { sha });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 775), true);
+  assert.equal(passes(b, 777), true);
+  assert.equal(passes(a, 777), false, "the other form's count");
+  assert.equal(passes(b, 775), false, "the other form's count");
+  assert.equal(passes(a, 776), false, "a third count");
+  for (const changed of [775, 777]) assert.equal(passes(c, changed), false, "a third v1.38 picture");
+  assert.equal(passes(a, 775, c), false, "another kit picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = extra => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": pin(extra) }) }, "j3thumbnail");
+  validate();
+  for (const changed of [[], [775], [775, 775], [775, 776, 777]]) {
+    assert.throws(() => validate({ changed }), /exactly two different counts/, JSON.stringify(changed));
+  }
+  for (const changed of [[775, 0], [775, "777"], [775, 1.5]]) assert.throws(() => validate({ changed }), /positive whole number/);
+  assert.throws(() => validate({ v138Sha256: a }), /changed list needs a v138Sha256 list/);
+});
+
+test("A386: a permanent pin may name two exact kit forms, each with only its own count (#803)", async () => {
+  const [a, b, c, v138] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: v138, kitSha256: [a, b], changed: [120, 130], ...extra });
+  const entry = (pixels, extra) => [{
+    id: "a386-two-kit-forms", ruling: "A386", cause: "The kit's picture has two forms.", removalTrigger: "permanent", state: "rest", pixels, ...extra,
+  }];
+  const passes = (kitSha256, changed, v138Sha256 = v138) => {
+    const taken = shot("rest", changed, { sha: kitSha256 });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 120), true);
+  assert.equal(passes(b, 130), true);
+  assert.equal(passes(a, 130), false, "the other form's count");
+  assert.equal(passes(b, 120), false, "the other form's count");
+  assert.equal(passes(a, 125), false, "a third count");
+  for (const changed of [120, 130]) assert.equal(passes(c, changed), false, "a third kit picture");
+  assert.equal(passes(a, 120, c), false, "another v1.38 picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = (value, extra) => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": value }, extra) }, "j3thumbnail");
+  validate(pin());
+  for (const kitSha256 of [[], [a], [a, a], [a, b, c]]) {
+    assert.throws(() => validate(pin({ kitSha256 })), /exactly two different checksums/, JSON.stringify(kitSha256));
+  }
+  assert.throws(() => validate(pin({ kitSha256: [a, "abc"] })), /kitSha256 must be 64 hex digits/);
+  for (const changed of [null, 120, [120], [120, 120], [120, 125, 130]]) {
+    assert.throws(() => validate(pin({ changed })), /exactly two different counts/, JSON.stringify(changed));
+  }
+  assert.throws(() => validate(pin({ changed: [120, 0] })), /positive whole number/);
+  const alone = /needs one v138Sha256, no orZero and no byRunnerClass/;
+  assert.throws(() => validate(pin({ v138Sha256: [v138, c] })), alone);
+  assert.throws(() => validate(pin({ orZero: true, maxChannelDelta: 1 })), alone);
+  assert.throws(() => validate({ byRunnerClass: { aws: pin() } }), alone);
+  assert.throws(() => validate(pin(), { removalTrigger: 803 }), /a kitSha256 list needs removalTrigger "permanent"/);
 });
 
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
@@ -582,6 +681,24 @@ test("the kit holder reads reduced motion with near-zero transitions, and a stat
   }
 });
 
+test("a state may list parts only it draws, for its own target and allow entries", async () => {
+  const spec = await loadComponent("j3thumbnail");
+  const [first, second] = Object.keys(spec.states);
+  const withParts = (parts, extra = {}) => ({
+    ...spec, allow: [], ...extra, states: { ...spec.states, [first]: { ...spec.states[first], parts, ...extra.state } },
+  });
+  const own = withParts({ badge: ".badge" }, { state: { target: "badge" } });
+  validateComponent(own, "j3thumbnail");
+  assert.deepEqual(partsOf(own, own.states[first]), { ...spec.parts, badge: ".badge" });
+  assert.deepEqual(partsOf(own, own.states[second]), spec.parts);
+  const entry = { id: "x", ruling: "A1", cause: "c", removalTrigger: "permanent", part: "badge", property: "color", v138: "a", kit: "b" };
+  validateComponent({ ...withParts({ badge: ".badge" }), allow: [{ ...entry, state: first }] }, "j3thumbnail");
+  assert.throws(() => validateComponent({ ...withParts({ badge: ".badge" }), allow: [{ ...entry, state: second }] }, "j3thumbnail"), /unknown part badge/);
+  for (const parts of [{ root: ".other" }, { badge: "" }, { badge: 1 }, null, ["a"]]) {
+    assert.throws(() => validateComponent(withParts(parts), "j3thumbnail"), Refusal, JSON.stringify(parts));
+  }
+});
+
 test("whole-pixel placement moves a point to a whole device pixel by a step layout holds exactly (#214)", () => {
   assert.deepEqual(DPRS.map(wholePixelStep), [1, 4, 2, 0.5]);
   // J3Thumbnail at text scale 2, DPR 1: the specimen sat at y 405.28.
@@ -596,6 +713,24 @@ test("whole-pixel placement moves a point to a whole device pixel by a step layo
       }
     }
   }
+});
+
+test("a focused specimen that left the whole device pixel is placed again, or the capture fails (#557, A175)", () => {
+  const whole = { from: { x: 40, y: 457.5 }, step: 2, to: { x: 40, y: 458 }, whole: true, shifted: { host: "div", dx: 0, dy: 0.5 } };
+  const still = { from: whole.to, step: 2, to: whole.to, whole: true, shifted: null };
+  assert.deepEqual(placementAfterFocus(whole, still), whole);
+  // Focus can scroll it from one whole device pixel to another: the recorded place follows.
+  assert.deepEqual(placementAfterFocus(whole, { ...still, from: { x: 40, y: 456 }, to: { x: 40, y: 456 } }), { ...whole, to: { x: 40, y: 456 } });
+
+  const moved = { from: { x: 40, y: 457 }, step: 2, to: { x: 40, y: 458 }, whole: true, shifted: { host: "div", dx: 0, dy: 1 } };
+  assert.deepEqual(placementAfterFocus(whole, moved), { ...whole, afterFocus: { from: moved.from, shifted: moved.shifted } });
+
+  const lost = { from: { x: 40, y: 457 }, step: 2, to: { x: 40, y: 457 }, whole: false, reason: "no relatively positioned ancestor" };
+  assert.throws(() => placementAfterFocus(whole, lost), /left the whole device pixel after focus .*40, 457 \(no relatively positioned ancestor\)/);
+  // A specimen that could not be placed before focus keeps that recorded reason; nothing new is hidden or failed.
+  const never = { ...lost, reason: "host top/left is not numeric" };
+  assert.equal(placementAfterFocus(never, lost), never);
+  assert.equal("reason" in placementAfterFocus(never, moved), false);
 });
 
 test("--scale also takes A16's 1.15 and 1.3, which add to the Job C matrix and may be pinned (#214)", async () => {
@@ -1177,6 +1312,26 @@ test("viewportHeight gives only the named state, scale and pointer captures a ta
   ]) {
     const spec = field();
     spec.states.help.viewportHeight = bad;
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
+test("viewportHeight per width leaves every other width alone (#782)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: { 412: 1000 } } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const height = !p.touch && p.scale === 2 && p.width === 412 ? 1000 : undefined;
+    assert.deepEqual(viewportOf(p, tall), { width: p.width, height: height ?? (p.touch ? 915 : 900) }, profileName(p));
+    assert.equal(parityLib.planCapture({ states: { tall } }, "tall", p).viewportHeight, height, profileName(p));
+  }
+  const spec = field();
+  spec.states.help.viewportHeight = { 1.15: 1000, 2: { 412: 1000, 1024: 1400 } };
+  validateComponent(spec, "j3field");
+  for (const [bad, message] of [
+    [{}, /non-empty \{ \[viewport width\]/], [{ wide: 1000 }, /non-empty \{ \[viewport width\]/], [{ 412: 900 }, /whole number above 900/],
+    [{ 412: 4001 }, /at most 4000/], [{ 412: { 1: 1000 } }, /whole number above 900/],
+  ]) {
+    spec.states.help.viewportHeight = { 2: bad };
     assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
   }
 });
@@ -2879,6 +3034,18 @@ test("A126: runner-class accepted-SHA sets, passAtZero swap, third-value rejecti
   assert.throws(() => validateComponent(tempNoV138, "j3field", { strictAllowances: true }), Refusal);
 });
 
+test("v138Hash names a v1.38 page, or the component is refused (#683)", () => {
+  const withHash = v138Hash => {
+    const spec = field();
+    spec.states = { help: { ...spec.states.help, v138Hash } };
+    return spec;
+  };
+  assert.doesNotThrow(() => validateComponent(withHash("gallery-shell"), "j3field"));
+  for (const bad of [null, undefined, 3, "", "#gallery-shell", "Gallery", "a/b", " a"]) {
+    assert.throws(() => validateComponent(withHash(bad), "j3field"), /v138Hash must name a v1\.38 page/, String(bad));
+  }
+});
+
 test("A133: v138Open validation and kind='not-comparable' exemption, summary, and strict guards (#451)", () => {
   const { notComparableFor, NOT_COMPARABLE_PREFIX } = parityLib;
   const baseSpec = () => {
@@ -3089,6 +3256,111 @@ test("A133: v138Open validation and kind='not-comparable' exemption, summary, an
   const resOverlap = judge([{ ...deskCap }, { ...touchCap, notComparable: undefined }], withOverlapPin, ["hover"]);
   assert.equal(resOverlap.pass, false);
   assert.ok(resOverlap.problems.some(p => /Cannot pin a not-comparable capture/i.test(p)));
+});
+
+test("A168: live sheet crops are the exact border box on all 20 touch profiles, fractional 0.8 edges included", () => {
+  const { cropBox, profiles, MARGIN } = parityLib;
+  const viewport = { width: 412, height: 915 };
+  const matrix = profiles({ widths: [], touch: true, dprs: [1, 1.25, 1.5, 2], scales: [0.8, 1, 1.15, 1.3, 2] });
+  assert.equal(matrix.length, 20);
+  for (const profile of matrix) {
+    const x = profile.scale === 0.8 ? 8.40625 : 0;
+    const sheet = { x, y: 726, width: 412 - 2 * x, height: 189 };
+    assert.deepEqual(cropBox({ ...sheet }, viewport, 0, sheet), { clip: sheet }, parityLib.profileName(profile));
+    // No fractional drift, content clipping, detached sheet or page margin is excused.
+    for (const change of [{ x: x + 1 / 64 }, { width: sheet.width - 1 }, { y: 725 }]) {
+      assert.throws(() => cropBox({ ...sheet, ...change }, viewport, 0, sheet), /sheet/);
+    }
+    assert.throws(() => cropBox(sheet, viewport, MARGIN, sheet), /sheet/);
+  }
+  const clipped = { x: -1, y: 726, width: 412, height: 189 };
+  assert.throws(() => cropBox(clipped, viewport, 0, clipped), /sheet/);
+  const floating = { x: 0, y: 700, width: 412, height: 189 };
+  assert.throws(() => cropBox(floating, viewport, 0, floating), /sheet/);
+});
+
+test("A168: a live sheet's paint must be contained and its scrim is compared by value", () => {
+  const { evaluateSheetPaint, compareBackdrops, judge } = parityLib;
+  const rect = { x: 8.40625, y: 726, width: 395.1875, height: 189 };
+  const snapshot = (change = {}) => ({
+    popoverOpen: true, backdropClear: false, nestedBackdropsClear: true, boxShadow: "none", outlineStyle: "none",
+    filter: "none", textShadow: "none", beforeContent: "none", afterContent: "none", overflowX: "hidden",
+    overflowY: "hidden", overflowClipMargin: "0px", clientWidth: 393, clientHeight: 187, scrollWidth: 393, scrollHeight: 187,
+    rect: { left: 8.40625, top: 726, right: 403.59375, bottom: 915 }, descendants: [], ...change,
+  });
+  const ink = left => ({
+    label: "button", paints: true, clippedByPanel: true, scrollOverflowsOutsidePanel: false, boxShadow: "none",
+    outlineStyle: "none", filter: "none", textShadow: "none", beforeContent: "none", afterContent: "none",
+    paintedRect: { left, top: 740, right: 380, bottom: 760 },
+  });
+  const check = change => evaluateSheetPaint(snapshot(change), { expectedRect: rect }).eligible;
+  assert.equal(check(), true);
+  assert.equal(check({ descendants: [ink(21)] }), true);
+  for (const change of [
+    { nestedBackdropsClear: false }, { nestedBackdropsClear: undefined }, { boxShadow: "rgb(0, 0, 0) 0px 2px 4px 0px" },
+    { outlineStyle: "solid" }, { popoverOpen: false }, { rect: { left: 8.5, top: 726, right: 403.59375, bottom: 915 } },
+    // Between the rounded-out and the real edge.
+    { descendants: [ink(8.2)] }, { descendants: null }, { rect: null },
+  ]) assert.equal(check(change), false, JSON.stringify(change));
+  assert.equal(evaluateSheetPaint(null, { expectedRect: rect }).eligible, false);
+
+  const scrim = { display: "block", "background-color": "rgba(0, 0, 0, 0.6)", "background-image": "none", opacity: "1", filter: "none", "backdrop-filter": "none",
+    "box-shadow": "none", "outline-style": "none", content: "none", "border-width": "0px 0px 0px 0px", "border-image-source": "none" };
+  assert.deepEqual(compareBackdrops(scrim, { ...scrim }), []);
+  assert.equal(compareBackdrops(scrim, { ...scrim, "box-shadow": "rgb(0, 0, 0) 0px 0px 4px 0px", "border-width": "1px 0px 0px 0px" }).length, 2);
+  assert.deepEqual(compareBackdrops(scrim, { ...scrim, "background-color": "rgba(0, 0, 0, 0.65)" }),
+    [{ part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" }]);
+  assert.equal(compareBackdrops(scrim, { ...scrim, opacity: "0.5" }).length, 1);
+  assert.equal(compareBackdrops(undefined, undefined).length, 11);
+  // An unruled scrim difference fails the capture; only the exact D-055 pair is allowed.
+  const allow = [{ ruling: "A12", removalTrigger: "permanent", cause: "D-055", id: "scrim", state: "example", touch: true,
+    part: "::backdrop", property: "background-color", v138: "rgba(0, 0, 0, 0.6)", kit: "rgba(0, 0, 0, 0.65)" }];
+  const capture = kit => ({
+    state: "example", profile: { width: 412, touch: true, dpr: 1, scale: 1 }, pixels: { changed: 0 },
+    differences: compareBackdrops(scrim, { ...scrim, "background-color": kit }),
+  });
+  assert.equal(judge([capture("rgba(0, 0, 0, 0.65)")], allow, ["example"]).pass, true);
+  assert.equal(judge([capture("rgba(0, 0, 0, 0.7)")], allow, ["example"]).pass, false);
+});
+
+// The ten sheet pins J3Menu carried until #586 made them unnecessary (A283), kept as examples of the rule.
+const A168_SHEET_PINS = Object.entries({
+  "w412-touch-dpr1.25-s0.8": { v138Size: "494x236", kitSize: "494x236", changed: 1939, v138Sha256: "f0c0821ac5fc524171c304e84aa0d50a7fe5094152f2e1e854adbba7e74b9ae4", kitSha256: "b7cda52e823bf98aebead0fcd1bba7db31b2187c0295a6e125fe5a0d2ec2fe96" },
+  "w412-touch-dpr1.25-s1": { v138Size: "515x236", kitSize: "515x236", changed: 2329, v138Sha256: "c77a02610f023f6703cecba890d4bdedcc952524b21e5be7dcc5eb035b1d1a17", kitSha256: "ebcc24c6c3f8947114ecb9e70c78cc6a7ba02e520a206eb3f027c9cf9cb02cad" },
+  "w412-touch-dpr1.25-s1.15": { v138Size: "515x236", kitSize: "515x236", changed: 1868, v138Sha256: "1e82b6331a0a24a7c862ee1ec244689455f20627bb1f0b34227d5b1548c39c2d", kitSha256: "51dc54eccf8f905d88071c3102747587bf9dc241f598f81a91aabc440c0f09e2" },
+  "w412-touch-dpr1.25-s1.3": { v138Size: "515x236", kitSize: "515x236", changed: 3814, v138Sha256: "a7b5b7627c02f8b9b28f4fdd359ac63d7c960d7871efbdcf4f9ce8cb44c06b07", kitSha256: "36b056b2a8ff1d0cb522cb65948bdaf12caa51af35ca4b4b2c9c8596c9415f96" },
+  "w412-touch-dpr1.25-s2": { v138Size: "515x236", kitSize: "515x236", changed: 1891, v138Sha256: "5fb7ba370979be63ac85214a7684e21de1c871f29c69458a566791e55d3a1a68", kitSha256: "9153075154251c0bcbc3b0dd7218d3e0874c8a750682d25e14085dfb1787fb08" },
+  "w412-touch-dpr1.5-s0.8": { v138Size: "593x284", kitSize: "593x284", changed: 4994, v138Sha256: "b3057f42583265f338e757eda406048ec7ffbda6c250c5151f93f2e2ce5e7beb", kitSha256: "e91f100d24e34692e575989aa81cd092210ff0540110c4e9742f26d0692cb477" },
+  "w412-touch-dpr1.5-s1": { v138Size: "618x284", kitSize: "618x284", changed: 4727, v138Sha256: "b0809478d3f23824ff3ca8643eb380e275c8182cda28f1a3bc36c731ada396df", kitSha256: "cc38d00ead5345bd3bec640b453a69b9a8c52171ce90099eb2bdb3afd8f45ec0" },
+  "w412-touch-dpr1.5-s1.15": { v138Size: "618x284", kitSize: "618x284", changed: 3825, v138Sha256: "2b5cac56d213fbb652dd0f5ba5dc559ea21bf3903f9aad1fbe3532011eec9ae3", kitSha256: "a7566aa980453d4db7e360cd98e33884ec410c460f2cdc9ebccfe63f4232e02b" },
+  "w412-touch-dpr1.5-s1.3": { v138Size: "618x284", kitSize: "618x284", changed: 5901, v138Sha256: "5ec74845c661b1b59040fdf921c784aaab5719b4f41dde60849135cd67132aae", kitSha256: "804e63333887d1e2dd326c4ade921ca3411c9fda224982b53c1857e38a820a9c" },
+  "w412-touch-dpr1.5-s2": { v138Size: "618x284", kitSize: "618x284", changed: 5514, v138Sha256: "488512cb7a3b5e64d2fc7431ffcd427c8e65213956f45923ee23961f0b06aaa7", kitSha256: "27449306b2f05ad0ff4982d8230e42875b81650e30463db62f51a489f13b58d1" },
+}).map(([name, pin]) => ({
+  id: `a168-example-${name}`, ruling: "Analyst A168", cause: "A168: fractional-DPR raster of a live phone sheet", removalTrigger: "permanent",
+  state: "example", pixels: { [name]: pin },
+}));
+
+test("A168: a sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
+  const { judge, profileName, profiles } = parityLib;
+  const { default: menu } = await import("../packages/ui/tests/parity/j3menu.mjs");
+  const scrim = menu.allow.find(entry => entry.id === "a12-touch-sheet-scrim");
+  const pins = A168_SHEET_PINS;
+  assert.equal(pins.length, 10);
+  const matrix = profiles({ widths: [], touch: true, dprs: [1.25, 1.5], scales: [0.8, 1, 1.15, 1.3, 2] });
+  for (const entry of pins) {
+    const [[name, pin]] = Object.entries(entry.pixels);
+    const profile = matrix.find(candidate => profileName(candidate) === name);
+    assert.ok(profile, name);
+    const run = ({ kit = scrim.kit, ...pixels } = {}) => judge([{
+      state: "example", profile, facts: { valuesEqual: false, rectsEqual: true },
+      pixels: { ...pin, maxChannelDelta: 233, ...pixels },
+      differences: [{ part: "::backdrop", property: "background-color", v138: scrim.v138, kit }],
+    }], [scrim, entry], ["example"]).pass;
+    assert.equal(run(), true, name);
+    for (const change of [{ kit: "rgba(0, 0, 0, 0.7)" }, { kitSha256: "0".repeat(64) }, { v138Sha256: "0".repeat(64) }, { changed: pin.changed + 1 }]) {
+      assert.equal(run(change), false, `${name} ${JSON.stringify(change)}`);
+    }
+  }
 });
 
 test("A141: zero-margin crop for v138Open live top-layer popover requires paint containment on both sides (#451)", () => {
@@ -3668,12 +3940,20 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
 
-test("A132: only j3graph and j3documentgallery launch with --disable-skia-runtime-opts, for both v1.38 and kit (#512)", () => {
+test("A132/A170/A236/A251: only the listed components launch with --disable-skia-runtime-opts and --disable-partial-raster, for both v1.38 and kit (#512, #251)", () => {
   const flag = "--disable-skia-runtime-opts";
-  const flagged = ["j3documentgallery", "j3graph"];
-  for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
+  const flagged = [
+    "j3chatrow", "j3composer", "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack",
+    "j3uptimebar",
+  ];
+  const fullRaster = ["j3chatrow", "j3composer"];
+  for (const id of flagged) {
+    assert.deepEqual(parityLib.parityBrowserArgs(id), fullRaster.includes(id) ? [flag, "--disable-partial-raster"] : [flag], id);
+  }
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
-    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && !["j3sheetviewer", "j3textviewer"].includes(id));
+  assert.deepEqual(parityLib.parityBrowserArgs("j3textviewer"), ["--disable-partial-raster"], "A256");
+  assert.deepEqual(parityLib.parityBrowserArgs("j3sheetviewer"), ["--disable-partial-raster"], "A264");
   for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
   for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
@@ -3707,4 +3987,168 @@ test("A152 records each Markdown fence, line and title rule before and after the
   assert.equal(after.rules[0].y, 0);
   assert.equal(before.fences[0].bars[0].height, 29);
   assert.equal(after.fences[0].bars[0].height, 28);
+});
+
+test("A245: v138Remeasure sizes v1.38's thumb from the final table width, and only where a state asks", async () => {
+  const { remeasureScrollAreas } = await import("../scripts/tooling/parity.mjs");
+  // v1.38's ScrollArea: it sizes the thumb when its own box changes, not when the table widens inside it.
+  const length = (client, total) => Number(((client - 32) * client / total).toPrecision(6));
+  const scrollArea = ({ client = 374, first = 1460, final = 1462, style = null, observes = true, restores = true } = {}) => {
+    let width = client;
+    let seen = client;
+    let css = style;
+    const thumb = { style: { width: `${length(client, first)}px` }, parentElement: { classList: { contains: name => name === "across" } } };
+    const restore = value => { css = value; if (restores) width = client; };
+    return {
+      thumb, css: () => css,
+      frame() { if (observes && width !== seen) { seen = width; thumb.style.width = `${length(width, final)}px`; } },
+      view: {
+        get clientWidth() { return width; }, scrollWidth: final, clientHeight: 240, scrollHeight: 240, scrollLeft: 0, scrollTop: 0,
+        getBoundingClientRect: () => ({ width }), getAttribute: () => css,
+        setAttribute: (name, value) => restore(value), removeAttribute: () => restore(null),
+        style: { setProperty: (name, value) => { width = parseFloat(value); } },
+        parentElement: { querySelectorAll: () => [thumb] },
+      },
+    };
+  };
+  const areas = [];
+  const run = (...list) => {
+    areas.splice(0, areas.length, ...list);
+    return remeasureScrollAreas({ querySelectorAll: () => list.map(area => area.view) }, ".viewport");
+  };
+  const before = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = next => { queueMicrotask(() => { for (const area of areas) area.frame(); next(); }); };
+  try {
+    const late = scrollArea();
+    late.frame();
+    assert.equal(late.thumb.style.width, "87.6082px", "without it, the late table leaves the old length");
+    const styled = scrollArea({ style: "height: 9px", first: 1462 });
+    assert.deepEqual(await run(late, styled), [
+      { axis: "x", before: 87.6082, after: 87.4884, formula: 342 * 374 / 1462 },
+      { axis: "x", before: 87.4884, after: 87.4884, formula: 342 * 374 / 1462 },
+    ]);
+    assert.equal(late.thumb.style.width, "87.4884px");
+    assert.deepEqual([late.css(), styled.css()], [null, "height: 9px"], "the style comes back as it was");
+    await assert.rejects(run(scrollArea({ observes: false })), /left the x thumb at 87\.6082 px/);
+    await assert.rejects(run(scrollArea({ restores: false })), /changed the scroll area/);
+    await assert.rejects(run(), /v138Remeasure \.viewport matched nothing/);
+  } finally {
+    globalThis.requestAnimationFrame = before;
+  }
+
+  const spec = await parityLib.loadComponent("j3sheetviewer");
+  for (const v138Remeasure of ["", " ", 1, null]) {
+    const broken = { ...spec, states: { ...spec.states, loading: { ...spec.states.loading, v138Remeasure } } };
+    assert.throws(() => validateComponent(broken, "j3sheetviewer"), /state loading v138Remeasure must be a non-empty CSS selector/);
+  }
+  const asking = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity")).filter(name => name.endsWith(".mjs") &&
+    readFileSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity", name), "utf8").includes("v138Remeasure"));
+  assert.deepEqual(asking, ["j3sheetviewer.mjs"]);
+  const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
+  assert.match(src, /if \(state\.v138Remeasure\) \{\s*const scrollThumbs = await page\.\$eval\(v138Selector, remeasureScrollAreas,/);
+  assert.equal(src.match(/remeasureScrollAreas/g).length, 2, "defined once and used once, on v1.38's side only");
+});
+
+test("a visual viewport offset is cleared before a capture is measured, and one that stays is an error (#597)", () => {
+  const { resetVisualViewport } = parityLib;
+  const page = ({ top = 0, left = 0, scrollY = 0, stuck = false }) => {
+    const calls = [];
+    const win = {
+      scrollX: 0, scrollY, visualViewport: { offsetTop: top, offsetLeft: left },
+      scrollTo(x, y) { calls.push("scrollTo"); win.scrollX = x; win.scrollY = y; },
+      document: { documentElement: { scrollIntoView() {
+        calls.push("root");
+        win.scrollY = 0;
+        if (!stuck) Object.assign(win.visualViewport, { offsetTop: 0, offsetLeft: 0 });
+      } } },
+    };
+    return { win, calls };
+  };
+  const still = page({ scrollY: 40 });
+  assert.deepEqual(resetVisualViewport(null, still.win), { top: 0, left: 0 });
+  assert.deepEqual(still.calls, [], "a page without an offset is not touched");
+  const moved = page({ top: 3, scrollY: 40 });
+  assert.deepEqual(resetVisualViewport(null, moved.win), { top: 3, left: 0 });
+  assert.equal(moved.win.visualViewport.offsetTop, 0);
+  assert.equal(moved.win.scrollY, 40, "the layout scroll position is kept");
+  assert.deepEqual(resetVisualViewport(null, page({ left: 2 }).win), { top: 0, left: 2 });
+  assert.throws(() => resetVisualViewport(null, page({ top: 3, stuck: true }).win), /visual viewport stays 0, 3 CSS px/);
+});
+
+test("both sides clear the visual viewport offset after the drive and before measuring (#597)", () => {
+  const source = readFileSync(new URL("../scripts/tooling/parity.mjs", import.meta.url), "utf8");
+  for (const [from, drive, measure] of [
+    // v1.38's centring after focus scrolls again, so the offset is cleared after it.
+    ["async function captureV138", 'if (how === "focus") { await centre();', "const result = await measure("],
+    ["async function captureKit", "await drive(page, state.kit, how", "const result = await measure("],
+  ]) {
+    const body = source.slice(source.indexOf(from));
+    const driven = body.indexOf(drive);
+    const measured = body.indexOf(measure, driven);
+    assert.ok(driven > 0 && measured > driven, from);
+    assert.match(body.slice(driven, measured), /const visualOffset = await clearVisualViewport\(page\)/, from);
+    assert.match(body.slice(measured, body.indexOf("\nasync function", measured)), /visualOffset \? \{ visualOffset \}/, `${from} records the offset`);
+  }
+});
+
+test("A291: an orZero pin accepts its one exact second form or 0 changed pixels, and nothing else", () => {
+  const v138Sha256 = "1".repeat(64);
+  const kitSha256 = "2".repeat(64);
+  const exact = { v138Size: "200x40", kitSize: "200x40", v138Sha256, kitSha256, changed: 56, maxChannelDelta: 7 };
+  const entry = (value, extra = {}) => ({
+    id: "a291-two-forms", ruling: "Analyst A291", cause: "The browser smooths one line in two ways.",
+    removalTrigger: "permanent", state: "rest", pixels: { "w1024-dpr1-s1": value }, ...extra,
+  });
+  const capture = (pixels = {}, facts = {}) => {
+    const all = { ...exact, ...pixels };
+    return {
+      state: "rest", profile: profile({ width: 1024, touch: false, dpr: 1, scale: 1 }), differences: [], pixels: all,
+      facts: { valuesEqual: true, rectsEqual: true, rectDifferences: [], maxChannelDelta: all.maxChannelDelta, ...facts },
+    };
+  };
+  const zero = () => capture({ changed: 0, maxChannelDelta: 0, kitSha256: v138Sha256 });
+  const orZero = [entry({ ...exact, orZero: true })];
+  const validate = value => {
+    const spec = field();
+    spec.states = { rest: spec.states.help };
+    spec.allow = [value];
+    validateComponent(spec, "j3field", { strictAllowances: true });
+  };
+  validate(orZero[0]);
+
+  const none = judge([zero()], orZero, ["rest"]);
+  assert.equal(none.pass, true, none.problems.join("; "));
+  assert.equal(none.stale.length, 0);
+  assert.equal(judge([capture()], orZero, ["rest"]).pass, true);
+
+  // Any third form fails, one with a channel delta of 1 as well.
+  for (const [label, pixels, facts] of [
+    ["kit checksum", { kitSha256: "3".repeat(64) }],
+    ["v1.38 checksum", { v138Sha256: "3".repeat(64) }],
+    ["count", { changed: 55 }],
+    ["delta", { maxChannelDelta: 6 }],
+    ["delta 1", { changed: 2, maxChannelDelta: 1, kitSha256: "3".repeat(64) }],
+    ["size", { kitSize: "200x41" }],
+    ["values", {}, { valuesEqual: false }],
+    ["boxes", {}, { rectsEqual: false }],
+  ]) assert.equal(judge([capture(pixels, facts)], orZero, ["rest"]).pass, false, label);
+
+  // The same pin without orZero still goes stale at 0 changed pixels.
+  const normal = judge([zero()], [entry(exact)], ["rest"]);
+  assert.equal(normal.pass, false);
+  assert.ok(normal.problems.some(p => /Stale allow-list entry/.test(p)));
+
+  // Refused by the component check, and by judge() called directly.
+  const without = key => Object.fromEntries(Object.entries({ ...exact, orZero: true }).filter(([name]) => name !== key));
+  for (const [label, bad] of [
+    ...["v138Sha256", "kitSha256", "changed", "maxChannelDelta"].map(key => [`no ${key}`, entry(without(key))]),
+    ["not true", entry({ ...exact, orZero: false })],
+    ["temporary", entry({ ...exact, orZero: true }, { removalTrigger: 539 })],
+    ["with two v1.38 forms (A255)", entry({ ...exact, orZero: true, v138Sha256: [exact.v138Sha256, "9".repeat(64)] })],
+    ["inside byRunnerClass", entry({ byRunnerClass: { aws: { ...exact, orZero: true } } })],
+    ["beside byRunnerClass", entry({ orZero: true, byRunnerClass: { aws: exact } })],
+  ]) {
+    assert.throws(() => validate(bad), Refusal, label);
+    assert.equal(judge([capture()], [bad], ["rest"], { runnerClass: "aws" }).pass, false, label);
+  }
 });

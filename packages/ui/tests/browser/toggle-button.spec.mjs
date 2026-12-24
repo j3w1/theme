@@ -17,9 +17,9 @@ async function face(button, bg, color, border, weight) {
   await expect(button).toHaveCSS("border", border);
   await expect(button).toHaveCSS("font-weight", weight);
 }
-async function ring(button, offset) {
+async function ring(button, offset, color = red) {
   await expect(button).toBeFocused();
-  await expect(button).toHaveCSS("outline", "1px solid rgb(229, 57, 53)");
+  await expect(button).toHaveCSS("outline", `1px solid ${color}`);
   await expect(button).toHaveCSS("outline-offset", offset);
 }
 
@@ -348,7 +348,8 @@ test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard fo
       expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22 });
       await button(from).focus();
       await page.keyboard.press(key);
-      await ring(button(name), "-3px");
+      // Publish is a pressed primary toggle: its ring sits on the fill.
+      await ring(button(name), "-3px", name === "Publish" ? heading : red);
       expect.soft(await box(name), `${name} focused at ${scale}`).toEqual(rest);
     }
   }
@@ -395,6 +396,29 @@ test("grouped labels reserve bold width without repeating their accessible names
     await expect(button(name)).toHaveCSS("font-weight", "700");
   }
   expect(await boxes()).toEqual(before);
+});
+
+test("a slotted component that changes its own text keeps the toggle's width when pressed (#306)", verification({
+  component: "j3togglebutton", category: "rendering", variants: ["slot", "grouped"],
+  states: ["off", "on"],
+  note: "Chromium with a proportional fallback. The child updates twice without J3ToggleButton rendering; the boxes are compared before and after a press.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(async () => { window.setLabel = (await import("/tests/browser/toggle-button.ts")).mountLiveLabel(); });
+  const group = page.getByRole("group", { name: "Live" });
+  const boxes = () => group.getByRole("button").evaluateAll(buttons => buttons.map(el => {
+    const { x, width } = el.getBoundingClientRect();
+    return { x, width };
+  }));
+  for (const text of ["Pin the pending message", "Pin more messages"]) {
+    await page.evaluate(text => window.setLabel(text), text);
+    const toggle = group.getByRole("button", { name: text, exact: true });
+    const pressed = await toggle.getAttribute("aria-pressed");
+    const before = await boxes();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", String(pressed !== "true"));
+    expect(await boxes()).toEqual(before);
+  }
 });
 
 test("a pressed primary keeps its group fill at rest", verification({

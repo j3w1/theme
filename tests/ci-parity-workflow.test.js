@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -22,7 +23,7 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
 
   assert.deepEqual(Object.keys(workflow.on), ["workflow_dispatch"]);
   const inputs = workflow.on.workflow_dispatch?.inputs ?? {};
-  assert.deepEqual(Object.keys(inputs).sort(), ["components", "ref", "scales"]);
+  assert.deepEqual(Object.keys(inputs).sort(), ["components", "pages", "ref", "scales"]);
 
   assert.deepEqual(workflow.permissions, { contents: "read" });
   const job = workflow.jobs["ui-parity"];
@@ -73,6 +74,116 @@ test("parity.yml is workflow_dispatch-only, pinned to ui-browser's Playwright im
   assert.equal(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-upload/");
   assert.notEqual(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-ref/");
   assert.notEqual(uploadStep.with?.path, "${{ runner.temp }}/j3w1-parity-out/");
+});
+
+test("parity.yml builds the docs site only for a page compare, and hosted-parity.mjs runs each named page once", async t => {
+  const { steps } = parseYaml(readFileSync(PARITY_WORKFLOW, "utf8")).jobs["ui-parity"];
+  const build = steps.findIndex(s => s.run === "pnpm run site:build");
+  assert.equal(steps[build]?.if, "inputs.pages != ''");
+  assert.ok(build > steps.findIndex(s => s.run === "pnpm --filter @j3w1/ui build"));
+  assert.ok(build < steps.findIndex(s => s.id === "parity"));
+  assert.equal(steps.find(s => s.id === "parity").env.PARITY_PAGES, "${{ inputs.pages }}");
+
+  const mod = await import("../scripts/ci/hosted-parity.mjs");
+  assert.deepEqual(mod.parsePages(" introduction, j3badge introduction "), ["introduction", "j3badge"]);
+  assert.deepEqual(mod.parsePages(""), []);
+  for (const empty of [" ", ", ,"]) assert.throws(() => mod.parsePages(empty), /names no page/);
+  for (const bad of ["../x", "--json", "/introduction/", "J3Badge"]) assert.throws(() => mod.parsePages(bad), /not kebab-case/);
+
+  const tmp = scratchDirSync(t, "hosted-pages-");
+  const repoDir = path.join(tmp, "repo");
+  const dirs = { repoDir, outDir: path.join(tmp, "out"), uploadDir: path.join(tmp, "upload"), refDir: path.join(tmp, "ref") };
+  mkdirSync(path.join(repoDir, "scripts/tooling"), { recursive: true });
+  mkdirSync(path.join(repoDir, mod.PAGE_ALLOW_DIR), { recursive: true });
+  writeFileSync(path.join(repoDir, "scripts/tooling/page-check.mjs"), "");
+  writeFileSync(path.join(repoDir, mod.PAGE_ALLOW_DIR, "j3badge.json"), "[]");
+  mkdirSync(path.join(repoDir, mod.PAGE_LEAK_DIR), { recursive: true });
+  const leakFile = path.join(repoDir, mod.PAGE_LEAK_DIR, "j3badge.json");
+  writeFileSync(leakFile, JSON.stringify({ state: "ok", selector: "#example .badge" }));
+  const source = path.join(tmp, "source.html");
+  writeFileSync(source, "<!doctype html><html></html>");
+  const expectedSha256 = createHash("sha256").update(readFileSync(source)).digest("hex");
+  const referenceFile = mod.stageReference({ ...dirs, sourceFile: source, expectedSha256 });
+
+  const calls = [];
+  const run = (outcomes) => mod.runHostedPages({
+    ...dirs, referenceFile, expectedSha256, pages: Object.keys(outcomes),
+    stepSummaryPath: path.join(tmp, "summary.md"), githubOutputPath: path.join(tmp, "output.txt"),
+    env: { PATH: process.env.PATH, PARITY_PAGES: "x", V138_REFERENCE_DEPLOY_KEY: "x", GH_TOKEN: "x" },
+    spawnSyncImpl: (cmd, args, opts) => {
+      const value = flag => args[args.indexOf(flag) + 1];
+      const page = value("--route");
+      const specimen = args.includes("--state") ? [value("--state"), value("--selector")] : null;
+      calls.push({ page, mode: value("--mode"), allow: args.includes("--allow"), frame: args.includes("--frame") ? value("--frame") : null, specimen, env: opts.env });
+      const { status, summary } = outcomes[page];
+      const capture = path.join(value("--out"), "page/w1440-dpr1-s1");
+      mkdirSync(capture, { recursive: true });
+      for (const name of ["v138.png", "site.png", "diff.png"]) writeFileSync(path.join(capture, name), TINY_PNG);
+      if (summary) writeFileSync(path.join(value("--out"), "summary.json"), JSON.stringify(summary));
+      return { status };
+    },
+  });
+
+  const result = run({
+    introduction: { status: 0, summary: { ok: true, captures: [{ pass: true }], leakCheck: null } },
+    j3badge: { status: 1, summary: { ok: false, captures: [{ pass: true }, { pass: false }], leakCheck: { ok: true, gateEligible: true } } },
+    j3unknown: { status: 2, summary: null },
+  });
+  assert.deepEqual(calls.map(({ page, mode, allow }) => [page, mode, allow]), [
+    ["introduction", "both", false], ["j3badge", "both", true], ["j3unknown", "both", false],
+  ]);
+  assert.deepEqual(calls.map(({ specimen }) => specimen), [null, ["ok", "#example .badge"], null]);
+  for (const { env } of calls) assert.deepEqual(Object.keys(env), ["PATH"]);
+  assert.equal(result.exitCode, 1);
+  assert.deepEqual(result.report.pages.map(({ page, pass, counts, leak }) => [page, pass, counts.passed, counts.total, leak]), [
+    ["introduction", true, 1, 1, "not run"], ["j3badge", false, 1, 2, "pass"], ["j3unknown", false, 0, 0, "not run"],
+  ]);
+  assert.ok(result.uploadedFiles.includes("j3badge/page/w1440-dpr1-s1/diff.png"));
+  assert.equal(readFileSync(path.join(tmp, "output.txt"), "utf8"), "has_artifacts=true\n");
+  assert.ok(!result.uploadedFiles.some(file => /v138\.png|site\.png/.test(file)));
+
+  // The frame file, once it exists, goes to every page.
+  assert.ok(calls.every(({ frame }) => frame === null));
+  const frameFile = path.join(repoDir, mod.PAGE_FRAME_FILE);
+  writeFileSync(frameFile, "[]");
+  calls.length = 0;
+  dirs.outDir = path.join(tmp, "out-frame");
+  dirs.uploadDir = path.join(tmp, "upload-frame");
+  run({ introduction: { status: 0, summary: null }, j3badge: { status: 0, summary: null } });
+  assert.deepEqual(calls.map(({ frame }) => frame), [frameFile, frameFile]);
+
+  // Exit 0 alone is never a pass.
+  const captures = [{ pass: true }];
+  const cases = {
+    good: [{ ok: true, captures, leakCheck: { ok: true, gateEligible: true } }, true, "pass"],
+    outside: [{ ok: true, captures, leakCheck: { ok: true, gateEligible: false } }, false, "not eligible"],
+    leaking: [{ ok: true, captures, leakCheck: { ok: false, gateEligible: true } }, false, "FAIL"],
+    differs: [{ ok: false, captures, leakCheck: null }, false, "not run"],
+    unseen: [{ ok: true, captures: [], leakCheck: null }, false, "not run"],
+    silent: [null, false, "not run"],
+  };
+  for (const [page, [summary, pass, leak]] of Object.entries(cases)) {
+    dirs.outDir = path.join(tmp, `out-${page}`);
+    dirs.uploadDir = path.join(tmp, `upload-${page}`);
+    const { exitCode, report } = run({ [page]: { status: 0, summary } });
+    assert.deepEqual([exitCode, report.pages[0].pass, report.pages[0].leak], [pass ? 0 : 1, pass, leak], page);
+  }
+
+  for (const bad of [{ state: "ok" }, { state: "ok", selector: " " }, { state: "ok", selector: "#x", note: "x" }]) {
+    writeFileSync(leakFile, JSON.stringify(bad));
+    dirs.outDir = path.join(tmp, "out-specimen");
+    assert.throws(() => run({ j3badge: { status: 0, summary: null } }), /exactly a state and a selector/);
+  }
+
+  const both = spawnSync(process.execPath, [PARITY_SCRIPT], {
+    encoding: "utf8",
+    env: {
+      PATH: process.env.PATH, PARITY_PAGES: "introduction", PARITY_COMPONENTS: "j3button",
+      PARITY_OUT: dirs.outDir, PARITY_UPLOAD_DIR: dirs.uploadDir, PARITY_REF_DIR: dirs.refDir,
+    },
+  });
+  assert.equal(both.status, 1);
+  assert.match(both.stderr, /either inputs\.pages or inputs\.components, not both/);
 });
 
 test("select.mjs selects changes to parity.yml and hosted-parity.mjs without making ui-parity a required gate", () => {

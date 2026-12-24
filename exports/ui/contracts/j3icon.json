@@ -13,45 +13,70 @@
     "props": {
       "name": {
         "type": "string",
-        "required": true
+        "required": true,
+        "description": "Movement symbols include incoming, outgoing, credit, refund and transfer."
       },
       "size": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Size variant or display dimension."
       },
       "brand": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a brand mark in its own colours. Without it, most marks take the text colour.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
     "events": {},
     "methods": {},
     "tokens": [
-      "--density-icon",
-      "--icon-stroke"
+      "--color-v5-rose",
+      "--density-icon"
     ],
     "purpose": "Use a familiar symbol at a consistent optical size.",
     "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
     "onPhones": "Keep the icon next to its label when a group wraps.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Pair an unfamiliar symbol with a short verb."
+      ],
+      "dont": [
+        "Do not let a status replace the name of the record."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Shape** follows the selected icon name.",
+        "**Colour** inherits from its context unless a brand mark has its own colour."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "The component has one state; the examples above show it."
     ],
     "related": [
+      "j3text",
+      "j3prose",
+      "j3kbd",
+      "j3match",
+      "j3relativetime",
       "j3platformmark"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
-    "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
+    "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. v1.38's 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and its role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
   }

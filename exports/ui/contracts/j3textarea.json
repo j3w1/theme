@@ -13,67 +13,82 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "rows": {
         "type": "number",
         "required": false,
+        "description": "Rows of content to show.",
         "default": 3
       },
       "maxLength": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Maximum length of the entered text."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "modelModifiers": {
         "type": "{ trim?: boolean; lazy?: boolean }",
-        "required": false
+        "required": false,
+        "description": "Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit."
       },
       "autocomplete": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Autofill hint for the browser, such as username or off."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name the value submits under in a form."
       },
       "inputmode": {
         "type": "\"none\" | \"text\" | \"decimal\" | \"numeric\" | \"tel\" | \"search\" | \"email\" | \"url\"",
-        "required": false
+        "required": false,
+        "description": "Keyboard a phone shows when the default one does not fit."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -81,18 +96,21 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "submit": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Fires when the user requests submit."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -126,6 +144,14 @@
         "Don’t render a thick native scrollbar inside a compact textarea."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Rows** set the visible height.",
+        "**Text** wraps inside the frame and scrolls when it needs more room."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Auto-grow with compact 4 / 8 px overlay scrollbar",
     "states": [
       "Default",
       "Focus",
@@ -136,9 +162,18 @@
     "related": [
       "j3textfield",
       "j3numberfield",
-      "j3searchfield"
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Tab reaches the textarea unless it is disabled. A read-only textarea still takes focus. Enter inserts a line. Control or Command plus Enter emits submit with the current text, trimmed if requested, without committing a lazy draft. The shortcut is ignored during composition. By default, the control emits update:modelValue on input. Use v-model.lazy to wait for change, v-model.trim to remove surrounding whitespace, or v-model.trim.lazy for both. For reactive modifiers, use v-model with :model-modifiers=\"{ trim: true, lazy: defer }\". The model is a string, so omit .number. With either modifier, blur shows the committed model value, even if the parent declined the edit.",
     "accessibility": "Inside a J3Field the field's label names the textarea, its help or error line describes it, and its invalid, required and disabled reach the textarea, which then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. Its own error is shown under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby and sets aria-invalid. The autocomplete, name and inputmode props and other attributes go to the native textarea. The look is v1.38's final computed cascade measured in Chromium (field.look): a grid with 4 px between the label and the box, the label in v5 bright at 11.5 px (v5.type.font-ui) with v5.type.leading-ui; a 1 px v5 edge frame on the v5 canvas around exactly rows lines (rows × 18 px + 8 px, default 3, so 62 px) of 12 / 18 px text in v5 heading, 4 px above and below, 8 px before and 16 px after. Text wraps; longer text scrolls inside under the kit's own bar (v-j3-scroll), never a native bar or a resize grip, and the textarea stays the only tab stop. There is no hover change; any focus turns the frame v5 active red with no outline; invalid keeps it v5 active. Read-only shows the text in v5 muted on no fill. Disabled fades the box to v5.state.disabled-opacity, keeps its frame and shows the not-allowed cursor. The placeholder is v5 muted. maxLength limits the characters natively; lang sets the text's language. Not in v1.38 and not here: auto-grow. Selection follows the provider and defaults to on for content; the text stays selectable.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3textarea/",

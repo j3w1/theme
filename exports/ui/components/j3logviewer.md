@@ -11,16 +11,18 @@ Inspect a stream of timestamped events without mounting every line.
 ```vue
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { J3LogViewer, J3Segmented, type J3ChoiceValue, type J3LogViewerItem } from "@j3w1/ui";
+import { J3LogViewer, J3Segmented, J3Stack, type J3LogViewerItem, type J3ChoiceValue } from "@j3w1/ui";
+
+const levels = ["info", "ok", "warning", "error"] as const;
+const events = ["Read design tokens", "Finished rendering", "Source unavailable", "Missing metadata"];
+const logs: J3LogViewerItem[] = Array.from({ length: 40 }, (_, index) => ({
+  id: index + 1,
+  level: levels[index % 4],
+  text: `19:01:${12 + index}  ${events[index % 4]}`,
+}));
 
 const choice = ref<J3ChoiceValue>("All");
 const follow = ref(true);
-const logs: J3LogViewerItem[] = Array.from({ length: 18 }, (_, index) => ({
-  id: index + 1,
-  level: index % 5 === 0 ? "warning" : index % 7 === 0 ? "error" : "ok",
-  text: `19:01:${String(12 + index).padStart(2, "0")}  Batch ${index + 1}`,
-}));
-
 const visible = computed(() =>
   logs.filter(
     (entry) =>
@@ -33,8 +35,10 @@ const visible = computed(() =>
 </script>
 
 <template>
-  <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
-  <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+  <J3Stack>
+    <J3Segmented v-model="choice" :items="['All', 'Warn+', 'Error']" label="Severity" />
+    <J3LogViewer v-model:follow="follow" :height="180" :items="visible" />
+  </J3Stack>
 </template>
 ```
 
@@ -50,6 +54,12 @@ Filter the message text or follow the latest entries. Turning follow off keeps t
 ### On phones
 
 Filter with the search keyboard. Only the visible log window mounts.
+
+### Anatomy
+
+1. **Rows** pair severity with a message.
+2. **Filter** limits visible entries.
+3. **Follow** keeps the latest entry in view.
 
 ## States
 
@@ -74,20 +84,20 @@ Combines a J3SearchField filter bar and a Follow tail J3Switch above a virtualiz
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3LogViewerItem[]` | No | — |
-| `height` | `number` | No | `240` |
-| `follow` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3LogViewerItem[]` | No | — | Ordered entries to display. |
+| `height` | `number` | No | `240` | Height of the visible area in pixels. |
+| `follow` | `boolean` | No | `false` | Parent value for follow. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `line` | `scope: { item: J3LogViewerItem; index: number }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `line` | `scope: { item: J3LogViewerItem; index: number }` | Provide custom line content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:follow` | `follow: boolean` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:follow` | `follow: boolean` | Write the new value to follow. |
 
 ## Tokens
 
@@ -112,6 +122,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
 - [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

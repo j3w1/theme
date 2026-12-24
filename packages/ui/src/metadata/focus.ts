@@ -18,9 +18,10 @@
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
+ * ink "heading" marks a ring that sits on or crosses a red fill, where it is v5 heading instead of focus red.
  */
 export type J3FocusRing =
-  | { offset: number }
+  | { offset: number; ink?: "heading" }
   | { frame: string }
   | { border: string; target: string }
   | null
@@ -122,7 +123,7 @@ export const focusRings = {
     { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
   ],
   J3ButtonGroup: [
-    { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
+    { part: "Each enabled button, including a busy button or toggle (v5 heading on a primary button and a pressed primary or danger toggle)", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
   ],
   J3Select: [
     { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
@@ -165,8 +166,19 @@ export const focusRings = {
   ],
   // v1.38 html:3596 (.j3-split-button button:focus-visible, outline-offset -1px !important; SPEC A14 inset inside joined rows).
   J3SplitButton: [
-    { part: "The main action button", selector: "button.j3-split-button-main", ring: { offset: -1 } },
-    { part: "The menu trigger button", selector: "button.j3-split-button-trigger", ring: { offset: -1 } },
+    { part: "The main action button (focus red on the outline variant)", selector: "button.j3-split-button-main", ring: { offset: -1, ink: "heading" } },
+    { part: "The menu trigger button (focus red on the outline variant)", selector: "button.j3-split-button-trigger", ring: { offset: -1, ink: "heading" } },
+  ],
+  // J3IconButton is a J3Button and draws its ring (v1.38: 2 px out on the tertiary and secondary specimens, by a real
+  // Tab). Inside a table, menu or button row v1.38 insets a .btn ring 3 px (html:3454) and inside a toolbar row 1 px
+  // (html:3596), measured -3 px on J3DataTable's filter-clear button; its toolbars and menus hold no icon button. Those
+  // insets belong to the containers, which come later. J3Link: 2 px out (html:1007), by a real Tab on the standalone
+  // and the prose link.
+  J3IconButton: [
+    { part: "The button, a J3Button with no label", selector: "button.j3-icon-button", ring: "J3Button" },
+  ],
+  J3Link: [
+    { part: "The link (a disabled link has no destination and takes no focus)", selector: "a.j3-link[href]", ring: { offset: 2 } },
   ],
   // C2 components (C2 coordinator).
   J3Text: [],
@@ -179,6 +191,7 @@ export const focusRings = {
   ],
   J3Breadcrumbs: [
     { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
+    { part: "The … button of collapsed levels", selector: ".j3-breadcrumbs-more button.j3-icon-button", ring: "J3Button" },
   ],
   // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
   // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
@@ -242,6 +255,10 @@ export const focusRings = {
       ring: "J3Button",
     },
   ],
+  // v1.38 html:1454 on the select field it is built from; the open list's options draw J3Select's own ring.
+  J3WorkspaceSwitcher: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
+  ],
   // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
   J3Disclosure: [
     { part: "The disclosure trigger button", selector: "button.j3-disclosure-trigger", ring: { offset: -1 } },
@@ -271,6 +288,13 @@ export const focusRings = {
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  // A standard confirm button is a primary J3Button, so it draws J3Button's primary ring (1 px outside) instead.
+  J3ConfirmDialog: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The safe action (when open)", selector: ".j3-dialog-footer > button.j3-button--secondary", ring: "J3Button" },
+    { part: "The danger confirm button (when open)", selector: ".j3-dialog-footer > button.j3-button--danger", ring: "J3Button" },
+  ],
   // v1.38 html:3596 (.j3-pagination .j3-btn:focus-visible, outline-offset -1px inset inside the joined strip).
   J3Pagination: [
     { part: "An enabled pagination button (Previous, page number, Next, or Show more / Load more)", selector: "button.j3-button:not(:disabled)", ring: { offset: -1 } },
@@ -278,6 +302,16 @@ export const focusRings = {
   // v1.38 html:3596 (.j3-toolbar > .j3-btn:focus-visible, outline-offset -1px inset; one roving tab stop).
   J3Toolbar: [
     { part: "The toolbar's one tab stop: the focused or active enabled tool button", selector: 'button.j3-toolbar-item[tabindex="0"]', ring: { offset: -1 } },
+  ],
+  // The wrapper adds no tab stop. Close is drawn only on the coarse-pointer bottom sheet.
+  J3HoverCard: [
+    { part: "The close button (on the phone sheet, when open)", selector: "button.j3-hovercard-close", ring: "J3Button" },
+    { part: "The card's scroll area viewport, when open and its content scrolls (tabindex 0)", selector: ".j3-hovercard-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+  ],
+  // Closed, J3ShortcutsDialog adds no tab stop. Open, it has J3Dialog's two and no other: the rows and keys are text.
+  J3ShortcutsDialog: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the rows scroll (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   // C3 components (C3 coordinator).
   J3Badge: [
@@ -372,22 +406,45 @@ export const focusRings = {
   J3Latency: [
     { part: "The recent-samples sparkline surface (when items contains at least one finite sample)", selector: "figure.j3-chart > svg.j3-point", ring: { offset: -2 } },
   ],
+  // Slider precedes toggle because focus.spec.mjs clicks closed parts sequentially on one specimen and clicking
+  // View as table unmounts the slider surface; DOM Tab order puts View as table before the slider.
+  J3Heatmap: [
+    { part: "The interactive heatmap surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Funnel: [
+    { part: "The interactive funnel surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Gantt: [
+    { part: "The interactive schedule surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The horizontal schedule scroll viewport on coarse pointers (tabindex 0)", selector: ".j3-gantt-scroll > .j3-scroll-area-viewport", ring: { offset: -3 }, coarse: true },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3MilestoneTrack: [
+    { part: "The interactive milestone track surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3UptimeBar: [
+    { part: "The interactive uptime history surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
   J3Table: [
     { part: "Its horizontal scroll area viewport, when columns overflow (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
-  // Private internal pagination matches v1.38 html:3596 (outline-offset -1 px); swapped for J3Pagination when C2-09 (#389) lands.
+  // The pager is J3Pagination, whose ring matches v1.38 html:3596 (outline-offset -1 px).
   // page-next precedes page-btn entries because focus.spec.mjs clicks closed parts sequentially on one specimen.
   J3DataTable: [
     { part: "The toolbar search input (when filterable without inline column filters)", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
     { part: "The Show numbers switch", selector: "button.j3-switch", ring: { offset: 2 } },
     { part: "The bulk apply button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-apply", ring: "J3Button" },
     { part: "The Clear selection button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-clear", ring: "J3Button" },
-    { part: "The select-all header checkbox (when selectRows is enabled)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3 } },
+    { part: "The select-all header checkbox (when selectRows is enabled; focus red while no row is selected)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3, ink: "heading" } },
     { part: "Each sortable column header button", selector: ".j3-table thead th > button.j3-table-sort-btn", ring: { offset: -3 } },
-    { part: "Each enabled row selection checkbox (when selectRows is enabled)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3 } },
-    { part: "The Next page button (when paginated)", selector: ".j3-data-table-pagination > button.j3-data-table-page-next", ring: { offset: -1 } },
-    { part: "The current page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]', ring: { offset: -1 } },
-    { part: "An inactive page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn:not([aria-current="page"])', ring: { offset: -1 } },
+    { part: "Each enabled row selection checkbox (when selectRows is enabled; focus red while unchecked)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3, ink: "heading" } },
+    { part: "The Next page button (when paginated)", selector: ".j3-pagination > button.j3-pagination-next", ring: { offset: -1 } },
+    { part: "The current page button (when paginated)", selector: '.j3-pagination .j3-pagination-page[aria-current="page"]', ring: { offset: -1 } },
+    { part: "An inactive page button (when paginated)", selector: '.j3-pagination .j3-pagination-page:not([aria-current="page"])', ring: { offset: -1 } },
   ],
   J3FilterBar: [
     { part: "The search input", selector: ".j3-search-field .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
@@ -418,14 +475,51 @@ export const focusRings = {
   J3AssetRow: [
     { part: "The interactive asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
   ],
+  J3Watchlist: [
+    { part: "The active market filter tab stop", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "Each interactive tracked asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
+  ],
+  // Toggle is listed after slider and time-range stops so focus.spec.mjs clicks slider/range before toggling table view.
+  J3PriceChart: [
+    { part: "The interactive price chart slider (area canvas or candlestick plot)", selector: '.j3-price-chart-slider[role="slider"]', ring: { offset: 2 } },
+    { part: "The time-range group's one tab stop (area mode)", selector: '.j3-time-range button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+    { part: "The View as table toggle button", selector: "button.j3-price-chart-toggle", ring: "J3Button" },
+  ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },
-    { part: "A movement's evidence link (when evidence is set)", selector: ".j3-ledger-ev", ring: { offset: 2 } },
+    { part: "A movement's evidence (with an address or an evidence listener)", selector: ".j3-ledger-ev", ring: { offset: 2 } },
   ],
   J3Reconcile: [
     { part: "Secondary or tertiary action button (Resolve, Unlink)", selector: ".j3-reconcile-actions > button.j3-button:not(.j3-button--primary)", ring: "J3Button" },
     { part: "Primary action button (Confirm match, Find match)", selector: ".j3-reconcile-actions > button.j3-button--primary", ring: { offset: 1 } },
+  ],
+  J3BalanceHero: [
+    { part: "The session privacy toggle button (in the live state)", selector: "button.j3-balance-hero-eye", ring: "J3Button" },
+  ],
+  J3AmountField: [
+    { part: "The Max shortcut button (when max is set)", selector: "button.j3-amount-field-max", ring: "J3Button" },
+    { part: "The amount input", selector: "input.j3-amount-field-input", ring: { frame: ".j3-amount-field-box" } },
+    { part: "The currency selector trigger (when multiple currencies are configured)", selector: ".j3-amount-field-cur .j3-select-trigger", ring: { offset: 2 } },
+    { part: "Each quick-amount preset button (when quickAmounts is set)", selector: "button.j3-amount-field-chip", ring: "J3Button" },
+  ],
+  J3QuickActions: [
+    { part: "Each enabled circular action button", selector: "button.j3-quick-actions-btn:not(:disabled)", ring: "J3Button" },
+  ],
+  // Interactive chart parts precede j3-plot-toggle because focus.spec.mjs clicks entries sequentially on one specimen
+  // and clicking j3-plot-toggle switches to table view; Tab order is verified independently by DOM order.
+  J3AllocationSplit: [
+    { part: "Each category row button", selector: "button.j3-allocation-split-row", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3CashFlow: [
+    { part: "Each period column button", selector: "button.j3-cash-flow-col", ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
+  ],
+  J3Budget: [],
+  J3PnLCalendar: [
+    { part: "The calendar heat-map slider surface (role slider)", selector: '.j3-plot-body[role="slider"]', ring: { offset: 2 } },
+    { part: "The View as table toggle button", selector: "button.j3-plot-toggle", ring: "J3Button" },
   ],
   // C5 components (C5 coordinator).
   J3PlatformMark: [],
@@ -450,6 +544,87 @@ export const focusRings = {
     { part: "Each pinned place button (when places is set in classic mode)", selector: ".j3-files-places > button", ring: { offset: -1 } },
     { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
+  // Find follows the search controls because focus.spec.mjs clicks entries in turn and pressing Find hides them;
+  // Tab order is verified independently by DOM order.
+  J3DocumentViewer: [
+    { part: "The Previous page button (when not on the first page)", selector: "button.j3-doc-viewer-prev", ring: "J3Button" },
+    { part: "The Next page button (when not on the last page)", selector: "button.j3-doc-viewer-next", ring: "J3Button" },
+    { part: "The Zoom out button", selector: "button.j3-doc-viewer-zoom-out", ring: "J3Button" },
+    { part: "The Zoom in button", selector: "button.j3-doc-viewer-zoom-in", ring: "J3Button" },
+    { part: "The 1:1 button", selector: "button.j3-doc-viewer-actual", ring: "J3Button" },
+    { part: "The Fit button", selector: "button.j3-doc-viewer-fit", ring: "J3Button" },
+    { part: "The Rotate 90 degrees button", selector: "button.j3-doc-viewer-rotate", ring: "J3Button" },
+    { part: "The Compare versions button (when comparePages has pages)", selector: "button.j3-doc-viewer-compare", ring: "J3Button" },
+    { part: "The Copy page text button", selector: ".j3-doc-viewer-copy-text > button", ring: "J3Button" },
+    { part: "The Copy link button (when docId is set)", selector: ".j3-doc-viewer-copy-link > button", ring: "J3Button" },
+    { part: "The Download PDF button", selector: "button.j3-doc-viewer-download", ring: "J3Button" },
+    { part: "The Print document button", selector: "button.j3-doc-viewer-print", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-doc-viewer-help", ring: "J3Button" },
+    { part: "The Full screen button, which reads Exit in full screen", selector: "button.j3-doc-viewer-screen", ring: "J3Button" },
+    { part: "The search field (when Find is on)", selector: ".j3-doc-viewer-search .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The previous match button (when Find has matches)", selector: "button.j3-doc-viewer-match-prev:not(:disabled)", ring: "J3Button" },
+    { part: "The next match button (when Find has matches)", selector: "button.j3-doc-viewer-match-next:not(:disabled)", ring: "J3Button" },
+    { part: "The search field's Clear button (when it has text)", selector: ".j3-doc-viewer-search button.j3-text-field-clear", ring: { offset: -1 } },
+    { part: "The Find text in document button", selector: "button.j3-doc-viewer-find", ring: "J3Button" },
+    { part: "The thumbnail list's scroll viewport (when it overflows)", selector: '.j3-doc-viewer-rail > .j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+    { part: "The current page's thumbnail button", selector: 'button.j3-doc-viewer-thumb[aria-current="page"]', ring: "J3Button" },
+    { part: "The first page's thumbnail button", selector: "button.j3-doc-viewer-thumb:first-child", ring: "J3Button" },
+    { part: "The last page's thumbnail button", selector: "button.j3-doc-viewer-thumb:last-child", ring: "J3Button" },
+    { part: "A page's scroll viewport (when the page overflows)", selector: '.j3-doc-viewer-view > .j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+    { part: "The Retry button (in the error state)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
+  ],
+  J3ImageViewer: [
+    { part: "The viewer itself (its ring moves 1 px inside in full screen)", selector: "section.j3-image-viewer", ring: { offset: 2 } },
+    { part: "The Zoom out button", selector: '.j3-image-viewer-tools > button[aria-label="Zoom out"]', ring: "J3Button" },
+    { part: "The Zoom in button", selector: '.j3-image-viewer-tools > button[aria-label="Zoom in"]', ring: "J3Button" },
+    { part: "The 1:1 button", selector: ".j3-image-viewer-tools > button:nth-child(4)", ring: "J3Button" },
+    { part: "The Fit button", selector: ".j3-image-viewer-tools > button:nth-child(5)", ring: "J3Button" },
+    { part: "The Rotate button", selector: '.j3-image-viewer-tools > button[aria-label="Rotate 90 degrees"]', ring: "J3Button" },
+    { part: "The Info button (when the image has details)", selector: ".j3-image-viewer-tools > button:nth-child(7):not(:disabled)", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: '.j3-image-viewer-tools > button[aria-label="Keyboard shortcuts"]', ring: "J3Button" },
+    { part: "The Full screen or Exit button", selector: ".j3-image-viewer-tools > button:last-child", ring: "J3Button" },
+    { part: "The stage that pans and zooms the image", selector: ".j3-image-viewer-stage", ring: { offset: 2 } },
+    { part: "The Previous image button (when there is one)", selector: "button.j3-image-viewer-nav--previous", ring: "J3Button" },
+    { part: "The Next image button (when there is one)", selector: "button.j3-image-viewer-nav--next", ring: "J3Button" },
+    { part: "The thumbnail strip's scroll area viewport, when it scrolls (tabindex 0)", selector: ".j3-image-viewer-strip > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The first thumbnail", selector: "button.j3-image-viewer-thumb:first-child", ring: "J3Button" },
+    { part: "A thumbnail between the first and the last", selector: "button.j3-image-viewer-thumb:not(:first-child, :last-child)", ring: "J3Button" },
+    { part: "The last thumbnail", selector: "button.j3-image-viewer-thumb:last-child", ring: "J3Button" },
+  ],
+  // The focus fixture shows the lightbox inline (j3-specimen), as the docs do, so its parts are page tab stops there.
+  J3Lightbox: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The view that holds the image and takes focus on opening", selector: ".j3-lightbox-view", ring: { offset: 2 } },
+    { part: "The Previous image button (when there is one)", selector: "button.j3-lightbox-step--previous:not(:disabled)", ring: "J3Button" },
+    { part: "The Next image button (when there is one)", selector: "button.j3-lightbox-step--next:not(:disabled)", ring: "J3Button" },
+  ],
+  J3RemoteFrame: [
+    { part: "The Send keys button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Send keys"]', ring: "J3Button" },
+    { part: "The Rotate button (phone, while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Rotate"]', ring: "J3Button" },
+    { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
+    { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
+    { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
+  ],
+  J3SheetViewer: [
+    { part: "The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen)", selector: 'section.j3-sheet-viewer[tabindex="0"]', ring: { offset: 2 } },
+    { part: "The Copy selection button", selector: ".j3-sheet-viewer-actions > .j3-copy-button:nth-child(1) > button", ring: "J3Button" },
+    { part: "The Copy sheet button", selector: ".j3-sheet-viewer-actions > .j3-copy-button:nth-child(2) > button", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-sheet-viewer-help", ring: "J3Button" },
+    { part: "The Full screen button", selector: "button.j3-sheet-viewer-full", ring: "J3Button" },
+    { part: "The grid's scroll viewport (when the sheet overflows)", selector: ".j3-sheet-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The sheet tabs' one tab stop (when the workbook has two or more sheets)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+  ],
+  J3TextViewer: [
+    { part: "The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen)", selector: 'section.j3-text-viewer[tabindex="0"]', ring: { offset: 2 } },
+    { part: "The Find in text input", selector: ".j3-text-viewer-actions .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The Wrap button", selector: "button.j3-text-viewer-wrap", ring: "J3Button" },
+    { part: "The Lines button", selector: "button.j3-text-viewer-numbers", ring: "J3Button" },
+    { part: "The Copy text button", selector: ".j3-text-viewer-actions > .j3-copy-button > button.j3-button", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-text-viewer-help", ring: "J3Button" },
+    { part: "The Full screen button (Exit in full screen)", selector: "button.j3-text-viewer-screen", ring: "J3Button" },
+    { part: "The text's scroll viewport (when the text overflows)", selector: ".j3-text-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
   // C6 components (C5/C6 coordinator).
   // fullscreen precedes expand because focus.spec.mjs clicks entries sequentially on one expanded specimen and
@@ -501,6 +676,15 @@ export const focusRings = {
   J3Diagnostics: [
     { part: "Each diagnostic row button", selector: "button.j3-diagnostics-row", ring: { offset: -1 } },
   ],
+  J3SettingsPanel: [
+    { part: "The settings search input", selector: ".j3-settings-panel-nav .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "Each section button", selector: "button.j3-settings-panel-item", ring: { offset: 2 } },
+    { part: "The footer link (when its destination is safe)", selector: "a.j3-settings-panel-foot--link", ring: { offset: 2 } },
+    { part: "A switch row's J3Switch", selector: ".j3-settings-panel-control > button.j3-switch", ring: { offset: 2 } },
+    { part: "A button row's J3Button", selector: ".j3-settings-panel-control > button.j3-button", ring: "J3Button" },
+    { part: "The Reset button (while changes are unsaved)", selector: ".j3-settings-panel-bar > button.j3-button--tertiary", ring: "J3Button" },
+    { part: "The Save changes button (while changes are unsaved)", selector: ".j3-settings-panel-bar > button.j3-button--primary", ring: { offset: 1 } },
+  ],
   J3ExampleFrame: [
     { part: "The Show code / Hide code toggle button", selector: "button.j3-example-frame-toggle", ring: "J3Button" },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-example-frame-link", ring: { offset: 2 } },
@@ -517,6 +701,20 @@ export const focusRings = {
     { part: "The Edit on GitHub link (when editHref is set)", selector: "a.j3-page-actions-edit", ring: { offset: 2 } },
     { part: "The Open in Playground link (when playground is set)", selector: "a.j3-page-actions-playground", ring: { offset: 2 } },
   ],
+  J3DocsLayout: [],
+  J3DocsOutline: [
+    { part: "The current section link", selector: 'a.j3-docs-outline-link[href][aria-current="location"]', ring: { offset: 2 } },
+    { part: "Other section links", selector: "a.j3-docs-outline-link[href]:not([aria-current])", ring: { offset: 2 } },
+  ],
+  J3Pager: [
+    { part: "The Previous destination link", selector: "a.j3-pager-prev", ring: { offset: 2 } },
+    { part: "The Next destination link", selector: "a.j3-pager-next", ring: { offset: 2 } },
+  ],
+  J3ApiTable: [
+    { part: "Its horizontal scroll area viewport, when the table scrolls (tabindex 0)", selector: '.j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+  ],
+  J3DosAndDonts: [],
+  J3Callout: [],
   // C4 components (C4 coordinator).
   J3MessageBubble: [
     { part: "A reply quote button", selector: "button.j3-message-bubble-quote", ring: { offset: -3 } },
@@ -531,6 +729,17 @@ export const focusRings = {
     { part: "The Load earlier button (when hasMore is set)", selector: "button.j3-message-list-older", ring: "J3Button" },
     { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
     { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
+  ],
+  J3ChatRow: [
+    { part: "The conversation row hit button or link", selector: ".j3-chat-row-hit", ring: { offset: -3 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
+  ],
+  J3Composer: [
+    { part: "The emoji button inside the pill (when emoji is enabled)", selector: "button.j3-composer-emoji", ring: "J3Button" },
+    { part: "The message draft textarea", selector: "textarea.j3-composer-textarea", ring: { frame: ".j3-composer-pill" } },
+    { part: "The attach file button inside the pill (when attach is enabled)", selector: "button.j3-composer-attach", ring: "J3Button" },
+    { part: "The camera button inside the pill (when camera is enabled and draft is empty)", selector: "button.j3-composer-camera", ring: "J3Button" },
+    { part: "The primary record or send button beside the pill", selector: "button.j3-composer-send", ring: { offset: 1 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 

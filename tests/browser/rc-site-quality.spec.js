@@ -136,7 +136,7 @@ test("copy: one press must be announced exactly once by a focusable button", ver
   component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["copy"], note: "J3CopyButton-shaped live region.",
 }), async ({ page }) => {
   const copy = (n, attr = "") =>
-    page_(`<span class="j3-copy-button"><button ${attr} onclick="document.querySelectorAll('.j3-copy-button-live').forEach(e=>e.textContent='Copied')">Copy</button></span>${'<div class="j3-copy-button-live" role="status"></div>'.repeat(n)}`);
+    page_(`<span class="j3-copy-button"><button ${attr} onclick="document.querySelectorAll('.j3-live-status').forEach(e=>e.textContent='Copied')">Copy</button></span>${'<div class="j3-live-status" role="status"></div>'.repeat(n)}`);
   expect(await act(page, copy(1), "copy")).toMatchObject({ faults: [], ran: true });
   expect((await act(page, copy(2), "copy")).faults.join()).toMatch(/announced by 2/);
   expect((await act(page, copy(0), "copy")).faults.join()).toMatch(/announced by 0/);

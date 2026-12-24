@@ -14,19 +14,28 @@ import { ref } from "vue";
 import { J3Diagnostics, type J3DiagnosticItem } from "@j3w1/ui";
 
 const items: J3DiagnosticItem[] = [
-  { state: "warning", message: "Check worker limit", file: "queue.js", line: 8 },
-  { state: "error", message: "Missing label", file: "orders.js", line: 12 },
+  { state: "error", message: "Replace the native select.", file: "states.vue", line: 19 },
+  { state: "warning", message: "Check the stylesheet budget.", file: "styles.css", line: 1 },
+  { state: "info", message: "Inspect the keyboard path.", file: "menu.vue", line: 8 },
 ];
 const last = ref("");
 </script>
 
 <template>
   <J3Diagnostics
+    class="problems"
     :items="items"
     selectable
     @select="(item) => { last = `${item.file} · ${item.line}`; }"
   />
+  <small v-if="last" role="status">{{ last }}</small>
 </template>
+
+<style scoped>
+.problems {
+  width: 100%;
+}
+</style>
 ```
 
 ## Usage
@@ -41,6 +50,11 @@ Include a filename and line number. The list announces an empty result when chec
 ### On phones
 
 The message wraps beside its location. Tap the row to select the issue.
+
+### Anatomy
+
+1. **Severity** pairs a symbol with a label.
+2. **Location** links a finding to its source.
 
 ## States
 
@@ -64,18 +78,18 @@ Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Pro
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3DiagnosticItem[]` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3DiagnosticItem[]` | No | — | Ordered entries to display. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3DiagnosticItem; index: number }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3DiagnosticItem; index: number }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3DiagnosticItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3DiagnosticItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -111,6 +125,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Code](https://j3w1.github.io/theme/components/j3code/)
+- [J3CodeEditor](https://j3w1.github.io/theme/components/j3codeeditor/)
+- [J3EditorSearch](https://j3w1.github.io/theme/components/j3editorsearch/)
+- [J3DiffView](https://j3w1.github.io/theme/components/j3diffview/)
 - [J3Terminal](https://j3w1.github.io/theme/components/j3terminal/)
 - [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
+- [J3SettingsPanel](https://j3w1.github.io/theme/components/j3settingspanel/)

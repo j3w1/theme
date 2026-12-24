@@ -11,19 +11,14 @@ Set both ends of an interval without letting the handles cross.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3RangeSlider } from "@j3w1/ui";
+import { J3RangeSlider } from "@j3w1/ui";
 
 const replyDelay = ref<[number, number]>([20, 45]);
-const windowRange = ref<[number, number]>([30, 70]);
 </script>
 
 <template>
-  <!-- Alone, J3RangeSlider draws its own label and two handles that may meet but never cross. -->
-  <J3RangeSlider v-model="replyDelay" label="Reply delay" :min="0" :max="100" :step="5" unit="s" />
-  <!-- Inside a J3Field, the field's label names both handles as "<label> minimum" and "<label> maximum". -->
-  <J3Field label="Working window" hint="Each handle stops at the other handle's value.">
-    <J3RangeSlider v-model="windowRange" :min="0" :max="100" :step="5" unit="s" />
-  </J3Field>
+  <!-- The two handles may meet but never cross. -->
+  <J3RangeSlider v-model="replyDelay" label="Reply delay (s)" />
 </template>
 ```
 
@@ -39,6 +34,11 @@ Each handle is a separate keyboard stop. Clicking the track moves the nearer han
 ### On phones
 
 Press near the handle you want, then drag without crossing the other value.
+
+### Anatomy
+
+1. **Handles** set the lower and upper limits without crossing.
+2. **Fill** shows the selected interval.
 
 ## States
 
@@ -61,27 +61,27 @@ Two native buttons with role slider exposing dynamic aria-valuemin and aria-valu
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `readonly [number, number]` | No | — |
-| `label` | `string` | No | — |
-| `min` | `number` | No | `0` |
-| `max` | `number` | No | `100` |
-| `step` | `number` | No | `1` |
-| `unit` | `string` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `readonly` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `readonly [number, number]` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `min` | `number` | No | `0` | Lower bound of the control. |
+| `max` | `number` | No | `100` | Upper bound of the control. |
+| `step` | `number` | No | `1` | Increment between allowed values. |
+| `unit` | `string` | No | — | Unit printed beside the value. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: [number, number]` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | `thumb?: "min" \| "max"` | `void` |
+| `update:modelValue` | `value: [number, number]` | Write the new value to modelValue. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | `thumb?: "min" \| "max"` | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -109,6 +109,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3DatePicker](https://j3w1.github.io/theme/components/j3datepicker/)
-- [J3TimePicker](https://j3w1.github.io/theme/components/j3timepicker/)
-- [J3ColorField](https://j3w1.github.io/theme/components/j3colorfield/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

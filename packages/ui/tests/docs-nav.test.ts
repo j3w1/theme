@@ -481,21 +481,23 @@ describe("J3PageActions", () => {
     expect(editLink.attributes("target")).toBe("_blank");
     expect(editLink.attributes("rel")).toBe("noopener noreferrer");
     expect(editLink.find(".j3-page-actions-link-out").exists()).toBe(true);
-    expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+    expect(editLink.get(".j3-page-actions-sr").text()).toContain("opens in a new tab");
 
     const playLink = safe.get("a.j3-page-actions-playground");
     expect(playLink.attributes("href")).toBe("https://j3w1.github.io/theme/playground/");
     expect(playLink.attributes("target")).toBe("_blank");
     expect(playLink.attributes("rel")).toBe("noopener noreferrer");
     expect(playLink.find(".j3-page-actions-link-out").exists()).toBe(true);
-    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in new tab");
+    expect(playLink.get(".j3-page-actions-sr").text()).toContain("opens in a new tab");
 
     // Narrow menu items keep matching new-tab SR announcements.
     await safe.get("button.j3-page-actions-more-btn").trigger("click");
     const menuItems = safe.findAll('[role="menuitem"]');
     expect(menuItems).toHaveLength(2);
-    expect(menuItems[0].text()).toContain("(opens in new tab)");
-    expect(menuItems[1].text()).toContain("(opens in new tab)");
+    expect(menuItems[0].text()).toContain("(opens in a new tab)");
+    expect(menuItems[1].text()).toContain("(opens in a new tab)");
+    // J3Menu says it, so the wrapper must not say it a second time (#795).
+    expect(menuItems.map(item => item.text().split("(opens in a new tab)").length - 1)).toEqual([1, 1]);
     safe.unmount();
 
     const localPlay = mount(J3PageActions, {
@@ -606,4 +608,27 @@ describe("C6-03 @j3w1/ui/docs isolation and stylesheet contracts", () => {
       expect(css, file).not.toMatch(/\bfill\s*=\s*['"](?!none|currentColor)[^'"]+['"]/i);
     }
   });
+});
+
+it("reads the search trigger's height hook with the shipped 32 px as its fallback (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3docssearch.css"), "utf8");
+  expect(css).toContain("height: var(--j3-docs-search-height, 32px);");
+  expect(css).toContain("padding-inline: var(--j3-docs-search-key-padding-x, 5px);");
+});
+
+it("reads the page actions' text size hook with the shipped 11 px as its fallback, the arrow a control gap from its label (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3pageactions.css"), "utf8");
+  expect(css).toContain("font-size: var(--j3-page-actions-font-size, var(--v5-type-font-caption));");
+  expect(css.match(/\.j3-page-actions-external-label \{([^}]*)\}/)?.[1]).toContain("column-gap: var(--v5-size-control-icon-gap)");
+});
+
+it("reads the search trigger's side padding hook with the control padding as its fallback (#375)", () => {
+  const css = readFileSync(path.join(rootDir, "src/styles/components/j3docssearch.css"), "utf8");
+  expect(css).toContain("padding: 0 var(--j3-docs-search-padding-x, var(--v5-size-control-padding));");
+});
+
+it("draws the page actions' overflow icon as v1.38's three circles (#375)", () => {
+  const source = readFileSync(path.join(rootDir, "src/components/J3PageActions.vue"), "utf8");
+  expect([...source.matchAll(/<circle cx="([\d.]+)" cy="8" r="1\.1" \/>/g)].map((m) => m[1])).toEqual(["3.5", "8", "12.5"]);
+  expect(source).toContain('stroke-width="1.35"');
 });

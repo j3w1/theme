@@ -577,6 +577,21 @@ test("J3Popover scrolls long content inside its scroll area, never past the view
   expect((await rect(panel)).bottom).toBe(size.height - 6);
 });
 
+test("A popover that is no picker stays at most 320 px wide", verification({
+  component: "j3popover", category: "reflow",
+  states: ["open-trigger"], variants: ["default"],
+  note: "Chromium layout: one unbreakable line wider than the limit. Only the pickers' option lists may grow to 360 px (A207).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const size = await view(page);
+  await root.locator("#words-trigger").click();
+  const panel = panelOf(root, "words");
+  await expect.poll(() => isOpen(panel)).toBe(true);
+  await panel.locator("#words-text").evaluate(el => { el.style.width = "500px"; });
+  await settle(page);
+  expect((await rect(panel)).width).toBeCloseTo(Math.min(320, size.width - 12), 1);
+});
+
 test("A provider's reduced motion drops the rise and the leave fade", verification({
   component: "j3popover", category: "motion",
   states: ["open-trigger"], variants: ["default"],
@@ -684,8 +699,17 @@ test.describe("touch", () => {
     await expect(trigger).not.toHaveAttribute("data-j3-join", /.*/);
     const box = await rect(panel);
     expect(box.bottom).toBe(size.height);
-    expect(box.width).toBe(Math.min(size.width, 38 * 16));
+    expect(box.width).toBe(Math.min(size.width, 30.875 * 16));
     expect(box.left).toBe((size.width - box.width) / 2);
+    // D-061 / A145: 30.875 rem matches v1.38's 38 rem on a 13 px root, so at 0.8 text scale (12.8 px root) a 412 px
+    // viewport caps the sheet at 395.2 px and centres it horizontally.
+    await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const scaledBox = await rect(panel);
+    expect(scaledBox.width).toBeCloseTo(Math.min(size.width, 30.875 * 12.8), 1);
+    expect(scaledBox.left).toBeCloseTo((size.width - scaledBox.width) / 2, 1);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const backdrop = await root.evaluate(el => {
       const probe = el.appendChild(document.createElement("i"));
       probe.style.backgroundColor = "var(--color-v5-backdrop)";
@@ -1102,6 +1126,57 @@ test.describe("touch", () => {
     await expect(other).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("A mouse double-click that ends in the frame a held finger lifts keeps its dblclick", verification({
+    component: "j3popover", category: "keyboard",
+    states: ["closed-trigger"], variants: ["sheet"],
+    note: "Chromium mobile emulation (hasTouch, isMobile): 100 ms after Escape a CDP touch goes down on the fading dim and stays down after the panel has gone (the leave fade lengthened to 400 ms on this popover). The mouse clicks the input elsewhere, and 80 ms later the finger lifts, and the mouse's second press and release are sent 5 ms after the lift, so that second click lands after the finger's stopped click and before the guard's release task (the page does 30 ms of work on the finger's click, as a busy page would). The input gets its two clicks and its dblclick; the trigger under the finger gets nothing. Not a real device.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const trigger = triggerOf(root, "look");
+    const panel = panelOf(root, "look");
+    const other = root.locator("#frameless-trigger");
+    await listen(other, "otherEvents");
+    await listen(root.locator("#elsewhere"), "elsewhereEvents");
+    // Only for window.pressTargets, the target of every pointerdown in the page.
+    await hear(root.locator("#look"), "lookEvents");
+    await slowFade(root.locator("#look"));
+    await trigger.tap();
+    await expect.poll(() => isOpen(panel)).toBe(true);
+    await settle(page);
+    const under = await pointOn(page, "#frameless-trigger");
+    const beside = await pointOn(page, "#elsewhere");
+    const cdp = await page.context().newCDPSession(page);
+    const mouse = (type, clickCount) => cdp.send("Input.dispatchMouseEvent", { type, ...beside, button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount });
+    await page.evaluate(() => { window.otherEvents = []; window.elsewhereEvents = []; window.pressTargets = []; });
+    // A busy page: 30 ms of work on the finger's click, so the mouse's second click always lands before the guard's
+    // release task.
+    await page.evaluate(() => window.addEventListener("click", event => {
+      if (event.isTrusted && event.pointerType === "touch") for (const start = performance.now(); performance.now() - start < 30;);
+    }, true));
+    const up = await escapeKey(cdp);
+    await wait(100);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...under, id: 0 }] });
+    await expect(panel).toHaveCount(0);
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...beside, button: "none", buttons: 0 });
+    await mouse("mousePressed", 1);
+    await mouse("mouseReleased", 1);
+    await wait(80);
+    // The mouse's second click is sent 5 ms after the lift, so it lands after the finger's click and before the task
+    // that releases the guard (12 to 18 ms after a touch click in Chromium).
+    const lift = cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await wait(5);
+    await Promise.all([lift, mouse("mousePressed", 2), mouse("mouseReleased", 2)]);
+    await up();
+    await cdp.detach();
+    await page.waitForTimeout(400);
+    const heard = await page.evaluate(() => window.elsewhereEvents);
+    expect(heard.filter(type => type === "click")).toEqual(["click", "click"]);
+    expect(heard.filter(type => type === "dblclick")).toEqual(["dblclick"]);
+    expect((await page.evaluate(() => window.pressTargets))[0]).toEqual("j3-popover-scrim");
+    expect(await page.evaluate(() => window.otherEvents)).toEqual([]);
+    await expect(other).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("On a coarse pointer the sheet's own close and a tap on its dim return focus to a checkbox anchor", verification({
     component: "j3popover", category: "keyboard",
     states: ["open-trigger", "closed-trigger"], variants: ["sheet", "trigger-slot"],
@@ -1170,3 +1245,84 @@ test.describe("touch under reduced motion", () => {
     }
   });
 });
+
+for (const touchscreen of [false, true]) {
+  test.describe(touchscreen ? "docs specimen, touch" : "docs specimen, mouse", () => {
+    test.use(touchscreen ? { hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } } : { viewport: { width: 1280, height: 800 } });
+    test("An open panel is drawn in place in the docs' specimen mode", verification({
+      component: "j3popover", category: "rendering",
+      states: ["open-trigger", "closed-trigger"], variants: [touchscreen ? "phone-412" : "desktop-1280"],
+      note: "Chromium: J3Popover, J3Menu, J3Select, J3Multiselect, J3DatePicker and J3TimePicker inside j3-specimen, from the server HTML and after hydration. Each panel is in the page flow directly under its trigger, inside its box; J3DatePicker's field keeps its row and value, with the calendar as wide as the field, and beside a time its open list is under its own trigger, clear of the label and the calendar; framed triggers share the panel's border colour; the chosen option of a long list is in view; there is no sheet filter on touch; nothing is in the top layer, focus stays where it was, and a popover that is not open stays closed.",
+    }), async ({ page }) => {
+      const problems = [];
+      page.on("pageerror", error => problems.push(error.message));
+      page.on("console", message => { if (/hydration|mismatch/i.test(message.text())) problems.push(message.text()); });
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/popover-specimen.ts").then(() => undefined));
+      await page.locator("#before").focus();
+      const measure = () => page.evaluate(() => ({
+        top: document.querySelectorAll(":popover-open, dialog[open]").length,
+        focus: document.activeElement?.id,
+        closed: document.querySelectorAll("#in-closed .j3-popover-panel").length,
+        boxes: [...document.querySelectorAll("#popover-specimen [id^=in-]:not(#in-closed)")].map(el => {
+          const panel = el.querySelector(".j3-popover-panel");
+          const trigger = el.querySelector(".j3-popover-trigger > *");
+          if (!panel || !trigger) return { id: el.id, missing: true };
+          const [box, p, t] = [el, panel, trigger].map(node => node.getBoundingClientRect());
+          return {
+            id: el.id, position: getComputedStyle(panel).position, drawn: p.width > 0 && p.height > 0,
+            under: Math.abs(p.top - t.bottom) <= 1.5 && p.left < t.right && p.right > t.left,
+            inside: p.bottom <= box.bottom + 0.5 && p.right <= box.right + 0.5 && p.left >= box.left - 0.5,
+          };
+        }),
+      }));
+      const expected = {
+        top: 0, focus: "before", closed: 0,
+        boxes: ["in-popover", "in-menu", "in-select", "in-multiselect", "in-date", "in-window", "in-time"]
+          .map(id => ({ id, position: "relative", drawn: true, under: true, inside: true })),
+      };
+      expect(await measure()).toEqual(expected);
+      await page.evaluate(() => window.hydrateSpecimen());
+      await settle(page);
+      expect(await measure()).toEqual(expected);
+      const details = await page.evaluate(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const field = rect("#in-date .j3-text-field-box");
+        const calendar = rect("#in-date .j3-popover-panel");
+        const input = rect("#in-date .j3-text-field-input");
+        const inView = (list, option) => {
+          const row = document.querySelector(option);
+          const view = row.closest(".j3-scroll-area-viewport").getBoundingClientRect();
+          const box = row.getBoundingClientRect();
+          return document.querySelector(list).contains(row) && box.top >= view.top - 1 && box.bottom <= view.bottom + 1;
+        };
+        const joined = id => {
+          const button = getComputedStyle(document.querySelector(`${id} .j3-popover-trigger button`)).borderTopColor;
+          return button === getComputedStyle(document.querySelector(`${id} .j3-popover-panel`)).borderBottomColor;
+        };
+        return {
+          fieldRow: Math.round(calendar.top - field.top), calendarWidth: Math.abs(calendar.width - field.width) <= 1,
+          calendarLeft: Math.abs(calendar.left - field.left) <= 1, value: input.width > 100 && input.bottom <= calendar.top,
+          selected: inView("#in-select", '#in-select [role="option"][aria-selected="true"]'),
+          time: inView("#in-time", '#in-time [role="option"][aria-selected="true"]'),
+          window: (() => {
+            const time = "#in-window .j3-date-picker > .j3-time-picker";
+            const label = rect(`${time} > .j3-time-picker-label`);
+            const trigger = rect(`${time} .j3-popover-trigger > *`);
+            const list = rect(`${time} .j3-popover-panel`);
+            const days = rect("#in-window .j3-text-field .j3-popover-panel");
+            return {
+              label: label.bottom <= trigger.top + 1, list: Math.abs(list.top - trigger.bottom) <= 1.5,
+              clear: list.left >= days.right || label.top >= days.bottom,
+              inside: list.bottom <= rect("#in-window").bottom + 0.5,
+            };
+          })(),
+          joined: ["#in-popover", "#in-menu"].map(joined),
+          filters: document.querySelectorAll(":is(#in-menu, #in-select, #in-multiselect) .j3-popover-panel input:not([type=checkbox])").length,
+        };
+      });
+      expect(details).toEqual({ fieldRow: 33, calendarWidth: true, calendarLeft: true, value: true, selected: true, time: true, window: { label: true, list: true, clear: true, inside: true }, joined: [true, true], filters: 0 });
+      expect(problems).toEqual([]);
+    });
+  });
+}

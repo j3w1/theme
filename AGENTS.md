@@ -22,13 +22,16 @@ with [the Windows update procedure](ports/windows/UPDATE.md).
 
 1. `README.md`, then `theme.json` (versions, profiles, entry points).
 2. `spec/identity.md`, `spec/foundations.md`, `spec/accessibility.md`,
-   `spec/portability.md`, and `spec/decisions.md` (what is approved and what
-   is only proposed).
+   `spec/portability.md`, `spec/rules/README.md` (the rules by id: what must
+   be true, why, and the test that covers it), and `spec/decisions.md` (what is
+   approved and what is only proposed).
 3. The token files the profile lists, and `schemas/roles.mjs` for the required
    role set.
-4. The component you are touching: `spec/components/<id>.md`, its
-   `<id>.demo.html`, `site/src/styles/components/<id>.css`, and its browser
-   spec if one exists.
+4. The component you are touching: `packages/ui/src/components/<Name>.vue`, its
+   styles in `packages/ui/src/styles/components/`, its brief
+   `exports/ui/briefs/<id>.md` and contract `exports/ui/contracts/<id>.json`,
+   the rules in `spec/rules/` that name it, and its browser spec in
+   `packages/ui/tests/browser/`.
 
 Historical material under `references/` is evidence of origin, not authority.
 Images never override tokens.
@@ -40,10 +43,10 @@ keys in port mappings, test facts in evidence records (D-000). A contradiction
 between spec and tokens is a defect to resolve, not a choice to make.
 
 Generated, never edited by hand: `exports/`, `schemas/json/`,
-`site/src/styles/tokens.generated.css`, the port files under `ports/*/dist/`,
+the port files under `ports/*/dist/`,
 `ports/orca/install/specimen.json`, and the marker blocks in `README.md`,
 `agents/consume.md` and the port guides. Edit their sources and run
-`pnpm run generate`. Built (gitignored, never committed): `packages/ui/dist/`
+`nice -n 15 node scripts/generate.mjs`. Built (gitignored, never committed): `packages/ui/dist/`
 is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 
 ## The check loop
@@ -51,53 +54,34 @@ is built from `packages/ui/src/` by `pnpm --filter @j3w1/ui build`.
 CI rules and the v5 check pipeline live in `docs/ci.md` (`scripts/ci/proofs.json`
 and `scripts/ci/select.mjs`). Every push, pull request and `workflow_dispatch`
 runs the core checks and selects applicable port jobs. Tags run all nine
-ports. `release-gate` is the required check. Inspect the CI plan before you push:
+ports. `release-gate` is the required check.
 
-```
-node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
-```
+Checks run only on GitHub's hosted CI, never on the shared development host
+(decision by j3w1, 2026-12-24):
 
-Heavy tests run on GitHub; run only the quick checks locally (owner decision,
-card `oq-43c4a5d4`, Telegram update 250261403):
-
-1. **Locally (quick checks only):** `pnpm run generate` (after any source
-   change; `pnpm run check` only reports drift), `pnpm run validate`,
-   `pnpm run check`, `pnpm test` (unit), `pnpm --filter @j3w1/ui build`,
-   `pnpm --filter @j3w1/ui typecheck`, `pnpm --filter @j3w1/ui test` (and
-   `npm run build && npm run test:dist` plus one `test:smoke` where applicable).
-   **No local `test:all`, no parallel Playwright or parity runs.**
-2. **Hosted (full suite & parity):** the full browser suite (`test:browser:ui`,
-   `test:browser:ports`, `ui:pack` + `ui:proof`, and Windows jobs) runs hosted
-   on the pull request (CI selection) or by `workflow_dispatch` on the branch
-   when the change needs the whole matrix. A job is done only when the hosted
-   gate (`release-gate` on pull requests, `release-gate (non-PR)` on
-   `workflow_dispatch` / push runs) is green on the exact head. Run the P5
-   v1.38 parity matrix hosted via `.github/workflows/parity.yml`
-   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never
-   a required gate) and download its artifacts (`parity-report.json`,
-   `summary.json`, per-capture `diff.png`, `allowances.json`) with
-   `gh run download` instead of running parity locally.
-3. **Local browser debugging:** run a local browser test only to debug one
-   failing spec, niced and with one worker (`nice -n 10 ... --workers=1`).
+1. **On the host:** run only the generator, once per change that needs it, and
+   commit what it writes: `nice -n 15 node scripts/generate.mjs`. Run no test,
+   typecheck, build, lint, `validate` or `check` there, not even for one file.
+2. **On GitHub:** push, and CI selects and runs the checks. Put several small
+   fixes in one push. Use `workflow_dispatch` on the branch when the change
+   needs the whole matrix. Read the result before you ask for a merge: a job is
+   done only when the hosted gate (`release-gate` on pull requests,
+   `release-gate (non-PR)` on `workflow_dispatch` / push runs) is green on the
+   exact head.
+3. **Parity:** run the P5 v1.38 matrix with `.github/workflows/parity.yml`
+   (`workflow_dispatch`, inputs `components`, `ref`, `scales`; never a required
+   gate). Download its artifacts (`parity-report.json`, `summary.json`,
+   per-capture `diff.png`, `allowances.json`) with `gh run download`.
 4. **Unrelated hosted failures:** on a hosted failure in code the change does
    not touch, re-run the failed jobs once; a second failure means diagnose. No
    gate, tolerance or test is weakened, and the evidence rules in "Execution
    evidence" are unchanged.
 
-`pnpm run test:all` (`npm run test:all`) remains the defined whole-suite
-command in `package.json` for the retained Linux suites (source validation,
-drift check, `@j3w1/ui` build/typecheck/unit tests, root unit and port tests
-including the density contract, package pack + clean-install proof, and the
-`@j3w1/ui` and site-independent Windows port Playwright suites), while hosted
-CI (PR selection and `workflow_dispatch`) executes those suites as separate
-jobs rather than locally on the dev box; the 4 `windows-*` jobs run on
-`windows-latest` in CI. The old 4.0 Astro site build, `tests/dist/*.test.js`,
-and site-dependent `tests/browser/` specs are explicitly deferred until Job 4
-replaces the site (`docs/ci.md`).
+`docs/ci.md` lists what each job runs. The old 4.0 Astro site and its tests are
+gone (#726).
 
 On v5, the active Playwright suites (`test:browser:ui` and `test:browser:ports`)
-use the `list` reporter and do not write `test-results/evidence.json` while the
-4.0 site-wide suite is deferred until Job 4. Still keep explicit `verification`
+use the `list` reporter and do not write `test-results/evidence.json`. Still keep explicit `verification`
 annotations and the shared evidence fixture on every browser test, and report
 checks that were not run separately from checks that passed.
 
@@ -119,7 +103,9 @@ only the owner changes a status.
 ## Never
 
 - Weaken a test, add a tolerance, or remove a state to obtain a green result.
-- Add a literal colour to a stylesheet or demo; only token variables.
+- Add a literal colour to a stylesheet or demo; only token variables. Sample
+  data that stands for an app's own colour (a graph identity, a brand mark, a
+  picked colour, a picture file) is content, not styling.
 - Commit vendor template material, credentials or private project data.
   `scripts/lib/private-material.mjs` holds the scan; the words it forbids are
   not repeated anywhere else.
@@ -148,14 +134,13 @@ Every visible CSS hex literal on the site gets its generated inline swatch from
 the whole-page build transform; never add or maintain one by hand. Runtime
 renderers, such as the token inspector, use the same literal parser and
 presentation helpers and never scan the DOM for colours. Source text, copied
-text and machine exports stay unchanged. The three gates are
-`tests/hex-literals.test.js`, `tests/dist/hex-swatches.test.js` and
-`tests/browser/hex-swatches.spec.js`.
+text and machine exports stay unchanged. The VitePress site has no such
+transform, and D-014 is still proposed. `tests/hex-literals.test.js` checks the
+parser and the helpers.
 
 ## Execution evidence
 
-- `tested` stays the compatibility alias for `testImplemented`; it is never a
-  pass. A test in the matrix proves rendering coverage only.
+- A test file that exists, or a state listed in a contract, is never a pass.
 - Every browser test needs an explicit `verification` annotation naming its
   component, category, states, variants and limits, and uses the shared
   evidence fixture for the real environment metadata.
@@ -171,14 +156,12 @@ This summarises the rules above and in `README.md`; it adds none.
 - Work happens on a task branch and reaches its target through one pull
   request, delivered as a Pod objective with `pod deliver`. Theme 5.0 work
   targets `v5`.
-- The CI pipeline and deferred 4.0 site suites are documented in `docs/ci.md`
-  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). Run quick checks locally
-  before you push; heavy browser suites and the whole-suite matrix run as
-  hosted CI jobs on GitHub (PR selection or `workflow_dispatch`; do not run
-  `pnpm run test:all` locally). `release-gate` on the exact PR head (or
+- The CI pipeline is documented in `docs/ci.md`
+  (`scripts/ci/select.mjs`, `scripts/ci/proofs.json`). All checks run as hosted
+  CI jobs on GitHub (PR selection or `workflow_dispatch`), none on the
+  development host. `release-gate` on the exact PR head (or
   `release-gate (non-PR)` on `workflow_dispatch` / push) is the required gate.
-  Active v5 Playwright runs do not write `test-results/evidence.json` while the
-  4.0 site-wide suite is deferred until Job 4.
+  Active v5 Playwright runs do not write `test-results/evidence.json`.
 - A merge takes the exact reviewed candidate, a green `release-gate` on that
   head, and any live acceptance the objective's criteria name.
 - Releases are tags. `theme.json` records the release and its commit, and

@@ -25,9 +25,19 @@ import { J3Cluster, J3Sparkline } from "@j3w1/ui";
 
 Name the metric and retain its current value nearby. Use J3Chart when the reader needs every category label.
 
+### Do and don't
+
+- Do: Place the trend beside its latest value.
+- Don't: Do not treat a missing sample as a measured zero.
+
 ### On phones
 
 The compact trend stays next to its value and scales to the containing row.
+
+### Anatomy
+
+1. **Line** shows the direction of change.
+2. **A gap** indicates a missing observation.
 
 ## States
 
@@ -53,20 +63,20 @@ Compact inline trend chart delegating to J3Chart in compact mode (170 px max wid
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3ChartItem[]` | No | — |
-| `label` | `string` | No | — |
-| `type` | `"line" \| "bar"` | No | `"line"` |
-| `color` | `J3ChartColorRole` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
+| `color` | `J3ChartColorRole` | No | — | Theme colour role of the line or bars. Other CSS colours are ignored. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `item: J3ChartItem, index: number, seriesIndex: number` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `item: J3ChartItem, index: number, seriesIndex: number` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -95,3 +105,10 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
+- [J3Graph](https://j3w1.github.io/theme/components/j3graph/)
+- [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

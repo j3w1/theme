@@ -143,6 +143,9 @@
     font-weight: 400;
     line-height: calc(1.230769rem * 0.8125);
     outline: none;
+    /* As in J3Popover, only the leave below transitions. The base layer gives reduced motion a 0.01 ms duration, which would
+       otherwise show the sheet with the anchored list's padding first. */
+    transition-property: none;
   }
   .j3-tag-input > .j3-tag-input-suggestions:not(:popover-open) { display: none; }
   .j3-tag-input > .j3-tag-input-suggestions:popover-open {
@@ -167,7 +170,8 @@
   .j3-tag-input > .j3-tag-input-suggestions[data-sheet] {
     inset: auto 0 0;
     margin: 0 auto;
-    width: min(100%, 38rem);
+    /* D-061: v1.38 caps sheets at 38 rem on a 13 px root (494 px at scale 1, 395.2 px at scale 0.8), which is 30.875 rem on a 16 px root. */
+    width: min(100%, 30.875rem);
     min-width: 0;
     max-width: 100%;
     padding: var(--v5-size-space-8) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));

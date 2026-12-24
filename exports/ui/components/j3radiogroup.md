@@ -10,36 +10,20 @@ Show all mutually exclusive choices together.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Field, J3RadioGroup, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3RadioGroup, type J3ChoiceValue } from "@j3w1/ui";
 
 // The value is a J3ChoiceValue: an item's value, else its text.
 const sort = ref<J3ChoiceValue>("Newest first");
-// The error appears once a publish is attempted without a choice.
-const publish = ref<J3ChoiceValue>();
-const error = computed(() => (publish.value ? "" : "Choose when to publish."));
-const layout = ref<J3ChoiceValue>("compact");
 </script>
 
 <template>
-  <J3Stack>
-    <J3RadioGroup
-      v-model="sort"
-      label="Sort order"
-      :items="['Newest first', 'Oldest first', { label: 'Manual order (locked)', disabled: true }]"
-      hint="Arrow keys move and choose. Tab leaves the group."
-    />
-    <!-- Inside a J3Field the field's label names the group and its line describes it. -->
-    <J3Field label="Publish" :error="error" required>
-      <J3RadioGroup v-model="publish" :items="[{ label: 'Release now', value: 'now' }, { label: 'Schedule for later', value: 'later' }]" />
-    </J3Field>
-    <J3RadioGroup
-      v-model="layout"
-      legend="Diff layout"
-      orientation="horizontal"
-      :items="[{ label: 'Compact', value: 'compact' }, { label: 'Split', value: 'split' }, { label: 'Raw', value: 'raw' }]"
-    />
-  </J3Stack>
+  <J3RadioGroup
+    v-model="sort"
+    label="Sort order"
+    :items="['Newest first', 'Oldest first', { label: 'Manual order (locked)', disabled: true }]"
+    hint="Arrow keys move and choose. Tab leaves the group."
+  />
 </template>
 ```
 
@@ -55,6 +39,12 @@ Arrow keys move and select. Tab leaves the whole group. Provide a short name for
 ### On phones
 
 Options wrap between labels so each choice stays together.
+
+### Anatomy
+
+1. **Legend** names the group.
+2. **Dot** identifies the selected option.
+3. **Focus** surrounds the active row.
 
 ## States
 
@@ -78,28 +68,28 @@ A fieldset named by its legend (legend, else label) around a radiogroup of butto
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | — |
-| `items` | `readonly J3ChoiceItem[]` | No | — |
-| `options` | `readonly J3ChoiceItem[]` | No | — |
-| `label` | `string` | No | — |
-| `legend` | `string` | No | — |
-| `hint` | `string` | No | — |
-| `error` | `string` | No | — |
-| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `items` | `readonly J3ChoiceItem[]` | No | — | Ordered entries to display. |
+| `options` | `readonly J3ChoiceItem[]` | No | — | Selectable choices in display order. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `legend` | `string` | No | — | Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead. |
+| `hint` | `string` | No | — | One line of guidance below the options. Error replaces it. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` | Vertical by default. Choose horizontal for a few short options. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3ChoiceItem; active: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3ChoiceItem; active: boolean }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3ChoiceItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3ChoiceItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -127,6 +117,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
-- [J3Segmented](https://j3w1.github.io/theme/components/j3segmented/)

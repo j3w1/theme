@@ -47,8 +47,16 @@
     font-weight: 700;
     color: var(--color-v5-subtle);
   }
+  /* The gaps and the padding of a day head and a row leave space on both sides of their amounts, so neither edge digit is cut
+     (issue 587, Analyst A223). */
+  .j3-ledger .j3-ledger-day-head,
+  .j3-ledger .j3-ledger-end {
+    --j3-money-start-room: 1px;
+    --j3-money-end-room: 1px;
+  }
   .j3-ledger .j3-ledger-day-totals {
     display: inline-flex;
+    min-width: 0;
     align-items: baseline;
     flex-wrap: wrap;
     gap: var(--v5-size-space-8);
@@ -137,14 +145,20 @@
     padding: 0;
     border: 0;
     background: transparent;
-    font-family: inherit;
+    font: inherit;
     font-size: var(--v5-type-font-caption);
-    line-height: inherit;
+    letter-spacing: inherit;
+    text-align: start;
     color: var(--color-v5-accent);
     text-decoration: none;
     cursor: pointer;
   }
-  .j3-ledger .j3-ledger-ev::after {
+  /* Neither an address nor an evidence listener (A401): plain text in the colour of its line. */
+  .j3-ledger span.j3-ledger-ev {
+    color: inherit;
+    cursor: default;
+  }
+  .j3-ledger :is(a, button).j3-ledger-ev::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -159,9 +173,44 @@
     flex: none;
     vertical-align: middle;
   }
-  .j3-ledger .j3-ledger-ev:active {
+  /* The arrow of a link that opens a new tab, drawn as in J3Link, a flex item after the label, so it never wraps alone. */
+  .j3-ledger .j3-ledger-ev-out {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    pointer-events: none;
+  }
+  @media (forced-colors: none) {
+    .j3-ledger .j3-ledger-ev-out {
+      stroke: none;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    }
+  }
+  .j3-ledger .j3-ledger-ev-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .j3-ledger :is(a, button).j3-ledger-ev:active {
     color: var(--color-v5-heading);
-    text-decoration: underline;
+  }
+  /* Pressed only: at rest and on hover v1.38 (html:4126) draws no line here. */
+  .j3-ledger :is(a, button).j3-ledger-ev:active > .j3-ledger-ev-label > .j3-link-ink {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-block: 0.2em;
+    background-image: linear-gradient(var(--color-v5-link) 0 var(--hair), transparent var(--hair));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.6em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
   }
   .j3-ledger .j3-ledger-ev:focus:not(:focus-visible) {
     outline: 0;
@@ -258,6 +307,12 @@
     .j3-ledger .j3-ledger-select:focus-visible,
     .j3-ledger .j3-ledger-ev:focus-visible {
       outline-color: Highlight;
+    }
+    .j3-ledger :is(a, button).j3-ledger-ev:active > .j3-ledger-ev-label > .j3-link-ink {
+      background-image: none;
+      text-decoration: underline LinkText;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.24em;
     }
     .j3-ledger .j3-empty-hairline {
       background-color: CanvasText;

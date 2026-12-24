@@ -11,19 +11,17 @@ Collect a multi-line note with a bounded reading area.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3Textarea } from "@j3w1/ui";
+import { J3Stack, J3Text, J3Textarea } from "@j3w1/ui";
 
-const notes = ref("Plain notes.");
-const summary = ref("");
-const sent = ref("");
+const summary = ref("Compact Vue 3.5 components on a true black canvas.");
 </script>
 
 <template>
-  <!-- Three lines show; longer text scrolls inside. Control or Command plus Enter submits. -->
-  <J3Textarea v-model="notes" label="Notes" :rows="3" :max-length="500" @submit="sent = $event" />
-  <J3Field label="Release summary" :error="summary ? '' : 'Summary required.'">
-    <J3Textarea v-model="summary" placeholder="What changed and why" />
-  </J3Field>
+  <!-- Three lines show; longer text scrolls inside. -->
+  <J3Stack>
+    <J3Textarea v-model="summary" label="Release summary" :max-length="400" :rows="3" />
+    <J3Text kind="small" :text="`${summary.length} / 400`" />
+  </J3Stack>
 </template>
 ```
 
@@ -39,6 +37,11 @@ Enter inserts a line. Control or Command plus Enter emits submit. A read-only no
 ### On phones
 
 Use the return key for line breaks and swipe inside longer drafts.
+
+### Anatomy
+
+1. **Rows** set the visible height.
+2. **Text** wraps inside the frame and scrolls when it needs more room.
 
 ## States
 
@@ -64,32 +67,32 @@ Inside a J3Field the field's label names the textarea, its help or error line de
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `rows` | `number` | No | `3` |
-| `maxLength` | `number` | No | — |
-| `lang` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
-| `autocomplete` | `string` | No | — |
-| `name` | `string` | No | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `rows` | `number` | No | `3` | Rows of content to show. |
+| `maxLength` | `number` | No | — | Maximum length of the entered text. |
+| `lang` | `string` | No | — | Language of the supplied content. |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | Keyboard a phone shows when the default one does not fit. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `submit` | `value: string` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `submit` | `value: string` | Fires when the user requests submit. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -117,3 +120,8 @@ Import from `@j3w1/ui`.
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
 - [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

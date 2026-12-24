@@ -10,15 +10,15 @@ Lay out equally important summaries in columns.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid } from "@j3w1/ui";
+import { J3Grid, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="160">
-    <p>Orders 128</p>
-    <p>Pending 14</p>
-    <p>Shipped 96</p>
-    <p>Returned 2</p>
+  <!-- A fixed count suits short cells; :min="160" wraps the columns instead. -->
+  <J3Grid :columns="2" :gap="12">
+    <J3Stat label="Open" :value="18" />
+    <J3Stat label="Closed" :value="42" />
+    <J3Stat label="Review" :value="4" />
   </J3Grid>
 </template>
 ```
@@ -27,9 +27,19 @@ import { J3Grid } from "@j3w1/ui";
 
 Use a minimum width to allow columns to wrap automatically. A fixed count works when every cell is short.
 
+### Do and don't
+
+- Do: Choose a minimum column width that fits your longest label.
+- Don't: Avoid a second frame around an already bordered region.
+
 ### On phones
 
 Columns fall back to one when their minimum width no longer fits.
+
+### Anatomy
+
+1. **Columns** fit the available width.
+2. **Gap** keeps adjacent items separate.
 
 ## States
 
@@ -51,19 +61,19 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `gap` | `number` | No | — |
-| `align` | `"start" \| "center" \| "end" \| "stretch" \| "baseline"` | No | — |
-| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | No | — |
-| `padding` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-| `columns` | `number \| string` | No | `2` |
-| `min` | `number` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `gap` | `number` | No | — | Space between adjacent children in pixels. |
+| `align` | `"start" \| "center" \| "end" \| "stretch" \| "baseline"` | No | — | Alignment across the short axis. |
+| `justify` | `"start" \| "center" \| "end" \| "space-between" \| "space-around" \| "space-evenly"` | No | — | Alignment along the main axis. |
+| `padding` | `number` | No | — | Inner spacing in pixels. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `columns` | `number \| string` | No | `2` | Column definitions or number of tracks. |
+| `min` | `number` | No | — | Smallest column width in pixels. The grid then fits as many equal columns as it can. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
 
 ## Tokens
 
@@ -71,5 +81,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Provider](https://j3w1.github.io/theme/components/j3provider/)
+- [J3Page](https://j3w1.github.io/theme/components/j3page/)
+- [J3PageHeader](https://j3w1.github.io/theme/components/j3pageheader/)
+- [J3Panel](https://j3w1.github.io/theme/components/j3panel/)
+- [J3Splitter](https://j3w1.github.io/theme/components/j3splitter/)
+- [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
 - [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
 - [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)

@@ -49,6 +49,11 @@ test(
     await expect(region).toHaveCSS("border-top-width", "1px");
     await expect(region).toHaveCSS("border-top-color", V138.line);
 
+    // A group's own colour paints its frame and its label in a compact graph too.
+    const colouredRegion = root.locator("#graph-static .j3-graph-region");
+    await expect(colouredRegion).toHaveCSS("border-top-color", V138.green);
+    await expect(colouredRegion.locator("span")).toHaveCSS("color", V138.green);
+
     const selectedChipBody = root.locator('#graph-main button.j3-node-chip[aria-pressed="true"] .j3-node-chip-body');
     await expect(selectedChipBody).toHaveCSS("background-color", V138.hover);
     await expect(selectedChipBody).toHaveCSS("border-top-color", V138.accent);
@@ -86,6 +91,16 @@ test(
     const compactAriaLabel = await staticFirstChip.getAttribute("aria-label");
     expect(compactAriaLabel).toContain("Director");
     expect(compactAriaLabel).toContain("very-long-unbroken-clipped-metadata-segment-for-tooltip-check");
+
+    // A legend with line keys has v1.38's 1.5 line height, like the control row; one with state chips only keeps its 16 px row.
+    const lineLegend = await root.locator("#graph-static .j3-graph-legend").evaluate((el) => {
+      const { fontSize, lineHeight } = getComputedStyle(el);
+      return { ratio: parseFloat(lineHeight) / parseFloat(fontSize), height: el.getBoundingClientRect().height, line: parseFloat(lineHeight) };
+    });
+    expect(lineLegend.ratio).toBeCloseTo(1.5, 2);
+    expect(lineLegend.height).toBeCloseTo(lineLegend.line, 1);
+    const chipLegend = await root.locator("#graph-main .j3-graph-legend").evaluate((el) => el.getBoundingClientRect().height);
+    expect(chipLegend).toBeCloseTo(16, 1);
 
     // Every computed text font-size inside graph and chips is >= 10 px
     const minFont = await root.evaluate((el) => {

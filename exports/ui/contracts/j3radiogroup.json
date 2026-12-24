@@ -13,69 +13,83 @@
     "props": {
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "items": {
         "type": "readonly J3ChoiceItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "options": {
         "type": "readonly J3ChoiceItem[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "legend": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead."
       },
       "hint": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "One line of guidance below the options. Error replaces it."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "orientation": {
         "type": "\"vertical\" | \"horizontal\"",
         "required": false,
+        "description": "Vertical by default. Choose horizontal for a few short options.",
         "default": "vertical"
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3ChoiceItem; active: boolean }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "item: J3ChoiceItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -113,17 +127,44 @@
         "Don’t use a horizontal row when labels wrap onto two lines or exceed four choices."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Legend** names the group.",
+        "**Dot** identifies the selected option.",
+        "**Focus** surrounds the active row."
+      ],
+      "note": null
+    },
+    "examplesTitle": "One-row layout",
     "states": [
       "Focus and error states",
       "Focus outline around the row",
       "Error state"
     ],
     "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
       "j3checkbox",
-      "j3switch",
-      "j3segmented"
+      "j3switch"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "↑ ↓ ← →",
+          "Move to the next enabled option and select it."
+        ],
+        [
+          "Tab",
+          "Enter or leave the group as one stop."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "The group is one tab stop: the chosen option, else the first enabled one. The arrow keys choose the next or previous enabled option and move focus to it, wrapping at either end (Down and Right go forward, Up and Left back); Home and End choose the first and last. Disabled options are skipped; a disabled group has no tab stop. Tab leaves the group. A press chooses an option. Focus follows the option value through reordering. If that value disappears or becomes disabled, focus moves to the chosen enabled option or the first enabled one. Recovery leaves selection and any new focus outside the group alone.",
     "accessibility": "A fieldset named by its legend (legend, else label) around a radiogroup of buttons with role radio, each aria-checked true or false and named by its text or the item slot. The legend names the radiogroup. Without a legend, supply aria-label or aria-labelledby. The help or error line describes the group. An error adds a × line under the options, announced (role alert), and sets aria-invalid; its × is hidden. required sets aria-required. Inside a J3Field the group drops its legend and takes the field's id, its label as the name, its help or error line as the description, and its invalid, required and disabled state. Clicking the field label focuses the group’s Tab stop. A disabled group exposes aria-disabled and disables every option, including inside a disabled J3Fieldset. v-model sets the chosen value; a choice emits update:modelValue with the value and select with the item. The look is v1.38's final computed cascade, measured in Chromium: v5 text at 13 / 18 px; the legend in v5 muted at 12 / 18 px, 4 px above the rows; rows 24 px high on a single line at every text scale (growing by each extra line when a long label wraps so lines never overlap neighbours) with 4 px right padding (horizontal: one wrapping row with 16 px between options), each a 16 px round mark in a 1 px v5 control frame on the v5 canvas, 8 px before the label at 12 / 18 px; the chosen mark has a 2 px frame and an 8 px v5 control dot that grows in over v5.motion-fast (not under reduced motion); the help in v5 subtle at 11 / 16 px, 4 px under the rows. Invalid turns the legend and the line v5 danger and every mark's frame v5 active. Disabled fades a row to v5.state.disabled-opacity with a v5 disabled-border frame and no fill, with the not-allowed cursor and no hover change. Keyboard focus draws the 1 px solid v5 focus ring 1 px around the whole row, never after a mouse press. Selection follows the provider and defaults to off for chrome.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3radiogroup/",

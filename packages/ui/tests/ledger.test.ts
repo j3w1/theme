@@ -192,18 +192,18 @@ it("J3Ledger derives initials from counterparty or title when avatar is set and 
 
 it("J3Ledger validates evidenceHref through row-url.ts and emits evidence without bubbling select", async () => {
   const items: readonly J3LedgerItem[] = [
-    { id: "e-1", title: "Default href", amount: 100, evidence: "Wire #W12" },
+    { id: "e-1", title: "No address", amount: 100, evidence: "Wire #W12" },
     { id: "e-2", title: "External safe href", amount: 200, evidence: "Receipt #R09", evidenceHref: "https://example.invalid/receipts/r09" },
     { id: "e-3", title: "Relative safe href", amount: 300, evidence: "Inv #441", evidenceHref: "/docs/inv-441" },
     { id: "e-4", title: "Unsafe javascript href", amount: 400, evidence: "Bad link", evidenceHref: "javascript:alert(1)" },
     { id: "e-5", title: "Unsafe protocol-relative href", amount: 500, evidence: "Evil host", evidenceHref: "//evil.example/x" },
   ];
-  const wrapper = mount(J3Ledger, { props: { items, grouped: false } });
+  const wrapper = mount(J3Ledger, { props: { items, grouped: false, onEvidence: () => {} } });
   const rows = wrapper.findAll(".j3-ledger-row");
 
   const ev0 = rows[0]!.find(".j3-ledger-ev");
-  expect(ev0.element.tagName).toBe("A");
-  expect(ev0.attributes("href")).toBe("#j3documentviewer");
+  expect(ev0.element.tagName).toBe("BUTTON");
+  expect(ev0.attributes("href")).toBeUndefined();
   expect(ev0.attributes("target")).toBeUndefined();
 
   const ev1 = rows[1]!.find(".j3-ledger-ev");
@@ -238,7 +238,7 @@ it("J3Ledger validates evidenceHref through row-url.ts and emits evidence withou
 
 it("J3Ledger keeps listitem non-focusable and exposes a named native row select button independent of evidence", async () => {
   const items = SAMPLE_ITEMS.slice(0, 2);
-  const wrapper = mount(J3Ledger, { props: { items, grouped: false } });
+  const wrapper = mount(J3Ledger, { props: { items, grouped: false, onEvidence: () => {} } });
   const row0 = wrapper.findAll(".j3-ledger-row")[0]!;
 
   expect(row0.attributes("role")).toBe("listitem");
@@ -262,6 +262,54 @@ it("J3Ledger keeps listitem non-focusable and exposes a named native row select 
   await ev0.trigger("click");
   expect(wrapper.emitted("evidence")).toHaveLength(1);
   expect(wrapper.emitted("select")).toHaveLength(1);
+});
+
+it("J3Ledger evidence without a listener is an ordinary link, or plain text without an allowed address (A401)", async () => {
+  const items: readonly J3LedgerItem[] = [
+    { id: "p-1", title: "External", amount: 1, evidence: "Receipt #R09", evidenceHref: "https://example.invalid/r09" },
+    { id: "p-2", title: "Local", amount: 1, evidence: "Inv #441", evidenceHref: "#inv-441" },
+    { id: "p-3", title: "None", amount: 1, evidence: "Wire #W12" },
+    { id: "p-4", title: "Refused", amount: 1, evidence: "Bad link", evidenceHref: "javascript:alert(1)" },
+  ];
+  const wrapper = mount(J3Ledger, { props: { items, grouped: false }, attachTo: document.body });
+  const evidence = () => wrapper.findAll(".j3-ledger-ev");
+  const click = (el: Element, init: MouseEventInit = {}) => {
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+    // Read what the component decided, then stop the page from following the link.
+    let native = false;
+    const onDocument = (e: MouseEvent) => { native = !e.defaultPrevented; e.preventDefault(); };
+    document.addEventListener("click", onDocument);
+    el.dispatchEvent(event);
+    document.removeEventListener("click", onDocument);
+    return !native && event.defaultPrevented;
+  };
+
+  expect(evidence().map((ev) => ev.element.tagName)).toEqual(["A", "A", "SPAN", "SPAN"]);
+  expect(evidence().map((ev) => ev.text())).toEqual(["Receipt #R09 (opens in a new tab)", "Inv #441", "Wire #W12", "Bad link"]);
+  expect(evidence().map((ev) => ev.find("svg.j3-ledger-ev-out").exists())).toEqual([true, false, false, false]);
+  expect(evidence()[0]!.attributes()).toMatchObject({ href: "https://example.invalid/r09", target: "_blank", rel: "noopener noreferrer" });
+  expect(evidence()[2]!.attributes("tabindex")).toBeUndefined();
+  expect(wrapper.html()).not.toContain("j3documentviewer");
+  for (const ev of evidence()) expect(click(ev.element)).toBe(false);
+  expect(wrapper.emitted("evidence")).toBeUndefined();
+  expect(wrapper.emitted("select")).toBeUndefined();
+
+  // A listener added later makes every row clickable: a plain click is the event, a modified one stays the browser's.
+  await wrapper.setProps({ onEvidence: () => {} } as Record<string, unknown>);
+  expect(evidence().map((ev) => ev.element.tagName)).toEqual(["A", "A", "BUTTON", "BUTTON"]);
+  expect(evidence()[0]!.find("svg.j3-ledger-ev-out").exists()).toBe(false);
+  for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) expect(click(evidence()[0]!.element, init)).toBe(false);
+  expect(wrapper.emitted("evidence")).toBeUndefined();
+  expect(click(evidence()[0]!.element)).toBe(true);
+  expect(wrapper.emitted("evidence")).toEqual([[items[0]]]);
+  expect(wrapper.emitted("select")).toBeUndefined();
+
+  // Removed again, the rows go back; a listener for one event (@evidence.once) counts too.
+  await wrapper.setProps({ onEvidence: undefined } as Record<string, unknown>);
+  expect(evidence().map((ev) => ev.element.tagName)).toEqual(["A", "A", "SPAN", "SPAN"]);
+  await wrapper.setProps({ onEvidenceOnce: () => {} } as Record<string, unknown>);
+  expect(evidence().map((ev) => ev.element.tagName)).toEqual(["A", "A", "BUTTON", "BUTTON"]);
+  wrapper.unmount();
 });
 
 it("J3Ledger separates mixed-currency day totals by normalized currency in first-appearance order (DOM and SSR)", async () => {

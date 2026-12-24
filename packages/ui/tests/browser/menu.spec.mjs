@@ -304,7 +304,7 @@ test.describe("touch", () => {
     await expect(panel).not.toHaveAttribute("data-attach", /.*/);
     const box = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
     expect(box.left).toBe(0);
-    expect(box.width).toBe(Math.min(size.width, 38 * 16));
+    expect(box.width).toBe(Math.min(size.width, 30.875 * 16));
     expect(box.right).toBe(size.width);
     expect(box.bottom).toBe(size.height);
     expect(await styleOf(panel, [
@@ -327,6 +327,24 @@ test.describe("touch", () => {
       "box-shadow": "none",
     });
     expect(await panel.evaluate(el => getComputedStyle(el, "::backdrop").backgroundColor)).toBe(V138.backdrop);
+
+    // A145: live phone bottom sheets with >= 5 entries render the 42 px Filter options search bar without auto-focusing the input.
+    const searchWrap = panel.locator(".j3-menu-search");
+    await expect(searchWrap).toBeVisible();
+    const searchBox = await searchWrap.evaluate(el => el.getBoundingClientRect().toJSON());
+    expect(Math.round(searchBox.height)).toBe(42);
+    // The bar is outside the scroller, so it stays put while the rows scroll (#586).
+    await expect(panel.locator(".j3-scroll-area .j3-menu-search")).toHaveCount(0);
+    const filterInput = searchWrap.getByRole("textbox", { name: "Filter options" });
+    await expect(filterInput).toBeVisible();
+    await expect(filterInput).not.toBeFocused();
+    // D-061: at 0.8 text scale (12.8 px root) the 30.875 rem cap narrows a 412 px sheet to 395.2 px.
+    await page.evaluate(() => { document.documentElement.style.fontSize = "12.8px"; });
+    await settle(page);
+    const scaledBox = await panel.evaluate(el => el.getBoundingClientRect().toJSON());
+    expect(scaledBox.width).toBeCloseTo(30.875 * 12.8, 1);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await settle(page);
 
     // Rows stay compact 24 px on phones and keep exact v1.38 rest, keyboard focus, danger, and 38 % disabled row values (A133 / A55.4 / A26).
     const items = panel.locator('[role="menuitem"]');
@@ -375,6 +393,7 @@ test.describe("touch", () => {
       cursor: "not-allowed",
     });
     // Keyboard focus-visible inside the sheet matches v1.38 selected fill + -1 px inset focus ring.
+    await expect(first).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(second).toBeFocused();
     await settle(page);
@@ -386,9 +405,25 @@ test.describe("touch", () => {
       "background-color": V138.selected,
       color: V138.heading,
     });
-    // Tap the scrim above the sheet to dismiss
+    // Filtering narrows the list, strips dividers, and Enter activates the first enabled match.
+    await filterInput.fill("dup");
+    await expect(panel.locator('[role="menuitem"]')).toHaveCount(1);
+    await expect(panel.locator('[role="separator"]')).toHaveCount(0);
+    await filterInput.press("Enter");
+    await expect(panel).toBeHidden();
+    await expect(root.locator("#menu-status")).toHaveText("dup:Duplicate");
+    // Reopen and tap the scrim above the sheet to dismiss; short menus (< 5 entries) omit the filter bar.
+    await trigger.tap();
+    await expect(panel).toBeVisible();
+    await expect(filterInput).toHaveValue("");
     await page.touchscreen.tap(200, 100);
     await expect(panel).toBeHidden();
+    await root.locator("#menu-plain button.j3-button").tap();
+    const plainPanel = root.locator("#menu-plain .j3-popover-panel");
+    await expect(plainPanel).toBeVisible();
+    await expect(plainPanel.locator(".j3-menu-search")).toHaveCount(0);
+    await page.touchscreen.tap(200, 100);
+    await expect(plainPanel).toBeHidden();
   });
 });
 
@@ -409,3 +444,140 @@ test("J3Menu hydrates server-rendered HTML with zero console errors or mismatche
   await expect(page.locator('#ssr-menu [role="menu"]')).toBeVisible();
   expect(warnings).toEqual([]);
 });
+
+test("J3Menu in a shadow root judges where focus lands after an item blurred to nothing (#513)", verification({
+  component: "j3menu", category: "keyboard",
+  states: ["open", "closed"], variants: ["default", "custom-trigger"],
+  note: "Chromium event retargeting and native slots, in open and closed shadow roots: after item.blur(), focus beside the menu or in the outer document closes it with one update:open(false); focus on its own trigger, a slotted trigger or a custom element's shadow button keeps it open. The blur is scripted. No screen-reader check.",
+}), async ({ page }) => {
+  await fixture(page);
+  const run = (...args) => page.evaluate(async input => {
+    const { lostFocusInShadow } = await import("/tests/browser/menu.ts");
+    return lostFocusInShadow(...input);
+  }, args);
+
+  for (const mode of ["open", "closed"]) {
+    for (const to of ["root", "document"]) {
+      expect(await run(mode, "own", to), `${mode} root, focus in the ${to}`)
+        .toEqual({ focused: true, afterBlur: [], landed: true, updates: [false], open: false });
+    }
+    for (const trigger of ["own", "slotted", "custom"]) {
+      expect(await run(mode, trigger, "trigger"), `${mode} root, ${trigger} trigger`)
+        .toEqual({ focused: true, afterBlur: [], landed: true, updates: [], open: true });
+    }
+  }
+});
+
+test("the default trigger is v1.38's picker button, and its structure frame stays under the pointer (A308)", verification({
+  component: "j3menu", category: "appearance",
+  states: ["closed", "hover", "open"], variants: ["default", "custom-trigger"],
+  note: "Chromium desktop: the default trigger's canvas fill, 1 px structure frame, 400 rose label at rest and its frame under a hovering pointer, against v1.38 html:709 and html:3504; the open trigger leaves this look and a custom trigger slot never takes it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const structure = await root.evaluate(el => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-v5-structure)";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  expect(structure).not.toBe(V138.line);
+  const trigger = root.locator("#menu-full button.j3-button");
+  await page.mouse.move(0, 0);
+  await settle(page);
+  const frame = ["background-color", "border-top-color", "border-top-width", "border-bottom-color", "color", "font-weight"];
+  expect(await styleOf(trigger, frame)).toEqual({
+    "background-color": V138.canvas, "border-top-color": structure, "border-top-width": "1px", "border-bottom-color": structure, color: V138.text, "font-weight": "400",
+  });
+  await trigger.hover();
+  await settle(page);
+  expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).toBe(structure);
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await settle(page);
+  expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).not.toBe(structure);
+  await expect(root.locator("#custom-trigger")).not.toHaveClass(/j3-menu-trigger/);
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+
+  test("the default trigger keeps its label colour when :hover stays behind (A308)", verification({
+    component: "j3menu", category: "appearance",
+    states: ["closed", "hover"], variants: ["default", "touch"],
+    note: "Chromium phone emulation (hover: none), with :hover set through the mouse, as a tap can leave it: the label stays v5 text. The trigger stands outside a row, where J3Button alone would turn bright. No real phone.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const trigger = root.locator("#menu-plain button.j3-button");
+    await trigger.hover();
+    expect(await trigger.evaluate(el => el.matches(":hover"))).toBe(true);
+    await settle(page);
+    expect((await styleOf(trigger, ["color"])).color).toBe(V138.text);
+  });
+});
+
+for (const [id, variant] of [["menu-new-tab", "with-filter"], ["menu-new-tab-slot", "item-slot"]]) {
+  test(`J3Menu marks a row that opens a new tab with an arrow after its label and in its name (${variant}, #795)`, verification({
+    component: "j3menu", category: "appearance",
+    states: ["rest", "hover", "disabled"], variants: ["external-link", variant],
+    note: "Chromium desktop 1440 px, SPEC link.icons (A354): the 1em arrow stands 4 px plus the link icon gap after the label, in its colour and never underlined; count and keys keep the right edge of an ordinary row, a long label is cut before the arrow, and a disabled row has neither.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await root.locator(`#${id} button.j3-button`).click();
+    const rows = root.locator(`#${id} [role="menuitem"]`);
+    await expect(rows).toHaveCount(4);
+    const checkNames = async () => {
+      await expect(rows.nth(0)).toHaveAccessibleName(/^Guide \(opens in a new tab\)/);
+      await expect(rows.nth(1)).toHaveAccessibleName(/^Guide here(?!.*new tab)/);
+      await expect(rows.nth(2)).toHaveAccessibleName(/long name \(opens in a new tab\)/);
+      await expect(rows.nth(3)).toHaveAccessibleName("Guide locked");
+    };
+    await checkNames();
+    await settle(page);
+    const read = () => rows.evaluateAll(all => all.map(row => {
+      const box = selector => {
+        const el = row.querySelector(selector);
+        if (!el) return null;
+        const { left, right, width, height } = el.getBoundingClientRect();
+        return { left, right, width, height };
+      };
+      const label = row.querySelector(".j3-menu-label");
+      const out = row.querySelector(".j3-menu-out");
+      return {
+        height: row.getBoundingClientRect().height, right: row.getBoundingClientRect().right,
+        label: box(".j3-menu-label"), out: box(".j3-menu-out"), count: box(".j3-menu-count"), keys: box(".j3-menu-keys"),
+        cut: label.scrollWidth > label.clientWidth, colour: getComputedStyle(label).color,
+        ink: out && getComputedStyle(out).backgroundColor, line: getComputedStyle(row).textDecorationLine,
+      };
+    }));
+    const [guide, here, long, locked] = await read();
+    expect([guide, here, long, locked].map(row => row.height)).toEqual([24, 24, 24, 24]);
+    expect([here.out, locked.out]).toEqual([null, null]);
+    for (const row of [guide, long]) {
+      expect(row.out.width).toBeCloseTo(11.5, 1);
+      expect(row.out.height).toBeCloseTo(11.5, 1);
+      expect(row.out.left - row.label.right).toBeCloseTo(4 + 11.5 / 4, 1);
+      expect(row.ink).toBe(row.colour);
+      expect(row.line).toBe("none");
+      expect(row.keys.right).toBeCloseTo(row.right - 8, 1);
+    }
+    expect([guide.cut, long.cut]).toEqual([false, true]);
+    expect(long.out.right).toBeLessThanOrEqual(long.keys.left);
+    // The free space stays between the arrow and the count, as in a row without an arrow.
+    expect(guide.keys.left - guide.count.right).toBeCloseTo(here.keys.left - here.count.right, 1);
+
+    await rows.nth(0).hover();
+    await settle(page);
+    const [hovered] = await read();
+    expect(hovered.colour).toBe(V138.heading);
+    expect(hovered.ink).toBe(V138.heading);
+
+    if (variant === "with-filter") {
+      await root.locator(`#${id} input`).fill("guide");
+      await expect(rows.nth(0)).toHaveAttribute("aria-label", "Guide (opens in a new tab)");
+      await checkNames();
+      await expect(rows.nth(0).locator(".j3-menu-out")).toHaveCount(1);
+    }
+  });
+}

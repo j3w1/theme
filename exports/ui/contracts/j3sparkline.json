@@ -13,33 +13,40 @@
     "props": {
       "items": {
         "type": "readonly J3ChartItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "type": {
         "type": "\"line\" | \"bar\"",
         "required": false,
+        "description": "Choose line or bar. Use the arrows to inspect a dense series.",
         "default": "line"
       },
       "color": {
         "type": "J3ChartColorRole",
-        "required": false
+        "required": false,
+        "description": "Theme colour role of the line or bars. Other CSS colours are ignored."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -49,10 +56,12 @@
           "item: J3ChartItem",
           "index: number",
           "seriesIndex: number"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "retry": {
-        "payload": []
+        "payload": [],
+        "description": "Emits the request to retry the operation."
       }
     },
     "methods": {},
@@ -83,9 +92,21 @@
     "usage": "Name the metric and retain its current value nearby. Use J3Chart when the reader needs every category label.",
     "onPhones": "The compact trend stays next to its value and scales to the containing row.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Place the trend beside its latest value."
+      ],
+      "dont": [
+        "Do not treat a missing sample as a measured zero."
+      ]
     },
+    "anatomy": {
+      "parts": [
+        "**Line** shows the direction of change.",
+        "**A gap** indicates a missing observation."
+      ],
+      "note": null
+    },
+    "examplesTitle": "In context",
     "states": [
       "Resting (populated line or bar)",
       "Inspected (focused, hovered, or tapped readout)",
@@ -94,9 +115,20 @@
       "Empty"
     ],
     "related": [
-      "j3chart"
+      "j3chart",
+      "j3stackbar",
+      "j3heatmap",
+      "j3funnel",
+      "j3graph",
+      "j3nodechip",
+      "j3gantt",
+      "j3milestonetrack"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The sparkline surface (role slider) is one tab stop. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across samples with polite aria-live readouts, Enter or Space emits select, and Escape cancels an active drag or cursor. Keyboard focus draws a 1 px solid v5 focus ring 2 px inside its edge (Highlight under forced colours), never after a mouse press.",
     "accessibility": "Compact inline trend chart delegating to J3Chart in compact mode (170 px max width, 44 px plot height) for line or bar sparklines with warm approved v5 series roles (optional color prop and item overrides restricted to approved v5 role keys; arbitrary CSS colours ignored), single-point resting markers, overflow-safe negative/non-finite handling, forced-colors legibility, and state delegation to J3Skeleton (loading), J3ErrorState (error with Retry forwarding retry), and J3EmptyState (empty). Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3sparkline/",

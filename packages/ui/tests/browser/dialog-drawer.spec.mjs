@@ -894,3 +894,144 @@ test("J3Dialog and J3Drawer satisfy a7 findings 4-8 in Chromium: form-scoped rad
   await page.keyboard.press("Escape");
   await expect(lblDlg).toBeHidden();
 });
+
+test("J3Dialog and J3Drawer close and footer buttons take v1.38's tones through J3Button's hooks at rest, hover, pressed, focus and disabled (#450)", verification({
+  component: "j3dialog",
+  category: "appearance",
+  states: ["default", "hover", "active", "focus-visible", "disabled"],
+  variants: ["j3dialog", "j3drawer", "standalone-j3button"],
+  note: "Chromium computed values against v1.38 html:1310, 1314 and 1315 on forced pseudo-states: frameless bright Close, bright Cancel in its row, canvas-filled danger; a standalone J3Button keeps its own look and the close button keeps its frame under forced colours.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  const look = async (selector, forcedPseudoClasses = []) => {
+    const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses });
+    const values = await page.locator(selector).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.color, s.backgroundColor, `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`];
+    });
+    await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
+    return values;
+  };
+  const bright = "rgb(255, 162, 167)";
+  const hover = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "var(--color-v5-hover)";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  const focus = ["focus", "focus-visible"];
+
+  for (const id of ["#tone-dialog", "#tone-drawer"]) {
+    const close = `${id} .j3-dialog-close`;
+    await expect(page.locator(`${id} .tone-cancel`)).toHaveAttribute("data-j3-in-row", "");
+    for (const states of [[], ["active"], focus]) {
+      expect(await look(close, states), `${close} ${states}`).toEqual([bright, V138.transparent, `0px none ${bright}`]);
+    }
+    expect(await look(close, ["hover"])).toEqual([V138.text, hover, `0px none ${V138.text}`]);
+
+    const cancel = `${id} .tone-cancel`;
+    const line = `1px solid ${V138.line}`;
+    for (const states of [[], ["active"]]) expect(await look(cancel, states), `${cancel} ${states}`).toEqual([bright, V138.canvas, line]);
+    expect(await look(cancel, ["hover"])).toEqual([V138.heading, hover, line]);
+    expect(await look(cancel, focus)).toEqual([V138.heading, V138.canvas, line]);
+
+    const danger = `${id} .tone-delete`;
+    const label = (await look(danger))[0];
+    const active = `1px solid ${V138.active}`;
+    for (const states of [[], ["active"], focus]) expect(await look(danger, states), `${danger} ${states}`).toEqual([label, V138.canvas, active]);
+    expect(await look(danger, ["hover"])).toEqual([label, hover, active]);
+    expect((await look(`${id} .tone-off`))[1]).toBe(V138.transparent);
+  }
+
+  expect((await look("#tone-alone .tone-delete"))[1]).toBe(V138.transparent);
+  expect((await look("#tone-alone .tone-delete", ["hover"]))[0]).toBe(V138.heading);
+  expect(await look("#tone-alone .tone-close")).toEqual([V138.text, V138.transparent, `1px solid ${V138.transparent}`]);
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-width", "1px");
+  await expect(page.locator("#tone-dialog .j3-dialog-close")).toHaveCSS("border-top-style", "solid");
+});
+
+test("J3Dialog and J3Drawer keep Tab and Shift+Tab in a loop that includes tab stops inside open shadow roots (#466)", verification({
+  component: "j3dialog",
+  category: "keyboard",
+  states: ["open", "focus"],
+  variants: ["J3Dialog", "J3Drawer", "shadow root first", "shadow root last", "nested shadow root", "slotted button", "tabindex in a shadow root", "tabindex=-1 host", "form field named children"],
+  note: "Chromium: open shadow roots are added as the first and last tab stops of a live dialog and drawer. One full Tab loop and one full Shift+Tab loop visit every stop in the browser's own order (a positive tabindex counts only within its shadow root, a slotted button sits at its slot, a tabindex=-1 host hides its content) and never leave the modal. Closed shadow roots are out of scope.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const focused = () => page.evaluate(() => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el?.matches(".j3-dialog-close") ? "close" : el?.id || el?.tagName;
+  });
+  const walk = async (key, count) => {
+    const seen = [];
+    for (let i = 0; i < count; i += 1) {
+      await page.keyboard.press(key);
+      seen.push(await focused());
+    }
+    return seen;
+  };
+
+  for (const [opener, id, footer] of [
+    ["#open-standard", "live-dialog-standard", ["std-cancel", "std-confirm"]],
+    ["#open-right-drawer", "live-drawer-right", ["drawer-right-reset", "drawer-right-apply"]],
+  ]) {
+    await root.locator(opener).click();
+    const surface = page.locator(`dialog#${id}[open]`);
+    await expect(surface.locator(`#${footer[0]}`)).toBeFocused();
+    await surface.evaluate((dialog) => {
+      const host = (html, light = "") => {
+        const el = document.createElement("div");
+        el.innerHTML = light;
+        el.attachShadow({ mode: "open" }).innerHTML = html;
+        return el;
+      };
+      dialog.prepend(host('<button id="shadow-first">First</button>'));
+      const last = host(
+        '<button id="shadow-a">A</button><slot></slot><div id="nest"></div><button id="shadow-early" tabindex="1">Early</button><span id="shadow-plain" tabindex="-1">Plain</span>',
+        '<button id="slotted">Slotted</button>',
+      );
+      last.shadowRoot.querySelector("#nest").attachShadow({ mode: "open" }).innerHTML = '<button id="nested">Nested</button>';
+      const skipped = host('<button id="skipped">Skipped</button>');
+      skipped.tabIndex = -1;
+      // A field may be named like a DOM property, which it then replaces on its form.
+      const form = document.createElement("form");
+      form.innerHTML = '<input id="named" name="children"><button id="after-named" type="button">After</button>';
+      dialog.append(form, last, skipped);
+    });
+
+    const loop = ["shadow-first", "close", ...footer, "named", "after-named", "shadow-early", "shadow-a", "slotted", "nested"];
+    const from = loop.indexOf(footer[0]);
+    const forward = [...loop.slice(from + 1), ...loop.slice(0, from + 1)];
+    expect(await walk("Tab", loop.length), `${id} Tab`).toEqual(forward);
+    expect(await walk("Shift+Tab", loop.length), `${id} Shift+Tab`).toEqual([...forward.slice(0, -1).reverse(), footer[0]]);
+
+    // Focus on a shadow element that is no tab stop, with none after it, wraps to the first stop.
+    await surface.locator("#shadow-plain").focus();
+    expect(await walk("Tab", 1), `${id} Tab from a non-stop`).toEqual(["shadow-first"]);
+
+    await page.keyboard.press("Escape");
+    await expect(surface).toBeHidden();
+  }
+});
+
+for (const [component, id] of [["j3dialog", "dialog"], ["j3drawer", "drawer"], ["j3commandpalette", "palette"]]) {
+  test(`A closed inline ${id} specimen draws nothing`, verification({
+    component, category: "structure",
+    states: ["closed"], variants: ["inline-specimen"],
+    note: "Chromium: the docs' inline specimen keeps its element while closed, without the empty bordered frame.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await expect(root.locator(`#specimen-${id}-closed`)).toBeAttached();
+    await expect(root.locator(`#specimen-${id}-closed`)).toBeHidden();
+  });
+}

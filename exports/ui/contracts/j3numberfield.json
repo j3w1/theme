@@ -13,81 +13,98 @@
     "props": {
       "modelValue": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Names the input and the increase and decrease buttons."
       },
       "min": {
         "type": "number",
-        "required": true
+        "required": true,
+        "description": "Set inclusive bounds. The last reachable step can fall below max."
       },
       "max": {
         "type": "number",
-        "required": true
+        "required": true,
+        "description": "Set inclusive bounds. The last reachable step can fall below max."
       },
       "step": {
         "type": "number",
         "required": false,
+        "description": "Increment between allowed values, counted from min. It must be above 0.",
         "default": 1
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow copying and focus. Block edits and both buttons.",
         "default": false
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Skip the whole control in the tab order.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Controls the label. Input values stay selectable."
       }
     },
     "slots": {
       "prefix": {
-        "props": []
+        "props": [],
+        "description": "Keep units outside the numeric value."
       },
       "suffix": {
-        "props": []
+        "props": [],
+        "description": "Keep units outside the numeric value."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "validity": {
         "payload": [
           "valid: boolean"
-        ]
+        ],
+        "description": "Emits the validation result."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       },
       "increment": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Move one step within bounds."
       },
       "decrement": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Move one step within bounds."
       }
     },
     "tokens": [
@@ -125,6 +142,14 @@
         "Don’t stretch a two-digit number field across a full 600 px column."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Stepper** buttons decrease and increase the value. Each fades at its limit.",
+        "**Input** uses `type=\"text\"`, `inputmode=\"numeric\"` and `role=\"spinbutton\"`."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Bounded concurrency stepper",
     "states": [
       "Default",
       "At min (− faded)",
@@ -132,10 +157,32 @@
     ],
     "related": [
       "j3textfield",
+      "j3textarea",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch",
       "forms"
     ],
-    "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
-    "keyboard": "Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End can leave the value unchanged and Increase can stay disabled below the limit (see #326, step grid precision). From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.",
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "↑ ↓",
+          "Adjust one step."
+        ],
+        [
+          "Home End",
+          "Jump to the first or last allowed step."
+        ]
+      ],
+      "notes": [
+        "Hold a side button for 400 ms to repeat the step every 80 ms."
+      ]
+    },
+    "keyboard": "Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End and Increase reach the highest step it can represent. On a range where it can represent almost none of the steps, End can leave the value unchanged. From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.",
     "accessibility": "The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows \"Enter min to max\" (with \"in steps of\" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look is v1.38's final computed cascade measured in Chromium (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3numberfield/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3numberfield.md"

@@ -37,6 +37,42 @@
     min-height: calc(var(--density-control-height, var(--v5-size-control-height)) - 2 * var(--v5-size-hair));
   }
 
+  /* In a narrow container the main half shrinks, so the trigger stays inside the frame. Its max-content width still
+     counts in full towards the frame's automatic minimum, so a crowded row never cuts a short label that fits. */
+  .j3-split-button > .j3-split-button-main:not(.j3-button--icon-only) {
+    flex-shrink: 1;
+    width: max-content;
+  }
+
+  /* A long label must not hold a flex row, a grid track or a J3Stack open at its full width: the main track can go
+     down to 0 and the frame keeps 8rem, which holds an icon, the first letters and the trigger. In the kit's font that
+     is less than a long Latin label needs; a label that draws narrower leaves a small strip after the trigger. */
+  .j3-split-button[data-j3-long] {
+    display: inline-grid;
+    grid-template-columns: minmax(0, max-content) auto;
+    min-width: min(100%, 8rem);
+  }
+
+  /* Bare text in J3Button's inline-flex label would overflow from its centre and paint no ellipsis, so the text has
+     its own box, which shrinks and clips at its end, in the label's own direction. Grid columns keep every sized icon
+     at its size and give an svg without a size nothing, where a flex item would take the text's room. */
+  .j3-split-button > .j3-split-button-main:not(.j3-button--icon-only) > .j3-button-label {
+    display: inline-grid;
+    grid-auto-flow: column;
+  }
+
+  /* Bare text in the icon slot runs on into the label, as in J3Button; only an element takes the icon gap. */
+  .j3-split-button > .j3-split-button-main > .j3-button-label:has(> .j3-button-text:only-child) {
+    gap: 0;
+  }
+
+  .j3-split-button > .j3-split-button-main > .j3-button-label > .j3-button-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+  }
+
   /* v1.38 Chromium geometry: labelled danger main stays at control height (24 px compact);
      danger icon-only is 32x32 px; primary icon-only is 36x36 px; outline icon-only keeps 32x22 px
      because html:1329 outranks html:4946. */
@@ -62,7 +98,7 @@
     min-height: 36px;
   }
 
-  /* Fixed 8 px horizontal trigger insets keep the 8x5 chevron unclipped in comfortable density. */
+  /* Fixed 8 px horizontal trigger insets keep the 8x5 chevron unclipped. */
   .j3-split-button .j3-split-button-trigger {
     width: 26px;
     min-width: 26px;
@@ -207,6 +243,13 @@
     z-index: 4;
     outline: var(--v5-size-hair) solid var(--color-v5-focus);
     outline-offset: -1px;
+  }
+
+  /* The ring sits on the half's own fill, where focus red is too close to the primary and danger reds. */
+  @media (forced-colors: none) {
+    .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible {
+      outline-color: var(--color-v5-heading);
+    }
   }
 
   /* Touch reach (WCAG 2.2 / v1.38 html:5360-5380): 24 px minimum vertical hit target without expanding painted height or crossing halves. */

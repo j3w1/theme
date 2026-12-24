@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3docslayout",
+    "name": "J3DocsLayout",
+    "import": "@j3w1/ui/docs",
+    "group": "Docs kit > Navigation",
+    "props": {
+      "wide": {
+        "type": "boolean",
+        "required": false,
+        "description": "Add the j3-docs-layout--wide class for the page’s own wide styles. The layout itself does not change.",
+        "default": false
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {
+      "navigation": {
+        "props": [],
+        "description": "Left navigation rail."
+      },
+      "default": {
+        "props": [],
+        "description": "Article or scrolling reading pane."
+      },
+      "outline": {
+        "props": [],
+        "description": "Right section navigation."
+      }
+    },
+    "events": {},
+    "methods": {},
+    "tokens": [
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--v5-size-space-16",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-panel",
+      "--v5-type-leading-reading",
+      "--v5-type-mono"
+    ],
+    "purpose": "Keep navigation, the current article and its outline together.",
+    "usage": "Place the article first in reading order on small screens. Give each rail a name.",
+    "onPhones": "Open the sidebar as a drawer. Contents replaces the right-hand outline.",
+    "doAndDont": {
+      "do": [
+        "Place the article first in reading order on small screens. Give each rail a name."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
+    },
+    "anatomy": {
+      "parts": [],
+      "note": "Navigation, article and outline occupy named regions. Their source order survives a narrow layout."
+    },
+    "examplesTitle": "In context",
+    "states": [
+      "Reading area"
+    ],
+    "related": [
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
+      "j3pageactions",
+      "j3exampleframe",
+      "j3apitable",
+      "j3dosanddonts"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
+    "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
+    "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Arranges three regions in a CSS grid (1fr / 2.5fr / 1fr with 16 px gap, collapsing to one column with 8 px gap at 620 px and narrower): an <aside> navigation rail (falling back to \"Contents\"), the default article slot (falling back to a J3Prose \"Guide content\" block), and the outline slot (falling back to \"On this page\"). Setting wide only adds the j3-docs-layout--wide class for the page's own wide-example styles; the layout itself does not change. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3docslayout/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3docslayout.md"
+  }
+}

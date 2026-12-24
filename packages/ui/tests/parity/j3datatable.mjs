@@ -10,8 +10,7 @@ const A113_LINE_HEIGHT = "Analyst A113 (A50.1 / A53 / A82): v1.38 wraps #example
 const A113_LINE_HEIGHT_CAUSE = "A113/A50.1: v1.38 .j3-prose leaks 1.6 line-height into .j3-data-table (docs page context, not component).";
 const A116_STICKY_RULING = "Analyst A116 #3 (A115 sticky class, permanent; re-check on #451): w412 s2 sticky th:first-child ('Order') snaps 1 CSS px differently due to v1.38 div.viewport wholePixel() dy -0.203125; Items, State and all body rows match at 0 px.";
 const A116_STICKY_CAUSE = "A116: sticky th:first-child snaps 1 CSS px differently because v1.38's docs viewport sits at dy -0.203125 (A15).";
-const A117_STICKY_COMPOSITE_RULING = "Analyst A117 #3 / A112 composite (permanent; re-check on #451; verified via packages/ui/tests/parity/tools/table-mask-attribution.mjs): w412 DPR 1.25 s2 combines A116 #3 sticky Order header snap (709 px, inside orderHeader rect) + A48 fractional-DPR toolbar switch anti-aliasing (21 px, inside switchTrack rect) = 730 px, 0 unassigned.";
-const A117_STICKY_COMPOSITE_CAUSE = "A117 #3 composite: A116 #3 sticky Order header snap (709 px) plus A48 fractional-DPR toolbar switch anti-aliasing (21 px); mask sums match 730 px with 0 unassigned.";
+const A366_STICKY_RULING = "Analyst A117 #3 / A366 (A116 #3, permanent): at w412 DPR 1.25 s2 only the sticky Order header snap differs (709 px); the 21 px at the toolbar switch are gone.";
 
 const v138 = "#examples .table-refresh > .j3-data-table";
 const kit = "#parity-data-table";
@@ -93,13 +92,13 @@ export default {
       },
     },
     {
-      id: "a117-a112-sticky-order-dpr1-25-composite",
-      ruling: A117_STICKY_COMPOSITE_RULING,
-      cause: A117_STICKY_COMPOSITE_CAUSE,
+      id: "a117-a366-sticky-order-dpr1-25",
+      ruling: A366_STICKY_RULING,
+      cause: A116_STICKY_CAUSE,
       removalTrigger: PERMANENT,
       state: "rest",
       pixels: {
-        "w412-dpr1.25-s2": { v138Size: "458x306", kitSize: "458x306", v138Sha256: "c846c69924c49dad963da05bf05b9866f3f06bc3112074658cbb449c7335e471", kitSha256: "7ca95ea63d9982287cf866f67efeaf45fac0fbfb45b0208ff973397c7de9d4c3", changed: 730 }, // maxChannelDelta: 255 (709 sticky Order + 21 toolbar switch = 730)
+        "w412-dpr1.25-s2": { v138Size: "458x306", kitSize: "458x306", v138Sha256: "c846c69924c49dad963da05bf05b9866f3f06bc3112074658cbb449c7335e471", kitSha256: "532445fcf15c106d75b68a708488dafcb7f1e22cb53b6e502f7eea7e8c561769", changed: 709 }, // maxChannelDelta: 255
       },
     },
   ],

@@ -10,34 +10,39 @@ Identify the source platform while keeping its approved brand colour.
 
 ```vue
 <script setup lang="ts">
-import { J3Chip, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
+import { J3Chip, J3Cluster, J3PlatformMark, J3Text, registerMarks } from "@j3w1/ui";
 
 registerMarks({
-  north: {
-    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
-    color: "#ffa2a7",
-  },
+  north: { svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>', color: "#ffa2a7" },
+  east: { svg: '<svg viewBox="0 0 16 16"><path d="M3 1 15 8 3 15V10L8 8 3 6Z"/></svg>', color: "#07c160" },
+  studio: { svg: '<svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>', color: "#d9a6ff" },
 });
 </script>
 
 <template>
   <J3Cluster>
-    <J3Chip><J3PlatformMark platform="north" /> north</J3Chip>
-    <J3Chip><J3PlatformMark platform="aliwangwang" /> AliWangwang</J3Chip>
-    <J3Chip><J3PlatformMark platform="telegram" /> Telegram</J3Chip>
-    <J3Chip><J3PlatformMark platform="wechat" :brand="false" /> WeChat mono</J3Chip>
-    <J3Chip><J3PlatformMark platform="github" :brand="false" /> GitHub</J3Chip>
+    <J3Chip v-for="name in ['north', 'east', 'studio']" :key="name"><J3PlatformMark :platform="name" />{{ name }}</J3Chip>
+    <J3Text kind="small" text="Local example marks registered by the docs" />
   </J3Cluster>
 </template>
 ```
 
 ## Usage
 
-Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.
+Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.
+
+### Do and don't
+
+- Do: Reserve the brand colour for the symbol itself.
+- Don't: Keep missing content distinct from a connection failure.
 
 ### On phones
 
 The mark scales with its surrounding control and keeps the accessible name.
+
+### Anatomy
+
+1. The app registers a named SVG and colour. The mark uses that colour even inside an action or a toned chip.
 
 ## States
 
@@ -59,13 +64,13 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `platform` | `string` | No | — |
-| `name` | `string` | No | — |
-| `size` | `number` | No | `16` |
-| `brand` | `boolean` | No | `true` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `platform` | `string` | No | — | Platform key of a built-in or registered mark. It takes priority over name. |
+| `name` | `string` | No | — | Alternate registry key when platform is omitted. |
+| `size` | `number` | No | `16` | Size variant or display dimension. |
+| `brand` | `boolean` | No | `true` | Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -86,4 +91,9 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Text](https://j3w1.github.io/theme/components/j3text/)
+- [J3Prose](https://j3w1.github.io/theme/components/j3prose/)
+- [J3Kbd](https://j3w1.github.io/theme/components/j3kbd/)
+- [J3Match](https://j3w1.github.io/theme/components/j3match/)
+- [J3RelativeTime](https://j3w1.github.io/theme/components/j3relativetime/)
 - [J3Icon](https://j3w1.github.io/theme/components/j3icon/)

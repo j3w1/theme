@@ -11,24 +11,20 @@ Show a measured fraction or an indeterminate wait in a thin track.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Progress, J3Stack, type J3ProgressItem } from "@j3w1/ui";
+import { J3Progress, J3RouteProgress, J3Stack, J3Switch } from "@j3w1/ui";
 
-const items = ref<J3ProgressItem[]>([
-  { id: "a", label: "index.js", state: "sent" },
-  { id: "b", label: "styles.css", state: "sending" },
-  { id: "c", label: "tokens.css", state: "failed" },
-]);
-
-function retryItem(target: J3ProgressItem) {
-  items.value = items.value.map(item => (item.id === target.id ? { ...item, state: "sending" } : item));
-}
+const routing = ref(false);
 </script>
 
 <template>
-  <J3Stack :gap="16">
-    <J3Progress caption="Packing @j3w1/ui tarball" label="Packing release" :value="68" />
-    <J3Progress caption="Indeterminate" label="Working" />
-    <J3Progress label="uploaded" :items="items" @retry="retryItem" />
+  <J3Stack>
+    <J3Progress caption="Packing @j3w1/ui tarball (3 px solid red · 100 ms)" label="Packing release" :value="68" />
+    <J3Progress caption="Complete" :value="100" />
+    <!-- Without a value the bar slides until the work ends. -->
+    <J3Progress caption="Indeterminate (30% solid red segment · 1.1 s per loop)" label="Working" />
+    <J3Progress caption="Route progress bar (2 px solid #f73f35)" label="Route progress" :value="54" style="--v5-size-progress-height: 2px" />
+    <div style="position: relative; height: 2px"><J3RouteProgress inline :loading="routing" /></div>
+    <J3Switch v-model="routing" label="Show route bar" />
   </J3Stack>
 </template>
 ```
@@ -39,12 +35,18 @@ Supply a numeric value only when progress is known. For several files, pass item
 
 ### Do and don't
 
-- Do: Use solid #f73f35 fills on 3 px round-ended tracks with tabular percentages.
-- Don't: Don’t add white leading-edge glows, gradients, or loading ellipses.
+- Do: Give the track a descriptive label.
+- Don't: Avoid showing a percentage for unknown progress.
 
 ### On phones
 
 The caption wraps above the bar while the reading stays with its unit.
+
+### Anatomy
+
+1. **Track** shows the available length.
+2. **Fill** follows the completed share.
+3. **Caption** can include the current count.
 
 ## States
 
@@ -68,24 +70,24 @@ Renders a native progressbar role with aria-label (label, else caption, else "Pr
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `value` | `number` | No | — |
-| `max` | `number` | No | `100` |
-| `unit` | `string` | No | `"%"` |
-| `items` | `readonly J3ProgressItem[]` | No | — |
-| `caption` | `string` | No | — |
-| `loadingText` | `string` | No | `"Loading"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `value` | `number` | No | — | Current value to display. |
+| `max` | `number` | No | `100` | Upper bound of the control. |
+| `unit` | `string` | No | `"%"` | Unit printed beside the value. |
+| `items` | `readonly J3ProgressItem[]` | No | — | Ordered entries to display. |
+| `caption` | `string` | No | — | Short supporting text. |
+| `loadingText` | `string` | No | `"Loading"` | Message announced while loading. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3ProgressItem; index: number }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3ProgressItem; index: number }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | `item: J3ProgressItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | `item: J3ProgressItem` | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -108,6 +110,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
 - [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
 - [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
 - [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

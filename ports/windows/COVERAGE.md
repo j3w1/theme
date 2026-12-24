@@ -48,7 +48,7 @@ and excluded by the owner.
 
 Search result rows own their rest, hover and selected backgrounds. Their icon,
 label and detail containers inherit the row fill, avoiding separate overlapping
-rectangles. The selected row uses the approved dark-red selection role and the
+rectangles. The selected row uses the dark-red select role and the
 native red current-item indicator. Keyboard focus stays distinct from selection;
 the preview container retains native focusability. These CSS rules preserve
 Search input and navigation and add no script. A browser fixture verifies state
@@ -78,7 +78,7 @@ rose border. Other Search states and accessibility acceptance remain open.
 | Explorer chrome, native caption buttons and modern context menus | Pinned Explorer XAML styler with a transparent caption composition layer; exact-host native DWM caption adapter | Owner confirmed a black header and all three visible native white button symbols and accepted those symbols. Additional windows, maximized/inactive states and menu interaction coverage remain open |
 | Explorer native file list, navigation, Home, selection and scrollbars | Exact-version native theme/GDI adapter | Millisecond scrollbar flashes, DPI variants and runtime high-contrast switching remain open |
 | Explorer folder defaults, pins and dividers | Generated original closed/open folder ICOs; journaled current-user generic registrations and shell icon refresh; XAML divider mappings; exact-host navigation pin/state-image and separator paint adapters | Specialized and customized folder icons retain native registrations; pin silhouette, alpha and separator DPI width are preserved; live icon-cache, view and divider acceptance remains open |
-| Explorer drag-selection rectangle | Symbol-identified UIMarqueeSelector rooted at the actual Explorer UIItemsView; scoped cached-system-brush substitution, canonical red fill at 12% and themed border | Owner accepted the live red selection area with rose borders. Native solid border is a geometry deviation; other DPI and accessibility cases remain open |
+| Explorer drag-selection rectangle | Symbol-identified UIMarqueeSelector rooted at the actual Explorer UIItemsView; scoped cached-system-brush substitution, canonical red fill at 12% and themed border | Owner accepted the live red selection area with rose borders. Other DPI and accessibility cases remain open |
 | Explorer filename selection and selected-row outline | Scoped Edit selection and native ListView border color mappings | Border pixel regression passes; corrected live rename outline still needs acceptance |
 | Explorer outer preview backing | Exact-host native background erasure for the observed Explorer-owned solid-white container, using the existing canvas role | Native ownership/fallback regression; installed outer-backing appearance remains unassessed. The owner reports no preview stalls; earlier incomplete initialization traces are investigation limits, not an established current stall. Transient first-frame acceptance remains open |
 | PowerToys plain-text/code preview and loading controls | Exact-version, hash-checked Monaco template adapter and native loading palette | Owner confirmed loaded preview and loading control; this does not cover Markdown |
@@ -144,10 +144,39 @@ provider initialization and transient startup appearance remain unassessed.
 
 ## Shared adapters and their boundaries
 
-Search WebView rows and action buttons use the tertiary action palette with no
+Search WebView rows and action buttons use ordinary text on the canvas with no
 individual frame. Selected rows share one fill across their text and icon
 containers, category selection keeps an accent underline, and keyboard focus
-uses the canonical dashed control ring. Color and geometry values resolve from
+uses the 5.0 solid 1 px focus ring, inside clipped rows and the preview container.
+No surface draws a dashed ring. Native apps take one focus brush for every
+control, so a ring on a primary fill cannot switch to the heading role there.
+The brush for the inner focus line is `color.v5.canvas` everywhere, so only one
+ring shows.
+
+Disabled controls share one look: text and glyphs in `color.v5.hint`, a
+`color.v5.disabled-border` frame and no visible fill. The mapping has no
+transparent role, so the fill is `color.v5.canvas`, or `color.v5.raised` on rows
+that already rest on it; the two differ by 1.02:1. Disabled scroll bars get no
+frame: track, thumb and borders are `color.v5.canvas`, only the arrows stay in the
+hint colour. The app resources have one thumb border key for all states, which
+stays `color.v5.line`.
+
+Progress bars are `color.v5.accent` on `color.v5.track`, with a `color.v5.line`
+frame where the host draws one (Settings and the PowerToys preview). The taskbar
+flyout paints its slider and its progress bar with one selector, so that slider
+takes the progress colours. Comments in the PowerToys code preview are
+`color.v5.subtle`: they reach 4.71:1 on selected text.
+
+Windows has one accent colour (`native.accent`, `SystemAccentColor` and
+`SystemControlHighlightAccentBrush`) for lines and for fills under title bar
+text, so it stays `color.v5.active`. Title bar text on it reaches 3.69:1 in the
+heading colour or 4.23:1 in pure white, below 4.5:1. This is a limit of the
+host, not a general waiver; which text colour Windows uses there is not checked.
+Every other key that carries text or a glyph uses a fill that passes with it:
+`color.v5.red-solid`, `color.v5.primary`, `color.v5.primary-hover`,
+`color.v5.select` or `color.v5.selection`, never `color.v5.active`.
+
+Color and geometry values resolve from
 roles. Non-token presentation declarations are limited to removing borders,
 shadows and background images, inheriting a row's fill, and choosing the
 specified ring/underline style;
@@ -184,7 +213,8 @@ state-controlled header paint properties are not replaced. Resource keys were
 checked against the [upstream WinUI Expander template](https://github.com/microsoft/microsoft-ui-xaml/blob/8027ff4af619eb470fab63bf4609c6404ee73e17/dev/Expander/Expander_themeresources.xaml).
 ComboBox selectors use explicit normal, hover, pressed, disabled, focus and
 popup resource keys. Selected popup rows keep the selection fill across hover
-and press; inactive selection and disabled rows have their own approved roles.
+and press; inactive selection has its own approved role, and disabled boxes and
+rows take the shared disabled look.
 RadioButton labels use the ordinary and disabled text roles. The existing
 owned-resource path retains native templates and restores their previous
 entries. The keys come from the same pinned upstream
@@ -298,8 +328,9 @@ write is restored; if restoration fails, navigation is refused. No document
 content, filename or URI is logged. Disabling/removal stops future styling;
 refresh an existing preview. PowerToys retains cleanup ownership of its files.
 
-Reading typography and spacing use canonical tokens, including 15/24 prose,
-20/28 H1, 16/24 H2, 13/18 lower headings, 13/19 code and a 72ch/680px maximum.
+Reading typography and spacing use canonical tokens, at a 16 px root: 13 px
+prose and code at line height 1.6, 22 px H1, 18 px H2 and 15 px lower headings at
+1.3, and a 72ch maximum.
 This changes presentation, not the Markdown parser or its feature set. Native
 regressions use synthetic HTML instead of redistributing upstream templates.
 Live sample checks are bounded observations, not approval of every document.
@@ -547,12 +578,14 @@ production-candidate desktop and restore appearance checks remain open.
 The exact Paint package's AccessibleSlider controls use native WinUI Slider
 templates for size, opacity and zoom. A numeric brush trace identified the
 unfilled rail and thumb resources missing from the shared chrome palette. The
-palette now maps the thumb and filled rail to the approved primary-action
-accent, with distinct hover, pressed and disabled roles; the unfilled rail
-uses the control-boundary role. This follows the range component's native
-accent semantics. Labels remain rose and outer thumb backing uses the input
-surface. No value, range, orientation, dimensions, artwork or palette swatch
-property is changed.
+palette follows the 5.0 range: the empty rail is `color.v5.track`, the filled
+rail `color.v5.control` in every enabled state, the thumb dot `color.v5.bright`
+with a `color.v5.active` frame. Disabled, the dot and filled rail are
+`color.v5.hint` and the empty rail is `color.v5.disabled-border`. The app
+resources have one thumb frame key for all states, so that frame stays red on a
+disabled slider. Labels remain rose and outer thumb backing uses the canvas.
+No value, range, orientation, dimensions, artwork or palette swatch property is
+changed.
 
 The resource names and brush types follow the pinned
 [WinUI Slider template](https://github.com/microsoft/microsoft-ui-xaml/blob/8027ff4af619eb470fab63bf4609c6404ee73e17/dev/CommonStyles/Slider_themeresources.xaml).
@@ -625,6 +658,7 @@ The shell stylers supply normal, hover, pressed, disabled and supported checked
 Button, SubtleButton, SplitButton, DropDownButton and AccentButton brush aliases.
 Settings also uses the square-corner role for its native button classes. These
 mappings cover control families instead of naming the Windows Update command;
+disabled buttons of every kind share a hint label, canvas fill and disabled-border frame;
 they retain commands, dimensions and disabled state. The existing styler
 lifecycle owns restoration. Cached shell templates and the reported Update
 split button still require a rendered check after installation.
@@ -731,7 +765,7 @@ item paints still use part 27/states 1 and 3. The adapter previously admitted
 only the ordinary item, leaving the independent focus background gray.
 
 The native adapter now admits only the observed 26/1 combination under its
-existing popup-owner and DC checks. Neutral low-light fill uses the strong menu
+existing popup-owner and DC checks. Neutral low-light fill uses the
 hover role; the bright outline and its antialiasing use the focus-ring role.
 Black corners and nonneutral pixels survive. Other focus states, foreign owners,
 unsupported transforms and high contrast retain native drawing. Clipping and
@@ -824,9 +858,9 @@ and [BrushTransition duration](https://learn.microsoft.com/uwp/api/windows.ui.xa
 A read-only exact-host trace found white focus brushes and a gray
 ToolTipBackground in the Settings application dictionary. The Settings
 styler now adds its own resource overrides after the shared resource set.
-Native primary/outer focus uses the control-ring role and the inner
+Native primary/outer focus uses the focus role and the inner
 separator uses the black canvas. Tooltip background, foreground and border
-use the raised surface, ordinary rose text and overlay-border roles.
+use the black canvas, ordinary rose text and overlay-border roles.
 The other four shell stylers retain their existing resource payloads.
 
 Native focus visibility, geometry, keyboard behavior and tooltip timing
@@ -872,11 +906,11 @@ included in the Settings-specific payload.
 Settings now maps the public on/off switch fill, edge, knob and label
 resources for rest, pointer-over, pressed and disabled states. Roles come
 from the existing switch specification: the on fill follows the primary
-action ladder; off uses input/hover/pressed surfaces; edges and disabled
-parts retain their separate semantic roles. Progress maps only its ordinary
-track, fill and border. Paused/error resources retain the host status
-meaning. Native values, toggles, commands, track/knob geometry, animation,
-focus and accessibility are unchanged. No opaque ancestor background or
+action ladder; off uses input/hover/pressed surfaces; edges keep their own role.
+A disabled switch has a hint knob, a disabled-border edge and a canvas fill.
+Progress maps only its ordinary track, fill (accent) and border (line).
+Paused/error resources retain the host status meaning. Native values, toggles,
+commands, track/knob geometry, animation, focus and accessibility are unchanged. No opaque ancestor background or
 new renderer is added. The other shell payloads remain byte-identical.
 
 The existing pinned styler retains/restores these resource overrides
@@ -1060,8 +1094,8 @@ content wrapper. The previous j3w1 taskbar configuration supplied text colors
 and the main taskbar background only; it omitted those separate flyout surfaces.
 
 The taskbar mapping now assigns those known panels black, their outer frames
-the overlay border role, the tracks the control-boundary role and the active
-segments the active-border role. The existing native ListViewItemPresenter
+the overlay border role, the tracks the track role and the active
+segments the accent role. The existing native ListViewItemPresenter
 state properties map neutral, hovered, pressed and selected rows to the same
 canonical state ladder used by the other shell mappings. Inner picker backing
 is black without another frame. Native slider values, input-language selection,

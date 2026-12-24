@@ -16,8 +16,10 @@
   /* The popup measures the border on open. Even the reduced-motion duration
      can leave the closed focus state’s transparent border in that first frame. */
   .j3-multiselect .j3-multiselect-trigger { transition-property: none; }
+  /* The filled trigger is the frame behind the chips, so a parent's density hook never narrows it (J3AppBar's dense steps). */
   .j3-multiselect .j3-multiselect-filled .j3-multiselect-trigger {
     min-width: 0;
+    max-width: 100%;
     min-height: var(--v5-size-control-height);
     height: auto;
     padding: 0;
@@ -117,9 +119,13 @@
     align-items: center;
     gap: var(--v5-size-space-8);
   }
-  .j3-multiselect > .j3-select-popup > .j3-popover-panel:not([data-sheet]):has(.j3-select-search) {
-    width: 260.5px;
+  /* A list with a filter is at least 260.5 px wide, as in the golden picture, and that grows with the text: 82 px of
+     icon, gaps, padding and borders, the rest is text. The popup script keeps it inside the picker limit, and a wider option
+     widens the list further (A207). The filter's input takes what is left, so it never sets the width itself. */
+  .j3-multiselect > .j3-select-popup > .j3-popover-panel:has(.j3-select-filter) {
+    --_j3-natural-width: calc(82px + 11.15625rem);
   }
+  .j3-multiselect .j3-select-filter input { width: 0; }
   .j3-multiselect .j3-select-filter {
     min-width: 0;
     flex: 1;
@@ -127,9 +133,16 @@
     height: var(--v5-size-control-height);
     color: var(--color-v5-rose);
   }
+  .j3-multiselect .j3-select-sheet-filter {
+    min-width: 0;
+    flex: 1;
+  }
   .j3-multiselect .j3-select-filter input::placeholder { color: var(--color-v5-muted); opacity: 1; }
   .j3-multiselect .j3-select-filter button { height: 100%; width: var(--v5-size-control-height); }
   .j3-multiselect .j3-multiselect-clear {
+    /* Flex keeps the text centred when large text makes its line taller than the button. */
+    display: flex;
+    align-items: center;
     appearance: none;
     height: var(--v5-size-control-height);
     border: var(--v5-size-hair) solid transparent;
@@ -137,6 +150,7 @@
     background: none;
     color: var(--color-v5-rose);
     font: inherit;
+    line-height: 1.1249996875rem;
     cursor: pointer;
   }
   .j3-multiselect .j3-multiselect-clear:disabled {
@@ -160,7 +174,6 @@
       color: var(--color-v5-heading);
     }
   }
-  .j3-multiselect .j3-select-search + [role="listbox"] > .j3-select-option { scroll-margin-top: 32px; }
   .j3-multiselect .j3-multiselect-box {
     width: var(--v5-size-space-16);
     height: var(--v5-size-space-16);

@@ -15,7 +15,8 @@ import {
   splitInlinePieces,
   type CodeToken,
 } from "../primitives/code-highlight";
-import { beginCopy, copyHold, useCopyStatus } from "../primitives/copy";
+import { beginCopy, copyHold } from "../primitives/copy";
+import { useLiveStatus } from "../primitives/live-status";
 import {
   anchorInlineCopy,
   isInlineCopyBlocked,
@@ -37,7 +38,7 @@ defineSlots<J3CodeSlots>();
 
 const config = useJ3Config();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
-const { region, uid, announce } = useCopyStatus();
+const { announce } = useLiveStatus();
 const baseId = useId();
 const tabId = (index: number) => `${baseId}-tab-${index}`;
 const panelId = `${baseId}-panel`;
@@ -642,9 +643,6 @@ const lineNumberAttr = (index: number): Record<string, number> | undefined =>
     v-if="part.color || part.italic || part.bold"
     :style="{ color: part.color, fontStyle: part.italic ? 'italic' : undefined, fontWeight: part.bold ? '700' : undefined }"
   >{{ part.text }}</span><template v-else>{{ part.text }}</template><wbr v-if="part.break" /></template><Teleport
-    v-if="region.owners[0] === uid && region.target"
-    :to="region.target"
-  ><div class="j3-code-live" role="status" aria-live="polite" aria-atomic="true">{{ region.message }}</div></Teleport><Teleport
     v-if="popup && popupTarget"
     :to="popupTarget"
   ><span
@@ -803,12 +801,6 @@ const lineNumberAttr = (index: number): Record<string, number> | undefined =>
         @click="toggleFold"
       >{{ foldText }}</J3Button>
     </div>
-    <Teleport
-      v-if="region.owners[0] === uid && region.target"
-      :to="region.target"
-    >
-      <div class="j3-code-live" role="status" aria-live="polite" aria-atomic="true">{{ region.message }}</div>
-    </Teleport>
     </Teleport>
   </div>
 </template>

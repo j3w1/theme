@@ -13,6 +13,8 @@ const transfer = (page, name) => page.evaluateHandle(name => {
   data.items.add(new File(["sample"], name));
   return data;
 }, name);
+// Past the task's own renders and the deferred reset handler.
+const settle = page => page.evaluate(() => new Promise(resolve => setTimeout(() => setTimeout(resolve))));
 
 // Chromium, v1.38 #j3fileinput at 1440 × 960. A15: the live components moved into a plain block
 // outside .state-render. Real hover and dragover, then getComputedStyle after transitions settle.
@@ -277,6 +279,183 @@ for (const external of [false, true]) {
   });
 }
 
+for (const external of [false, true]) {
+  test(`a reset in the submit handler wins over the pending sync (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset", "required"],
+    variants: [external ? "form attribute" : "nested"],
+    note: "Chromium: a drop's update listener submits, and the submit handler resets the form in the same task. A cancelled reset keeps the file.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    await root.evaluate(el => el.setAttribute("data-reset", ""));
+    // Read in the drop's own task: the clear that follows is an update too.
+    expect(await area.evaluate((el, data) => {
+      el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+      return document.getElementById("owner").dataset.update;
+    }, await transfer(page, "sent.txt"))).toBe("sent.txt");
+    await settle(page);
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await input.evaluate(el => [el.files.length, el.validity.valueMissing])).toEqual([0, true]);
+
+    await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault()));
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "kept.txt") });
+    await settle(page);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+    expect(await input.evaluate(el => [...el.files].map(file => file.name))).toEqual(["kept.txt"]);
+  });
+
+  test(`a drop in the same task after a reset starts from an empty selection (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset", "rejected"],
+    variants: [external ? "form attribute" : "nested"],
+    note: "Chromium: form.reset(), then a drop, a rejected drop or a parent replacement in the same task. A cancelled reset appends as before.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    const names = () => input.evaluate(el => [...el.files].map(file => file.name));
+    const resetThenDrop = async name => {
+      const submitted = await area.evaluate((el, data) => {
+        const form = document.getElementById("owner");
+        form.reset();
+        el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+        return form.dataset.submitted;
+      }, await transfer(page, name));
+      await settle(page);
+      return submitted;
+    };
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "old.txt") });
+    expect(await resetThenDrop("new.txt")).toBe("new.txt");
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+    expect(await names()).toEqual(["new.txt"]);
+
+    // A cancelled reset leaves the selection to append to, also when an earlier reset in the task completed.
+    await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault(), { once: true }));
+    expect(await resetThenDrop("more.txt")).toBe("new.txt,more.txt");
+    expect(await names()).toEqual(["new.txt", "more.txt"]);
+    await area.evaluate((el, data) => {
+      const form = document.getElementById("owner");
+      form.reset();
+      form.addEventListener("reset", event => event.preventDefault(), { once: true });
+      form.reset();
+      el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+    }, await transfer(page, "last.txt"));
+    await settle(page);
+    expect(await names()).toEqual(["last.txt"]);
+
+    // A rejected drop after the reset keeps its alert, and the old file stays cleared.
+    await root.getByRole("button", { name: "Limit" }).click();
+    await resetThenDrop("late.md");
+    await expect(root.getByRole("alert")).toContainText("late.md");
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await names()).toEqual([]);
+
+    // Files the parent sets after the reset are new, so they stay.
+    await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "again.txt") });
+    await root.evaluate(el => {
+      document.getElementById("owner").reset();
+      [...el.querySelectorAll("button")].find(button => button.textContent === "Replace").click();
+    });
+    await settle(page);
+    expect(await names()).toEqual(["parent.txt"]);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+
+    // Later work in the same task: an accepted drop after a rejected one, then a cancelled reset after the drop.
+    await area.evaluate((el, [bad, good]) => {
+      const form = document.getElementById("owner");
+      const drop = data => el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+      form.reset();
+      drop(bad);
+      drop(good);
+      form.addEventListener("reset", event => event.preventDefault(), { once: true });
+      form.reset();
+    }, await page.evaluateHandle(([bad, good]) => [bad, good].map(name => {
+      const data = new DataTransfer();
+      data.items.add(new File(["sample"], name));
+      return data;
+    }), ["bad.md", "good.txt"]));
+    await settle(page);
+    expect(await names()).toEqual(["good.txt"]);
+    await expect(root.getByRole("listitem")).toHaveCount(1);
+
+    // A scripted event resets nothing.
+    await form.evaluate(el => el.dispatchEvent(new Event("reset", { bubbles: true })));
+    await settle(page);
+    expect(await names()).toEqual(["good.txt"]);
+
+    // The page answers the reset with its own files, on a real click and from a script.
+    const click = () => root.getByRole("button", { name: "Reset" }).click();
+    await root.evaluate(el => el.setAttribute("data-restore", ""));
+    for (const reset of [click, click, () => form.evaluate(el => el.reset())]) {
+      await area.evaluate((el, data) => el.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true })),
+        await page.evaluateHandle(() => {
+          const data = new DataTransfer();
+          data.items.add(new File(["sample"], "bad.md"));
+          return data;
+        }));
+      await expect(root.getByRole("alert")).toContainText("bad.md");
+      await reset();
+      await settle(page);
+      await expect(root.getByRole("alert")).toHaveCount(0);
+      await expect(root.getByRole("listitem")).toHaveCount(1);
+      expect(await names()).toEqual(["default.txt"]);
+      expect(await submittedFiles(form)).toEqual(["default.txt"]);
+    }
+    await root.evaluate(el => el.removeAttribute("data-restore"));
+
+    // A parent that declines the drop after the reset does not get the cleared file back.
+    await root.evaluate(el => el.setAttribute("data-ignore", ""));
+    expect(await resetThenDrop("declined.txt")).toBe("declined.txt");
+    await expect(root.getByRole("listitem")).toHaveCount(0);
+    expect(await names()).toEqual([]);
+  });
+}
+
+for (const external of [false, true]) {
+  test(`a finished reset clears the shown files, and the page can bring them back after it (external form: ${external})`, verification({
+    component: "j3fileinput", category: "structure", states: ["chosen", "reset"],
+    variants: [external ? "form attribute" : "nested"],
+    note: "Chromium: the page answers a real Reset click and form.reset() by rendering again with an inline array, with the same files in a new array, with other files, or with the same files after the empty list was reported. Also a cancelled reset.",
+  }), async ({ page }) => {
+    const { root, form, area, input } = await formFixture(page, external);
+    const shows = async (files, message) => {
+      await settle(page);
+      await expect(root.getByRole("listitem"), message).toHaveCount(files.length);
+      expect(await input.evaluate(el => [...el.files].map(file => file.name)), message).toEqual(files);
+      expect(await form.evaluate(el => new FormData(el).getAll("docs").map(file => file.name).filter(Boolean)), message).toEqual(files);
+    };
+    const resets = { click: () => root.getByRole("button", { name: "Reset" }).click(), script: () => form.evaluate(el => el.reset()) };
+    // How often the empty list was reported since the last look.
+    const reports = () => root.evaluate(el => {
+      const count = Number(el.dataset.cleared ?? 0);
+      delete el.dataset.cleared;
+      return count;
+    });
+    const outcomes = { render: [], same: [], other: ["default.txt"], after: ["old.txt"], later: ["old.txt"] };
+    for (const [answer, files] of Object.entries(outcomes)) for (const [name, reset] of Object.entries({
+      ...resets, twice: () => form.evaluate(el => { el.reset(); el.reset(); }),
+    })) {
+      // Start each case from one file.
+      await root.evaluate(el => { delete el.dataset.answer; el.removeAttribute("data-restore"); });
+      await resets.click();
+      await shows([], `${answer}, ${name}: start`);
+      await area.dispatchEvent("drop", { dataTransfer: await transfer(page, "old.txt") });
+      await shows(["old.txt"], `${answer}, ${name}: drop`);
+      await root.evaluate((el, answer) => {
+        if (answer === "other") el.setAttribute("data-restore", "");
+        else el.dataset.answer = answer;
+      }, answer);
+      await reports();
+      // A cancelled reset changes nothing, whatever the page does with it.
+      if (answer !== "other" && name !== "twice") {
+        await form.evaluate(el => el.addEventListener("reset", event => event.preventDefault(), { once: true }));
+        await reset();
+        await shows(["old.txt"], `${answer}, ${name}: cancelled`);
+        expect(await reports(), `${answer}, ${name}: cancelled`).toBe(0);
+      }
+      await reset();
+      await shows(files, `${answer}, ${name}`);
+      expect(await reports(), `${answer}, ${name}`).toBe(answer === "other" ? 0 : 1);
+    }
+  });
+}
+
 test("a cancelled reset preserves a rejection with an empty FileList", verification({
   component: "j3fileinput", category: "structure", states: ["rejected", "reset"],
   variants: ["single"], note: "Chromium native form reset and rejection alert. No file chooser.",
@@ -436,4 +615,98 @@ test("compact Remove stays outside the action row scan alone and inside J3Field 
     await expect(icon).toHaveCSS("color", glyph);
     await expect(remove).not.toHaveAttribute("data-j3-in-row");
   }
+});
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? "own width, touch" : "own width, mouse", () => {
+    test.use({ hasTouch, viewport: { width: 1000, height: 900 } });
+
+    test("Browse ends the row from 480 px of the field's own width (A298, A300)", verification({
+      component: "j3fileinput", category: "structure", states: ["idle", "disabled"],
+      variants: ["default", "compact", hasTouch ? "touch" : "mouse"],
+      note: "Chromium layout boxes at 448, 479, 479.5, 480 and 520 px, and in a flex row and an inline grid.",
+    }), async ({ page }) => {
+      await page.goto("/tests/browser/harness.html");
+      // A width change inside the observer's own delivery reports "ResizeObserver loop" on window.
+      await page.evaluate(() => {
+        window.widthErrors = [];
+        addEventListener("error", event => window.widthErrors.push(event.message));
+      });
+      await page.evaluate(() => import("/tests/browser/file-input.ts").then(module => module.mountWidths()));
+      const area = name => page.locator(`[data-case="${name}"]`);
+      const resize = (name, width) => area(name).evaluate((el, width) => { el.style.width = `${width}px`; }, width);
+      const layout = name => area(name).evaluate(el => {
+        const box = selector => el.querySelector(selector).getBoundingClientRect();
+        const card = box(".j3-file-input-drop"), text = box(".j3-file-input-text"), browse = box(".j3-file-input-picker");
+        return {
+          columns: getComputedStyle(el.querySelector(".j3-file-input-drop")).gridTemplateColumns.split(" ").length,
+          beside: browse.left >= text.right && browse.top < text.bottom,
+          below: browse.top >= text.bottom,
+          end: Math.round(card.right - browse.right),
+          inside: browse.right <= card.right && text.right <= card.right,
+        };
+      });
+      const narrow = { columns: 2, beside: false, below: true, inside: true };
+      const wide = { columns: 3, beside: true, below: false, end: 13, inside: true };
+
+      for (const name of ["sized", "disabled"]) {
+        for (const [width, expected] of [[448, narrow], [479, narrow], [479.5, narrow], [480, wide], [520, wide]]) {
+          await resize(name, width);
+          await expect.poll(() => layout(name), `${name} at ${width} px`).toMatchObject(expected);
+        }
+      }
+
+      // Back and forth gives the same layout, and the focused chooser keeps its focus.
+      const chooser = page.getByLabel("Sized");
+      await chooser.focus();
+      const before = await layout("sized");
+      await resize("sized", 460);
+      await expect.poll(() => layout("sized")).toMatchObject(narrow);
+      await expect(chooser).toBeFocused();
+      await resize("sized", 520);
+      await expect.poll(() => layout("sized")).toEqual(before);
+      await expect(chooser).toBeFocused();
+
+      // A long file name stays inside the field and leaves the card as it was.
+      await chooser.setInputFiles({ name: "notes".repeat(30) + ".png", mimeType: "image/png", buffer: Buffer.from("x") });
+      await expect(area("sized").getByRole("listitem")).toHaveCount(1);
+      expect(await layout("sized")).toEqual(before);
+      expect(await area("sized").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+
+      // The compact field keeps its one row.
+      const compact = () => area("compact").locator(".j3-file-input-drop").evaluate(el => [getComputedStyle(el).display, el.offsetHeight]);
+      await resize("compact", 448);
+      const row = await compact();
+      // The field is a grid, so its inline-flex row computes to flex.
+      expect(row[0]).toBe("flex");
+      await resize("compact", 520);
+      await expect(area("compact").locator(".j3-file-input--wide")).toHaveCount(1);
+      expect(await compact()).toEqual(row);
+
+      // The default cap never reaches the wide form.
+      expect(await area("capped").locator(".j3-file-input").evaluate(el => el.getBoundingClientRect().width)).toBe(448);
+      expect(await layout("capped")).toMatchObject(narrow);
+
+      expect(await page.evaluate(() => window.widthErrors)).toEqual([]);
+
+      // A parent that shrinks to its content still gets the content's width: icon, gap, text, padding and border.
+      for (const name of ["flex", "inline-grid"]) {
+        const [field, text] = await area(name).evaluate(el => [".j3-file-input", ".j3-file-input-text"]
+          .map(selector => el.querySelector(selector).getBoundingClientRect().width));
+        expect(text, name).toBeGreaterThan(100);
+        expect(Math.abs(field - (32 + 12 + text + 24 + 2)), `${name}: ${field} px`).toBeLessThan(1);
+      }
+    });
+  });
+}
+
+test("without ResizeObserver the field stays narrow", verification({
+  component: "j3fileinput", category: "structure", states: ["idle"],
+  variants: ["no-resize-observer"], note: "Chromium with ResizeObserver removed before the page loads.",
+}), async ({ page }) => {
+  await page.addInitScript(() => { delete window.ResizeObserver; });
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/file-input.ts").then(module => module.mountWidths()));
+  await expect(page.locator('[data-case="sized"] .j3-file-input')).toBeVisible();
+  await expect(page.locator(".j3-file-input--wide")).toHaveCount(0);
 });

@@ -8,6 +8,9 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/code` — Peer dependency — `shiki` (optional).
 - `@j3w1/ui/documents` — Peer dependency — `pdfjs-dist` (optional).
 - `@j3w1/ui/docs`
+- `@j3w1/ui/docs/vitepress` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress-config` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress.css`
 - `@j3w1/ui/styles.css`
 - `@j3w1/ui/tokens.css`
 
@@ -17,8 +20,11 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/styles.css` — layered token, base, and component styles.
 - `@j3w1/ui/tokens.css` — design token custom properties only.
 - `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
-- `@j3w1/ui/documents` — reserved for PDF.js viewing. This alpha exports no viewer yet.
-- `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
+- `@j3w1/ui/documents` — `readPdfPages(source, { workerSrc })` reads a PDF's text with PDF.js into the pages `J3DocumentViewer` draws. The viewer itself is in `@j3w1/ui` and needs no PDF.js.
+- `@j3w1/ui/docs` — the parts of a docs page, such as the example frame, API table, outline and search. It needs no VitePress.
+- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws an app's Markdown pages from `themeConfig`: name, tabs, sidebar, search items, versions, edit link and repository. For pages of its own an app extends it, wraps its exported `Layout` and sets the `page` prop. Route hooks of the app belong in `enhanceApp`.
+- `@j3w1/ui/docs/vitepress-config` — `defineDocsConfig(config)` for `.vitepress/config.mts`. Code blocks and notes become kit components, and the build writes each page's Markdown beside it and an `llms.txt`. Code is coloured only when the theme file also imports `@j3w1/ui/code`, which needs `shiki`.
+- `@j3w1/ui/docs/vitepress.css` — the frame's styles. The theme imports them itself.
 
 ## Usage
 
@@ -43,6 +49,73 @@ app.use(J3w1UI, {
   icons: { save: SaveIcon },
 });
 ```
+
+## Vue helpers
+
+Call these in `setup`. Each one uses the behaviour the components already have.
+
+| Helper | What it gives |
+| --- | --- |
+| `useToast()` | `ok`, `busy` and `error` add to `items`, which the app draws with `J3Toast`; each call returns its close function |
+| `useConfirm()` | `await confirm({ title, danger })` resolves true or false through the one `J3ConfirmDialog` bound to `dialog` |
+| `useClipboard({ fallback })` | `copy(text)` resolves whether it worked, announces the result and holds it in `state`; a failure selects the `fallback` text |
+| `useHotkeys(list)` | registers `{ keys, label, run }` while mounted; `items` and `open` feed `J3ShortcutsDialog`, which "?" opens |
+| `useScrollArea(target, { horizontal })` | `offset`, `size`, `total`, `atStart`, `atEnd`, `toTop` and `measure` for an element |
+| `useBreakpoint(query)` | a ref that follows a media query |
+| `useTokens()` | `token("color.v5.active")` reads the value from the loaded stylesheet; after mount in a server-rendered page |
+
+`v-j3-tooltip="'Save'"` shows a `J3Tooltip` hint on an element without a wrapper. It also takes `{ text, shortcut, open }`.
+
+```vue
+<script setup lang="ts">
+import { J3Button, J3ConfirmDialog, J3ShortcutsDialog, J3Toast, useConfirm, useHotkeys, useToast, vJ3Tooltip } from "@j3w1/ui";
+
+const { items: toasts, ok } = useToast();
+const { confirm, dialog } = useConfirm();
+const { items: shortcuts, open } = useHotkeys([{ keys: "Ctrl+S", label: "Save", run: () => ok("Saved.") }]);
+
+async function remove() {
+  if (await confirm({ title: "Delete the draft?", confirm: "Delete draft", danger: true })) ok("Draft deleted.");
+}
+</script>
+
+<template>
+  <J3Button v-j3-tooltip="'Cannot be undone'" @click="remove">Delete</J3Button>
+  <J3Toast v-for="toast in toasts" :key="toast.id" v-bind="toast.props" />
+  <J3ConfirmDialog v-bind="dialog" />
+  <J3ShortcutsDialog v-model:open="open" :items="shortcuts" />
+</template>
+```
+
+## A docs site
+
+Install VitePress 2 beside the kit, and Shiki for coloured code: `pnpm add -D vitepress@^2.0.0-alpha.21 shiki`. Two files give an app's Markdown pages the look of the theme's own docs:
+
+```ts
+// docs/.vitepress/config.mts
+import { defineDocsConfig } from "@j3w1/ui/docs/vitepress-config";
+
+export default defineDocsConfig({
+  title: "Acme",
+  lastUpdated: true,
+  themeConfig: {
+    brand: { name: "Acme / docs" },
+    tabs: [{ id: "docs", label: "Docs", path: "/" }],
+    sidebarGroups: [{ id: "guide", label: "Guide", items: [{ id: "start", label: "Start", href: "/guide/start.html" }] }],
+    editLink: { pattern: "https://github.com/acme/ui/edit/main/docs/:path" },
+  },
+});
+```
+
+```ts
+// docs/.vitepress/theme/index.ts
+import "@j3w1/ui/code"; // Colours the code; needs shiki.
+export { default } from "@j3w1/ui/docs/vitepress";
+```
+
+Previous and Next, the breadcrumbs and `llms.txt` follow the sidebar. Its links include the site's `base`. The outline
+lists the page's `##` headings, and the sentence under the title is the page's `description`. The files of a code group
+are drawn below each other, and `[!code ++]` marks in a code block are shown as written.
 
 ## Session privacy before hydration
 
@@ -81,7 +154,9 @@ In the catalogue, `package.version` identifies the UI release and the top-level
 
 ## Component documentation
 
-`src/metadata/navigation.json` lists shipped components in sidebar order. Each
+`src/metadata/navigation.json` lists shipped components in sidebar order, the
+most used first in each subgroup, with at most eight in a subgroup. The sidebar,
+Previous and Next, search, `llms.txt` and the Markdown twins all follow it. Each
 entry has a lowercase component ID including `j3`, a group and a route under
 the site base. Register the typed API and keyboard and accessibility notes in
 `scripts/lib/ui-metadata.mjs`. Add a complete Vue example in
@@ -99,9 +174,8 @@ the same lines. In `src/index.ts`, `src/styles/index.css`,
 imports and one for its boxes; the clean-install consumer in
 `scripts/verify-clean-install.mjs` has a block in the global usage template,
 one for its `import type` statements and one for its props checks.
-`src/metadata/navigation.json` holds no comments: C1 entries go after
-`j3button` and C2 entries at the end, and the ordered component lists in the
-tests follow the same order.
+`src/metadata/navigation.json` holds no comments and no blocks: put a new entry
+at its place in its subgroup.
 
 The catalogue lists public CSS variables referenced by the component's rules
 in `src/styles/index.css`, including fallbacks. It gives the documentation URL

@@ -10,42 +10,24 @@ Signal that a page transition is pending with a solid line at the top.
 
 ```vue
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from "vue";
-import { J3Button, J3Cluster, J3RouteProgress, J3Stack, type J3RouteProgressState } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3AppBar, J3Button, J3Cluster, J3RouteProgress, J3Stack, type J3RouteProgressState } from "@j3w1/ui";
 
-const loading = ref(false);
-const routeState = ref<J3RouteProgressState | undefined>("idle");
-
-// Wire into router navigation hooks (for example vue-router beforeEach / afterEach / onError):
-function onBeforeNavigate() {
-  routeState.value = "loading";
-  loading.value = true;
-}
-function onAfterNavigate(aborted = false) {
-  loading.value = false;
-  routeState.value = aborted ? "idle" : "finish";
-}
-function onNavigateError() {
-  loading.value = false;
-  routeState.value = "error";
-}
-
-onBeforeUnmount(() => {
-  loading.value = false;
-  routeState.value = "idle";
-});
+// In an app, set these from the router: beforeEach starts, afterEach finishes, onError fails.
+const route = ref<J3RouteProgressState>("idle");
 </script>
 
 <template>
-  <J3Stack :gap="12">
-    <div style="position: relative; height: 36px; border-bottom: 1px solid var(--color-v5-line)">
-      <J3RouteProgress inline :loading="loading" :state="routeState" label="Opening route" />
+  <J3Stack :gap="8">
+    <div style="position: relative; width: 100%">
+      <J3AppBar brand="j3w1 / docs" />
+      <J3RouteProgress inline :loading="route === 'loading'" :state="route" label="Opening route" />
     </div>
-    <J3Cluster :gap="8">
-      <J3Button @click="onBeforeNavigate">Start (beforeEach)</J3Button>
-      <J3Button @click="onAfterNavigate(false)">Finish (afterEach)</J3Button>
-      <J3Button variant="danger" @click="onNavigateError">Error (onError)</J3Button>
-      <J3Button variant="tertiary" @click="onAfterNavigate(true)">Cancel (aborted)</J3Button>
+    <J3Cluster>
+      <J3Button @click="route = 'loading'">Start route</J3Button>
+      <J3Button @click="route = 'finish'">Finish (100%)</J3Button>
+      <J3Button variant="danger" @click="route = 'error'">Error</J3Button>
+      <J3Button variant="tertiary" @click="route = 'idle'">Reset</J3Button>
     </J3Cluster>
   </J3Stack>
 </template>
@@ -63,6 +45,11 @@ Drive loading from the actual navigation lifecycle and always clear it on failur
 ### On phones
 
 The indicator stays on the edge of the application bar without shifting content.
+
+### Anatomy
+
+1. **Thin bar** sits along the top of the view.
+2. **Progress** follows navigation and clears when loading finishes.
 
 ## States
 
@@ -86,14 +73,14 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `loading` | `boolean` | No | `false` |
-| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — |
-| `label` | `string` | No | `"Page loading"` |
-| `inline` | `boolean` | No | `false` |
-| `progress` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `state` | `"idle" \| "loading" \| "finish" \| "error"` | No | — | Current interaction or workflow state. |
+| `label` | `string` | No | `"Page loading"` | Visible or accessible name of the control. |
+| `inline` | `boolean` | No | `false` | Use the compact inline presentation. |
+| `progress` | `number` | No | — | Current completion value. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -106,6 +93,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
 - [J3Progress](https://j3w1.github.io/theme/components/j3progress/)
 - [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
 - [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

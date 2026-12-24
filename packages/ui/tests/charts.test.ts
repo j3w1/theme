@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -7,11 +9,13 @@ import UI, {
   J3Provider,
   type J3ChartItem,
 } from "../src/index";
-import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
+import { CHART_COLOR_ROLES, CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
+import { moneyFill } from "../src/primitives/money";
 import {
   axisLabelBox,
   badgeBoxHeight,
   badgeBoxWidth,
+  colorsRepeat,
   computeCoreExtents,
   estimateTextEmWidth,
   formatCssFlexGrow,
@@ -20,7 +24,6 @@ import {
   normalizePlotData,
   plotAxes,
   sanitizeSvgDimension,
-  truncateAxisLabel,
   truncateTextToEmWidth,
 } from "../src/primitives/charts";
 
@@ -737,7 +740,8 @@ describe("J3Chart (C3-05)", () => {
     });
     const fills = hbar.findAll(".j3-hbar-track > i");
     expect(fills[0]!.attributes("style")).not.toContain("blue");
-    expect(fills[0]!.attributes("style")).toContain("var(--color-v5-");
+    // A bar without an approved colour of its own carries none inline: the stylesheet paints it rose.
+    expect(fills[0]!.attributes("style")).not.toContain("background");
     expect(fills[1]!.attributes("style")).toContain("var(--color-v5-green)");
     hbar.unmount();
   });
@@ -1630,6 +1634,118 @@ describe("J3Chart (C3-05)", () => {
     expect(keyPairs).toEqual(plotPairs);
     expect(new Set(keyPairs).size).toBe(6);
     multi.unmount();
+  });
+
+  it("A345: starts the plot where v1.38 does for the longest axis number", () => {
+    // The highest value and its half are axis numbers: 8 and 4, 24 and 12, 200 and 100, 25 and 12.5.
+    for (const [max, longest, start] of [[8, "8", 19], [24, "24", 26], [200, "200", 33], [25, "12.5", 40]] as const) {
+      for (const type of ["bar", "line"] as const) {
+        const w = mount(J3Chart, { props: { items: [max / 2, max], type, axis: true, label: `Axis ${max}` } });
+        const svg = w.find("svg.j3-point");
+        const ticks = svg.findAll('text[text-anchor="end"]').map((el) => el.text());
+        expect(ticks, `${type} ${max}`).toContain(longest);
+        const starts = svg.findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0]));
+        expect(new Set(starts), `${type} ${max}`).toEqual(new Set([start]));
+        w.unmount();
+      }
+    }
+  });
+
+  it("A345: keeps the room enlarged axis numbers need, and never gives them more than 40 % of the width", async () => {
+    const starts = (w: ReturnType<typeof mount>) =>
+      new Set(w.find("svg.j3-point").findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0])));
+    const before = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const large = mount(J3Chart, { props: { items: [100, 200], type: "bar", axis: true, label: "Large text" } });
+      await large.vm.$nextTick();
+      // Three characters of 22 px text need 44 px; 12 + 7 x 3 would leave them 33 in all.
+      expect(starts(large)).toEqual(new Set([54]));
+      large.unmount();
+    } finally {
+      document.documentElement.style.fontSize = before;
+    }
+    const origRO = globalThis.ResizeObserver;
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(cb: ResizeObserverCallback) { callbacks.push(cb); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const narrow = mount(J3Chart, { props: { items: [4, 8], type: "bar", axis: true, label: "Narrow" } });
+      await narrow.vm.$nextTick();
+      const target = narrow.find("figure.j3-chart").element;
+      for (const cb of callbacks) cb([{ target, contentRect: { width: 44, height: 160 } } as unknown as ResizeObserverEntry], {} as ResizeObserver);
+      await narrow.vm.$nextTick();
+      // One character asks for 19 px, and 40 % of 44 px is 17.
+      expect(starts(narrow)).toEqual(new Set([17]));
+      narrow.unmount();
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("A309: numbers series in palette colours only from the first repeat, and gives each a round legend dot", () => {
+    const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
+      const row = Array.from({ length: count }, (_, s) => 10 + s * 4);
+      const w = mount(J3Chart, {
+        props: { items: [{ label: "Jan", bars: row }, { label: "Feb", bars: row }], type, series: row.map((_, s) => `S${s + 1}`), label: type },
+      });
+      const dots = w.findAll<HTMLElement>(".j3-plot-key .j3-plot-key-dot").map((dot) => dot.element.style.backgroundColor);
+      const seen = { dots: dots.length, colours: new Set(dots).size, numbers: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    // Grouped bars take the six chart colours, stacked bars and lines the five plot colours.
+    expect(chart("grouped", 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
+    expect(chart("grouped", 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
+    for (const type of ["stacked", "multi-line"] as const) {
+      expect(chart(type, 5)).toEqual({ dots: 5, colours: 5, numbers: 0, badges: false });
+      expect(chart(type, 6)).toEqual({ dots: 6, colours: 5, numbers: 6, badges: true });
+    }
+  });
+
+  it("A309: numbers series that share a colour below the palette size", () => {
+    const numbers = (props: Record<string, unknown>) => {
+      const w = mount(J3Chart, { props: { label: "Shared colours", ...props } as never });
+      const seen = { key: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    const items = [{ label: "Jan", bars: [20, 14] }, { label: "Feb", bars: [24, 12] }];
+    const income = [{ label: "Salary", money: "in" }, { label: "Freelance", money: "in" }];
+    const numbered = { key: 2, badges: true };
+    const plain = { key: 0, badges: false };
+    for (const type of ["grouped", "stacked", "multi-line", "combo"]) {
+      expect(numbers({ type, items, series: income }), type).toEqual(numbered);
+      expect(numbers({ type, items, series: ["Built", "Reviewed"] }), type).toEqual(plain);
+    }
+    // The first palette colour and money out are two nearly equal reds (A370).
+    expect(numbers({ type: "grouped", items, series: ["Built", { label: "Spent", money: "out" }] })).toEqual(numbered);
+    expect(numbers({ type: "grouped", items, series: ["Built", { label: "Earned", money: "in" }] })).toEqual(plain);
+    // The own colour of the first series is the palette colour of the second.
+    expect(numbers({ type: "grouped", items, series: [{ label: "Built", color: "gold" }, "Reviewed"] })).toEqual(numbered);
+    // Two roles with the same value: money in and green.
+    expect(numbers({ type: "stacked", items, series: [{ label: "A", color: "green" }, { label: "B", money: "in" }] })).toEqual(numbered);
+    // The money of an item paints its whole group alike.
+    expect(numbers({ type: "grouped", items: [{ ...items[0], money: "out" }, items[1]], series: ["Built", "Reviewed"] })).toEqual(numbered);
+  });
+
+  it("A309: knows every pair of chart colours that have the same value, and the one nearly equal pair", () => {
+    const css = readFileSync(path.resolve(__dirname, "../../../exports/tokens.css"), "utf8");
+    const names = [...new Set([...Object.values(CHART_COLOR_ROLES), ...CHART_SERIES_PALETTE, ...PLOT_SERIES_PALETTE, ...["in", "out", "bill"].map((money) => moneyFill({ money })!)])];
+    const value = (name: string) => {
+      const hex = css.match(new RegExp(`${name.slice(4, -1)}:\\s*(#[0-9a-f]+);`))?.[1];
+      expect(hex, name).toBeTruthy();
+      return hex;
+    };
+    // The one named exception: two reds that differ in value but not to a reader (A370).
+    const reds = ["var(--color-v5-accent)", "var(--color-v5-money-out-fill)"];
+    expect(names).toEqual(expect.arrayContaining(reds));
+    const nearlyEqual = (a: string, b: string) => reds.includes(a) && reds.includes(b);
+    for (const a of names) for (const b of names) expect(colorsRepeat([a, b]), `${a} and ${b}`).toBe(value(a) === value(b) || nearlyEqual(a, b));
   });
 
   it("a6.9: normalizes treemap weights so [MAX_VALUE, MAX_VALUE, MAX_VALUE] yields finite flex-grow styles", () => {
@@ -3590,11 +3706,147 @@ describe("J3Chart (C3-05)", () => {
     }
   });
 
+  describe.each(["core bar", "core donut", "plot"] as const)("#478 ID-less click attribution on %s", (kind) => {
+    const POINT = { clientX: kind === "core donut" ? 80 : 100, clientY: kind === "core donut" ? 20 : 80 };
+
+    async function mountSurface() {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const wrapper = mount(J3Chart, {
+        attachTo: host,
+        props:
+          kind === "plot"
+            ? { items: [{ label: "A", value: 14 }, { label: "B", value: 27 }], type: "waterfall", label: "Legacy clicks" }
+            : { items: [14, 27], type: kind === "core bar" ? "bar" : "donut", label: "Legacy clicks" },
+      });
+      await wrapper.vm.$nextTick();
+      const surface = wrapper.find(kind === "plot" ? '.j3-plot-body[role="slider"]' : "svg.j3-point").element as HTMLElement;
+      const size = kind === "core donut" ? 160 : 480;
+      vi.spyOn(surface, "getBoundingClientRect").mockReturnValue({
+        left: 0, top: 0, width: size, height: 160, right: size, bottom: 160, x: 0, y: 0, toJSON: () => ({}),
+      });
+      const pointer = (type: string, pointerId: number) =>
+        surface.dispatchEvent(new PointerEvent(type, { button: 0, pointerId, ...POINT, bubbles: true }));
+      return {
+        surface,
+        pointer,
+        legacyClick: () => surface.dispatchEvent(new MouseEvent("click", { ...POINT, bubbles: true })),
+        escape: () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+        selects: () => wrapper.emitted("select")?.length ?? 0,
+        cleanup: () => {
+          wrapper.unmount();
+          host.remove();
+        },
+      };
+    }
+
+    it.each(["rejected", "cancelled"] as const)("a24.1: two press/release/click cycles of pointer 1 never spend the suppression of a %s pointer 2 that stays held", async (fate) => {
+      const t = await mountSurface();
+      try {
+        if (fate === "cancelled") {
+          t.pointer("pointerdown", 2);
+          t.escape();
+        }
+        for (const cycle of [1, 2]) {
+          t.pointer("pointerdown", 1);
+          // The single-pointer gate refuses a second pointer while pointer 1 is down.
+          if (fate === "rejected" && cycle === 1) t.pointer("pointerdown", 2);
+          t.pointer("pointerup", 1);
+          expect(t.selects(), `pointer 1 release ${cycle}`).toBe(cycle);
+          t.legacyClick();
+          expect(t.selects(), `pointer 1 click ${cycle}`).toBe(cycle);
+        }
+        t.pointer("pointerup", 2);
+        t.legacyClick();
+        expect(t.selects(), `${fate} pointer 2 click`).toBe(2);
+
+        // Nothing is left over: a plain ID-less click with no pointer behind it activates.
+        t.legacyClick();
+        expect(t.selects(), "click with no pointer behind it").toBe(3);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it.each(["committed", "cancelled"] as const)("a24.1: a stray release of another pointer never lets the late click of a %s pointer select", async (fate) => {
+      const t = await mountSurface();
+      try {
+        t.pointer("pointerdown", 5);
+        if (fate === "cancelled") t.escape();
+        t.pointer("pointerup", 5);
+        const selected = fate === "committed" ? 1 : 0;
+        expect(t.selects(), "pointer 5 release").toBe(selected);
+        // Pointer 9 was pressed outside the chart, so the chart never tracked it.
+        t.pointer("pointerup", 9);
+        t.legacyClick();
+        expect(t.selects(), "pointer 5 late click").toBe(selected);
+        t.legacyClick();
+        expect(t.selects(), "click with no pointer behind it").toBe(selected + 1);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it("a24.1: a click that no release explains cannot spend the suppression of a cancelled pointer that stays held", async () => {
+      const t = await mountSurface();
+      try {
+        t.pointer("pointerdown", 2);
+        t.escape();
+        t.legacyClick();
+        expect(t.selects(), "click right after the cancel").toBe(0);
+        t.legacyClick();
+        expect(t.selects(), "one cancel swallows one such click at most").toBe(1);
+        t.pointer("pointerup", 2);
+        t.legacyClick();
+        expect(t.selects(), "cancelled pointer 2 click").toBe(1);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it("a24.1: clicks of two pointers released before either click stay suppressed", async () => {
+      const t = await mountSurface();
+      try {
+        t.pointer("pointerdown", 1);
+        t.pointer("pointerdown", 2);
+        t.pointer("pointerup", 1);
+        t.pointer("pointerup", 2);
+        expect(t.selects()).toBe(1);
+        t.legacyClick();
+        t.legacyClick();
+        expect(t.selects()).toBe(1);
+      } finally {
+        t.cleanup();
+      }
+    });
+
+    it("a24.5: cancelled pointers that never click leave a bounded number of suppressed ids", async () => {
+      const t = await mountSurface();
+      try {
+        for (let pid = 100; pid < 300; pid++) {
+          t.pointer("pointerdown", pid);
+          t.pointer("pointercancel", pid);
+        }
+        // The most recent cancelled pointer is still suppressed by id.
+        t.surface.dispatchEvent(new PointerEvent("click", { pointerId: 299, ...POINT, bubbles: true }));
+        expect(t.selects()).toBe(0);
+        let swallowed = 0;
+        while (t.selects() === 0 && swallowed < 300) {
+          t.legacyClick();
+          swallowed += 1;
+        }
+        expect(swallowed).toBeLessThanOrEqual(32);
+      } finally {
+        t.cleanup();
+      }
+    });
+  });
+
   it("a20.4: bounds 80-character category labels and finite Number.MAX_VALUE readings inside SVG while preserving full text in readouts and table (SSR + DOM)", async () => {
     const longCat = "Quarterly regional fulfillment throughput summary for warehouse cluster north-east";
     expect(longCat.length).toBeGreaterThanOrEqual(80);
-    expect(truncateAxisLabel(longCat, 12)).toMatch(/…$/);
-    expect(truncateAxisLabel(longCat, 12).length).toBeLessThanOrEqual(12);
+    expect(truncateTextToEmWidth(longCat, 12)).toMatch(/…$/);
+    expect(estimateTextEmWidth(truncateTextToEmWidth(longCat, 12))).toBeLessThanOrEqual(12);
     expect(formatScaledTick(Number.MAX_VALUE, 1, undefined, 10)).toBe("1.8e+308");
 
     // 1. SSR markup for compact histogram with 80-char category and Number.MAX_VALUE emits bounded SVG text only
@@ -3782,14 +4034,28 @@ describe("J3Chart (C3-05)", () => {
     core.unmount();
   });
 
-  it("a22.3: budgets wide CJK/Hangul/full-width/emoji glyphs at 1.12em for truncation and bounds while keeping ASCII parity and full table/readout text", async () => {
-    // Pure helper checks: ASCII at 0.66em, ellipsis at 1.0em, CJK/Hangul/full-width/emoji at 1.12em
+  it("a22.3: budgets wide CJK/Hangul/full-width glyphs at 1.12em and emoji at 1.38em for truncation and bounds while keeping ASCII parity and full table/readout text", async () => {
+    // Pure helper checks: ASCII at 0.66em, ellipsis at 1.0em, CJK/Hangul/full-width at 1.12em, emoji at 1.38em
     expect(estimateTextEmWidth("Mon")).toBeCloseTo(3 * 0.66, 6);
     expect(estimateTextEmWidth("…")).toBeCloseTo(1.0, 6);
     expect(estimateTextEmWidth("华东仓")).toBeCloseTo(3 * 1.12, 6);
     expect(estimateTextEmWidth("가나다")).toBeCloseTo(3 * 1.12, 6);
     expect(estimateTextEmWidth("ＡＢ")).toBeCloseTo(2 * 1.12, 6);
-    expect(estimateTextEmWidth("🚀📊")).toBeCloseTo(2 * 1.12, 6);
+    expect(estimateTextEmWidth("🚀📊")).toBeCloseTo(2 * 1.38, 6);
+
+    // #478 a24.2: BMP emoji-presentation symbols and East Asian Wide ranges below U+1F000
+    for (const wide of ["\u{1B000}", "\u2329", "\u2630", "\u{20000}", "\uA960", "\u{17000}", "\u{18B00}", "\u{1AFF0}", "\u{1B2FB}"]) {
+      expect(estimateTextEmWidth(wide), `U+${wide.codePointAt(0)!.toString(16)}`).toBeCloseTo(1.12, 6);
+    }
+    for (const emoji of ["\u26BD", "\u231A", "\u2B50", "\u2B55", "\u2705", "\u{1F004}"]) {
+      expect(estimateTextEmWidth(emoji), `U+${emoji.codePointAt(0)!.toString(16)}`).toBeCloseTo(1.38, 6);
+    }
+    // Text-presentation symbols and supplementary scripts that are not East Asian Wide stay narrow
+    for (const narrow of ["\u2713", "\u2605", "\u2192", "\u20AC", "\u2600", "\u00A9", "\u2328", "\u25B2", "\u{10000}", "\u{1D400}"]) {
+      expect(estimateTextEmWidth(narrow), `U+${narrow.codePointAt(0)!.toString(16)}`).toBeCloseTo(0.66, 6);
+    }
+    expect(estimateTextEmWidth(truncateTextToEmWidth("\u26BD".repeat(30), 15))).toBeLessThanOrEqual(15 + 1e-9);
+    expect(Array.from(truncateTextToEmWidth("\u26BD".repeat(30), 15))).toHaveLength(11);
 
     const longCjk = "华东区域季度仓储履约吞吐量汇总分析指标明细报表记录数据统计结果";
     expect(Array.from(longCjk).length).toBeGreaterThanOrEqual(30);
@@ -3914,5 +4180,30 @@ describe("J3Chart (C3-05)", () => {
     expect(circles[0]!.attributes("fill")).toBe("var(--color-v5-bright)");
     expect(circles[1]!.attributes("fill")).toBe("var(--color-v5-bright)");
     line.unmount();
+  });
+
+  it("A410: ends the last axis label of a line chart under its last point", () => {
+    // A last name longer than about 46 characters is left out here (the labels thin out), so 40 is a long one that is drawn.
+    for (const last of ["Sun", "Warehouse cluster north-east, late shift"]) {
+      const chart = mount(J3Chart, {
+        props: {
+          items: [{ label: "Fri", value: 8 }, { label: "Sat", value: 13 }, { label: last, value: 12 }],
+          type: "line",
+          axis: true,
+          label: "Weekly orders",
+        },
+      });
+      const svg = chart.find("svg.j3-point");
+      const width = Number(svg.attributes("viewBox")!.split(/\s+/)[2]);
+      const points = svg.findAll("circle").map((el) => Number(el.attributes("cx")));
+      // The labels under the axis; the ticks beside it end left of the first point.
+      const end = svg.findAll('text[text-anchor="end"]').filter((el) => Number(el.attributes("x")) > points[0]!);
+      expect(points).toHaveLength(3);
+      expect(end.map((el) => el.text())).toEqual([last]);
+      expect(Number(end[0]!.attributes("x"))).toBeCloseTo(width, 6);
+      expect(Number(end[0]!.attributes("x"))).toBeCloseTo(points.at(-1)!, 6);
+      expect(width - estimateTextEmWidth(last) * 11).toBeGreaterThanOrEqual(points[0]!);
+      chart.unmount();
+    }
   });
 });

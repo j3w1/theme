@@ -8,6 +8,7 @@ import { parse } from "parse5";
 import { build as buildVitePress } from "vitepress";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
+import { checkBuilt, loadRetired } from "../scripts/lib/release-scan.mjs";
 import { UI_RULES } from "../scripts/lib/ui-rules.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
 
@@ -179,6 +180,8 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const lint = await checkDocsLint(distDir);
   assert.equal(lint.ok, true, `checkDocsLint failed:\n${JSON.stringify(lint.errors, null, 2)}`);
+  const styled = await Promise.all(["site/.vitepress/theme", "packages/ui/src/docs"].map((dir) => fs.readdir(path.join(repoRoot, dir), { recursive: true })));
+  assert.equal(lint.stats.themeFilesScanned, styled.flat().filter((name) => /\.(?:css|vue)$/.test(name)).length, "the lint reads the site's theme and the package's page frame");
   assert.ok(Array.isArray(lint.inheritedD1Warnings), "checkDocsLint must expose inheritedD1Warnings array");
   assert.equal(
     lint.inheritedD1WarningsCount,
@@ -197,6 +200,30 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const anchors = await checkAnchors(distDir);
   assert.equal(anchors.ok, true, `checkAnchors failed:\n${JSON.stringify(anchors.errors, null, 2)}`);
+});
+
+test("the built site publishes the licence of every font it serves", async () => {
+  const { fontLicences } = await import("../site/lib/font-licences.mjs");
+  const licences = await fontLicences();
+  assert.deepEqual(licences.map(({ target }) => target), ["assets/hack-nerd-font-LICENSE.txt", "assets/inter-LICENSE.txt"]);
+  for (const { source, target } of licences) {
+    assert.ok((await fs.readFile(source)).equals(await fs.readFile(path.join(distDir, target))), `${target} is the licence in fonts/`);
+  }
+});
+
+test("every built page preloads the regular and bold text fonts", async () => {
+  for (const page of ["introduction/index.html", "components/j3button/index.html"]) {
+    const html = await fs.readFile(path.join(distDir, page), "utf8");
+    const hrefs = [...html.matchAll(/<link [^>]*>/g)].map(([tag]) => tag)
+      .filter((tag) => tag.includes('rel="preload"') && tag.includes('as="font"')).map((tag) => tag.match(/href="([^"]+)"/)[1]);
+    assert.deepEqual(hrefs.map((href) => href.match(/HackNerdFont-(\w+)\./)?.[1]).sort(), ["Bold", "Regular"], page);
+    for (const href of hrefs) await fs.access(path.join(distDir, href.replace(/^\/theme\//, "")));
+  }
+});
+
+test("the built site has no retired value, stale exception or private material (platform.release-scan)", async () => {
+  const { scanned } = await checkBuilt("site", distDir, await loadRetired());
+  assert.ok(scanned > 100, `files scanned: ${scanned}`);
 });
 
 test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified llms.txt, llms-full.txt, components.json, and broken alternate link", async (t) => {
@@ -407,11 +434,13 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["split inline <span>D-</span>042 (a2.3)", "introduction/index.html", "<p>Per <span>D-</span>042</p>"],
     ["img[alt*='Figma'] attribute (a2.3)", "introduction/index.html", '<img src="/theme/favicon.svg" alt="Open Figma preview">'],
     ["aria-label Without Vue attribute (a2.3)", "introduction/index.html", '<button aria-label="Without Vue mode">Go</button>'],
-    ["title 4.0.0 attribute (a2.3)", "introduction/index.html", '<a href="#principles-at-a-glance" title="Version 4.0.0">Link</a>'],
+    ["title 4.0.0 attribute (a2.3)", "introduction/index.html", '<a href="#principles" title="Version 4.0.0">Link</a>'],
     ["split inline <label>D-</label>042 (a4.3)", "introduction/index.html", "<p><label>D-</label>042</p>"],
     ["input placeholder containing Figma (a4.3)", "introduction/index.html", '<input type="text" placeholder="Search Figma tokens">'],
     ["visible submit input value containing Without Vue (a4.3)", "introduction/index.html", '<input type="submit" value="Without Vue">'],
     ["VitePress VPBadge emitting New (a4.3)", "introduction/index.html", '<span class="VPBadge tip">New</span>'],
+    ["a heading inside <details>", "introduction/index.html", "<details><summary>More</summary><div><h3>Rule</h3></div></details>"],
+    ["a table inside <details>", "introduction/index.html", "<details><summary>More</summary><table><tr><td>Rule</td></tr></table></details>"],
   ];
 
   for (const [label, relFile, snippet] of htmlCases) {
@@ -424,12 +453,36 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
   }
 
+  const hidden = "<details>\n<summary>More</summary>\n\n### Rule\n\n</details>";
+  for (const [label, relFile, add] of [
+    ["a heading", "introduction/index.html", "<details><summary>More</summary><h3>Rule</h3></details>"],
+    ["a role=table", "introduction/index.html", '<details><summary>More</summary><div role="table">Rule</div></details>'],
+    ["a heading in a nested box's summary", "introduction/index.html", "<details><summary>A</summary><details><summary><h3>Rule</h3></summary></details></details>"],
+    ["a Markdown heading between blank lines", "introduction.md", `\n${hidden}\n`],
+  ]) {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, relFile);
+    const text = await fs.readFile(full, "utf8");
+    await fs.writeFile(full, relFile.endsWith(".html") ? text.replace("</main>", `${add}</main>`) : text + add, "utf8");
+    const res = await checkDocsLint(copyDir);
+    assert.ok(res.errors.some((e) => e.file === relFile && e.rule === "normative-in-details"), `${label} inside <details> must fail`);
+  }
+
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(full, html.replace("</main>", "<details><summary><h3>More</h3></summary><p>Extra note.</p></details></main>"), "utf8");
+    const res = await checkDocsLint(copyDir);
+    assert.deepEqual(res.errors.filter((e) => e.rule === "normative-in-details"), [], "a heading in the visible <summary> is allowed");
+  }
+
   // Raw colour literals in themeDir via PostCSS (a2.4): hex, named colour, oklch, Vue <style>
   for (const [label, fileName, content] of [
     ["hex literal in CSS", "bad.css", ".x { color: #e53935; }\n"],
     ["named colour rebeccapurple in CSS", "bad-named.css", ".x { color: rebeccapurple; }\n"],
     ["oklch() literal in CSS", "bad-oklch.css", ".x { background: oklch(62% 0.1 34); }\n"],
-    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-surface-canvas) 80%, white); }\n"],
+    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-v5-canvas) 80%, white); }\n"],
     ["named colour inside Vue <style>", "Bad.vue", "<template><div /></template>\n<style>.x { color: rebeccapurple; }</style>\n"],
   ]) {
     const { scratch, copyDir } = await copyDist(t);
@@ -519,6 +572,12 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       `radio/checkbox hidden submission values must not trigger docs-lint, got:\n${JSON.stringify(radioRes.errors, null, 2)}`,
     );
 
+    // Text taken over from a component source may not hide a heading or table either.
+    await fs.writeFile(path.join(fixtureDist, "components/j3button.md"), `---\ntitle: J3Button\n---\n\n${hidden}\n`, "utf8");
+    const hiddenLines = new Map(hidden.split("\n").filter(Boolean).map((line) => [line, 1]));
+    const hiddenRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map([["j3button", hiddenLines]]) });
+    assert.ok(hiddenRes.errors.some((e) => e.file === "components/j3button.md" && e.rule === "normative-in-details"), "an inherited hidden heading is an error, not a warning");
+
     // A clean component twin with no inherited stale lines reports zero warnings and passes.
     await fs.rm(path.join(fixtureDist, "llms-full.txt"));
     await fs.writeFile(
@@ -556,7 +615,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
       path.join(fakeThemeDir, "good.css"),
-      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-v5-text); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
@@ -1271,4 +1330,31 @@ test("scripts/ci/select.mjs classifies site-check.mjs and site-agent-files.test.
     ],
   });
   assert.deepEqual(p.ports, [], `expected 0 ports for core site agent files, got: ${p.ports.join(", ")} (reasons: ${p.reasons.join("; ")})`);
+});
+
+test("the built CSS keeps the exact sizes of its sources", async () => {
+  // A minifier that rounds 0.7187496875rem to 0.71875rem moves glyphs by a pixel. The kit's styles.css and the site's
+  // own bundle are both minified, so a rounded number in either build is missing here.
+  const exact = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?<![\w.])0*(\d*\.\d{7,})rem/g)].map(([, number]) => Number(number)));
+  const read = async (files) => (await Promise.all(files.map((file) => fs.readFile(file, "utf8")))).join("\n");
+  const cssIn = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".css")).map((name) => path.join(dir, name));
+  const sources = exact(await read([
+    ...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))),
+    path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css"),
+    path.join(repoRoot, "packages/ui/src/docs/vitepress.css"),
+  ]));
+  const built = exact(await read(await cssIn(distDir)));
+  assert.ok(sources.has(0.9999998125), "the sources hold v1.38's exact sizes");
+  assert.deepEqual([...sources].filter((number) => !built.has(number)), []);
+});
+
+test("a styled underline carries Safari's prefix in the sources, and the build keeps it", async () => {
+  const cssIn = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".css")).map((name) => path.join(dir, name));
+  const read = async (files) => (await Promise.all(files.map((file) => fs.readFile(file, "utf8")))).join("\n");
+  const source = await read([...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))), path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css"), path.join(repoRoot, "packages/ui/src/docs/vitepress.css")]);
+  const styled = [...source.matchAll(/(?<!-webkit-)\btext-decoration:\s*([^;}]+)/g)].map(([, value]) => value.trim()).filter((value) => /var\(|wavy|dotted|dashed|double|\d/.test(value));
+  assert.ok(styled.length >= 3, "J3CodeEditor marks errors, warnings and notes");
+  assert.deepEqual(styled.filter((value) => !source.includes(`-webkit-text-decoration: ${value};\n    text-decoration: ${value};`)), []);
+  const built = await read(await cssIn(distDir));
+  assert.ok((built.match(/-webkit-text-decoration:underline (?:wavy|dotted)/g) ?? []).length >= 3);
 });

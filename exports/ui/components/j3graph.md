@@ -10,10 +10,15 @@ Inspect relationships between labelled nodes and directed links.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Graph, type J3GraphGroup, type J3GraphLink, type J3GraphNode } from "@j3w1/ui";
+import { ref, useTemplateRef } from "vue";
+import {
+  J3Button, J3Cluster, J3Graph, J3Stack, J3Text,
+  type J3GraphGroup, type J3GraphLegendItem, type J3GraphLink, type J3GraphMethods, type J3GraphNode, type J3GraphNodeId,
+} from "@j3w1/ui";
 
-const selected = ref<string | number>("plan");
+const graph = useTemplateRef<J3GraphMethods>("graph");
+const selected = ref<J3GraphNodeId>("plan");
+const note = ref("One pulse per click");
 const groups: J3GraphGroup[] = [
   { id: "lead", label: "Routing", nodes: ["plan"] },
   { id: "work", label: "Workspace", nodes: ["review"] },
@@ -29,10 +34,38 @@ const links: J3GraphLink[] = [
   { id: "publish", from: "review", to: "docs", label: "Check" },
   { id: "draft", from: "plan", to: "docs", label: "Draft", pulse: true },
 ];
+const legend: J3GraphLegendItem[] = [
+  { state: "working", label: "Working" },
+  { state: "review", label: "Review" },
+  { state: "queued", label: "Queued" },
+];
+
+function pulse(): void {
+  note.value = graph.value?.pulse("review") ? "Signal sent" : "Reduced motion · Review selected";
+}
 </script>
 
 <template>
-  <J3Graph v-model="selected" label="Review handoffs" :nodes="nodes" :groups="groups" :links="links" :height="420" />
+  <J3Stack>
+    <J3Graph
+      ref="graph"
+      v-model="selected"
+      :nodes="nodes"
+      :groups="groups"
+      :links="links"
+      :legend="legend"
+      :height="520"
+    >
+      <template #title="{ node }">{{ node.label }}</template>
+      <template #time="{ node }">{{ node.time }}</template>
+      <template #meta="{ node }">{{ node.model }} · {{ node.role }}</template>
+      <template #counts="{ node }">{{ node.counts }}</template>
+    </J3Graph>
+    <J3Cluster>
+      <J3Button @click="pulse">Pulse Review</J3Button>
+      <J3Text :text="note" />
+    </J3Cluster>
+  </J3Stack>
 </template>
 ```
 
@@ -40,9 +73,24 @@ const links: J3GraphLink[] = [
 
 Set controls to true for the toolbar or external for custom controls. False and other strings leave the map static. Fit and zoom then have no effect.
 
+### Identity colours
+
+Use app colours for graph and map identities. Exclude orange, peach and salmon from 5° to 50°. Exclude blue from 190° to 250°.
+
+Keep Working light blue beside its glyph. Reserve gold for warnings and questions.
+
+### Do and don't
+
+- Do: Fit the whole map on first load and keep labels legible.
+- Don't: Do not treat a missing sample as a measured zero.
+
 ### On phones
 
 Pinch to zoom. A vertical swipe scrolls the page at the fitted scale.
+
+### Anatomy
+
+1. Labelled regions surround related nodes. Links route around intervening nodes. The legend includes every present state. The graph exposes fit, focus and one-shot pulse methods. On touch, one finger scrolls the page at the fitted scale; two fingers pan and pinch to zoom, and once zoomed in one finger pans.
 
 ## States
 
@@ -68,51 +116,51 @@ Exposes the viewport as a named group (default "Graph") containing labelled regi
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `nodes` | `readonly J3GraphNode[]` | No | — | Set color for an identity colour: the node gets a 1 px frame in it (when it reaches 3:1 on black) and an 8 px dot before the title. Title text stays in the theme ink. |
+| `links` | `readonly J3GraphLink[]` | No | — | Set id, from, to and label. Links route around intervening nodes. color reaches the line, its arrow and its signal; signalColor sets the signal alone. |
+| `groups` | `readonly J3GraphGroup[]` | No | — | Use { id, label, nodes } and an optional parent id for one nested level. color draws the region frame and label; a colour under 3:1 (frame) or 4.5:1 (label) on black is lightened to it. |
+| `legend` | `readonly J3GraphLegendItem[]` | No | — | Use { color, label } for a 12 × 3 px line key. All node states appear too. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `height` | `number` | No | `400` | Height of the visible area in pixels. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `density` | `"default" \| "compact"` | No | `"default"` | Compact uses 8 px insets and a 6 px node gap. |
+| `layout` | `"auto" \| "fixed" \| J3GraphLayoutFn` | No | `"auto"` | Use fixed for absolute positions or supply a function of { width, height, nodes, groups, measure }. Return { nodes, groups } with id, x, y and width, plus height for groups. measure(id) gives the rendered card height. Resizing repacks the map. |
+| `highlight` | `readonly (string \| number)[]` | No | — | Pass an array of node ids to keep a chain bright. An empty array clears the highlight. |
+| `controls` | `boolean \| "external"` | No | `true` | Use true for built-in controls or external for a custom toolbar. All other values disable interaction, fit and zoom. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `glyph` | `props: J3GraphSlotProps` | Provide custom glyph content. |
+| `label` | `props: J3GraphSlotProps` | Visible or accessible name of the control. |
+| `title` | `props: J3GraphSlotProps` | Heading for the content. |
+| `state` | `props: J3GraphSlotProps` | Current interaction or workflow state. |
+| `time` | `props: J3GraphSlotProps` | Short time displayed with the entry. |
+| `meta` | `props: J3GraphSlotProps` | Supporting information for the entry. |
+| `counts` | `props: J3GraphSlotProps` | Summary counts below the title. |
+| `legend` | `props: J3GraphLegendSlotProps` | Use { color, label } for a 12 × 3 px line key. All node states appear too. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: J3GraphNodeId` | Write the new value to modelValue. |
+| `select` | `node: J3GraphNode` | Emits the chosen entry. |
+| `hover` | `nodeId: J3GraphNodeId \| null` | Emits the node id on hover or focus and null on leave or blur. |
+| `route-failed` | `linkIds: readonly (string \| number)[]` | Reports unroutable link ids as an array, using the link index for a missing id. |
+| `layout-error` | `error: unknown` | Emits the thrown error and keeps the previous placement. Use a stable layout function to avoid repacking on data updates. |
+
+| Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
-| `nodes` | `readonly J3GraphNode[]` | No | — |
-| `links` | `readonly J3GraphLink[]` | No | — |
-| `groups` | `readonly J3GraphGroup[]` | No | — |
-| `legend` | `readonly J3GraphLegendItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `height` | `number` | No | `400` |
-| `label` | `string` | No | — |
-| `density` | `"default" \| "compact"` | No | `"default"` |
-| `layout` | `"auto" \| "fixed" \| J3GraphLayoutFn` | No | `"auto"` |
-| `highlight` | `readonly (string \| number)[]` | No | — |
-| `controls` | `boolean \| "external"` | No | `true` |
-| `selectable` | `boolean \| "all"` | No | — |
+| `fit` | — | `void` | Centre all nodes, regions and routes up to 100%. |
+| `focus` | `index: number` | `void` | Focus the underlying control. |
+| `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` | Call pulse(linkId) once per event; pulse(linkId, { kind: 'fail' \| 'question' }) or pulse(linkId, { color }) colours that signal. Reduced motion suppresses the signal. |
+| `zoomIn` | — | `void` | Zoom in around the centre. |
+| `zoomOut` | — | `void` | Zoom out around the centre. |
 
-| Slot | Props |
-| --- | --- |
-| `glyph` | `props: J3GraphSlotProps` |
-| `label` | `props: J3GraphSlotProps` |
-| `title` | `props: J3GraphSlotProps` |
-| `state` | `props: J3GraphSlotProps` |
-| `time` | `props: J3GraphSlotProps` |
-| `meta` | `props: J3GraphSlotProps` |
-| `counts` | `props: J3GraphSlotProps` |
-| `legend` | `props: J3GraphLegendSlotProps` |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: J3GraphNodeId` |
-| `select` | `node: J3GraphNode` |
-| `hover` | `nodeId: J3GraphNodeId \| null` |
-| `route-failed` | `linkIds: readonly (string \| number)[]` |
-| `layout-error` | `error: unknown` |
-
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `fit` | — | `void` |
-| `focus` | `index: number` | `void` |
-| `pulse` | `linkId: string \| number, options?: J3GraphPulseOptions` | `boolean` |
-| `zoomIn` | — | `void` |
-| `zoomOut` | — | `void` |
-
-| Exposed property | Access | Type |
-| --- | --- | --- |
-| `zoom` | `readonly property (not callable)` | `number` |
+| Exposed property | Access | Type | Description |
+| --- | --- | --- | --- |
+| `zoom` | `readonly property (not callable)` | `number` | Current zoom ratio. 1 means 100%. |
 
 ## Tokens
 
@@ -145,5 +193,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Funnel
+- [J3Chart](https://j3w1.github.io/theme/components/j3chart/)
+- [J3Sparkline](https://j3w1.github.io/theme/components/j3sparkline/)
+- [J3StackBar](https://j3w1.github.io/theme/components/j3stackbar/)
+- [J3Heatmap](https://j3w1.github.io/theme/components/j3heatmap/)
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3NodeChip](https://j3w1.github.io/theme/components/j3nodechip/)
+- [J3Gantt](https://j3w1.github.io/theme/components/j3gantt/)
+- [J3MilestoneTrack](https://j3w1.github.io/theme/components/j3milestonetrack/)

@@ -11,29 +11,30 @@ Break a sequential task into a small number of named steps.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Field, J3Wizard } from "@j3w1/ui";
+import { J3Button, J3Checkbox, J3Stack, J3Wizard } from "@j3w1/ui";
 
-const index = ref(0);
-const tag = ref("");
-const published = ref("");
+const step = ref(1);
+const titles = ["Choose tokens", "Verify clean install", "Publish"];
+const axeCheck = ref(true);
+const message = ref("");
 </script>
 
 <template>
-  <J3Wizard v-model="index" aria-label="Publish release" :steps="['Choose tag', 'Review']"
-    :disabled="!tag.trim()" finish-label="Publish" @finish="published = tag">
-    <template #default="{ index: active }">
-      <J3Field v-if="active === 0" label="Release tag" required>
-        <template #default="{ id, required }">
-          <input :id="id" v-model="tag" :required="required" />
+  <J3Wizard v-model="step" :steps="['Tokens', 'Verify', 'Publish']" @finish="message = 'Simulation complete'">
+    <template #default="{ index }">
+      <J3Stack :gap="8">
+        <strong>Step {{ index + 1 }}: {{ titles[index] }}</strong>
+        <template v-if="index === 1">
+          <span>Confirm tarball checksum and zero banned elements before publishing.</span>
+          <J3Checkbox v-model="axeCheck" label="Run Playwright axe check" />
         </template>
-      </J3Field>
-      <strong v-else>Publish {{ tag }}?</strong>
+        <small v-if="message" role="status">{{ message }}</small>
+      </J3Stack>
     </template>
     <template #actions>
-      <J3Button variant="secondary" @click="index = 0; tag = ''">Reset</J3Button>
+      <J3Button @click="message = 'Draft saved locally'">Save draft</J3Button>
     </template>
   </J3Wizard>
-  <p role="status">{{ published ? 'Published ' + published : '' }}</p>
 </template>
 ```
 
@@ -49,6 +50,12 @@ The model is a zero-based step index. Next advances one step. The final action e
 ### On phones
 
 Complete one step at a time. Navigation controls stay within the current column.
+
+### Anatomy
+
+1. **Step indicator** marks progress.
+2. **Current step** holds the editable fields.
+3. **Actions** move back or continue.
 
 ## States
 
@@ -74,26 +81,26 @@ Name the section with aria-label or aria-labelledby. The ordered list marks the 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `steps` | `readonly J3WizardStep[]` | Yes | — |
-| `modelValue` | `number` | No | `0` |
-| `disabled` | `boolean` | No | `false` |
-| `busy` | `boolean` | No | `false` |
-| `backLabel` | `string` | No | `"Back"` |
-| `nextLabel` | `string` | No | `"Next"` |
-| `finishLabel` | `string` | No | `"Finish"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
+| `modelValue` | `number` | No | `0` | Parent value for modelValue. |
+| `disabled` | `boolean` | No | `false` | Block the Next and Finish button. Back still works. |
+| `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
+| `backLabel` | `string` | No | `"Back"` | Text of the Back button. |
+| `nextLabel` | `string` | No | `"Next"` | Text of the Next button. |
+| `finishLabel` | `string` | No | `"Finish"` | Text of the forward button on the last step. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | `scope: { index: number; step: J3WizardStep \| undefined }` | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `index: number` |
-| `finish` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `index: number` | Write the new value to modelValue. |
+| `finish` | — | Fires when the user requests finish. |
 
 ## Tokens
 
@@ -117,5 +124,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Field](https://j3w1.github.io/theme/components/j3field/)
-- [J3Fieldset](https://j3w1.github.io/theme/components/j3fieldset/)
+- [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)

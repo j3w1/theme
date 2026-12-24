@@ -15,17 +15,10 @@ import { J3FilterBar } from "@j3w1/ui";
 
 const query = ref("");
 const active = ref<string | number | undefined>("All");
-const filters = ["All", "Open", "Failed"];
 </script>
 
 <template>
-  <J3FilterBar
-    v-model="query"
-    v-model:active="active"
-    :filters="filters"
-    label="Find a shipment"
-    :count="12"
-  />
+  <J3FilterBar v-model="query" v-model:active="active" :filters="['All', 'Open', 'Failed']" label="Find a shipment" />
 </template>
 ```
 
@@ -33,9 +26,19 @@ const filters = ["All", "Open", "Failed"];
 
 Model the query and the active filter separately. Clear resets both so the parent can show all records again.
 
+### Do and don't
+
+- Do: Keep applied filters visible and easy to clear.
+- Don't: Do not let a status replace the name of the record.
+
 ### On phones
 
 The query stays reachable while longer filter choices scroll independently.
+
+### Anatomy
+
+1. **Query and** choices narrow the current results.
+2. **Clear** restores the full list.
 
 ## States
 
@@ -59,25 +62,25 @@ Combines a J3SearchField (labelled by label, default "Search", with optional res
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `filters` | `readonly J3TabsItem[]` | No | — |
-| `active` | `J3ChoiceValue` | No | — |
-| `label` | `string` | No | — |
-| `count` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `filters` | `readonly J3TabsItem[]` | No | — | Available filters or current filter values. |
+| `active` | `J3ChoiceValue` | No | — | Current item or active state. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `count` | `number` | No | — | Number of associated items. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
-| `actions` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `update:active` | `value: J3ChoiceValue \| undefined` |
-| `clear` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `update:active` | `value: J3ChoiceValue \| undefined` | Write the new value to active. |
+| `clear` | — | Fires when the user requests clear. |
 
 ## Tokens
 
@@ -85,5 +88,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Table](https://j3w1.github.io/theme/components/j3table/)
-- [J3DataTable](https://j3w1.github.io/theme/components/j3datatable/)
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
+- [J3List](https://j3w1.github.io/theme/components/j3list/)
+- [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)

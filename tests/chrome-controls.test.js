@@ -1,21 +1,21 @@
-/* One control language (docs/ui-architecture.md, "Site chrome"; button.md):
-   only component stylesheets give a button its look, and the chrome takes
-   its spacing and type from tokens. The browser half of this guard is
-   tests/browser/chrome-controls.spec.js. */
+/* The docs site's own chrome (site/.vitepress and the package's VitePress theme) draws no button: a button's
+   look comes from the @j3w1/ui components, and the chrome takes its spacing
+   and type from the v5 tokens. */
 
 import assert from "node:assert/strict";
 import test from "node:test";
 import postcss from "postcss";
-import { listFiles, readText } from "../scripts/lib/fs.mjs";
+import { listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 
-/* Chrome stylesheets: the site's own stylesheets. Not chrome: component
-   stylesheets and their partials, the generated tokens, and the two
-   component-level sources the package builds controls.css and the recipes
-   from (themed-controls.css, recipe-foundation.css). */
-const COMPONENT_LEVEL = new Set(["tokens.generated.css", "themed-controls.css", "recipe-foundation.css"]);
-const chrome = [
-  ...(await listFiles("site/src/styles", { filter: (f) => /^site\/src\/styles\/[^/]+\.css$/.test(f) && !COMPONENT_LEVEL.has(f.split("/").pop()) })),
-];
+const source = (await Promise.all(["site/.vitepress", "packages/ui/src/docs"].map((dir) => listFiles(dir, { filter: (f) => /\.(css|vue|ts|mts)$/.test(f) && !/\/(?:cache|dist)\//.test(f) })))).flat();
+/* Every chrome stylesheet: the .css files and the <style> blocks of the
+   Vue files. */
+const chrome = [];
+for (const file of source) {
+  const text = await readText(file);
+  if (file.endsWith(".css")) chrome.push([file, text]);
+  if (file.endsWith(".vue")) for (const [, css] of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) chrome.push([file, css]);
+}
 
 /* The last compound of a selector targets a button: the element, a class
    named like one (.button-*, .btn, .copy-button), a button input type, or
@@ -54,77 +54,58 @@ const targetsButton = (selector) => {
 };
 
 const LOOK = /^(background|border|padding)(-|$)/;
-const RESET = new Set(["font", "color", "border-radius"]);
-
-const EXCEPTIONS = {};
-
-const rulesOf = async (file) => {
+const rulesOf = (css) => {
   const rules = [];
-  postcss.parse(await readText(file)).walkRules((rule) => {
+  postcss.parse(css).walkRules((rule) => {
     if (rule.parent?.type === "atrule" && /keyframes/.test(rule.parent.name)) return;
     rules.push(rule);
   });
   return rules;
 };
 
-test("no chrome stylesheet declares a button look; base.css only resets", async () => {
+test("no chrome stylesheet declares a button look", () => {
+  for (const name of ["/docs-chrome.css", "/docs/vitepress.css"]) assert.ok(chrome.some(([file]) => file.endsWith(name)), name);
   const problems = [];
-  for (const file of chrome) {
-    for (const rule of await rulesOf(file)) {
-      for (const selector of rule.selectors) {
-        if (!targetsButton(selector)) continue;
-        const exception = EXCEPTIONS[file];
-        const excepted = exception?.selectors.has(selector.trim());
-        for (const decl of rule.nodes.filter((node) => node.type === "decl")) {
-          if (excepted && exception.values && LOOK.test(decl.prop)) {
-            for (const [variable] of decl.value.matchAll(/var\([^)]*\)/g)) if (!exception.values.test(variable)) problems.push(`${file}: ${selector.trim()} { ${decl.prop}: ${decl.value} } is not the secondary tone`);
-            continue;
-          }
-          if (excepted) continue;
-          const allowed = !LOOK.test(decl.prop) || (file.endsWith("/base.css") && RESET.has(decl.prop));
-          if (!allowed) problems.push(`${file}: ${selector.trim()} { ${decl.prop}: ${decl.value} }`);
-        }
-      }
+  for (const [file, css] of chrome) for (const rule of rulesOf(css)) {
+    for (const selector of rule.selectors.filter(targetsButton)) {
+      for (const decl of rule.nodes.filter((node) => node.type === "decl" && LOOK.test(node.prop))) problems.push(`${file}: ${selector.trim()} { ${decl.prop}: ${decl.value} }`);
     }
   }
-  assert.deepEqual(problems, [], "button looks belong in site/src/styles/components (or the shared partial they import)");
+  assert.deepEqual(problems, [], "button looks belong to the @j3w1/ui components");
 });
 
 test("retired reference control classes and layout have no source users", async () => {
-  for (const file of await listFiles("site/src", { filter: (file) => /\.(astro|css|ts)$/.test(file) })) {
+  for (const file of source) {
     assert.doesNotMatch(await readText(file), /class="(?:btn|copy-button)\b|SpecLayout/, file);
   }
 });
 
-test("component partials are imported only by component stylesheets", async () => {
-  const partials = await listFiles("site/src/styles/partials", { filter: (f) => f.endsWith(".css") });
-  assert.ok(partials.length > 0);
-  const sources = await listFiles("site/src", { filter: (f) => /\.(css|astro|ts)$/.test(f) && !f.includes("/partials/") });
-  for (const partial of partials) {
-    const name = partial.split("/").pop();
-    for (const file of sources) {
-      if (!(await readText(file)).includes(`partials/${name}`)) continue;
-      assert.match(file, /^site\/src\/styles\/components\//, `${file} imports ${partial}`);
-    }
-  }
-});
-
-/* Spacing and type come from --space-* and the font tokens; 0 and 1px
-   (a border, a hairline) are the only literal lengths. */
+/* A literal px length in spacing or type is an error when a v5 token has that
+   size. 0 and 1px (a border, a hairline) are free, and a length no v5 token
+   has, such as the 32px page margin, stays a literal. */
 const SPACING_AND_TYPE = /^(margin|padding|inset)(-.+)?$|^(gap|row-gap|column-gap|top|right|bottom|left|font|font-size|line-height)$/;
 const LITERAL = /(?<![\w.-])(\d*\.?\d+)px\b/g;
 
-test("chrome stylesheets take spacing and font sizes from tokens", async () => {
+const literalSizes = async () => {
+  const { tokens } = (await readJson("exports/tokens.resolved.json")).profiles.default;
+  return new Set(Object.entries(tokens).filter(([path]) => path.startsWith("v5.size.space-")).map(([, token]) => token.css));
+};
+const tokenLengths = (css, sizes) => {
   const problems = [];
-  for (const file of chrome) {
-    postcss.parse(await readText(file)).walkDecls((decl) => {
-      if (!SPACING_AND_TYPE.test(decl.prop)) return;
-      for (const [, number] of decl.value.matchAll(LITERAL)) {
-        if (Number(number) !== 0 && Number(number) !== 1) problems.push(`${file}: ${decl.parent.selector} { ${decl.prop}: ${decl.value} }`);
-      }
-    });
-  }
-  assert.deepEqual(problems, []);
+  postcss.parse(css).walkDecls((decl) => {
+    if (!SPACING_AND_TYPE.test(decl.prop)) return;
+    for (const [length, number] of decl.value.matchAll(LITERAL)) {
+      if (Number(number) > 1 && (sizes.has(length) || /^font/.test(decl.prop))) problems.push(`${decl.parent.selector} { ${decl.prop}: ${decl.value} }`);
+    }
+  });
+  return problems;
+};
+
+test("chrome stylesheets take spacing and font sizes from the v5 tokens", async () => {
+  const sizes = await literalSizes();
+  for (const size of ["2px", "4px", "8px", "12px", "16px", "24px"]) assert.ok(sizes.has(size), size);
+  for (const [file, css] of chrome) assert.deepEqual(tokenLengths(css, sizes), [], file);
+  assert.equal(tokenLengths(".a { padding: 0 8px; margin: 1px 32px; font-size: 13px; width: 8px; }", sizes).length, 2);
 });
 
 test("the guard recognises button selectors", () => {

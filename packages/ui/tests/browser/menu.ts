@@ -1,4 +1,4 @@
-import { createApp, h, ref } from "vue";
+import { createApp, h, nextTick, ref } from "vue";
 import UI, { J3Button, J3Cluster, J3Menu, J3Provider, type J3MenuEntry, type J3MenuItem } from "../../src/index";
 
 const fullItems: J3MenuEntry[] = [
@@ -15,6 +15,13 @@ const linkItems: J3MenuEntry[] = [
   { label: "External link", value: "external", href: "https://example.com/docs" },
   { label: "Refused link", value: "refused", href: "javascript:alert(1)" },
   { label: "Disabled link", value: "disabled", href: "#locked", disabled: true },
+];
+
+const newTabItems: J3MenuEntry[] = [
+  { label: "Guide", value: "guide", href: "https://example.com/guide", count: 12, keys: ["G"] },
+  { label: "Guide here", value: "here", href: "#menu-target", count: 12, keys: ["H"] },
+  { label: `Guide ${"to every long name ".repeat(20)}`.trim(), value: "long", href: "https://example.com/long", keys: ["L"] },
+  { label: "Guide locked", value: "locked", href: "https://example.com/locked", disabled: true },
 ];
 
 const plainItems: J3MenuEntry[] = ["Activity", "-", "Settings"];
@@ -55,6 +62,10 @@ createApp(() => h(J3Provider, null, () => [
     items: linkItems,
     onSelect: (item: J3MenuItem) => { selected.value = `link:${item.value}`; },
   }),
+  h(J3Menu, { id: "menu-new-tab", label: "New tab", items: newTabItems, searchable: true }),
+  h(J3Menu, { id: "menu-new-tab-slot", label: "New tab slot", items: newTabItems }, {
+    item: ({ item }: { item: J3MenuItem }) => h("em", item.label),
+  }),
   h(J3Menu, {
     id: "menu-custom",
     label: "Overflow",
@@ -91,3 +102,61 @@ createApp(() => h(J3Provider, null, () => [
     disabled: true,
   }),
 ])).use(UI).mount(target);
+
+const button = (parent: Node, text: string) => {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.textContent = text;
+  return parent.appendChild(el);
+};
+
+/**
+ * Opens a menu inside a shadow root, blurs its item to nothing, moves focus to `to`, and reports what the menu did.
+ * It runs in the page because a test cannot reach into a closed root.
+ */
+export async function lostFocusInShadow(mode: ShadowRootMode, triggerKind: "own" | "slotted" | "custom", to: "trigger" | "root" | "document") {
+  const host = document.body.appendChild(document.createElement("div"));
+  const shadow = host.attachShadow({ mode });
+  const mountPoint = shadow.appendChild(document.createElement("div"));
+  const outside = { root: button(shadow, "Beside the menu"), document: button(document.body, "In the document") };
+  const updates: boolean[] = [];
+  const open = ref(false);
+  const app = createApp(() => h(J3Menu, {
+    label: "Shadow",
+    items: ["One", "Two"],
+    open: open.value,
+    "onUpdate:open": (next: boolean) => { updates.push(next); open.value = next; },
+  }, triggerKind === "own" ? undefined : {
+    // The span gives the slot a box: the popover closes when its anchor has none.
+    default: () => (triggerKind === "slotted" ? h("span", h("slot", { name: "trigger" })) : h("x-menu-trigger")),
+  }));
+  let trigger: HTMLElement | null = null;
+  if (triggerKind === "slotted") {
+    trigger = button(host, "Slotted");
+    trigger.slot = "trigger";
+  }
+  app.mount(mountPoint);
+  if (triggerKind === "custom") trigger = button(shadow.querySelector("x-menu-trigger")!.attachShadow({ mode }), "Custom");
+  trigger ??= shadow.querySelector<HTMLElement>(".j3-popover-trigger button");
+  open.value = true;
+  await nextTick();
+  await nextTick();
+
+  const item = shadow.querySelector<HTMLElement>('[role="menuitem"]')!;
+  item.focus();
+  const focused = shadow.activeElement === item;
+  item.blur();
+  await nextTick();
+  const afterBlur = [...updates];
+  const landing = to === "trigger" ? trigger! : outside[to];
+  landing.focus();
+  await nextTick();
+  const landed = (landing.getRootNode() as Document | ShadowRoot).activeElement === landing;
+  // A closing panel stays in the tree for its leave transition.
+  const stillOpen = Boolean(shadow.querySelector(".j3-popover-panel:not(.j3-popover-leave-active)"));
+  const result = { focused, afterBlur, landed, updates: [...updates], open: stillOpen };
+  app.unmount();
+  host.remove();
+  outside.document.remove();
+  return result;
+}

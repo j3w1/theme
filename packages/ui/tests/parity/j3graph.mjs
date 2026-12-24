@@ -5,7 +5,7 @@
 // Analyst A120 + A124 + A126: permanent allowances from hosted parity runs 50770055080 (AWS) and 50773437808 (Azure) cover:
 // - A120: edge-hot focus background (#140a0a -> color.v5.selected #140808, maxChannelDelta 2 across 74 captures, 6 on 2 DPR-1 AA pixels);
 // - A124(1): w412 s1 +2.3359375 px horizontal shift (v1.38 graph.js:460 keeps stale pre-font fitPlane width on 8 captures/state);
-// - A124(2): s2 200% text routing stubs on 12 desktop + 4 w412-fine captures/state (v1.38 routing.js emits 7/12 px stubs below its 16 px rule; w412-touch s2 stays 0 px);
+// - A124(2): s2 200% text routing stubs on 12 desktop captures/state (v1.38 routing.js emits 7/12 px stubs below its 16 px rule; w412-touch s2 stays 0 px); the 4 w412-fine s2 captures/state have their own pins (A344, A358, A359, A392, A397);
 // - A124(3) / A59(b): 2 DPR-1 default captures (w412-dpr1-s1.3, w412-touch-dpr1-s2) with 6 antialiased pixels on the 9x9 Working J3Status SVG under v1.38 div.usage-spec subpixel dy.
 const v138 = "#states .usage-spec[data-example=J3Graph] > .j3-stack > .j3-stack";
 const kit = "#pg-graph";
@@ -260,8 +260,8 @@ export default {
     },
     {
       "id": "a124-default-s2-w412-fine-edge-height",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 + A392 + A397 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left. Equal bytes in hosted runs 51566536988 and 51568046193",
+      "cause": "A124 + A344 + A392: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left",
       "removalTrigger": "permanent",
       "state": "default",
       "width": 412,
@@ -270,12 +270,12 @@ export default {
       "part": "edge",
       "property": "height",
       "v138": 168.13336181640625,
-      "kit": 148.73333740234375
+      "kit": 21.01666259765625
     },
     {
       "id": "a124-default-s2-w412-fine-edge-width",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 + A392 + A397 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left. Equal bytes in hosted runs 51566536988 and 51568046193",
+      "cause": "A124 + A344 + A392: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left",
       "removalTrigger": "permanent",
       "state": "default",
       "width": 412,
@@ -284,7 +284,7 @@ export default {
       "part": "edge",
       "property": "width",
       "v138": 52.541664123535156,
-      "kit": 52.54168701171875
+      "kit": 63.858306884765625
     },
     {
       "id": "a124-default-s2-w1024-fine-edge-height",
@@ -456,8 +456,8 @@ export default {
     },
     {
       "id": "a124-default-s2-w412-fine-pixels",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 + A392 + A397 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left. Equal bytes in hosted runs 51566536988 and 51568046193",
+      "cause": "A124 + A344 + A392: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left",
       "removalTrigger": "permanent",
       "state": "default",
       "width": 412,
@@ -468,29 +468,29 @@ export default {
           "v138Size": "370x731",
           "kitSize": "370x731",
           "v138Sha256": "24145df62471d0c666da1864c2ffb3c650dcbbfafeec2ca02e6a2c23bde03ce0",
-          "kitSha256": "105ca38587c7cc150680160875f34f81ee7838d58e49badb5538dd770f98f133",
-          "changed": 31210
+          "kitSha256": "8f78306d2cf32a146bb30220db6c7a9ca1bbd3fb769f2e091bf058efca90f242",
+          "changed": 33561
         },
         "w412-dpr1.25-s2": {
           "v138Size": "463x914",
           "kitSize": "463x914",
           "v138Sha256": "6cf6b9c2d0655446fac2b86b129256e4995627e3ebcbe6531681981d419da400",
-          "kitSha256": "f42df727c953edb4a8a956aed27bc30feae2c5015145d51d6a8f9eab5ec6092b",
-          "changed": 45300
+          "kitSha256": "511582e9b042262fa47970262f00128a8dc440f0173b7e1dfed8014e71f0c96b",
+          "changed": 48749
         },
         "w412-dpr1.5-s2": {
           "v138Size": "555x1097",
           "kitSize": "555x1097",
           "v138Sha256": "9c4b0823b5bb4d4300fcd27d5cde04473e9697d6d51a28322a1704598d0b02d6",
-          "kitSha256": "ad9940d96e674f681f62218e6fcd42d9417811baf2f9c5abfabe3409fc9fe47d",
-          "changed": 62323
+          "kitSha256": "cc52c47369408f2b2800f54a5b43b790ce9b15790011714caa822bb5c44c7542",
+          "changed": 67514
         },
         "w412-dpr2-s2": {
           "v138Size": "740x1462",
           "kitSize": "740x1462",
           "v138Sha256": "fd50f2f41e92357edcbf16fa3f9712be7381ad7eda17955c33a686bed1fbf9b6",
-          "kitSha256": "c5f0c02306108652b6ed3dcf887451ebdf2e7b370776f027561a30cd5f69b10b",
-          "changed": 106455
+          "kitSha256": "170fbd332d37835c4b6a7702ec24a4c0d99bb609715ae4fe8072bf7eee9fef03",
+          "changed": 114579
         }
       }
     },
@@ -616,8 +616,8 @@ export default {
     },
     {
       "id": "a124-edge-hot-s2-w412-fine-edge-height",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 + A392 + A397 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left. Equal bytes in hosted runs 51566536988 and 51568046193",
+      "cause": "A124 + A344 + A392: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left",
       "removalTrigger": "permanent",
       "state": "edge-hot",
       "width": 412,
@@ -626,12 +626,12 @@ export default {
       "part": "edge",
       "property": "height",
       "v138": 168.13336181640625,
-      "kit": 148.73333740234375
+      "kit": 21.01666259765625
     },
     {
       "id": "a124-edge-hot-s2-w412-fine-edge-width",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 + A392 + A397 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left. Equal bytes in hosted runs 51566536988 and 51568046193",
+      "cause": "A124 + A344 + A392: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left",
       "removalTrigger": "permanent",
       "state": "edge-hot",
       "width": 412,
@@ -640,7 +640,7 @@ export default {
       "part": "edge",
       "property": "width",
       "v138": 52.541664123535156,
-      "kit": 52.54168701171875
+      "kit": 63.858306884765625
     },
     {
       "id": "a124-edge-hot-s2-w1024-fine-edge-height",
@@ -812,8 +812,8 @@ export default {
     },
     {
       "id": "a124-edge-hot-s2-w412-fine-pixels",
-      "ruling": "Analyst A124 (permanent, A87(2) class): v1.38 routing.js A* pruning/fallbacks emit 7 px and 12 px stubs violating its own >=16 px final run rule at 200% text on 12 desktop + 4 w412-fine s2 captures per state (w412-touch s2 matches at 0 px)",
-      "cause": "A124: v1.38 routing.js emits stubs under its 16 px final run at 200% text",
+      "ruling": "Analyst A124 + A344 + A358 + A359 + A392 + A397 (permanent): v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left. Equal bytes in hosted runs 51566536988 and 51568046193",
+      "cause": "A124 + A344 + A392: v1.38 routes the lines differently at 412 px and 200 % text and leaves out the Review link, which the kit draws; the first line, which this test measures and highlights, is therefore another one; A392: the Review line keeps 6 px from its own frame, so its label sits further out and the drawing is centred about 5 px further left",
       "removalTrigger": "permanent",
       "state": "edge-hot",
       "width": 412,
@@ -824,29 +824,29 @@ export default {
           "v138Size": "370x731",
           "kitSize": "370x731",
           "v138Sha256": "e2756e65dc0b6368d476465ffa4a325732ce3bfb0d814f27ff38263c321d3d58",
-          "kitSha256": "5a60175ea5544f8037b3dd14776b0c16391c1826391eee3a93f38b861b37f08f",
-          "changed": 92279
+          "kitSha256": "f009c26c2e2e197a96c8898682e07c3425186b448374e74e9b17fad9ad2efb14",
+          "changed": 110913
         },
         "w412-dpr1.25-s2": {
           "v138Size": "463x914",
           "kitSize": "463x914",
           "v138Sha256": "93f9fd41c4b00d0a79d5b369cd7e458780683dcb67cda05c36298621b251cb41",
-          "kitSha256": "4aa5f6fcf6a20a70a31ddf2fbd79fee7da35edd027ef03e8493090461862d249",
-          "changed": 140532
+          "kitSha256": "c20d58cd1db536dc82debe0c47e302de51f776d7db25ecbb9b131ecf7340e5c5",
+          "changed": 170683
         },
         "w412-dpr1.5-s2": {
           "v138Size": "555x1097",
           "kitSize": "555x1097",
           "v138Sha256": "4b5e3d47fc44efa27fe55ea35d6261b5bf04b84454314f8f490fe2a25f36b1d1",
-          "kitSha256": "0c05dd8d892978e8669e912d744189f400c56843bbc8a12e71812d64b31486f3",
-          "changed": 201963
+          "kitSha256": "9c7e90741a6268d0a106e9bd08aec71f872b9823a1f144814d8b229eb0d7ed22",
+          "changed": 245230
         },
         "w412-dpr2-s2": {
           "v138Size": "740x1462",
           "kitSize": "740x1462",
           "v138Sha256": "d3e2531ddea6cdf685c80d89e6edcd96616c9867472b89ddb7eba3530b2ecc3b",
-          "kitSha256": "ddc8c77252d83165ae1810cc44d197d7c4dd0c124709942d6d2f9e9de89b094c",
-          "changed": 356339
+          "kitSha256": "f84fdb88627b08993d312a581e036790b3a5203bbeb2e8d4d6b08cc56e583f8d",
+          "changed": 432223
         }
       }
     },

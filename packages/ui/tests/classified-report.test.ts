@@ -254,6 +254,54 @@ describe("classified-report.mjs (A91(2) / A99)", () => {
     }
   });
 
+  it("counts captures on profiles a state does not apply to apart (A191), and refuses one that claims a result", async () => {
+    const mod = await import(/* @vite-ignore */ pathToFileURL(scriptPath).href);
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "j3-classified-pointer-"));
+    const classify = (edit: Record<string, unknown> = {}) => {
+      const summary = JSON.parse(readFileSync(path.join(sampleReportDir, "j3sample/summary.json"), "utf8"));
+      summary.captures.push({
+        state: "tap", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 },
+        unexpected: [], allowed: [], rasterOnly: false, pass: false, status: "not applicable",
+        notApplicable: { only: "touch", ruling: "A191" }, ...edit,
+      });
+      const zip = path.join(tmp, "pointer.zip");
+      writeFileSync(zip, buildZip([
+        { name: "parity-report.json", data: readFileSync(path.join(sampleReportDir, "parity-report.json")) },
+        { name: "allowances.json", data: readFileSync(path.join(sampleReportDir, "allowances.json")) },
+        { name: "j3sample/summary.json", data: JSON.stringify(summary) },
+      ]));
+      return mod.classifyParityReports({ component: "j3sample", reports: [zip], exclusionsPath: sampleExclusionsPath });
+    };
+    try {
+      const plain = mod.classifyParityReports({ component: "j3sample", reports: [sampleReportDir], exclusionsPath: sampleExclusionsPath });
+      expect(plain.notApplicable).toBe(0);
+      expect(mod.formatMarkdownReport(plain)).not.toContain("Not applicable");
+      const result = classify();
+      expect(result.ok).toBe(true);
+      expect(result.notApplicable).toBe(1);
+      expect(result.statusCounts).toEqual(plain.statusCounts);
+      expect(result.passingCount).toBe(plain.passingCount);
+      expect(result.rawFailures).toBe(plain.rawFailures);
+      expect(mod.formatMarkdownReport(result)).toMatch(/\*\*Not applicable .*A191.*:\*\* 1/);
+      for (const edit of [
+        { pass: true }, { rasterOnly: true }, { status: "pass", pass: true }, { status: "raster-only" }, { notApplicable: undefined },
+        { notApplicable: { only: "touch" } }, { notApplicable: { only: "fine", ruling: "A191" } }, { pixels: { changed: 4 } },
+        // Everything the tool itself calls a comparison result.
+        { rectsAllowed: true }, { record: { kit: {} } }, { record: { v138: {} } }, { rectDeltas: [{}] }, { allowed: [{}] },
+        { shiftAttempts: [{}] }, { shifted: { dx: 1 } }, { pixels: { changed: 0, kitSha256: "a" } },
+        { error: "failed" }, { differences: [{ part: "root", property: "color", v138: "a", kit: "b" }] },
+      ]) {
+        const bad = classify(edit);
+        expect(bad.ok, JSON.stringify(edit)).toBe(false);
+        expect(bad.notApplicable).toBe(0);
+        expect(bad.passingCount).toBe(plain.passingCount);
+        expect(bad.manifestErrors.some((e: string) => /not applicable/.test(e))).toBe(true);
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it("carries runner-level summary.problems, stale allowances, and unexplained runner failures into verdict and report while keeping A91 scoped exclusions", async () => {
     const mod = await import(/* @vite-ignore */ pathToFileURL(scriptPath).href);
 

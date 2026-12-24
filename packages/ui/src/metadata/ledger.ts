@@ -29,6 +29,7 @@ export interface J3LedgerItem {
   status?: J3LedgerStatus;
   statusLabel?: string;
   evidence?: string;
+  /** Address of the evidence. A plain click opens it unless the app listens to `evidence`; a refused address counts as none. */
   evidenceHref?: string;
   initials?: string;
   avatar?: boolean | string;

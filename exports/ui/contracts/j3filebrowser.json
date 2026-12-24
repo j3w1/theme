@@ -13,145 +13,176 @@
     "props": {
       "items": {
         "type": "readonly J3TreeItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "modelValue": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "expanded": {
         "type": "readonly (string | number)[]",
-        "required": false
+        "required": false,
+        "description": "Parent value for expanded."
       },
       "places": {
         "type": "readonly J3FileBrowserPlace[]",
-        "required": false
+        "required": false,
+        "description": "Navigation destinations."
       },
       "treeLabel": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Heading above the tree in the classic layout."
       },
       "footer": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Content below the main body."
       },
       "explorer": {
         "type": "boolean",
         "required": false,
+        "description": "The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar.",
         "default": false
       },
       "tabs": {
         "type": "readonly J3FileBrowserTab[]",
-        "required": false
+        "required": false,
+        "description": "Destinations shown in the tab strip."
       },
       "path": {
         "type": "readonly J3FileBrowserPathSegment[]",
-        "required": false
+        "required": false,
+        "description": "Current location in the hierarchy."
       },
       "rows": {
         "type": "readonly J3FileBrowserRow[]",
-        "required": false
+        "required": false,
+        "description": "Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip)."
       },
       "selected": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Current selection."
       },
       "pinned": {
         "type": "readonly J3FileBrowserPlace[]",
-        "required": false
+        "required": false,
+        "description": "Pinned folders listed in the Explorer navigation pane."
       },
       "total": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Total number of items or units."
       },
       "clipboard": {
         "type": "boolean",
         "required": false,
+        "description": "Enable the Explorer Paste command.",
         "default": false
       },
       "canBack": {
         "type": "boolean",
         "required": false,
+        "description": "Enable the Explorer Back button. The default is true.",
         "default": true
       },
       "canForward": {
         "type": "boolean",
         "required": false,
+        "description": "Enable the Explorer Forward button. The default is false.",
         "default": false
       },
       "canUp": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Enable Up and Backspace to the parent folder. By default this follows the path length."
       },
       "currentPlace": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Label or id of the place marked as current in the Explorer navigation pane."
       },
       "stack": {
         "type": "boolean",
         "required": false,
+        "description": "Stack the classic tree and detail panes on narrow screens. The default is true.",
         "default": true
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "detail": {
         "props": [
           "scope: { id: string | number | undefined }"
-        ]
+        ],
+        "description": "Detail pane beside the classic tree. Receives the selected id."
       },
       "bar": {
-        "props": []
+        "props": [],
+        "description": "Provide custom bar content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:expanded": {
         "payload": [
           "keys: Array<string | number>"
-        ]
+        ],
+        "description": "Write the new value to expanded."
       },
       "open": {
         "payload": [
           "item: J3TreeItem | J3FileBrowserRow"
-        ]
+        ],
+        "description": "Fires when the user requests open."
       },
       "place": {
         "payload": [
           "place: J3FileBrowserPlace"
-        ]
+        ],
+        "description": "Fires when the user requests place."
       },
       "update:selected": {
         "payload": [
           "id: string | number"
-        ]
+        ],
+        "description": "Write the new value to selected."
       },
       "command": {
         "payload": [
           "name: string"
-        ]
+        ],
+        "description": "Fires when the user requests command."
       },
       "navigate": {
         "payload": [
           "target: J3FileBrowserPathSegment"
-        ]
+        ],
+        "description": "Fires when the user requests navigate."
       },
       "tab": {
         "payload": [
           "tab: J3FileBrowserTab"
-        ]
+        ],
+        "description": "Fires when the user requests tab."
       },
       "close-tab": {
         "payload": [
           "tab: J3FileBrowserTab"
-        ]
+        ],
+        "description": "Emits the Explorer tab whose Close button was pressed."
       }
     },
     "methods": {},
@@ -167,7 +198,7 @@
       "--color-v5-hover",
       "--color-v5-line",
       "--color-v5-muted",
-      "--color-v5-select",
+      "--color-v5-subtle",
       "--color-v5-text",
       "--font-weight-bold",
       "--font-weight-regular",
@@ -176,6 +207,7 @@
       "--v5-size-hair",
       "--v5-size-space-10",
       "--v5-size-space-12",
+      "--v5-size-space-16",
       "--v5-size-space-2",
       "--v5-size-space-4",
       "--v5-size-space-6",
@@ -196,6 +228,15 @@
         "Don’t hide file sizes or omit keyboard Backspace navigation to parent folders."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Address bar** tracks the current folder.",
+        "**Commands** act on the selection.",
+        "**Details view** shows sortable file metadata."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Grid view with selection summary footer",
     "states": [
       "Selected row",
       "Empty folder"
@@ -203,11 +244,20 @@
     "related": [
       "j3documentgallery",
       "j3documentcard",
-      "j3thumbnail"
+      "j3thumbnail",
+      "j3documentviewer",
+      "j3imageviewer",
+      "j3lightbox",
+      "j3sheetviewer",
+      "j3textviewer"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "In classic mode, Tab moves through any pinned place buttons, the J3Tree folder stop (arrow keys navigate and expand/collapse branches, Enter opens), and the J3Splitter divider. In explorer mode, Tab moves through window tabs (ArrowLeft/ArrowRight/Home/End switch tabs; Close buttons sit beside each tab outside role tab), Back/Forward/Up/Refresh buttons, scrollable clickable breadcrumb segments, the Commands toolbar (roving tabindex with ArrowLeft/ArrowRight/Home/End across enabled commands and J3Menu triggers), navigation pane places and folders, sortable column headers and keyboard-operable column resize separators (ArrowLeft/ArrowRight resize, Home resets, Escape cancels pointer drag), collapsible date groups, and the active file row (roving tabindex with ArrowUp/ArrowDown/Home/End across visible rows, Space selects, Enter selects and opens); pressing Backspace navigates up when parent navigation is available.",
-    "accessibility": "Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current=\"location\" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with color.v5.select current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.",
+    "accessibility": "Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initial split, stacking on narrow screens, optional Pinned places list, treeLabel, bar slot, detail slot with J3EmptyState fallback, and polite status footer) and Windows 11-style Explorer mode (explorer true) with a tablist linked by aria-controls to its tabpanel plus sibling Close and New tab buttons, Back/Forward/Up/Refresh controls governed by canBack/canForward/canUp with themed J3Tooltip hints (no native title attributes), horizontally scrollable Address breadcrumbs (aria-current=\"location\" on the current segment), a composite role toolbar with tertiary J3Menu triggers (New, Sort, View) and selection/clipboard-gated actions (Cut, Copy, Paste, Rename, Share, Delete), a responsive Navigation pane hidden at 720 px and below (Locations with a bold color.v5.hover current highlight, Folders J3Tree, and Pinned items), a role grid details view with sortable aria-sort columns (deterministic locale sorting for dates and sizes), pointer-capture and keyboard-operable column separators (Escape cancels pointer drag), collapsible date groups inside valid role row/rowheader wrappers with live aria-rowcount and aria-rowindex, D-079/D-080 selected rows (color.v5.explorer-selected fill and color.v5.explorer-selected-border frame, with forced-colours Highlight/HighlightText mapping), and a status bar. Container queries hide the navigation pane at 720 px and hide the Type column and resize handles at 480 px while preserving usable Name track width at 200 % text scaling. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3filebrowser/",
     "markdownUrl": "https://j3w1.github.io/theme/components/j3filebrowser.md"
   }

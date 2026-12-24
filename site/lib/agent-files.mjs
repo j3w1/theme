@@ -12,7 +12,8 @@ const D1_COMPONENTS_JSON = path.join(repoRoot, "exports/ui/components.json");
 const D1_COMPONENTS_DIR = path.join(repoRoot, "exports/ui/components");
 const UI_PACKAGE_JSON = path.join(repoRoot, "packages/ui/package.json");
 const DEFAULT_DIST_DIR = path.join(repoRoot, "dist");
-const DEFAULT_THEME_DIR = path.join(repoRoot, "site/.vitepress/theme");
+/** The site's theme and the page frame it takes from the package. */
+const THEME_DIRS = ["site/.vitepress/theme", "packages/ui/src/docs"].map((dir) => path.join(repoRoot, dir));
 
 const SECTION_RULE = "=".repeat(80);
 const EXTERNAL_SCHEME_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
@@ -259,7 +260,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
   const d1ComponentsDir = inputs.d1ComponentsDir ? path.resolve(String(inputs.d1ComponentsDir)) : D1_COMPONENTS_DIR;
   const d1ComponentsJson = inputs.d1ComponentsJson ? path.resolve(String(inputs.d1ComponentsJson)) : D1_COMPONENTS_JSON;
   const details = await buildDetailedRoutes(inputs);
-  const { version, packageName, siteBase, siteUrl, pageText, shippedIds, portEntries, orderedRoutes } = details;
+  const { version, packageName, siteBase, siteUrl, pageText, shippedIds, portEntries, galleryEntries, orderedRoutes } = details;
   const rawComponentsJson = inputs.componentsExport
     ? stableJson(inputs.componentsExport)
     : await fs.readFile(d1ComponentsJson, "utf8");
@@ -294,7 +295,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
       }
       body = normalizeD1ComponentMarkdown(rawComponentDoc, version);
     } else {
-      const rawPageMarkdown = renderRouteMarkdown(route, { pageText, portEntries, shippedIds });
+      const rawPageMarkdown = renderRouteMarkdown(route, { pageText, portEntries, galleryEntries, shippedIds });
       body = normalizePlaceholderTwinMarkdown(rawPageMarkdown, {
         siteUrl,
         packageName,
@@ -1123,7 +1124,7 @@ function scanMarkdownWithInheritedD1(
       for (const finding of unitFindings) {
         const clampedLine = Math.min(unitMaxLine, Math.max(unitStartLine, finding.line));
         seenSectionRules.add(finding.rule);
-        if (inherited) {
+        if (inherited && finding.rule !== HIDDEN_RULE) {
           recordInheritedWarning({
             file: relFile,
             line: clampedLine,
@@ -1157,7 +1158,7 @@ function scanMarkdownWithInheritedD1(
     const wholeBodyInherited = isBlockInherited([0, bodyLines.length], bodyLines, isInheritedLine);
     for (const finding of fullFindings) {
       if (seenSectionRules.has(finding.rule)) continue;
-      if (wholeBodyInherited) {
+      if (wholeBodyInherited && finding.rule !== HIDDEN_RULE) {
         recordInheritedWarning({
           file: relFile,
           line: bodyStartLine,
@@ -1196,6 +1197,9 @@ function lineForChunkOffset(chunks, offset) {
   return chunks[0]?.startLine ?? 1;
 }
 
+/* Always an error, also in text taken over from the component sources. */
+const HIDDEN_RULE = "normative-in-details";
+
 function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   const doc = parse(html, { sourceCodeLocationInfo: true });
   /** @type {Array<{ text: string, chunks: Array<{ text: string, startLine: number }> }>} */
@@ -1205,6 +1209,20 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   let badgeNewClassLine = null;
   let dataNewAttrLine = null;
   let badgeNewSemanticLine = null;
+  let hiddenInDetails = null;
+
+  /* Headings and tables carry the rules, so none may sit inside <details>.
+     Only the outer box's own <summary> is visible while it is closed. */
+  const findHidden = (node, visible) => {
+    if (node === visible) return null;
+    if (/^(?:h[1-6]|table)$/.test(node.tagName ?? "")) return node;
+    if (node.tagName && /^(?:heading|table|grid)$/i.test((attribute(node, "role") ?? "").trim())) return node;
+    for (const child of node.childNodes ?? []) {
+      const found = findHidden(child, visible);
+      if (found) return found;
+    }
+    return null;
+  };
 
   const flushSegment = () => {
     if (currentChunks.length > 0) {
@@ -1242,6 +1260,10 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
       }
       if (!isInline) {
         flushSegment();
+      }
+
+      if (node.tagName === "details") {
+        hiddenInDetails ??= findHidden(node, (node.childNodes ?? []).find((child) => child.tagName === "summary"));
       }
 
       const classAttr = attribute(node, "class") ?? "";
@@ -1300,6 +1322,14 @@ function inspectHtmlForLint(relFile, html, errors, baseLine = 1) {
   visit(doc);
   flushSegment();
 
+  if (hiddenInDetails !== null) {
+    errors.push({
+      file: relFile,
+      line: nodeLine(hiddenInDetails, baseLine),
+      rule: HIDDEN_RULE,
+      message: `A <${hiddenInDetails.tagName}> sits inside <details>; headings and tables must stay visible`,
+    });
+  }
   if (badgeNewClassLine !== null) {
     errors.push({
       file: relFile,
@@ -1438,14 +1468,14 @@ function extractVueStyleBlocks(vueSource) {
 }
 
 /**
- * Scan all built HTML, Markdown twins, llms.txt/llms-full.txt, and site/.vitepress/theme/*
+ * Scan all built HTML, Markdown twins, llms.txt/llms-full.txt, and the theme's own sources
  * for banned or stale content (content.current-only).
  * @param {string} [distDir]
  * @param {{ themeDir?: string }} [options]
  */
 export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   const resolvedDist = path.resolve(distDir);
-  const resolvedThemeDir = path.resolve(options.themeDir ?? DEFAULT_THEME_DIR);
+  const themeDirs = options.themeDir ? [path.resolve(options.themeDir)] : THEME_DIRS;
   const errors = [];
   // Removal trigger: scrub ui-metadata.mjs and bump theme.json to 5.0.0 at Job F (Job F release gate fails while inheritedD1Warnings.length > 0).
   const inheritedD1Warnings = [];
@@ -1540,57 +1570,59 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   }
 
   let themeFilesScanned = 0;
-  let themeWalk = null;
-  try {
-    themeWalk = await walkDirectory(resolvedThemeDir);
-  } catch (error) {
-    errors.push({
-      file: resolvedThemeDir,
-      line: 1,
-      rule: "missing-theme-dir",
-      message: `VitePress theme directory could not be read: ${error.message}`,
-    });
-  }
-
-  if (themeWalk) {
-    for (const relSymlink of themeWalk.symlinks) {
-      errors.push({
-        file: toPosix(path.relative(repoRoot, path.join(resolvedThemeDir, relSymlink))),
-        line: 1,
-        rule: "symlink-entry",
-        message: `Symbolic link is not allowed in VitePress theme directory: ${relSymlink}`,
-      });
-    }
-    const styleSources = themeWalk.files.filter((rel) => rel.endsWith(".css") || rel.endsWith(".vue"));
-    if (styleSources.length === 0) {
+  for (const resolvedThemeDir of themeDirs) {
+    let themeWalk = null;
+    try {
+      themeWalk = await walkDirectory(resolvedThemeDir);
+    } catch (error) {
       errors.push({
         file: resolvedThemeDir,
         line: 1,
-        rule: "empty-theme-dir",
-        message: `No .css or .vue files found in VitePress theme directory: ${resolvedThemeDir}`,
+        rule: "missing-theme-dir",
+        message: `VitePress theme directory could not be read: ${error.message}`,
       });
     }
-    for (const rel of styleSources) {
-      themeFilesScanned += 1;
-      const full = path.join(resolvedThemeDir, rel);
-      const displayFile = toPosix(path.relative(repoRoot, full));
-      let text;
-      try {
-        text = await fs.readFile(full, "utf8");
-      } catch (error) {
+
+    if (themeWalk) {
+      for (const relSymlink of themeWalk.symlinks) {
         errors.push({
-          file: displayFile,
+          file: toPosix(path.relative(repoRoot, path.join(resolvedThemeDir, relSymlink))),
           line: 1,
-          rule: "read-error",
-          message: `Failed to read VitePress theme file ${displayFile}: ${error.message}`,
+          rule: "symlink-entry",
+          message: `Symbolic link is not allowed in VitePress theme directory: ${relSymlink}`,
         });
-        continue;
       }
-      if (rel.endsWith(".css")) {
-        lintCssBlockForColourLiterals(text, displayFile, errors, 1);
-      } else if (rel.endsWith(".vue")) {
-        for (const block of extractVueStyleBlocks(text)) {
-          lintCssBlockForColourLiterals(block.css, displayFile, errors, block.baseLine);
+      const styleSources = themeWalk.files.filter((rel) => rel.endsWith(".css") || rel.endsWith(".vue"));
+      if (styleSources.length === 0) {
+        errors.push({
+          file: resolvedThemeDir,
+          line: 1,
+          rule: "empty-theme-dir",
+          message: `No .css or .vue files found in VitePress theme directory: ${resolvedThemeDir}`,
+        });
+      }
+      for (const rel of styleSources) {
+        themeFilesScanned += 1;
+        const full = path.join(resolvedThemeDir, rel);
+        const displayFile = toPosix(path.relative(repoRoot, full));
+        let text;
+        try {
+          text = await fs.readFile(full, "utf8");
+        } catch (error) {
+          errors.push({
+            file: displayFile,
+            line: 1,
+            rule: "read-error",
+            message: `Failed to read VitePress theme file ${displayFile}: ${error.message}`,
+          });
+          continue;
+        }
+        if (rel.endsWith(".css")) {
+          lintCssBlockForColourLiterals(text, displayFile, errors, 1);
+        } else if (rel.endsWith(".vue")) {
+          for (const block of extractVueStyleBlocks(text)) {
+            lintCssBlockForColourLiterals(block.css, displayFile, errors, block.baseLine);
+          }
         }
       }
     }

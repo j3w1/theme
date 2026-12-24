@@ -36,6 +36,11 @@ The model starts at one. First and last boundaries disable the corresponding act
 
 Load more appends the next page without replacing earlier rows.
 
+### Anatomy
+
+1. **Page** numbers show the current page on a wine fill.
+2. **Previous** and next actions disable at the limits.
+
 ## States
 
 - At first page (Prev 38%)
@@ -57,17 +62,17 @@ Renders a nav landmark (aria-label "Pagination" by default, or custom aria-label
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `number` | No | `1` |
-| `pages` | `number` | No | `1` |
-| `more` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | `1` | Parent value for modelValue. |
+| `pages` | `number` | No | `1` | Available pages or total page count. |
+| `more` | `boolean` | No | `false` | Show one Show more button instead of page numbers. On touch the button is always shown, as Load more. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `page: number` |
-| `more` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `page: number` | Write the new value to modelValue. |
+| `more` | — | Emits the request for the next page. |
 
 ## Tokens
 
@@ -93,6 +98,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

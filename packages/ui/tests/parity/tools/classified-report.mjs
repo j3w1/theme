@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
+import { hasComparison } from "../../../../../scripts/tooling/parity-capture.mjs";
 
 export const PARITY_STATUSES = Object.freeze([
   "pass",
@@ -188,6 +189,16 @@ function matchesScope(capture, scope) {
   return true;
 }
 
+/** Why a capture the tool reports as not applicable (A191) is not one, or null. */
+function notApplicableProblem(capture) {
+  const limit = capture.notApplicable;
+  if (capture.status !== "not applicable" || !limit) return "status and notApplicable disagree";
+  if (!["touch", "fine"].includes(limit.only) || !/\bA\d+/.test(String(limit.ruling ?? ""))) return "needs only (touch or fine) and its Analyst ruling";
+  if ((capture.profile?.touch ? "touch" : "fine") === limit.only) return "names a profile its state applies to";
+  if (capture.error || hasComparison(capture)) return "carries a comparison result";
+  return null;
+}
+
 function validateExclusionsManifest(manifest, component) {
   const errors = [];
   if (!manifest || typeof manifest !== "object") {
@@ -345,6 +356,7 @@ export function classifyParityReports({
   let totalCaptures = 0;
   let rawPasses = 0;
   let rawFailures = 0;
+  let notApplicable = 0;
 
   const bumpBucket = (map, key, meta) => {
     const existing = map.get(key);
@@ -405,6 +417,14 @@ export function classifyParityReports({
           continue;
         }
         seenKeys.set(key, rep.source);
+
+        // 0. Profiles the state does not apply to (A191): their own count, neither a pass nor an exclusion.
+        if (capture.status === "not applicable" || capture.notApplicable) {
+          const problem = notApplicableProblem(capture);
+          if (problem) manifestErrors.push(`Capture "${key}" is reported as not applicable but ${problem}.`);
+          else notApplicable += 1;
+          continue;
+        }
 
         // 1. Tool-reported notComparable (A32.4 / A25.3(b))
         if (capture.notComparable) {
@@ -610,6 +630,7 @@ export function classifyParityReports({
     totalCaptures,
     rawPasses,
     rawFailures,
+    notApplicable,
     passingCount,
     nonPassingTotal,
     statusCounts,
@@ -646,6 +667,7 @@ export function formatMarkdownReport(result) {
   lines.push(`- **Captures inspected:** ${result.totalCaptures} (raw passes: ${result.rawPasses}, raw failures: ${result.rawFailures})`);
   lines.push(`- **Passing total (ONLY \`pass\` + \`raster-only\`):** ${result.passingCount} (\`pass\`: ${result.statusCounts.pass}, \`raster-only\`: ${result.statusCounts["raster-only"]})`);
   lines.push(`- **Listed apart (never counted as passing):** ${result.nonPassingTotal}`);
+  if (result.notApplicable) lines.push(`- **Not applicable (other pointer type, A191; never captured):** ${result.notApplicable}`);
   if ((result.runnerProblems?.length ?? 0) > 0) {
     lines.push(`- **Runner problems:** ${result.runnerProblems.length}`);
   }

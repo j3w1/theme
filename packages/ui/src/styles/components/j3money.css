@@ -71,8 +71,58 @@
     overflow-x: auto;
     overflow-y: hidden;
   }
+  /* Analyst A301 (issue 734): the kit bar would lie on the digits, so an amount wider than its place keeps the browser's
+     bar, thin and in the bar's colour, as in v1.38. Forced colours keep the system bar. */
+  @media (forced-colors: none) {
+    .j3-money > .j3-money-val {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-v5-thumb-indicator) transparent;
+    }
+  }
+  /* The scroll box clips the first character's edge too. --j3-money-start-room (0 by default) gives it that much room outside the
+     start edge, without moving anything. Safe only in a container with at least that much space before the amount and no reversed
+     direction; elsewhere the room would make the parent scroll (issue 580, Analyst A209). */
+  .j3-money > .j3-money-val:not(.j3-money-val--masked) {
+    display: inline-flex;
+    margin-inline-start: calc(-1 * var(--j3-money-start-room, 0px));
+    /* The first term keeps the box at 0 when its column has shrunk to nothing. */
+    max-width: min(100% * 99, 100% + var(--j3-money-start-room, 0px));
+  }
+  .j3-money > .j3-money-val:not(.j3-money-val--masked)::before {
+    flex: none;
+    align-self: flex-start;
+    width: var(--j3-money-start-room, 0px);
+    content: "";
+  }
+  /* The scroll box clips the last digit's edge. Where a unit code or note follows, an elastic 1 px of the gap keeps it visible
+     without moving anything; it gives way when the column is only as wide as the digits (issue 549). With nothing after the
+     amount, that pixel would overflow the parent. */
+  .j3-money > .j3-money-val:not(:last-child, .j3-money-val--masked) {
+    display: inline-flex;
+    margin-inline-end: -1px;
+  }
+  .j3-money > .j3-money-val:not(:last-child, .j3-money-val--masked)::after {
+    flex: 0 1 1px;
+    align-self: flex-start;
+    width: 1px;
+    min-width: 0;
+    content: "";
+  }
+  /* The same opt-in room for the end edge of an amount with nothing after it, under the same conditions: --j3-money-end-room
+     (issue 598, Analyst A223). With either room on, text at zoom 1.25 and 1.5 can move by one device pixel (Analyst A242). */
+  .j3-money > .j3-money-val:last-child:not(.j3-money-val--masked) {
+    margin-inline-end: calc(-1 * var(--j3-money-end-room, 0px));
+    max-width: min(100% * 99, 100% + var(--j3-money-start-room, 0px) + var(--j3-money-end-room, 0px));
+  }
+  .j3-money > .j3-money-val:last-child:not(.j3-money-val--masked)::after {
+    flex: none;
+    align-self: flex-start;
+    width: var(--j3-money-end-room, 0px);
+    content: "";
+  }
   .j3-money > .j3-money-val > .j3-money-num {
     grid-area: 1 / 1;
+    flex: none;
     display: inline-flex;
     align-items: baseline;
     flex-wrap: nowrap;

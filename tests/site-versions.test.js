@@ -41,7 +41,7 @@ async function createSimulatedRelease(releaseDir, version, routes, { base = "/th
   await fs.mkdir(path.join(releaseDir, "assets"), { recursive: true });
   await fs.writeFile(
     path.join(releaseDir, "assets", `theme-${version}.css`),
-    `:root { --release-css: "${version}"; color: var(--color-text-default); }\n`,
+    `:root { --release-css: "${version}"; color: var(--color-v5-text); }\n`,
     "utf8",
   );
   if (releaseTokensCss !== null) {
@@ -264,7 +264,7 @@ test("two-release lifecycle: immutable store, promote 5.1.0, missing-page fallba
     assert.doesNotMatch(html, LITERAL_COLOR_RE, "missing-page HTML must contain zero literal colours");
     assert.doesNotMatch(html, /81\.25%/, "missing-page HTML must not set 81.25% root font-size");
     assert.doesNotMatch(html, /\bdashed\b/i, "focus outline must be solid, never dashed");
-    assert.match(html, /outline:\s*1px\s+solid\s+var\(--color-interaction-focus-ring\)/);
+    assert.match(html, /outline:\s*1px\s+solid\s+var\(--color-v5-focus\)/);
 
     const doc = parse(html);
     let mainTabindex = null;
@@ -1623,7 +1623,7 @@ test("a6.8: CSS @import validates /theme/ mount rules and rewrites on-mount @imp
   // 2. On-mount @import forms must be rewritten to /theme/v/5.0.0/ in pinned copies (and preserved in current)
   const goodDir = path.join(scratch, "good-5.0.0");
   await createSimulatedRelease(goodDir, "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home" }]);
-  await fs.writeFile(path.join(goodDir, "assets/extra.css"), ".extra { color: var(--color-text-default); }\n", "utf8");
+  await fs.writeFile(path.join(goodDir, "assets/extra.css"), ".extra { color: var(--color-v5-text); }\n", "utf8");
   const cssInput = [
     '@import "/theme/assets/extra.css";',
     "@import '/theme/assets/extra.css' screen;",

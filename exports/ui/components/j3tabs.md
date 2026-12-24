@@ -32,6 +32,10 @@ const items = [
 
 Arrow keys move between enabled tabs. Preserve the selected key when counts change.
 
+### Styling hooks
+
+Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.
+
 ### Do and don't
 
 - Do: Keep tab labels to 1–2 words and keep the active tab scrolled in view.
@@ -40,6 +44,12 @@ Arrow keys move between enabled tabs. Preserve the selected key when counts chan
 ### On phones
 
 Swipe the tab strip sideways. The edge cue indicates more destinations.
+
+### Anatomy
+
+1. **Labels** identify the views.
+2. **Underline** marks the active view.
+3. **Strip** scrolls horizontally when the tabs need more room.
 
 ## States
 
@@ -62,22 +72,22 @@ A horizontal single-row tablist inside an embedded J3ScrollArea (named by label,
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `items` | `readonly J3TabsItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3TabsItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3TabsItem; active: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3TabsItem; active: boolean }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3TabsItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3TabsItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -91,6 +101,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-hover`
 - `--color-v5-muted`
 - `--color-v5-text`
+- `--j3-tabs-tab-padding-x`
 - `--v5-motion-motion`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
@@ -107,6 +118,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
 - [J3Toolbar](https://j3w1.github.io/theme/components/j3toolbar/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

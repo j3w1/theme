@@ -11,46 +11,34 @@ Browse, filter and multi-select hundreds of documents in grid or list view using
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3DocumentGallery, type J3DocumentCardView, type J3DocumentGalleryItem } from "@j3w1/ui";
+import { J3DocumentGallery, type J3DocumentGalleryItem, type J3DocumentCardView } from "@j3w1/ui";
+import photo from "./assets/carton-photo.svg";
+import pdf from "./assets/document-pdf.svg";
+import receipt from "./assets/document-receipt.svg";
+import sheet from "./assets/document-sheet.svg";
+import text from "./assets/document-text.svg";
+
+const documents: readonly J3DocumentGalleryItem[] = [
+  { id: "doc-w12", type: "PDF", kind: "wire", title: "W12 · SWIFT transfer acknowledgment", parties: "Alderstone Sample Bank · Bramblequay Freight Ltd", date: "Dec 14", account: "•••• 4812", amount: 18400, currency: "USD", status: "ok", statusLabel: "Matched · R12", thumb: pdf, redacted: true, version: "v1", pages: 3 },
+  { id: "doc-r12", type: "PNG", kind: "receipt", title: "R12 · Incoming bank credit slip", parties: "Coralbay Sample Bank · Bramblequay Freight Ltd", date: "Dec 14", account: "•••• 9034", amount: 18400, currency: "USD", status: "ok", statusLabel: "Linked to W12", thumb: receipt, redacted: true, version: "v1" },
+  { id: "doc-w15", type: "PDF", kind: "wire", title: "W15 · Customs prepayment debit advice", parties: "Alderstone Sample Bank · Larkspur Port Clearing", date: "Dec 14", account: "•••• 4812", amount: 9200, currency: "USD", status: "waiting", statusLabel: "Awaiting receipt", thumb: pdf, redacted: true, version: "v1", pages: 2 },
+  { id: "doc-st2", type: "JPG", kind: "statement", title: "Bramblequay settlement statement (rev 2)", parties: "M. Soto · Bramblequay · Case HL-2026-14", date: "Dec 13", account: "•••• 4812", amount: 64200, currency: "USD", status: "ok", statusLabel: "Consistent · 4 wires", thumb: receipt, redacted: true, version: "v2" },
+  { id: "doc-st1", type: "PNG", kind: "statement", title: "Bramblequay settlement statement (rev 1)", parties: "M. Soto · Bramblequay · Case HL-2026-14", date: "Dec 11", account: "•••• 4812", amount: 63800, currency: "USD", status: "idle", statusLabel: "Superseded by rev 2", supersededBy: "rev 2 (doc-st2)", thumb: receipt, redacted: true, version: "v1" },
+  { id: "doc-xl1", type: "XLSX", kind: "sheet", title: "December container goods workbook", parties: "Tallowbox Packaging Co · Case HL-2026-14", date: "Dec 13", account: "•••• 7710", amount: 226350, currency: "CNY", status: "ok", statusLabel: "Goods base confirmed", thumb: sheet, redacted: true, version: "v1" },
+  { id: "doc-tx1", type: "TEXT", kind: "note", title: "Supplier payment instruction · Tallowbox", parties: "Tallowbox Packaging Co · R. Chen", date: "Dec 12", account: "•••• 7710", amount: 4320.5, currency: "USD", status: "warning", statusLabel: "Partial · $25 fee", thumb: text, redacted: true, version: "v1" },
+  { id: "doc-im1", type: "JPG", kind: "photo", title: "Carton lot HL-14 warehouse intake photo", parties: "North Pier Logistics · Bay 4", date: "Dec 14", account: "•••• 4812", amount: 0, currency: "USD", status: "ok", statusLabel: "42 cartons verified", thumb: photo, redacted: false, version: "v1" },
+];
 
 const selected = ref<string[]>(["doc-w12"]);
 const view = ref<J3DocumentCardView>("grid");
-const items: readonly J3DocumentGalleryItem[] = [
-  {
-    id: "doc-w12",
-    type: "PDF",
-    title: "W12 · SWIFT transfer acknowledgment",
-    parties: "Alderstone Sample Bank · Bramblequay Freight Ltd",
-    date: "Dec 14",
-    account: "•••• 4812",
-    amount: 18400,
-    currency: "USD",
-    status: "ok",
-    statusLabel: "Matched · R12",
-    redacted: true,
-  },
-  {
-    id: "doc-w15",
-    type: "PDF",
-    title: "W15 · Customs prepayment debit advice",
-    parties: "Alderstone Sample Bank · Larkspur Port Clearing",
-    date: "Dec 14",
-    account: "•••• 4812",
-    amount: 9200,
-    currency: "USD",
-    status: "waiting",
-    statusLabel: "Awaiting receipt",
-    redacted: true,
-  },
-];
 </script>
 
 <template>
   <J3DocumentGallery
     v-model:selected="selected"
     v-model:view="view"
-    :items="items"
-    :height="320"
+    :items="documents"
+    :height="340"
   />
 </template>
 ```
@@ -59,9 +47,18 @@ const items: readonly J3DocumentGalleryItem[] = [
 
 Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
 
+### Do and don't
+
+- Do: Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 The virtual grid uses fewer columns. Selection actions wrap as whole controls.
+
+### Anatomy
+
+Filters narrow the collection. Selecting records reveals bulk actions above the grid.
 
 ## States
 
@@ -94,24 +91,24 @@ Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select f
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3DocumentGalleryItem[]` | No | — |
-| `selected` | `readonly string[]` | No | — |
-| `view` | `"grid" \| "list"` | No | `"grid"` |
-| `height` | `number` | No | `420` |
-| `label` | `string` | No | `"Document gallery"` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3DocumentGalleryItem[]` | No | — | Documents with stable unique ids. |
+| `selected` | `readonly string[]` | No | — | Ids of selected records. |
+| `view` | `"grid" \| "list"` | No | `"grid"` | Choose grid or list. |
+| `height` | `number` | No | `420` | Height of the visible area in pixels. |
+| `label` | `string` | No | `"Document gallery"` | Visible or accessible name of the control. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:selected` | `ids: string[]` |
-| `update:view` | `view: J3DocumentCardView` |
-| `open` | `item: J3DocumentGalleryItem` |
-| `bulk` | `payload: J3DocumentGalleryBulkPayload` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:selected` | `ids: string[]` | Write the new value to selected. |
+| `update:view` | `view: J3DocumentCardView` | Write the new value to view. |
+| `open` | `item: J3DocumentGalleryItem` | Fires when the user requests open. |
+| `bulk` | `payload: J3DocumentGalleryBulkPayload` | Emits an action and selected ids. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -120,7 +117,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-line`
 - `--color-v5-raised`
 - `--color-v5-subtle`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-6`
@@ -132,3 +128,8 @@ Import from `@j3w1/ui`.
 - [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

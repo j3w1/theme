@@ -1,5 +1,5 @@
 import { createApp, defineComponent, h, provide, ref } from "vue";
-import UI, { J3Button, J3Dialog, J3Drawer, J3Provider, J3Text } from "../../src/index";
+import UI, { J3Button, J3CommandPalette, J3Dialog, J3Drawer, J3Provider, J3Text } from "../../src/index";
 
 const openStandard = ref(false);
 const openPersistent = ref(false);
@@ -97,6 +97,10 @@ createApp(() => [
             Array.from({ length: 20 }, (_, i) => h("p", { style: "margin: 0 0 6px" }, `Left item ${i + 1}`)),
         },
       ),
+      // Closed inline specimens draw nothing.
+      h(J3Dialog, { id: "specimen-dialog-closed", open: false, title: "Closed" }, () => "Hidden"),
+      h(J3Drawer, { id: "specimen-drawer-closed", open: false, title: "Closed" }, () => "Hidden"),
+      h(J3CommandPalette, { id: "specimen-palette-closed", open: false, items: [] }),
     ]),
 
     // Live triggers and a background target to verify dim presses never leak behind the modal (#190).
@@ -361,6 +365,24 @@ createApp(() => [
       },
       { default: () => "Settings body" },
     ),
+  ]),
+
+  // Close and footer button tones (#450), beside a standalone J3Button of each level that must keep its own look.
+  h(J3Provider, { id: "tone-provider" }, () => [
+    h(SpecimenBox, null, () => [J3Dialog, J3Drawer].map((component, index) =>
+      h(component as typeof J3Dialog, { id: index ? "tone-drawer" : "tone-dialog", open: true, title: "Delete draft?" }, {
+        default: () => "This cannot be undone.",
+        footer: () => [
+          h(J3Button, { class: "tone-cancel" }, () => "Cancel"),
+          h(J3Button, { class: "tone-off", variant: "danger", disabled: true }, () => "Purge"),
+          h(J3Button, { class: "tone-delete", variant: "danger" }, () => "Delete"),
+        ],
+      }))),
+    h("div", { id: "tone-alone", style: "display: grid; justify-items: start; gap: 8px;" }, [
+      h(J3Button, { class: "tone-cancel" }, () => "Cancel"),
+      h(J3Button, { class: "tone-delete", variant: "danger" }, () => "Delete"),
+      h(J3Button, { class: "tone-close", variant: "tertiary", icon: "close", "aria-label": "Close" }),
+    ]),
   ]),
 
   // Reduced-motion provider section (verifies J3Provider motion="reduce" independently of OS media).

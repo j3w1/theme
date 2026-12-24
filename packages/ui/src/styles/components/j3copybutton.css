@@ -38,6 +38,10 @@
       border: 0;
       border-color: var(--color-v5-active);
     }
+    /* In a row the icon rests in the row's colour, but under the pointer it is bright, as it is alone. */
+    .j3-copy-button.j3-copy-button--icon:not(.j3-copy-button--result) > .j3-button[data-j3-in-row]:hover:not(:disabled) {
+      color: var(--color-v5-bright);
+    }
     .j3-copy-button.j3-copy-button--result > .j3-button:hover:not(:disabled) { color: var(--_copy-result); }
   }
 
@@ -72,17 +76,5 @@
     color: var(--color-v5-text);
     white-space: pre;
     cursor: text;
-  }
-
-  .j3-copy-button-live {
-    position: fixed;
-    inset: 0 auto auto 0;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    contain: strict;
-    overflow: hidden;
-    white-space: nowrap;
-    pointer-events: none;
   }
 }
