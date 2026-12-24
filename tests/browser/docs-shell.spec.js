@@ -1012,6 +1012,35 @@ test(
 );
 
 test(
+  "three pages' own drawings keep v1.38's colour, room and width",
+  scope(["default"], "The step names on Spacing and density, the sent bubble on App themes at 1440 and 1024 px, and the Playground's status strip under its controls. Values measured on v1.38, except the strip, which v1.38 does not have."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}spacing-and-density/`, { waitUntil: "networkidle" });
+    await expect(page.locator(".docs-steps code").first()).toHaveCSS("color", "rgb(216, 187, 190)");
+
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}app-themes/`, { waitUntil: "networkidle" });
+      const sent = page.locator(".docs-theme-card-picture.is-chat > .is-own").first();
+      await expect(sent).toHaveCSS("line-height", "20px");
+      // The text ends inside the bubble's 6 px of padding, and the bubble inside its picture.
+      const room = await sent.evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const box = el.getBoundingClientRect();
+        return [box.right - 7 - text.getBoundingClientRect().right, el.parentElement.getBoundingClientRect().right - box.right];
+      });
+      expect(Math.min(...room), `${width}: ${room}`).toBeGreaterThan(-0.5);
+    }
+
+    await page.goto(`${origin}playground/?c=j3badge`, { waitUntil: "networkidle" });
+    const edges = (selector) => page.locator(selector).evaluate((el) => { const box = el.getBoundingClientRect(); return [box.left, box.right]; });
+    expect(await edges(".docs-play-status")).toEqual(await edges(".docs-play-controls"));
+  },
+);
+
+test(
   "the Components overview draws its two long tables before they are reached and moves nothing",
   scope(["default"], "The API table and the token rows are absent until they come near. A link to the interaction rules lands on them, and the layout shift stays within the limit."),
   async ({ page }) => {

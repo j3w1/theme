@@ -169,12 +169,13 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 
 .docs-theme-card-picture.is-chat > span:not(.docs-theme-card-bar) {
   width: max-content;
-  max-width: 80%;
+  max-width: 100%;
   padding: 1px var(--v5-size-space-6);
   border: 1px solid var(--color-v5-line);
   border-radius: 6px;
   font-family: var(--v5-type-font-sans);
   font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
 }
 
 .docs-theme-card-picture.is-chat > .is-own {
