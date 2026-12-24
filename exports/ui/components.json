@@ -7427,7 +7427,7 @@
         "items": {
           "required": false,
           "type": "readonly J3CommandPaletteItem[]",
-          "description": "Commands with a label or title, details, group, icon, tags and optional shortcut."
+          "description": "Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as [\"Ctrl\", \"C\"]."
         },
         "selectable": {
           "required": false,

@@ -298,7 +298,7 @@
       "swatchesOnly": "Show only the named radio tiles for a fixed palette."
     },
     "J3CommandPalette": {
-      "items": "Commands with a label or title, details, group, icon, tags and optional shortcut."
+      "items": "Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as [\"Ctrl\", \"C\"]."
     },
     "J3Composer": {
       "@attach": "Requests an attachment from the device.",
