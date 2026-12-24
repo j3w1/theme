@@ -1078,6 +1078,26 @@ test(
 );
 
 test(
+  "a document page of the usual length fits its view, and amounts stay on a narrow page with large text",
+  scope(["default"], "J3DocumentViewer's samples at 1440 px; J3Money's page at 360 px with 200% text."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3documentviewer/`, { waitUntil: "networkidle" });
+    const view = page.locator(".j3-doc-viewer-view > .j3-scroll-area-viewport");
+    await expect(view.first()).toBeVisible();
+    expect(await view.evaluateAll((all) => all.map((el) => el.scrollHeight - el.clientHeight))).toEqual(await view.evaluateAll((all) => all.map(() => 0)));
+
+    await page.setViewportSize({ width: 360, height: 900 });
+    await page.goto(`${origin}components/j3money/`, { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+    await expect.poll(() => article(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    // Too wide for the page, the amount scrolls in its own box, so no digit is lost.
+    expect(await page.locator(".j3-money--hero > .j3-money-val").first().evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  },
+);
+
+test(
   "the Components overview draws its two long tables before they are reached and moves nothing",
   scope(["default"], "The API table and the token rows are absent until they come near. A link to the interaction rules lands on them, and the layout shift stays within the limit."),
   async ({ page }) => {
