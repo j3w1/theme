@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, useAttrs, useId, watch, type VNode } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useId, watch, type Ref, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   DEFAULT_PRICE_CHART_RANGES,
@@ -8,7 +8,7 @@ import {
   type J3PriceChartProps,
   type J3PriceChartSelectPoint,
 } from "../metadata/markets";
-import { changePill, numberText, usePrivacyMode } from "../primitives/money";
+import { changePill, J3_PRIVACY_KEY, numberText, usePrivacyMode } from "../primitives/money";
 import type { J3ChoiceValue } from "../primitives/options";
 import type { J3SegmentedItem } from "../metadata/segmented";
 import J3Button from "./J3Button.vue";
@@ -118,7 +118,16 @@ const props = withDefaults(defineProps<J3PriceChartProps>(), {
 const emit = defineEmits<J3PriceChartEvents>();
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
-const { masked } = usePrivacyMode();
+const injectedPrivacy = inject<Ref<boolean> | null>(J3_PRIVACY_KEY, null) ?? inject<Ref<boolean> | null>("j3-privacy", null);
+const { masked: sessionPrivacy } = usePrivacyMode();
+const masked = computed(() => Boolean((injectedPrivacy ?? sessionPrivacy).value));
+const hydrated = ref(false);
+onMounted(() => { hydrated.value = true; });
+// The server cannot know the session's privacy mode: base.css hides these parts until the page has taken over.
+const privacyGuard = computed(() => ({
+  class: { "j3-private-until-hydrated": !masked.value },
+  "data-j3-hydrated": hydrated.value ? "1" : undefined,
+}));
 const uid = `pc-${useId()}`;
 
 const showTable = ref(false);
@@ -872,6 +881,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         <div
           ref="plotEl"
           class="j3-price-chart-body j3-price-chart-slider"
+          v-bind="privacyGuard"
           role="slider"
           tabindex="0"
           :aria-label="title"
@@ -987,7 +997,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
       <div v-else class="j3-price-chart-body">
         <div class="j3-price-chart-head">
           <div class="j3-price-chart-title-block">
-            <div class="j3-price-chart-live">
+            <div class="j3-price-chart-live" v-bind="privacyGuard">
               <J3Money
                 :amount="areaActive.pt.value"
                 :currency="normalizedCurrency"
@@ -1007,6 +1017,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         <div
           ref="plotEl"
           class="j3-price-chart-canvas j3-price-chart-slider"
+          v-bind="privacyGuard"
           tabindex="0"
           role="slider"
           :aria-label="title"
