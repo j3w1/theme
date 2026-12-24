@@ -241,6 +241,92 @@ test("windows port colours meet contrast floors across terminal, settings, and M
   assertContrast("windows markdown link/canvas", mdLink[1], mdBody[1], 4.5);
 });
 
+// Floors: 4.5 for text, 3 for marks and for anything disabled.
+test("windows PowerToys preview and FancyZones text meets its floor on the fill it sits on", async () => {
+  const values = (await readJson("ports/windows/dist/windows-settings.json")).values;
+  assertContrast("windows powertoys.number/highlight", values["powertoys.number"], values["powertoys.highlight"], 4.5);
+  const preview = await readText("ports/windows/dist/j3w1-powertoys-preview.wh.cpp");
+  const colour = (key) => new RegExp(`"${key.replaceAll(".", "\\.")}":"(#[0-9a-f]{6})"`).exec(preview)?.[1];
+  const comment = /\{"token":"comment","foreground":"([0-9a-f]{6})"\}/.exec(preview)?.[1];
+  for (const key of ["editor.background", "editor.selectionBackground"]) {
+    assertContrast(`windows preview comment/${key}`, `#${comment}`, colour(key), 4.5);
+  }
+  const progress = (name) => {
+    const rgb = new RegExp(`progress${name}=RGB\\((\\d+),(\\d+),(\\d+)\\)`).exec(preview);
+    return rgb && `#${rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
+  };
+  assertContrast("windows preview progress fill/track", progress("Fill"), progress("Track"), 3);
+});
+
+test("windows progress bars, sliders and disabled controls meet the floor for marks", async () => {
+  const styler = async (id) => {
+    const payload = await readJson(`ports/windows/dist/windows-11-${id}-styler.json`);
+    const pairs = (list) => Object.fromEntries(list.map((row) => [row.slice(0, row.indexOf("=")), row.slice(row.indexOf("=") + 1)]));
+    return {
+      resources: pairs(payload.themeResourceVariables),
+      styles: (target) => pairs(payload.controlStyles.find((rule) => rule.target === target)?.styles ?? []),
+    };
+  };
+  const settings = await styler("settings");
+  const centre = await styler("notification-center");
+  const taskbar = await styler("taskbar");
+  const chrome = {};
+  for (const app of ["notepad", "paint", "terminal"]) {
+    const source = await readText(`ports/windows/dist/j3w1-${app}-chrome.wh.cpp`);
+    chrome[app] = Object.fromEntries([...source.matchAll(/\{L"(\w+)",\{255,(\d+),(\d+),(\d+)\}/g)]
+      .map(([, key, ...rgb]) => [key, `#${rgb.map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`]));
+  }
+
+  assertContrast("windows Settings progress fill/track", settings.resources.ProgressBarForeground, settings.resources.ProgressBarBackground, 3);
+  assertContrast("windows taskbar slider and progress fill/track",
+    taskbar.styles("Rectangle#HorizontalDecreaseRect, Rectangle#DeterminateProgressBarIndicator").Fill,
+    taskbar.styles("Rectangle#HorizontalTrackRect, Rectangle#ProgressBarTrack").Fill, 3);
+
+  for (const [name, resources] of Object.entries({ "notification centre": centre.resources, ...chrome })) {
+    for (const state of ["", "PointerOver", "Pressed", "Disabled"]) {
+      assertContrast(`windows ${name} slider fill/track ${state}`, resources[`SliderTrackValueFill${state}`], resources[`SliderTrackFill${state}`], 3);
+      assertContrast(`windows ${name} slider thumb dot/backing ${state}`, resources[`SliderThumbBackground${state}`], resources.SliderOuterThumbBackground, 3);
+    }
+    assertContrast(`windows ${name} slider thumb frame/track`, resources.SliderThumbBorderBrush, resources.SliderTrackFill, 3);
+    assertContrast(`windows ${name} slider thumb frame/backing`, resources.SliderThumbBorderBrush, resources.SliderOuterThumbBackground, 3);
+  }
+  for (const slider of ["ControlCenter.AsyncSlider", "Slider"]) {
+    const part = (path) => centre.styles(`${slider} > Grid@CommonStates > * > ${path}`);
+    const track = part("Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect");
+    const fill = part("Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect");
+    const thumb = "Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border";
+    const frame = part(thumb);
+    const dot = part(`${thumb} > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb`);
+    const base = centre.styles(slider);
+    assertContrast(`windows ${slider} fill/track`, base.Foreground, base.Background, 3);
+    for (const state of ["Normal", "PointerOver", "Pressed", "Disabled"]) {
+      assertContrast(`windows ${slider} fill/track ${state}`, fill[`Fill@${state}`], track[`Fill@${state}`], 3);
+      assertContrast(`windows ${slider} thumb dot/backing ${state}`, dot[`Fill@${state}`], frame[`Background@${state}`], 3);
+      if (state === "Disabled") continue;
+      assertContrast(`windows ${slider} thumb frame/track ${state}`, frame[`BorderBrush@${state}`], track[`Fill@${state}`], 3);
+      assertContrast(`windows ${slider} thumb frame/backing ${state}`, frame[`BorderBrush@${state}`], frame[`Background@${state}`], 3);
+    }
+  }
+
+  const shell = settings.resources;
+  for (const state of ["On", "Off"]) {
+    assertContrast(`windows disabled switch knob/fill ${state}`, shell[`ToggleSwitchKnobFill${state}Disabled`], shell[`ToggleSwitchFill${state}Disabled`], 3);
+  }
+  for (const key of ["ListViewItem*SelectedDisabled", "NavigationViewItem*Disabled", "NavigationViewItem*CheckedDisabled", "NavigationViewItem*SelectedDisabled", "CommandBarFlyoutAppBarButton*CheckedDisabled"]) {
+    assertContrast(`windows ${key} text/fill`, shell[key.replace("*", "Foreground")], shell[key.replace("*", "Background")], 3);
+  }
+  const search = "TextBox#CommandSearchTextBox > Grid@CommonStates > ";
+  assertContrast("windows disabled Settings search text/fill",
+    settings.styles(`${search}TextBlock#PlaceholderTextContentPresenter`)["Foreground@Disabled"],
+    settings.styles(`${search}Border#BorderElement`)["Background@Disabled"], 3);
+  for (const [app, resources] of Object.entries(chrome)) {
+    for (const key of ["ComboBox*Disabled", "ComboBoxItem*Disabled", "ComboBoxItem*SelectedDisabled", "TabViewItemHeader*Disabled"]) {
+      assertContrast(`windows ${app} ${key} text/fill`, resources[key.replace("*", "Foreground")], resources[key.replace("*", "Background")], 3);
+    }
+    assertContrast(`windows ${app} disabled combo box glyph/fill`, resources.ComboBoxDropDownGlyphForegroundDisabled, resources.ComboBoxBackgroundDisabled, 3);
+  }
+});
+
 test("every port directory on disk has a colour contrast check", async () => {
   const dirs = [...new Set((await listFiles("ports")).map((f) => f.split("/")[1]).filter((d) => d && !d.endsWith(".md")))].sort();
   assert.deepEqual([...CHECKED_PORTS].sort(), dirs);

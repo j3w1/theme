@@ -96,7 +96,7 @@ test('taskbar app jump lists theme the shared shell container without command or
   const control=styler.targets.find(x=>x.target===type);
   assert.equal(control.styles.CornerRadius,'radius.none');
   assert.equal(control.styles.FocusVisualPrimaryBrush,'color.v5.focus');
-  assert.equal(control.styles.FocusVisualSecondaryBrush,'color.v5.bright');
+  assert.equal(control.styles.FocusVisualSecondaryBrush,'color.v5.canvas');
   const states=styler.targets.find(x=>x.target===type+' > Grid#LayoutRoot@CommonStates > Border#BackgroundBorder');
   assert.equal(states.styles['Background@Normal'],'color.v5.raised');
   assert.equal(states.styles['Background@PointerOver'],'color.v5.hover');

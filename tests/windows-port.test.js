@@ -551,11 +551,11 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
  const tokens=await defaultTokens();
  const settings=host.stylers.find(m=>m.id==='windows-11-settings-styler');
  const expected={SystemControlFocusVisualPrimaryBrush:'color.v5.focus',SystemControlFocusVisualSecondaryBrush:'color.v5.canvas',FocusStrokeColorOuterBrush:'color.v5.focus',FocusStrokeColorInnerBrush:'color.v5.canvas',ToolTipBackground:'color.v5.canvas',ToolTipForeground:'color.v5.text',ToolTipBorderBrush:'color.v5.control',ToolTipBackgroundBrush:'color.v5.canvas',ToolTipForegroundBrush:'color.v5.text'};
- Object.assign(expected,{ProgressBarBackground:'color.v5.track',ProgressBarForeground:'color.v5.primary',ProgressBarBorderBrush:'color.v5.control',ToggleSwitchContentForeground:'color.v5.text',ToggleSwitchContentForegroundDisabled:'color.v5.hint',ToggleSwitchHeaderForeground:'color.v5.text',ToggleSwitchHeaderForegroundDisabled:'color.v5.hint',ToggleSwitchKnobStrokeOn:'color.v5.control'});
- for(const [suffix,off,on] of [['','color.v5.canvas','color.v5.primary'],['PointerOver','color.v5.hover','color.v5.primary-hover'],['Pressed','color.v5.select','color.v5.primary'],['Disabled','color.v5.strip','color.v5.strip']]){
+ Object.assign(expected,{ProgressBarBackground:'color.v5.track',ProgressBarForeground:'color.v5.accent',ProgressBarBorderBrush:'color.v5.line',ToggleSwitchContentForeground:'color.v5.text',ToggleSwitchContentForegroundDisabled:'color.v5.hint',ToggleSwitchHeaderForeground:'color.v5.text',ToggleSwitchHeaderForegroundDisabled:'color.v5.hint',ToggleSwitchKnobStrokeOn:'color.v5.control'});
+ for(const [suffix,off,on] of [['','color.v5.canvas','color.v5.primary'],['PointerOver','color.v5.hover','color.v5.primary-hover'],['Pressed','color.v5.select','color.v5.primary'],['Disabled','color.v5.canvas','color.v5.canvas']]){
   expected['ToggleSwitchFillOff'+suffix]=off;expected['ToggleSwitchFillOn'+suffix]=on;
   for(const state of ['Off','On']){
-   expected['ToggleSwitchStroke'+state+suffix]=suffix==='Disabled'?'color.v5.line':'color.v5.control';
+   expected['ToggleSwitchStroke'+state+suffix]=suffix==='Disabled'?'color.v5.disabled-border':'color.v5.control';
    expected['ToggleSwitchKnobFill'+state+suffix]=suffix==='Disabled'?'color.v5.hint':state==='On'?'color.v5.bright':'color.v5.text';
   }
  }
@@ -567,7 +567,7 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
   ['SelectedPointerOver','color.v5.select','color.v5.heading'],
   ['SelectedPressed','color.v5.select','color.v5.heading'],
   ['Disabled','color.v5.raised','color.v5.hint'],
-  ['SelectedDisabled','color.v5.strip','color.v5.hint'],
+  ['SelectedDisabled','color.v5.canvas','color.v5.hint'],
  ]){
   expected['ListViewItemBackground'+suffix]=bg;
   expected['ListViewItemForeground'+suffix]=fg;
@@ -577,12 +577,12 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
   ['','color.v5.canvas','color.v5.text'],
   ['PointerOver','color.v5.hover','color.v5.text'],
   ['Pressed','color.v5.select','color.v5.muted'],
-  ['Disabled','color.v5.strip','color.v5.hint'],
+  ['Disabled','color.v5.canvas','color.v5.hint'],
   ...['Checked','Selected'].flatMap(selected=>[
    [selected,'color.v5.select','color.v5.heading'],
    [selected+'PointerOver','color.v5.select','color.v5.heading'],
    [selected+'Pressed','color.v5.select','color.v5.heading'],
-   [selected+'Disabled','color.v5.strip','color.v5.hint'],
+   [selected+'Disabled','color.v5.canvas','color.v5.hint'],
   ]),
  ]){
   expected['NavigationViewItemBackground'+suffix]=bg;
@@ -646,7 +646,7 @@ test('shell tooltips override the standard template frame without changing conte
  for(const prefix of ['ControlFillColor','SubtleFillColor']){
   assert.equal(host.resources[prefix+'SecondaryBrush'],'color.v5.hover');
   assert.equal(host.resources[prefix+'TertiaryBrush'],'color.v5.select');
-  assert.equal(host.resources[prefix+'DisabledBrush'],'color.v5.strip');
+  assert.equal(host.resources[prefix+'DisabledBrush'],'color.v5.canvas');
  }
 });
 
@@ -746,7 +746,7 @@ test('Calculator uses an exact package and separate primary, disabled and intera
  assert.equal(roles.NavigationViewItemForegroundSelected,'color.v5.heading');
  assert.equal(roles.NavigationViewItemBackgroundPointerOver,'color.v5.hover');
  assert.equal(roles.NavigationViewItemBackgroundPressed,'color.v5.select');
- assert.equal(roles.NavigationViewItemBackgroundDisabled,'color.v5.strip');
+ assert.equal(roles.NavigationViewItemBackgroundDisabled,'color.v5.canvas');
  assert.equal(roles.NavigationViewItemForegroundDisabled,'color.v5.hint');
  assert.equal(roles.NavigationViewItemSeparatorForeground,'color.v5.line');
  // Scientific CaptionToggleButtonStyle inherits the framework state resources.
@@ -1642,7 +1642,7 @@ test('notification styling preserves content, layout and native focus without ne
    // Jump-list focus keeps the native focus geometry and behavior; only its
    // brushes change, at the two shared shell item controls requested here.
    assert.ok(['JumpViewUI.SystemItemListViewItem','JumpViewUI.JumpListListViewItem'].includes(target));
-   assert.ok(['FocusVisualPrimaryBrush=#e53935','FocusVisualSecondaryBrush=#ffa2a7'].includes(value));
+   assert.ok(['FocusVisualPrimaryBrush=#e53935','FocusVisualSecondaryBrush=#000000'].includes(value));
   }else assert.doesNotMatch(value,/^(?:Visibility|Width|Height|MinWidth|MaxWidth|Margin|Padding|FontSize|Text|Glyph|Source|RenderTransform|FocusVisualPrimaryBrush|FocusVisualSecondaryBrush|SelectedDates|IsEnabled)=/);
   if(value.startsWith('FontFamily='))assert.match(target,/TextBlock#/);
  }
@@ -1975,13 +1975,15 @@ test('native slider templates retain accent semantics and brush-only resource ty
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
  const shared=host.winuiChromeResources;
  // Thumb and filled track are native range accents, including their state exits.
- const states={'':'color.v5.primary',PointerOver:'color.v5.primary-hover',Pressed:'color.v5.primary',Disabled:'color.v5.strip'};
- for(const [state,role]of Object.entries(states))for(const part of ['SliderThumbBackground','SliderTrackValueFill']){
+ const states={'':['color.v5.bright','color.v5.control'],PointerOver:['color.v5.bright','color.v5.control'],Pressed:['color.v5.bright','color.v5.control'],Disabled:['color.v5.hint','color.v5.hint']};
+ for(const [state,roles]of Object.entries(states))for(const [index,part]of ['SliderThumbBackground','SliderTrackValueFill'].entries()){
+  const role=roles[index];
   const key=part+state;assert.equal(shared[key],role,key);
   for(const prefix of ['notepad-chrome','paint-chrome'])assert.ok(mapping.mappings[role].includes(prefix+'.resource.'+key));
  }
- for(const state of ['','PointerOver','Pressed'])assert.equal(shared['SliderTrackFill'+state],'color.v5.control');
- assert.equal(shared.SliderTrackFillDisabled,'color.v5.line');
+ for(const state of ['','PointerOver','Pressed'])assert.equal(shared['SliderTrackFill'+state],'color.v5.track');
+ assert.equal(shared.SliderTrackFillDisabled,'color.v5.disabled-border');
+ assert.equal(shared.SliderThumbBorderBrush,'color.v5.active');
  assert.equal(shared.SliderOuterThumbBackground,'color.v5.canvas');
  assert.equal(shared.SliderHeaderForeground,'color.v5.text');
  // WinUI uses Color-valued animation keys here. A SolidColorBrush substitute
@@ -1991,6 +1993,27 @@ test('native slider templates retain accent semantics and brush-only resource ty
   const sourceText=fs.readFileSync(path.join(source,'dist/j3w1-'+name+'-chrome.wh.cpp'),'utf8');
   assert.ok(!/\bSlider::(?:Minimum|Maximum|Value|StepFrequency|Orientation)Property\s*\(/.test(sourceText),'slider geometry and value properties belong to the host');
  }
+});
+
+test('every disabled control has one look and every inner focus brush is canvas',async()=>{
+ const host=await readJson('ports/windows/host.json');
+ const roles=[];
+ const collect=(styles,target='')=>{for(const [key,role]of Object.entries(styles))roles.push({key,role,scrollbar:/ScrollBar/.test(key+target),label:target+' '+key});};
+ collect(host.resources);collect(host.calculator.resources);collect(host.winuiChromeResources);
+ for(const rule of host.menuTargets)collect(rule.styles,rule.target);
+ for(const styler of host.stylers){
+  collect(styler.resources??{});
+  for(const rule of [...styler.targets,...Object.values(styler.variants??{}).flat()])collect(rule.styles,rule.target);
+ }
+ const disabled=roles.filter(entry=>/Disabled/.test(entry.key)&&entry.role.startsWith('color.'));
+ assert.ok(disabled.length>=100);
+ for(const {key,role,scrollbar,label}of disabled){
+  if(/Border|Stroke/.test(key))assert.equal(role,scrollbar?'color.v5.canvas':'color.v5.disabled-border',label);
+  else assert.ok(['color.v5.canvas','color.v5.raised','color.v5.hint','color.v5.disabled-border'].includes(role),label+' '+role);
+ }
+ const inner=roles.filter(entry=>/FocusVisualSecondaryBrush$|^FocusStrokeColorInnerBrush$/.test(entry.key));
+ assert.ok(inner.length>=7);
+ for(const {role,label}of inner)assert.equal(role,'color.v5.canvas',label);
 });
 
 test('Windows target versions describe every exact compatibility candidate without claiming import acceptance',async()=>{
@@ -2015,7 +2038,7 @@ test('standard flyout frames wire canonical resources into generated chrome adap
 
 test('native tab headers keep rose text and distinct hover, selected and disabled states',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
- const roles={TabViewItemHeaderForeground:'color.v5.text',TabViewItemHeaderForegroundPointerOver:'color.v5.text',TabViewItemHeaderForegroundPressed:'color.v5.text',TabViewItemHeaderForegroundSelected:'color.v5.heading',TabViewItemHeaderForegroundDisabled:'color.v5.hint',TabViewItemHeaderBackgroundPointerOver:'color.v5.hover',TabViewItemHeaderBackgroundPressed:'color.v5.select',TabViewItemHeaderBackgroundDisabled:'color.v5.strip'};
+ const roles={TabViewItemHeaderForeground:'color.v5.text',TabViewItemHeaderForegroundPointerOver:'color.v5.text',TabViewItemHeaderForegroundPressed:'color.v5.text',TabViewItemHeaderForegroundSelected:'color.v5.heading',TabViewItemHeaderForegroundDisabled:'color.v5.hint',TabViewItemHeaderBackgroundPointerOver:'color.v5.hover',TabViewItemHeaderBackgroundPressed:'color.v5.select',TabViewItemHeaderBackgroundDisabled:'color.v5.canvas'};
  for(const [key,role]of Object.entries(roles)){
   assert.equal(host.winuiChromeResources[key],role);
   for(const app of ['notepad','paint','terminal'])assert.ok(mapping.mappings[role].includes(app+'-chrome.resource.'+key));
@@ -2080,7 +2103,7 @@ test('chrome factory workers initialize COM only after exact runtime admission',
 test('native chrome scrollbars map state brushes without color-valued animation keys',async()=>{
  const host=await readJson('ports/windows/host.json'),mapping=await readJson('ports/windows/mapping.json');
  const stateKeys=['ScrollBarThumbFill','ScrollBarThumbFillPointerOver','ScrollBarThumbFillPressed','ScrollBarThumbFillDisabled'];
- assert.deepEqual(stateKeys.map(key=>host.winuiChromeResources[key]),['color.v5.thumb-indicator','color.v5.thumb-expanded','color.v5.thumb-expanded','color.v5.strip']);
+ assert.deepEqual(stateKeys.map(key=>host.winuiChromeResources[key]),['color.v5.thumb-indicator','color.v5.thumb-expanded','color.v5.thumb-expanded','color.v5.canvas']);
  const keys=Object.keys(host.winuiChromeResources).filter(key=>key.startsWith('ScrollBar'));
  assert.ok(keys.length>=30);
  for(const key of keys){

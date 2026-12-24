@@ -69,8 +69,8 @@
     "ScrollBarThumbFill": "color.v5.thumb-indicator",
     "ScrollBarThumbFillPointerOver": "color.v5.thumb-expanded",
     "ScrollBarThumbFillPressed": "color.v5.thumb-expanded",
-    "ScrollBarThumbFillDisabled": "color.v5.strip",
-    "ScrollBarPanningThumbBackgroundDisabled": "color.v5.strip",
+    "ScrollBarThumbFillDisabled": "color.v5.canvas",
+    "ScrollBarPanningThumbBackgroundDisabled": "color.v5.canvas",
     "ScrollBarThumbBorderBrush": "color.v5.canvas",
     "ScrollBarTrackFill": "color.v5.canvas",
     "ScrollBarTrackFillPointerOver": "color.v5.canvas",
@@ -206,7 +206,7 @@
     "CommandBarFlyoutAppBarButtonBackgroundChecked": "color.v5.select",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPointerOver": "color.v5.select",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPressed": "color.v5.select",
-    "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled": "color.v5.strip",
+    "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled": "color.v5.canvas",
     "CommandBarFlyoutAppBarButtonForegroundChecked": "color.v5.heading",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPointerOver": "color.v5.heading",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPressed": "color.v5.text",
@@ -225,11 +225,11 @@
     "ControlFillColorDefaultBrush": "color.v5.canvas",
     "ControlFillColorSecondaryBrush": "color.v5.hover",
     "ControlFillColorTertiaryBrush": "color.v5.select",
-    "ControlFillColorDisabledBrush": "color.v5.strip",
+    "ControlFillColorDisabledBrush": "color.v5.canvas",
     "SubtleFillColorTransparentBrush": "color.v5.canvas",
     "SubtleFillColorSecondaryBrush": "color.v5.hover",
     "SubtleFillColorTertiaryBrush": "color.v5.select",
-    "SubtleFillColorDisabledBrush": "color.v5.strip"
+    "SubtleFillColorDisabledBrush": "color.v5.canvas"
   },
   "menuTargets": [
     {
@@ -476,13 +476,13 @@
         {
           "target": "Rectangle#HorizontalTrackRect, Rectangle#ProgressBarTrack",
           "styles": {
-            "Fill": "color.v5.control"
+            "Fill": "color.v5.track"
           }
         },
         {
           "target": "Rectangle#HorizontalDecreaseRect, Rectangle#DeterminateProgressBarIndicator",
           "styles": {
-            "Fill": "color.v5.active"
+            "Fill": "color.v5.accent"
           }
         },
         {
@@ -1168,7 +1168,7 @@
           "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@CommonStates > Grid > Border#VerticalPanningThumb",
           "styles": {
             "Background": "color.v5.thumb-indicator",
-            "Background@Disabled": "color.v5.strip"
+            "Background@Disabled": "color.v5.canvas"
           }
         },
         {
@@ -1185,19 +1185,19 @@
           "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root@CommonStates > Grid > Border#HorizontalPanningThumb",
           "styles": {
             "Background": "color.v5.thumb-indicator",
-            "Background@Disabled": "color.v5.strip"
+            "Background@Disabled": "color.v5.canvas"
           }
         },
         {
           "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root > Grid > Microsoft.UI.Xaml.Controls.Primitives.Thumb#VerticalThumb > Rectangle@CommonStates",
           "styles": {
-            "Fill@Disabled": "color.v5.strip"
+            "Fill@Disabled": "color.v5.canvas"
           }
         },
         {
           "target": "Microsoft.UI.Xaml.Controls.Primitives.ScrollBar > Grid#Root > Grid > Microsoft.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Rectangle@CommonStates",
           "styles": {
-            "Fill@Disabled": "color.v5.strip"
+            "Fill@Disabled": "color.v5.canvas"
           }
         }
       ]
@@ -1587,27 +1587,27 @@
         {
           "target": "ControlCenter.AsyncSlider",
           "styles": {
-            "Background": "color.v5.control",
-            "Foreground": "color.v5.primary",
+            "Background": "color.v5.track",
+            "Foreground": "color.v5.control",
             "CornerRadius": "radius.none"
           }
         },
         {
           "target": "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect",
           "styles": {
-            "Fill@Normal": "color.v5.control",
-            "Fill@PointerOver": "color.v5.control",
-            "Fill@Pressed": "color.v5.control",
-            "Fill@Disabled": "color.v5.line"
+            "Fill@Normal": "color.v5.track",
+            "Fill@PointerOver": "color.v5.track",
+            "Fill@Pressed": "color.v5.track",
+            "Fill@Disabled": "color.v5.disabled-border"
           }
         },
         {
           "target": "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
           "styles": {
-            "Fill@Normal": "color.v5.primary",
-            "Fill@PointerOver": "color.v5.primary-hover",
-            "Fill@Pressed": "color.v5.primary",
-            "Fill@Disabled": "color.v5.strip"
+            "Fill@Normal": "color.v5.control",
+            "Fill@PointerOver": "color.v5.control",
+            "Fill@Pressed": "color.v5.control",
+            "Fill@Disabled": "color.v5.hint"
           }
         },
         {
@@ -1615,48 +1615,48 @@
           "styles": {
             "CornerRadius": "radius.none",
             "Background@Normal": "color.v5.canvas",
-            "BorderBrush@Normal": "color.v5.control",
+            "BorderBrush@Normal": "color.v5.active",
             "Background@PointerOver": "color.v5.canvas",
-            "BorderBrush@PointerOver": "color.v5.control",
+            "BorderBrush@PointerOver": "color.v5.active",
             "Background@Pressed": "color.v5.canvas",
-            "BorderBrush@Pressed": "color.v5.control",
-            "Background@Disabled": "color.v5.strip",
-            "BorderBrush@Disabled": "color.v5.line"
+            "BorderBrush@Pressed": "color.v5.active",
+            "Background@Disabled": "color.v5.canvas",
+            "BorderBrush@Disabled": "color.v5.disabled-border"
           }
         },
         {
           "target": "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb",
           "styles": {
-            "Fill@Normal": "color.v5.primary",
-            "Fill@PointerOver": "color.v5.primary-hover",
-            "Fill@Pressed": "color.v5.primary",
-            "Fill@Disabled": "color.v5.strip"
+            "Fill@Normal": "color.v5.bright",
+            "Fill@PointerOver": "color.v5.bright",
+            "Fill@Pressed": "color.v5.bright",
+            "Fill@Disabled": "color.v5.hint"
           }
         },
         {
           "target": "Slider",
           "styles": {
-            "Background": "color.v5.control",
-            "Foreground": "color.v5.primary",
+            "Background": "color.v5.track",
+            "Foreground": "color.v5.control",
             "CornerRadius": "radius.none"
           }
         },
         {
           "target": "Slider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect",
           "styles": {
-            "Fill@Normal": "color.v5.control",
-            "Fill@PointerOver": "color.v5.control",
-            "Fill@Pressed": "color.v5.control",
-            "Fill@Disabled": "color.v5.line"
+            "Fill@Normal": "color.v5.track",
+            "Fill@PointerOver": "color.v5.track",
+            "Fill@Pressed": "color.v5.track",
+            "Fill@Disabled": "color.v5.disabled-border"
           }
         },
         {
           "target": "Slider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
           "styles": {
-            "Fill@Normal": "color.v5.primary",
-            "Fill@PointerOver": "color.v5.primary-hover",
-            "Fill@Pressed": "color.v5.primary",
-            "Fill@Disabled": "color.v5.strip"
+            "Fill@Normal": "color.v5.control",
+            "Fill@PointerOver": "color.v5.control",
+            "Fill@Pressed": "color.v5.control",
+            "Fill@Disabled": "color.v5.hint"
           }
         },
         {
@@ -1664,22 +1664,22 @@
           "styles": {
             "CornerRadius": "radius.none",
             "Background@Normal": "color.v5.canvas",
-            "BorderBrush@Normal": "color.v5.control",
+            "BorderBrush@Normal": "color.v5.active",
             "Background@PointerOver": "color.v5.canvas",
-            "BorderBrush@PointerOver": "color.v5.control",
+            "BorderBrush@PointerOver": "color.v5.active",
             "Background@Pressed": "color.v5.canvas",
-            "BorderBrush@Pressed": "color.v5.control",
-            "Background@Disabled": "color.v5.strip",
-            "BorderBrush@Disabled": "color.v5.line"
+            "BorderBrush@Pressed": "color.v5.active",
+            "Background@Disabled": "color.v5.canvas",
+            "BorderBrush@Disabled": "color.v5.disabled-border"
           }
         },
         {
           "target": "Slider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb",
           "styles": {
-            "Fill@Normal": "color.v5.primary",
-            "Fill@PointerOver": "color.v5.primary-hover",
-            "Fill@Pressed": "color.v5.primary",
-            "Fill@Disabled": "color.v5.strip"
+            "Fill@Normal": "color.v5.bright",
+            "Fill@PointerOver": "color.v5.bright",
+            "Fill@Pressed": "color.v5.bright",
+            "Fill@Disabled": "color.v5.hint"
           }
         },
         {
@@ -1750,7 +1750,7 @@
             "CornerRadius": "radius.none",
             "Foreground": "color.v5.text",
             "FocusVisualPrimaryBrush": "color.v5.focus",
-            "FocusVisualSecondaryBrush": "color.v5.bright"
+            "FocusVisualSecondaryBrush": "color.v5.canvas"
           }
         },
         {
@@ -1772,7 +1772,7 @@
             "CornerRadius": "radius.none",
             "Foreground": "color.v5.text",
             "FocusVisualPrimaryBrush": "color.v5.focus",
-            "FocusVisualSecondaryBrush": "color.v5.bright"
+            "FocusVisualSecondaryBrush": "color.v5.canvas"
           }
         },
         {
@@ -1790,19 +1790,19 @@
         }
       ],
       "resources": {
-        "SliderTrackFill": "color.v5.control",
-        "SliderTrackFillPointerOver": "color.v5.control",
-        "SliderTrackFillPressed": "color.v5.control",
-        "SliderTrackFillDisabled": "color.v5.line",
-        "SliderTrackValueFill": "color.v5.primary",
-        "SliderTrackValueFillPointerOver": "color.v5.primary-hover",
-        "SliderTrackValueFillPressed": "color.v5.primary",
-        "SliderTrackValueFillDisabled": "color.v5.strip",
-        "SliderThumbBackground": "color.v5.primary",
-        "SliderThumbBackgroundPointerOver": "color.v5.primary-hover",
-        "SliderThumbBackgroundPressed": "color.v5.primary",
-        "SliderThumbBackgroundDisabled": "color.v5.strip",
-        "SliderThumbBorderBrush": "color.v5.control",
+        "SliderTrackFill": "color.v5.track",
+        "SliderTrackFillPointerOver": "color.v5.track",
+        "SliderTrackFillPressed": "color.v5.track",
+        "SliderTrackFillDisabled": "color.v5.disabled-border",
+        "SliderTrackValueFill": "color.v5.control",
+        "SliderTrackValueFillPointerOver": "color.v5.control",
+        "SliderTrackValueFillPressed": "color.v5.control",
+        "SliderTrackValueFillDisabled": "color.v5.hint",
+        "SliderThumbBackground": "color.v5.bright",
+        "SliderThumbBackgroundPointerOver": "color.v5.bright",
+        "SliderThumbBackgroundPressed": "color.v5.bright",
+        "SliderThumbBackgroundDisabled": "color.v5.hint",
+        "SliderThumbBorderBrush": "color.v5.active",
         "SliderOuterThumbBackground": "color.v5.canvas",
         "SliderHeaderForeground": "color.v5.text",
         "SliderTickBarFill": "color.v5.control",
@@ -1894,7 +1894,7 @@
             "SelectedBackground": "color.v5.select",
             "SelectedPointerOverBackground": "color.v5.select",
             "SelectedPressedBackground": "color.v5.select",
-            "SelectedDisabledBackground": "color.v5.strip",
+            "SelectedDisabledBackground": "color.v5.canvas",
             "PointerOverForeground": "color.v5.text",
             "SelectedForeground": "color.v5.heading"
           }
@@ -1933,8 +1933,8 @@
             "BorderBrush@PointerOver": "color.v5.control",
             "Background@Focused": "color.v5.canvas",
             "BorderBrush@Focused": "color.v5.active",
-            "Background@Disabled": "color.v5.strip",
-            "BorderBrush@Disabled": "color.v5.line"
+            "Background@Disabled": "color.v5.canvas",
+            "BorderBrush@Disabled": "color.v5.disabled-border"
           }
         },
         {
@@ -2000,8 +2000,8 @@
         "ToolTipBackgroundBrush": "color.v5.canvas",
         "ToolTipForegroundBrush": "color.v5.text",
         "ProgressBarBackground": "color.v5.track",
-        "ProgressBarForeground": "color.v5.primary",
-        "ProgressBarBorderBrush": "color.v5.control",
+        "ProgressBarForeground": "color.v5.accent",
+        "ProgressBarBorderBrush": "color.v5.line",
         "ToggleSwitchContentForeground": "color.v5.text",
         "ToggleSwitchContentForegroundDisabled": "color.v5.hint",
         "ToggleSwitchHeaderForeground": "color.v5.text",
@@ -2025,11 +2025,11 @@
         "ToggleSwitchKnobFillOffPressed": "color.v5.text",
         "ToggleSwitchStrokeOnPressed": "color.v5.control",
         "ToggleSwitchKnobFillOnPressed": "color.v5.bright",
-        "ToggleSwitchFillOffDisabled": "color.v5.strip",
-        "ToggleSwitchFillOnDisabled": "color.v5.strip",
-        "ToggleSwitchStrokeOffDisabled": "color.v5.line",
+        "ToggleSwitchFillOffDisabled": "color.v5.canvas",
+        "ToggleSwitchFillOnDisabled": "color.v5.canvas",
+        "ToggleSwitchStrokeOffDisabled": "color.v5.disabled-border",
         "ToggleSwitchKnobFillOffDisabled": "color.v5.hint",
-        "ToggleSwitchStrokeOnDisabled": "color.v5.line",
+        "ToggleSwitchStrokeOnDisabled": "color.v5.disabled-border",
         "ToggleSwitchKnobFillOnDisabled": "color.v5.hint",
         "ListViewItemBackground": "color.v5.raised",
         "ListViewItemBackgroundPointerOver": "color.v5.hover",
@@ -2038,7 +2038,7 @@
         "ListViewItemBackgroundSelectedPointerOver": "color.v5.select",
         "ListViewItemBackgroundSelectedPressed": "color.v5.select",
         "ListViewItemBackgroundDisabled": "color.v5.raised",
-        "ListViewItemBackgroundSelectedDisabled": "color.v5.strip",
+        "ListViewItemBackgroundSelectedDisabled": "color.v5.canvas",
         "ListViewItemForeground": "color.v5.text",
         "ListViewItemForegroundPointerOver": "color.v5.text",
         "ListViewItemForegroundPressed": "color.v5.text",
@@ -2059,7 +2059,7 @@
         "NavigationViewItemForegroundPointerOver": "color.v5.text",
         "NavigationViewItemBackgroundPressed": "color.v5.select",
         "NavigationViewItemForegroundPressed": "color.v5.muted",
-        "NavigationViewItemBackgroundDisabled": "color.v5.strip",
+        "NavigationViewItemBackgroundDisabled": "color.v5.canvas",
         "NavigationViewItemForegroundDisabled": "color.v5.hint",
         "NavigationViewItemBackgroundChecked": "color.v5.select",
         "NavigationViewItemForegroundChecked": "color.v5.heading",
@@ -2067,7 +2067,7 @@
         "NavigationViewItemForegroundCheckedPointerOver": "color.v5.heading",
         "NavigationViewItemBackgroundCheckedPressed": "color.v5.select",
         "NavigationViewItemForegroundCheckedPressed": "color.v5.heading",
-        "NavigationViewItemBackgroundCheckedDisabled": "color.v5.strip",
+        "NavigationViewItemBackgroundCheckedDisabled": "color.v5.canvas",
         "NavigationViewItemForegroundCheckedDisabled": "color.v5.hint",
         "NavigationViewItemBackgroundSelected": "color.v5.select",
         "NavigationViewItemForegroundSelected": "color.v5.heading",
@@ -2075,7 +2075,7 @@
         "NavigationViewItemForegroundSelectedPointerOver": "color.v5.heading",
         "NavigationViewItemBackgroundSelectedPressed": "color.v5.select",
         "NavigationViewItemForegroundSelectedPressed": "color.v5.heading",
-        "NavigationViewItemBackgroundSelectedDisabled": "color.v5.strip",
+        "NavigationViewItemBackgroundSelectedDisabled": "color.v5.canvas",
         "NavigationViewItemForegroundSelectedDisabled": "color.v5.hint",
         "CardBackgroundFillColorDefaultBrush": "color.v5.strip",
         "CardBackgroundFillColorSecondaryBrush": "color.v5.raised",
@@ -2279,7 +2279,7 @@
     },
     "syntax": {
       "": "color.v5.text",
-      "comment": "color.v5.syntax-comment",
+      "comment": "color.v5.subtle",
       "string": "color.v5.syntax-string",
       "keyword": "color.v5.syntax-keyword",
       "number": "color.v5.syntax-number",
@@ -2296,8 +2296,8 @@
       "background": "color.v5.canvas",
       "foreground": "color.v5.text",
       "track": "color.v5.track",
-      "fill": "color.v5.primary",
-      "border": "color.v5.control"
+      "fill": "color.v5.accent",
+      "border": "color.v5.line"
     }
   },
   "calculator": {
@@ -2367,7 +2367,7 @@
       "NavigationViewItemForegroundPointerOver": "color.v5.text",
       "NavigationViewItemBackgroundPressed": "color.v5.select",
       "NavigationViewItemForegroundPressed": "color.v5.muted",
-      "NavigationViewItemBackgroundDisabled": "color.v5.strip",
+      "NavigationViewItemBackgroundDisabled": "color.v5.canvas",
       "NavigationViewItemForegroundDisabled": "color.v5.hint",
       "NavigationViewItemBackgroundChecked": "color.v5.select",
       "NavigationViewItemForegroundChecked": "color.v5.heading",
@@ -2375,7 +2375,7 @@
       "NavigationViewItemForegroundCheckedPointerOver": "color.v5.heading",
       "NavigationViewItemBackgroundCheckedPressed": "color.v5.select",
       "NavigationViewItemForegroundCheckedPressed": "color.v5.heading",
-      "NavigationViewItemBackgroundCheckedDisabled": "color.v5.strip",
+      "NavigationViewItemBackgroundCheckedDisabled": "color.v5.canvas",
       "NavigationViewItemForegroundCheckedDisabled": "color.v5.hint",
       "NavigationViewItemBackgroundSelected": "color.v5.select",
       "NavigationViewItemForegroundSelected": "color.v5.heading",
@@ -2383,7 +2383,7 @@
       "NavigationViewItemForegroundSelectedPointerOver": "color.v5.heading",
       "NavigationViewItemBackgroundSelectedPressed": "color.v5.select",
       "NavigationViewItemForegroundSelectedPressed": "color.v5.heading",
-      "NavigationViewItemBackgroundSelectedDisabled": "color.v5.strip",
+      "NavigationViewItemBackgroundSelectedDisabled": "color.v5.canvas",
       "NavigationViewItemForegroundSelectedDisabled": "color.v5.hint",
       "NavigationViewItemSeparatorForeground": "color.v5.line",
       "NavigationViewContentBackground": "color.v5.canvas",
@@ -2698,7 +2698,7 @@
     "ButtonBackgroundPointerOver": "color.v5.hover",
     "ControlFillColorTertiaryBrush": "color.v5.select",
     "ButtonBackgroundPressed": "color.v5.select",
-    "ControlFillColorDisabledBrush": "color.v5.strip",
+    "ControlFillColorDisabledBrush": "color.v5.canvas",
     "ControlStrokeColorDefaultBrush": "color.v5.control",
     "ControlStrokeColorSecondaryBrush": "color.v5.control",
     "ControlStrongStrokeColorDefaultBrush": "color.v5.control",
@@ -2720,7 +2720,7 @@
     "TabViewItemHeaderBackgroundSelected": "color.v5.select",
     "TabViewItemHeaderBackground": "color.v5.canvas",
     "SystemControlFocusVisualPrimaryBrush": "color.v5.focus",
-    "SystemControlFocusVisualSecondaryBrush": "color.v5.bright",
+    "SystemControlFocusVisualSecondaryBrush": "color.v5.canvas",
     "ApplicationPageBackgroundThemeBrush": "color.v5.canvas",
     "PageBackground": "color.v5.canvas",
     "WindowBackground": "color.v5.canvas",
@@ -2734,7 +2734,7 @@
     "ComboBoxForeground": "color.v5.text",
     "ToggleSwitchHeaderForegroundOn": "color.v5.text",
     "FocusStrokeColorOuterBrush": "color.v5.focus",
-    "FocusStrokeColorInnerBrush": "color.v5.bright",
+    "FocusStrokeColorInnerBrush": "color.v5.canvas",
     "ToggleSwitchFillOn": "color.v5.primary",
     "ToggleSwitchStrokeOn": "color.v5.primary",
     "ToggleSwitchFillOnPointerOver": "color.v5.primary-hover",
@@ -2755,7 +2755,7 @@
     "ExpanderHeaderDisabledForeground": "color.v5.hint",
     "ExpanderHeaderBorderPointerOverBrush": "color.v5.line",
     "ExpanderHeaderBorderPressedBrush": "color.v5.line",
-    "ExpanderHeaderDisabledBorderBrush": "color.v5.line",
+    "ExpanderHeaderDisabledBorderBrush": "color.v5.disabled-border",
     "ExpanderChevronForeground": "color.v5.text",
     "ExpanderChevronPointerOverForeground": "color.v5.text",
     "ExpanderChevronPressedForeground": "color.v5.text",
@@ -2878,7 +2878,7 @@
     "ComboBoxBackgroundFocused": "color.v5.canvas",
     "ComboBoxBackgroundPointerOver": "color.v5.hover",
     "ComboBoxBackgroundPressed": "color.v5.select",
-    "ComboBoxBackgroundDisabled": "color.v5.strip",
+    "ComboBoxBackgroundDisabled": "color.v5.canvas",
     "ComboBoxForegroundPointerOver": "color.v5.text",
     "ComboBoxForegroundPressed": "color.v5.text",
     "ComboBoxForegroundFocused": "color.v5.text",
@@ -2887,7 +2887,7 @@
     "ComboBoxBorderBrush": "color.v5.control",
     "ComboBoxBorderBrushPointerOver": "color.v5.control",
     "ComboBoxBorderBrushPressed": "color.v5.control",
-    "ComboBoxBorderBrushDisabled": "color.v5.line",
+    "ComboBoxBorderBrushDisabled": "color.v5.disabled-border",
     "ComboBoxBackgroundBorderBrushFocused": "color.v5.focus",
     "ComboBoxBackgroundBorderBrushUnfocused": "color.v5.control",
     "ComboBoxDropDownBackground": "color.v5.raised",
@@ -2903,7 +2903,7 @@
     "ComboBoxItemForegroundPointerOver": "color.v5.text",
     "ComboBoxItemBackgroundPressed": "color.v5.select",
     "ComboBoxItemForegroundPressed": "color.v5.text",
-    "ComboBoxItemBackgroundDisabled": "color.v5.strip",
+    "ComboBoxItemBackgroundDisabled": "color.v5.canvas",
     "ComboBoxItemForegroundDisabled": "color.v5.hint",
     "ComboBoxItemBackgroundSelected": "color.v5.select",
     "ComboBoxItemForegroundSelected": "color.v5.heading",
@@ -2913,7 +2913,7 @@
     "ComboBoxItemForegroundSelectedPointerOver": "color.v5.heading",
     "ComboBoxItemBackgroundSelectedPressed": "color.v5.select",
     "ComboBoxItemForegroundSelectedPressed": "color.v5.heading",
-    "ComboBoxItemBackgroundSelectedDisabled": "color.v5.strip",
+    "ComboBoxItemBackgroundSelectedDisabled": "color.v5.canvas",
     "ComboBoxItemForegroundSelectedDisabled": "color.v5.hint",
     "ComboBoxItemPillFillBrush": "color.v5.active",
     "ButtonBackgroundDisabled": "color.v5.canvas",
@@ -2961,19 +2961,19 @@
     "DropDownButtonForegroundSecondary": "color.v5.muted",
     "DropDownButtonForegroundSecondaryPointerOver": "color.v5.muted",
     "DropDownButtonForegroundSecondaryPressed": "color.v5.muted",
-    "SliderTrackFill": "color.v5.control",
-    "SliderTrackFillPointerOver": "color.v5.control",
-    "SliderTrackFillPressed": "color.v5.control",
-    "SliderTrackFillDisabled": "color.v5.line",
-    "SliderTrackValueFill": "color.v5.primary",
-    "SliderTrackValueFillPointerOver": "color.v5.primary-hover",
-    "SliderTrackValueFillPressed": "color.v5.primary",
-    "SliderTrackValueFillDisabled": "color.v5.strip",
-    "SliderThumbBackground": "color.v5.primary",
-    "SliderThumbBackgroundPointerOver": "color.v5.primary-hover",
-    "SliderThumbBackgroundPressed": "color.v5.primary",
-    "SliderThumbBackgroundDisabled": "color.v5.strip",
-    "SliderThumbBorderBrush": "color.v5.control",
+    "SliderTrackFill": "color.v5.track",
+    "SliderTrackFillPointerOver": "color.v5.track",
+    "SliderTrackFillPressed": "color.v5.track",
+    "SliderTrackFillDisabled": "color.v5.disabled-border",
+    "SliderTrackValueFill": "color.v5.control",
+    "SliderTrackValueFillPointerOver": "color.v5.control",
+    "SliderTrackValueFillPressed": "color.v5.control",
+    "SliderTrackValueFillDisabled": "color.v5.hint",
+    "SliderThumbBackground": "color.v5.bright",
+    "SliderThumbBackgroundPointerOver": "color.v5.bright",
+    "SliderThumbBackgroundPressed": "color.v5.bright",
+    "SliderThumbBackgroundDisabled": "color.v5.hint",
+    "SliderThumbBorderBrush": "color.v5.active",
     "SliderOuterThumbBackground": "color.v5.canvas",
     "SliderHeaderForeground": "color.v5.text",
     "SliderTickBarFill": "color.v5.control",
@@ -2999,15 +2999,15 @@
     "ScrollBarPanningThumbBackground": "color.v5.thumb-indicator",
     "ScrollBarThumbFillPointerOver": "color.v5.thumb-expanded",
     "ScrollBarThumbFillPressed": "color.v5.thumb-expanded",
-    "ScrollBarThumbFillDisabled": "color.v5.strip",
-    "ScrollBarPanningThumbBackgroundDisabled": "color.v5.strip",
+    "ScrollBarThumbFillDisabled": "color.v5.canvas",
+    "ScrollBarPanningThumbBackgroundDisabled": "color.v5.canvas",
     "ScrollBarBorderBrush": "color.v5.line",
     "ScrollBarBorderBrushPointerOver": "color.v5.line",
-    "ScrollBarBorderBrushDisabled": "color.v5.line",
+    "ScrollBarBorderBrushDisabled": "color.v5.canvas",
     "ScrollBarButtonBorderBrush": "color.v5.line",
     "ScrollBarButtonBorderBrushPointerOver": "color.v5.line",
     "ScrollBarButtonBorderBrushPressed": "color.v5.line",
-    "ScrollBarButtonBorderBrushDisabled": "color.v5.line",
+    "ScrollBarButtonBorderBrushDisabled": "color.v5.canvas",
     "ScrollBarThumbBorderBrush": "color.v5.line",
     "ScrollBarButtonBackgroundPointerOver": "color.v5.hover",
     "ScrollBarButtonBackgroundPressed": "color.v5.select",
@@ -3029,7 +3029,7 @@
     "TabViewItemHeaderForegroundDisabled": "color.v5.hint",
     "TabViewItemHeaderBackgroundPointerOver": "color.v5.hover",
     "TabViewItemHeaderBackgroundPressed": "color.v5.select",
-    "TabViewItemHeaderBackgroundDisabled": "color.v5.strip"
+    "TabViewItemHeaderBackgroundDisabled": "color.v5.canvas"
   },
   "paintChrome": {
     "version": "1.0.37",

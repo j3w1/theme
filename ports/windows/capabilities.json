@@ -97,7 +97,7 @@
     "color.action.primary.bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.primary: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.primary, color.v5.control, color.v5.bright and color.v5.accent: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.border": {
       "state": "out-of-scope",
@@ -107,12 +107,12 @@
     "color.action.primary.hover-bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.primary-hover: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.primary-hover, color.v5.control and color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.pressed-bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.primary: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.primary, color.v5.control and color.v5.bright: Windows uses the 5.0 roles by what each key paints."
     },
     "color.action.primary.text": {
       "state": "out-of-scope",
@@ -157,12 +157,12 @@
     "color.border.active": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.active, color.v5.red-solid and color.v5.primary: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.active, color.v5.red-solid, color.v5.primary, color.v5.accent and color.v5.focus: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.control": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.control: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.control, color.v5.track, color.v5.active and color.v5.line: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.default": {
       "state": "out-of-scope",
@@ -172,12 +172,12 @@
     "color.border.disabled": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.disabled-border and color.v5.line: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.disabled-border: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.divider": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.line: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.line and color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.border.overlay": {
       "state": "out-of-scope",
@@ -357,7 +357,7 @@
     "color.code.syntax.comment": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.syntax-comment: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.subtle: Windows uses the 5.0 roles by what each key paints."
     },
     "color.code.syntax.constant": {
       "state": "unsupported",
@@ -567,7 +567,7 @@
     "color.interaction.disabled.bg": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.canvas and color.v5.strip: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.canvas and color.v5.hint: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.drop-target": {
       "state": "out-of-scope",
@@ -582,7 +582,7 @@
     "color.interaction.focus.ring-container": {
       "state": "out-of-scope",
       "surface": "unsupported",
-      "reason": "Replaced by color.v5.bright and color.v5.focus: Windows uses the 5.0 roles by what each key paints."
+      "reason": "Replaced by color.v5.focus and color.v5.canvas: Windows uses the 5.0 roles by what each key paints."
     },
     "color.interaction.hover.bg": {
       "state": "out-of-scope",
@@ -2015,9 +2015,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.accent": {
-      "state": "unsupported",
-      "surface": "unsupported",
-      "reason": "Outside Windows visual adapter scope; preserve host semantics."
+      "state": "mapped",
+      "surface": "shell",
+      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
     },
     "color.v5.active": {
       "state": "mapped",
@@ -2600,9 +2600,9 @@
       "reason": "Outside Windows visual adapter scope; preserve host semantics."
     },
     "color.v5.syntax-comment": {
-      "state": "mapped",
-      "surface": "powertoys",
-      "reason": "5.0 role mapped by host.json to native keys; matching and rendered acceptance remain separate."
+      "state": "out-of-scope",
+      "surface": "unsupported",
+      "reason": "Not used: comments in the PowerToys code preview take color.v5.subtle, because this role reaches only 4.11:1 on selected text."
     },
     "color.v5.syntax-function": {
       "state": "mapped",

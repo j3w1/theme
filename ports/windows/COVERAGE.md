@@ -150,6 +150,22 @@ containers, category selection keeps an accent underline, and keyboard focus
 uses the 5.0 solid 1 px focus ring, inside clipped rows and the preview container.
 No surface draws a dashed ring. Native apps take one focus brush for every
 control, so a ring on a primary fill cannot switch to the heading role there.
+The brush for the inner focus line is `color.v5.canvas` everywhere, so only one
+ring shows.
+
+Disabled controls share one look: text and glyphs in `color.v5.hint`, a
+`color.v5.disabled-border` frame and no visible fill. The mapping has no
+transparent role, so the fill is `color.v5.canvas`, or `color.v5.raised` on rows
+that already rest on it; the two differ by 1.02:1. Disabled scroll bars get no
+frame: track, thumb and borders are `color.v5.canvas`, only the arrows stay in the
+hint colour. The app resources have one thumb border key for all states, which
+stays `color.v5.line`.
+
+Progress bars are `color.v5.accent` on `color.v5.track`, with a `color.v5.line`
+frame where the host draws one (Settings and the PowerToys preview). The taskbar
+flyout paints its slider and its progress bar with one selector, so that slider
+takes the progress colours. Comments in the PowerToys code preview are
+`color.v5.subtle`: they reach 4.71:1 on selected text.
 
 Windows has one accent colour (`native.accent`, `SystemAccentColor` and
 `SystemControlHighlightAccentBrush`) for lines and for fills under title bar
@@ -197,7 +213,8 @@ state-controlled header paint properties are not replaced. Resource keys were
 checked against the [upstream WinUI Expander template](https://github.com/microsoft/microsoft-ui-xaml/blob/8027ff4af619eb470fab63bf4609c6404ee73e17/dev/Expander/Expander_themeresources.xaml).
 ComboBox selectors use explicit normal, hover, pressed, disabled, focus and
 popup resource keys. Selected popup rows keep the selection fill across hover
-and press; inactive selection and disabled rows have their own approved roles.
+and press; inactive selection has its own approved role, and disabled boxes and
+rows take the shared disabled look.
 RadioButton labels use the ordinary and disabled text roles. The existing
 owned-resource path retains native templates and restores their previous
 entries. The keys come from the same pinned upstream
@@ -561,12 +578,14 @@ production-candidate desktop and restore appearance checks remain open.
 The exact Paint package's AccessibleSlider controls use native WinUI Slider
 templates for size, opacity and zoom. A numeric brush trace identified the
 unfilled rail and thumb resources missing from the shared chrome palette. The
-palette now maps the thumb and filled rail to the approved primary-action
-accent, with distinct hover, pressed and disabled roles; the unfilled rail
-uses the control-boundary role. This follows the range component's native
-accent semantics. Labels remain rose and outer thumb backing uses the input
-surface. No value, range, orientation, dimensions, artwork or palette swatch
-property is changed.
+palette follows the 5.0 range: the empty rail is `color.v5.track`, the filled
+rail `color.v5.control` in every enabled state, the thumb dot `color.v5.bright`
+with a `color.v5.active` frame. Disabled, the dot and filled rail are
+`color.v5.hint` and the empty rail is `color.v5.disabled-border`. The app
+resources have one thumb frame key for all states, so that frame stays red on a
+disabled slider. Labels remain rose and outer thumb backing uses the canvas.
+No value, range, orientation, dimensions, artwork or palette swatch property is
+changed.
 
 The resource names and brush types follow the pinned
 [WinUI Slider template](https://github.com/microsoft/microsoft-ui-xaml/blob/8027ff4af619eb470fab63bf4609c6404ee73e17/dev/CommonStyles/Slider_themeresources.xaml).
@@ -887,11 +906,11 @@ included in the Settings-specific payload.
 Settings now maps the public on/off switch fill, edge, knob and label
 resources for rest, pointer-over, pressed and disabled states. Roles come
 from the existing switch specification: the on fill follows the primary
-action ladder; off uses input/hover/pressed surfaces; edges and disabled
-parts retain their separate semantic roles. Progress maps only its ordinary
-track, fill and border. Paused/error resources retain the host status
-meaning. Native values, toggles, commands, track/knob geometry, animation,
-focus and accessibility are unchanged. No opaque ancestor background or
+action ladder; off uses input/hover/pressed surfaces; edges keep their own role.
+A disabled switch has a hint knob, a disabled-border edge and a canvas fill.
+Progress maps only its ordinary track, fill (accent) and border (line).
+Paused/error resources retain the host status meaning. Native values, toggles,
+commands, track/knob geometry, animation, focus and accessibility are unchanged. No opaque ancestor background or
 new renderer is added. The other shell payloads remain byte-identical.
 
 The existing pinned styler retains/restores these resource overrides
@@ -1075,8 +1094,8 @@ content wrapper. The previous j3w1 taskbar configuration supplied text colors
 and the main taskbar background only; it omitted those separate flyout surfaces.
 
 The taskbar mapping now assigns those known panels black, their outer frames
-the overlay border role, the tracks the control-boundary role and the active
-segments the active-border role. The existing native ListViewItemPresenter
+the overlay border role, the tracks the track role and the active
+segments the accent role. The existing native ListViewItemPresenter
 state properties map neutral, hovered, pressed and selected rows to the same
 canonical state ladder used by the other shell mappings. Inner picker backing
 is black without another frame. Native slider values, input-language selection,

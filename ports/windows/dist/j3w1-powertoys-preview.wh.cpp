@@ -27,8 +27,8 @@ static std::wstring templatePath;
 static std::atomic<bool> enabled{false};
 static thread_local bool redirecting=false;
 static constexpr COLORREF progressTrack=RGB(36,20,20);
-static constexpr COLORREF progressFill=RGB(125,19,16);
-static constexpr COLORREF progressBorder=RGB(200,26,26);
+static constexpr COLORREF progressFill=RGB(247,63,53);
+static constexpr COLORREF progressBorder=RGB(72,43,43);
 static decltype(&DrawThemeBackground) originalProgressBackground;
 using ThemeClassFn=HRESULT(WINAPI*)(HTHEME,LPWSTR,int);
 static ThemeClassFn themeClass;
@@ -224,7 +224,7 @@ static bool ApplyPalette(std::string& html) {
     // Called only on the hash-verified installed template, before PowerToys adds
     // any document content. Tokenization, layout, size and behavior stay intact.
     return ReplaceOnce(html,"colors: {}",R"J3W1(colors: {"editor.background":"#000000","editor.foreground":"#e99499","editorGutter.background":"#000000","editorLineNumber.foreground":"#bd787d","editorLineNumber.activeForeground":"#ffa2a7","editor.selectionBackground":"#420f0c","editor.inactiveSelectionBackground":"#420f0c","editor.selectionForeground":"#e99499","editor.lineHighlightBackground":"#000000","editor.lineHighlightBorder":"#000000","editorCursor.foreground":"#ffa2a7","editorIndentGuide.background1":"#482b2b","editorWhitespace.foreground":"#986f72","editorStickyScroll.background":"#000000","editorStickyScrollHover.background":"#0d0707","minimap.background":"#000000","scrollbarSlider.background":"#c81a1a","scrollbarSlider.hoverBackground":"#9e231f","scrollbarSlider.activeBackground":"#9e231f","editorWidget.background":"#070303","editorWidget.foreground":"#e99499","editorWidget.border":"#c81a1a","menu.background":"#070303","menu.foreground":"#e99499","menu.selectionBackground":"#420f0c","menu.selectionForeground":"#e99499","menu.border":"#c81a1a","menu.separatorBackground":"#482b2b","focusBorder":"#e53935","descriptionForeground":"#d4868b","input.background":"#000000","input.foreground":"#e99499","input.border":"#c81a1a"})J3W1")
-        && ReplaceOnce(html,"rules: customTokenThemeRules",R"J3W1(rules: customTokenThemeRules.concat([{"token":"","foreground":"e99499"},{"token":"comment","foreground":"b06f73"},{"token":"string","foreground":"7ee3a8"},{"token":"keyword","foreground":"ff5e73"},{"token":"number","foreground":"f2c672"},{"token":"regexp","foreground":"7ee3a8"},{"token":"operator","foreground":"d4868b"},{"token":"delimiter","foreground":"d4868b"},{"token":"type","foreground":"d9a6ff"},{"token":"variable","foreground":"d8bbbe"},{"token":"function","foreground":"82b4ff"},{"token":"tag","foreground":"f07178"},{"token":"attribute.name","foreground":"ffa2a7"}]))J3W1")
+        && ReplaceOnce(html,"rules: customTokenThemeRules",R"J3W1(rules: customTokenThemeRules.concat([{"token":"","foreground":"e99499"},{"token":"comment","foreground":"bd787d"},{"token":"string","foreground":"7ee3a8"},{"token":"keyword","foreground":"ff5e73"},{"token":"number","foreground":"f2c672"},{"token":"regexp","foreground":"7ee3a8"},{"token":"operator","foreground":"d4868b"},{"token":"delimiter","foreground":"d4868b"},{"token":"type","foreground":"d9a6ff"},{"token":"variable","foreground":"d8bbbe"},{"token":"function","foreground":"82b4ff"},{"token":"tag","foreground":"f07178"},{"token":"attribute.name","foreground":"ffa2a7"}]))J3W1")
         && ReplaceOnce(html,"/* Fits content to window size */",
             R"J3W1(@media (forced-colors: none) { html, body, #container { background: #000000; color: #e99499; } }
         /* Fits content to window size */)J3W1");

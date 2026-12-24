@@ -43,7 +43,7 @@ test('text commands have complete rest, hover, pressed, disabled and checked res
  const prefix='CommandBarFlyoutAppBarButton';
  const expected={
   '':'color.v5.raised',PointerOver:'color.v5.hover',Pressed:'color.v5.select',Disabled:'color.v5.raised',
-  Checked:'color.v5.select',CheckedPointerOver:'color.v5.select',CheckedPressed:'color.v5.select',CheckedDisabled:'color.v5.strip',
+  Checked:'color.v5.select',CheckedPointerOver:'color.v5.select',CheckedPressed:'color.v5.select',CheckedDisabled:'color.v5.canvas',
  };
  for(const [state,role]of Object.entries(expected)){
   assert.equal(resources[prefix+'Background'+state],role,state);
@@ -65,7 +65,7 @@ test('Settings suggestion rows retain selection while hovered and use complete n
  assert.equal(presenter.styles.SelectedBackground,'color.v5.select');
  assert.equal(presenter.styles.SelectedPointerOverBackground,presenter.styles.SelectedBackground);
  assert.equal(presenter.styles.SelectedPressedBackground,presenter.styles.SelectedBackground);
- assert.equal(presenter.styles.SelectedDisabledBackground,'color.v5.strip');
+ assert.equal(presenter.styles.SelectedDisabledBackground,'color.v5.canvas');
  assert.equal(presenter.styles.SelectedForeground,'color.v5.heading');
  for(const suffix of ['','PointerOver','Pressed','Selected','SelectedPointerOver','SelectedPressed','Disabled','SelectedDisabled']){
   assert.ok(settings.resources['ListViewItemBackground'+suffix],suffix+' resource');
@@ -120,7 +120,7 @@ test('Settings search input and placeholder follow the observed native CommonSta
   ['Normal','color.v5.canvas','color.v5.control','color.v5.subtle'],
   ['PointerOver','color.v5.hover','color.v5.control','color.v5.subtle'],
   ['Focused','color.v5.canvas','color.v5.active','color.v5.subtle'],
-  ['Disabled','color.v5.strip','color.v5.line','color.v5.hint'],
+  ['Disabled','color.v5.canvas','color.v5.disabled-border','color.v5.hint'],
  ]){
   assert.equal(frame.styles['Background@'+state],bg,state);
   assert.equal(frame.styles['BorderBrush@'+state],edge,state);

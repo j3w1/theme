@@ -573,27 +573,27 @@
     {
       "target": "ControlCenter.AsyncSlider",
       "styles": [
-        "Background=#c81a1a",
-        "Foreground=#7d1310",
+        "Background=#241414",
+        "Foreground=#c81a1a",
         "CornerRadius=0"
       ]
     },
     {
       "target": "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect",
       "styles": [
-        "Fill@Normal=#c81a1a",
-        "Fill@PointerOver=#c81a1a",
-        "Fill@Pressed=#c81a1a",
-        "Fill@Disabled=#482b2b"
+        "Fill@Normal=#241414",
+        "Fill@PointerOver=#241414",
+        "Fill@Pressed=#241414",
+        "Fill@Disabled=#2a1a1a"
       ]
     },
     {
       "target": "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
       "styles": [
-        "Fill@Normal=#7d1310",
-        "Fill@PointerOver=#911410",
-        "Fill@Pressed=#7d1310",
-        "Fill@Disabled=#0d0707"
+        "Fill@Normal=#c81a1a",
+        "Fill@PointerOver=#c81a1a",
+        "Fill@Pressed=#c81a1a",
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -601,48 +601,48 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "BorderBrush@Normal=#c81a1a",
+        "BorderBrush@Normal=#e53935",
         "Background@PointerOver=#000000",
-        "BorderBrush@PointerOver=#c81a1a",
+        "BorderBrush@PointerOver=#e53935",
         "Background@Pressed=#000000",
-        "BorderBrush@Pressed=#c81a1a",
-        "Background@Disabled=#0d0707",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Pressed=#e53935",
+        "Background@Disabled=#000000",
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
       "target": "ControlCenter.AsyncSlider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb",
       "styles": [
-        "Fill@Normal=#7d1310",
-        "Fill@PointerOver=#911410",
-        "Fill@Pressed=#7d1310",
-        "Fill@Disabled=#0d0707"
+        "Fill@Normal=#ffa2a7",
+        "Fill@PointerOver=#ffa2a7",
+        "Fill@Pressed=#ffa2a7",
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
       "target": "Slider",
       "styles": [
-        "Background=#c81a1a",
-        "Foreground=#7d1310",
+        "Background=#241414",
+        "Foreground=#c81a1a",
         "CornerRadius=0"
       ]
     },
     {
       "target": "Slider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalTrackRect",
       "styles": [
-        "Fill@Normal=#c81a1a",
-        "Fill@PointerOver=#c81a1a",
-        "Fill@Pressed=#c81a1a",
-        "Fill@Disabled=#482b2b"
+        "Fill@Normal=#241414",
+        "Fill@PointerOver=#241414",
+        "Fill@Pressed=#241414",
+        "Fill@Disabled=#2a1a1a"
       ]
     },
     {
       "target": "Slider > Grid@CommonStates > * > Windows.UI.Xaml.Shapes.Rectangle#HorizontalDecreaseRect",
       "styles": [
-        "Fill@Normal=#7d1310",
-        "Fill@PointerOver=#911410",
-        "Fill@Pressed=#7d1310",
-        "Fill@Disabled=#0d0707"
+        "Fill@Normal=#c81a1a",
+        "Fill@PointerOver=#c81a1a",
+        "Fill@Pressed=#c81a1a",
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -650,22 +650,22 @@
       "styles": [
         "CornerRadius=0",
         "Background@Normal=#000000",
-        "BorderBrush@Normal=#c81a1a",
+        "BorderBrush@Normal=#e53935",
         "Background@PointerOver=#000000",
-        "BorderBrush@PointerOver=#c81a1a",
+        "BorderBrush@PointerOver=#e53935",
         "Background@Pressed=#000000",
-        "BorderBrush@Pressed=#c81a1a",
-        "Background@Disabled=#0d0707",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Pressed=#e53935",
+        "Background@Disabled=#000000",
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
       "target": "Slider > Grid@CommonStates > * > Windows.UI.Xaml.Controls.Primitives.Thumb#HorizontalThumb > Border > Windows.UI.Xaml.Shapes.Ellipse#SliderInnerThumb",
       "styles": [
-        "Fill@Normal=#7d1310",
-        "Fill@PointerOver=#911410",
-        "Fill@Pressed=#7d1310",
-        "Fill@Disabled=#0d0707"
+        "Fill@Normal=#ffa2a7",
+        "Fill@PointerOver=#ffa2a7",
+        "Fill@Pressed=#ffa2a7",
+        "Fill@Disabled=#b06f73"
       ]
     },
     {
@@ -736,7 +736,7 @@
         "CornerRadius=0",
         "Foreground=#e99499",
         "FocusVisualPrimaryBrush=#e53935",
-        "FocusVisualSecondaryBrush=#ffa2a7"
+        "FocusVisualSecondaryBrush=#000000"
       ]
     },
     {
@@ -758,7 +758,7 @@
         "CornerRadius=0",
         "Foreground=#e99499",
         "FocusVisualPrimaryBrush=#e53935",
-        "FocusVisualSecondaryBrush=#ffa2a7"
+        "FocusVisualSecondaryBrush=#000000"
       ]
     },
     {
@@ -803,8 +803,8 @@
     "ScrollBarThumbFill=#c81a1a",
     "ScrollBarThumbFillPointerOver=#9e231f",
     "ScrollBarThumbFillPressed=#9e231f",
-    "ScrollBarThumbFillDisabled=#0d0707",
-    "ScrollBarPanningThumbBackgroundDisabled=#0d0707",
+    "ScrollBarThumbFillDisabled=#000000",
+    "ScrollBarPanningThumbBackgroundDisabled=#000000",
     "ScrollBarThumbBorderBrush=#000000",
     "ScrollBarTrackFill=#000000",
     "ScrollBarTrackFillPointerOver=#000000",
@@ -940,7 +940,7 @@
     "CommandBarFlyoutAppBarButtonBackgroundChecked=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPointerOver=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPressed=#420f0c",
-    "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled=#0d0707",
+    "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled=#000000",
     "CommandBarFlyoutAppBarButtonForegroundChecked=#f4eeee",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPointerOver=#f4eeee",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPressed=#e99499",
@@ -959,24 +959,24 @@
     "ControlFillColorDefaultBrush=#000000",
     "ControlFillColorSecondaryBrush=#0d0707",
     "ControlFillColorTertiaryBrush=#420f0c",
-    "ControlFillColorDisabledBrush=#0d0707",
+    "ControlFillColorDisabledBrush=#000000",
     "SubtleFillColorTransparentBrush=#00000000",
     "SubtleFillColorSecondaryBrush=#0d0707",
     "SubtleFillColorTertiaryBrush=#420f0c",
-    "SubtleFillColorDisabledBrush=#0d0707",
-    "SliderTrackFill=#c81a1a",
-    "SliderTrackFillPointerOver=#c81a1a",
-    "SliderTrackFillPressed=#c81a1a",
-    "SliderTrackFillDisabled=#482b2b",
-    "SliderTrackValueFill=#7d1310",
-    "SliderTrackValueFillPointerOver=#911410",
-    "SliderTrackValueFillPressed=#7d1310",
-    "SliderTrackValueFillDisabled=#0d0707",
-    "SliderThumbBackground=#7d1310",
-    "SliderThumbBackgroundPointerOver=#911410",
-    "SliderThumbBackgroundPressed=#7d1310",
-    "SliderThumbBackgroundDisabled=#0d0707",
-    "SliderThumbBorderBrush=#c81a1a",
+    "SubtleFillColorDisabledBrush=#000000",
+    "SliderTrackFill=#241414",
+    "SliderTrackFillPointerOver=#241414",
+    "SliderTrackFillPressed=#241414",
+    "SliderTrackFillDisabled=#2a1a1a",
+    "SliderTrackValueFill=#c81a1a",
+    "SliderTrackValueFillPointerOver=#c81a1a",
+    "SliderTrackValueFillPressed=#c81a1a",
+    "SliderTrackValueFillDisabled=#b06f73",
+    "SliderThumbBackground=#ffa2a7",
+    "SliderThumbBackgroundPointerOver=#ffa2a7",
+    "SliderThumbBackgroundPressed=#ffa2a7",
+    "SliderThumbBackgroundDisabled=#b06f73",
+    "SliderThumbBorderBrush=#e53935",
     "SliderOuterThumbBackground=#000000",
     "SliderHeaderForeground=#e99499",
     "SliderTickBarFill=#c81a1a",

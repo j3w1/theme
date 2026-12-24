@@ -407,8 +407,8 @@
     "ScrollBarThumbFill=#c81a1a",
     "ScrollBarThumbFillPointerOver=#9e231f",
     "ScrollBarThumbFillPressed=#9e231f",
-    "ScrollBarThumbFillDisabled=#0d0707",
-    "ScrollBarPanningThumbBackgroundDisabled=#0d0707",
+    "ScrollBarThumbFillDisabled=#000000",
+    "ScrollBarPanningThumbBackgroundDisabled=#000000",
     "ScrollBarThumbBorderBrush=#000000",
     "ScrollBarTrackFill=#000000",
     "ScrollBarTrackFillPointerOver=#000000",
@@ -544,7 +544,7 @@
     "CommandBarFlyoutAppBarButtonBackgroundChecked=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPointerOver=#420f0c",
     "CommandBarFlyoutAppBarButtonBackgroundCheckedPressed=#420f0c",
-    "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled=#0d0707",
+    "CommandBarFlyoutAppBarButtonBackgroundCheckedDisabled=#000000",
     "CommandBarFlyoutAppBarButtonForegroundChecked=#f4eeee",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPointerOver=#f4eeee",
     "CommandBarFlyoutAppBarButtonForegroundCheckedPressed=#e99499",
@@ -563,11 +563,11 @@
     "ControlFillColorDefaultBrush=#000000",
     "ControlFillColorSecondaryBrush=#0d0707",
     "ControlFillColorTertiaryBrush=#420f0c",
-    "ControlFillColorDisabledBrush=#0d0707",
+    "ControlFillColorDisabledBrush=#000000",
     "SubtleFillColorTransparentBrush=#00000000",
     "SubtleFillColorSecondaryBrush=#0d0707",
     "SubtleFillColorTertiaryBrush=#420f0c",
-    "SubtleFillColorDisabledBrush=#0d0707"
+    "SubtleFillColorDisabledBrush=#000000"
   ],
   "webContentStyles": [
     {

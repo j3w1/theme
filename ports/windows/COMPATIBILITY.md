@@ -1360,12 +1360,14 @@ Search compositor still needs an appearance check after installation.
 The exact Paint package's AccessibleSlider controls use native WinUI Slider
 templates for size, opacity and zoom. A numeric brush trace identified the
 unfilled rail and thumb resources missing from the shared chrome palette. The
-palette now maps the thumb and filled rail to the approved primary-action
-accent, with distinct hover, pressed and disabled roles; the unfilled rail
-uses the control-boundary role. This follows the range component's native
-accent semantics. Labels remain rose and outer thumb backing uses the input
-surface. No value, range, orientation, dimensions, artwork or palette swatch
-property is changed.
+palette follows the 5.0 range: the empty rail is `color.v5.track`, the filled
+rail `color.v5.control` in every enabled state, the thumb dot `color.v5.bright`
+with a `color.v5.active` frame. Disabled, the dot and filled rail are
+`color.v5.hint` and the empty rail is `color.v5.disabled-border`. The app
+resources have one thumb frame key for all states, so that frame stays red on a
+disabled slider. Labels remain rose and outer thumb backing uses the canvas.
+No value, range, orientation, dimensions, artwork or palette swatch property is
+changed.
 
 The resource names and brush types follow the pinned
 [WinUI Slider template](https://github.com/microsoft/microsoft-ui-xaml/blob/8027ff4af619eb470fab63bf4609c6404ee73e17/dev/CommonStyles/Slider_themeresources.xaml).
@@ -1838,8 +1840,8 @@ content wrapper. The previous j3w1 taskbar configuration supplied text colors
 and the main taskbar background only; it omitted those separate flyout surfaces.
 
 The taskbar mapping now assigns those known panels black, their outer frames
-the control border role, the tracks the same control role and the active
-segments the active role. The existing native ListViewItemPresenter
+the control border role, the tracks the track role and the active
+segments the accent role. The existing native ListViewItemPresenter
 state properties map neutral, hovered, pressed and selected rows to the same
 canonical state ladder used by the other shell mappings. Inner picker backing
 is black without another frame. Native slider values, input-language selection,
