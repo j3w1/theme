@@ -887,10 +887,17 @@ test(
 
 test(
   "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
-  scope(["gallery-crown"], "Both links followed before the next frame, at 1440 px. Focus only; no screen reader."),
+  scope(["gallery-crown"], "Both links followed before the next frame, at 1280 px. Focus only; no screen reader."),
   async ({ page }) => {
     await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
+    // The view's code loads on its first opening. After that it opens without waiting for anything.
+    await page.getByRole("link", { name: "Open compact crown layout at full width" }).click();
+    await page.getByRole("link", { name: "Return to examples" }).click();
+    await expect(page.getByRole("link", { name: "Open compact crown layout at full width" })).toBeVisible();
+    await expect(page.locator(".docs-page-head h1")).toBeFocused();
     const focused = await page.evaluate(async () => {
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      document.activeElement.blur();
       const link = (text) => [...document.querySelectorAll("#crown a")].find((a) => a.textContent.includes(text));
       const until = async (text) => {
         // Promises only, so no frame runs in between.
