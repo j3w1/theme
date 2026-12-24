@@ -572,6 +572,14 @@ test.describe("without JavaScript", () => {
       for (const block of await late.all()) expect((await block.boundingBox()).height).toBeLessThan(80);
       await expect(page.locator("#interaction-rules dt").first()).toHaveText("Selection");
       expect(await page.locator(".docs-overview-card").count()).toBeGreaterThanOrEqual(153);
+      await expect(page.locator("#cat-layout h2")).toContainText("Layout");
+      const specimens = page.locator(".docs-specimen");
+      expect(await specimens.count()).toBeGreaterThan(0);
+      for (const link of await specimens.all()) {
+        await expect(link).toHaveText(/\S/);
+        await expect(link).toHaveAttribute("href", /./);
+        await expect(link.locator(".j3-icon"), "the icons are drawn by script").toHaveCount(0);
+      }
     },
   );
 
@@ -937,6 +945,10 @@ test(
     });
     await page.goto(`${origin}components/`, { waitUntil: "networkidle" });
     await expect(page.locator("[data-docs-late]")).toHaveCount(2);
+    for (const link of await page.locator(".docs-specimen").all()) {
+      await expect(link.locator(".j3-icon").last()).toBeVisible();
+      await expect(link.locator(":scope > i"), "every icon has taken its room").toHaveCount(0);
+    }
     await expect(page.getByRole("radiogroup", { name: "Token group" }), "a control comes with its block").toHaveCount(0);
     await page.locator("#all-apis").scrollIntoViewIfNeeded();
     await expect(page.getByRole("table", { name: "J3Button API", exact: true })).toBeVisible();

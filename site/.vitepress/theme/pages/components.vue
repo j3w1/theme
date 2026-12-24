@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
 import { J3EmptyState, J3Icon, J3Match, J3SearchField, J3Segmented } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
@@ -39,6 +39,10 @@ const names = tree.flatMap(({ subgroups }) => subgroups.flatMap(({ components })
 const TOKEN_GROUPS = ["color", "size", "type", "motion", "state"];
 const tokenGroup = ref("color");
 const tokens = computed(() => data.tokens.filter(({ group }) => group === tokenGroup.value));
+/* The icons beside the gallery links only decorate a word. They are drawn once the page runs, into room of the same
+   size, so the page's HTML stays light (A422). */
+const drawn = ref(false);
+onMounted(() => { drawn.value = true; });
 const section = (id: string) => model.sections.find((entry) => entry.id === id);
 </script>
 
@@ -71,9 +75,9 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
     <section id="live-specimens" class="docs-section" tabindex="-1">
       <h2>{{ section("live-specimens")?.title }}</h2>
       <p v-for="paragraph in section('live-specimens')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
-      <div class="docs-specimens">
+      <div class="docs-specimens" :data-docs-late="drawn ? undefined : ''">
         <a v-for="link in section('live-specimens')?.links" :key="link.id" class="docs-specimen" :href="link.href">
-          <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
+          <template v-if="link.icon"><J3Icon v-if="drawn" :name="link.icon" /><i v-else /></template>{{ link.label }}<J3Icon v-if="drawn" name="arrow" /><i v-else />
         </a>
       </div>
     </section>
@@ -324,9 +328,10 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   text-decoration: none;
 }
 
-.docs-specimen > svg {
-  width: 1em;
-  height: 1em;
+.docs-specimen > i {
+  flex: none;
+  width: var(--density-icon);
+  height: var(--density-icon);
 }
 
 .docs-specimen:hover {
