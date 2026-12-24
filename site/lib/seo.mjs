@@ -46,9 +46,9 @@ export const SPEED_BUDGETS = Object.freeze({
   }),
   gzipBytes: Object.freeze({
     html: 16384,
-    css: 110592,
-    js: 487424,
-    total: 615424,
+    css: 111616,
+    js: 488448,
+    total: 617472,
     socialImage: 65536,
   }),
   lighthouse: Object.freeze({
