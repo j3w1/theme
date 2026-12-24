@@ -281,17 +281,16 @@ test("hosted UI browser checks keep the renderer image and its recorded identity
 
 test("both font installs limit the download to 3 minutes and try exactly once more (#843)", () => {
   const parity = parseYaml(readFileSync(".github/workflows/parity.yml", "utf8"));
-  const fetches = [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]].map((job) => {
-    const { run } = job.steps.find((s) => s.run?.includes("fonts-noto-cjk"));
-    const fetch = run.match(/^fetch_font\(\) \{\n[\s\S]*?\n\}\nfetch_font \|\| \{\n[\s\S]*?\n\}\n/m)?.[0];
-    assert.ok(fetch, "the download has a retry");
-    assert.match(fetch, /timeout -k 10 180 bash -c '[^']*--download-only fonts-noto-cjk'/);
-    assert.equal(fetch.match(/^ *fetch_font\b(?!\()/gm).length, 2, "one try and one retry");
-    // The install itself runs after the download, without a limit that could stop it halfway.
-    assert.match(run.slice(run.indexOf(fetch) + fetch.length), /^DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk$/m);
-    return fetch;
-  });
-  assert.equal(fetches[0], fetches[1], "both workflows use the same lines");
+  const [browser, compare] = [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]].map((job) =>
+    job.steps.find((s) => s.run?.includes("fonts-noto-cjk")).run.split("\n").filter((line) => /apt-get|fetch_font/.test(line)));
+  assert.deepEqual(browser, compare, "both workflows use the same lines");
+  // Nothing else may use the network, and the install runs after the download without a limit that could stop it halfway.
+  assert.equal(browser.length, 3);
+  const [fetch, attempts, install] = browser;
+  assert.match(fetch, /^fetch_font\(\) \{ timeout -k 10 180 bash -c '[^']*--download-only fonts-noto-cjk'; \}$/);
+  assert.match(attempts, /^fetch_font \|\| \{ .*; fetch_font; \}$/);
+  assert.equal(attempts.match(/\bfetch_font\b/g).length, 2, "one try and one retry");
+  assert.equal(install, "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk");
 });
 
 test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {
