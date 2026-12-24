@@ -88,7 +88,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
   J3SkipLink: 3 * 1024, // measured 2563 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 2819.3 B, next KiB)
-  J3Breadcrumbs: 9 * 1024, // measured 7911 B in hosted clean-install-proof (PR CI 50730312294 on 1d0089c1; +10 % = 8702.1 B, next KiB; includes J3Icon chevron path data and shared external-link/route-link primitives)
+  J3Breadcrumbs: 27 * 1024, // measured 24985 B in hosted clean-install-proof (CI 51510944177 on 68fc7522; +10 % = 27483.5 B, next KiB; the collapsed levels open in J3Menu, which is most of it)
   J3SidebarNav: 16 * 1024, // measured 14781 B from a local single-import build (gzip 9; +10 % = 16260 B, next KiB; hosted figure in PR #491); lowered from 19 KiB when per-entry group memory moved to #452; J3Icon, v-j3-scroll, scroll memory and route-link included
   J3Prose: 28 * 1024, // measured 25850 B in hosted clean-install-proof (single import, gzip 9; 5bed366d baseline, job 156853932417; #207, +10 % = 28435 B, next KiB; composes J3Code -> J3Button, J3Icon, J3CopyButton, J3ScrollArea and J3Checkbox; +804 B A24.2 J3Checkbox in 485dc577, +100 B v5 shared primitives in 3e65cc32, +942 B a16.1 inline-copy support in d855ca14)
   J3Splitter: 3 * 1024, // measured 2471 B after v5's tree-shaking (+10 % = 2718 B, next KiB)
