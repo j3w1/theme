@@ -378,27 +378,54 @@ test(
 );
 
 test(
-  "a phone page has v1.38's bar height and side padding, with a mouse and with touch",
-  scope(["default"], "Introduction, J3Button and the tools gallery at 412 px. v1.38's own values, measured in a hosted run."),
+  "a touch screen of any width has v1.38's bar and one column, and a mouse keeps its layout",
+  scope(["default", "expanded"], "J3Button, the tools gallery and the graph gallery's full-width view. Touch at 412, 768 and 1180 px, a mouse at 412, 1024 and 1440 px. Places as measured in v1.38 at 412 px."),
   async ({ browser }) => {
-    for (const [touch, bar, main] of [[false, 40, [16, 56, 384]], [true, 48, [12, 64, 388]]]) {
-      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
-      try {
-        const page = await context.newPage();
-        for (const path of ["introduction/", "components/j3button/", "gallery-tools/"]) {
-          await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
-          const box = (selector) => page.locator(selector).first().evaluate((el) => {
-            const { x, y, width, height } = el.getBoundingClientRect();
-            return [x, y, width, height];
-          });
-          await expect.poll(async () => (await box("main")).slice(0, 3), { message: `${path} touch ${touch}` }).toEqual(main);
-          expect((await box(".docs-bar"))[3], path).toBe(bar);
-          // The buttons stay as small as they are with a mouse.
-          expect((await box(".docs-settings-toggle")).slice(2), path).toEqual([24, 24]);
+    test.setTimeout(120_000);
+    const open = async (width, height, touch, path) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+      const page = await context.newPage();
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      const box = (selector) => page.locator(selector).first().evaluate((el) => {
+        const { x, y, width: w, height: h } = el.getBoundingClientRect();
+        return [x, y, w, h];
+      });
+      return { context, page, box };
+    };
+    for (const [width, height] of [[412, 915], [768, 1024], [1180, 820]]) {
+      for (const path of ["components/j3button/", "gallery-tools/", "gallery-graph/#crown"]) {
+        const at = `${path} touch ${width}`;
+        const { context, page, box } = await open(width, height, true, path);
+        await expect.poll(async () => (await box("main")).slice(0, 3), { message: at }).toEqual([12, 64, width - 24]);
+        expect((await box(".docs-bar"))[3], at).toBe(48);
+        // Menu, name, search and settings, each in its own place and as small as with a mouse.
+        const across = async (selector) => [(await box(selector))[0], (await box(selector))[2]];
+        expect(await across(".docs-nav-toggle"), at).toEqual([14, 32]);
+        expect((await across(".docs-brand"))[0], at).toBe(56);
+        expect(await across(".docs-search button"), at).toEqual([width - 94, 32]);
+        expect(await across(".docs-settings-toggle"), at).toEqual([width - 42, 24]);
+        for (const gone of [".docs-side", ".docs-outline", ".docs-tabs", ".docs-github-link"]) {
+          await expect(page.locator(gone).filter({ visible: true }), `${at} ${gone}`).toHaveCount(0);
         }
-      } finally {
+        expect(await windowOverflow(page), at).toEqual([0, 0, 0]);
+        if (path === "components/j3button/") {
+          await page.getByRole("button", { name: "Contents" }).tap();
+          await expect(page.getByRole("menuitem", { name: "API", exact: true }), at).toBeVisible();
+          await page.keyboard.press("Escape");
+          await page.getByRole("button", { name: "Open navigation" }).tap();
+          await expect(page.locator("dialog[open]").getByRole("link", { name: "Principles", exact: true }), at).toBeVisible();
+        }
         await context.close();
       }
+    }
+    for (const [width, columns] of [[412, 1], [1024, 2], [1440, 3]]) {
+      const { context, page, box } = await open(width, 900, false, "components/j3button/");
+      expect((await box(".docs-bar"))[3], `mouse ${width}`).toBe(40);
+      await expect(page.locator(".docs-github-link")).toBeVisible();
+      await expect(page.locator(".docs-side")).toBeVisible({ visible: columns > 1 });
+      await expect(page.locator(".docs-outline")).toBeVisible({ visible: columns > 2 });
+      if (columns === 1) expect((await box("main")).slice(0, 3)).toEqual([16, 56, 384]);
+      await context.close();
     }
   },
 );
