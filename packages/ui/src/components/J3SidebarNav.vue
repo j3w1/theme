@@ -88,6 +88,8 @@ const flatCurrent = computed(() => {
 // server, so the first render and hydration agree. They last while the nav is mounted (#452 keeps them per history entry).
 const open = reactive<Record<string, boolean>>({});
 const isOpen = (path: string) => open[path] ?? tree.value.defaults[path] ?? false;
+// A closed group has no rows until it is first opened, so long menus stay out of the page. After that it keeps them.
+const drawn = new Set<string>();
 const openBranch = () => {
   for (const path of active.value?.parents ?? []) open[path] = true;
 };
@@ -313,6 +315,7 @@ function draw(nodes: Node[]): VNode[] {
     if (node.kind === "item") return leaf(node.entry as J3SidebarNavItem, active.value?.path === node.path, true, node.path);
     const group = node.entry as J3SidebarNavGroup;
     const opened = isOpen(node.path);
+    if (opened) drawn.add(node.path);
     const nested = node.depth > 0;
     const arrow = h("i", { class: "j3-sidebar-nav-arrow", "aria-hidden": "true" });
     return h("div", {
@@ -352,7 +355,7 @@ function draw(nodes: Node[]): VNode[] {
           event.stopPropagation();
           toggle(node.path, (event.currentTarget as HTMLElement).previousElementSibling as HTMLElement);
         },
-      }, draw(node.rows ?? [])),
+      }, drawn.has(node.path) ? draw(node.rows ?? []) : []),
     ]);
   });
 }
