@@ -57,7 +57,7 @@ export default {
           id: `a50-confirm-${part}-line-height-s${String(scale).replace(".", "-")}`,
           ...PROSE_LINE_HEIGHT, state: "*", scale, part, property: "line-height", v138, kit: kitValue,
         }))),
-    // States, part, property, width (undefined: desktop, 1440 and 1280 px), v1.38 px, kit px.
+    // States, part, property, width (undefined: every mouse width, as in j3dialog.mjs; the values occur on desktop), v1.38 px, kit px.
     ...[
       [["standard"], "root", "height", undefined, 186, 322],
       [["standard"], "root", "height", 412, 178, 246],

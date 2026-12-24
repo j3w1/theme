@@ -15,7 +15,7 @@ const LONG: State = {
   danger: true,
   title: "Delete every unpublished draft?",
   message: Array.from({ length: 60 }, (_, index) => `Draft ${index + 1} is removed permanently.`).join(" "),
-  confirm: "Delete all my drafts",
+  confirm: "Delete unpublished drafts",
 };
 
 const SpecimenBox = defineComponent({
