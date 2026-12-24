@@ -4,6 +4,11 @@ import {
   J3Avatar, J3ChatRow, J3Chip, J3Composer, J3IconButton, J3MessageList, J3ScrollArea, J3SearchField, J3Status,
   type J3ChatRowProps, type J3MessageItem,
 } from "@j3w1/ui";
+import cup from "../../../../packages/ui/examples/context/assets/chat-cup.svg";
+import plate from "../../../../packages/ui/examples/context/assets/chat-plate.svg";
+import carton from "../../../../packages/ui/examples/context/assets/chat-carton.svg";
+import glass from "../../../../packages/ui/examples/context/assets/chat-glass.svg";
+import bowl from "../../../../packages/ui/examples/context/assets/chat-bowl.svg";
 
 /* A chat app on one screen (list beside thread) or on two phone screens. Both views share the caller's search. */
 defineProps<{ view: "desktop" | "phones" }>();
@@ -41,14 +46,6 @@ const shown = computed(() => {
   return chats.filter((chat) => filter.value.test(chat)
     && words.every((word) => [chat.row.name, chat.row.sender, chat.row.preview].join(" ").toLowerCase().includes(word)));
 });
-
-const photo = (path: string) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><path d="${path}" fill="none" stroke="white" stroke-width="4"/></svg>`)}`;
-const cup = photo("M55 70h75v45a30 30 0 0 1-30 30H85a30 30 0 0 1-30-30zM130 80h15v35h-15");
-const plate = photo("M30 105a70 30 0 1 0 140 0a70 30 0 1 0-140 0M65 102a35 14 0 1 0 70 0a35 14 0 1 0-70 0");
-const carton = photo("M45 75h110v75H45zM45 75l20-25h70l20 25M100 50v55");
-const glass = photo("M65 50h70l-12 100H77zM69 85h62");
-const bowl = photo("M40 90h120a60 55 0 0 1-120 0zM80 145h40");
 
 // An app loads one thread for each chat. This sample keeps one thread for all of them.
 const thread = ref<J3MessageItem[]>([
