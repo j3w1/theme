@@ -15,11 +15,11 @@ defineProps<{ caption: string }>();
   min-width: 0;
 }
 
+/* v1.38's caption is inline text: it sits on a line of the page's text (1.6), and its margin adds nothing. */
 .example-group > small {
   display: block;
-  margin-bottom: var(--v5-size-space-6);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: calc(var(--v5-type-font-panel) * 1.6);
   color: var(--color-v5-subtle);
 }
 </style>
