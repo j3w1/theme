@@ -144,13 +144,14 @@ test("areas under 160 px use the short inset and no arrows; horizontal areas use
 test("an area that stops overflowing keeps the focus until it moves on", verification({
   component: "j3scrollarea", category: "keyboard",
   states: ["focus", "overflow", "fits"], variants: ["default"],
-  note: "Chromium: the focused area grows until its rows fit. It keeps the focus and its tab stop, and gives the tab stop up once the focus leaves.",
+  note: "Chromium: the rows of the focused area are hidden, so nothing overflows any more. It keeps the focus and its tab stop, and gives the tab stop up once the focus leaves.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  const { node, view, gutter } = area(root, "latched");
+  const { view, gutter } = area(root, "latched");
   await expect(view).toHaveAttribute("tabindex", "0");
   await view.focus();
-  await node.evaluate(el => { el.style.height = "1200px"; });
+  // The area writes its own height again when it draws, so its content goes instead.
+  await view.locator("> .j3-scroll-area-content").evaluate(el => { el.style.display = "none"; });
   await expect(gutter).toHaveCount(0);
   // Two frames: the browser takes the focus from an element that lost its tab stop when it next renders.
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
