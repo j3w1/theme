@@ -77,6 +77,9 @@
   :where(.j3-copy-button[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-copy-button[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-copy-button[data-j3-selectable="all"]) { user-select: all; }
+  :where(.j3-link[data-j3-selectable="true"]) { user-select: text; }
+  :where(.j3-link[data-j3-selectable="false"]) { user-select: none; }
+  :where(.j3-link[data-j3-selectable="all"]) { user-select: all; }
   :where(.j3-wizard[data-j3-selectable="true"]) { user-select: text; }
   :where(.j3-wizard[data-j3-selectable="false"]) { user-select: none; }
   :where(.j3-wizard[data-j3-selectable="all"]) { user-select: all; }

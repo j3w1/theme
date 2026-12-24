@@ -82,6 +82,8 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DatePicker: 28 * 1024, // measured 25745 B in hosted clean-install-proof (+10 % = 28320 B, next KiB; composes J3TextField, J3Popover, J3Button, and optional J3TimePicker)
   J3ColorField: 28 * 1024, // measured 25510 B in hosted clean-install-proof (+10 % = 28061 B, next KiB; composes J3TextField, J3Popover, J3Button, J3Range, J3Tooltip and J3Icon)
   J3SplitButton: 24 * 1024, // measured 21747 B (+10 % = 23922 B, next KiB; composes J3Button and J3Menu -> J3Popover, J3ScrollArea, J3Icon and J3Kbd; was 10 KiB / 9023 B in part 1 before J3Menu)
+  J3IconButton: 8 * 1024, // measured 7228 B in hosted clean-install-proof (CI 51429968689; +10 % = 7951 B, next KiB), a J3Button underneath
+  J3Link: 3 * 1024, // measured 1921 B in hosted clean-install-proof (CI 51429968689; +10 % = 2114 B, next KiB)
   // C2 components (C2 coordinator).
   J3Text: 3 * 1024, // measured 2556 B
   J3RelativeTime: 6 * 1024, // measured 4838 B
@@ -649,6 +651,11 @@ export default defineConfig({
       <J3ColorField model-value="#f73f35" label="Series colour" :opacity="false" :swatches-only="false" @update:model-value="(value: string | undefined) => value?.length ?? 0" />
       <J3SplitButton label="Sync now" variant="primary" :options="['From a date', 'Full history']" :open="false" @click="(event: MouseEvent) => event.type" @select="(option) => option" @update:open="(open: boolean) => open" />
       <J3SplitButton label="Rotate" icon="rotate" icon-only variant="outline" :options="[{ label: 'Reload' }]" />
+      <J3IconButton label="Refresh" icon="reset" variant="secondary" :aria-pressed="false" @click="(event: MouseEvent) => event.type" />
+      <J3IconButton label="Saving" loading><template #icon><J3Icon name="save" :size="18" /></template></J3IconButton>
+      <J3Link href="https://github.com/j3w1/theme/releases" label="Releases" @click="(event: MouseEvent) => event.type" />
+      <J3Link :to="{ name: 'tokens' }" label="Tokens" />
+      <J3Link href="/archive" disabled>Archived</J3Link>
       <!-- C2 components (C2 coordinator). -->
       <J3Text kind="h2" tone="bright" text="Shipment 4471" />
       <J3Text kind="small" tone="waiting" :text="-1280.5" truncate lang="en" :selectable="false" />
@@ -874,6 +881,8 @@ import type { J3InlineEditEvents, J3InlineEditMethods, J3InlineEditProps } from 
 import type { J3DatePickerEvents, J3DatePickerMethods, J3DatePickerProps } from "@j3w1/ui";
 import type { J3ColorFieldEvents, J3ColorFieldMethods, J3ColorFieldProps } from "@j3w1/ui";
 import type { J3SplitButtonEvents, J3SplitButtonOption, J3SplitButtonProps, J3SplitButtonSlots, J3SplitButtonVariant } from "@j3w1/ui";
+import type { J3IconButton, J3IconButtonProps } from "@j3w1/ui";
+import type { J3LinkProps, J3RouteLocation } from "@j3w1/ui";
 // C2 components: one import type statement each (C2 coordinator).
 import type { J3TextKind, J3TextProps, J3TextTone } from "@j3w1/ui";
 import type { J3RelativeTimeProps } from "@j3w1/ui";
@@ -1164,6 +1173,18 @@ export const splitButtonProps: J3SplitButtonProps = { label: "Sync now", options
 export type SplitButtonCheck = [J3SplitButtonEvents, J3SplitButtonSlots];
 // @ts-expect-error J3SplitButton variant is a closed list.
 export const badSplitButtonVariant: J3SplitButtonProps = { variant: "secondary" };
+export const iconButtonProps: J3IconButtonProps = { label: "Refresh", icon: "reset", variant: "secondary", type: "button", loading: false, disabled: false, selectable: false };
+// @ts-expect-error J3IconButton needs its label, its accessible name.
+export const unnamedIconButton: J3IconButtonProps = { icon: "reset" };
+// @ts-expect-error J3IconButton levels are J3Button's; v1.38's ghost is tertiary.
+export const ghostIconButton: J3IconButtonProps = { label: "Refresh", variant: "ghost" };
+export function focusIconButton(button: InstanceType<typeof J3IconButton>) {
+  button.focus();
+}
+export const linkRoute: J3RouteLocation = { name: "tokens" };
+export const linkProps: J3LinkProps = { href: "https://github.com/j3w1/theme", to: linkRoute, label: "Theme", external: true, disabled: false, selectable: "all" };
+// @ts-expect-error J3Link disabled is a boolean.
+export const lockedLink: J3LinkProps = { href: "/archive", disabled: "yes" };
 // C2 components: props checks (C2 coordinator).
 export const textKind: J3TextKind = "small";
 export const textTone: J3TextTone = "violet";

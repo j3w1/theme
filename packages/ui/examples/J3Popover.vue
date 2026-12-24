@@ -13,6 +13,9 @@ const open = ref(false);
         <J3Button @click="close">Done</J3Button>
       </template>
     </J3Popover>
+    <J3Popover label="Downloads" icon="download">
+      <p>Invoice 4471 and its packing list are ready.</p>
+    </J3Popover>
     <J3Popover v-model:open="open" label="Filters">
       <template #trigger="{ toggle, open: shown }">
         <J3Button variant="tertiary" :aria-expanded="shown" @click="toggle">Filters</J3Button>

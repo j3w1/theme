@@ -105,7 +105,7 @@ portability:
     - Qt QPushButton stylesheet with a dynamic tone property.
     - "Terminal UI: bracketed label; primary inverted; destructive in slot 5."
 fixtures: [FX-LONG, FX-320, FX-ZOOM-200, FX-I18N, FX-RTL, FX-RM, FX-HC, FX-TOUCH, FX-DENSITY, FX-STATE-MATRIX]
-related: [icon-button, link, button-group, dialog]
+related: [button-group, dialog]
 specimens: [admin-form, settings-panel, filterable-table]
 keywords: [button, action, primary, secondary, destructive, submit, cta]
 sources: [j3w1-web]

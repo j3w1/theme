@@ -63,6 +63,8 @@ import J3SplitButton, {
   type J3SplitButtonSlots,
   type J3SplitButtonVariant,
 } from "./components/J3SplitButton.vue";
+import J3IconButton, { type J3IconButtonProps } from "./components/J3IconButton.vue";
+import J3Link, { type J3LinkProps } from "./components/J3Link.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -217,6 +219,8 @@ export {
   type J3SplitButtonSlots,
   type J3SplitButtonVariant,
 };
+export { J3IconButton, type J3IconButtonProps };
+export { J3Link, type J3LinkProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -714,6 +718,8 @@ export const components: {
   readonly J3DatePicker: typeof J3DatePicker;
   readonly J3ColorField: typeof J3ColorField;
   readonly J3SplitButton: typeof J3SplitButton;
+  readonly J3IconButton: typeof J3IconButton;
+  readonly J3Link: typeof J3Link;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -851,6 +857,8 @@ export const components: {
   J3DatePicker,
   J3ColorField,
   J3SplitButton,
+  J3IconButton,
+  J3Link,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -1013,6 +1021,8 @@ declare module "vue" {
     J3DatePicker: typeof J3DatePicker;
     J3ColorField: typeof J3ColorField;
     J3SplitButton: typeof J3SplitButton;
+    J3IconButton: typeof J3IconButton;
+    J3Link: typeof J3Link;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
