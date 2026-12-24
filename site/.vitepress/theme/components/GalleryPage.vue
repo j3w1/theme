@@ -30,7 +30,7 @@ function openGroup(id: string) {
     </div>
     <section v-if="model.id === 'gallery-graph'" id="crown" :class="['docs-section', { 'docs-gallery-second-view': !crown }]" tabindex="-1">
       <GraphCrown v-if="crown" />
-      <p v-else><J3Link href="#crown" label="Open compact crown layout at full width" /></p>
+      <div v-else><J3Link href="#crown" label="Open compact crown layout at full width" /></div>
     </section>
     <TradeOperationsScene v-if="model.id === 'gallery-trade-operations'" :sections="model.sections" />
     <GallerySection v-for="sample in samples" :id="sample.id" :key="sample.id" :title="sample.component" :parts="[sample.component]">

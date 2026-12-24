@@ -733,12 +733,17 @@ export function validatePageAllowList(allow, { states = ["page"], file = "<allow
 const TOP_BAR_HEIGHT = 40;
 const FRAME_KEYS = ["id", "cause", "ruling", "removalTrigger", "profiles"];
 const FRAME_PIN_KEYS = ["rect", "changed", "v138Sha256", "kitSha256"];
+// A491: the one entry that takes a whole box off every page, and the one page that keeps its pins. A second needs a ruling.
+const BOX_ID = "breadcrumb";
+const BOX_PAGE = "j3badge";
 const sameKeys = (value, keys) => isPlainObject(value) && isDeepStrictEqual(Object.keys(value).sort(), [...keys].sort());
 
 /**
  * Validate the frame file (A396): the accepted differences in the top bar that every docs page shows. Each entry has a
  * cause, a ruling, a removalTrigger ("permanent" or an issue number) and, per profile, a rectangle [x, y, width, height]
  * in device px with its changed count and the checksums of its pixels on both sides. Rectangles never overlap.
+ * One entry may have the kind "box" (A491): the breadcrumb, below the bar. Its pins hold for the page it names, at every
+ * width; on the other pages the measured boxes decide (see takeOffFrame).
  */
 export function validateFrameList(frame, { file = "<frame>" } = {}) {
   const fail = (message) => {
@@ -748,7 +753,12 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
   const ids = new Set();
   const taken = new Map();
   for (const [index, entry] of frame.entries()) {
-    if (!sameKeys(entry, FRAME_KEYS)) fail(`entry[${index}] must hold exactly ${FRAME_KEYS.join(", ")}`);
+    const box = entry?.kind === "box";
+    const keys = box ? [...FRAME_KEYS, "kind", "page"] : FRAME_KEYS;
+    if (!sameKeys(entry, keys)) fail(`entry[${index}] must hold exactly ${keys.join(", ")}`);
+    if (box && (entry.id !== BOX_ID || entry.page !== BOX_PAGE)) {
+      fail(`entry[${index}] kind "box" is for "${BOX_ID}" with the pins of "${BOX_PAGE}" only (A491)`);
+    }
     const { id, cause, ruling, removalTrigger, profiles } = entry;
     if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) fail(`entry[${index}] id must be kebab-case`);
     if (ids.has(id)) fail(`duplicate id "${id}"`);
@@ -759,6 +769,7 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
       fail(`"${id}" removalTrigger must be "permanent" or an issue number`);
     }
     if (!isPlainObject(profiles) || !Object.keys(profiles).length) fail(`"${id}" must name its profiles`);
+    if (box && !DEFAULT_WIDTHS.every((width) => profiles[`w${width}-dpr1-s1`])) fail(`"${id}" must have a pin at every width`);
     for (const [name, pin] of Object.entries(profiles)) {
       const profile = parseProfileKey(name);
       // Only these pictures are taken for every page, so only they can show that an entry went stale.
@@ -771,8 +782,8 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
         fail(`"${id}" ${name} rect must be [x, y, width, height] in whole px`);
       }
       const [x, y, width, height] = rect;
-      if (x + width > profile.width || y + height > TOP_BAR_HEIGHT) {
-        fail(`"${id}" ${name} rect must lie inside the top bar`);
+      if (x + width > profile.width || (box ? y < TOP_BAR_HEIGHT : y + height > TOP_BAR_HEIGHT)) {
+        fail(`"${id}" ${name} rect must lie ${box ? "below" : "inside"} the top bar`);
       }
       if (!Number.isInteger(changed) || changed < 1 || changed > width * height) fail(`"${id}" ${name} changed does not fit its rect`);
       // A424: the browser may draw ours in exactly two forms, both with the one count.
@@ -801,22 +812,52 @@ function cropPng(png, [x, y, width, height]) {
   return crop;
 }
 
+/** The changed count and both checksums of one rectangle, or null when it reaches outside a picture. */
+function comparePlace(v138, site, rect) {
+  const [a, b] = [cropPng(v138, rect), cropPng(site, rect)];
+  if (!a || !b) return null;
+  let changed = 0;
+  for (let at = 0; at < a.data.length; at += 4) if (a.data.readUInt32BE(at) !== b.data.readUInt32BE(at)) changed += 1;
+  return { changed, v138Sha256: pixelSha(a), kitSha256: pixelSha(b) };
+}
+
+/**
+ * The box rule (A491): the breadcrumb may look different inside its box when the box has the same place and size on both
+ * sides and, at 1440, the same level names in the same order. The page the entry names also keeps its pins.
+ */
+function checkBox(v138, site, entry, profile, { page, boxes }) {
+  const [a, b] = [boxes?.v138, boxes?.site];
+  const no = (why, rect = null, found = null) => ({ id: entry.id, kind: "box", rect, removed: false, found, why });
+  if (!a || !b) return no(`not found exactly once ${a ? "on our page" : b ? "in v1.38" : "on either side"}`);
+  if (!isDeepStrictEqual(a.box, b.box)) return no(`its box is [${a.box.join(", ")}] in v1.38 and [${b.box.join(", ")}] on the page`);
+  if (profile.width === 1440 && !isDeepStrictEqual(a.levels, b.levels)) return no("its level names differ");
+  const [x, y, width, height] = a.box;
+  const [left, top] = [Math.floor(x), Math.floor(y)];
+  const rect = [left, top, Math.ceil(x + width) - left, Math.ceil(y + height) - top];
+  const found = comparePlace(v138, site, rect);
+  if (!found) return no("outside the picture", rect);
+  if (page === entry.page && !isDeepStrictEqual({ rect, ...found }, entry.profiles[profileName(profile)])) {
+    return no("its pins differ", rect, found);
+  }
+  return { id: entry.id, kind: "box", rect, removed: true, found };
+}
+
 /**
  * Take the accepted top-bar differences off a pair of page captures (A396). A rectangle comes off only when its count and
  * both checksums match; it is then blank on both sides. `checks` says for every rectangle of the profile what was found.
  * The page's own checksums are taken after that, from the pixels, so a new PNG encoder cannot change them.
+ * `page` is the page's id and `boxes` the breadcrumb measured on each side, for the entry of kind "box".
  */
-export function takeOffFrame(v138Png, sitePng, frame, profile) {
+export function takeOffFrame(v138Png, sitePng, frame, profile, { page = null, boxes = null } = {}) {
   const v138 = PNG.sync.read(v138Png);
   const site = PNG.sync.read(sitePng);
   const name = profileName(profile);
-  const checks = frame.filter(({ profiles }) => profiles[name]).map(({ id, profiles }) => {
+  const checks = frame.filter(({ profiles }) => profiles[name]).map((entry) => {
+    if (entry.kind === "box") return checkBox(v138, site, entry, profile, { page, boxes });
+    const { id, profiles } = entry;
     const { rect, ...pin } = profiles[name];
-    const [a, b] = [cropPng(v138, rect), cropPng(site, rect)];
-    if (!a || !b) return { id, rect, removed: false, found: null };
-    let changed = 0;
-    for (let at = 0; at < a.data.length; at += 4) if (a.data.readUInt32BE(at) !== b.data.readUInt32BE(at)) changed += 1;
-    const found = { changed, v138Sha256: pixelSha(a), kitSha256: pixelSha(b) };
+    const found = comparePlace(v138, site, rect);
+    if (!found) return { id, rect, removed: false, found: null };
     const kitSha256 = [pin.kitSha256].flat().includes(found.kitSha256) ? found.kitSha256 : pin.kitSha256;
     return { id, rect, removed: isDeepStrictEqual(found, { ...pin, kitSha256 }), found };
   });
@@ -900,10 +941,11 @@ export function judgePageCaptures({
   // A frame entry that does not match fails the page, also when its difference is simply gone (A396).
   const problems = [...verdict.problems];
   for (const { profile, frame = [] } of comparableCurrent) {
-    for (const { id, rect, removed, found } of frame) {
+    for (const { id, rect, removed, found, why } of frame) {
       if (removed) continue;
       const seen = found ? `found ${found.changed} changed px, v138 ${found.v138Sha256}, kit ${found.kitSha256}` : "outside the picture";
-      problems.push(`Frame entry "${id}" does not match at ${profileName(profile)} [${rect.join(", ")}]: ${seen}`);
+      const place = rect ? ` [${rect.join(", ")}]` : "";
+      problems.push(`Frame entry "${id}" does not match at ${profileName(profile)}${place}: ${[why, (found || !why) && seen].filter(Boolean).join("; ")}`);
     }
   }
   const pass = verdict.pass && problems.length === verdict.problems.length;
@@ -1090,16 +1132,21 @@ export function formatPageCheckMarkdown(report) {
           const pName = c.profile ? profileName(c.profile) : "–";
           const vals = c.error ? "–" : c.differences?.length ? `${c.differences.length} differ` : "equal";
           const px = c.error ? "–" : `${c.pixels?.changed ?? 0} changed`;
-          const status = c.frame?.some(({ removed }) => !removed) ? "FAIL (top bar)" : c.status ?? (c.pass ? "pass" : "FAIL");
+          const failed = c.frame?.filter(({ removed }) => !removed) ?? [];
+          const status = failed.length ? `FAIL (${failed.every(({ kind }) => kind === "box") ? BOX_ID : "top bar"})` : c.status ?? (c.pass ? "pass" : "FAIL");
           lines.push(`| ${c.state} | ${pName} | ${vals} | ${px} | ${status} |`);
         }
         lines.push("");
-        const taken = report.pageCompare.captures.filter((c) => c.frame?.some(({ removed }) => removed));
-        for (const c of taken) {
-          const list = c.frame.filter(({ removed }) => removed).map(({ id, found }) => `${id} ${found.changed} px`);
-          lines.push(`- Taken off the top bar at ${profileName(c.profile)}: ${list.join(", ")}`);
-        }
-        if (taken.length) lines.push("");
+        const notes = report.pageCompare.captures.flatMap((c) => {
+          const taken = (kind) => (c.frame ?? []).filter((check) => check.removed && check.kind === kind).map(({ id, found }) => `${id} ${found.changed} px`).join(", ");
+          return [
+            ["Taken off the top bar", taken(undefined)],
+            ["Taken off by the box rule", taken("box")],
+            ["Written into v1.38's page", (c.releaseTexts ?? []).map(({ place, text }) => `${place} ${text === null ? "removed" : JSON.stringify(text)}`).join(", ")],
+          ].filter(([, list]) => list).map(([title, list]) => `- ${title} at ${profileName(c.profile)}: ${list}`);
+        });
+        lines.push(...notes);
+        if (notes.length) lines.push("");
       }
       if (report.pageCompare.rasterOnly?.compared) {
         const ro = report.pageCompare.rasterOnly;

@@ -141,5 +141,59 @@
         "kitSha256": "965e91f6ea6b1048a86911e04edef81c9543937e48daa134975cc0cfe17ed726"
       }
     }
+  },
+  {
+    "id": "breadcrumb",
+    "kind": "box",
+    "page": "j3badge",
+    "cause": "A297: the docs use J3Breadcrumbs instead of v1.38's docs-only trail.",
+    "ruling": "A491",
+    "removalTrigger": "permanent",
+    "profiles": {
+      "w1440-dpr1-s1": {
+        "rect": [
+          370,
+          60,
+          760,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "f4f4e97834f0387f68ae0402a985b18945562373036ebe4503fe3850990db9bb",
+        "kitSha256": "2bf90fd306da796b16444517a63b463b0e1dbdece2c8faa7ab72633f50683a43"
+      },
+      "w1280-dpr1-s1": {
+        "rect": [
+          290,
+          60,
+          760,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "f4f4e97834f0387f68ae0402a985b18945562373036ebe4503fe3850990db9bb",
+        "kitSha256": "f86970787b580781759fe5ebc2c7fa6318dd02cf9a8f22446177c6c6d05cf045"
+      },
+      "w1024-dpr1-s1": {
+        "rect": [
+          272,
+          60,
+          740,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "a27b0adfc2716e7ee2c2232733d6d333f2b7bc4379ad301985512d830ddd4f0c",
+        "kitSha256": "cb292232074055d83b1ca8fafe3f00207f0f357b1fc54c6217314b05c5221fd9"
+      },
+      "w412-dpr1-s1": {
+        "rect": [
+          16,
+          56,
+          384,
+          18
+        ],
+        "changed": 1244,
+        "v138Sha256": "a86575e8204bb6b564ec5e191f11f8b24c1dc6fe7df7184d35a5b1072c2633de",
+        "kitSha256": "515296f445dc6fb0661b2f4fc5a98b0632be363f95fbf345452deec1c48380bc"
+      }
+    }
   }
 ]
