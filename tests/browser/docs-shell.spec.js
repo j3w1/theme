@@ -977,8 +977,8 @@ test(
 );
 
 test(
-  "a table of short values fits a phone without a scrollbar",
-  scope(["default"], "The scrollbar contrast table of the Contrast page at 412 px."),
+  "a table of short values keeps its rows on one line, and scrolls on a phone only when it must",
+  scope(["default"], "Both tables of the Contrast page at 412 px: the short one fits, the wide one scrolls, and no value wraps."),
   async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
     await page.goto(`${origin}contrast/`, { waitUntil: "networkidle" });
@@ -989,6 +989,11 @@ test(
       return { inner: view.scrollWidth, outer: view.clientWidth };
     });
     expect(inner).toBeLessThanOrEqual(outer);
+    const heights = await page.getByRole("table", { name: "Text contrast" }).locator("tbody tr")
+      .evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().height)));
+    expect(heights).toHaveLength(29);
+    expect(new Set(heights).size, `row heights ${heights}`).toBe(1);
+    expect(heights[0]).toBeLessThan(60);
   },
 );
 
