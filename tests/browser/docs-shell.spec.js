@@ -1056,6 +1056,7 @@ const HELD_PARTS = [
   [".j3-tree-option"],
   [".j3-sidebar-nav-item"],
   [".j3-list-row.j3-row-has-action", ".j3-row-action"],
+  [".j3-menu-item"],
   ["a.j3-card"],
   ["button.j3-thumbnail"],
   ["button.j3-chip"],
@@ -1106,6 +1107,8 @@ async function compareHeld(page, cell, label) {
     await target.focus();
     expect(await target.evaluate((el) => el.matches(":focus-visible")), label).toBe(true);
   } else {
+    // An open menu is drawn as a picture that takes no input, so the real pointer needs it switched back on.
+    await cell.evaluate((el) => el.querySelectorAll("[inert]").forEach((picture) => picture.removeAttribute("inert")));
     await target.hover();
     if (kind === "pressed") await page.mouse.down();
   }
@@ -1151,6 +1154,21 @@ for (const name of HELD_PAGES) {
     },
   );
 }
+
+test(
+  "J3ShortcutsDialog's sample opens its list on ? and shows the shortcut it registered",
+  scope(["default"], "useHotkeys on the component page at 1280 px: the key, the registered row and Escape. No screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3shortcutsdialog/`, { waitUntil: "networkidle" });
+    const list = page.locator("dialog[open]");
+    await expect(list).toHaveCount(0);
+    await page.keyboard.press("?");
+    await expect(list).toHaveCount(1);
+    await expect(list.getByText("Open shortcuts", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(list).toHaveCount(0);
+  },
+);
 
 test(
   "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",

@@ -4,7 +4,7 @@ import { J3SkipLink } from "@j3w1/ui";
 
 <template>
   <div class="skip-landmarks">
-    <div class="skip-links" aria-hidden="true">
+    <div class="skip-links" inert aria-hidden="true">
       <span class="docs-state-render docs-state-render--focus">
         <J3SkipLink href="#main" label="Skip to main content" tabindex="-1" />
       </span>
