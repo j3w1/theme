@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-/bgAFQZICUFmSFdglKHt5HeJ1TOtrf/RZFblMUuXONw=",
+  "sourceDigest": "sha256-hBzk4fSHqSo8MkJG3vPOkAs/5Z3uzBeW3fkKseQMJBk=",
   "id": "radio-group",
   "family": "forms-basic",
   "maturity": "stable",
@@ -20,8 +20,8 @@
     "maturity": "stable",
     "specified": true,
     "demonstrated": true,
-    "tested": true,
-    "testImplemented": true,
+    "tested": false,
+    "testImplemented": false,
     "states": 8
   },
   "title": "Radio group",

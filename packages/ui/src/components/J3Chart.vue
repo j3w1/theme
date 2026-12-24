@@ -46,7 +46,8 @@ import {
   itemLabel,
   itemMissing,
   navigation,
-  needsSeriesBadges,
+  colorsRepeat,
+  groupedBarColorsRepeat,
   normalizeFlexWeights,
   normalizePlotData,
   numeric,
@@ -72,7 +73,6 @@ import {
   type PlotLegendEntry,
 } from "../primitives/charts";
 import {
-  CHART_SERIES_PALETTE,
   PLOT_SERIES_PALETTE,
   type J3ChartItem,
   type J3ChartSeries,
@@ -973,9 +973,9 @@ export default /* @__PURE__ */ defineComponent({
     }
 
     function hasNumberedSeriesKey(legendEntries: readonly PlotLegendEntry[]): boolean {
-      return needsSeriesBadges(
-        legendEntries.length,
-        isGroupedBarChart(props.type, props.grouped) ? CHART_SERIES_PALETTE : PLOT_SERIES_PALETTE,
+      return (
+        colorsRepeat(legendEntries.map((entry) => entry.color)) ||
+        (isGroupedBarChart(props.type, props.grouped) && groupedBarColorsRepeat(props.items ?? [], props.series ?? []))
       );
     }
 
@@ -1437,7 +1437,7 @@ export default /* @__PURE__ */ defineComponent({
       }
 
       let acc = 0;
-      const showGroupedBadges = group && needsSeriesBadges(Math.max(count, seriesList.length), CHART_SERIES_PALETTE);
+      const showGroupedBadges = group && hasNumberedSeriesKey(normalized.legend);
       if (donut && !drawableDonutIndices.length) {
         chart.push(
           h("circle", {

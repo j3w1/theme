@@ -4,9 +4,9 @@
   "values": {
     "native.accent": "#e53935",
     "native.desktop": "#000000",
-    "terminal.foreground": "#ffa2a7",
+    "terminal.foreground": "#f2d6d8",
     "terminal.background": "#000000",
-    "terminal.cursor": "#ffa2a7",
+    "terminal.cursor": "#e53935",
     "terminal.selection": "#420f0c",
     "terminal.chrome": "#000000",
     "native.foreground": "#e99499",
@@ -14,31 +14,31 @@
     "native.heading": "#f4eeee",
     "native.highlight": "#f4eeee",
     "native.muted": "#d4868b",
-    "native.disabled": "#a3676b",
-    "native.selection": "#531310",
+    "native.disabled": "#b06f73",
+    "native.selection": "#5a1512",
     "cursor.foreground": "#000000",
     "cursor.outline": "#e53935",
-    "powertoys.highlight": "#e53935",
-    "powertoys.inactive": "#140b0b",
+    "powertoys.highlight": "#701713",
+    "powertoys.inactive": "#070303",
     "powertoys.border": "#c81a1a",
-    "powertoys.number": "#ffa2a7",
+    "powertoys.number": "#f4eeee",
     "font.family": "\"Hack Nerd Font\", \"Hack Nerd Font Mono\", \"J3 CJK\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"PingFang SC\", \"HarmonyOS Sans SC\", \"Noto Sans CJK SC\", \"Source Han Sans SC\", monospace",
     "terminal.ansi.0": "#000000",
-    "terminal.ansi.1": "#f07178",
-    "terminal.ansi.2": "#82d9a0",
-    "terminal.ansi.3": "#e5c07b",
-    "terminal.ansi.4": "#82b4ff",
-    "terminal.ansi.5": "#c7a0e8",
-    "terminal.ansi.6": "#78d4d4",
-    "terminal.ansi.7": "#ffa2a7",
-    "terminal.ansi.8": "#bd787d",
-    "terminal.ansi.9": "#ff9095",
-    "terminal.ansi.10": "#a2edb8",
-    "terminal.ansi.11": "#f2d49b",
-    "terminal.ansi.12": "#a4caff",
-    "terminal.ansi.13": "#dec0f4",
-    "terminal.ansi.14": "#a0e7e7",
-    "terminal.ansi.15": "#ffa2a7",
+    "terminal.ansi.1": "#ff6e75",
+    "terminal.ansi.2": "#7ee3a8",
+    "terminal.ansi.3": "#f2c672",
+    "terminal.ansi.4": "#8ac4ff",
+    "terminal.ansi.5": "#d9a6ff",
+    "terminal.ansi.6": "#7de0d6",
+    "terminal.ansi.7": "#f2d6d8",
+    "terminal.ansi.8": "#bd7178",
+    "terminal.ansi.9": "#ff999e",
+    "terminal.ansi.10": "#a4f0c4",
+    "terminal.ansi.11": "#fae0a2",
+    "terminal.ansi.12": "#b3d9ff",
+    "terminal.ansi.13": "#e8c7ff",
+    "terminal.ansi.14": "#a8efe8",
+    "terminal.ansi.15": "#f4eeee",
     "folder.fill": "#7d1310",
     "folder.edge": "#e53935"
   },
@@ -89,7 +89,7 @@
         {
           "target": "StartMenu.FolderModal > Grid > Border",
           "styles": [
-            "Background=#140b0b",
+            "Background=#070303",
             "BorderBrush=#c81a1a",
             "BorderThickness=1",
             "CornerRadius=0"
@@ -127,49 +127,49 @@
       "id": "j3w1-explorer-native",
       "version": "1.8.14",
       "path": "dist/j3w1-explorer-native.wh.cpp",
-      "sha256": "26084a5f8f9b5bcce0ebbb0e5be08597688c4319b66935e4bdd57d1c6045ea25"
+      "sha256": "ed3bf993707fb282a08ea9c80433e2a82c400cf49ba3ddb5890ba70c2fbc54cd"
     },
     {
       "id": "j3w1-powertoys-preview",
       "version": "1.1.3",
       "path": "dist/j3w1-powertoys-preview.wh.cpp",
-      "sha256": "510892042b5c97a64ec21449e6e24c0b734ca34ab5360ae1ed5c62a8e826fbc2"
+      "sha256": "5be8185fe2e6442ea09b025dd3c4aac37015d1f5dbcca914b8974cfb0ab8566a"
     },
     {
       "id": "j3w1-calculator",
       "version": "1.4.14",
       "path": "dist/j3w1-calculator.wh.cpp",
-      "sha256": "b97e6d0aff9c6465f88656fbfb3745f7da259cf58fd405b8fb65e96e17642a3c"
+      "sha256": "bd3427bcfeddaa1902c60fd7680ee8c67044a4bfa067c604825dfd28bf2acc46"
     },
     {
       "id": "j3w1-notepad-native",
       "version": "1.1.2",
       "path": "dist/j3w1-notepad-native.wh.cpp",
-      "sha256": "89621f9d282155912c7c6a2bd51752c9a1d1982281cc3f0c533a8e133e347dfe"
+      "sha256": "c7b1b63d07f0d797149ba6608dddd238f81b24c769f5f327f1665f6a68a6d1b4"
     },
     {
       "id": "j3w1-notepad-chrome",
       "version": "1.2.40",
       "path": "dist/j3w1-notepad-chrome.wh.cpp",
-      "sha256": "382dc1d2bc3d54c037ddc3c54314f8636225807beda1ea1c583ba4c0c21dc8ef"
+      "sha256": "6e042f9180831c48954119b64a5d4d91311fa725b72b20793d76923e2cb5d117"
     },
     {
       "id": "j3w1-paint-chrome",
       "version": "1.0.37",
       "path": "dist/j3w1-paint-chrome.wh.cpp",
-      "sha256": "56865a24146a577d8ffd617628ef8b53981b2428f032c3a9493ea07fb45dcfda"
+      "sha256": "2879b6ede5feb7f648770ab9ada9b1a7533d043c0cadf84e9e4e835478d8d424"
     },
     {
       "id": "j3w1-terminal-chrome",
       "version": "1.0.21",
       "path": "dist/j3w1-terminal-chrome.wh.cpp",
-      "sha256": "273353879e5c80136d56662d615a8ef5006caf85a6e8e972b82cb966fae44074"
+      "sha256": "5fe809beeb0e21df9c3ae73bb289729fb9f64910b60f1ae4ba48fec92cb40a8b"
     },
     {
       "id": "j3w1-powertoys-markdown",
       "version": "1.4.5",
       "path": "dist/j3w1-powertoys-markdown.wh.cpp",
-      "sha256": "dceb00fdd74c5632eaad95333789e5a0aee3c6b5ba1e6f250c9ca92ae073840a"
+      "sha256": "6ff672f0658c72219e561d60b50c63469b014b083635715a843cc2c387b3f20a"
     }
   ],
   "adapterExclusions": [],

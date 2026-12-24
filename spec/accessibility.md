@@ -47,8 +47,8 @@ and `exports/contrast.md`):
 ## Text hierarchy
 
 The colour roles are in `spec/foundations.md`, Typography semantics (D-033);
-D-041 uses rose application text and terminal/agent prose; white is limited
-to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
+D-041 uses rose application text, D-089 a lighter rose for terminal and agent
+prose; white is limited to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
 context. Selection and
 contrast-critical on-fill roles are checked against their actual
 backgrounds. Heading level is conveyed through structure, size and weight,
@@ -57,10 +57,10 @@ never colour alone.
 ## Focus
 
 Focus is never lost and never invisible. The ring is defined once, in
-`spec/foundations.md`, Interaction states, rule 2 (D-006, D-015).
+`spec/foundations.md`, Interaction states, rule 2 (D-050).
 
-- `:focus` without `:focus-visible` draws nothing: pointer clicks stay quiet,
-  keyboard focus stays visible.
+- `:focus` without `:focus-visible` draws nothing, except on fields: pointer
+  clicks stay quiet, keyboard focus stays visible.
 - The state matrices render every declared combination, including
   `selected+focus-visible` and `invalid+focus-visible`, where rings disappear
   in practice.
@@ -116,9 +116,9 @@ Long labels wrap, or truncate with a visible affordance; the stress fixtures
 ## Colour is never the only channel
 
 Every status has a glyph; every state a border, pattern or ARIA change. Diffs
-keep their `+ − ~` markers. Charts keep a fixed series order,
-name the series in every reading and offer a table view; in forced colours they
-also carry pattern fills. The `heritage-ansi` terminal palette has less hue
+keep their `+ − ~` markers. Charts keep a fixed series order
+and name the series in every reading; full-size charts also offer a table view.
+In forced colours charts also carry pattern fills. The `heritage-ansi` terminal palette has less hue
 difference by design, a recorded limit.
 
 ## Limitations (recorded, not hidden)
@@ -137,7 +137,7 @@ difference by design, a recorded limit.
   screen-reader reading, zoom) need their own execution evidence; a missing
   protocol stays not run.
 - The default semantic terminal palette targets 4.5:1 for slots 1–15 on
-  true-black `terminal.bg` (D-041); ANSI 0 is the background. In
+  true-black `terminal.bg` (D-089); ANSI 0 is the background. In
   `heritage-ansi`, slots 1, 4, 6, 8, 9, 10, 12, 13, 14 and 15 fail 4.5:1.
   Host dimming, non-default backgrounds and explicit true-colour output need
   their own measurements.

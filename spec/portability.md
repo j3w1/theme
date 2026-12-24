@@ -42,7 +42,7 @@ percentage means something only with its denominator.
 | No separate inactive selection | selection fill everywhere; record it |
 | No read-only styling hook | treat as default text with a dotted bottom edge if borders are available, else as default |
 | No pattern fills (charts) | keep the glyph or label channel; never colour alone |
-| Sixteen-colour terminal | `default` (the semantic sixteen, D-041); `heritage-ansi` only for historical fidelity; `extended` remains proposed; document bold-as-bright and whether 256/24-bit colours bypass the slots |
+| Sixteen-colour terminal | `default` (the semantic sixteen, D-089); `heritage-ansi` only for historical fidelity; `extended` remains proposed; document bold-as-bright and whether 256/24-bit colours bypass the slots |
 | Fixed radii in the host | document; do not fight the toolkit |
 | Host forbids removing its focus indicator | keep the host's indicator; never draw two |
 
@@ -100,9 +100,9 @@ when work begins.
   derived quote fill stays dark, D-043), and `text.peer-name` (Desktop sender
   names `historyPeer1NameFg`..`historyPeer8NameFg` and the received-message
   quote bar and 12% derived quote fill they drive, D-044).
-  Claude Code's `userMessageBackground` keeps `interaction.selection.bg`, and
-  Obsidian, which keeps the text colour, would suit the tint; each adoption is
-  a separate change with its own import check (D-035, D-036).
+  Claude Code's `userMessageBackground` takes `color.v5.message-own-app`
+  (D-093). Obsidian, which keeps the text colour, would suit the tint; adopting
+  it is a separate change with its own import check (D-036).
 - Statuses are `experimental`, `verified` and `deprecated`. Reference
   implementations and roadmap candidates are not statuses.
 - `verified` needs a real import into the recorded application version, with

@@ -131,16 +131,16 @@
       },
       {
         "key": "split-divider-color",
-        "token": "color.border.divider"
+        "token": "color.v5.line"
       },
       {
         "key": "font-family",
-        "token": "font.family.mono",
+        "token": "v5.type.mono",
         "pick": "first"
       },
       {
         "key": "font-size",
-        "token": "font.size.terminal",
+        "token": "v5.type.font-panel",
         "preference": "terminalFontSize"
       }
     ]
@@ -172,17 +172,17 @@
     },
     "settings": {
       "terminalDividerColorDark": {
-        "token": "color.border.divider"
+        "token": "color.v5.line"
       },
       "terminalDividerColorLight": {
-        "token": "color.border.divider"
+        "token": "color.v5.line"
       },
       "terminalFontFamily": {
-        "token": "font.family.mono",
+        "token": "v5.type.mono",
         "pick": "first"
       },
       "terminalFontSize": {
-        "token": "font.size.terminal",
+        "token": "v5.type.font-panel",
         "preference": "terminalFontSize"
       },
       "terminalMinimumContrastRatio": {
@@ -240,10 +240,18 @@
       "reason": "Orca stores colour overrides once for both modes, so the dark roles also apply when the system is light."
     },
     {
+      "component": "diff-view",
+      "target": "changed words",
+      "kind": "unsupported",
+      "specValue": "color.v5.diff-word-add / color.v5.diff-word-remove with color.v5.heading text",
+      "applied": "the line fills color.v5.diff-add / color.v5.diff-remove",
+      "reason": "Orca has no key for the text on a changed word; its ordinary text is hard to read on the word fills (3.57:1 and 4.49:1)."
+    },
+    {
       "component": "terminal",
       "target": "current line",
       "kind": "unsupported",
-      "specValue": "color.code.current-line",
+      "specValue": "color.v5.hover",
       "applied": null,
       "reason": "xterm.js has no cursor-line fill."
     },
@@ -251,7 +259,7 @@
       "component": "terminal",
       "target": "font size",
       "kind": "host-rule",
-      "specValue": "font.size.terminal",
+      "specValue": "v5.type.font-panel",
       "applied": "the Orca terminal font size already set on the machine, carried into the Ghostty block (none when the machine has none); the kit never sets or restores it",
       "reason": "Hosts keep the user's chosen size (spec/foundations.md, Typography)."
     },

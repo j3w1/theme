@@ -59,34 +59,6 @@ export default {
   },
   allow: [
     {
-      id: "a169-ring-text-on-track",
-      ruling: "Analyst A169(2)",
-      cause: "A169: D-061 product is about one float step from v1.38's computed size; glyph raster only",
-      removalTrigger: 551,
-      state: "onTrack",
-      pixels: {
-        "w1440-dpr2-s0.8": { v138Size: "760x310", kitSize: "760x310", v138Sha256: "893012435e8949bd929343def7f34c3df2149d470a43aa0af09b5d635294d656", kitSha256: "57c85923d2618ce80ab0d942d87a1990912f54f48d2a705cad88838a146e89a2", changed: 77, maxChannelDelta: 180 },
-        "w1280-dpr2-s0.8": { v138Size: "760x310", kitSize: "760x310", v138Sha256: "78877c6488c1fb7a11d727134af21930e9e0ceb710d08dff9080e69e1c222177", kitSha256: "bc47929fc8ac40d7fdaac5293aeda9d65518cdd493216b8ba85b62cf77fba4d0", changed: 77, maxChannelDelta: 180 },
-        "w1024-dpr2-s0.8": { v138Size: "740x310", kitSize: "740x310", v138Sha256: "d2a224ab715acd13def8d63702d5015a501c82acacf81b8b6305fd1553dd6edb", kitSha256: "0f14252c3d3bc72d5dc89f999259499557f4405e0a0019fd456ccb6c0092673b", changed: 77, maxChannelDelta: 180 },
-        "w412-dpr2-s0.8": { v138Size: "784x310", kitSize: "784x310", v138Sha256: "44a4ad5bae1efae6c2e4380fc52c1f142b77ebf775ec7dc84b006046b887e0dc", kitSha256: "c29b2ace23cf6db2b2f28906a4549d7f42490086feb01b79241679c5d1cfeebf", changed: 77, maxChannelDelta: 180 },
-        "w412-touch-dpr2-s0.8": { v138Size: "792x310", kitSize: "792x310", v138Sha256: "331b77606b1512e42f06b2a226d7b6f745c39b20f03ab797a0fcc13ae198d585", kitSha256: "795280809022c85012776367a446ad5379bf519bcfb5192f8c926916a7dead4f", changed: 77, maxChannelDelta: 180 },
-      },
-    },
-    {
-      id: "a169-ring-text-over-budget",
-      ruling: "Analyst A169(2)",
-      cause: "A169: D-061 product is about one float step from v1.38's computed size; glyph raster only",
-      removalTrigger: 551,
-      state: "overBudget",
-      pixels: {
-        "w1440-dpr2-s0.8": { v138Size: "760x310", kitSize: "760x310", v138Sha256: "638b3769f8bd88047015fda0f8d2b38d08464b599dabc4d323dcc812b1896cbd", kitSha256: "a6f2053f7cd8ef9a875ac969ee2ca9ecb8f8e1ba6ddaf881779611df44ffa0c6", changed: 111, maxChannelDelta: 180 },
-        "w1280-dpr2-s0.8": { v138Size: "760x310", kitSize: "760x310", v138Sha256: "7cae868010467d8ae60a3b1f7aef06b946cd84b99fecc3ebc0fa70b4cbdfb45b", kitSha256: "8a90679aa635005d6044c6af81fd6793f1c0db134b4e370d07440cebfa39527e", changed: 111, maxChannelDelta: 180 },
-        "w1024-dpr2-s0.8": { v138Size: "740x310", kitSize: "740x310", v138Sha256: "fb98b45ea410c456cc9e288d8d23ea947d0bb07d0ec8eb402b9e616cd536c90f", kitSha256: "f0601e9cc3f140633a126383a0046270f3e9d0448471f0d074d11bdf279f7857", changed: 111, maxChannelDelta: 180 },
-        "w412-dpr2-s0.8": { v138Size: "784x310", kitSize: "784x310", v138Sha256: "d9d3c105f126ecc8f8fc0f3caa351e40ae1329fee977dc5606246e491a2ce27d", kitSha256: "0cfc340e018247164c90620924b219afc48050248658855daffe439ee8dc01e0", changed: 111, maxChannelDelta: 180 },
-        "w412-touch-dpr2-s0.8": { v138Size: "792x310", kitSize: "792x310", v138Sha256: "84a1541e785d378144e9b8206e9cc33d238abffab414048b9697894260556a51", kitSha256: "7c9672b1dee71236d8536f48ed8d72be06517ba115a3ccdec90a6e0bd5e100de", changed: 111, maxChannelDelta: 180 },
-      },
-    },
-    {
       id: "a169-ring-edge-on-track",
       ruling: "Analyst A169(3) / A67(b); re-check when #451 lands and on any Chromium bump",
       cause: "A169: antialiasing of the ring's upper arcs at DPR1 s2; geometry and values equal; cause not established (v1.38's fractional placement did not reproduce it)",

@@ -5,18 +5,18 @@
 .theme-dark {
   --background-primary: #000000;
   --background-primary-alt: #0d0707;
-  --background-secondary: #0d0707;
-  --settings-background: #0d0707;
-  --setting-items-background: #0d0707;
-  --modal-sidebar-background: #0d0707;
-  --search-result-background: #0d0707;
-  --background-secondary-alt: #140b0b;
-  --menu-background: #140b0b;
-  --suggestion-background: #140b0b;
-  --prompt-background: #140b0b;
-  --background-modifier-message: #140b0b;
-  --raised-background: #140b0b;
-  --modal-background: #1c1010;
+  --background-secondary: #000000;
+  --settings-background: #000000;
+  --setting-items-background: #000000;
+  --modal-sidebar-background: #000000;
+  --search-result-background: #000000;
+  --background-secondary-alt: #070303;
+  --menu-background: #070303;
+  --suggestion-background: #070303;
+  --prompt-background: #070303;
+  --background-modifier-message: #070303;
+  --raised-background: #070303;
+  --modal-background: #070303;
   --background-modifier-form-field: #000000;
   --background-modifier-form-field-hover: #000000;
   --dropdown-background: #000000;
@@ -26,8 +26,8 @@
   --tab-container-background: #000000;
   --status-bar-background: #000000;
   --file-header-background: #000000;
-  --titlebar-background-focused: #140b0b;
-  --file-header-background-focused: #140b0b;
+  --titlebar-background-focused: #070303;
+  --file-header-background-focused: #070303;
   --background-modifier-cover: rgb(0 0 0 / 65%);
   --text-normal: #e99499;
   --nav-item-color: #e99499;
@@ -82,19 +82,19 @@
   --menu-border-color: #c81a1a;
   --prompt-border-color: #c81a1a;
   --background-modifier-border-focus: #e53935;
-  --nav-item-background-active: #531310;
-  --nav-item-background-selected: #531310;
-  --tab-background-active: #531310;
-  --table-selection: #531310;
+  --nav-item-background-active: #420f0c;
+  --nav-item-background-selected: #420f0c;
+  --tab-background-active: #420f0c;
+  --table-selection: #420f0c;
   --nav-item-color-active: #f4eeee;
   --nav-item-color-selected: #f4eeee;
   --tab-text-color-focused-active: #f4eeee;
   --tab-text-color-focused-active-current: #f4eeee;
   --tab-text-color-active: #e99499;
   --text-selection: #420f0c;
-  --background-modifier-hover: #1c1010;
-  --nav-item-background-hover: #1c1010;
-  --dropdown-background-hover: #1c1010;
+  --background-modifier-hover: #0d0707;
+  --nav-item-background-hover: #0d0707;
+  --dropdown-background-hover: #0d0707;
   --background-modifier-active-hover: #420f0c;
   --scrollbar-bg: #000000;
   --scrollbar-thumb-bg: #c81a1a;
@@ -106,8 +106,8 @@
   --toggle-thumb-color: #ffa2a7;
   --interactive-accent-hover: #911410;
   --checkbox-color-hover: #911410;
-  --interactive-normal: rgb(0 0 0 / 0%);
-  --interactive-hover: #630f0d;
+  --interactive-normal: #000000;
+  --interactive-hover: #0d0707;
   --icon-color: #e99499;
   --icon-color-hover: #e99499;
   --icon-color-focused: #e99499;
@@ -116,33 +116,33 @@
   --callout-error: #f07178;
   --callout-fail: #f07178;
   --callout-bug: #f07178;
-  --background-modifier-error: #dc282e;
-  --background-modifier-error-hover: #dc282e;
+  --background-modifier-error: #701713;
+  --background-modifier-error-hover: #701713;
   --text-warning: #e5c07b;
   --callout-warning: #e5c07b;
-  --text-success: #82d9a0;
-  --callout-success: #82d9a0;
-  --background-modifier-success: #0f1a0e;
-  --callout-info: #82b4ff;
+  --text-success: #6fd698;
+  --callout-success: #6fd698;
+  --background-modifier-success: #07160d;
+  --callout-info: #8ac4ff;
   --code-background: #000000;
   --caret-color: #ffa2a7;
-  --text-highlight-bg: #630f0d;
+  --text-highlight-bg: #2a2210;
   --indentation-guide-color: #482b2b;
   --indentation-guide-color-active: #482b2b;
-  --code-normal: #e99499;
-  --code-comment: #bd787d;
+  --code-normal: #d8bbbe;
+  --code-comment: #b06f73;
   --code-function: #82b4ff;
-  --code-important: #e5c07b;
-  --code-keyword: #c7a0e8;
-  --code-operator: #e99499;
-  --code-property: #78d4d4;
+  --code-important: #7ee3a8;
+  --code-keyword: #ff5e73;
+  --code-operator: #d4868b;
+  --code-property: #ffa2a7;
   --code-punctuation: #d4868b;
-  --code-string: #82d9a0;
+  --code-string: #7ee3a8;
   --code-tag: #f07178;
-  --code-value: #e5c07b;
-  --font-interface-theme: "SauceCodePro NFM", "Source Code Pro", "Cascadia Mono", "Consolas", "Liberation Mono", "DejaVu Sans Mono", monospace;
-  --font-text-theme: "SauceCodePro NFM", "Source Code Pro", "Cascadia Mono", "Consolas", "Liberation Mono", "DejaVu Sans Mono", monospace;
-  --font-monospace-theme: "SauceCodePro NFM", "Source Code Pro", "Cascadia Mono", "Consolas", "Liberation Mono", "DejaVu Sans Mono", monospace;
+  --code-value: #f2c672;
+  --font-interface-theme: "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
+  --font-text-theme: "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
+  --font-monospace-theme: "Hack Nerd Font", "Hack Nerd Font Mono", "J3 CJK", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", monospace;
   --font-normal: 400;
   --font-bold: 700;
   --border-width: 1px;
@@ -212,30 +212,30 @@
 
 /* Preserve mapped roles where native dark mobile roots redeclare them. */
 .theme-dark.is-mobile {
-  --search-result-background: #0d0707;
+  --search-result-background: #000000;
   --background-modifier-form-field: #000000;
   --background-modifier-cover: rgb(0 0 0 / 65%);
-  --background-modifier-hover: #1c1010;
-  --background-modifier-message: #140b0b;
+  --background-modifier-hover: #0d0707;
+  --background-modifier-message: #070303;
   --modal-border-color: #c81a1a;
-  --settings-background: #0d0707;
-  --setting-items-background: #0d0707;
-  --modal-background: #1c1010;
-  --interactive-normal: rgb(0 0 0 / 0%);
-  --interactive-hover: #630f0d;
+  --settings-background: #000000;
+  --setting-items-background: #000000;
+  --modal-background: #070303;
+  --interactive-normal: #000000;
+  --interactive-hover: #0d0707;
 }
 
 .theme-dark.is-mobile.is-tablet {
-  --settings-background: #0d0707;
+  --settings-background: #000000;
 }
 
 .theme-dark.is-tablet {
   --titlebar-background: #000000;
-  --titlebar-background-focused: #140b0b;
+  --titlebar-background-focused: #070303;
 }
 
 .theme-dark.is-phone {
-  --modal-sidebar-background: #0d0707;
+  --modal-sidebar-background: #000000;
 }
 
 
@@ -276,7 +276,7 @@
 
 /* File preview popovers use the canvas variable locally; raised content requires a scoped value. */
 .theme-dark .popover {
-  --background-primary: #140b0b;
+  --background-primary: #070303;
 }
 
 /* Native tooltip hardcodes white text and has no border variables. */
@@ -290,7 +290,7 @@
 
 /* Native error tooltip fills with --background-modifier-error and needs its own on-fill text. */
 .theme-dark .tooltip.mod-error {
-  color: #f9faf9;
+  color: #f4eeee;
 }
 
 /* Native prompt field needs a fill and border; compact start padding preserves the native clear-button end reservation. */
@@ -305,9 +305,11 @@
   border-style: solid;
 }
 
-/* Native prompt suppresses input focus shadows; add exactly one inset dashed ring. */
+/* Native prompt suppresses input focus shadows; add exactly one solid ring, inset because the prompt clips an outside one. */
 .theme-dark .prompt input.prompt-input:focus-visible {
-  outline: 1px dashed #e53935;
+  outline-width: 1px;
+  outline-color: #e53935;
+  outline-style: solid;
   outline-offset: -2px;
   box-shadow: none;
 }
@@ -324,7 +326,7 @@
 
 /* Separate selection and its indicator; local text variables keep notes, flair, faint text and actions readable on the selected fill. */
 .theme-dark .prompt .suggestion-item.is-selected {
-  background-color: #531310;
+  background-color: #420f0c;
   color: #f4eeee;
   border-inline-start-color: #e53935;
   --text-muted: #f4eeee;
@@ -332,9 +334,9 @@
   --text-accent: #f4eeee;
 }
 
-/* Menus consume general hover fill; local strong hover keeps other surfaces restrained. */
+/* Menus consume the general hover fill; set the same hover role on the menu itself. */
 .theme-dark .menu {
-  --background-modifier-hover: #1c1010;
+  --background-modifier-hover: #0d0707;
 }
 
 /* Reserve the selected tree indicator in every state so labels do not move. */
@@ -367,7 +369,7 @@
 
 /* Sidebar tabs use hover fill and main tabs lack an indicator; one named-state override covers both. */
 .theme-dark .workspace-tab-header-container .workspace-tab-header.is-active {
-  background-color: #531310;
+  background-color: #420f0c;
   border-bottom-color: #e53935;
   border-bottom-width: 2px;
   border-bottom-style: solid;
@@ -383,24 +385,24 @@
 
 /* Recolor the existing native button focus shadow on primary fills; do not add another indicator. */
 .theme-dark button.mod-cta {
-  --background-modifier-border-focus: #ffa2a7;
-  border-color: #9e231f;
+  --background-modifier-border-focus: #f4eeee;
+  border-color: #e53935;
   --text-color: #ffa2a7;
 }
 
 /* Recolor the existing toggle outline on primary fill. */
 .theme-dark .checkbox-container.is-enabled {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Recolor the native checkbox focus shadow when checked. */
 .theme-dark input[type="checkbox"]:checked {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Recolor the native radio focus shadow when checked. */
 .theme-dark input[type="radio"]:checked {
-  --background-modifier-border-focus: #ffa2a7;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Restore plain destructive text and border after the standard-button rule; confirmation variants override the text below. */
@@ -409,34 +411,33 @@
   --text-color: #f07178;
 }
 
-/* Destructive hover uses its canonical fill and on-fill text; recolor the single native focus shadow on that fill. */
+/* Destructive hover takes the quiet hover fill with heading text; the focus ring keeps its global color. */
 @media (hover: hover) {
 .theme-dark button.mod-destructive:hover {
-  background-color: #dc282e;
-  --text-color: #f9faf9;
-  --background-modifier-border-focus: #f9faf9;
+  background-color: #0d0707;
+  --text-color: #f4eeee;
 }
 }
 
-/* Native mobile-tap otherwise borrows the secondary hover fill with unsafe danger text; retain destructive meaning with its hover pair. */
+/* Native mobile-tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair, as under a pointer. The focus ring keeps its global color. */
 .theme-dark button.mod-destructive.mobile-tap {
-  background-color: #dc282e;
-  --text-color: #f9faf9;
-  --background-modifier-border-focus: #f9faf9;
+  background-color: #0d0707;
+  --text-color: #f4eeee;
 }
 
 /* Native warning buttons keep desktop error fills and the mobile neutral fill; recolor desktop text and the existing focus shadow. */
 .theme-dark button.mod-warning {
   border-color: #e53935;
-  --text-color: #f9faf9;
-  --background-modifier-border-focus: #f9faf9;
+  --text-color: #f4eeee;
+  --background-modifier-border-focus: #f4eeee;
 }
 
-/* Native destructive confirmation fill requires on-danger text and native focus shadow color. */
+/* Destructive confirmation keeps its red fill under hover and tap, where the plain destructive rule would clear it, with heading text and focus shadow. */
 .theme-dark button.mod-destructive.mod-cta {
+  background-color: #701713;
   border-color: #e53935;
-  --text-color: #f9faf9;
-  --background-modifier-border-focus: #f9faf9;
+  --text-color: #f4eeee;
+  --background-modifier-border-focus: #f4eeee;
 }
 
 /* Native select uses decorative input shadow as its edge; replace with a real control border. */
@@ -460,21 +461,21 @@
   border-style: solid;
 }
 
-/* Native disabled button uses opacity; explicit disabled roles retain contrast accounting. */
+/* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[disabled] {
-  --text-color: #a3676b;
-  color: #a3676b;
-  background-color: #0d0707;
-  border-color: #482b2b;
+  --text-color: #b06f73;
+  color: #b06f73;
+  border-color: #2a1a1a;
+  background-color: transparent;
   opacity: 1;
 }
 
-/* Native disabled button uses opacity; explicit disabled roles retain contrast accounting. */
+/* Native disabled button uses opacity; one look for every kind keeps its contrast measurable, with no hover or press change. */
 .theme-dark button:not(.clickable-icon)[aria-disabled="true"] {
-  --text-color: #a3676b;
-  color: #a3676b;
-  background-color: #0d0707;
-  border-color: #482b2b;
+  --text-color: #b06f73;
+  color: #b06f73;
+  border-color: #2a1a1a;
+  background-color: transparent;
   opacity: 1;
 }
 
@@ -489,14 +490,14 @@
 /* Native sidebar active hover borrows hover fill; selection takes precedence. */
 @media (hover: hover) {
 .theme-dark .workspace-tab-header-container .workspace-tab-header.is-active:hover {
-  background-color: #531310;
+  background-color: #420f0c;
 }
 }
 
 /* Native tabs have inactive text but no inactive fill or indicator variables. */
 .theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active {
   background-color: #420f0c;
-  border-bottom-color: #9e231f;
+  border-bottom-color: #d4868b;
 }
 
 /* Native actions use the primary fill as text; use the text accent, whose selected-row scope supplies readable on-selection text. */
@@ -511,8 +512,6 @@
 .theme-dark button.mod-cta,
 .theme-dark button.mod-warning,
 .theme-dark button.mod-destructive.mod-cta,
-.theme-dark button.mod-destructive:hover,
-.theme-dark button.mod-destructive.mobile-tap,
 .theme-dark .checkbox-container.is-enabled,
 .theme-dark input[type="checkbox"]:checked,
 .theme-dark input[type="radio"]:checked {
