@@ -32,7 +32,7 @@ const MAX_DOCUMENT_CSS_HEIGHT = 16_000;
 
 /* The components that have no packages/ui/tests/parity/<id>.mjs. A new component needs the file, not a line here. */
 export const NO_PARITY_FILE = Object.freeze([
-  "j3cluster", "j3grid", "j3icon", "j3kbd", "j3match", "j3popover", "j3provider", "j3scrollarea", "j3stack", "j3status",
+  "j3cluster", "j3grid", "j3icon", "j3kbd", "j3match", "j3provider", "j3scrollarea", "j3stack", "j3status",
   "j3tooltip", "j3virtuallist",
 ]);
 

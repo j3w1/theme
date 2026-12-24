@@ -24,7 +24,7 @@ const workers = computed<J3GraphNode[]>(() => Array.from({ length: 300 }, (_, in
 </script>
 
 <template>
-  <Example />
+  <Example class="maps" />
   <J3Disclosure v-model:open="open" label="Compare 300 nodes">
     <J3Stack v-if="open">
       <J3Switch v-model="orphan" label="Orphan" />
@@ -32,3 +32,12 @@ const workers = computed<J3GraphNode[]>(() => Array.from({ length: 300 }, (_, in
     </J3Stack>
   </J3Disclosure>
 </template>
+
+<style scoped>
+/* v1.38's component page sets these two paragraphs as article text; only its gallery narrows them. */
+.maps :deep(p) {
+  max-width: none;
+  margin: 0;
+  line-height: 1.6;
+}
+</style>

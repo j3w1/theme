@@ -19,6 +19,13 @@ const summary = computed(() => {
   const { summary: text, doAndDont } = props.model.usage;
   return text === doAndDont.do.join(" ") && doAndDont.dont.length ? null : text;
 });
+/* Samples that draw a card of their own: v1.38 puts no second box around them. */
+const OWN_BOX = new Set([
+  "J3AllocationSplit", "J3BalanceHero", "J3Budget", "J3CashFlow", "J3Diagnostics", "J3DocumentCard",
+  "J3DocumentGallery", "J3DocumentViewer", "J3FxConverter", "J3FxRate", "J3ImageViewer", "J3JsonViewer", "J3Ledger",
+  "J3PnLCalendar", "J3PriceChart", "J3SettingsPanel", "J3SheetViewer", "J3StatList", "J3TextViewer", "J3Watchlist",
+]);
+
 const liveProps = computed(() =>
   examplePropsFor(props.model.name, { markdown: props.markdownText }),
 );
@@ -30,7 +37,7 @@ const liveProps = computed(() =>
       <h2>Example</h2>
       <h3 v-if="model.exampleTitle">{{ model.exampleTitle }}</h3>
       <J3ExampleFrame
-        class="docs-example"
+        :class="['docs-example', { 'docs-example--bare': OWN_BOX.has(model.name) }]"
         :playground="model.example.playgroundHref"
         :code="model.example.source"
         :tabs="model.example.tabs"
@@ -41,7 +48,9 @@ const liveProps = computed(() =>
           v-if="liveExample"
           :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar' }]"
         >
-          <component :is="liveExample" v-bind="liveProps" />
+          <!-- v1.38 frames the side navigation on its own page only (A415). -->
+          <div v-if="model.name === 'J3SidebarNav'" class="docs-nav-box"><component :is="liveExample" v-bind="liveProps" /></div>
+          <component :is="liveExample" v-else v-bind="liveProps" />
         </div>
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
         <component :is="still" v-if="still" />
