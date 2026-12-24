@@ -8,15 +8,28 @@ interface Host { node: HTMLElement; value: ShallowRef<J3TooltipValue> }
 const hosts = new WeakMap<HTMLElement, Host>();
 let count = 0;
 
+/** Where the hint's node goes: the provider for its reduced motion, else the dialog, shadow root or page. */
+function homeOf(el: HTMLElement): Node {
+  const root = el.getRootNode();
+  return el.closest(".j3-provider, dialog") ?? ("host" in root ? root : el.ownerDocument.body);
+}
+
 /**
  * v-j3-tooltip: J3Tooltip on an element, with no wrapper. The value is the hint, or an object with text, shortcut and
- * open. The hint is drawn from a node after the element that takes no room in the layout.
+ * open. The hint's node goes at the end of the enclosing provider, dialog or page, so no selector on the element's own
+ * siblings sees it, and it takes no room there.
  */
 export const vJ3Tooltip: ObjectDirective<HTMLElement, J3TooltipValue> = {
   mounted(el, binding) {
+    // A component whose root already has a hint: the outer value wins, and one hint shows.
+    const known = hosts.get(el);
+    if (known) {
+      known.value.value = binding.value;
+      return;
+    }
     const node = el.ownerDocument.createElement("div");
-    node.style.position = "absolute";
-    el.after(node);
+    Object.assign(node.style, { position: "fixed", top: "0", left: "0" });
+    homeOf(el).appendChild(node);
     const value = shallowRef(binding.value);
     const id = `j3-hint-${++count}`;
     const vnode = h(defineComponent(() => {
@@ -31,10 +44,9 @@ export const vJ3Tooltip: ObjectDirective<HTMLElement, J3TooltipValue> = {
     const host = hosts.get(el);
     if (!host) return;
     host.value.value = binding.value;
-    // A move takes only the element; an ID names the hint only within the same tree.
-    if (host.node.parentNode !== el.parentNode) el.after(host.node);
+    const home = homeOf(el);
+    if (el.isConnected && host.node.parentNode !== home) home.appendChild(host.node);
   },
-  // After the patch: during it Vue may use the node, the element's next sibling, as an insert anchor.
   unmounted(el) {
     const host = hosts.get(el);
     if (!host) return;

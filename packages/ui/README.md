@@ -56,7 +56,7 @@ Call these in `setup`. Each one uses the behaviour the components already have.
 | `useHotkeys(list)` | registers `{ keys, label, run }` while mounted; `items` and `open` feed `J3ShortcutsDialog`, which "?" opens |
 | `useScrollArea(target, { horizontal })` | `offset`, `size`, `total`, `atStart`, `atEnd`, `toTop` and `measure` for an element |
 | `useBreakpoint(query)` | a ref that follows a media query |
-| `useTokens()` | `token("color.v5.active")` reads the value from the loaded stylesheet |
+| `useTokens()` | `token("color.v5.active")` reads the value from the loaded stylesheet; after mount in a server-rendered page |
 
 `v-j3-tooltip="'Save'"` shows a `J3Tooltip` hint on an element without a wrapper. It also takes `{ text, shortcut, open }`.
 

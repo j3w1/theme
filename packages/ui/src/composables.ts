@@ -9,14 +9,14 @@ import type { J3CopyButtonState } from "./metadata/copy-button";
 import type { J3MessageState, J3ToastProps } from "./metadata/messages";
 import { SCROLL } from "./metadata/scroll-area";
 import type { J3Shortcut } from "./metadata/shortcuts-dialog";
-import { beginCopy, copyHold, useCopyStatus } from "./primitives/copy";
+import { copyHold, useCopyStatus } from "./primitives/copy";
 import { topModal } from "./primitives/interaction";
 import { useScrollBar } from "./primitives/scroll-bar";
 
 // The approved Vue helpers (#697): thin wrappers that let an app use what the kit already does.
 
 export interface J3ToastOptions extends Omit<J3ToastProps, "title" | "state"> {
-  /** Runs when Retry is pressed; the toast stays until it is closed. */
+  /** Shows Retry and runs when it is pressed; the toast stays until it is closed. */
   onRetry?: () => void;
 }
 
@@ -42,14 +42,14 @@ export function useToast(): J3ToastQueue {
   const add = (state: J3MessageState, title: string, options?: J3ToastOptions) => {
     const id = ++last;
     const close = () => { items.value = items.value.filter((item) => item.id !== id); };
-    items.value = [...items.value, { id, close, props: { ...options, title, state, onClose: close } }];
+    items.value = [...items.value, { id, close, props: { retry: !!options?.onRetry, ...options, title, state, onClose: close } }];
     return close;
   };
   return {
     items,
     ok: (title, options) => add("ok", title, { closable: true, ...options }),
     busy: (title, options) => add("busy", title, options),
-    error: (title, options) => add("error", title, options),
+    error: (title, options) => add("error", title, { closable: true, ...options }),
   };
 }
 
@@ -73,19 +73,19 @@ export function useConfirm(): J3Confirm {
     answer = undefined;
   };
   let gone = false;
+  let last = 0;
   onScopeDispose(() => {
     gone = true;
     settle(false);
   });
   return {
     async confirm(next) {
-      // Let the open dialog close first, so the next one starts on its safe button again.
-      while (open.value) {
-        settle(false);
-        await nextTick();
-      }
-      // Nothing is left to draw the question.
-      if (gone) return false;
+      const turn = ++last;
+      settle(false);
+      // An open dialog closes first, so the next one starts on its safe button again.
+      await nextTick();
+      // A newer question took this one's place, or nothing is left to draw it.
+      if (gone || turn !== last) return false;
       options.value = next;
       open.value = true;
       return new Promise<boolean>((resolve) => { answer = resolve; });
@@ -111,14 +111,14 @@ export interface J3Clipboard {
   readonly state: Readonly<Ref<J3CopyButtonState | undefined>>;
 }
 
-/** J3CopyButton's copy for any control: the same spoken result, hold time and latest-press-wins rule. */
+/** J3CopyButton's copy for any control: the same spoken result and hold time, and only the latest copy shows its result. */
 export function useClipboard(options: J3ClipboardOptions = {}): J3Clipboard {
   const { announce } = useCopyStatus();
   const state = ref<J3CopyButtonState>();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let pending: AbortController | undefined;
+  let last = 0;
   onBeforeUnmount(() => {
-    pending?.abort();
+    last += 1;
     clearTimeout(timer);
   });
 
@@ -133,17 +133,15 @@ export function useClipboard(options: J3ClipboardOptions = {}): J3Clipboard {
     state: readonly(state),
     async copy(text, source) {
       const from = source ?? (document.activeElement as HTMLElement | null) ?? document.body;
-      const request = beginCopy(from);
-      pending = request;
+      const turn = ++last;
       let result: J3CopyButtonState = "copied";
       try {
         await navigator.clipboard.writeText(text);
       } catch {
         result = "error";
       }
-      // A later copy or an unmount took over: its result is the one to show.
-      if (!request.signal.aborted) {
-        request.abort();
+      // After a later copy or an unmount, this result is not shown.
+      if (turn === last) {
         state.value = result;
         announce(from, result === "copied" ? "Copied" : "Copy failed");
         clearTimeout(timer);
@@ -175,7 +173,9 @@ interface HotkeyRegistry { scopes: Set<HotkeyScope>; open: Ref<boolean>; stop?: 
 const registries = new WeakMap<AppContext, HotkeyRegistry>();
 
 const KEY_NAMES: Record<string, string> = { esc: "escape", space: " ", up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright", del: "delete" };
-const MODIFIERS = { ctrl: "ctrlKey", shift: "shiftKey", alt: "altKey", meta: "metaKey", cmd: "metaKey" } as const;
+const MODIFIERS = {
+  ctrl: "ctrlKey", control: "ctrlKey", shift: "shiftKey", alt: "altKey", option: "altKey", meta: "metaKey", cmd: "metaKey", command: "metaKey",
+} as const;
 
 /** "Ctrl++" is Ctrl and the plus key, so a "+" at the end never separates. */
 const splitKeys = (keys: string) => keys.split(/\+(?!$)/).map((key) => key.trim());
@@ -184,7 +184,9 @@ function pressed(event: KeyboardEvent, keys: string) {
   const names = splitKeys(keys).map((name) => name.toLowerCase());
   const last = names.pop() ?? "";
   const key = KEY_NAMES[last] ?? last;
-  if (event.key.toLowerCase() !== key) return false;
+  // With a modifier, a key that types no Latin letter here (Cyrillic, or Option on a Mac) counts as the letter printed on it.
+  const letter = names.length && !event.getModifierState("AltGraph") && event.key > "\x7f" && /^Key[A-Z]$/.test(event.code) ? event.code.slice(3) : event.key;
+  if (letter.toLowerCase() !== key) return false;
   const wanted = new Set<string>(names.map((name) => MODIFIERS[name as keyof typeof MODIFIERS] ?? name));
   // A symbol such as "?" may need Shift on this keyboard, so Shift counts only when it is named.
   const symbol = key.length === 1 && key.toLowerCase() === key.toUpperCase() && key !== " ";
@@ -192,22 +194,30 @@ function pressed(event: KeyboardEvent, keys: string) {
     event[name] === wanted.has(name) || (name === "shiftKey" && symbol && !wanted.has(name)));
 }
 
-function isTyping(event: KeyboardEvent) {
+const FIELDS = "textarea, select, input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='reset']), [contenteditable]:not([contenteditable='false'])";
+const PRESSABLE = "a, button, input, summary, [role='button']";
+
+/** Without Ctrl, Alt or Meta a key belongs to the field being typed in, and Enter and Space to the control they press. */
+function isTaken(event: KeyboardEvent) {
+  if (event.ctrlKey || event.altKey || event.metaKey) return false;
   const el = event.composedPath()[0] as HTMLElement | undefined;
-  return !!el?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false'])");
+  return !!el?.closest?.(event.key === "Enter" || event.key === " " ? `${FIELDS}, ${PRESSABLE}` : FIELDS);
 }
 
-/** The modal dialog a component is drawn in, or null for one on the page. */
+/** The open modal dialog a component is drawn in, null for one on the page, undefined for one out of sight. */
 function modalOf({ proxy }: ComponentInternalInstance) {
   const node = proxy?.$el as Node | null | undefined;
   const el = node?.nodeType === 1 ? (node as Element) : node?.parentElement;
-  return el?.closest(":is(dialog:modal)") ?? null;
+  // Vue keeps a kept-alive component that is not shown outside the document.
+  if (!el?.isConnected) return undefined;
+  const dialog = el.closest("dialog");
+  if (dialog && !dialog.open) return undefined;
+  return el.closest(":is(dialog:modal)");
 }
 
 function handleHotkey(registry: HotkeyRegistry, event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing) return;
-  // Without Ctrl, Alt or Meta the key belongs to the field being typed in.
-  if (!event.ctrlKey && !event.altKey && !event.metaKey && isTyping(event)) return;
+  if (isTaken(event)) return;
   const modal = topModal(document);
   // An inner component has a later uid, so its shortcut wins over the same one further out.
   const scopes = [...registry.scopes].sort((a, b) => b.instance.uid - a.instance.uid).filter(({ instance }) => modalOf(instance) === modal);
@@ -238,8 +248,9 @@ export function useHotkeys(hotkeys: MaybeRefOrGetter<readonly J3Hotkey[]> = []):
     registry.scopes.add(scope);
     if (registry.stop) return;
     const listener = (event: KeyboardEvent) => handleHotkey(registry, event);
-    document.addEventListener("keydown", listener);
-    registry.stop = () => document.removeEventListener("keydown", listener);
+    // On window, so an open popover or menu, which listens on the document, uses Escape first.
+    window.addEventListener("keydown", listener);
+    registry.stop = () => window.removeEventListener("keydown", listener);
   };
   const remove = () => {
     registry.scopes.delete(scope);
@@ -270,7 +281,7 @@ export interface J3ScrollPosition {
   readonly atEnd: ComputedRef<boolean>;
   /** Scrolls back to the top; smooth moves at once under reduced motion. */
   toTop(behavior?: "instant" | "smooth"): void;
-  /** Reads the sizes again, after content changed in an element with more than one child. */
+  /** Reads the sizes again, after content was added that is not inside the element's first child. */
   measure(): void;
 }
 
@@ -291,7 +302,7 @@ export function useScrollArea(
     reduce: () => config.value.motion === "reduce",
   });
   // After useScrollBar's own mounted hook, which makes the resize observer.
-  onMounted(() => watch(view, (el, _, cleanup) => {
+  onMounted(() => watch([view, () => toValue(options.horizontal)], ([el], _, cleanup) => {
     if (!el) return;
     observe(el);
     if (el.firstElementChild) observe(el.firstElementChild);
@@ -327,7 +338,10 @@ export function useBreakpoint(query: string): Readonly<Ref<boolean>> {
 }
 
 export interface J3Tokens {
-  /** The CSS value a token has on the page, or on el; empty on the server and for an unknown name. */
+  /**
+   * The CSS value a token has on the page, or on el; empty on the server and for an unknown name. In a page rendered
+   * on the server, read it after mount and not in the template.
+   */
   token(name: string, el?: Element): string;
 }
 

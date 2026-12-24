@@ -30,6 +30,22 @@ test("useConfirm asks through J3ConfirmDialog, answers once and returns focus, w
   await expect(page.locator("#ask")).toBeFocused();
 });
 
+test("useHotkeys runs a shortcut of a component drawn by a dialog only while that dialog is open", verification({
+  component: "j3dialog", category: "keyboard",
+  states: ["open"], variants: ["use-hotkeys"],
+  note: "Chromium: with the dialog closed Ctrl+S saves the page; open, it runs the dialog's own shortcut and the page's pauses.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.keyboard.press("Control+s");
+  await expect(page.locator("#saves")).toHaveText("1");
+  await expect(page.locator("#edits")).toHaveText("0");
+  await page.locator("#edit").click();
+  await expect(page.locator("#editor")).toBeVisible();
+  await page.keyboard.press("Control+s");
+  await expect(page.locator("#edits")).toHaveText("1");
+  await expect(page.locator("#saves")).toHaveText("1");
+});
+
 test("useHotkeys runs a shortcut, and ? opens J3ShortcutsDialog with the registered keys", verification({
   component: "j3shortcutsdialog", category: "keyboard",
   states: ["grouped-rows"], variants: ["use-hotkeys"],
@@ -39,8 +55,8 @@ test("useHotkeys runs a shortcut, and ? opens J3ShortcutsDialog with the registe
   await page.keyboard.press("Control+s");
   await expect(page.locator("#saves")).toHaveText("1");
   await page.keyboard.press("?");
-  await expect(page.locator("#shortcuts .j3-shortcuts-dialog-label")).toHaveText(["Save"]);
-  await expect(page.locator("#shortcuts kbd")).toHaveText(["Ctrl", "S"]);
+  await expect(page.locator("#shortcuts .j3-shortcuts-dialog-label")).toHaveText(["Save", "Save edit"]);
+  await expect(page.locator("#shortcuts kbd")).toHaveText(["Ctrl", "S", "Ctrl", "S"]);
   await page.keyboard.press("Control+s");
   await expect(page.locator("#saves")).toHaveText("1");
   await page.keyboard.press("Escape");
@@ -50,13 +66,15 @@ test("useHotkeys runs a shortcut, and ? opens J3ShortcutsDialog with the registe
 test("v-j3-tooltip shows the hint above its own element and takes no room in a flex row", verification({
   component: "j3tooltip", category: "appearance",
   states: ["visible"], variants: ["directive"],
-  note: "Chromium: the hint sits 8 px above the focused button and describes it, and the row's 8 px gap to the next button is unchanged.",
+  note: "Chromium: the hint sits 8 px above the focused button and describes it, the row's 8 px gap to the next button is unchanged, and a hint inside J3ButtonGroup keeps the group's divider.",
 }), async ({ page }) => {
   await fixture(page);
-  const tip = page.locator("#row [role=tooltip]");
+  const tip = page.getByRole("tooltip", { includeHidden: true }).filter({ hasText: "Cannot be undone" });
   const box = (locator) => locator.evaluate((el) => { const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top, bottom }; });
   const [ask, copy] = [await box(page.locator("#ask")), await box(page.locator("#copy"))];
   expect(copy.left - ask.right).toBeCloseTo(8, 1);
+  // A hint on one button of a group keeps the divider the next button draws.
+  expect(await page.locator("#group .j3-button").nth(1).evaluate((el) => getComputedStyle(el, "::before").content)).not.toBe("none");
   await page.locator("#ask").focus();
   await expect(tip).toBeVisible();
   await expect(page.locator("#ask")).toHaveAttribute("aria-describedby", await tip.getAttribute("id"));

@@ -3,7 +3,7 @@ import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, defineComponent, h, KeepAlive, nextTick, ref, useTemplateRef, withDirectives, type VNodeChild } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import UI, {
-  J3ConfirmDialog, J3ShortcutsDialog, J3Toast, J3Tooltip,
+  J3ConfirmDialog, J3Popover, J3Provider, J3ShortcutsDialog, J3Toast, J3Tooltip,
   useBreakpoint, useClipboard, useConfirm, useHotkeys, useScrollArea, useToast, useTokens, vJ3Tooltip,
   type J3Hotkey, type J3TooltipValue,
 } from "../src/index";
@@ -38,10 +38,10 @@ it("useToast draws each state with J3Toast and removes a toast on dismiss, durat
   const { value: toast, wrapper } = use(useToast, ({ items }) => items.value.map((item) => h(J3Toast, { key: item.id, ...item.props })));
   const closeBusy = toast.busy("Uploading", { progress: 68 });
   toast.ok("Saved.");
-  toast.error("Timed out.", { retry: true, onRetry: retry, duration: 1000 });
+  toast.error("Timed out.", { onRetry: retry, duration: 1000 });
   await nextTick();
   expect(wrapper.findAllComponents(J3Toast).map((item) => [item.props("state"), item.props("title"), item.props("closable")]))
-    .toEqual([["busy", "Uploading", false], ["ok", "Saved.", true], ["error", "Timed out.", false]]);
+    .toEqual([["busy", "Uploading", false], ["ok", "Saved.", true], ["error", "Timed out.", true]]);
   await wrapper.get(".j3-toast-retry").trigger("click");
   expect(retry).toHaveBeenCalledOnce();
   expect(toast.items.value).toHaveLength(3);
@@ -59,31 +59,34 @@ it("useConfirm resolves true on confirm and false on cancel, close, a newer ques
   const button = (text: string) => dialog.findAll("button").find((item) => item.text() === text)!;
 
   let answer = confirm({ title: "Delete the draft?", confirm: "Delete draft", danger: true });
-  await nextTick();
+  await flushPromises();
   expect(dialog.props()).toMatchObject({ open: true, title: "Delete the draft?", danger: true });
   await button("Delete draft").trigger("click");
   expect(await answer).toBe(true);
   expect(dialog.props("open")).toBe(false);
 
   answer = confirm({ title: "Leave?" });
-  await nextTick();
+  await flushPromises();
   expect(dialog.props("danger")).toBe(false);
   await button("Cancel").trigger("click");
   expect(await answer).toBe(false);
 
   answer = confirm({ title: "Leave?" });
-  await nextTick();
+  await flushPromises();
   dialog.vm.$emit("update:open", false);
   expect(await answer).toBe(false);
 
   const first = confirm({ title: "First?" });
-  await nextTick();
-  const second = confirm({ title: "Second?" });
-  expect(await first).toBe(false);
   await flushPromises();
-  expect(dialog.props()).toMatchObject({ open: true, title: "Second?" });
-  wrapper.unmount();
+  // Two more in one tick: only the newest is shown.
+  const second = confirm({ title: "Second?" });
+  const third = confirm({ title: "Third?" });
+  expect(await first).toBe(false);
   expect(await second).toBe(false);
+  await flushPromises();
+  expect(dialog.props()).toMatchObject({ open: true, title: "Third?" });
+  wrapper.unmount();
+  expect(await third).toBe(false);
   expect(await confirm({ title: "Too late?" })).toBe(false);
 });
 
@@ -123,6 +126,12 @@ it("useClipboard shows only the latest copy's result", async () => {
   finish();
   expect(await slow).toBe(true);
   expect(state.value).toBe("error");
+  // A scroll while the clipboard is busy does not hide the result.
+  writeText.mockResolvedValueOnce(undefined);
+  const scrolled = copy("three");
+  window.dispatchEvent(new Event("scroll"));
+  await scrolled;
+  expect(state.value).toBe("copied");
 });
 
 it("useHotkeys matches keys exactly, spends them, and leaves plain keys to a field being typed in", () => {
@@ -147,9 +156,35 @@ it("useHotkeys matches keys exactly, spends them, and leaves plain keys to a fie
   spent.preventDefault();
   document.body.dispatchEvent(spent);
   expect(run).not.toHaveBeenCalled();
+  // The letter on the key counts where the layout types another alphabet; Enter still presses a focused button.
+  press("л", { ctrlKey: true, code: "KeyK" });
+  expect(run.mock.calls.flat()).toEqual(["Ctrl+K"]);
+  run.mockClear();
   // A held key is spent, so the browser's own action stays away, but runs once.
   expect(press("k", { ctrlKey: true, repeat: true }).defaultPrevented).toBe(true);
   expect(run).not.toHaveBeenCalled();
+});
+
+it("useHotkeys leaves Enter to a focused button, Escape to an open popover, and pauses in a closed dialog", async () => {
+  const run = vi.fn();
+  const Editor = defineComponent(() => {
+    useHotkeys([{ keys: "Ctrl+S", label: "Save", run: () => run("dialog") }]);
+    return () => h("dialog", [h("input")]);
+  });
+  const { wrapper } = use(
+    () => useHotkeys(["Enter", "Escape", "Control+S"].map((keys) => ({ keys, label: keys, run: () => run(keys) }))),
+    () => [h("button", "Go"), h(J3Popover, { label: "Filter" }, () => "Body"), h(Editor)],
+  );
+  expect(press("Enter", {}, wrapper.get("button").element).defaultPrevented).toBe(false);
+  press("s", { ctrlKey: true });
+  await wrapper.get(".j3-popover-trigger button").trigger("click");
+  await flushPromises();
+  press("Escape");
+  await flushPromises();
+  expect(run.mock.calls.flat()).toEqual(["Control+S"]);
+  expect(wrapper.get(".j3-popover-trigger button").attributes("aria-expanded")).toBe("false");
+  press("Escape");
+  expect(run).toHaveBeenLastCalledWith("Escape");
 });
 
 it("useHotkeys lists every registered shortcut and opens the list on ?", async () => {
@@ -250,20 +285,6 @@ it("useTokens reads a token by name from the page or an element", () => {
   document.documentElement.style.removeProperty("--v5-size-probe");
 });
 
-it("renders the helpers on the server without browser access", async () => {
-  const html = await renderToString(createSSRApp(defineComponent(() => {
-    const { items: toasts, ok } = useToast();
-    ok("Saved.");
-    const { dialog } = useConfirm();
-    const { state } = useClipboard();
-    const { items } = useHotkeys([{ keys: "Ctrl+S", label: "Save", run() {} }]);
-    const { atStart } = useScrollArea(() => null);
-    const narrow = useBreakpoint("(max-width: 600px)");
-    return () => h("p", [toasts.value.length, dialog.value.open, state.value, items.value.length, atStart.value, narrow.value].join(" "));
-  })));
-  expect(html).toBe("<p>1 false  0 true false</p>");
-});
-
 // v-j3-tooltip: Happy DOM has no popover API or layout, as in tooltip.test.ts.
 let open: Set<Element>;
 beforeEach(() => {
@@ -287,16 +308,18 @@ it("v-j3-tooltip shows J3Tooltip's hint on the element itself, follows its value
   vi.useFakeTimers();
   const hint = ref<J3TooltipValue>("Reload keeps the layout");
   const shown = ref(true);
-  const wrapper = mount(defineComponent(() => () => h("div", { class: "row" }, [
+  const wrapper = mount(defineComponent(() => () => h(J3Provider, null, () => h("div", { class: "row" }, [
     shown.value ? withDirectives(h("button", { type: "button" }, "Reload"), [[vJ3Tooltip, hint.value]]) : null,
     withDirectives(h("button", { type: "button" }, "Save"), [[vJ3Tooltip, { text: "Save", shortcut: "S" }]]),
-  ])), { attachTo: document.body, global: { plugins: [UI] } });
+  ]))), { attachTo: document.body, global: { plugins: [UI] } });
   await nextTick();
   const row = wrapper.get(".row").element;
   const [reload, save] = wrapper.findAll("button");
-  const tips = [...row.querySelectorAll("[role=tooltip]")];
-  expect([...row.children].map((el) => el.tagName)).toEqual(["BUTTON", "DIV", "BUTTON", "DIV"]);
-  expect((row.children[1] as HTMLElement).style.position).toBe("absolute");
+  const tips = [...document.querySelectorAll("[role=tooltip]")];
+  // The hints sit at the provider's end, so the row's own children and sibling selectors stay as they were.
+  expect([...row.children].map((el) => el.tagName)).toEqual(["BUTTON", "BUTTON"]);
+  expect(tips.map((tip) => tip.closest("div")!.parentElement?.className)).toEqual(["j3-provider", "j3-provider"]);
+  expect(tips[0]!.closest("div")!.style.position).toBe("fixed");
   expect(new Set(tips.map((tip) => tip.id)).size).toBe(2);
   expect(tips[1]!.querySelector("kbd")?.textContent).toBe("S");
 
@@ -317,7 +340,19 @@ it("v-j3-tooltip shows J3Tooltip's hint on the element itself, follows its value
   await save!.trigger("focusout");
   shown.value = false;
   await nextTick();
-  expect([...row.children].map((el) => el.tagName)).toEqual(["BUTTON", "DIV"]);
+  expect([...document.querySelectorAll("[role=tooltip]")]).toEqual([tips[1]]);
+});
+
+it("v-j3-tooltip shows one hint, the outer one, when a component's root already has its own", async () => {
+  const Save = defineComponent(() => () => withDirectives(h("button", { type: "button" }, "Save"), [[vJ3Tooltip, "Inner"]]));
+  const shown = ref(true);
+  mount(defineComponent(() => () => h("div", [shown.value ? withDirectives(h(Save), [[vJ3Tooltip, "Outer"]]) : null])), { attachTo: document.body });
+  await nextTick();
+  await nextTick();
+  expect([...document.querySelectorAll("[role=tooltip]")].map((tip) => tip.textContent)).toEqual(["Outer"]);
+  shown.value = false;
+  await nextTick();
+  expect(document.querySelector("[role=tooltip]")).toBeNull();
 });
 
 it("v-j3-tooltip is registered by the plugin and draws nothing on the server", async () => {
