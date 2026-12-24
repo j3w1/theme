@@ -492,18 +492,19 @@ test.describe("without JavaScript", () => {
     scope(["default"], "Title, text and tables with JavaScript disabled at 1440 px."),
     async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
-      for (const [route, title, text] of [
-        ["introduction/", "Introduction", "#principles"],
-        ["components/j3button/", "J3Button", "#usage"],
+      for (const [route, title, text, tableName] of [
+        ["introduction/", "Introduction", "#principles", "Orders"],
+        ["components/j3button/", "J3Button", "#usage", "J3Button API"],
       ]) {
         await page.goto(`${origin}${route}`);
         await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
         await expect(page.locator(".docs-lead")).toBeVisible();
         await expect(page.locator(`${text} h2`)).toBeVisible();
-        const table = page.locator(".docs-prose table").first();
-        await table.scrollIntoViewIfNeeded();
+        const table = page.getByRole("table", { name: tableName, exact: true });
         await expect(table).toBeVisible();
-        for (const cell of await table.locator("tbody tr").first().locator("th, td").all()) await expect(cell).toBeVisible();
+        const cells = table.getByRole("row").nth(1).getByRole("cell");
+        await expect(cells.nth(2)).toBeVisible();
+        for (const cell of await cells.all()) await expect(cell).toBeVisible();
       }
     },
   );
@@ -707,6 +708,17 @@ test(
     expect(editText.x).toBeLessThan(757.5);
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
+    // The colours and drawings measured in v1.38's header, sidebar foot and link icons.
+    const colour = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).color);
+    const [rose, bright, heading] = ["rgb(233, 148, 153)", "rgb(255, 162, 167)", "rgb(244, 238, 238)"];
+    expect({
+      brand: await colour(".docs-brand"), search: await colour(".docs-search button svg"), settings: await colour(".docs-settings-toggle svg"),
+      foot: await colour(".docs-side-foot svg"),
+    }).toEqual({ brand: rose, search: bright, settings: heading, foot: rose });
+    await expect(page.locator(".docs-tabs > [aria-current]")).toHaveCSS("border-bottom", "2px solid rgb(247, 63, 53)");
+    const viewBox = (selector) => page.locator(selector).first().evaluate((el) => el.getAttribute("viewBox").split(" ").map((n) => Math.round(n * 10) / 10));
+    expect(await viewBox(".docs-rail-link svg")).toEqual([0.6, 2.1, 22.8, 19.8]);
+    expect(await viewBox(".docs-page-head a[href*='github'] svg")).toEqual([2.1, 3.1, 18.8, 18.8]);
 
     await page.setViewportSize({ width: 412, height: 900 });
     const left = async (selector) => (await box(selector))[0];

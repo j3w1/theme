@@ -34,6 +34,7 @@ body {
   --j3-app-bar-padding-x: var(--v5-size-space-12);
   --j3-docs-search-key-padding-x: var(--v5-size-space-4);
   --j3-docs-search-height: var(--v5-size-control-height);
+  --j3-docs-search-icon-color: var(--color-v5-bright);
   min-height: 40px;
 }
 
@@ -43,10 +44,14 @@ body {
   gap: var(--v5-size-space-4);
   font-size: var(--v5-type-font-reading);
   font-weight: 700;
-  color: var(--color-v5-heading);
+  color: var(--color-v5-rose);
   text-decoration: none;
   white-space: nowrap;
   min-width: 0;
+}
+
+.docs-brand:is(:hover, :focus-visible) {
+  color: var(--color-v5-heading);
 }
 
 .docs-brand:focus-visible {
@@ -61,13 +66,20 @@ body {
   flex: none;
 }
 
+/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
+.docs-hero-mark {
+  display: block;
+  float: inline-start;
+  margin-inline-end: var(--v5-size-space-16);
+}
+
 .docs-search {
   width: 200px;
   max-width: 28vw;
   margin-inline-start: var(--v5-size-space-8);
 }
 
-/* The tabs fill the bar's 39 px above its line, and the current tab's mark covers the line. */
+/* The tabs fill the bar's 39 px above its line. The current tab has a line across its width and a shorter mark over it. */
 .docs-tabs {
   display: flex;
   height: 39px;
@@ -81,6 +93,7 @@ body {
   display: flex;
   align-items: center;
   padding: 0 var(--v5-size-space-10);
+  border-bottom: 2px solid transparent;
   color: var(--color-v5-rose);
   font-size: calc(0.923077rem * 0.8125);
   text-decoration: none;
@@ -92,6 +105,7 @@ body {
 }
 
 .docs-tabs > a[aria-current="page"] {
+  border-color: var(--color-v5-accent);
   font-weight: 700;
 }
 
@@ -136,7 +150,7 @@ body {
 }
 
 .docs-settings-toggle {
-  --j3-button-tertiary-icon-only-color: var(--color-v5-rose);
+  --j3-button-tertiary-icon-only-color: var(--color-v5-heading);
   width: var(--v5-size-control-height);
   height: var(--v5-size-control-height);
 }
@@ -163,10 +177,6 @@ body {
   border-top: 1px solid var(--color-v5-line);
   font-size: var(--v5-type-font-caption);
   color: var(--color-v5-rose);
-}
-
-.docs-side-foot span {
-  color: var(--color-v5-subtle);
 }
 
 /* Three columns, each scrolling on its own: 240, up to 760 of reading width, 200. */
@@ -451,14 +461,10 @@ body {
   margin-top: calc(-1 * var(--v5-size-space-16));
 }
 
-/* v1.38's gallery headings carry their own line, 4 px below the text. */
+/* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */
 .docs-gallery-body > .docs-section > h2 {
   padding-bottom: var(--v5-size-space-4);
   border-bottom: 1px solid var(--color-v5-line);
-}
-
-.docs-gallery-body > .docs-section > h2::after {
-  content: none;
 }
 
 .docs-gallery-nav {
@@ -468,15 +474,20 @@ body {
   gap: var(--v5-size-space-8);
 }
 
-/* The link to the graph page's second view stands directly under the picker. */
+/* The link to the graph page's second view stands directly under the picker, and the first sample 18 px lower than on
+   other pages. The link's grid row is already 0 px high, so the last 8 px come off the sample's own margin. */
 .docs-gallery-second-view {
-  margin-block: -26px calc(-1 * var(--v5-size-space-8));
+  margin-top: -26px;
   font-size: var(--v5-type-font-ui);
   line-height: 18px;
 }
 
 .docs-gallery-second-view > p {
   font: inherit;
+}
+
+.docs-gallery-second-view + .docs-section {
+  margin-top: calc(-1 * var(--v5-size-space-8));
 }
 
 .docs-gallery-live {
