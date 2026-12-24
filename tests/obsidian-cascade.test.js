@@ -117,11 +117,12 @@ for (const { version } of audit.versions) {
           else {
             // Native outline tint mixes one opaque error color with transparent.
             assert.equal(bg, `color-mix(in oklch, ${role("color.v5.red-solid")} 10%, transparent)`);
-            for (const under of ["color.v5.strip", "color.v5.raised"]) {
+            for (const under of ["color.v5.canvas", "color.v5.strip", "color.v5.raised"]) {
               const result = evaluatePair({ fg: color(expected), bg: { ...color(role("color.v5.red-solid")), alpha: 0.1 }, surface: color(role(under)) });
               assert.ok(result.pass, result.ratio);
             }
           }
+          if (!disabled && plainDanger) assert.equal(result.value("--background-modifier-border-focus"), role("color.v5.focus"), `plain destructive keeps the global ring: ${mobile}/${state}`);
           if (!disabled && states.includes("focus-visible")) {
             assert.match(result.value("box-shadow"), /^0 0 0 3px /, "one native focus shadow");
             if (!bg.startsWith("color-mix")) assert.ok(pair(result.value("--background-modifier-border-focus"), bg, 3).pass);

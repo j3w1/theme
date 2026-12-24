@@ -19,9 +19,10 @@ out-of-scope distinctions. Its `themeRevision` identifies the canonical token
 basis and proves no host execution. Pending uses remain use-and-report under
 D-007 (control boundary) and D-008 (divider); this port does not approve them.
 
-Native surface variables keep the Markdown canvas true black, sidebars and
-settings panels on `color.v5.strip`, menus, popovers, command surfaces and
-dialogs on `color.v5.raised`, and fields and bars on `color.v5.canvas`.
+Native surface variables keep the Markdown canvas, sidebars, settings panels,
+fields and bars true black on `color.v5.canvas`, and menus, popovers, command
+surfaces and dialogs on `color.v5.raised`. Only the alternate background
+(`--background-primary-alt`) uses `color.v5.strip`.
 
 Typography follows D-033 with no port-only override. Reading View and CM6 note
 bodies use `color.v5.text`; content titles (`--inline-title-color`) and
