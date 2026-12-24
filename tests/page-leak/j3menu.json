@@ -1,0 +1,4 @@
+{
+  "state": "disabled",
+  "selector": "#states .docs-state-unit:nth-child(2) .j3-popover-panel"
+}

@@ -13,6 +13,9 @@ export type { J3PopoverProps } from "../metadata/popover";
 
 const props = withDefaults(defineProps<J3PopoverProps>(), popoverDefaults);
 const emit = defineEmits<J3PopoverEvents>();
+// The docs' specimen mode, as in J3Dialog: an open panel is drawn in place, under its trigger. It is never in the top
+// layer, takes no focus and has no sheet or scrim, so the popup script does not run.
+const specimen = inject<boolean>("j3-specimen", false);
 defineSlots<J3PopoverSlots>();
 const selectable = useSelectable("content", () => props.selectable);
 // A popover in a J3ButtonGroup is not a joined-row member: its trigger's chevron stays directly inside
@@ -34,7 +37,7 @@ const resolveAnchor = inject(popupAnchorKey, null);
 const anchorOverride = resolveAnchor
   ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
   : undefined;
-const { id, anchor } = usePopup(isOpen, trigger, panel, () => set(false), true, anchorOverride);
+const { id, anchor } = usePopup(computed(() => isOpen.value && !specimen), trigger, panel, () => set(false), true, anchorOverride);
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {
@@ -83,7 +86,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
 </script>
 
 <template>
-  <div class="j3-popover" data-j3-cmp="J3Popover">
+  <div :class="['j3-popover', { 'j3-popover--inline': specimen && isOpen }]" data-j3-cmp="J3Popover">
     <div ref="trigger" class="j3-popover-trigger">
       <slot name="trigger" :toggle="toggle" :open="isOpen">
         <DefaultTrigger />
@@ -94,7 +97,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
         v-if="isOpen"
         :id="id"
         ref="panel"
-        v-bind="manual"
+        v-bind="specimen ? { 'data-side': 'below' } : manual"
         class="j3-popover-panel"
         role="group"
         :aria-label="label"
@@ -102,7 +105,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
         :data-j3-selectable="String(selectable)"
       >
         <J3ScrollArea :label="label || 'Details'"><slot :close="close" /></J3ScrollArea>
-        <div v-bind="scrim" class="j3-popover-scrim" aria-hidden="true" />
+        <div v-if="!specimen" v-bind="scrim" class="j3-popover-scrim" aria-hidden="true" />
       </div>
     </Transition>
   </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from "vue";
 import { J3Avatar, J3Button, J3LoadingIndicator, J3Match, J3Select, type J3SelectItem, type J3SelectOption } from "@j3w1/ui";
+import Stage from "../parts/Stage.vue";
 
 const swatches: J3SelectOption<string>[] = [
   { value: "1: terminal", label: "1: terminal" },
@@ -14,7 +15,6 @@ const inks: Record<string, string> = {
   "3: browser": "var(--color-v5-callout-warning)",
   "4: embedded": "var(--color-v5-status-info)",
 };
-const workspace = ref("2: editor");
 const supplier = ref("Lin");
 const busy = ref(false);
 const status = ref("");
@@ -36,14 +36,14 @@ onUnmounted(() => clearTimeout(timer));
 
 <template>
   <div class="docs-select-example">
-    <div class="docs-select-swatches">
-      <J3Select v-model="workspace" label="Workspace" searchable :options="swatches">
+    <Stage class="docs-stage--panel">
+      <J3Select model-value="2: editor" label="Workspace" open searchable :options="swatches">
         <template #option="{ option, query }">
           <span class="docs-swatch" :style="{ background: inks[text(option)] }" />
           <J3Match :text="text(option)" :query="query" />
         </template>
       </J3Select>
-    </div>
+    </Stage>
     <div class="docs-select-remote">
       <J3LoadingIndicator size="sm" label="Loading remote options" />
       <J3Select v-model="supplier" :options="['Yu', 'Lin', 'Ming']" label="Select a supplier" searchable :disabled="busy">
@@ -66,9 +66,8 @@ onUnmounted(() => clearTimeout(timer));
   align-items: flex-start;
 }
 
-.docs-select-swatches {
+.docs-select-example > .docs-stage {
   width: 220px;
-  max-width: 100%;
 }
 
 .docs-select-remote {

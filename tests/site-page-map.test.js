@@ -1827,3 +1827,17 @@ test("A48.4 filters error/notComparable rows symmetrically across current and pr
     },
   );
 });
+
+test("the leak check reads an enabled control's missing disabled attribute, and refuses any other missing value", async () => {
+  const { missingCopyInput } = await import("../scripts/tooling/page-check.mjs");
+  const spec = {
+    label: { part: "label", text: true },
+    disabled: { part: "root", attribute: "disabled" },
+    name: { part: "root", attribute: "aria-label" },
+  };
+  assert.equal(missingCopyInput(spec, { label: "Motion", disabled: null, name: "Motion" }), null);
+  assert.equal(missingCopyInput(spec, { label: "Motion", disabled: "", name: "Motion" }), null);
+  assert.match(missingCopyInput(spec, { label: "Motion", disabled: null, name: null }), /kit\.copy\.name produced null \(attribute aria-label\)/);
+  assert.match(missingCopyInput(spec, { disabled: null, name: "Motion" }), /kit\.copy\.label produced null \(textContent\)/);
+  assert.equal(missingCopyInput(undefined, {}), null);
+});
