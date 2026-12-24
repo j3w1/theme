@@ -430,3 +430,80 @@ test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, 
   await expect.poll(top).toBe(300);
   expect(await app()).toEqual({ app: "n" });
 });
+
+for (const [id, gap, size] of [["new-tab-flat", 0, 12], ["new-tab-groups", 8, 11.5], ["new-tab-slot", 8, 11.5]]) {
+  test(`J3SidebarNav marks an item that opens a new tab with an arrow after its label and in its name (${id}, #799)`, verification({
+    component: "j3sidebarnav", category: "appearance",
+    states: ["rest", "hover", "disabled"], variants: ["external-link", id],
+    note: "Chromium desktop, SPEC link.icons (A360): the 1em arrow stands the row's own gap (0 flat, 8 px in groups) plus the link icon gap after the label, in its colour, not underlined and not raised; the row keeps its height, a count stays at the right edge, a label that wraps keeps the arrow beside it, and a disabled item has neither.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const rows = root.locator(`#${id} .j3-sidebar-nav-item`);
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(0)).toHaveAccessibleName(/^Guide \(opens in a new tab\)/);
+    await expect(rows.nth(1)).toHaveAccessibleName(/^Guide here(?!.*new tab)/);
+    await expect(rows.nth(2)).toHaveAccessibleName(/that wraps \(opens in a new tab\)/);
+    await expect(rows.nth(3)).toHaveAccessibleName("Guide locked");
+    const read = () => rows.evaluateAll(all => all.map(row => {
+      const box = el => {
+        if (!el) return null;
+        const { left, right, top, width, height } = el.getBoundingClientRect();
+        return { left, right, width, height, middle: top + height / 2 };
+      };
+      const label = row.querySelector(".j3-sidebar-nav-label, em");
+      const out = row.querySelector(".j3-sidebar-nav-out");
+      return {
+        row: box(row), label: box(label), out: box(out), count: box(row.querySelector(".j3-sidebar-nav-count")),
+        colour: getComputedStyle(label).color, ink: out && getComputedStyle(out).backgroundColor,
+        line: getComputedStyle(row).textDecorationLine,
+      };
+    }));
+    const [guide, here, long, locked] = await read();
+    expect([here.out, locked.out]).toEqual([null, null]);
+    expect(guide.row.height).toBe(here.row.height);
+    for (const item of [guide, long]) {
+      expect(item.out.width).toBeCloseTo(size, 1);
+      expect(item.out.height).toBeCloseTo(size, 1);
+      expect(item.out.left - item.label.right).toBeCloseTo(gap + size / 4, 1);
+      expect(item.out.middle).toBeCloseTo(item.row.middle, 1);
+      expect(item.out.right).toBeLessThanOrEqual(item.row.right);
+      expect(item.ink).toBe(item.colour);
+      expect(item.line).toBe("none");
+    }
+    if (id === "new-tab-groups") {
+      expect(long.label.height).toBeGreaterThan(guide.label.height);
+      expect(guide.count.right).toBeCloseTo(here.count.right, 1);
+      expect(long.count.right).toBeCloseTo(here.count.right, 1);
+      expect(long.out.right).toBeLessThanOrEqual(long.count.left);
+    }
+    // The nav holds the hidden text, so it moves and is clipped with the rows of a scrolling nav.
+    expect(await rows.nth(0).locator(".j3-sidebar-nav-sr").evaluate(el => el.offsetParent?.matches("nav.j3-sidebar-nav"))).toBe(true);
+    await rows.nth(0).hover();
+    const [hovered] = await read();
+    expect([hovered.colour, hovered.ink]).toEqual([V138.heading, V138.heading]);
+  });
+}
+
+test("a current item that opens a new tab leaves the focus ring of the next flat item whole (#799)", verification({
+  component: "j3sidebarnav", category: "appearance",
+  states: ["focus-visible", "current"], variants: ["external-link", "flat"],
+  note: "Chromium desktop, read from pixels: flat rows touch and their ring is drawn 2 px outside, so its upper line lies on the filled current row above. The line must be painted there.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const rows = root.locator("#new-tab-ring .j3-sidebar-nav-item");
+  await expect(rows.nth(0)).toHaveAttribute("aria-current", "page");
+  await rows.nth(1).scrollIntoViewIfNeeded();
+  await rows.nth(0).focus();
+  await page.keyboard.press("Tab");
+  await expect(rows.nth(1)).toBeFocused();
+  const box = await rows.nth(1).boundingBox();
+  const shot = await page.screenshot({ clip: { x: Math.round(box.x) + 10, y: Math.round(box.y) - 5, width: 4, height: 5 } });
+  const red = await page.evaluate(async data => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    canvas.drawImage(image, 0, 0);
+    const { data: bytes } = canvas.getImageData(0, 0, 1, image.height);
+    return Array.from({ length: image.height }, (_, y) => bytes[y * 4] > 200 && bytes[y * 4 + 1] < 100);
+  }, shot.toString("base64"));
+  expect(red.filter(Boolean)).toHaveLength(1);
+});

@@ -6,6 +6,7 @@ import {
   type J3SidebarNavCaption, type J3SidebarNavEntry, type J3SidebarNavEvents, type J3SidebarNavGroup,
   type J3SidebarNavItem, type J3SidebarNavProps, type J3SidebarNavSlots, type J3SidebarNavValue,
 } from "../metadata/sidebar-nav";
+import { externalLinkChildren } from "../primitives/external-link";
 import { useScrollMemory } from "../primitives/memory";
 import { routeLink } from "../primitives/route-link";
 import { useAreaKey } from "../primitives/scroll-keys";
@@ -20,6 +21,7 @@ export type {
 const props = withDefaults(defineProps<J3SidebarNavProps>(), sidebarNavDefaults);
 const emit = defineEmits<J3SidebarNavEvents>();
 const slots = defineSlots<J3SidebarNavSlots>();
+const NEW_TAB = { arrow: "j3-sidebar-nav-out", srOnly: "j3-sidebar-nav-sr" };
 const selectable = useSelectable("chrome", () => props.selectable);
 const root = useTemplateRef<HTMLElement>("root");
 // useId is the same on the server and the client, so each title's aria-controls hydrates unchanged.
@@ -232,13 +234,17 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
   const entry = typeof item === "string" ? undefined : item;
   const off = !!entry?.disabled;
   const link = off ? null : routeLink(entry?.to, entry?.href);
+  const newTab = link?.target === "_blank";
+  // The arrow and the spoken text without their label, which is a slot's content or the span below.
+  const mark = externalLinkChildren(null, newTab, NEW_TAB).slice(1) as VNode[];
+  const slotted = slots.item?.({ item }) as VNode[] | undefined;
   return h(link ? "a" : "button", {
     key: path,
     href: link?.href,
     target: link?.target,
     rel: link?.rel,
     type: link ? undefined : "button",
-    class: "j3-sidebar-nav-item",
+    class: ["j3-sidebar-nav-item", { "j3-sidebar-nav-item--external": newTab }],
     "aria-current": isCurrent ? "page" : undefined,
     disabled: off || undefined,
     "aria-disabled": off ? "true" : undefined,
@@ -289,9 +295,10 @@ function leaf(item: J3SidebarNavItem, isCurrent: boolean, grouped: boolean, path
       navToken += 1;
       choose(item);
     },
-  }, (slots.item?.({ item }) as VNode[] | undefined) ?? [
+  }, slotted ? [...slotted, ...mark] : [
     entry?.icon ? h(J3Icon, { name: entry.icon, size: 14 }) : null,
     h("span", { class: "j3-sidebar-nav-label" }, itemLabel(item)),
+    ...mark,
     // A flat list's count is v1.38's badge pill, which waits for J3Badge (C3).
     grouped ? meta(entry?.count) : null,
   ]);
