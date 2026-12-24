@@ -20,7 +20,7 @@ const color = hex => {
   assert.match(hex, /^#[0-9a-f]{6}$/);
   return colorValue(hex);
 };
-const pair = (fg, bg, min = 4.5) => evaluatePair({ fg: color(fg), bg: color(bg), surface: color(role("color.surface.overlay")), min });
+const pair = (fg, bg, min = 4.5) => evaluatePair({ fg: color(fg), bg: color(bg), surface: color(role("color.v5.raised")), min });
 const nativeCss = version => {
   // Test-only projection of normalized facts: exact property, selector,
   // media and source order, independently captured from both app.css files.
@@ -54,13 +54,13 @@ for (const { version } of audit.versions) {
     const content = element("div", ["cm-content"], element("div", ["cm-scroller"], view));
     for (const node of [preview, content]) {
       const style = cascade(css, node);
-      assert.equal(style.value("color"), role("color.text.default"));
+      assert.equal(style.value("color"), role("color.v5.text"));
       assert.equal(style.value("--bold-color"), "inherit");
-      assert.equal(style.value("--inline-title-color"), role("color.text.heading"));
-      for (let level = 1; level <= 6; level++) assert.equal(style.value(`--h${level}-color`), role("color.text.heading"));
-      assert.equal(style.value("--italic-color"), role("color.text.bright"));
-      assert.ok(pair(style.value("color"), role("color.surface.canvas")).pass);
-      assert.ok(pair(style.value("--h1-color"), role("color.surface.canvas")).pass);
+      assert.equal(style.value("--inline-title-color"), role("color.v5.heading"));
+      for (let level = 1; level <= 6; level++) assert.equal(style.value(`--h${level}-color`), role("color.v5.heading"));
+      assert.equal(style.value("--italic-color"), role("color.v5.bright"));
+      assert.ok(pair(style.value("color"), role("color.v5.canvas")).pass);
+      assert.ok(pair(style.value("--h1-color"), role("color.v5.canvas")).pass);
     }
   });
   test(`${version}: every audited compound dark root keeps its mapped values`, () => {
@@ -82,16 +82,16 @@ for (const { version } of audit.versions) {
   });
   test(`${version}: consumed accent is fixed independently of the user's Accent setting`, () => {
     const root = body();
-    assert.equal(cascade(css, root).value("--color-accent"), role("color.text.accent-strong"));
+    assert.equal(cascade(css, root).value("--color-accent"), role("color.v5.accent"));
     assert.equal(cascade(native + emitted.replace(/\s+--color-accent: [^;]+;/, ""), root).value("--color-accent"), "native-accent");
     const hook = audit.versions.find(v => v.version === version).hooks["--color-accent"];
     assert.ok(hook.consumerCount > 1);
     const consumers = audit.versions.find(v => v.version === version).accentConsumers;
     for (const selector of [".workspace-leaf-resize-handle.is-active", ".modal-header-button.mod-cta", ".modal .modal-nav-action.mod-cta", ".bases-table-header-resizer.is-active"]) assert.ok(consumers.some(c => c.selector.includes(selector)), selector);
     assert.equal(consumers.length, hook.consumerCount);
-    for (const surface of ["color.surface.raised", "color.surface.overlay"]) {
-      assert.ok(pair(role("color.text.accent-strong"), role(surface)).pass);
-      assert.ok(pair(role("color.text.accent-strong"), role(surface), 3).pass);
+    for (const surface of ["color.v5.raised"]) {
+      assert.ok(pair(role("color.v5.accent"), role(surface)).pass);
+      assert.ok(pair(role("color.v5.accent"), role(surface), 3).pass);
     }
   });
   test(`${version}: every native standard/destructive/confirmation variant survives hover, tap, focus and disabled specificity`, () => {
@@ -106,17 +106,18 @@ for (const { version } of audit.versions) {
           const plainDanger = variant.includes("mod-destructive") && !variant.includes("mod-cta");
           const dangerInteraction = plainDanger && (states.includes("hover") || state === "mobile-tap");
           const filledDanger = variant.includes("mod-warning") || (variant.includes("mod-destructive") && variant.includes("mod-cta"));
-          const expected = disabled ? role("color.text.disabled") : mobile && variant.includes("mod-warning") ? role("color.status.danger.text") : filledDanger ? role("color.action.destructive.filled-text") : dangerInteraction ? role("color.action.destructive.hover-text") : plainDanger ? role("color.action.destructive.text") : variant.includes("mod-cta") ? role("color.action.primary.text") : role("color.action.secondary.text");
+          const expected = disabled ? role("color.text.disabled") : mobile && variant.includes("mod-warning") ? role("color.v5.danger") : filledDanger ? role("color.v5.heading") : dangerInteraction ? role("color.v5.heading") : plainDanger ? role("color.v5.danger") : role("color.v5.bright");
           assert.equal(result.value("color"), expected, `${variant}/${mobile}/${state}/${disabled}`);
-          const border = disabled ? role("color.border.disabled") : (plainDanger || filledDanger) ? role("color.action.destructive.border") : variant.includes("mod-cta") ? role("color.action.primary.border") : role("color.action.secondary.border");
+          const border = disabled ? role("color.v5.line") : plainDanger || filledDanger || variant.includes("mod-cta") ? role("color.v5.active") : role("color.v5.edge");
           assert.equal(result.value("border-color"), border);
           const bg = result.value("background-color");
+          if (!disabled && filledDanger && !variant.includes("mod-warning")) assert.equal(bg, role("color.v5.red-solid"), `confirmation keeps its fill: ${mobile}/${state}`);
           if (!bg.startsWith("color-mix")) assert.ok(pair(expected, bg, disabled ? 3 : 4.5).pass, `${expected} on ${bg}`);
           else {
             // Native outline tint mixes one opaque error color with transparent.
-            assert.equal(bg, `color-mix(in oklch, ${role("color.status.danger.fill")} 10%, transparent)`);
-            for (const under of ["color.surface.default", "color.surface.overlay"]) {
-              const result = evaluatePair({ fg: color(expected), bg: { ...color(role("color.status.danger.fill")), alpha: 0.1 }, surface: color(role(under)) });
+            assert.equal(bg, `color-mix(in oklch, ${role("color.v5.red-solid")} 10%, transparent)`);
+            for (const under of ["color.v5.strip", "color.v5.raised"]) {
+              const result = evaluatePair({ fg: color(expected), bg: { ...color(role("color.v5.red-solid")), alpha: 0.1 }, surface: color(role(under)) });
               assert.ok(result.pass, result.ratio);
             }
           }
@@ -129,8 +130,8 @@ for (const { version } of audit.versions) {
     }
     const danger = element("button", ["mod-destructive"], body());
     const broken = cascade(native + removeRule(emitted, ".theme-dark button.mod-destructive"), danger);
-    assert.notEqual(broken.value("color"), role("color.action.destructive.text"), "regression detects broad base overriding native danger");
-    assert.equal(cascade(css, element("button", ["clickable-icon"], body())).value("--text-color"), role("color.text.default"), "standard border/text rule excludes native icons");
+    assert.notEqual(broken.value("color"), role("color.v5.danger"), "regression detects broad base overriding native danger");
+    assert.equal(cascade(css, element("button", ["clickable-icon"], body())).value("--text-color"), role("color.v5.text"), "standard border/text rule excludes native icons");
     assert.equal(cascade(css, element("button", ["mod-loading", "mod-destructive"], body())).value("color"), "transparent", "native loading label remains hidden");
     for (const variant of [["mod-cta"], ["mod-warning"], ["mod-destructive", "mod-cta"], ["mod-destructive", "mobile-tap"], ["mod-destructive"]]) {
       const node = element("button", variant, body(), {}, ["hover", "focus-visible"]);
@@ -140,24 +141,24 @@ for (const { version } of audit.versions) {
   test(`${version}: mobile warning uses the exact safe native foreground/fill pair`, () => {
     const node = element("button", ["mod-warning"], body(true));
     const result = cascade(css, node);
-    assert.equal(result.value("color"), role("color.status.danger.text"));
-    assert.equal(result.value("background-color"), role("color.action.secondary.bg"));
+    assert.equal(result.value("color"), role("color.v5.danger"));
+    assert.equal(result.value("background-color"), role("color.v5.canvas"));
     assert.equal(result.winner("background-color").selector, ".is-mobile button.mod-warning");
     assert.ok(pair(result.value("color"), result.value("background-color")).pass);
-    assert.equal(pair(result.value("color"), result.value("background-color") ).display, "6.49", "exact emitted hex values, with the transparent mobile fill composited over the modal overlay");
-    const broken = cascade(css + `.theme-dark button.mod-warning { background-color: ${role("color.action.destructive.filled-bg")}; }`, node);
+    assert.equal(pair(result.value("color"), result.value("background-color") ).display, "7.34", "exact emitted hex values on the opaque canvas mobile fill");
+    const broken = cascade(css + `.theme-dark button.mod-warning { background-color: ${role("color.v5.red-solid")}; }`, node);
     assert.equal(pair(broken.value("color"), broken.value("background-color")).pass, false);
-    assert.equal(pair(broken.value("color"), broken.value("background-color")).display, "1.67");
+    assert.equal(pair(broken.value("color"), broken.value("background-color")).display, "4.03");
   });
   test(`${version}: mobile standard buttons and text fields retain readable fills`, () => {
     const root = body(true);
     for (const classes of [[], ["mobile-tap"]]) {
       const result = cascade(css, element("button", classes, root));
-      assert.equal(result.value("background-color"), role(classes.length ? "color.action.secondary.hover-bg" : "color.action.secondary.bg"));
+      assert.equal(result.value("background-color"), role(classes.length ? "color.v5.hover" : "color.v5.canvas"));
       assert.ok(pair(result.value("color"), result.value("background-color")).pass);
     }
     const field = cascade(css, element("input", [], root, { type: "text" }));
-    assert.equal(field.value("background-color"), role("color.surface.input"));
+    assert.equal(field.value("background-color"), role("color.v5.canvas"));
     assert.ok(pair(field.value("color"), field.value("background-color")).pass);
     assert.ok(pair(field.value("--input-placeholder-color"), field.value("background-color")).pass);
     const broken = cascade(native + removeRule(emitted, ".theme-dark.is-mobile"), element("input", [], body(true), { type: "text" }));
@@ -176,21 +177,21 @@ for (const { version } of audit.versions) {
     const basesRow = element("div", ["bases-search-row"], leaf);
     const basesSearch = element("div", ["search-input-container"], basesRow);
     for (const [selector, container, underlay, surface] of [
-      [".theme-dark.is-phone .search-input-container.mod-raised input", raisedSearch, raisedSearch, "color.surface.raised"],
-      [".theme-dark .workspace-drawer .search-input-container input", drawerSearch, drawer, "color.surface.default"],
-      [".theme-dark .metadata-property-value .multi-select-container input", multiSelect, metadata, "color.surface.default"],
-      [".theme-dark .bases-search-row .search-input-container input", basesRow, leaf, "color.surface.default"]
+      [".theme-dark.is-phone .search-input-container.mod-raised input", raisedSearch, raisedSearch, "color.v5.raised"],
+      [".theme-dark .workspace-drawer .search-input-container input", drawerSearch, drawer, "color.v5.strip"],
+      [".theme-dark .metadata-property-value .multi-select-container input", multiSelect, metadata, "color.v5.strip"],
+      [".theme-dark .bases-search-row .search-input-container input", basesRow, leaf, "color.v5.strip"]
     ]) {
       const input = element("input", [], container === basesRow ? basesSearch : container, { type: "text" });
       const underlayColor = cascade(css, underlay).value("background-color");
       assert.equal(underlayColor, role(surface), selector);
       const field = cascade(css, input);
-      assert.equal(field.value("background-color"), role("color.surface.input"), selector);
-      assert.equal(field.value("--input-placeholder-color"), role("color.text.placeholder"), selector);
+      assert.equal(field.value("background-color"), role("color.v5.canvas"), selector);
+      assert.equal(field.value("--input-placeholder-color"), role("color.v5.subtle"), selector);
       assert.ok(pair(field.value("--input-placeholder-color"), field.value("background-color")).pass, selector);
       const broken = cascade(native + removeRule(emitted, selector), input);
       assert.equal(broken.value("background-color"), "transparent", `${selector} native field`);
-      assert.equal(broken.value("--input-placeholder-color"), role("color.text.placeholder"));
+      assert.equal(broken.value("--input-placeholder-color"), role("color.v5.subtle"));
       assert.notEqual(broken.value("background-color"), field.value("background-color"), `${selector} regression loses the canonical input surface`);
       assert.ok(pair(broken.value("--input-placeholder-color"), underlayColor).pass, `${selector}: D-041 also makes native fallback text readable`);
     }
@@ -201,17 +202,17 @@ for (const { version } of audit.versions) {
       const prompt = element("div", ["prompt", entrypoint], body(mobile));
       const row = element("div", ["suggestion-item", "mod-complex", "is-selected", ...extra], prompt);
       const bg = cascade(css, row).value("background-color");
-      assert.equal(bg, role("color.interaction.selection.bg"));
+      assert.equal(bg, role("color.v5.select"));
       for (const child of ["suggestion-note", "suggestion-flair", "suggestion-empty-suggestion", "suggestion-action"]) {
         const fg = cascade(css, element("span", [child], row)).value("color");
-        assert.equal(fg, role("color.interaction.selection.text"), child);
+        assert.equal(fg, role("color.v5.heading"), child);
         assert.ok(pair(fg, bg).pass, child);
       }
-      assert.equal(cascade(css, element("span", ["suggestion-action"], element("div", ["suggestion-item", "mod-complex"], prompt))).value("color"), role("color.text.accent-strong"));
+      assert.equal(cascade(css, element("span", ["suggestion-action"], element("div", ["suggestion-item", "mod-complex"], prompt))).value("color"), role("color.v5.accent"));
       const selected = ".theme-dark .prompt .suggestion-item.is-selected";
       const ast = postcss.parse(emitted);
       ast.walkRules(r => { if (r.selector === selected) r.walkDecls(d => { if (d.prop.startsWith("--text-")) d.remove(); }); });
-      for (const child of ["suggestion-note", "suggestion-flair", "suggestion-empty-suggestion", "suggestion-action"]) assert.notEqual(cascade(native + ast.toString(), element("span", [child], row)).value("color"), role("color.interaction.selection.text"), "mutation loses the selected foreground contract even when D-041 text remains readable");
+      for (const child of ["suggestion-note", "suggestion-flair", "suggestion-empty-suggestion", "suggestion-action"]) assert.notEqual(cascade(native + ast.toString(), element("span", [child], row)).value("color"), role("color.v5.heading"), "mutation loses the selected foreground contract even when D-041 text remains readable");
       const style = cascade(css, row);
       assert.equal(style.value("outline"), undefined);
       assert.equal(style.value("box-shadow"), undefined);
@@ -222,7 +223,7 @@ for (const { version } of audit.versions) {
       const root = body(), view = element("div", ["markdown-source-view", "mod-cm6", mode], root);
       const editor = element("div", ["cm-editor"], view), scroller = element("div", ["cm-scroller"], editor);
       const content = element("div", ["cm-content"], scroller), layer = element("div", ["cm-selectionLayer"], scroller), selection = element("div", ["cm-selectionBackground"], layer);
-      for (const node of [content, layer, selection]) assert.equal(cascade(css, node).value("--text-selection"), role("color.code.selection-bg"));
+      for (const node of [content, layer, selection]) assert.equal(cascade(css, node).value("--text-selection"), role("color.v5.select"));
       assert.equal(cascade(css, element("input", [], root)).value("--text-selection"), role("color.interaction.text-selection.bg"));
       const broken = native + emitted.replace(".theme-dark .markdown-source-view.mod-cm6 .cm-scroller", ".theme-dark .markdown-source-view.mod-cm6 .cm-content");
       assert.equal(cascade(broken, selection).value("--text-selection"), role("color.interaction.text-selection.bg"));
@@ -246,11 +247,11 @@ for (const { version } of audit.versions) {
       assert.equal(contrast.pass, true);
       assert.equal(contrast.display, "7.02");
     }
-    assert.equal(pair(role("color.text.default"), role("color.interaction.text-selection.bg")).pass, true);
-    for (const fg of ["color.text.muted", "color.text.subtle"]) assert.equal(pair(role(fg), role("color.interaction.text-selection.bg")).pass, true);
-    assert.ok(pair(role("color.interaction.text-selection.text"), role("color.interaction.text-selection.bg")).pass);
+    assert.equal(pair(role("color.v5.text"), role("color.interaction.text-selection.bg")).pass, true);
+    for (const fg of ["color.v5.muted", "color.v5.subtle"]) assert.equal(pair(role(fg), role("color.interaction.text-selection.bg")).pass, true);
+    assert.ok(pair(role("color.v5.heading"), role("color.interaction.text-selection.bg")).pass);
     const preview = element("div", ["markdown-preview-view"], body());
-    assert.equal(cascade(css, preview).value("color"), role("color.text.default"));
+    assert.equal(cascade(css, preview).value("color"), role("color.v5.text"));
     assert.equal(pair(cascade(css, preview).value("color"), cascade(css, preview).value("--text-selection")).pass, true, "D-041 ordinary Reading View text remains readable in native selection");
     const cm = element("div", ["cm-content"], element("div", ["cm-scroller"], element("div", ["markdown-source-view", "mod-cm6"], body())));
     assert.ok(pair(cascade(css, cm).value("color"), cascade(css, cm).value("--text-selection")).pass, "CM6 scoped fill contrasts with ordinary rose text; selected syntax behavior remains host-owned");
@@ -266,7 +267,7 @@ for (const { version } of audit.versions) {
           const result = cascade(css, node);
           assert.equal(result.value("border-inline-start-width"), "2px");
           assert.equal(result.value("border-inline-start-style"), "solid");
-          assert.equal(result.value("border-inline-start-color"), state.length ? role("color.border.selected-indicator") : "transparent");
+          assert.equal(result.value("border-inline-start-color"), state.length ? role("color.v5.active") : "transparent");
         }
       }
       for (const split of ["mod-root", "mod-left-split", "mod-right-split"]) for (const focused of [true, false]) {
@@ -276,7 +277,7 @@ for (const { version } of audit.versions) {
           const result = cascade(css, tab);
           assert.equal(result.value("border-bottom-width"), "2px");
           assert.equal(result.value("border-bottom-style"), "solid");
-          assert.equal(result.value("border-bottom-color"), active ? role(focused ? "color.border.selected-indicator" : "color.border.selected-indicator-inactive") : "transparent");
+          assert.equal(result.value("border-bottom-color"), active ? role(focused ? "color.v5.active" : "color.v5.structure") : "transparent");
         }
       }
       assert.equal(cascade(native + removeRule(emitted, ".theme-dark .tree-item-self"), element("div", ["tree-item-self"], root)).value("border-inline-start-width"), undefined);

@@ -290,11 +290,11 @@ export const OBSIDIAN_RULES = [
       "border-color": "color",
       "border-width": "dimension",
       "padding-block": "dimension",
-      "padding-inline-start": "dimension",
-      "min-height": "dimension"
+      "padding-inline-start": "dimension"
     },
     "reason": "Native prompt field needs a fill and border; compact start padding preserves the native clear-button end reservation.",
     "fixed": {
+      "min-height": "32px",
       "height": "auto",
       "border-style": "solid"
     }
@@ -302,11 +302,13 @@ export const OBSIDIAN_RULES = [
   {
     "selector": ".theme-dark .prompt input.prompt-input:focus-visible",
     "properties": {
-      "outline": "border",
-      "outline-offset": "dimension"
+      "outline-width": "dimension",
+      "outline-color": "color"
     },
-    "reason": "Native prompt suppresses input focus shadows; add exactly one inset dashed ring.",
+    "reason": "Native prompt suppresses input focus shadows; add exactly one solid ring, inset because the prompt clips an outside one.",
     "fixed": {
+      "outline-style": "solid",
+      "outline-offset": "-2px",
       "box-shadow": "none"
     }
   },
@@ -315,11 +317,11 @@ export const OBSIDIAN_RULES = [
     "properties": {
       "min-height": "dimension",
       "padding-block": "dimension",
-      "padding-inline": "dimension",
-      "border-inline-start-width": "dimension"
+      "padding-inline": "dimension"
     },
     "reason": "Native suggestions have fixed padding but no density or selection indicator variable.",
     "fixed": {
+      "border-inline-start-width": "2px",
       "border-inline-start-style": "solid",
       "border-inline-start-color": "transparent"
     }
@@ -341,15 +343,14 @@ export const OBSIDIAN_RULES = [
     "properties": {
       "--background-modifier-hover": "color"
     },
-    "reason": "Menus consume general hover fill; local strong hover keeps other surfaces restrained."
+    "reason": "Menus consume the general hover fill; set the same hover role on the menu itself."
   },
   {
     "selector": ".theme-dark .tree-item-self",
-    "properties": {
-      "border-inline-start-width": "dimension"
-    },
+    "properties": {},
     "reason": "Reserve the selected tree indicator in every state so labels do not move.",
     "fixed": {
+      "border-inline-start-width": "2px",
       "border-inline-start-style": "solid",
       "border-inline-start-color": "transparent"
     }
@@ -357,32 +358,31 @@ export const OBSIDIAN_RULES = [
   {
     "selector": ".theme-dark .tree-item-self.is-active",
     "properties": {
-      "border-inline-start-color": "color",
-      "border-inline-start-width": "dimension"
+      "border-inline-start-color": "color"
     },
     "reason": "Native navigation active fill has no selected-indicator variable.",
     "fixed": {
+      "border-inline-start-width": "2px",
       "border-inline-start-style": "solid"
     }
   },
   {
     "selector": ".theme-dark .tree-item-self.is-selected",
     "properties": {
-      "border-inline-start-color": "color",
-      "border-inline-start-width": "dimension"
+      "border-inline-start-color": "color"
     },
     "reason": "Native navigation selected fill has no selected-indicator variable.",
     "fixed": {
+      "border-inline-start-width": "2px",
       "border-inline-start-style": "solid"
     }
   },
   {
     "selector": ".theme-dark .workspace-tab-header-container .workspace-tab-header",
-    "properties": {
-      "border-bottom-width": "dimension"
-    },
+    "properties": {},
     "reason": "Reserve the tab indicator in every state so main and sidebar tab labels do not move.",
     "fixed": {
+      "border-bottom-width": "2px",
       "border-bottom-style": "solid",
       "border-bottom-color": "transparent"
     }
@@ -391,11 +391,11 @@ export const OBSIDIAN_RULES = [
     "selector": ".theme-dark .workspace-tab-header-container .workspace-tab-header.is-active",
     "properties": {
       "background-color": "color",
-      "border-bottom-color": "color",
-      "border-bottom-width": "dimension"
+      "border-bottom-color": "color"
     },
     "reason": "Sidebar tabs use hover fill and main tabs lack an indicator; one named-state override covers both.",
     "fixed": {
+      "border-bottom-width": "2px",
       "border-bottom-style": "solid"
     }
   },
@@ -456,7 +456,7 @@ export const OBSIDIAN_RULES = [
       "--text-color": "color",
       "--background-modifier-border-focus": "color"
     },
-    "reason": "Destructive hover uses its canonical fill and on-fill text; recolor the single native focus shadow on that fill.",
+    "reason": "Destructive hover takes the quiet hover fill with heading text; recolor the single native focus shadow on that fill.",
     "media": "(hover: hover)"
   },
   {
@@ -466,7 +466,7 @@ export const OBSIDIAN_RULES = [
       "--text-color": "color",
       "--background-modifier-border-focus": "color"
     },
-    "reason": "Native mobile-tap otherwise borrows the secondary hover fill with unsafe danger text; retain destructive meaning with its hover pair."
+    "reason": "Native mobile-tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair, as under a pointer."
   },
   {
     "selector": ".theme-dark button.mod-warning",
@@ -480,11 +480,12 @@ export const OBSIDIAN_RULES = [
   {
     "selector": ".theme-dark button.mod-destructive.mod-cta",
     "properties": {
+      "background-color": "color",
       "border-color": "color",
       "--text-color": "color",
       "--background-modifier-border-focus": "color"
     },
-    "reason": "Native destructive confirmation fill requires on-danger text and native focus shadow color."
+    "reason": "Destructive confirmation keeps its red fill under hover and tap, where the plain destructive rule would clear it, with heading text and focus shadow."
   },
   {
     "selector": ".theme-dark select",
@@ -600,7 +601,7 @@ export const obsidianCss = ({ manifest, port, mapping, resolved }) => {
   if (port.profile !== "default") throw new Error("Obsidian v1 requires the default profile");
   const types = keyTypes(), values = new Map();
   for (const [role, keys] of Object.entries(mapping.mappings)) {
-    if (!REQUIRED_ROLES.includes(role) && !/^(?:color\.v5|v5\.type)\./.test(role)) throw new Error(`Obsidian requires a semantic role: ${role}`);
+    if (!REQUIRED_ROLES.includes(role) && !/^(?:color\.v5|v5\.(?:type|size|state))\./.test(role)) throw new Error(`Obsidian requires a semantic role: ${role}`);
     const token = resolved.get(role);
     if (!token) throw new Error(`Obsidian role absent from profile: ${role}`);
     for (const key of keys) {

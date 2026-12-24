@@ -91,7 +91,7 @@ test("every profile token is classified exactly once and native keys have a sing
   for (const state of ["inherited", "unsupported", "out-of-scope"]) assert.ok(Object.values(capabilities.roles).some(r => r.state === state));
   for (const [state, names] of Object.entries(port.surfaces)) assert.deepEqual(names.sort(), Object.entries(capabilities.surfaces).filter(([, s]) => s.state === state).map(([name]) => name).sort());
   const duplicate = structuredClone(mapping);
-  duplicate.mappings["color.text.default"].push("--background-primary");
+  duplicate.mappings["color.v5.text"].push("--background-primary");
   assert.throws(() => obsidianArtifacts({ ...args, mapping: duplicate }), /Duplicate Obsidian/);
   const primitive = structuredClone(mapping);
   primitive.mappings["color.primitive.ink.0"] = ["--background-primary"];
@@ -100,61 +100,66 @@ test("every profile token is classified exactly once and native keys have a sing
   assert.throws(() => obsidianArtifacts({ ...args, mapping: unknownV5 }), /role absent from profile/);
   const notSemantic = structuredClone(mapping); notSemantic.mappings["color.not-a-role"] = ["--background-primary"];
   assert.throws(() => obsidianArtifacts({ ...args, mapping: notSemantic }), /semantic role/);
-  const unknown = structuredClone(mapping); unknown.mappings["color.text.default"].push("--not-an-obsidian-hook");
+  const unknown = structuredClone(mapping); unknown.mappings["color.v5.text"].push("--not-an-obsidian-hook");
   assert.throws(() => obsidianArtifacts({ ...args, mapping: unknown }), /Unknown Obsidian/);
-  const missing = structuredClone(mapping); delete missing.mappings["color.text.default"];
+  const missing = structuredClone(mapping); delete missing.mappings["color.v5.text"];
   assert.throws(() => obsidianArtifacts({ ...args, mapping: missing }), /Missing Obsidian/);
-  const wrongType = new Map(resolved); wrongType.set("color.surface.canvas", resolved.get("space.4"));
+  const wrongType = new Map(resolved); wrongType.set("color.v5.canvas", resolved.get("space.4"));
   assert.throws(() => obsidianArtifacts({ ...args, resolved: wrongType }), /requires color/);
 });
 test("native semantic families keep surfaces, text, controls, status, focus and selection separate", () => {
   for (const [key, role] of Object.entries({
-    "--background-primary": "color.surface.canvas", "--background-secondary": "color.surface.default",
-    "--menu-background": "color.surface.raised", "--prompt-background": "color.surface.raised",
-    "--modal-background": "color.surface.overlay", "--background-modifier-form-field": "color.surface.input",
-    "--ribbon-background": "color.surface.chrome", "--settings-background": "color.surface.default",
-    "--text-normal": "color.text.default", "--text-muted": "color.text.muted",
-    "--inline-title-color": "color.text.heading",
-    "--h1-color": "color.text.heading", "--h2-color": "color.text.heading", "--h3-color": "color.text.heading",
-    "--h4-color": "color.text.heading", "--h5-color": "color.text.heading", "--h6-color": "color.text.heading",
-    "--italic-color": "color.text.bright", "--setting-group-heading-color": "color.text.bright",
-    "--text-faint": "color.text.subtle", "--input-placeholder-color": "color.text.placeholder",
-    "--background-modifier-border": "color.border.control",
-    "--color-accent": "color.text.accent-strong",
-    "--background-modifier-border-focus": "color.interaction.focus.ring", "--caret-color": "color.code.caret",
-    "--nav-item-background-selected": "color.interaction.selection.bg", "--nav-item-color-selected": "color.interaction.selection.text",
-    "--background-modifier-hover": "color.interaction.hover.bg", "--interactive-accent": "color.action.primary.bg",
-    "--text-error": "color.status.danger.text", "--text-warning": "color.status.warning.text",
-    "--text-success": "color.status.success.text", "--callout-info": "color.status.info.text",
-    "--code-background": "color.code.bg", "--code-keyword": "color.v5.syntax-keyword"
+    "--background-primary": "color.v5.canvas", "--background-secondary": "color.v5.strip",
+    "--menu-background": "color.v5.raised", "--prompt-background": "color.v5.raised",
+    "--modal-background": "color.v5.raised", "--background-modifier-form-field": "color.v5.canvas",
+    "--ribbon-background": "color.v5.canvas", "--settings-background": "color.v5.strip",
+    "--text-normal": "color.v5.text", "--text-muted": "color.v5.muted",
+    "--inline-title-color": "color.v5.heading",
+    "--h1-color": "color.v5.heading", "--h2-color": "color.v5.heading", "--h3-color": "color.v5.heading",
+    "--h4-color": "color.v5.heading", "--h5-color": "color.v5.heading", "--h6-color": "color.v5.heading",
+    "--italic-color": "color.v5.bright", "--setting-group-heading-color": "color.v5.bright",
+    "--text-faint": "color.v5.subtle", "--input-placeholder-color": "color.v5.subtle",
+    "--background-modifier-border": "color.v5.control",
+    "--color-accent": "color.v5.accent",
+    "--background-modifier-border-focus": "color.v5.focus", "--caret-color": "color.v5.bright",
+    "--nav-item-background-selected": "color.v5.select", "--nav-item-color-selected": "color.v5.heading",
+    "--background-modifier-hover": "color.v5.hover", "--interactive-accent": "color.v5.primary",
+    "--text-error": "color.v5.danger", "--text-warning": "color.v5.status-warn",
+    "--text-success": "color.v5.status-ok", "--callout-info": "color.v5.status-info",
+    "--code-background": "color.v5.canvas", "--code-keyword": "color.v5.syntax-keyword"
   })) assertRole(key, role);
   for (const selector of [
     ".theme-dark.is-phone .search-input-container.mod-raised input",
     ".theme-dark .workspace-drawer .search-input-container input",
     ".theme-dark .metadata-property-value .multi-select-container input",
     ".theme-dark .bases-search-row .search-input-container input"
-  ]) assertRole(`${selector} | background-color`, "color.surface.input");
+  ]) assertRole(`${selector} | background-color`, "color.v5.canvas");
   assert.deepEqual(Object.keys(owner).filter(key => key.endsWith("| --input-placeholder-color")), [], "scoped fields keep the approved placeholder role");
   for (const key of Object.keys(OBSIDIAN_VARIABLE_TYPES).filter(k => /radius|tab-curve/.test(k))) assertRole(key, "radius.none");
-  for (const [key, role] of Object.entries(owner)) if (/^color\.status\.(warning|success|info)\./.test(role)) assert.match(key, /^--(?:text-(?:warning|success)|background-modifier-(?:warning|success)|callout-(?:warning|success|info))/);
-  for (const key of Object.keys(owner).filter(k => k.startsWith("--code-") && k !== "--code-background" && !k.includes("border") && k !== "--code-radius")) assert.match(owner[key], /^color\.code\.syntax\./);
+  for (const [key, role] of Object.entries(owner)) if (/^color\.v5\.(?:status-(?:warn|ok|info)|green-tint)$/.test(role)) assert.match(key, /^--(?:text-(?:warning|success)|background-modifier-(?:warning|success)|callout-(?:warning|success|info))/);
+  for (const key of Object.keys(owner).filter(k => k.startsWith("--code-") && k !== "--code-background" && !k.includes("border") && k !== "--code-radius")) assert.match(owner[key], /^color\.v5\.syntax-/);
 });
 test("rose reading scopes, semantic headings and inherited bold, compact command rows and filled focus match the audited gaps", () => {
-  assert.equal(exported["color.text.default"].css, "#e99499");
-  assert.equal(exported["color.text.prose"].css, "#e99499");
-  assertRole(".theme-dark .markdown-preview-view | color", "color.text.prose");
-  assertRole(".theme-dark .markdown-source-view.mod-cm6 .cm-content | color", "color.text.prose");
-  assert.deepEqual(Object.keys(owner).filter(k => owner[k] === "color.text.heading").sort(), ["--h1-color", "--h2-color", "--h3-color", "--h4-color", "--h5-color", "--h6-color", "--inline-title-color"].sort());
-  assertRole(".theme-dark .prompt .suggestion-item.is-selected | background-color", "color.interaction.selection.bg");
-  assertRole(".theme-dark .prompt .suggestion-item.is-selected | border-inline-start-color", "color.border.selected-indicator");
+  assert.equal(exported["color.v5.text"].css, "#e99499");
+  assertRole(".theme-dark .markdown-preview-view | color", "color.v5.text");
+  assertRole(".theme-dark .markdown-source-view.mod-cm6 .cm-content | color", "color.v5.text");
+  assert.deepEqual(Object.keys(owner).filter(k => k.startsWith("--") && owner[k] === "color.v5.heading").sort(), [
+    "--h1-color", "--h2-color", "--h3-color", "--h4-color", "--h5-color", "--h6-color", "--inline-title-color",
+    "--link-color-hover", "--link-external-color-hover", "--text-accent-hover",
+    "--nav-item-color-active", "--nav-item-color-selected", "--tab-text-color-focused-active", "--tab-text-color-focused-active-current"
+  ].sort());
+  assertRole(".theme-dark .prompt .suggestion-item.is-selected | background-color", "color.v5.select");
+  assertRole(".theme-dark .prompt .suggestion-item.is-selected | border-inline-start-color", "color.v5.active");
   assertRole(".theme-dark .prompt .suggestion-item | min-height", "density.compact.row-height");
-  assertRole(".theme-dark .prompt input.prompt-input:focus-visible | outline", "focus.ring");
-  assertRole(".theme-dark button.mod-cta | --background-modifier-border-focus", "color.interaction.focus.ring-container");
-  assertRole(".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus", "color.interaction.focus.ring-container");
-  assertRole(".theme-dark button.mod-warning | --background-modifier-border-focus", "color.action.destructive.filled-text");
-  assertRole(".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | background-color", "color.interaction.selection.inactive-bg");
+  assertRole(".theme-dark .prompt input.prompt-input:focus-visible | outline-width", "v5.size.hair");
+  assertRole(".theme-dark .prompt input.prompt-input:focus-visible | outline-color", "color.v5.focus");
+  assert.equal(declarations.get(".theme-dark .prompt input.prompt-input:focus-visible | outline-style"), "solid");
+  assertRole(".theme-dark button.mod-cta | --background-modifier-border-focus", "color.v5.bright");
+  assertRole(".theme-dark .checkbox-container.is-enabled | --background-modifier-border-focus", "color.v5.bright");
+  assertRole(".theme-dark button.mod-warning | --background-modifier-border-focus", "color.v5.heading");
+  assertRole(".theme-dark:not(.is-focused) .workspace-tab-header-container .workspace-tab-header.is-active | background-color", "color.v5.selection-inactive");
   // Only the native-suppressed prompt ring is replaced; other focus hooks recolor native geometry.
-  for (const key of declarations.keys()) if (key.endsWith(" | outline")) assert.equal(key, ".theme-dark .prompt input.prompt-input:focus-visible | outline");
+  for (const key of declarations.keys()) if (/ \| outline(?:-(?:width|style|color))?$/.test(key)) assert.ok(key.startsWith(".theme-dark .prompt input.prompt-input:focus-visible | "), key);
 });
 test("native font hooks preserve all fallback families and user sizing/overrides", () => {
   for (const key of ["--font-interface-theme", "--font-text-theme", "--font-monospace-theme"]) assertRole(key, "v5.type.mono");
@@ -180,7 +185,7 @@ test("the 1.13 hook audit, selector ledger and dark-only hazard contracts stay c
     }
   }
   assert.equal(capabilities.roles["color.status.warning.tint"].state, "unsupported");
-  assert.equal(capabilities.roles["color.action.destructive.text"].state, "mapped");
+  assert.equal(capabilities.roles["color.v5.danger"].state, "mapped");
   assert.equal(capabilities.roles["color.action.destructive.filled-bg"].state, "inherited");
   assert.doesNotMatch(css, /--color-accent-[12]\s*:/);
   const implementation = await readText("ports/obsidian/IMPLEMENTATION.md");
@@ -257,5 +262,5 @@ test("source preparation pins Obsidian downloads to the next version and preserv
   const catalog = await readJson("exports/port-capabilities.json");
   assert.equal(catalog.ports.find(p => p.id === "obsidian").verification.status, "not verified");
   const usage = await readJson("exports/token-usage.json");
-  assert.ok(usage.profiles.default.tokens["color.surface.canvas"].uses.some(use => use.port === "obsidian"));
+  assert.ok(usage.profiles.default.tokens["color.v5.canvas"].uses.some(use => use.port === "obsidian"));
 });

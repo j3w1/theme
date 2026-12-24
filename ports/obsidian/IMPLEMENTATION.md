@@ -20,21 +20,21 @@ basis and proves no host execution. Pending uses remain use-and-report under
 D-007 (control boundary) and D-008 (divider); this port does not approve them.
 
 Native surface variables keep the Markdown canvas true black, sidebars and
-settings panels on the default surface, menus/popovers/command surfaces raised,
-dialogs on the overlay, fields on the input surface and bars on chrome.
+settings panels on `color.v5.strip`, menus, popovers, command surfaces and
+dialogs on `color.v5.raised`, and fields and bars on `color.v5.canvas`.
 
 Typography follows D-033 with no port-only override. Reading View and CM6 note
-bodies use `text.prose`; content titles (`--inline-title-color`) and
-`--h1-color` through `--h6-color` use `text.heading`. `--bold-color: inherit`
+bodies use `color.v5.text`; content titles (`--inline-title-color`) and
+`--h1-color` through `--h6-color` use `color.v5.heading`. `--bold-color: inherit`
 is a structural rule, not a color mapping: bold keeps its surrounding
 foreground (rose body, muted text, links, near-white headings). Italic and
-setting-group headings use `color.text.bright`; links, syntax and controls keep
+setting-group headings use `color.v5.bright`; links, syntax and controls keep
 their own mappings. Secondary chrome is muted and metadata subtle; settings
 descriptions, command results and other UI text stay rose. Android uses the
 same generated theme; earlier implementation evidence remains historical.
 
 File Explorer, Search and Backlinks inherit native variables. Navigation,
-tabs and prompt results have recessed selections with a two-pixel indicator;
+tabs and prompt results take `color.v5.select` with a two-pixel indicator;
 window-inactive tabs use separate inactive fill/text/indicator. Native
 core-plugin panels that consume semantic variables inherit them, with no claim
 about every core-plugin view. PDF/print, Canvas/Graph data colors and
@@ -72,20 +72,23 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
 
 - Native focus geometry remains: buttons use a three-pixel solid shadow ring;
   fields/selects/radio/checkbox/slider/toggle retain host rings and timing.
-  Filled primary/checked controls recolor the same indicator to container
-  color, destructive fills to on-danger text. The prompt suppresses its ring,
-  so only it gets a canonical inset dashed replacement on `:focus-visible`.
+  Filled primary/checked controls recolor the same indicator to
+  `color.v5.bright`, destructive fills to `color.v5.heading`. The prompt
+  suppresses its ring, so only it gets the 5.0 ring on `:focus-visible`: one
+  solid `v5.size.hair` line in `color.v5.focus`, inset by 2px because the
+  prompt clips an outside ring.
   Fields also focus on pointer input; container/invalid offsets are inherited
   or unsupported.
 - Geometry variables are square. Host-only tab joins, platform widgets,
   plugin geometry and mobile layout can diverge; native target sizes remain
   except bounded compact prompt rows. User/system dialogs stay native. No
   universal geometry or accessibility conformance is claimed.
-- Plain destructive buttons keep danger text/borders at rest and use the
-  canonical destructive hover pair on hover and mobile tap, with the native
-  focus shadow recolored. Warning confirmations keep desktop error fills and
-  mobile transparent fills over the host surface, with the D-041 danger
-  foreground measured over the modal overlay. Disabled/aria-disabled overrides win over all variants.
+- Plain destructive buttons keep danger text and an active border at rest and
+  take the hover fill with heading text on hover and mobile tap, with the native
+  focus shadow recolored. Destructive confirmations keep their
+  `color.v5.red-solid` fill in every enabled state. Warning confirmations keep
+  desktop error fills and mobile standard-button fills (`color.v5.canvas`),
+  with danger text measured on that fill. Disabled/aria-disabled overrides win over all variants.
 - Native action variables conflate pressed/hover states. Unmapped action,
   inactive-navigation, diagnostic stripe/underline and editor search/current-
   line roles have precise capability reasons; equal hex values add no coverage.
@@ -93,7 +96,7 @@ pinned to revision `c56c7e770ba25dd0ea392aacf4588f9425970d36`.
   multi-select, side-dock Bases Search) clear the native field fill; scoped
   rules preserve the explicit input surface even where D-041 text now remains
   readable over the native underlay. They restore
-  `color.surface.input` behind `color.text.placeholder`, including on mobile.
+  `color.v5.canvas` behind `color.v5.subtle` placeholders, including on mobile.
   Surrounding rows and panels keep native geometry and surfaces. A core input
   inside a mobile menu is not established by the audit; plugin-inserted
   controls are out of scope.
@@ -164,10 +167,10 @@ source-audited, not validated in a running app; regression contracts pin scope.
 | `.theme-dark .tooltip` | Native tooltip hardcodes white text and has no border variables. |
 | `.theme-dark .tooltip.mod-error` | Error tooltip fills with `--background-modifier-error` and needs its own on-fill text. |
 | `.theme-dark .prompt input.prompt-input` | Prompt field needs fill/border; compact start padding preserves clear-button end reservation. |
-| `.theme-dark .prompt input.prompt-input:focus-visible` | Prompt suppresses focus shadows; add one inset dashed ring. |
+| `.theme-dark .prompt input.prompt-input:focus-visible` | Prompt suppresses focus shadows; add one inset solid ring. |
 | `.theme-dark .prompt .suggestion-item` | Suggestions have fixed padding but no density or selection-indicator variable. |
 | `.theme-dark .prompt .suggestion-item.is-selected` | Separate selection and indicator; scoped text keeps notes, flair, faint text and actions readable. |
-| `.theme-dark .menu` | Menus consume general hover fill; local strong hover keeps other surfaces restrained. |
+| `.theme-dark .menu` | Menus consume the general hover fill; set the same hover role on the menu itself. |
 | `.theme-dark .tree-item-self` | Reserve selected tree indicator in every state to prevent label movement. |
 | `.theme-dark .tree-item-self.is-active` | Navigation active fill lacks selected-indicator variable. |
 | `.theme-dark .tree-item-self.is-selected` | Navigation selected fill lacks selected-indicator variable. |
@@ -179,10 +182,10 @@ source-audited, not validated in a running app; regression contracts pin scope.
 | `.theme-dark input[type="checkbox"]:checked` | Recolor native checkbox focus shadow when checked. |
 | `.theme-dark input[type="radio"]:checked` | Recolor native radio focus shadow when checked. |
 | `.theme-dark button.mod-destructive` | Restore plain destructive text/border after standard-button rule. |
-| `.theme-dark button.mod-destructive:hover` | Destructive hover pair recolors native focus shadow; only under `(hover: hover)`. |
-| `.theme-dark button.mod-destructive.mobile-tap` | Mobile tap otherwise borrows unsafe secondary hover fill; retain destructive pair. |
+| `.theme-dark button.mod-destructive:hover` | Destructive hover takes the hover fill with heading text and recolors native focus shadow; only under `(hover: hover)`. |
+| `.theme-dark button.mod-destructive.mobile-tap` | Mobile tap otherwise keeps danger text on the secondary hover fill; use the destructive hover pair. |
 | `.theme-dark button.mod-warning` | Native warning keeps desktop error and mobile neutral fills; recolor text/focus. |
-| `.theme-dark button.mod-destructive.mod-cta` | Destructive confirmation requires on-danger text/focus color. |
+| `.theme-dark button.mod-destructive.mod-cta` | Confirmation keeps its red fill under hover and tap, with heading text/focus color. |
 | `.theme-dark select` | Select uses decorative input shadow as edge; add real border. |
 | `.theme-dark .dropdown` | Dropdown uses decorative input shadow as edge; add real border. |
 | `.theme-dark .combobox-button` | Combobox uses decorative input shadow as edge; add real border. |
