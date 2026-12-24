@@ -2660,14 +2660,21 @@ Use a text field for a single line. Keep leading zeros in identifiers and use a 
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3TextField } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Field, J3TextField } from "@j3w1/ui";
 
 const repository = ref("theme");
+const tag = ref("v5.0.0");
+const error = computed(() => (/^[a-z0-9-]+$/.test(repository.value) ? "" : "Lowercase letters only."));
 </script>
 
 <template>
-  <J3TextField v-model="repository" label="Repository name" clearable style="width: 300px" />
+  <!-- Alone, the text field draws its own label and error line. -->
+  <J3TextField v-model="repository" label="Repository" placeholder="name" :error="error" clearable />
+  <!-- Inside a J3Field the field's label and help name and describe the input. -->
+  <J3Field label="Release tag" hint="Pushed with the release." required>
+    <J3TextField v-model="tag" :loading="tag.length > 0 && !tag.startsWith('v')" />
+  </J3Field>
 </template>
 ```
 
@@ -2807,17 +2814,19 @@ Collect a multi-line note with a bounded reading area.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Stack, J3Text, J3Textarea } from "@j3w1/ui";
+import { J3Field, J3Textarea } from "@j3w1/ui";
 
-const summary = ref("Compact Vue 3.5 components on a true black canvas.");
+const notes = ref("Plain notes.");
+const summary = ref("");
+const sent = ref("");
 </script>
 
 <template>
-  <!-- Three lines show; longer text scrolls inside. -->
-  <J3Stack>
-    <J3Textarea v-model="summary" label="Release summary" :max-length="400" :rows="3" />
-    <J3Text kind="small" :text="`${summary.length} / 400`" />
-  </J3Stack>
+  <!-- Three lines show; longer text scrolls inside. Control or Command plus Enter submits. -->
+  <J3Textarea v-model="notes" label="Notes" :rows="3" :max-length="500" @submit="sent = $event" />
+  <J3Field label="Release summary" :error="summary ? '' : 'Summary required.'">
+    <J3Textarea v-model="summary" placeholder="What changed and why" />
+  </J3Field>
 </template>
 ```
 
@@ -2935,22 +2944,20 @@ Choose a number field for an exact count with useful limits. Keep invalid input 
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3NumberField } from "@j3w1/ui";
+import { J3Field, J3NumberField } from "@j3w1/ui";
 
-const workspaces = ref(10);
-const lowest = ref(1);
-const highest = ref(20);
-const share = ref(50);
+const workers = ref(5);
+const retries = ref(10);
+const valid = ref(true);
 </script>
 
 <template>
-  <!-- The minus button fades at the minimum and the plus button at the maximum. -->
-  <J3Cluster :gap="16" align="start">
-    <J3NumberField v-model="workspaces" label="Workspaces (1–20)" :min="1" :max="20" />
-    <J3NumberField v-model="lowest" label="At minimum (1)" :min="1" :max="20" />
-    <J3NumberField v-model="highest" label="At maximum (20)" :min="1" :max="20" />
-    <J3NumberField v-model="share" label="Step 5 · Shift ×10 (0–100)" :min="0" :max="100" :step="5" />
-  </J3Cluster>
+  <!-- Alone, the number field draws its own label; the − fades at min and the + at max. -->
+  <J3NumberField v-model="workers" label="Workers" :min="0" :max="10" />
+  <!-- Inside a J3Field the field's label and help name and describe the input; a bad draft shows the range message. -->
+  <J3Field label="Retries" hint="Steps of 5; Shift steps by 50." required>
+    <J3NumberField v-model="retries" :min="0" :max="100" :step="5" @validity="(ok: boolean) => (valid = ok)" />
+  </J3Field>
 </template>
 ```
 
@@ -3076,20 +3083,22 @@ Filter content as the query changes and keep a clear action nearby.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Grid, J3SearchField } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Field, J3SearchField } from "@j3w1/ui";
 
-const token = ref("focus.ring");
-const component = ref("");
+const tokens = ["color.v5.active", "color.v5.edge", "color.v5.focus", "size.control-height"];
+const query = ref("focus");
+const searched = ref("");
+const results = computed(() => tokens.filter(token => token.includes(query.value)));
 </script>
 
 <template>
-  <!-- The label is read by screen readers; the lens shows that the field searches. -->
-  <J3Grid :min="180">
-    <J3SearchField v-model="token" label="Search tokens" :count="12" />
-    <J3SearchField v-model="component" label="Filter components" placeholder="Filter components" />
-    <J3SearchField label="Locked filter" placeholder="Locked filter" disabled />
-  </J3Grid>
+  <!-- The label is read by screen readers; the lens and the placeholder show the purpose. -->
+  <J3SearchField v-model="query" label="Search tokens" placeholder="Find a token" :count="results.length" @search="(value: string) => (searched = value)" />
+  <!-- Inside a J3Field the field's visible label names the input; loading shows the 12 px arc. -->
+  <J3Field label="Filter components">
+    <J3SearchField model-value="table" :loading="searched === ''" />
+  </J3Field>
 </template>
 ```
 
@@ -3196,15 +3205,20 @@ Collect a short list of unique labels in one input.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3TagInput } from "@j3w1/ui";
+import { J3Field, J3TagInput } from "@j3w1/ui";
 
-const labels = ref(["vue-3.5", "dark-only"]);
+const labels = ref(["Review", "Draft"]);
+const projectTags = ref(["tokens", "theme"]);
 const suggestions = ["tokens", "tools", "theme", "Vue", "docs", "mobile"];
 </script>
 
 <template>
-  <!-- Enter or comma adds the draft; Backspace on an empty draft removes the last label. -->
+  <!-- Alone, the tag input draws its own label and optional filtered suggestions. -->
   <J3TagInput v-model="labels" label="Labels" placeholder="Add a label" :suggestions="suggestions" />
+  <!-- Inside a J3Field, the field's label and help name and describe the input. -->
+  <J3Field label="Project tags" hint="Press Enter or comma to add a label.">
+    <J3TagInput v-model="projectTags" placeholder="Add a tag" />
+  </J3Field>
 </template>
 ```
 
@@ -3325,14 +3339,19 @@ Edit a single value in place while preserving its origin.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3InlineEdit } from "@j3w1/ui";
+import { J3Field, J3InlineEdit } from "@j3w1/ui";
 
-const name = ref("theme-renovation");
+const name = ref("Release");
+const branch = ref("main");
 </script>
 
 <template>
-  <!-- Enter saves a valid value; Escape restores the original. -->
-  <J3InlineEdit v-model="name" label="Product name" origin="Workspace" :max-length="40" lang="en" required />
+  <!-- Alone with origin chip, required validation and a character limit. -->
+  <J3InlineEdit v-model="name" label="Product name" origin="Agent guess" :max-length="24" required />
+  <!-- Inside a J3Field, the field's label and help wire directly to the control. -->
+  <J3Field label="Release branch" hint="Press Enter to save or Escape to revert.">
+    <J3InlineEdit v-model="branch" required />
+  </J3Field>
 </template>
 ```
 
@@ -3440,19 +3459,30 @@ Record one independent choice, or indicate a partial group selection.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Checkbox, J3Cluster } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Button, J3Checkbox, J3Stack } from "@j3w1/ui";
 
-const editor = ref(false);
-const terminal = ref(true);
-const frame = "border: 1px solid var(--color-v5-line); padding: 8px 12px";
+// A group with an indeterminate parent: the parent is mixed while some, not all, children are checked.
+const files = ["tokens.css", "tokens.resolved.json", "digests.json"];
+const picked = ref([true, true, false]);
+const count = computed(() => picked.value.filter(Boolean).length);
+const all = computed(() => count.value === files.length);
+const some = computed(() => count.value > 0 && !all.value);
+function setAll(value: boolean): void {
+  picked.value = files.map(() => value || some.value);
+}
+const accepted = ref(false);
+const submitted = ref(false);
 </script>
 
 <template>
-  <J3Cluster :gap="16">
-    <div :style="frame"><J3Checkbox v-model="editor" label="Wrap long lines" /></div>
-    <div :style="frame"><J3Checkbox v-model="terminal" label="Wrap long lines" /></div>
-  </J3Cluster>
+  <J3Stack>
+    <J3Checkbox :model-value="all" :indeterminate="some" :label="`All exports (${count} of ${files.length})`" @update:model-value="setAll" />
+    <J3Checkbox v-for="(file, index) in files" :key="file" v-model="picked[index]" :label="file" style="margin-inline-start: 20px" />
+    <!-- The error appears after a submit and pulses the box once. -->
+    <J3Checkbox v-model="accepted" label="Accept release checklist" :error="submitted && !accepted ? 'Confirm the checklist before publishing.' : ''" />
+    <J3Button variant="primary" @click="submitted = true">Publish</J3Button>
+  </J3Stack>
 </template>
 ```
 
@@ -3565,20 +3595,36 @@ Show all mutually exclusive choices together.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3RadioGroup, type J3ChoiceValue } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Field, J3RadioGroup, J3Stack, type J3ChoiceValue } from "@j3w1/ui";
 
 // The value is a J3ChoiceValue: an item's value, else its text.
 const sort = ref<J3ChoiceValue>("Newest first");
+// The error appears once a publish is attempted without a choice.
+const publish = ref<J3ChoiceValue>();
+const error = computed(() => (publish.value ? "" : "Choose when to publish."));
+const layout = ref<J3ChoiceValue>("compact");
 </script>
 
 <template>
-  <J3RadioGroup
-    v-model="sort"
-    label="Sort order"
-    :items="['Newest first', 'Oldest first', { label: 'Manual order (locked)', disabled: true }]"
-    hint="Arrow keys move and choose. Tab leaves the group."
-  />
+  <J3Stack>
+    <J3RadioGroup
+      v-model="sort"
+      label="Sort order"
+      :items="['Newest first', 'Oldest first', { label: 'Manual order (locked)', disabled: true }]"
+      hint="Arrow keys move and choose. Tab leaves the group."
+    />
+    <!-- Inside a J3Field the field's label names the group and its line describes it. -->
+    <J3Field label="Publish" :error="error" required>
+      <J3RadioGroup v-model="publish" :items="[{ label: 'Release now', value: 'now' }, { label: 'Schedule for later', value: 'later' }]" />
+    </J3Field>
+    <J3RadioGroup
+      v-model="layout"
+      legend="Diff layout"
+      orientation="horizontal"
+      :items="[{ label: 'Compact', value: 'compact' }, { label: 'Split', value: 'split' }, { label: 'Raw', value: 'raw' }]"
+    />
+  </J3Stack>
 </template>
 ```
 
@@ -3934,14 +3980,19 @@ Choose one option from a named list.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Select } from "@j3w1/ui";
+import { J3Select, type J3SelectOption } from "@j3w1/ui";
 
-const workspace = ref("1: terminal");
+const supplier = ref(1);
+const open = ref(false);
+const options: J3SelectOption<number>[] = [
+  { label: "Lin", value: 1 },
+  { label: "Chen", value: 2, disabled: true },
+  { label: "Yu", value: 3 },
+];
 </script>
 
 <template>
-  <!-- Without a visible label, aria-label names the control. It replaces the whole name, so it holds the choice too. -->
-  <J3Select v-model="workspace" :aria-label="`Workspace ${workspace}`" :options="['1: terminal', '2: editor', '3: browser']" searchable />
+  <J3Select v-model="supplier" v-model:open="open" label="Supplier" :options="options" searchable />
 </template>
 ```
 
@@ -4078,15 +4129,14 @@ Pick several keys while the list remains open.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Multiselect, J3Stack } from "@j3w1/ui";
+import { J3Multiselect } from "@j3w1/ui";
 
 const topics = ref(["Releases", "Components"]);
+const options = ["Releases", "Components", "Guides", "App themes"];
 </script>
 
 <template>
-  <J3Stack style="max-width: 300px">
-    <J3Multiselect v-model="topics" label="Topics" :options="['Releases', 'Components', 'Guides', 'App themes']" searchable />
-  </J3Stack>
+  <J3Multiselect v-model="topics" label="Topics" :options="options" searchable />
 </template>
 ```
 
@@ -4213,11 +4263,20 @@ import { ref } from "vue";
 import { J3DatePicker, J3Stack } from "@j3w1/ui";
 
 const releaseDate = ref("2026-12-12");
+const windowDate = ref("2026-12-10");
+const windowTime = ref("08:30");
 </script>
 
 <template>
-  <J3Stack>
+  <J3Stack :gap="16">
     <J3DatePicker v-model="releaseDate" label="Release date" />
+    <J3DatePicker
+      v-model="windowDate"
+      v-model:time="windowTime"
+      label="Release window"
+      min="2026-12-01"
+      max="2026-12-31"
+    />
   </J3Stack>
 </template>
 ```
@@ -4343,13 +4402,27 @@ Choose a 24-hour time, duration, or quiet-hours range with day chips.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3TimePicker } from "@j3w1/ui";
+import { J3Stack, J3TimePicker } from "@j3w1/ui";
 
 const startTime = ref("09:30");
+const breakDuration = ref("1 h");
+const quietStart = ref("22:00");
+const quietEnd = ref("07:00");
+const quietDays = ref([1, 2, 3, 4, 5]);
 </script>
 
 <template>
-  <J3TimePicker v-model="startTime" label="Start time" :minute-step="30" />
+  <J3Stack :gap="16">
+    <J3TimePicker v-model="startTime" label="Start time" :minute-step="30" />
+    <J3TimePicker v-model="breakDuration" mode="duration" label="Break reminder" />
+    <J3TimePicker
+      v-model:start="quietStart"
+      v-model:end="quietEnd"
+      v-model:days="quietDays"
+      mode="range"
+      label="Quiet hours"
+    />
+  </J3Stack>
 </template>
 ```
 
@@ -4608,13 +4681,19 @@ Choose an approximate value with one handle.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Range } from "@j3w1/ui";
+import { J3Field, J3Range } from "@j3w1/ui";
 
 const volume = ref(40);
+const threshold = ref(65);
 </script>
 
 <template>
-  <J3Range v-model="volume" label="Preview volume" />
+  <!-- Alone, J3Range draws its own label beside the track and updates its readout while dragging. -->
+  <J3Range v-model="volume" label="Preview volume" :min="0" :max="100" :step="5" />
+  <!-- Inside a J3Field, the field's label and hint name and describe the slider handle. -->
+  <J3Field label="Alert threshold" hint="Use arrows for 5 %, Page Up/Down for 50 %.">
+    <J3Range v-model="threshold" :min="0" :max="100" :step="5" unit="%" />
+  </J3Field>
 </template>
 ```
 
@@ -4728,14 +4807,19 @@ Set both ends of an interval without letting the handles cross.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3RangeSlider } from "@j3w1/ui";
+import { J3Field, J3RangeSlider } from "@j3w1/ui";
 
 const replyDelay = ref<[number, number]>([20, 45]);
+const windowRange = ref<[number, number]>([30, 70]);
 </script>
 
 <template>
-  <!-- The two handles may meet but never cross. -->
-  <J3RangeSlider v-model="replyDelay" label="Reply delay (s)" />
+  <!-- Alone, J3RangeSlider draws its own label and two handles that may meet but never cross. -->
+  <J3RangeSlider v-model="replyDelay" label="Reply delay" :min="0" :max="100" :step="5" unit="s" />
+  <!-- Inside a J3Field, the field's label names both handles as "<label> minimum" and "<label> maximum". -->
+  <J3Field label="Working window" hint="Each handle stops at the other handle's value.">
+    <J3RangeSlider v-model="windowRange" :min="0" :max="100" :step="5" unit="s" />
+  </J3Field>
 </template>
 ```
 
@@ -4848,28 +4932,15 @@ Choose, drop or paste local files and reject unsupported types before transfer.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Cluster, J3FileInput, J3Stack, J3Switch, J3Text, type J3FileInputFile } from "@j3w1/ui";
+import { J3Field, J3FileInput, type J3FileInputFile } from "@j3w1/ui";
 
-const dragging = ref(false);
-// Files a server already knows can prefill the list by name and size; only picked files are submitted.
-const uploads = ref([
-  { name: "tokens.resolved.json", size: 49152, done: true },
-  { name: "j3w1-ui-5.0.0.tgz", size: 319488, progress: 64 },
-  { name: "archive-full.zip", size: 15518924, error: "Exceeds 10 MB limit. Compress or split the archive." },
-] as J3FileInputFile[]);
-const single = ref<J3FileInputFile[]>([]);
+const files = ref<J3FileInputFile[]>([]);
 </script>
 
 <template>
-  <J3Stack :gap="8" style="max-width: 520px">
-    <J3Cluster :gap="8" justify="space-between">
-      <strong style="color: var(--color-v5-text); font-size: 0.75rem">Multiple files</strong>
-      <J3Switch v-model="dragging" label="Drag preview" />
-    </J3Cluster>
-    <J3FileInput v-model="uploads" aria-label="Multiple files" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple style="max-width: none" />
-    <J3Text kind="h4">Single file</J3Text>
-    <J3FileInput v-model="single" aria-label="Single file" accept=".png,.svg" :max-bytes="10485760" style="max-width: none" />
-  </J3Stack>
+  <J3Field label="Attachments" required>
+    <J3FileInput v-model="files" accept=".png,.svg,.json" multiple :max-files="5" :max-bytes="10485760" />
+  </J3Field>
 </template>
 ```
 
@@ -4992,18 +5063,19 @@ Attach a visible label and help text to a custom control.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Field, J3TextField } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Field } from "@j3w1/ui";
 
 const slug = ref("theme-renovation");
-// Plain HTML attributes reach the input inside the text field.
-const limit = { maxlength: 40 };
+const error = computed(() => (/^[a-z0-9-]+$/.test(slug.value) ? "" : "Use lowercase letters, digits and hyphens."));
 </script>
 
 <template>
-  <!-- The field's label and help line name and describe the text field inside it. -->
-  <J3Field label="Task slug" required hint="Used in worktree paths and branch names." :count="slug.length" :max="40">
-    <J3TextField v-model="slug" v-bind="limit" />
+  <!-- The default slot gives the control its id and the wiring for the help or error line under it. -->
+  <J3Field label="Task slug" required hint="Used in worktree paths and branch names." :error="error" :count="slug.length" :max="40">
+    <template #default="{ id, describedBy, invalid, required, disabled }">
+      <input :id="id" v-model="slug" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" maxlength="40" />
+    </template>
   </J3Field>
 </template>
 ```
@@ -5099,18 +5171,22 @@ Group related inputs under one shared legend.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Checkbox, J3Fieldset, J3TextField } from "@j3w1/ui";
+import { J3Button, J3Field, J3Fieldset } from "@j3w1/ui";
 
+const locked = ref(false);
 const tag = ref("v5.0.0");
-const verified = ref(false);
 </script>
 
 <template>
-  <!-- Setting disabled on the fieldset disables every control inside it. -->
-  <J3Fieldset legend="Release target">
-    <J3TextField v-model="tag" label="Tag" />
-    <J3Checkbox v-model="verified" label="Verified" />
+  <!-- Disabling the fieldset disables every control inside and tells each J3Field. -->
+  <J3Fieldset legend="Release target" :disabled="locked">
+    <J3Field label="Tag" hint="Pushed with the release.">
+      <template #default="{ id, describedBy, disabled }">
+        <input :id="id" v-model="tag" :aria-describedby="describedBy" :disabled="disabled" />
+      </template>
+    </J3Field>
   </J3Fieldset>
+  <J3Button @click="locked = !locked">{{ locked ? "Unlock" : "Lock" }} the release</J3Button>
 </template>
 ```
 
@@ -5201,30 +5277,29 @@ Break a sequential task into a small number of named steps.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Checkbox, J3Stack, J3Wizard } from "@j3w1/ui";
+import { J3Button, J3Field, J3Wizard } from "@j3w1/ui";
 
-const step = ref(1);
-const titles = ["Choose tokens", "Verify clean install", "Publish"];
-const axeCheck = ref(true);
-const message = ref("");
+const index = ref(0);
+const tag = ref("");
+const published = ref("");
 </script>
 
 <template>
-  <J3Wizard v-model="step" :steps="['Tokens', 'Verify', 'Publish']" @finish="message = 'Simulation complete'">
-    <template #default="{ index }">
-      <J3Stack :gap="8">
-        <strong>Step {{ index + 1 }}: {{ titles[index] }}</strong>
-        <template v-if="index === 1">
-          <span>Confirm tarball checksum and zero banned elements before publishing.</span>
-          <J3Checkbox v-model="axeCheck" label="Run Playwright axe check" />
+  <J3Wizard v-model="index" aria-label="Publish release" :steps="['Choose tag', 'Review']"
+    :disabled="!tag.trim()" finish-label="Publish" @finish="published = tag">
+    <template #default="{ index: active }">
+      <J3Field v-if="active === 0" label="Release tag" required>
+        <template #default="{ id, required }">
+          <input :id="id" v-model="tag" :required="required" />
         </template>
-        <small v-if="message" role="status">{{ message }}</small>
-      </J3Stack>
+      </J3Field>
+      <strong v-else>Publish {{ tag }}?</strong>
     </template>
     <template #actions>
-      <J3Button @click="message = 'Draft saved locally'">Save draft</J3Button>
+      <J3Button variant="secondary" @click="index = 0; tag = ''">Reset</J3Button>
     </template>
   </J3Wizard>
+  <p role="status">{{ published ? 'Published ' + published : '' }}</p>
 </template>
 ```
 
@@ -6633,6 +6708,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-text`
 - `--font-weight-bold`
 - `--font-weight-regular`
+- `--j3-button-secondary-row-color`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-check-slot`
@@ -6676,24 +6752,28 @@ import { ref } from "vue";
 import { J3Button, J3CommandPalette, type J3CommandPaletteItem } from "@j3w1/ui";
 
 const visible = ref(false);
-const picked = ref("");
-const orders: J3CommandPaletteItem[] = [
-  { value: "R14", label: "Red labels" },
-  { value: "R15", label: "Packing slips" },
-  { value: "R16", label: "Shelf markers" },
-  { value: "R17", label: "Return labels" },
-  { value: "R18", label: "Receipt rolls" },
+const lastSelected = ref("");
+
+const commands: J3CommandPaletteItem[] = [
+  { label: "Colour roles", group: "Foundations", icon: "arrow", details: "Tokens › Colour", shortcut: ["G", "C"] },
+  { label: "Scrollbar spec", group: "Foundations", icon: "arrow", details: "Tokens › Scroll", shortcut: ["G", "S"] },
+  { label: "Copy link", group: "Actions", icon: "copy", shortcut: ["Ctrl", "C"] },
 ];
 
-function open(item: J3CommandPaletteItem): void {
-  picked.value = typeof item === "object" ? String(item.label) : String(item);
+function runCommand(item: J3CommandPaletteItem): void {
+  lastSelected.value = typeof item === "object" ? (item.label ?? "") : String(item);
 }
 </script>
 
 <template>
-  <J3Button @click="visible = true">Open preview</J3Button>
-  <J3CommandPalette v-model:open="visible" title="Open an order" :items="orders" @select="open" />
-  <small v-if="picked" role="status">{{ picked }}</small>
+  <J3Button @click="visible = true">Open commands</J3Button>
+  <J3CommandPalette
+    v-model:open="visible"
+    title="Commands"
+    :items="commands"
+    @select="runCommand"
+  />
+  <span v-if="lastSelected">Selected: {{ lastSelected }}</span>
 </template>
 ```
 
@@ -6933,21 +7013,40 @@ Keep a version, identifier or removable label compact.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Chip, J3Cluster } from "@j3w1/ui";
+import { J3Badge, J3Chip, J3Cluster, J3Stack } from "@j3w1/ui";
 
-const group = ref<"Navigation" | "Forms">("Navigation");
-const message = ref("");
+const selected = ref<"All" | "New" | "Changed">("All");
+const filters = ref(["Ready", "Peru", "In stock"]);
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Chip label="Navigation" :pressed="group === 'Navigation'" @click="group = 'Navigation'" />
-    <J3Chip label="Forms" :pressed="group === 'Forms'" @click="group = 'Forms'" />
-    <J3Chip label="Violet" tone="violet" />
-    <J3Chip label="Bright" tone="bright" />
-    <J3Chip label="v5.0.0" removable @remove="message = 'Removal requested'" />
-    {{ message }}
-  </J3Cluster>
+  <J3Stack>
+    <J3Cluster>
+      <J3Chip :pressed="selected === 'All'" @click="selected = 'All'">
+        <span>All</span>
+        <J3Badge :label="70" />
+      </J3Chip>
+      <J3Chip :pressed="selected === 'New'" @click="selected = 'New'">
+        <span>New</span>
+        <J3Badge :label="10" />
+      </J3Chip>
+      <J3Chip label="Changed" :pressed="selected === 'Changed'" @click="selected = 'Changed'" />
+      <J3Chip label="Archived" :pressed="false" disabled />
+    </J3Cluster>
+    <J3Cluster>
+      <J3Chip
+        v-for="item in filters"
+        :key="item"
+        :label="item"
+        removable
+        @remove="filters = filters.filter((entry) => entry !== item)"
+      />
+      <J3Chip label="Violet" tone="violet" />
+      <J3Chip label="R14" variant="code" />
+      <J3Chip label="v5.0.0" variant="version" />
+      <J3Chip label="USD" variant="unit" />
+    </J3Cluster>
+  </J3Stack>
 </template>
 ```
 
@@ -7071,18 +7170,12 @@ Describe a live state with both a glyph and a word.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Status, type J3StatusState } from "@j3w1/ui";
-
-const states: J3StatusState[] = ["working", "review", "ok", "failed", "waiting", "idle", "queued", "unknown", "absent"];
+import { J3Status } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Status v-for="state in states" :key="state" :state="state" />
-    <!-- A tone replaces the state's own colour. -->
-    <J3Status state="ok" tone="violet" label="Violet" />
-    <J3Status state="review" tone="bright" label="Bright" />
-  </J3Cluster>
+  <p>Shipment 4471 is <J3Status state="ok" variant="plain" /> and the courier is <J3Status label="online" live />.</p>
+  <p><J3Status state="working" /> <J3Status state="failed" boxed /> <J3Status state="waiting" variant="solid" :count="3" /></p>
 </template>
 ```
 
@@ -8136,8 +8229,8 @@ import { J3Timeline, type J3TimelineItem } from "@j3w1/ui";
 
 const releaseSteps: J3TimelineItem[] = [
   { id: "tokens", label: "Tokens generated", state: "ok", stateLabel: "done", meta: "j3w1 · Mon 11:10" },
-  { id: "review", label: "Components in review", state: "review", stateLabel: "in review", meta: "Ana · Tue 14:20" },
-  { id: "release", label: "Release 5.0.0", state: "queued", stateLabel: "open", meta: "Scheduled · Fri 16:00" },
+  { id: "review", label: "Components in review", state: "info", stateLabel: "in review", meta: "Ana · Tue 14:20" },
+  { id: "release", label: "Release 5.0.0", state: "idle", stateLabel: "open", meta: "Scheduled · Fri 16:00" },
 ];
 </script>
 
@@ -8782,28 +8875,24 @@ Compare quantities, track trends and explain changes in a total.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Chart, type J3ChartItem } from "@j3w1/ui";
+import { J3Chart, J3Stack, type J3ChartItem } from "@j3w1/ui";
 
-// A null value is a day without a reading; series picks the bar's colour.
-const shipped: J3ChartItem[] = [
-  { label: "Mon", value: 14, series: 0 },
-  { label: "Tue", value: 27, series: 0 },
-  { label: "Wed", value: null, series: 0 },
-  { label: "Thu", value: 33, series: 0 },
-  { label: "Fri", value: 22, series: 0 },
-  { label: "Sat", value: 36, series: 0 },
+const orders: J3ChartItem[] = [
+  { label: "Mon", value: 14 },
+  { label: "Tue", value: 27 },
+  { label: "Wed", value: null },
+  { label: "Thu", value: 33 },
+  { label: "Fri", value: 22 },
+  { label: "Sat", value: 36 },
   { label: "Sun", value: 40, series: 1 },
 ];
-const picked = ref("");
-function pick(item: J3ChartItem): void {
-  picked.value = item !== null && typeof item === "object" && "label" in item ? (item.label ?? "") : "";
-}
 </script>
 
 <template>
-  <J3Chart label="Components shipped per batch" type="bar" :items="shipped" values="all" :height="125" @select="pick" />
-  <small v-if="picked" role="status">{{ picked }}</small>
+  <J3Stack>
+    <J3Chart label="Daily orders" type="bar" :items="orders" :height="130" />
+    <J3Chart label="Weekly trend" type="line" :items="[8, 13, 12, 24, 15, 17, 22]" axis />
+  </J3Stack>
 </template>
 ```
 
@@ -9066,7 +9155,7 @@ Compare parts against one known total in a narrow space.
 
 ```vue
 <script setup lang="ts">
-import { J3StackBar, type J3StackBarItem } from "@j3w1/ui";
+import { J3Stack, J3StackBar, type J3StackBarItem } from "@j3w1/ui";
 
 const capacity: J3StackBarItem[] = [
   { label: "Photos", value: 48 },
@@ -9077,7 +9166,10 @@ const capacity: J3StackBarItem[] = [
 </script>
 
 <template>
-  <J3StackBar label="Disk allocation" :items="capacity" :max="100" style="max-width: 480px" />
+  <J3Stack>
+    <J3StackBar label="Capacity" :items="capacity" :max="100" />
+    <J3StackBar label="Capacity" :items="[]" empty="No allocation yet" />
+  </J3Stack>
 </template>
 ```
 
@@ -9194,15 +9286,12 @@ Compare activity by hour and weekday.
 import { J3Heatmap, type J3HeatmapItem } from "@j3w1/ui";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-// One entry per weekday and hour: work days peak in the early afternoon.
-const activity: J3HeatmapItem[] = Array.from({ length: 7 * 24 }, (_, index) => {
+const activity: J3HeatmapItem[] = Array.from({ length: 168 }, (_, index) => {
   const day = index % 7;
   const hour = Math.floor(index / 7);
-  const daylight = Math.max(0.08, Math.sin(((hour - 6) * Math.PI) / 15));
-  return {
-    label: `${days[day]} ${String(hour).padStart(2, "0")}:00`,
-    value: Math.round((day < 5 ? 28 : 9) * daylight * (0.35 + ((index * 13) % 23) / 30)),
-  };
+  const peak = day < 5 && hour >= 9 && hour <= 17 ? 12 : 3;
+  const value = Math.max(0, Math.round(peak + Math.sin(index * 0.7) * 5 + (hour === 14 ? 7 : 0)));
+  return { label: `${days[day]} ${String(hour).padStart(2, "0")}:00`, value };
 });
 </script>
 
@@ -9745,11 +9834,11 @@ Compare production, loading and shipping windows.
 import { J3Gantt, type J3GanttItem } from "@j3w1/ui";
 
 const tasks: J3GanttItem[] = [
-  { label: "Production", start: 0, end: 8, range: "Apr 1–8", progress: 1 },
-  { label: "Inspection", start: 7, end: 11, range: "Apr 8–11", progress: 1 },
-  { label: "Load container", start: 10, end: 15, range: "Apr 11–15", progress: 0.6 },
-  { label: "Port transfer", start: 15, end: 20, range: "Apr 16–20", progress: 0 },
-  { label: "Ocean transit", start: 19, end: 30, range: "Apr 20–30", progress: 0 },
+  { label: "Purchase order", start: 0, end: 4, progress: 1, range: "Apr 1–4" },
+  { label: "Production", start: 3, end: 14, progress: 0.85, range: "Apr 4–14" },
+  { label: "QC inspection", start: 13, end: 16, progress: 0.4, range: "Apr 14–16" },
+  { label: "Ocean freight", start: 16, end: 27, progress: 0, range: "Apr 17–27" },
+  { label: "Customs + port", start: 26, end: 30, progress: 0, range: "Apr 27–30" },
 ];
 </script>
 
@@ -9869,11 +9958,11 @@ Trace a shipment from supplier pickup to delivery.
 import { J3MilestoneTrack, type J3MilestoneTrackItem } from "@j3w1/ui";
 
 const stops: J3MilestoneTrackItem[] = [
-  { label: "Supplier pickup", planned: "Apr 2", actual: "Apr 2", state: "ok" },
-  { label: "Port arrival", planned: "Apr 4", actual: "Apr 5", delay: 1, state: "warning" },
-  { label: "Vessel departure", planned: "Apr 7", actual: "Apr 7", state: "ok" },
-  { label: "Destination port", planned: "Apr 26", eta: "Apr 27", delay: 1, state: "warning" },
-  { label: "Delivery", planned: "Apr 30", eta: "Apr 30", state: "idle" },
+  { label: "Factory · Shenzhen", planned: "Apr 04", actual: "Apr 04", state: "ok" },
+  { label: "Port · Yantian", planned: "Apr 07", actual: "Apr 08", delay: 1, state: "warning" },
+  { label: "Vessel · MSC Alma", planned: "Apr 09", actual: "Apr 10", delay: 1, state: "warning" },
+  { label: "Port · Callao", planned: "Apr 28", eta: "Apr 30", delay: 2, state: "warning" },
+  { label: "Warehouse · Lima", planned: "May 02", eta: "May 04", delay: 2, state: "idle" },
 ];
 </script>
 
@@ -9986,20 +10075,22 @@ Compare current usage against a cap or expected pace with a near-white limit mar
 
 ```vue
 <script setup lang="ts">
-import { J3Gauge } from "@j3w1/ui";
+import { J3Gauge, J3Stack } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Gauge
-    label="Weekly compute quota"
-    caption="Resets Thu 04:00"
-    :value="73"
-    :max="100"
-    unit="%"
-    :marker="71"
-    marker-label="Now · day 5 of 7"
-    pace-warning="At this pace it runs out Wed 22:00"
-  />
+  <J3Stack>
+    <J3Gauge
+      label="Weekly compute quota"
+      caption="Resets Thu 04:00"
+      :value="73"
+      :max="100"
+      :marker="71"
+      marker-label="Now · day 5 of 7"
+      pace-warning="At this pace it runs out Wed 22:00"
+    />
+    <J3Gauge label="Export cap" caption="Limit reached" :value="100" :max="100" :marker="85" />
+  </J3Stack>
 </template>
 ```
 
@@ -10115,7 +10206,6 @@ import { J3Latency } from "@j3w1/ui";
     :value="148"
     :max="500"
     :items="[122, 135, 181, 115, 152, 142, 148]"
-    style="width: fit-content"
   />
 </template>
 ```
@@ -10199,11 +10289,10 @@ Scan recent service checks for interruptions.
 <script setup lang="ts">
 import { J3UptimeBar, type J3UptimeBarItem } from "@j3w1/ui";
 
-const degraded = [11, 13, 25];
 const checks: J3UptimeBarItem[] = Array.from({ length: 36 }, (_, index) => ({
-  label: `Check ${index + 1}`,
-  state: index === 12 ? "down" : degraded.includes(index) ? "degraded" : "up",
-  value: index === 12 ? 0 : 65 + ((index * 43) % 38),
+  label: `Check #${index + 1}`,
+  state: index === 14 ? "down" : index === 15 || index === 28 ? "degraded" : "up",
+  value: index === 14 ? 0 : index === 15 ? 410 : 120 + (index % 5) * 14,
 }));
 </script>
 
@@ -10612,15 +10701,29 @@ import { ref } from "vue";
 import { J3Stack, J3Toast } from "@j3w1/ui";
 
 const showSaved = ref(true);
-const upload = ref<"failed" | "complete" | "closed">("failed");
+function onRetry(): void {}
 </script>
 
 <template>
-  <J3Stack style="width: min(100%, 330px)">
-    <J3Toast v-if="showSaved" state="ok" title="Settings saved." closable @close="showSaved = false" />
-    <J3Toast state="busy" title="Uploading tarball" :progress="68" />
-    <J3Toast v-if="upload === 'failed'" state="error" title="Upload timed out." retry @retry="upload = 'complete'" />
-    <J3Toast v-else-if="upload === 'complete'" state="ok" title="Upload complete." closable @close="upload = 'closed'" />
+  <J3Stack>
+    <J3Toast
+      v-if="showSaved"
+      state="ok"
+      title="Settings saved."
+      closable
+      @close="showSaved = false"
+    />
+    <J3Toast
+      state="busy"
+      title="Uploading tarball"
+      :progress="68"
+    />
+    <J3Toast
+      state="error"
+      title="Upload timed out."
+      retry
+      @retry="onRetry"
+    />
   </J3Stack>
 </template>
 ```
@@ -10746,20 +10849,24 @@ Show a measured fraction or an indeterminate wait in a thin track.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Progress, J3RouteProgress, J3Stack, J3Switch } from "@j3w1/ui";
+import { J3Progress, J3Stack, type J3ProgressItem } from "@j3w1/ui";
 
-const routing = ref(false);
+const items = ref<J3ProgressItem[]>([
+  { id: "a", label: "index.js", state: "sent" },
+  { id: "b", label: "styles.css", state: "sending" },
+  { id: "c", label: "tokens.css", state: "failed" },
+]);
+
+function retryItem(target: J3ProgressItem) {
+  items.value = items.value.map(item => (item.id === target.id ? { ...item, state: "sending" } : item));
+}
 </script>
 
 <template>
-  <J3Stack>
-    <J3Progress caption="Packing @j3w1/ui tarball (3 px solid red · 100 ms)" label="Packing release" :value="68" />
-    <J3Progress caption="Complete" :value="100" />
-    <!-- Without a value the bar slides until the work ends. -->
-    <J3Progress caption="Indeterminate (30% solid red segment · 1.1 s per loop)" label="Working" />
-    <J3Progress caption="Route progress bar (2 px solid #f73f35)" label="Route progress" :value="54" style="--v5-size-progress-height: 2px" />
-    <div style="position: relative; height: 2px"><J3RouteProgress inline :loading="routing" /></div>
-    <J3Switch v-model="routing" label="Show route bar" />
+  <J3Stack :gap="16">
+    <J3Progress caption="Packing @j3w1/ui tarball" label="Packing release" :value="68" />
+    <J3Progress caption="Indeterminate" label="Working" />
+    <J3Progress label="uploaded" :items="items" @retry="retryItem" />
   </J3Stack>
 </template>
 ```
@@ -10866,24 +10973,42 @@ Signal that a page transition is pending with a solid line at the top.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3AppBar, J3Button, J3Cluster, J3RouteProgress, J3Stack, type J3RouteProgressState } from "@j3w1/ui";
+import { onBeforeUnmount, ref } from "vue";
+import { J3Button, J3Cluster, J3RouteProgress, J3Stack, type J3RouteProgressState } from "@j3w1/ui";
 
-// In an app, set these from the router: beforeEach starts, afterEach finishes, onError fails.
-const route = ref<J3RouteProgressState>("idle");
+const loading = ref(false);
+const routeState = ref<J3RouteProgressState | undefined>("idle");
+
+// Wire into router navigation hooks (for example vue-router beforeEach / afterEach / onError):
+function onBeforeNavigate() {
+  routeState.value = "loading";
+  loading.value = true;
+}
+function onAfterNavigate(aborted = false) {
+  loading.value = false;
+  routeState.value = aborted ? "idle" : "finish";
+}
+function onNavigateError() {
+  loading.value = false;
+  routeState.value = "error";
+}
+
+onBeforeUnmount(() => {
+  loading.value = false;
+  routeState.value = "idle";
+});
 </script>
 
 <template>
-  <J3Stack :gap="8">
-    <div style="position: relative; width: 100%">
-      <J3AppBar brand="j3w1 / docs" />
-      <J3RouteProgress inline :loading="route === 'loading'" :state="route" label="Opening route" />
+  <J3Stack :gap="12">
+    <div style="position: relative; height: 36px; border-bottom: 1px solid var(--color-v5-line)">
+      <J3RouteProgress inline :loading="loading" :state="routeState" label="Opening route" />
     </div>
-    <J3Cluster>
-      <J3Button @click="route = 'loading'">Start route</J3Button>
-      <J3Button @click="route = 'finish'">Finish (100%)</J3Button>
-      <J3Button variant="danger" @click="route = 'error'">Error</J3Button>
-      <J3Button variant="tertiary" @click="route = 'idle'">Reset</J3Button>
+    <J3Cluster :gap="8">
+      <J3Button @click="onBeforeNavigate">Start (beforeEach)</J3Button>
+      <J3Button @click="onAfterNavigate(false)">Finish (afterEach)</J3Button>
+      <J3Button variant="danger" @click="onNavigateError">Error (onError)</J3Button>
+      <J3Button variant="tertiary" @click="onAfterNavigate(true)">Cancel (aborted)</J3Button>
     </J3Cluster>
   </J3Stack>
 </template>
@@ -10970,20 +11095,15 @@ Explain a short wait when a percentage would be misleading.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3LoadingIndicator, J3Progress, J3Stack } from "@j3w1/ui";
+import { J3Cluster, J3LoadingIndicator } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <J3Cluster style="gap: 12px 24px">
-      <J3LoadingIndicator size="sm" label="Inline 12 px (buttons & trees)" />
-      <J3LoadingIndicator label="Checking status" />
-      <J3LoadingIndicator size="lg" label="Block 24 px" />
-    </J3Cluster>
-    <!-- When the share done is known, J3Progress says more than a spinner. -->
-    <J3Progress caption="Determinate (3 px solid red · round ends)" label="Preparing files" :value="68" />
-    <J3Progress caption="Indeterminate (30% solid red · 1.1 s per loop)" label="Loading" />
-  </J3Stack>
+  <J3Cluster :gap="16">
+    <J3LoadingIndicator size="sm" label="Inline 12 px" />
+    <J3LoadingIndicator label="Checking status" />
+    <J3LoadingIndicator size="lg" label="Block 24 px" />
+  </J3Cluster>
 </template>
 ```
 
@@ -11066,16 +11186,13 @@ Reserve space for content while its first data arrives.
 
 ```vue
 <script setup lang="ts">
-import { J3Skeleton, J3Stack, J3Text } from "@j3w1/ui";
+import { J3Skeleton, J3Stack } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Stack>
-    <J3Text kind="small" text="Text lines (10 px pill · mixed widths 100 / 92 / 78 / 64 / 40%)" />
+  <J3Stack :gap="12">
     <J3Skeleton :lines="5" label="Loading release notes" />
-    <J3Text kind="small" text="Card with round avatar" />
     <J3Skeleton avatar label="Loading author card" />
-    <J3Text kind="small" text="Table rows" />
     <J3Skeleton :lines="4" label="Loading table rows" />
   </J3Stack>
 </template>
@@ -11156,19 +11273,18 @@ Explain what belongs in a collection that has no records.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3EmptyState } from "@j3w1/ui";
-
-const requested = ref(false);
+import { J3Button, J3EmptyState, J3Stack } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3EmptyState title="No documents yet" message="Documents you add appear here.">
-    <template #actions>
-      <J3Button variant="primary" @click="requested = true">Add documents</J3Button>
-    </template>
-  </J3EmptyState>
-  <small v-if="requested" role="status">Document picker requested</small>
+  <J3Stack>
+    <J3EmptyState title="No documents yet" message="Documents you add appear here.">
+      <template #actions>
+        <J3Button variant="primary">Add documents</J3Button>
+      </template>
+    </J3EmptyState>
+    <J3EmptyState title="No documents" inline />
+  </J3Stack>
 </template>
 ```
 
@@ -11285,36 +11401,26 @@ Keep a failure, its cause and the next action in one compact block.
 
 ```vue
 <script setup lang="ts">
-import { onMounted, ref, useTemplateRef } from "vue";
 import { J3ErrorState, J3Stack } from "@j3w1/ui";
 
-const details = "GET /releases/v5.0.0 → 504 Gateway Timeout\nhost: registry.example.org · elapsed: 10,004 ms · attempt: 1 of 3";
-const message = ref("");
-const opened = useTemplateRef<HTMLElement>("opened");
-
-// The second card starts with its details open, to show both views.
-onMounted(() => opened.value?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click());
+function onRetry(): void {}
 </script>
 
 <template>
-  <J3Stack :gap="14" style="width: 100%; max-width: 580px">
+  <J3Stack>
     <J3ErrorState
-      title="Could not load release list"
-      message="The package registry did not answer within 10 s."
-      :details="details"
+      title="Request failed"
+      message="Check the connection."
+      details="504 Gateway Timeout"
       retry
-      @retry="message = 'Retry requested · 1'"
+      @retry="onRetry"
     />
-    <div ref="opened">
-      <J3ErrorState
-        title="Could not load release list"
-        message="The package registry did not answer within 10 s."
-        :details="details"
-        retry
-        @retry="message = 'Retry requested · 2'"
-      />
-    </div>
-    <small v-if="message" role="status">{{ message }}</small>
+    <J3ErrorState
+      title="Could not load metrics"
+      inline
+      retry
+      @retry="onRetry"
+    />
   </J3Stack>
 </template>
 ```
@@ -11439,11 +11545,17 @@ Describe an external dependency that prevents the next step.
 
 ```vue
 <script setup lang="ts">
-import { J3WaitState } from "@j3w1/ui";
+import { J3Stack, J3WaitState } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3WaitState state="queued" title="Awaiting confirmation" message="Lin is reviewing the shipment." />
+  <J3Stack>
+    <J3WaitState
+      state="waiting"
+      title="Awaiting confirmation"
+      message="Lin is reviewing the shipment."
+    />
+  </J3Stack>
 </template>
 ```
 
@@ -11570,7 +11682,7 @@ const visible = ref(false);
 <template>
   <J3Button @click="visible = true">Open dialog</J3Button>
   <J3Dialog v-model:open="visible" title="Publish release 5.0.0?">
-    Creates a release with the reviewed j3w1-ui-5.0.0.tgz package and publishes its documentation. This is a simulation.
+    Creates a release with the reviewed j3w1-ui-5.0.0.tgz package and publishes its documentation.
     <template #footer>
       <J3Button @click="visible = false">Cancel</J3Button>
       <J3Button variant="primary" @click="visible = false">Publish</J3Button>
@@ -11699,38 +11811,31 @@ Ask for confirmation before discarding work.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Button, J3Cluster, J3ConfirmDialog, J3Stack, J3Text } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Button, J3ConfirmDialog } from "@j3w1/ui";
 
 const visible = ref(false);
 const deleting = ref(false);
-const status = ref("Pending");
-// Plain HTML attributes reach the text element: screen readers announce each new status.
-const live = { role: "status" };
-const ask = computed(() => deleting.value
-  ? { title: "Delete workspace?", message: "Deleting this workspace removes all draft artifacts. This is a simulation.", confirm: "Delete workspace" }
-  : { title: "Publish v5.0.0?", message: "Create a simulated release.", confirm: "Publish" });
 
-function review(danger: boolean): void {
-  deleting.value = danger;
-  visible.value = true;
-}
-// The dialog stays open until you close it, so a request can run first.
-function confirmed(): void {
-  status.value = "Confirmed locally";
+async function deleteDraft(): Promise<void> {
+  deleting.value = true;
+  await new Promise((resolve) => setTimeout(resolve, 800)); // Your request goes here.
+  deleting.value = false;
   visible.value = false;
 }
 </script>
 
 <template>
-  <J3Stack>
-    <J3Cluster>
-      <J3Button variant="primary" @click="review(false)">Review publish</J3Button>
-      <J3Button variant="danger" @click="review(true)">Delete workspace</J3Button>
-    </J3Cluster>
-    <J3ConfirmDialog v-model:open="visible" v-bind="ask" :danger="deleting" cancel="Cancel" @confirm="confirmed" @cancel="status = 'Cancelled'" />
-    <J3Text kind="small" v-bind="live" :text="status" />
-  </J3Stack>
+  <J3Button variant="danger" @click="visible = true">Delete draft</J3Button>
+  <J3ConfirmDialog
+    v-model:open="visible"
+    title="Delete draft?"
+    message="Removes the draft permanently."
+    confirm="Delete draft"
+    danger
+    :loading="deleting"
+    @confirm="deleteDraft"
+  />
 </template>
 ```
 
@@ -11836,36 +11941,23 @@ Inspect one record without leaving the list.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Checkbox, J3Drawer, J3Stack } from "@j3w1/ui";
+import { J3Button, J3Checkbox, J3Drawer } from "@j3w1/ui";
 
 const visible = ref(false);
-const showFinished = ref(false);
+const showFinished = ref(true);
 const showIdle = ref(false);
-const message = ref("");
-
-function reset(): void {
-  showFinished.value = false;
-  showIdle.value = false;
-}
-function apply(): void {
-  visible.value = false;
-  message.value = "Filters applied";
-}
 </script>
 
 <template>
-  <J3Stack>
-    <J3Button style="justify-self: start" @click="visible = true">Open filters</J3Button>
-    <J3Drawer v-model:open="visible" title="Filters">
-      <J3Checkbox v-model="showFinished" label="Show finished" />
-      <J3Checkbox v-model="showIdle" label="Show idle" />
-      <template #footer>
-        <J3Button variant="tertiary" @click="reset">Reset</J3Button>
-        <J3Button variant="primary" @click="apply">Apply</J3Button>
-      </template>
-    </J3Drawer>
-    <small role="status">{{ message }}</small>
-  </J3Stack>
+  <J3Button @click="visible = true">Open filters</J3Button>
+  <J3Drawer v-model:open="visible" title="Filters">
+    <J3Checkbox v-model="showFinished" label="Show finished" />
+    <J3Checkbox v-model="showIdle" label="Show idle" />
+    <template #footer>
+      <J3Button variant="tertiary" @click="showFinished = false; showIdle = false">Reset</J3Button>
+      <J3Button variant="primary" @click="visible = false">Apply</J3Button>
+    </template>
+  </J3Drawer>
 </template>
 ```
 
@@ -17154,6 +17246,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-line`
 - `--color-v5-structure`
 - `--color-v5-text`
+- `--j3-button-secondary-row-color`
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-type-font-caption`
