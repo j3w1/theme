@@ -3,6 +3,7 @@ import { verification } from "../../../../tests/browser/verification.mjs";
 
 const ROW = 26;
 const OVERSCAN = 4;
+const VIEW = 260 - 2; // the 260 px list less its 1 px frame above and below (A308)
 
 const fixture = async page => {
   await page.goto("/tests/browser/harness.html");
@@ -59,7 +60,7 @@ test("10,000 rows draw only the visible window plus the overscan, each at its in
   const root = await fixture(page);
   const { view, spacer } = list(root, "long");
   const state = await layout(view);
-  expect(state.viewport).toBe(260);
+  expect(state.viewport).toBe(VIEW);
   expect(state.total).toBe(10000 * ROW);
   expect(state.rows.length).toBeLessThanOrEqual(10 + 1 + 2 * OVERSCAN);
   expectAligned(state);
@@ -123,17 +124,17 @@ test("scrollToIndex reaches the last row, clamps past the end and reports each r
   const { view, rows } = list(root, "long");
   await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: 0, end: 14 });
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(9999));
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - 260);
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - VIEW);
   await expect(rows.last()).toHaveAttribute("aria-posinset", "10000");
   const viewBox = await view.boundingBox();
   const lastBox = await rows.last().boundingBox();
   expect(lastBox.y + lastBox.height).toBeCloseTo(viewBox.y + viewBox.height, 0);
-  await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: (10000 * ROW - 260) / ROW - OVERSCAN, end: 10000 });
+  await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: Math.floor((10000 * ROW - VIEW) / ROW) - OVERSCAN, end: 10000 });
   expectAligned(await layout(view));
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(5000, "center"));
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(5000 * ROW - (260 - ROW) / 2);
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(5000 * ROW - (VIEW - ROW) / 2);
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(1e9));
-  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - 260);
+  await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(10000 * ROW - VIEW);
   await page.evaluate(() => window.virtualLists.long.scrollToIndex(-10));
   await expect.poll(() => view.evaluate(el => el.scrollTop)).toBe(0);
   await expect.poll(() => page.evaluate(() => window.virtualRanges.long.at(-1))).toEqual({ start: 0, end: 14 });
@@ -158,35 +159,48 @@ test("an empty list shows its message and no list role", verification({
   expect(await page.evaluate(() => window.virtualRanges.empty)).toEqual([{ start: 0, end: 0 }]);
 });
 
-test("rows draw zebra from six rows and hairlines below that, on the resolved v5 roles", verification({
+test("a 1 px track frame counts in the given height, 12 px stay free at the end, and rows have no stripes or lines (A308)", verification({
   component: "j3virtuallist", category: "appearance",
-  states: ["windowed-rows", "zebra", "hairline"], variants: ["default"],
-  note: "Chromium computed background, border and padding of rows in a 10,000-row list and a 3-row list against the resolved --color-v5-zebra, --color-v5-hairline, --v5-size-hair and --v5-size-space-8.",
+  states: ["windowed-rows", "short"], variants: ["default"],
+  note: "Chromium computed frame, padding, row fill and row border of a 10,000-row list and a 3-row list against the resolved --color-v5-track, --v5-size-hair, --v5-size-gutter and --v5-size-space-8.",
 }), async ({ page }) => {
   const root = await fixture(page);
-  const long = list(root, "long");
-  const zebra = await resolved(root, "--color-v5-zebra", "background-color");
+  const track = await resolved(root, "--color-v5-track");
   const inset = await resolved(root, "--v5-size-space-8", "padding-left");
-  await expect(long.rows.nth(0)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(long.rows.nth(1)).toHaveCSS("background-color", zebra);
-  await expect(long.rows.nth(2)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(long.rows.nth(3)).toHaveCSS("background-color", zebra);
-  await expect(long.rows.nth(1)).toHaveCSS("border-bottom-width", "0px");
-  await expect(long.rows.nth(0)).toHaveCSS("padding-left", inset);
-  const short = list(root, "short");
-  await expect(short.spacer).toHaveClass(/j3-virtual-list-rows--lined/);
-  const hairline = await resolved(root, "--color-v5-hairline", "border-bottom-color");
-  const hair = await resolved(root, "--v5-size-hair", "width");
-  await expect(short.rows).toHaveCount(3);
-  for (const i of [0, 1]) {
-    await expect(short.rows.nth(i)).toHaveCSS("border-bottom-color", hairline);
-    await expect(short.rows.nth(i)).toHaveCSS("border-bottom-style", "solid");
-    await expect(short.rows.nth(i)).toHaveCSS("border-bottom-width", hair);
-    await expect(short.rows.nth(i)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  for (const [id, height] of [["long", 260], ["short", 120]]) {
+    const { node, view, rows } = list(root, id);
+    for (const side of ["top", "right", "bottom", "left"]) {
+      await expect(node).toHaveCSS(`border-${side}-width`, "1px");
+      await expect(node).toHaveCSS(`border-${side}-style`, "solid");
+      await expect(node).toHaveCSS(`border-${side}-color`, track);
+    }
+    expect(await node.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
+    await expect(view).toHaveCSS("padding-right", "12px");
+    await expect(rows.nth(0)).toHaveCSS("padding-left", inset);
+    for (const i of [0, 1, 2]) {
+      await expect(rows.nth(i)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(rows.nth(i)).toHaveCSS("border-bottom-width", "0px");
+      expect(await rows.nth(i).evaluate(el => el.getBoundingClientRect().height)).toBe(26);
+    }
   }
-  await expect(short.rows.nth(2)).toHaveCSS("border-bottom-style", "none");
-  const boxes = await short.rows.evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height));
-  expect(boxes).toEqual([26, 26, 26]);
+});
+
+test("plain text starts at the top of its row, not in the middle (A353)", verification({
+  component: "j3virtuallist", category: "appearance",
+  states: ["windowed-rows"], variants: ["default"],
+  note: "Chromium layout: with an 18 px line in a 26 px row, the text sits in a line that starts at the row's top edge, as v1.38 draws it. Centred in the row it would sit 4 px lower.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { rows } = list(root, "long");
+  const at = await rows.first().evaluate(el => {
+    el.style.lineHeight = "18px"; // the harness page has no line height of its own
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const text = range.getBoundingClientRect(), row = el.getBoundingClientRect();
+    return { row: row.height, top: text.top - row.top, expected: (18 - text.height) / 2 };
+  });
+  expect(at.row).toBe(26);
+  expect(Math.abs(at.top - at.expected)).toBeLessThanOrEqual(1);
 });
 
 test("without a height prop the list stays bounded: 240 px by default, or the size its parent or flex column gives it", verification({
@@ -198,7 +212,7 @@ test("without a height prop the list stays bounded: 240 px by default, or the si
   for (const [id, height] of [["unsized", 240], ["plain", 240], ["parented", 300], ["flexed", 360]]) {
     const { node, view, rows } = list(root, id);
     expect(await node.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
-    expect(await view.evaluate(el => el.clientHeight)).toBe(height);
+    expect(await view.evaluate(el => el.clientHeight)).toBe(height - 2); // the 1 px frame above and below
     expect(await rows.count()).toBeLessThanOrEqual(Math.ceil(height / ROW) + 1 + OVERSCAN);
     await view.evaluate(el => (el.scrollTop = 26 * 5000));
     await expect.poll(() => rows.first().getAttribute("aria-posinset")).toBe(String(5000 + 1 - OVERSCAN));

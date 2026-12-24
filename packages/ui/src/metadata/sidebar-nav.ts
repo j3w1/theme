@@ -22,7 +22,7 @@ export interface J3SidebarNavLink {
   to?: J3RouteLocation;
   /** A J3Icon name drawn before the label. */
   icon?: string;
-  /** A count after the label, in a group only (a flat list's count waits for J3Badge). */
+  /** A count at the end of the row: a small pill in a flat list, quiet text in a group. */
   count?: number;
   /** The item cannot be chosen and draws at 38 %. */
   disabled?: boolean;

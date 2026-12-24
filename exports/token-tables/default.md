@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-Jt8gM5FcxsDKp3gzAgOZIz4H116GB04zWt5ieDq6Xt4=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-xFvZXdler1Oelwz8a//eQRYfETMcIH3Qi3Sh3VzjJgA=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -42,7 +42,6 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.thumb-expanded` | `--color-v5-thumb-expanded` | `#9e231f` | approved | use |
 | `color.v5.thumb-indicator` | `--color-v5-thumb-indicator` | `#c81a1a` | approved | use |
 | `color.v5.key-legend-pressed` | `--color-v5-key-legend-pressed` | `#ff4a3d` | approved | use |
-| `color.v5.key-lit-edge` | `--color-v5-key-lit-edge` | `#801f1a` | approved | use |
 | `color.v5.backdrop` | `--color-v5-backdrop` | `rgb(0 0 0 / 65%)` | approved | use |
 | `color.v5.skeleton` | `--color-v5-skeleton` | `#160b0b` | approved | use |
 | `color.v5.title-line` | `--color-v5-title-line` | `#7d1310` | approved | use |
@@ -83,7 +82,7 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.ember` | `--color-v5-ember` | `#ff5e73` | approved | use |
 | `color.v5.keyword` | `--color-v5-keyword` | `#ff8a96` | approved | use |
 | `color.v5.string` | `--color-v5-string` | `#7ee3a8` | approved | use |
-| `color.v5.cap` | `--color-v5-cap` | `#070303` | approved | use |
+| `color.v5.cap` | `--color-v5-cap` | `#050303` | approved | use |
 | `color.v5.track` | `--color-v5-track` | `#241414` | approved | use |
 | `color.v5.message-own` | `--color-v5-message-own` | `#1a0908` | approved | use |
 | `color.v5.wechat` | `--color-v5-wechat` | `#07c160` | approved | use |

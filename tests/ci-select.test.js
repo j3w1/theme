@@ -5,7 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
 import { scratchDirSync } from "./helpers/scratch.mjs";
-import { PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
+import { CORE_FIRST_SHARD, PORTS, linuxJobs, shardFiles } from "../scripts/ci/shards.mjs";
 import { browserImporters, changedPaths, verifyGate, CONTROLS, globToRegExp, MANDATORY_JOBS, plan, summary, verifySizeBudgets } from "../scripts/ci/select.mjs";
 
 const rawRegistry = readFileSync("scripts/ci/proofs.json", "utf8");
@@ -246,6 +246,20 @@ test("all root files have one full-run owner and dedicated suites follow the sel
   assert.throws(() => shardFiles("linux-core", [], []), /Empty shard/);
   assert.throws(() => shardFiles("linux-windows", ["warp"]), /unselected/);
   assert.deepEqual(shardFiles("linux-core", [], ["new.test.js"]), ["tests/new.test.js"]);
+});
+
+test("the two linux-core halves hold every file of the job once, and new files land in the second", () => {
+  const first = shardFiles("linux-core", PORTS, undefined, "1/2");
+  const second = shardFiles("linux-core", PORTS, undefined, "2/2");
+  assert.deepEqual([...first, ...second].sort(), shardFiles("linux-core", PORTS));
+  // A renamed or deleted file would silently move the time back into one half.
+  assert.deepEqual(first, CORE_FIRST_SHARD.map(file => `tests/${file}`).sort());
+  assert.deepEqual(shardFiles("linux-core", [], ["new.test.js"], "2/2"), ["tests/new.test.js"]);
+  assert.throws(() => shardFiles("linux-core", [], ["new.test.js"], "1/2"), /Empty shard/);
+  for (const part of ["", "/", "0/2", "3/2", "1/3", "1"]) {
+    assert.throws(() => shardFiles("linux-core", PORTS, undefined, part), /Unknown shard part/, part);
+  }
+  assert.throws(() => shardFiles("linux-exports", PORTS, undefined, "1/2"), /Unknown shard part/);
 });
 
 test("the shard command fails on empty files, skipped-only suites and failed assertions", t => {

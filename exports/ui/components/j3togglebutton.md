@@ -20,8 +20,11 @@ const checked = ref(false);
 </script>
 
 <template>
-  <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
-  <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
+  <!-- One root keeps the empty status line from taking space. -->
+  <div>
+    <J3ToggleButton v-model="checked" label="Check" :loading="saving" @update:model-value="emit('save', $event)" />
+    <span role="status" aria-live="polite">{{ saving ? "Saving selection" : "" }}</span>
+  </div>
 </template>
 ```
 
