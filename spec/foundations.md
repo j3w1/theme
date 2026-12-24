@@ -230,8 +230,8 @@ Programs choose the slots and may emit 256-colour or true-colour values that
 bypass them. A theme cannot repair host dimming or independently recolour
 text that shares a host theme key with a background. Port guides record
 those limits; Claude Code's shared word-highlight and edit-summary keys are
-one example. Their dedicated `diff.added.shared-word` and
-`diff.removed.shared-word` roles balance summary-on-black and ordinary
+one example. Their dedicated `v5.diff-word-add-shared` and
+`v5.diff-word-remove-shared` roles balance summary-on-black and ordinary
 rose-on-highlight at about 3:1. These roles apply only where a host combines
 those two uses; they do not replace standard diff emphasis or relax the
 ordinary-text contrast floor. Syntax foregrounds require separate host review.
