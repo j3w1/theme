@@ -145,9 +145,9 @@ const PORT_ORDER = Object.freeze([
   "chatgpt",
 ]);
 
-const PORT_SECTIONS = Object.freeze([
+const portSections = (app) => Object.freeze([
   section("install", "Install"),
-  section("preview", "Preview"),
+  section("preview", `${app} preview · simulated`),
   section("what-it-themes", "What it themes"),
   section("update", "Update"),
 ]);
@@ -328,7 +328,7 @@ export async function buildDetailedRoutes(inputs = {}) {
         siteBase,
         siteOrigin,
         routePath: `/app-themes/${port}/`,
-        sections: PORT_SECTIONS,
+        sections: portSections(text.title),
       }),
       port,
     };
