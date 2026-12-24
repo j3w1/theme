@@ -24,6 +24,11 @@ function replaceAll(): void {
   if (query.value) source.value = source.value.replaceAll(query.value, replacement.value);
   index.value = 0;
 }
+
+function close(): void {
+  query.value = "";
+  index.value = 0;
+}
 </script>
 
 <template>
@@ -38,6 +43,6 @@ function replaceAll(): void {
     @previous="step(-1)"
     @replace="replace"
     @replace-all="replaceAll"
-    @close="query = ''"
+    @close="close"
   />
 </template>

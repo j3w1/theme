@@ -1,4 +1,4 @@
 {
   "state": "tabs",
-  "selector": ".docs-example-live [data-j3-cmp=\"J3Code\"]"
+  "selector": ".docs-example-live .j3-stack > [data-j3-cmp=\"J3Code\"]:first-child"
 }

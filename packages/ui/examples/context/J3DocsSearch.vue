@@ -11,6 +11,6 @@ const guides = [
 </script>
 
 <template>
-  <J3DocsSearch :items="guides" title="Find a guide" @select="note = $event.label ?? ''" />
+  <J3DocsSearch :items="guides" title="Find a guide" @select="note = typeof $event === 'object' ? ($event.label ?? '') : String($event)" />
   <small v-if="note" role="status">{{ note }}</small>
 </template>
