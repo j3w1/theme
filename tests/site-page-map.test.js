@@ -1857,3 +1857,16 @@ test("the leak check reads an enabled control's missing disabled attribute, and 
   assert.match(missingCopyInput(spec, { disabled: null, name: "Motion" }), /kit\.copy\.label produced null \(textContent\)/);
   assert.equal(missingCopyInput(undefined, {}), null);
 });
+
+test("the page compare measures a page only after its height has stopped changing", async () => {
+  const { waitForSteadyHeight } = await import("../scripts/tooling/page-check.mjs");
+  const run = async (heightAt) => {
+    let now = 0;
+    const result = await waitForSteadyHeight(async () => heightAt(now), { sleep: async (ms) => { now += ms; } });
+    return { ...result, waited: now };
+  };
+  assert.deepEqual(await run(() => 5874), { height: 5874, steady: true, waited: 1000 });
+  // v1.38's Vue page: a sample arrives after 650 ms and the page gets 23 px shorter.
+  assert.deepEqual(await run((ms) => (ms < 650 ? 5874 : 5851)), { height: 5851, steady: true, waited: 1700 });
+  assert.deepEqual(await run((ms) => ms), { height: 5000, steady: false, waited: 5000 });
+});

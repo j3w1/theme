@@ -66,7 +66,7 @@ its own page.
 logo, search (Ctrl K opens the command palette), section tabs (Docs, Components, Tokens, Icons, App themes,
 Playground), version switch, GitHub, settings (gear icon); no light mode. The sidebar groups, in order:
 Introduction (Introduction, Principles); Getting started (Installation, Usage with Vue, Use with agents, Build
-a docs site); Foundations (Colour, Typography and fonts, Spacing and density, Motion, Icons, Scrollbars, and
+a docs site); Foundations (Colour, Typography & fonts, Spacing and density, Motion, Icons, Scrollbars, and
 Accessibility with Checklist, Contrast, and Focus and selection); Tokens; Components (the component tree);
 Patterns (Forms, Tables and filters, Chat, Dashboards, Finance patterns, and Editor and terminal); App themes;
 Resources (Changelog). The Introduction shows the eight principle names and one identity screen built from
