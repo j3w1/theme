@@ -3039,8 +3039,6 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 | J3Graph edge-hot w1024-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w1024-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w1024-dpr1-s1 from the pinned v1.38 specimen. |
 | J3Graph edge-hot w412-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w412-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w412-dpr1-s1 from the pinned v1.38 specimen. |
 | J3Graph edge-hot w412-touch-dpr1-s1 | screenshot | `references/d082/j3graph_edge-hot_w412-touch-dpr1-s1.png` | D-082 reference crop for j3graph/edge-hot/w412-touch-dpr1-s1 from the pinned v1.38 specimen. |
-| J3Graph default w412-dpr1-s2 | screenshot | `references/d082/j3graph_default_w412-dpr1-s2.png` | D-082 reference crop for j3graph/default/w412-dpr1-s2 from the pinned v1.38 specimen. |
-| J3Graph edge-hot w412-dpr1-s2 | screenshot | `references/d082/j3graph_edge-hot_w412-dpr1-s2.png` | D-082 reference crop for j3graph/edge-hot/w412-dpr1-s2 from the pinned v1.38 specimen. |
 | J3DocumentGallery list-view w1440-dpr1-s1 | screenshot | `references/d082/j3documentgallery_list-view_w1440-dpr1-s1.png` | D-082 reference crop for j3documentgallery/list-view/w1440-dpr1-s1 from the pinned v1.38 specimen. |
 | J3DocumentGallery list-view w1280-dpr1-s1 | screenshot | `references/d082/j3documentgallery_list-view_w1280-dpr1-s1.png` | D-082 reference crop for j3documentgallery/list-view/w1280-dpr1-s1 from the pinned v1.38 specimen. |
 | J3DocumentGallery list-view w1440-dpr1-s1.3 | screenshot | `references/d082/j3documentgallery_list-view_w1440-dpr1-s1.3.png` | D-082 reference crop for j3documentgallery/list-view/w1440-dpr1-s1.3 from the pinned v1.38 specimen. |
