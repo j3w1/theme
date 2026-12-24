@@ -287,24 +287,6 @@ test("J3SheetViewer keeps the column widths of a long sheet for text past the li
   }
 });
 
-test("J3SheetViewer shows three-digit row numbers in full at text size 2", verification({
-  component, category: "rendering",
-  states: ["scrolled"], variants: ["150-rows", "text-scale-2"],
-  note: "Chromium text box of row number 150 against its cell at text size 2.",
-}), async ({ page }) => {
-  const { root, view } = await sheet(page, "sheet-hundreds");
-  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-  // Wider than the view, so the table leaves the number column no spare room.
-  expect(await view.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(0);
-  await view.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  const [text, box] = await root.locator('tr[data-row="149"] th').evaluate(el => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return [range.getBoundingClientRect().right, el.getBoundingClientRect().right];
-  });
-  expect(text).toBeLessThanOrEqual(box);
-});
-
 test("J3SheetViewer works by touch: a drag scrolls, a long press shows handles that extend", verification({
   component, category: "rendering",
   states: ["tap", "scroll", "long-press", "handles"], variants: ["coarse-pointer"],

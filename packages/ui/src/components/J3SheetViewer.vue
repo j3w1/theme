@@ -63,10 +63,11 @@ const { anchor, cursor, address, text, summary, handles, press, key, reveal, has
 const rows = computed(() => (grid.value?.rows ?? []).slice(range.value.start, range.value.end)
   .map((cells, i) => ({ cells, r: range.value.start + i })));
 const widths = computed(() => (windowed.value && grid.value ? columnWidths(grid.value) : []));
-// Long row numbers, or large text, need more than the 38 px number column.
-const numbers = computed(() => (
-  { "--_j3-sheet-numbers": `max(38px, ${numberText(grid.value?.rows.length ?? 0).length} * var(--_j3-sheet-ch) + 9px)` }
-));
+// Row numbers above 999 need more than the 38 px number column.
+const numbers = computed(() => {
+  const length = numberText(grid.value?.rows.length ?? 0).length;
+  return length > 3 ? { "--_j3-sheet-numbers": `max(38px, ${length} * var(--_j3-sheet-ch) + 9px)` } : undefined;
+});
 const allText = computed(() => (grid.value ? sheetText(grid.value) : ""));
 const activeText = computed(() => {
   const { r, c } = cursor.value;

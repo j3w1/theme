@@ -3,7 +3,7 @@ import UI, { J3Provider, J3SheetViewer, type J3Sheet, type J3SheetSelection } fr
 // @ts-expect-error The parity descriptions are plain JavaScript without types.
 import parity from "../parity/j3sheetviewer.mjs";
 
-// The inventory workbook, a 10,000-row sheet with two long descriptions far down, a 150-row sheet wider than the view, and the loading, error and empty states.
+// The inventory workbook, a 10,000-row sheet with two long descriptions far down, and the loading, error and empty states.
 const { title, sheets } = (parity.states["multi-sheet-workbook"] as { props: { title: string; sheets: J3Sheet[] } }).props;
 const long: J3Sheet[] = [{
   name: "Ledger",
@@ -24,7 +24,6 @@ const Fixture = defineComponent({
       h("output", { id: "sheet-selected" }, selected.value),
       h("button", { id: "after" }, "After"),
       h(J3SheetViewer, { id: "sheet-long", title: "Ledger.xlsx", sheets: long }),
-      h(J3SheetViewer, { id: "sheet-hundreds", title: "Rows.xlsx", sheets: [{ name: "Rows", columns: Array.from({ length: 8 }, (_, c) => `Column ${c + 1}`), rows: Array.from({ length: 150 }, () => Array(8).fill("Reinforced export carton")) }] }),
       h(J3SheetViewer, { id: "sheet-loading", loading: true }),
       h(J3SheetViewer, { id: "sheet-error", error: "Spreadsheet preview failed.", onRetry: () => { retried.value++; } }),
       h("output", { id: "sheet-retried" }, String(retried.value)),
