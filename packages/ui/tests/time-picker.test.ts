@@ -483,7 +483,7 @@ it("reconciles highlight when options shrink while open and prevents Enter form 
   for (let i = 0; i < 51; i += 1) {
     await filter.trigger("keydown", { key: "ArrowDown" });
   }
-  // Shrink from step=7 (>200 options) to step=60 (24 options) while highlight was at index 50.
+  // Shrink from step=7 (>200 options) to step=60 (24 options) while the highlight was past the new end.
   step.value = 60;
   await nextTick();
   expect(wrapper.findAll('[role="option"]').length).toBe(24);
