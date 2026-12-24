@@ -123,10 +123,6 @@ onBeforeUnmount(clear);
         <div :key="`${shown.name}-${revision}`" class="docs-play-view">
           <component :is="example" v-bind="examplePropsFor(shown.name)" />
         </div>
-        <div class="docs-play-status" role="status">
-          <span class="docs-play-pulse"><J3Icon name="pulse" :size="14" /></span>
-          <span>{{ status }}</span>
-        </div>
         <div v-if="controls.length" class="docs-play-controls">
           <template v-for="control in controls" :key="`${shown.name}-${control.name}`">
             <J3Switch
@@ -159,6 +155,10 @@ onBeforeUnmount(clear);
           <J3Button v-if="shown.controls.length > FIRST_CONTROLS" variant="tertiary" :aria-expanded="all" @click="all = !all">
             {{ all ? "Fewer controls" : "More controls" }}
           </J3Button>
+        </div>
+        <div class="docs-play-status" role="status">
+          <span class="docs-play-pulse"><J3Icon name="pulse" :size="14" /></span>
+          <span>{{ status }}</span>
         </div>
         <J3Code lang="vue" :label="`${shown.name}.vue`" :text="code">
           <J3Segmented v-model="format" label="Code format" :items="['Template', 'Full SFC']" />
