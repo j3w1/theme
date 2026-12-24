@@ -95,6 +95,7 @@ const workers = ref(4);
   padding: 0 var(--v5-size-space-8);
   border: 1px solid var(--color-v5-edge);
   color: var(--color-v5-bright);
+  font-size: var(--v5-type-font-reading);
   text-decoration: none;
 }
 
@@ -127,7 +128,7 @@ const workers = ref(4);
   white-space: nowrap;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 800px) {
   .docs-home-news a {
     margin-right: 0;
   }

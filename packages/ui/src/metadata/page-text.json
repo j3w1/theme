@@ -10272,7 +10272,7 @@
             "Vue 3.5 components, including J3Button, J3DatePicker and {n-2} more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across every component and guide. Explore related states in the gallery."
+            "Search by task or name across {pages} pages. Explore related states in the gallery."
           ]
         },
         {

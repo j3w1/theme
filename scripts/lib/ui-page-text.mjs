@@ -173,9 +173,17 @@ export function validatePageText(raw) {
 }
 
 export async function loadPageText(file = PAGE_TEXT_PATH) {
-  // {n} stands for the number of components that ship, {n-2} for the rest of them after two that a sentence names.
-  const text = JSON.stringify(await readJson(file)).replaceAll("{n}", String(navigation.length));
-  return validatePageText(JSON.parse(text.replaceAll("{n-2}", String(navigation.length - 2))));
+  // {n} stands for the number of components that ship, {n-2} for the rest of them after two that a sentence names,
+  // and {pages} for every page of the site.
+  const source = await readJson(file);
+  const counts = {
+    "{n}": navigation.length,
+    "{n-2}": navigation.length - 2,
+    "{pages}": Object.keys(source.components).length + Object.keys(source.pages).length,
+  };
+  let text = JSON.stringify(source);
+  for (const [mark, count] of Object.entries(counts)) text = text.replaceAll(mark, String(count));
+  return validatePageText(JSON.parse(text));
 }
 
 export function getComponentPageText(pageText, id) {
