@@ -35,12 +35,18 @@ Enter submits the current query. Clearing returns focus to the input. Pass count
 
 ### Do and don't
 
-- Do: Show the ✕ clear button only when text is present and wire Esc to clear.
+- Do: Show the × clear button only when text is present and wire Esc to clear.
 - Don't: Don’t use ellipsis placeholders or leave duplicate native browser clear buttons visible.
 
 ### On phones
 
 Use the search key to submit or the adjacent clear control to reset.
+
+### Anatomy
+
+1. **Lens** sits inside the leading edge.
+2. **Count reports** matches when available.
+3. **Clear** appears when the field has text.
 
 ## States
 
@@ -66,27 +72,27 @@ A J3TextField with search: the input keeps native typing, selection and autofill
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | No | — |
-| `label` | `string` | No | — |
-| `placeholder` | `string` | No | — |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `count` | `number` | No | — |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `string` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `placeholder` | `string` | No | — | Hint shown while the input is empty. |
+| `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `count` | `number` | No | — | Number of associated items. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string` |
-| `search` | `value: string` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
+| `update:modelValue` | `value: string` | Write the new value to modelValue. |
+| `search` | `value: string` | Fires when the user requests search. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
 
 ## Tokens
 
@@ -107,3 +113,8 @@ Import from `@j3w1/ui`.
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
 - [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
 - [J3NumberField](https://j3w1.github.io/theme/components/j3numberfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)

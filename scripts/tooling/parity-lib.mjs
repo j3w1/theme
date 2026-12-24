@@ -55,11 +55,14 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 // A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
 // fractional-DPR text, so every other component keeps the browser its pins were recorded with.
 // A170: the five operations charts take their first pins from runs with the switch.
+// A236: so do J3ChatRow and J3Composer, whose round edges changed between runs without it.
 const SKIA_SWITCH_COMPONENTS = new Set([
-  "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
+  "j3chatrow", "j3composer", "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack",
+  "j3uptimebar",
 ]);
-// A256: partial repaint drew the search icon of J3TextViewer in two forms.
-const FULL_RASTER_COMPONENTS = new Set(["j3textviewer"]);
+// Partial repaint moved round edges and icons of the chat pair between runs (A251, A253), and drew the search icon of
+// J3TextViewer in two forms (A256).
+const FULL_RASTER_COMPONENTS = new Set(["j3chatrow", "j3composer", "j3textviewer"]);
 export const parityBrowserArgs = id => [
   ...(SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : []),
   ...(FULL_RASTER_COMPONENTS.has(id) ? ["--disable-partial-raster"] : []),
@@ -839,8 +842,17 @@ export function parseProfileName(name) {
   return parsed;
 }
 
+/** A255: why a v138Sha256 list is not exactly two different checksums beside an exact changed count, or null. */
+function v138FormsProblem(pin) {
+  const forms = pin.v138Sha256;
+  if (forms.length !== 2 || forms[0] === forms[1]) return "v138Sha256 list must hold exactly two different checksums";
+  if (!forms.every(form => typeof form === "string" && /^[0-9a-f]{64}$/.test(form))) return "v138Sha256 must be 64 hex digits";
+  if (pin.changed === undefined) return "v138Sha256 list needs the exact changed count";
+  return null;
+}
+
 /** Validates one exact pixel pin (crop sizes, kitSha256, optional v138Sha256/changed/maxChannelDelta). */
-function singlePixelPinProblem(pin, { requireV138Sha = false } = {}) {
+function singlePixelPinProblem(pin, { requireV138Sha = false, allowV138Forms = false } = {}) {
   if (!plain(pin)) return "must be a plain object";
   const unknown = Object.keys(pin).filter(key => !PIN_KEYS.includes(key));
   if (unknown.length) return `has unknown keys ${unknown.join(", ")}`;
@@ -850,7 +862,10 @@ function singlePixelPinProblem(pin, { requireV138Sha = false } = {}) {
   if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
   if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
   if (requireV138Sha && pin.v138Sha256 === undefined) return "needs v138Sha256 (both image shas required on permanent pins)";
-  if (pin.v138Sha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.v138Sha256)) return "v138Sha256 must be 64 hex digits";
+  if (Array.isArray(pin.v138Sha256)) {
+    const why = allowV138Forms ? v138FormsProblem(pin) : "v138Sha256 must be one checksum here";
+    if (why) return why;
+  } else if (pin.v138Sha256 !== undefined && !/^[0-9a-f]{64}$/.test(pin.v138Sha256)) return "v138Sha256 must be 64 hex digits";
   if (pin.maxChannelDelta !== undefined && !(Number.isInteger(pin.maxChannelDelta) && pin.maxChannelDelta > 0 && pin.maxChannelDelta <= 255)) {
     return "maxChannelDelta must be a whole number from 1 to 255";
   }
@@ -898,7 +913,7 @@ function pixelPinProblem(name, pin, { requireV138Sha = false } = {}) {
   if (Object.hasOwn(pin, "byRunnerClass")) {
     return byRunnerClassPinProblem(pin);
   }
-  return singlePixelPinProblem(pin, { requireV138Sha });
+  return singlePixelPinProblem(pin, { requireV138Sha, allowV138Forms: true });
 }
 
 /** A state's driver on one side: one driver for both, or { v138, kit } when the v1.38 page draws it held. */
@@ -1611,7 +1626,7 @@ function singlePixelPinMatches(pin, capture) {
   const noise = pin.maxChannelDelta === undefined ||
     (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
-    (pin.v138Sha256 === undefined || pin.v138Sha256 === v138Sha256) &&
+    (pin.v138Sha256 === undefined || [pin.v138Sha256].flat().includes(v138Sha256)) &&
     (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
 }
 

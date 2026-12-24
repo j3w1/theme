@@ -13,11 +13,13 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "mode": {
         "type": "\"time\" | \"duration\" | \"range\"",
         "required": false,
+        "description": "Select the interaction or display mode.",
         "default": "time"
       },
       "use24h": {
@@ -28,20 +30,24 @@
       "minuteStep": {
         "type": "number",
         "required": false,
+        "description": "Interval between times in minutes.",
         "default": 30
       },
       "options": {
         "type": "readonly (string | { value?: string; label?: string })[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "start": {
         "type": "string",
         "required": false,
+        "description": "Parent value for start.",
         "default": "22:00"
       },
       "end": {
         "type": "string",
         "required": false,
+        "description": "Parent value for end.",
         "default": "07:00"
       },
       "days": {
@@ -51,34 +57,41 @@
       "showDays": {
         "type": "boolean",
         "required": false,
+        "description": "Include weekday controls.",
         "default": true
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -86,22 +99,26 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:start": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to start."
       },
       "update:end": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to end."
       },
       "update:days": {
         "payload": [
           "value: number[]"
-        ]
+        ],
+        "description": "Write the new value to days."
       }
     },
     "methods": {},
@@ -151,23 +168,53 @@
     "onPhones": "The time list opens in a sheet at the selected time. Type to filter.",
     "doAndDont": {
       "do": [
-        "Let J3TimePicker hug its natural ~128 px width rather than stretching full width."
+        "Show the selected time when the list opens."
       ],
       "dont": [
-        "Don’t use browser native time pickers or mix AM/PM ambiguity in ops logs."
+        "Avoid mixing 12-hour and 24-hour labels in one list."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** displays the selected time.",
+        "**List** opens at the current selection. Type to narrow the choices."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Quiet hours and durations",
     "states": [
       "Default (~128 px)",
       "Invalid",
       "Disabled (38%)"
     ],
     "related": [
-      "j3datepicker",
-      "j3colorfield",
-      "j3range"
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "↑ ↓",
+          "Move between available times."
+        ],
+        [
+          "Enter",
+          "Choose a time."
+        ],
+        [
+          "Escape",
+          "Close the list."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab reaches the time trigger button (and in range mode, the seven circular day chips before the Start and End triggers). Enter or Space on the trigger opens the attached popover and moves focus into the filter input; type to jump (for example \"10p\", \"22\" or \"14:30\"), ArrowDown and ArrowUp move the highlighted option, Enter selects it and returns focus to the trigger (or cancels without submitting a form when no option matches), and Escape closes without changing the value and returns focus to the trigger. Inside the listbox, one roving option holds tabindex 0 and ArrowDown, ArrowUp, Home and End move focus between options. In range mode, Enter or Space toggles each day chip independently. Disabled controls are skipped; readonly controls keep their tab stops (with aria-disabled on readonly day chips) and ignore edits.",
     "accessibility": "Renders a 24 px trigger button (at least 104 px wide) showing the formatted value in tabular figures with an 8 x 5 px rose chevron that rotates 180 degrees in v5 active red while open, attached to a 176 px J3Popover with a type-to-filter jump input over a 1 px v5 data-rule divider (D-073) and a 216 px scrollable J3ScrollArea listbox with soft top and bottom fade edges. The list opens scrolled to the selected option, which fills with v5 selected and a right-aligned check with no reserved left slot. mode=\"time\" (default) generates sorted 24-hour (or 12-hour when use24h is false) slots by minuteStep (default 30, clamped 1..60 with non-finite or < 1 values falling back to 30) and inserts an off-step effective value in sorted order. mode=\"duration\" reuses the same filterable popup for preset or custom duration options. mode=\"range\" renders seven 32 px circular multi-select day chips named in full (Sunday through Saturday) resting on v5 toggle-rest (D-074) with v5 line border (hover v5 frame-hover and v5 heading), selected on v5 primary with v5 heading (pointer hover/press on D-062 v5 on-hover and v5 on-press), followed by \"from\" [Start] \"to\" [End] pickers and a \"next day\" caption whenever end is earlier than or equal to start. Integrates with J3Field (dropping duplicate visible labels and wiring id, description, invalid, required and disabled state without duplicating the outer field id onto nested range triggers) and disabled J3Fieldset. error sets aria-invalid and draws a role alert × line below (with × hidden from assistive technology). disabled fades to 38 % opacity with not-allowed cursor and no hover lift; readonly sets aria-readonly on triggers and aria-disabled on day chips at full strength. Keyboard focus clears the trigger border (even while hovered) and draws the 1 px solid v5 focus ring 2 px outside the trigger and day chips, and 1 px inside the filter input and options, never after a mouse press. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3timepicker/",

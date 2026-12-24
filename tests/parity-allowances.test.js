@@ -274,6 +274,47 @@ test("A61.1 validation: rejects permanent entry without cause, missing v138Sha25
   }
 });
 
+test("A255: the permanent list shows both v1.38 checksums of a two-form pin and accepts either as evidence (#261)", async () => {
+  const { runAllowances } = await import(libPath);
+  const otherForm = Buffer.from("fake-v138-png-bytes-second-form");
+  const forms = [VALID_V138_SHA, sha256Hex(otherForm)];
+  const shotDir = "j3money/rest/w1440-dpr1-s1";
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a255-two-forms", ruling: "A255", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest",
+        pixels: { "w1440-dpr1-s1": { v138Size: "242x28", kitSize: "242x28", v138Sha256: forms, kitSha256: VALID_KIT_SHA, changed: 84 } },
+      }],
+    }),
+    [`first/${shotDir}/v138.png`]: VALID_V138_BYTES,
+    [`first/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+    [`second/${shotDir}/v138.png`]: otherForm,
+    [`second/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+    [`third/${shotDir}/v138.png`]: Buffer.from("fake-v138-png-bytes-third-form"),
+    [`third/${shotDir}/kit.png`]: VALID_KIT_BYTES,
+  });
+  const run = (name, evidence) => runAllowances({
+    dir: path.join(tmp, "parity"), out: path.join(tmp, `${name}.md`),
+    ...(evidence ? { evidence: path.join(tmp, name), imagesOut: path.join(tmp, `${name}-images`) } : {}),
+    checkIssueState: () => ({ state: "CLOSED" }),
+  });
+  try {
+    const listed = await run("listed", false);
+    assert.equal(listed.pass, true, listed.problems.join("; "));
+    const md = readFileSync(path.join(tmp, "listed.md"), "utf8");
+    for (const form of forms) assert.ok(md.includes(form), form);
+    for (const name of ["first", "second"]) {
+      const verdict = await run(name, true);
+      assert.equal(verdict.pass, true, `${name}: ${verdict.problems.join("; ")}`);
+    }
+    const third = await run("third", true);
+    assert.equal(third.pass, false);
+    assert.ok(third.problems.some(problem => /v1\.38 PNG SHA-256 mismatch/.test(problem)));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("A61.1 paired images: --evidence verifies exact SHAs, fails on mismatch, copies pairs to --images-out, and refuses --images-out inside exports/ (#367)", async () => {
   const { runAllowances } = await import(libPath);
   const tmp = makeFixtureDir({

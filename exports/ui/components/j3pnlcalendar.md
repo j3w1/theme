@@ -39,9 +39,18 @@ const days: readonly J3PnLDay[] = [
 
 Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.
 
+### Do and don't
+
+- Do: Selecting any day shows its exact signed figure below the grid. Zero-activity days remain neutral dark.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Tap a day to inspect the exact result or switch to the list of values.
+
+### Anatomy
+
+The grid groups daily results by weekday. Select a day to inspect the exact amount.
 
 ## States
 
@@ -66,18 +75,18 @@ Displays a framed monthly P&L heat map with a baseline-aligned Month net J3Money
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `month` | `string` | No | `"Dec 2026"` |
-| `currency` | `string` | No | `"USD"` |
-| `days` | `readonly J3PnLDay[]` | No | — |
-| `startOffset` | `number` | No | `2` |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `month` | `string` | No | `"Dec 2026"` | Month shown in the calendar. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `days` | `readonly J3PnLDay[]` | No | — | Days included in the view. |
+| `startOffset` | `number` | No | `2` | Number of empty cells before the first day. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `day: J3PnLDay` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `day: J3PnLDay` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -112,4 +121,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3Budget](https://j3w1.github.io/theme/components/j3budget/)
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
