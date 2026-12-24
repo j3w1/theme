@@ -172,6 +172,7 @@ defineExpose({ focus: () => input.value?.focus() });
         'j3-tag-input-box--readonly': readonly,
         'j3-tag-input-box--disabled': wiring.disabled,
       }]"
+      :aria-disabled="wiring.disabled || undefined"
       @click="onBoxClick"
     >
       <J3Chip
