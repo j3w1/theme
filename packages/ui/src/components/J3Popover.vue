@@ -37,14 +37,12 @@ const resolveAnchor = inject(popupAnchorKey, null);
 const anchorOverride = resolveAnchor
   ? customRef<HTMLElement | null>(() => ({ get: () => resolveAnchor(trigger.value), set: () => {} }))
   : undefined;
-const { id, anchor } = usePopup(computed(() => isOpen.value && !specimen), trigger, panel, () => set(false), true, anchorOverride);
+const { id, anchor } = usePopup(specimen ? ref(false) : isOpen, trigger, panel, () => set(false), true, anchorOverride);
 // A framed trigger shares its border with the panel here too, as it does when usePopup places the panel.
-if (specimen) onMounted(() => watch(isOpen, (shown, _, cleanup) => {
-  const head = shown ? anchorOverride?.value ?? headOf(trigger.value) : null;
-  if (!head || !isFramedTrigger(head)) return;
-  head.dataset.j3Join = "below";
-  cleanup(() => head.removeAttribute("data-j3-join"));
-}, { immediate: true, flush: "post" }));
+if (specimen) watch(panel, el => {
+  const head = anchorOverride?.value ?? headOf(trigger.value);
+  head?.toggleAttribute("data-j3-join", !!el && isFramedTrigger(head));
+}, { flush: "post" });
 // Disabling closes it for good: an uncontrolled popover stays closed when re-enabled, and a bound open hears
 // that it closed.
 watch(() => props.disabled, (disabled, was) => {
@@ -93,7 +91,7 @@ const scrim: Record<string, string> = { ...manual, "data-j3-scrim": "" };
 </script>
 
 <template>
-  <div :class="['j3-popover', { 'j3-popover--inline': specimen && isOpen }]" data-j3-cmp="J3Popover">
+  <div :class="['j3-popover', specimen && isOpen && 'j3-popover--inline']" data-j3-cmp="J3Popover">
     <div ref="trigger" class="j3-popover-trigger">
       <slot name="trigger" :toggle="toggle" :open="isOpen">
         <DefaultTrigger />
