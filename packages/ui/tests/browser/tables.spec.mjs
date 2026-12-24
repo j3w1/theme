@@ -451,13 +451,17 @@ for (const name of ["even", "notes"]) for (const place of ["in the drawn rows", 
       expect(Math.abs(after.scrollTop - after.end)).toBeLessThan(1.5);
       return;
     }
-    expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThan(1.5);
     const first = after.rows.find((row) => row.top + row.height > 1);
     expect(first.index).toBe(Math.floor((before.scrollTop - extra) / line));
     if (place === "in the drawn rows") {
       // The rows that were on the screen before do not move.
       const shown = before.rows.find((row) => row.top > 0);
       expect(Math.abs(after.rows.find((row) => row.index === shown.index).top - shown.top)).toBeLessThan(1.5);
+      expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThan(1.5);
+    } else {
+      // The scroll bar's gutter changes the width, so the heights of rows no longer drawn are estimated again: the
+      // position can change by the extra height of the one tall row above, while the same row stays at the top.
+      expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThan(extra + 1.5);
     }
   });
 }
