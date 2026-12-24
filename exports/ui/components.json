@@ -100,8 +100,8 @@
       "group": "Layout > Page",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-surface-canvas",
-        "--color-text-default",
+        "--color-v5-canvas",
+        "--color-v5-text",
         "--heading",
         "--mono",
         "--selection",
@@ -518,7 +518,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
-      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. v1.38's 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and its role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Use a familiar symbol at a consistent optical size.",
       "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
       "onPhones": "Keep the icon next to its label when a group wraps.",
@@ -559,8 +559,7 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-rose",
-        "--density-icon",
-        "--icon-stroke"
+        "--density-icon"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
@@ -859,7 +858,6 @@
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-action-primary-bg",
         "--color-v5-active",
         "--color-v5-bright",
         "--color-v5-canvas",
@@ -7127,7 +7125,7 @@
           "description": "Set the same model programmatically."
         }
       },
-      "keyboard": "While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy=\"true\" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. When idle, native <form method=\"dialog\"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.",
+      "keyboard": "While closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without horizontal layout shift, and moves focus to the first enabled [data-initial], footer button, or visible input in document order, else the first focusable control. Tab and Shift+Tab cycle across all sequential tab stops (including contenteditable, summary, audio[controls], and tabindex>=0) without leaving the dialog. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup (such as J3Popover) first refusal and closes the dialog on the next press unless persistent or busy (via the busy prop or any descendant aria-busy=\"true\" action); backdrop presses, the header Close button, the slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. When idle, native <form method=\"dialog\"> submissions and native close events sync update:open to false and release the scroll lock; KeepAlive deactivation releases the lock and reactivation re-opens and re-locks while open remains true. Closing restores background scroll (preserving prior inline values and priorities) and returns focus to the element that was focused before opening.",
       "accessibility": "Renders a native modal dialog opened with showModal() (role dialog, aria-modal true, named by its heading through aria-labelledby when title is set, or via label / aria-label / aria-labelledby when title is omitted without rendering an empty heading, falling back to aria-label=\"Dialog\" with a development warning if no explicit name is given) inside the provider tree so reduced motion, locale and selection inherit natively, on v5 canvas with a 1 px v5 control frame over color.v5.backdrop (D-055, never color.surface.backdrop) and square corners with no shadow. Setting busy=true sets aria-busy=\"true\" on the dialog content and announces a polite status message in a sibling live region inside the modal boundary outside the busy subtree. Width defaults to sm (400 px, less 28 px margin on narrow viewports), with md (560 px) and lg (720 px) presets, and at most 85 dvh tall. The header (min-height 40 px) shows the bold 13 / 18 px (D-061 rem products) v5 heading title (wrapping without clipping at high text scale), optional header-actions slot, and a tertiary icon-only J3Button Close action (32 px square with an 18 px close icon and J3Button's 1 px solid v5 focus ring 2 px outside its edge), drawn with no frame and no pressed fill, its button colour bright and v5 text under the pointer while its J3Icon glyph keeps the v5 icon colour (beside a control in header-actions it takes J3Button's row colours instead), over a one-device-pixel v5 title-line rule (D-058, scaled at every A29 resolution step). The body scrolls inside J3ScrollArea at 12 / 18 px v5 text with 16 px padding (12 px at 600 px and below) and overscroll containment; an overflowing body draws J3ScrollArea's 1 px solid v5 focus ring 3 px inside its viewport and reveals the scroll-aware footer divider over v5.motion-regular while content sits below the fold. Through J3Button's tone hooks, a secondary footer button keeps its bright label at rest beside other buttons, and a danger footer button is filled with v5 canvas and keeps its v5 danger label under the pointer. Footer actions align to the end with an 8 px gap and wrap cleanly when constrained, with 8 px above and below (4 px on coarse-pointer phones); busy J3Button actions preserve their width with a 12 px arc and block dismissal while submitting. On coarse-pointer phones, dialogs fit the visual viewport and form dialogs (or fullscreenMobile) take the full viewport with safe-area padding and a sticky footer. Under forced colours, the frame and rules use CanvasText, focus rings use Highlight and the Close button keeps J3Button's frame. Selection follows the provider and defaults to on for content.",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
       "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.",
@@ -7285,7 +7283,7 @@
           "returns": "void"
         }
       },
-      "keyboard": "Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap covers light-DOM tab stops; tab stops inside shadow roots are tracked in #466. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.",
+      "keyboard": "Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.",
       "accessibility": "A full-height modal side panel built on J3Dialog (role dialog, aria-modal true, named by its title, defaulting to \"Details\", with aria-busy=\"true\" on the drawer content and a sibling polite status announcement inside the modal boundary outside the busy subtree when busy=true) on v5 canvas over color.v5.backdrop (D-055). side=\"right\" (default) uses a 1 px v5 control frame, docks to the right edge at 320 px (480 px for md or lg) and full viewport height on desktop, and becomes a bottom sheet (full width, anchored above the visual viewport bottom, auto height up to 85 dvh) on narrow phones (600 px and below) with swipe-down dismissal on the header. side=\"left\" uses a 1 px v5 line frame (v1.38 html:2194) and stays a full-height side panel on the left edge at every viewport (capped at 100 vw minus 48 px on narrow phones, used for mobile navigation drawers). Reuses J3Dialog's wrapping 40 px min-height header, one-device-pixel title line, tertiary icon-only J3Button Close action, footer button tones, J3ScrollArea body, and optional header-actions and footer slots with the scroll-aware footer divider. Selection follows the provider and defaults to on for content.",
       "purpose": "Inspect one record without leaving the list.",
       "usage": "The panel opens from the end on desktop and from the bottom on a phone. Escape restores the opener.",
@@ -12191,6 +12189,7 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
+          "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
@@ -13052,6 +13051,10 @@
           "default": false,
           "description": "Warn that the data may be out of date."
         },
+        "pasteLocale": {
+          "required": false,
+          "type": "string"
+        },
         "loading": {
           "required": false,
           "type": "boolean",
@@ -13102,7 +13105,7 @@
       },
       "methods": {},
       "keyboard": "Tab moves in source order across the send amount input (whose 1 px box border turns v5 focus red on any focus with no outline), the source currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), the tertiary currency swap J3Button (J3Button's 1 px solid v5 focus red ring, 2 px outside its edge), the target currency J3Select trigger (1 px solid v5 focus red ring, 2 px outside its edge), and the primary convert or refresh J3Button (1 px solid v5 focus red ring, 1 px outside its edge), on keyboard focus only. Enter or Space activates the swap button, currency selectors, or conversion action; Escape closes an open currency selector.",
-      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, or the cross-currency quote is unavailable. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Interactive currency converter card on v5 canvas with a 1 px v5 control frame, container-type inline-size, and live comma-grouped numeric input parsing that rejects signs, scientific notation, and invalid characters while enforcing a consistent maximum supported amount across initial props, edits, paste, and converted results without leaking NaN or Infinity. The source currency selector sits inside the amount box at 82 px width with its label visually hidden while keeping its full accessible name; the swap button carries a dynamic aria-label naming both currencies and exchanges source and target in place. Shows the live 4-decimal pair rate (resolving same-currency pairs to 1 and cross-currency pairs from positive finite direct or inverse rates in rates, or an em dash when no valid quote exists), quote freshness with v5 gold stale warning past 15 minutes, recipient output with fixed-pixel J3CurrencyCoin and card-size J3Money (or a polite status unavailable-result message—\"Amount out of range\" on input or converted-result overflow, or \"Quote unavailable\" on an invalid cross-currency quote—rather than substituting zero or rate 1), desk fee breakdown, and a primary Lock & convert (or Refresh quote when stale) button disabled whenever the amount is 0 or invalid, the input or converted result overflows the supported range, a refused paste is showing its error, or the cross-currency quote is unavailable. Pasted or dropped text is read as in J3AmountField, with the same pasteLocale (D-088), except that a negative amount is refused: refused text changes nothing, sets aria-invalid and shows an example such as \"Use digits like 1,234.56\" in the result’s place until the next edit or amount. Loading delegates to J3Skeleton and error delegates to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
       "purpose": "Convert between two currencies with a swap action, live rate freshness and desk fee breakdown.",
       "usage": "Swap exchanges source and target currencies in place. Stale quotes prompt a refresh before locking the conversion.",
       "onPhones": "Currency choices open in sheets. Swap keeps both amounts in the same column.",
@@ -13601,6 +13604,198 @@
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3timerange/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
+    },
+    {
+      "name": "J3PriceChart",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Portfolio value",
+          "description": "Heading for the content."
+        },
+        "mode": {
+          "required": false,
+          "type": "\"area\" | \"candlestick\"",
+          "default": "area",
+          "description": "Use area for closing values or candlestick for open, high, low and close."
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD",
+          "description": "Currency code used for monetary values."
+        },
+        "points": {
+          "required": false,
+          "type": "readonly J3PriceChartPoint[]",
+          "description": "Time-ordered prices or OHLC records."
+        },
+        "baseline": {
+          "required": false,
+          "type": "number",
+          "description": "Reference level for gains and losses."
+        },
+        "range": {
+          "required": false,
+          "type": "string | number",
+          "default": "1M",
+          "description": "Selected period for the displayed series."
+        },
+        "ranges": {
+          "required": false,
+          "type": "readonly J3SegmentedItem[]",
+          "description": "Available time windows."
+        },
+        "asOf": {
+          "required": false,
+          "type": "string",
+          "default": "14:02",
+          "description": "Time of the latest update."
+        },
+        "source": {
+          "required": false,
+          "type": "string",
+          "description": "Origin of the displayed data."
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Warn that the data may be out of date."
+        },
+        "height": {
+          "required": false,
+          "type": "number",
+          "default": 180,
+          "description": "Height of the visible area in pixels."
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Show a loading state until content is available."
+        },
+        "error": {
+          "required": false,
+          "type": "string",
+          "description": "Display the supplied error message."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:range": {
+          "payload": [
+            "value: string | number"
+          ],
+          "description": "Write the new value to range."
+        },
+        "select": {
+          "payload": [
+            "point: J3PriceChartSelectPayload"
+          ],
+          "description": "Emits the chosen entry."
+        },
+        "retry": {
+          "payload": [],
+          "description": "Emits the request to retry the operation."
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through the View as table / View as chart J3Button toggle (1 px focus ring offset 2 px outward), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 1 px focus ring offset 2 px outward; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+      "accessibility": "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). The chart reserves at least a third of its width for the series. It shortens price labels or omits labels that cannot fit. View as table shows a semantic HTML table without those abbreviations. Candlestick prices display four decimal places. Area prices display up to 15 decimal places. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets hover and drag state when the title, points array, mode, range or currency changes. Change the title to identify a new instrument when reusing the same points array. It renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
+      "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
+      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
+      "doAndDont": {
+        "do": [
+          "Compare against the opening level. Use candlestick mode to expose the full trading range."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
+      },
+      "anatomy": {
+        "parts": [],
+        "note": "The first price anchors the colour split. The crosshair connects the selected date to its price."
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Live · green/red split",
+        "Stale",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next price."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last price."
+          ]
+        ],
+        "notes": [
+          "The chart label includes the price and currency. The current value also appears above the plot."
+        ]
+      },
+      "id": "j3pricechart",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pricechart/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pricechart.md"
     },
     {
       "name": "J3Ledger",
@@ -14127,6 +14322,10 @@
           "default": false,
           "description": "Identify the field as required."
         },
+        "pasteLocale": {
+          "required": false,
+          "type": "string"
+        },
         "loading": {
           "required": false,
           "type": "boolean",
@@ -14162,7 +14361,7 @@
         }
       },
       "keyboard": "Tab moves in source order through the optional Max shortcut button (J3Button's 1 px ring with a 2 px offset), the amount input (no outline; the 1 px box border turns v5 focus red on keyboard or pointer focus and resets on blur), the currency J3Select trigger when multiple currencies are configured (1 px ring with a 2 px offset), and each quick-amount preset button (J3Button's 1 px ring with a 2 px offset). Disabled controls are skipped; readonly keeps the input focusable and copyable while disabling the Max button, currency selector and preset chips.",
-      "accessibility": "Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. If the selected currency is unavailable, the field displays the first allowed code and emits update:currency. Max rounds down to whole cents. Presets round to the nearest cent. The limit alert does not block native form submission, so validate the amount on submit. Pasted or dropped text replaces the amount and accepts digits with optional US comma grouping, a leading minus, the matching currency symbol and at most two decimal places. The field accepts the selected currency’s kit mark or its narrow Intl symbol. Negative amounts clamp to zero. Amounts must fit a safe integer in cents and round-trip through the numeric model without changing a cent. A153: v1.38 mis-parses non-US paste silently; the kit rejects it. Dragging part of the amount within the field changes nothing. An invalid paste or drop preserves the draft, amount and currency and shows “Use digits like 1,234.56” until the next valid edit or a new amount from the parent. When a focused control is removed and nothing else takes focus, focus moves to the amount; an open currency list keeps focus on a remaining option. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Builds on J3NumberField's live comma grouping (groupDraft with 2-decimal precision and caret preservation, including backspacing just after a comma) and shared field-control wiring (useFieldControl, isolating the internal J3Select from enclosing J3Field context via provideField(null) so IDs never collide). Inside a J3Field it drops its own label and takes the field's id, describedBy, invalid, required and disabled state; inside a disabled J3Fieldset all controls disable. Standalone, the bold 12 px label links to the input via for/id beside an optional Max shortcut button. The 34 px box sits on v5 canvas with a 1 px v5 edge border (v5 focus red on input focus, v5 accent when invalid), leading currency symbol and 15 / 20 px bold tabular-nums input (D-061 rem products, inputmode decimal), and either an 82 px J3Select (label visually hidden, accessible name preserved) when multiple currencies are listed or a fixed J3CurrencyCoin and code when one currency is given. If the selected currency is unavailable, the field displays the first allowed code and emits update:currency. Max rounds down to whole cents. Presets round to the nearest cent. The limit alert does not block native form submission, so validate the amount on submit. Pasted or dropped text replaces the amount. It is read in the kit’s format (1,234.56) with an optional leading minus, the currency’s mark and at most two decimal places. pasteLocale names one more format, such as de-DE for 1.234,56, and then the mark may also follow the amount; it has no fallback and changes neither typing nor display. Text with two possible readings, such as 1,234 from a de-DE source, is refused. The mark is the selected currency’s kit mark or its narrow Intl symbol. Negative amounts clamp to zero. Amounts must fit a safe integer in cents and round-trip through the numeric model without changing a cent. D-088 (A153): v1.38 mis-parses other formats silently; the kit refuses them. Dragging part of the amount within the field changes nothing. An invalid paste or drop preserves the draft, amount and currency and shows “Use digits like 1,234.56”, written in the pasteLocale format, until the next valid edit or a new amount from the parent. When a focused control is removed and nothing else takes focus, focus moves to the amount; an open currency list keeps focus on a remaining option. Quick-amount preset chips use secondary J3Buttons with aria-pressed (v5 select fill and bold v5 heading ink when active). Exceeding max or setting error renders a role alert message in v5 accent with a decorative × glyph and sets aria-invalid and aria-describedby; hint renders in v5 subtle when valid. disabled fades the field to 38 % opacity; loading sets aria-busy true and renders a two-line J3Skeleton. Selection follows the provider and defaults to on for content.",
       "purpose": "Enter an amount, choose a currency or pick a preset.",
       "usage": "Pasting formatted text such as \"$12,500.00\" strips symbols and commas cleanly. Keep validation messages below the field without moving neighbours.",
       "onPhones": "Enter a decimal amount using the numeric keyboard or tap a preset.",
@@ -15754,6 +15953,172 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3filebrowser.md"
     },
     {
+      "name": "J3DocumentViewer",
+      "props": {
+        "docId": {
+          "required": false,
+          "type": "string",
+          "description": "Stable id for the page and zoom history."
+        },
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Document",
+          "description": "Heading for the content."
+        },
+        "pages": {
+          "required": false,
+          "type": "readonly J3DocumentViewerPage[]",
+          "description": "Ordered pages with a heading and selectable text blocks."
+        },
+        "comparePages": {
+          "required": false,
+          "type": "readonly J3DocumentViewerPage[]",
+          "description": "Earlier pages shown alongside the current document."
+        },
+        "initialPage": {
+          "required": false,
+          "type": "number",
+          "default": 1,
+          "description": "Page to show when no position has been saved."
+        },
+        "initialZoom": {
+          "required": false,
+          "type": "number",
+          "default": 100,
+          "description": "Starting zoom percentage."
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Show a loading state until content is available."
+        },
+        "error": {
+          "required": false,
+          "type": "string",
+          "description": "Display the supplied error message."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {},
+      "events": {
+        "page-change": {
+          "payload": [
+            "page: number"
+          ],
+          "description": "Fires when the user requests page change."
+        },
+        "zoom-change": {
+          "payload": [
+            "zoom: number"
+          ],
+          "description": "Fires when the user requests zoom change."
+        },
+        "retry": {
+          "payload": [],
+          "description": "Emits the request to retry the operation."
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through the bar's buttons in source order, then, while Find is on, the J3SearchField with its Prev and Next buttons, then the page thumbnails and any overflowing scroll viewport. With focus anywhere in the viewer except a text field: ArrowRight or PageDown shows the next page and ArrowLeft or PageUp the previous one, moving focus to the viewer itself; + or = zooms in and - zooms out by 25 points; 0 returns to 100 %; 1 switches between 100 % and the page's own 520 px size, or 200 % when they are the same; R rotates by 90 degrees; F turns full screen on or off; C turns the comparison on or off when comparePages has pages; ? opens or closes the shortcuts sheet, a J3ShortcutsDialog that closes with Escape too and returns focus, and while it is open the other keys do nothing. Keys held with Ctrl, Command or Alt keep their browser meaning. In full screen Tab stays inside the viewer, Escape leaves, and focus returns to the control that opened it.",
+      "accessibility": "Draws the pages the app passes as real, selectable text inside a J3Card that is a section named by title, with no PDF engine: readPdfPages from the optional @j3w1/ui/documents entry turns a PDF into such pages. A bar shows the title, the page count (role status) and the tools; thumbnail buttons mark the current page with aria-pressed and aria-current; pressed tools and thumbnails fill color.v5.select. Bars, rail and page background use color.v5.raised with 1 px color.v5.data-rule lines (D-073), and the search bar uses color.v5.strip and the page sheet color.v5.document-page (D-084). Zoom runs from 25 to 800 %: Ctrl or Command with the wheel zooms around the pointer, two fingers pinch, a double click or double tap switches between 100 % and the page's own size, and above 100 % a drag moves the page while its text cannot be selected. Changing the page returns to 100 % without rotation. Find marks matches with J3Match, goes to the first page that matches and reports the match in a status line. Comparison shows both versions side by side, or stacked at 720 px and below, and scrolls them together; a page the earlier version lacks shows an inline J3EmptyState. With docId the page and zoom are kept in the history entry, a ?doc=&page=&zoom= link opens them, and Copy link is offered. Download PDF saves the pages' text as a plain PDF in which characters outside Western European text print as ?; Print document prints the whole browser page. The ? button, named Keyboard shortcuts, opens the sheet, which lists C only when comparePages has pages. Full screen covers the page in place. Loading shows a two-line J3Skeleton with aria-busy, error shows J3ErrorState with Retry, and a document without pages shows the J3EmptyState card, each centred in the frame. Forced colours draw pressed buttons in Highlight. Selection follows the provider and defaults to on for content.",
+      "purpose": "Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and version compare. Page and zoom stay with the browser history entry.",
+      "usage": "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts.",
+      "onPhones": "Pinch or double-tap to zoom. Pan after zooming and release to settle the page.",
+      "doAndDont": {
+        "do": [
+          "Renders offline vector pages with a selectable text layer and local PDF download. Press ? for shortcuts."
+        ],
+        "dont": [
+          "Avoid hiding essential information behind a hover action."
+        ]
+      },
+      "anatomy": {
+        "parts": [],
+        "note": "Page previews navigate the document. The toolbar controls zoom, search and comparison."
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Ready · multi-page PDF",
+        "Loading",
+        "Error"
+      ],
+      "related": [
+        "j3filebrowser",
+        "j3documentgallery",
+        "j3documentcard",
+        "j3thumbnail",
+        "j3imageviewer",
+        "j3lightbox",
+        "j3sheetviewer",
+        "j3textviewer"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "?",
+            "Show the keyboard shortcuts."
+          ],
+          [
+            "F",
+            "Toggle full screen."
+          ],
+          [
+            "Esc",
+            "Close the shortcuts or leave full screen."
+          ],
+          [
+            "+ −",
+            "Zoom in or out."
+          ],
+          [
+            "0",
+            "Reset the view."
+          ],
+          [
+            "← →",
+            "Move between pages."
+          ]
+        ],
+        "notes": []
+      },
+      "id": "j3documentviewer",
+      "group": "Documents and media > Viewers",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-bright",
+        "--color-v5-data-rule",
+        "--color-v5-document-page",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-raised",
+        "--color-v5-rose",
+        "--color-v5-select",
+        "--color-v5-strip",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--font-weight-bold",
+        "--v5-size-gutter",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3documentviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3documentviewer.md"
+    },
+    {
       "name": "J3ImageViewer",
       "props": {
         "items": {
@@ -16638,14 +17003,14 @@
         "--color-v5-diff-remove-text",
         "--color-v5-diff-word-add",
         "--color-v5-diff-word-remove",
+        "--color-v5-ember",
         "--color-v5-gold",
         "--color-v5-green",
         "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-sky",
-        "--color-v5-syntax-bracket",
-        "--color-v5-syntax-comment",
+        "--color-v5-subtle",
         "--color-v5-syntax-function",
         "--color-v5-syntax-keyword",
         "--color-v5-syntax-number",

@@ -478,6 +478,12 @@ export const focusRings = {
     { part: "The active market filter tab stop", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
     { part: "Each interactive tracked asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
   ],
+  // Toggle is listed after slider and time-range stops so focus.spec.mjs clicks slider/range before toggling table view.
+  J3PriceChart: [
+    { part: "The interactive price chart slider (area canvas or candlestick plot)", selector: '.j3-price-chart-slider[role="slider"]', ring: { offset: 2 } },
+    { part: "The time-range group's one tab stop (area mode)", selector: '.j3-time-range button.j3-segmented-option[tabindex="0"]', ring: { offset: -1 } },
+    { part: "The View as table toggle button", selector: "button.j3-price-chart-toggle", ring: "J3Button" },
+  ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
     { part: "Each movement row select button", selector: "button.j3-ledger-select", ring: { offset: -2 } },
@@ -537,6 +543,35 @@ export const focusRings = {
     { part: "Each pinned place button (when places is set in classic mode)", selector: ".j3-files-places > button", ring: { offset: -1 } },
     { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
+  ],
+  // Find follows the search controls because focus.spec.mjs clicks entries in turn and pressing Find hides them;
+  // Tab order is verified independently by DOM order.
+  J3DocumentViewer: [
+    { part: "The Previous page button (when not on the first page)", selector: "button.j3-doc-viewer-prev", ring: "J3Button" },
+    { part: "The Next page button (when not on the last page)", selector: "button.j3-doc-viewer-next", ring: "J3Button" },
+    { part: "The Zoom out button", selector: "button.j3-doc-viewer-zoom-out", ring: "J3Button" },
+    { part: "The Zoom in button", selector: "button.j3-doc-viewer-zoom-in", ring: "J3Button" },
+    { part: "The 1:1 button", selector: "button.j3-doc-viewer-actual", ring: "J3Button" },
+    { part: "The Fit button", selector: "button.j3-doc-viewer-fit", ring: "J3Button" },
+    { part: "The Rotate 90 degrees button", selector: "button.j3-doc-viewer-rotate", ring: "J3Button" },
+    { part: "The Compare versions button (when comparePages has pages)", selector: "button.j3-doc-viewer-compare", ring: "J3Button" },
+    { part: "The Copy page text button", selector: ".j3-doc-viewer-copy-text > button", ring: "J3Button" },
+    { part: "The Copy link button (when docId is set)", selector: ".j3-doc-viewer-copy-link > button", ring: "J3Button" },
+    { part: "The Download PDF button", selector: "button.j3-doc-viewer-download", ring: "J3Button" },
+    { part: "The Print document button", selector: "button.j3-doc-viewer-print", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-doc-viewer-help", ring: "J3Button" },
+    { part: "The Full screen button, which reads Exit in full screen", selector: "button.j3-doc-viewer-screen", ring: "J3Button" },
+    { part: "The search field (when Find is on)", selector: ".j3-doc-viewer-search .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
+    { part: "The previous match button (when Find has matches)", selector: "button.j3-doc-viewer-match-prev:not(:disabled)", ring: "J3Button" },
+    { part: "The next match button (when Find has matches)", selector: "button.j3-doc-viewer-match-next:not(:disabled)", ring: "J3Button" },
+    { part: "The search field's Clear button (when it has text)", selector: ".j3-doc-viewer-search button.j3-text-field-clear", ring: { offset: -1 } },
+    { part: "The Find text in document button", selector: "button.j3-doc-viewer-find", ring: "J3Button" },
+    { part: "The thumbnail list's scroll viewport (when it overflows)", selector: '.j3-doc-viewer-rail > .j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+    { part: "The current page's thumbnail button", selector: 'button.j3-doc-viewer-thumb[aria-current="page"]', ring: "J3Button" },
+    { part: "The first page's thumbnail button", selector: "button.j3-doc-viewer-thumb:first-child", ring: "J3Button" },
+    { part: "The last page's thumbnail button", selector: "button.j3-doc-viewer-thumb:last-child", ring: "J3Button" },
+    { part: "A page's scroll viewport (when the page overflows)", selector: '.j3-doc-viewer-view > .j3-scroll-area-viewport[tabindex="0"]', ring: "J3ScrollArea" },
+    { part: "The Retry button (in the error state)", selector: "button.j3-error-state-retry", ring: { offset: 1 } },
   ],
   J3ImageViewer: [
     { part: "The viewer itself (its ring moves 1 px inside in full screen)", selector: "section.j3-image-viewer", ring: { offset: 2 } },
