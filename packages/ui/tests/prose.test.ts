@@ -651,17 +651,16 @@ it("applies the inline code chip to a direct v-j3-selectable code child and clea
   wrapper.unmount();
 });
 
-it("classifies the 4 desktop w412 s2 out-of-bounds captures as not comparable and 1600 px as not compared yet without hiding comparable failures (A99)", async () => {
+it("classifies 1600 px as not compared yet, excludes nothing else (#782), and never hides comparable failures (A99)", async () => {
   const pkgRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const exclusionsPath = path.join(pkgRoot, "tests/parity/j3prose-exclusions.json");
   const exclusions = JSON.parse(readFileSync(exclusionsPath, "utf8"));
   expect(exclusions.component).toBe("j3prose");
-  expect(exclusions.totalNonMatrixComparable).toBe(64);
+  expect(exclusions.totalNonMatrixComparable).toBe(60);
   expect(exclusions.countedAsPassing).toBe(0);
   expect(exclusions.groups.map((g: { id: string; status: string; count: number; countedAsPassing: boolean; removalTrigger?: number }) => ({
     id: g.id, status: g.status, count: g.count, countedAsPassing: g.countedAsPassing, removalTrigger: g.removalTrigger,
   }))).toEqual([
-    { id: "a25-3b-markdown-w412-s2-not-comparable", status: "not comparable", count: 4, countedAsPassing: false, removalTrigger: undefined },
     { id: "a99-wide-1600-not-compared-yet", status: "not compared yet", count: 60, countedAsPassing: false, removalTrigger: 451 },
   ]);
 
@@ -674,13 +673,6 @@ it("classifies the 4 desktop w412 s2 out-of-bounds captures as not comparable an
     const baseCaptures = [
       { state: "standard", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 }, unexpected: [], allowed: [], rasterOnly: false, pass: true, status: "pass" },
       { state: "markdown", profile: { width: 412, touch: false, dpr: 1.25, scale: 1.3 }, differences: [], pixels: { changed: 1615 }, unexpected: [], allowed: [], rasterOnly: true, pass: true, status: "raster-only" },
-      ...[1, 1.25, 1.5, 2].map((dpr) => ({
-        state: "markdown",
-        profile: { width: 412, touch: false, dpr, scale: 2 },
-        error: 'The crop {"x":21,"y":38,"width":374,"height":864.328125} leaves the 412 x 900 viewport',
-        pass: false,
-        status: "FAIL",
-      })),
     ];
     writeFileSync(path.join(repDir, "parity-report.json"), JSON.stringify({
       schemaVersion: 1,
@@ -698,7 +690,7 @@ it("classifies the 4 desktop w412 s2 out-of-bounds captures as not comparable an
     const okResult = classifyParityReports({ component: "j3prose", reports: [repDir], exclusionsPath });
     expect(okResult.ok).toBe(true);
     expect(okResult.passingCount).toBe(2);
-    expect(okResult.statusCounts["not comparable"]).toBe(4);
+    expect(okResult.statusCounts["not comparable"]).toBe(0);
     expect(okResult.statusCounts["not compared yet"]).toBe(60);
     expect(okResult.unexpectedFailures).toEqual([]);
     expect(okResult.manifestErrors).toEqual([]);
