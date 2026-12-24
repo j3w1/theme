@@ -1,5 +1,5 @@
 /* J3VirtualList: rows inside J3ScrollArea, in v1.38's 1 px v5 track frame, which counts in the given height, with 12 px
-   free at the end of the viewport. Rows have no stripes and no lines: those belong to tables (A308). */
+   free at the end of the viewport. A row has 8 px at its start and none at its end. Rows have no stripes and no lines: those belong to tables (A308). */
 @layer j3.components {
   /* 240 px tall (v1.38) unless the height prop or the app's own CSS sizes it,
      for example height: 100% in a sized parent or flex: 1 in a column; without
@@ -13,7 +13,7 @@
     left: 0;
     right: 0;
     box-sizing: border-box;
-    padding-inline: var(--v5-size-space-8);
+    padding-inline-start: var(--v5-size-space-8);
     overflow: hidden;
     white-space: nowrap;
   }

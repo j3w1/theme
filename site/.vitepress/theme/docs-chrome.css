@@ -636,6 +636,11 @@ body {
   padding-top: 48px;
 }
 
+/* v1.38's sample box is a grid, so J3HoverCard's trigger is as wide as the box. */
+.docs-live-grid {
+  display: grid;
+}
+
 /* v1.38 keeps the stacked bar's frame narrow. */
 .docs-narrow-frame {
   max-width: 560px;

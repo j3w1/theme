@@ -483,6 +483,7 @@ it("draws the overlay look from v5 roles only", () => {
   expect(block).toContain("border-radius: 0;");
   expect(block).toContain("box-shadow: none;");
   expect(block).toContain(`max-width: min(${POPUP_MAX_WIDTH}px, calc(100vw - ${2 * POPUP_MARGIN}px));`);
+  expect(css).toMatch(/\.j3-popover-panel \.j3-checkbox > \.j3-checkbox-control \{\s*padding: var\(--v5-size-space-4\) var\(--v5-size-space-8\);/);
   expect(css).toContain(".j3-popover > .j3-popover-trigger [data-j3-join] { border-color: var(--color-v5-control) !important; }");
   expect(css).toContain(".j3-popover > .j3-popover-panel[data-sheet]::backdrop { background: var(--color-v5-backdrop); }");
   expect(css).toContain(".j3-popover :hover:not(:disabled) > .j3-button-label > .j3-popover-chevron { color: var(--color-v5-bright); }");
