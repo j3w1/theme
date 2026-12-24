@@ -41,11 +41,14 @@ figure {
 }
 
 figcaption {
-  margin-top: 4px;
   padding: 4px;
   font-size: 11px;
   line-height: 16px;
   text-align: center;
   white-space: nowrap;
+}
+
+figure:first-child figcaption {
+  margin-top: 4px;
 }
 </style>
