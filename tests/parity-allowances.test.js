@@ -440,6 +440,26 @@ test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry
   assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
 });
 
+test("the release gate reads the docs frame file: a temporary entry waits on its issue, a broken file fails (A396)", async () => {
+  const { DEFAULT_FRAME_FILE, collectAllowances, renderPermanentDifferencesMarkdown } = await import(libPath);
+  const { entries } = await collectAllowances();
+  const committed = JSON.parse(readFileSync(DEFAULT_FRAME_FILE, "utf8"));
+  const frame = entries.filter(({ component }) => component === "docs-page-frame");
+  assert.deepEqual(frame.map(({ entryId }) => entryId).sort(), committed.map(({ id }) => id).sort());
+  const markdown = renderPermanentDifferencesMarkdown({ entries: frame, version: "5.0.0" });
+  for (const { id, ruling } of committed) assert.match(markdown, new RegExp(`docs-page-frame/${id}\` \\| Docs page top bar \\| ${ruling} `));
+
+  const dir = makeFixtureDir({
+    "parity/.keep": "",
+    "frame.json": JSON.stringify([{ ...committed[0], removalTrigger: 999 }]),
+    "broken.json": JSON.stringify([{ ...committed[0], cause: "" }]),
+  });
+  const collect = (name) => collectAllowances({ dir: path.join(dir, "parity"), root: dir, frameFile: path.join(dir, name) });
+  assert.deepEqual((await collect("frame.json")).entries.map(({ removalTrigger }) => removalTrigger), [999]);
+  assert.match((await collect("broken.json")).schemaErrors.join(), /broken\.json.*requires a cause/);
+  assert.deepEqual((await collectAllowances({ dir: path.join(dir, "parity"), root: dir })).entries, [], "another folder has no frame file");
+});
+
 test("A61.1 review a1 regressions: mixed comment-only scan, nested symlink guard, scope enforcement in judge, and getter/TOCTOU rejection (#367 a1.1-a1.5)", async () => {
   const { collectAllowances, runAllowances } = await import(libPath);
   const { judge, validateComponent, Refusal } = await import(parityLibPath);
