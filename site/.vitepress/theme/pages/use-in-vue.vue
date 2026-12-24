@@ -9,7 +9,12 @@ import DocPageTemplate from "../components/DocPageTemplate.vue";
 import MarkedText from "../components/MarkedText.vue";
 
 /* A first Vue app, then one small running example for each Vue feature the kit works with. */
-defineProps<{ model: DocPageModel }>();
+const props = defineProps<{ model: DocPageModel }>();
+// The Forms page is named here by the example it opens with.
+const page = computed(() => ({
+  ...props.model,
+  related: props.model.related.map((link) => link.id === "forms" ? { ...link, label: "Save a release draft" } : link),
+}));
 
 const JOBS = 24;
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -187,7 +192,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 </script>
 
 <template>
-  <DocPageTemplate :model="model" related="links" class="docs-vue">
+  <DocPageTemplate :model="page" related="links" class="docs-vue">
     <template #intro>
       <p class="docs-intro"><MarkedText :text="model.sections[0].paragraphs[0]" /></p>
     </template>
@@ -249,7 +254,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
     <template #section-provide-inject>
       <J3Switch v-model="selectable" label="Allow selection" />
       <J3Provider :selectable="selectable">
-        <J3Cluster>
+        <J3Cluster class="docs-reading-line">
           <J3Text text="Static label" />
           <J3Text selectable="all" text="release/R14" />
         </J3Cluster>
@@ -329,7 +334,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-intro {
   max-width: var(--measure);
-  margin: 0.3rem 0 0;
+  margin: calc(-1 * var(--v5-size-space-16)) 0 0;
 }
 
 .docs-vue > :deep(.docs-next-links) {
@@ -352,11 +357,17 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-sample > output {
   color: var(--color-v5-text);
+  font-size: var(--v5-type-font-ui);
 }
 
 .docs-value,
 .docs-start {
   justify-self: start;
+}
+
+/* The provider sets the interface's line height; the two words here are reading text. */
+.docs-reading-line {
+  line-height: 1.6;
 }
 
 .docs-feed {
