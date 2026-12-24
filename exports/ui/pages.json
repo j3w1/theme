@@ -256,7 +256,7 @@
       "name": "J3AppBar",
       "group": "Navigation > App shell",
       "purpose": "Keep identity, workspace context and global actions in one header.",
-      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
+      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.",
       "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
       "doAndDont": {
         "do": [
@@ -294,6 +294,7 @@
         "keys": [],
         "notes": []
       },
+      "stylingHooks": "As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3appbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
@@ -580,6 +581,43 @@
         "keys": [],
         "notes": []
       },
+      "apiContract": {
+        "title": "Print and export",
+        "rows": [
+          [
+            "owns",
+            "Drawing only. The component never fetches, stores, counts prints or exports files. The parent owns the data, code history, print count and export. A src image is an ordinary image that the browser loads."
+          ],
+          [
+            "print size",
+            "barcode: 40 × 20 mm. mark: 148.5 × 105 mm, A6 landscape. widthMm and heightMm override both."
+          ],
+          [
+            "resolution",
+            "dpi, 300 by default. The canvas is widthMm × dpi / 25.4 px wide: 472 × 236 px for barcode and 1,754 × 1,240 px for mark."
+          ],
+          [
+            "SVG output",
+            "toSVG() returns one SVG string per label, with its size in mm and its viewBox in print pixels. It draws the same bars, text and logo as the canvas. The logo is embedded, so the file needs nothing else."
+          ],
+          [
+            "PNG output",
+            "toBlob() resolves a PNG at print resolution with its dpi written in the file, so print dialogs size the label correctly. It resolves null when no label is drawn, and rejects a dpi outside 1 to 1,200."
+          ],
+          [
+            "@media print",
+            "The canvas prints at exactly widthMm × heightMm, without its caption."
+          ],
+          [
+            "errors",
+            "Invalid input shows its message and emits it with @error. Nothing is drawn."
+          ],
+          [
+            "symbology",
+            "CODE128 only. Any other value shows an error."
+          ]
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3barcodelabel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
@@ -792,9 +830,8 @@
           ]
         ],
         "notes": [
-          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
-          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
-          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+          "Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
         ]
       },
       "shipped": true,
@@ -2110,7 +2147,7 @@
       "name": "J3DocsSearch",
       "group": "Docs kit > Navigation",
       "purpose": "Find an app guide by its name or task.",
-      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
+      "usage": "Keep the current page open until the reader selects a result.",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
       "doAndDont": {
         "do": [
@@ -2156,6 +2193,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
@@ -3188,6 +3226,13 @@
           ]
         ],
         "notes": []
+      },
+      "usageNote": {
+        "title": "Identity colours",
+        "paragraphs": [
+          "Use app colours for graph and map identities. Exclude orange, peach and salmon from 5° to 50°. Exclude blue from 190° to 250°.",
+          "Keep Working light blue beside its glyph. Reserve gold for warnings and questions."
+        ]
       },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3graph/",
@@ -4343,7 +4388,7 @@
       "name": "J3Multiselect",
       "group": "Forms > Choices",
       "purpose": "Pick several keys while the list remains open.",
-      "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
+      "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.",
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
@@ -4395,6 +4440,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3multiselect/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3multiselect.md"
@@ -4549,7 +4595,7 @@
       "name": "J3PageActions",
       "group": "Docs kit > Page content",
       "purpose": "Copy a page, read its Markdown or propose an edit.",
-      "usage": "Offer edit and playground links only when they have a destination. A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).",
+      "usage": "Offer edit and playground links only when they have a destination.",
       "onPhones": "Copy and Read stay visible. In a narrow header, the edit and Playground links move into the More menu.",
       "doAndDont": {
         "do": [
@@ -4583,6 +4629,7 @@
         "keys": [],
         "notes": []
       },
+      "stylingHooks": "A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pageactions/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pageactions.md"
@@ -4771,7 +4818,7 @@
       "name": "J3PlatformMark",
       "group": "Text and content > Icons and marks",
       "purpose": "Identify the source platform while keeping its approved brand colour.",
-      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
+      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks.",
       "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
       "doAndDont": {
         "do": [
@@ -5671,7 +5718,7 @@
       "name": "J3Select",
       "group": "Forms > Choices",
       "purpose": "Choose one option from a named list.",
-      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape. Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
+      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.",
       "onPhones": "Choose from a bottom sheet. Longer lists include a search field.",
       "doAndDont": {
         "do": [
@@ -5723,6 +5770,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
@@ -5914,7 +5962,7 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset). Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open.",
       "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position on close; groups start from their defaults when the drawer opens again. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
@@ -5965,6 +6013,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
@@ -6450,7 +6499,7 @@
       "name": "J3Switch",
       "group": "Forms > Choices",
       "purpose": "Apply a binary setting as soon as it changes.",
-      "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.",
+      "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.",
       "onPhones": "Keep the label next to the switch on the same row.",
       "doAndDont": {
         "do": [
@@ -6494,6 +6543,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3switch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3switch.md"
@@ -6548,7 +6598,7 @@
       "name": "J3Tabs",
       "group": "Navigation > In the page",
       "purpose": "Switch between sibling views and keep live counts visible.",
-      "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change. Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.",
+      "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change.",
       "onPhones": "Swipe the tab strip sideways. The edge cue indicates more destinations.",
       "doAndDont": {
         "do": [
@@ -6595,6 +6645,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3tabs/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tabs.md"
@@ -8254,26 +8305,55 @@
     {
       "id": "checklist",
       "title": "Checklist",
-      "description": "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion.",
+      "description": "Walk through a real task with a keyboard, a narrow viewport and reduced motion.",
       "sections": [
         {
-          "id": "keyboard",
-          "title": "Keyboard",
+          "id": "gates",
+          "title": "Per-component gates",
           "paragraphs": [
             "Tab and Shift + Tab must preserve a visible focus path. Escape returns to the opener. Confirm every error has a correction and that changing a state never moves a neighbouring control.",
-            "Walk through a real task with a keyboard, a narrow viewport and reduced motion.",
-            "Reach the first action by Tab and close overlays with Escape.",
-            "Check for one red indicator. The field must keep its original dimensions."
+            "These checks are local to this page. Mark each one after you try it on your own screen."
           ],
-          "bullets": []
-        },
-        {
-          "id": "visual-and-motion",
-          "title": "Visual and motion",
-          "paragraphs": [
-            "Accessibility checklist for keyboard navigation, narrow viewports and reduced motion."
-          ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Checks",
+              "columns": [
+                "Check",
+                "How to test it"
+              ],
+              "rows": [
+                [
+                  "Keyboard",
+                  "Reach the first action by Tab and close overlays with Escape."
+                ],
+                [
+                  "Focus",
+                  "Check for one red indicator. The field must keep its original dimensions."
+                ],
+                [
+                  "Contrast",
+                  "Body text needs at least 7 to 1 contrast. Check captions and syntax at 4.5 to 1."
+                ],
+                [
+                  "Touch",
+                  "Verify each control answers across at least 24 × 24 px."
+                ],
+                [
+                  "Motion",
+                  "Use reduced motion and confirm every final state remains visible."
+                ],
+                [
+                  "Selection",
+                  "Select a sentence, a message and some code. Check the wine fill."
+                ],
+                [
+                  "Errors",
+                  "Describe the correction and keep the entered value."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -8857,25 +8937,198 @@
     {
       "id": "contrast",
       "title": "Contrast",
-      "description": "Computed foreground and background luminance ratios for approved token pairs.",
+      "description": "Compare computed foreground and background luminance for the current token pairs.",
       "sections": [
         {
-          "id": "contrast-targets",
-          "title": "Contrast targets",
-          "paragraphs": [
-            "Text requires 4.5 to 1. Focus rings and control edges target 3 to 1. The approved expanded thumb is darker than the indicator and falls below target on black. Disabled controls retain their approved reduced opacity.",
-            "Compare computed foreground and background luminance for the current token pairs.",
-            "The 38% disabled treatment and the single white barcode print margin remain separate review items."
-          ],
-          "bullets": []
+          "id": "pairs",
+          "title": "Measured colour pairs",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Measured colour pairs",
+              "columns": [
+                "Role",
+                "Ink",
+                "Surface"
+              ],
+              "rows": [
+                [
+                  "Heading",
+                  "heading",
+                  "canvas"
+                ],
+                [
+                  "Body",
+                  "text",
+                  "canvas"
+                ],
+                [
+                  "Body",
+                  "text",
+                  "message-own"
+                ],
+                [
+                  "Secondary",
+                  "muted",
+                  "raised"
+                ],
+                [
+                  "Caption",
+                  "subtle",
+                  "hover"
+                ],
+                [
+                  "Hint",
+                  "hint",
+                  "message-own"
+                ],
+                [
+                  "Link",
+                  "link",
+                  "selected"
+                ],
+                [
+                  "Danger",
+                  "danger",
+                  "selected"
+                ],
+                [
+                  "Primary action",
+                  "heading",
+                  "primary"
+                ],
+                [
+                  "Text selection",
+                  "heading",
+                  "selection"
+                ],
+                [
+                  "Inactive selection",
+                  "heading",
+                  "selection-inactive"
+                ],
+                [
+                  "Status ok",
+                  "status-ok",
+                  "raised"
+                ],
+                [
+                  "Status info",
+                  "status-info",
+                  "raised"
+                ],
+                [
+                  "Status warn",
+                  "status-warn",
+                  "raised"
+                ],
+                [
+                  "Status danger",
+                  "status-danger",
+                  "raised"
+                ],
+                [
+                  "Status quiet",
+                  "status-quiet",
+                  "raised"
+                ],
+                [
+                  "Status violet",
+                  "status-violet",
+                  "raised"
+                ],
+                [
+                  "Ember plain",
+                  "syntax-plain",
+                  "code-surface"
+                ],
+                [
+                  "Ember property",
+                  "syntax-property",
+                  "code-surface"
+                ],
+                [
+                  "Ember tag",
+                  "syntax-tag",
+                  "code-surface"
+                ],
+                [
+                  "Ember keyword",
+                  "syntax-keyword",
+                  "code-surface"
+                ],
+                [
+                  "Ember function",
+                  "syntax-function",
+                  "code-surface"
+                ],
+                [
+                  "Ember type",
+                  "syntax-type",
+                  "code-surface"
+                ],
+                [
+                  "Ember string",
+                  "syntax-string",
+                  "code-surface"
+                ],
+                [
+                  "Ember number",
+                  "syntax-number",
+                  "code-surface"
+                ],
+                [
+                  "Ember bracket",
+                  "syntax-bracket",
+                  "code-surface"
+                ],
+                [
+                  "Ember operator",
+                  "syntax-operator",
+                  "code-surface"
+                ],
+                [
+                  "Ember punctuation",
+                  "syntax-punctuation",
+                  "code-surface"
+                ],
+                [
+                  "Ember comment",
+                  "syntax-comment",
+                  "code-surface"
+                ]
+              ]
+            }
+          ]
         },
         {
-          "id": "approved-exceptions",
-          "title": "Approved exceptions",
+          "id": "exceptions",
+          "title": "Known exceptions",
           "paragraphs": [
-            "Computed foreground and background luminance ratios for approved token pairs."
+            "Text requires 4.5 to 1. Focus rings and control edges target 3 to 1. The approved expanded thumb is darker than the indicator and falls below target on black. Disabled controls retain their approved reduced opacity.",
+            "The 38% disabled treatment and the single white barcode print margin remain separate review items."
           ],
-          "bullets": []
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Scrollbar contrast",
+              "columns": [
+                "Role",
+                "Surface"
+              ],
+              "rows": [
+                [
+                  "thumb-indicator",
+                  "canvas"
+                ],
+                [
+                  "thumb-expanded",
+                  "canvas"
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": [
@@ -9088,23 +9341,37 @@
     {
       "id": "focus-and-selection",
       "title": "Focus and selection",
-      "description": "Focus ring placement, keyboard visibility and content selection defaults.",
+      "description": "Tab to a control to see its inset ring. Select content to see the dark red highlight.",
       "sections": [
         {
-          "id": "focus-rings",
-          "title": "Focus rings",
+          "id": "focus-ring",
+          "title": "Focus ring and filled surfaces",
           "paragraphs": [
-            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text.",
-            "Tab to a control to see its inset ring. Select content to see the dark red highlight.",
             "Tab across the group. Controls use one red focus ring. Fields use their existing border."
           ],
           "bullets": []
         },
         {
-          "id": "selection-rules",
-          "title": "Selection rules",
+          "id": "selection",
+          "title": "Text selection colour",
           "paragraphs": [
             "Select part of this sentence or edit the value below. Both use the same dark-red selection and light text."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "hover",
+          "title": "Hover (border-only on fields, clickable only)",
+          "paragraphs": [
+            "Compare an actionable row with a static label. Hover stays quiet and the label keeps its position."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "per-component-selectable",
+          "title": "Selection by component",
+          "paragraphs": [
+            "Chrome normally excludes selection. Content permits it. Use all for complete identifiers. A field still lets the reader select its value when selection is off on surrounding text."
           ],
           "bullets": []
         }

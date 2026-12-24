@@ -237,6 +237,22 @@ test("component page models load live example source, API rows, and all seven ca
     "Names the button.",
   );
 
+  // An exposed property is not a method, and only two pages carry extra text.
+  assert.deepEqual(data.pages.j3graph.api.rows.find(([name]) => name.startsWith("zoom")),
+    ["zoom", "readonly number", "Current zoom ratio. 1 means 100%."]);
+  assert.equal(data.pages.j3graph.usage.note.title, "Identity colours");
+  const contract = data.pages.j3barcodelabel.api.contract;
+  assert.equal(contract.title, "Print and export");
+  assert.ok(contract.rows.every(([name, type, text]) => name && type === "contract" && text));
+  // CSS variables belong to the contract and the Markdown, not to the page.
+  const select = (await readJson("exports/ui/contracts/j3select.json")).component;
+  assert.match(select.stylingHooks, /--j3-select-trigger-min-width/);
+  for (const [id, page] of Object.entries(data.pages)) {
+    if (page.kind === "component") assert.doesNotMatch(page.usage.summary, /--(j3|v5)-|data-j3-/, id);
+  }
+  assert.equal(data.pages.j3button.usage.note, null);
+  assert.equal(data.pages.j3button.api.contract, null);
+
   const tabs = splitExampleTabs(data.pages.j3button.example.source);
   assert.equal(tabs?.length, 2);
   assert.equal(tabs[0].label, "Script");

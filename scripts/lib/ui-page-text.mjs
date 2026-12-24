@@ -46,6 +46,11 @@ export const componentPageTextFieldsSchema = (zod = z) => {
       keys: zod.array(zod.tuple([text, text])),
       notes: zod.array(text),
     }).strict(),
+    // For the few components that need it: a titled note after the import, and a second table under API.
+    usageNote: zod.object({ title: text, paragraphs: zod.array(text).min(1) }).strict().optional(),
+    // CSS variables a parent may set. Only the contract and the Markdown show it; the page does not (A344).
+    stylingHooks: text.optional(),
+    apiContract: zod.object({ title: text, rows: zod.array(zod.tuple([text, text])).min(1) }).strict().optional(),
   };
 };
 
@@ -165,8 +170,13 @@ export function getComponentPageText(pageText, id) {
   if (!Object.hasOwn(pageText.components, key)) {
     throw new Error(`Missing page-text.json entry for component ${id}`);
   }
-  const { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y } = pageText.components[key];
-  return { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y };
+  const { purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y, usageNote, stylingHooks, apiContract } = pageText.components[key];
+  return {
+    purpose, usage, onPhones, doAndDont, anatomy, examplesTitle, states, related, change, a11y,
+    ...(usageNote && { usageNote }),
+    ...(stylingHooks && { stylingHooks }),
+    ...(apiContract && { apiContract }),
+  };
 }
 
 export const A11Y_FALLBACK_NOTE = "Interactive children keep their keyboard controls and focus indicators.";
@@ -228,6 +238,10 @@ function formatRelatedItem(id, { pageText, shippedIds, siteUrl }) {
  */
 export function renderComponentTwinText(item, { pageText, shippedIds, siteUrl } = {}) {
   const usageLines = ["## Usage", "", item.usage, ""];
+  if (item.usageNote) {
+    usageLines.push(`### ${item.usageNote.title}`, "", ...item.usageNote.paragraphs.flatMap((paragraph) => [paragraph, ""]));
+  }
+  if (item.stylingHooks) usageLines.push("### Styling hooks", "", item.stylingHooks, "");
   if (item.doAndDont.do.length || item.doAndDont.dont.length) {
     usageLines.push("### Do and don't", "");
     for (const entry of item.doAndDont.do) usageLines.push(`- Do: ${entry}`);

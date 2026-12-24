@@ -86,6 +86,7 @@ export interface ComponentPageModel {
       do: string[];
       dont: string[];
     };
+    note: { title: string; paragraphs: string[] } | null;
     onPhones: string;
     anatomy: {
       parts: { tag: "b" | "code" | null; text: string }[][];
@@ -102,6 +103,7 @@ export interface ComponentPageModel {
   api: {
     name: string;
     rows: [string, string, string][];
+    contract: { title: string; rows: [string, string, string][] } | null;
     tokens: string[];
   };
   related: {

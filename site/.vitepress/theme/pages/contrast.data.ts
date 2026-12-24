@@ -29,8 +29,8 @@ export default defineLoader({
         const least = ink === "text" ? 7 : 4.5;
         return [name, role(ink), role(surface), `${ratio.toFixed(2)}:1`, ratio >= least ? `Meets ${least}` : "Review"];
       }),
-      thumbs: rowsOf("exceptions").map(([name]) => [
-        name, role(name), `${(contrastHex(role(name), role("canvas")) as number).toFixed(2)}:1`,
+      thumbs: rowsOf("exceptions").map(([name, surface]) => [
+        name, role(name), `${(contrastHex(role(name), role(surface)) as number).toFixed(2)}:1`,
       ]),
     };
   },

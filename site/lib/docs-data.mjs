@@ -405,6 +405,10 @@ export function buildApiTableRows(contract) {
   }
 
   for (const [methodName, spec] of Object.entries(methods)) {
+    if (spec.parameters?.[0]?.startsWith("readonly property")) {
+      rows.push([methodName, `readonly ${spec.returns}`, String(spec.description ?? "")]);
+      continue;
+    }
     const params = Array.isArray(spec.parameters) ? spec.parameters.join(", ") : "";
     const ret = spec.returns ? ` => ${spec.returns}` : "";
     const sig = `method (${params})${ret}`;
@@ -497,6 +501,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
         do: text.doAndDont.do,
         dont: text.doAndDont.dont,
       },
+      note: text.usageNote ?? null,
       onPhones: text.onPhones,
       anatomy: { parts: text.anatomy.parts.map(splitMarks), note: text.anatomy.note },
     },
@@ -510,6 +515,9 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
     api: {
       name: route.title,
       rows: buildApiTableRows(contract),
+      contract: text.apiContract
+        ? { title: text.apiContract.title, rows: text.apiContract.rows.map(([name, detail]) => [name, "contract", detail]) }
+        : null,
       tokens: Array.isArray(compContract?.tokens) ? [...compContract.tokens] : [],
     },
     related: {
