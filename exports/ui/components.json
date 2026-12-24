@@ -3579,7 +3579,7 @@
         "name": {
           "required": false,
           "type": "string",
-          "description": "Name the value submits under in a form."
+          "description": "Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it."
         },
         "autocomplete": {
           "required": false,
@@ -3860,7 +3860,7 @@
         "legend": {
           "required": false,
           "type": "string",
-          "description": "Visible name of the group. It takes the place of label."
+          "description": "Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead."
         },
         "hint": {
           "required": false,
@@ -6075,7 +6075,7 @@
         },
         "route": {
           "props": [],
-          "description": "Content for a full-width row below the bar."
+          "description": "Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content."
         }
       },
       "events": {},
@@ -6753,7 +6753,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Show one Show more button instead of page numbers."
+          "description": "Show one Show more button instead of page numbers. On touch the button is always shown, as Load more."
         },
         "selectable": {
           "required": false,
@@ -12962,7 +12962,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Set it while an action runs. The dialog cannot be closed until it ends."
+          "description": "Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work."
         },
         "fullscreenMobile": {
           "required": false,
@@ -13134,7 +13134,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Set it while the confirmed action runs. The dialog cannot be closed, cancelled or confirmed again."
+          "description": "Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work."
         },
         "width": {
           "required": false,
@@ -13185,7 +13185,7 @@
         "close": {
           "parameters": [],
           "returns": "void",
-          "description": "Ask the parent to close the dialog through v-model:open. Ignored while loading."
+          "description": "Ask the parent to close the dialog through v-model:open. It works while loading too."
         }
       },
       "keyboard": "Built on J3Dialog: while closed, the dialog adds no tab stop; open it from your own trigger via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening moves focus to the safe action, the first button in the footer, unless an input in the default slot comes before it. Tab and Shift+Tab move between the safe action, the confirm button and Close (and a scrolling body) without leaving the dialog; Enter or Space presses the focused button. The safe action emits cancel and then update:open(false). Escape, a backdrop press and Close only emit update:open(false); persistent ignores Escape and backdrop presses. The confirm button only emits confirm: the parent runs the action, sets loading while it runs, and closes the model once it succeeds. While loading, focus stays where it is, and no key or press cancels, closes or confirms again. Closing returns focus to the element that was focused before opening.",
@@ -13286,7 +13286,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Set it while an action runs. The drawer cannot be closed until it ends."
+          "description": "Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work."
         },
         "selectable": {
           "required": false,
@@ -13329,7 +13329,7 @@
         "close": {
           "parameters": [],
           "returns": "void",
-          "description": "Ask the parent to close the drawer through v-model:open. Ignored while busy."
+          "description": "Ask the parent to close the drawer through v-model:open. It works while busy too."
         }
       },
       "keyboard": "Built on J3Dialog: while closed, the drawer adds no tab stop; open it via v-model:open (the exposed open() and close() methods request a parent-owned update:open change). Opening shows a modal dialog in the top layer, locks background scroll without layout shift, traps Tab and Shift+Tab across all sequential tab stops inside the drawer, and returns focus to the opener on close. The focus trap includes tab stops inside open shadow roots; a closed shadow root cannot be read, so its stops are not counted. Escape gives any topmost open popup first refusal, cancels an active header swipe without closing, and otherwise closes the drawer unless persistent or busy; backdrop presses, header swipes past the threshold, the Close button, slot close callbacks, and native <form method=\"dialog\"> submissions obey the same busy guard. KeepAlive deactivation releases the scroll lock and reactivation resumes while open stays true.",

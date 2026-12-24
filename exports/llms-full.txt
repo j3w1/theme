@@ -3377,7 +3377,7 @@ Import from `@j3w1/ui`.
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `editing` | `boolean` | No | — | Control edit mode from the parent. Left unset, the component keeps its own state. |
-| `name` | `string` | No | — | Name the value submits under in a form. |
+| `name` | `string` | No | — | Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it. |
 | `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -3617,7 +3617,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChoiceItem[]` | No | — | Ordered entries to display. |
 | `options` | `readonly J3ChoiceItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `legend` | `string` | No | — | Visible name of the group. It takes the place of label. |
+| `legend` | `string` | No | — | Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead. |
 | `hint` | `string` | No | — | One line of guidance below the options. Error replaces it. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` | Vertical by default. Choose horizontal for a few short options. |
@@ -5400,7 +5400,7 @@ Import from `@j3w1/ui`.
 | `place` | — | Provide custom place content. |
 | `tabs` | — | Destinations shown in the tab strip. |
 | `agents` | — | Provide custom agents content. |
-| `route` | — | Content for a full-width row below the bar. |
+| `route` | — | Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content. |
 
 ## Tokens
 
@@ -6085,7 +6085,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `number` | No | `1` | Parent value for modelValue. |
 | `pages` | `number` | No | `1` | Available pages or total page count. |
-| `more` | `boolean` | No | `false` | Show one Show more button instead of page numbers. |
+| `more` | `boolean` | No | `false` | Show one Show more button instead of page numbers. On touch the button is always shown, as Load more. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -11607,7 +11607,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Use 400, 560 or 720 px within the available viewport. |
 | `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. The Close button still works. |
-| `busy` | `boolean` | No | `false` | Set it while an action runs. The dialog cannot be closed until it ends. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work. |
 | `fullscreenMobile` | `boolean` | No | `false` | Use the full visible viewport on phones, including for non-form content. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -11762,7 +11762,7 @@ Import from `@j3w1/ui`.
 | `confirm` | `string` | No | — | Label for the confirmation action. |
 | `cancel` | `string` | No | — | Text for the cancellation action. |
 | `danger` | `boolean` | No | `false` | Use the destructive action treatment. |
-| `loading` | `boolean` | No | `false` | Set it while the confirmed action runs. The dialog cannot be closed, cancelled or confirmed again. |
+| `loading` | `boolean` | No | `false` | Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
 | `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. Cancel and Close still work. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -11780,7 +11780,7 @@ Import from `@j3w1/ui`.
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
 | `open` | — | `void` | Ask the parent to open the dialog through v-model:open. |
-| `close` | — | `void` | Ask the parent to close the dialog through v-model:open. Ignored while loading. |
+| `close` | — | `void` | Ask the parent to close the dialog through v-model:open. It works while loading too. |
 
 ## Tokens
 
@@ -11893,7 +11893,7 @@ Import from `@j3w1/ui`.
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
 | `persistent` | `boolean` | No | `false` | Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works. |
-| `busy` | `boolean` | No | `false` | Set it while an action runs. The drawer cannot be closed until it ends. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -11909,7 +11909,7 @@ Import from `@j3w1/ui`.
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
 | `open` | — | `void` | Ask the parent to open the drawer through v-model:open. |
-| `close` | — | `void` | Ask the parent to close the drawer through v-model:open. Ignored while busy. |
+| `close` | — | `void` | Ask the parent to close the drawer through v-model:open. It works while busy too. |
 
 ## Tokens
 

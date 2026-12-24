@@ -72,7 +72,7 @@
       "name": {
         "type": "string",
         "required": false,
-        "description": "Name the value submits under in a form."
+        "description": "Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it."
       },
       "autocomplete": {
         "type": "string",

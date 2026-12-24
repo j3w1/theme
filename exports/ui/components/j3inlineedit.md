@@ -75,7 +75,7 @@ Import from `@j3w1/ui`.
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `editing` | `boolean` | No | — | Control edit mode from the parent. Left unset, the component keeps its own state. |
-| `name` | `string` | No | — | Name the value submits under in a form. |
+| `name` | `string` | No | — | Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it. |
 | `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

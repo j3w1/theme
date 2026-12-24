@@ -95,7 +95,7 @@ Import from `@j3w1/ui`.
 | `place` | — | Provide custom place content. |
 | `tabs` | — | Destinations shown in the tab strip. |
 | `agents` | — | Provide custom agents content. |
-| `route` | — | Content for a full-width row below the bar. |
+| `route` | — | Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content. |
 
 ## Tokens
 

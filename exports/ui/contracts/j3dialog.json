@@ -42,7 +42,7 @@
       "busy": {
         "type": "boolean",
         "required": false,
-        "description": "Set it while an action runs. The dialog cannot be closed until it ends.",
+        "description": "Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work.",
         "default": false
       },
       "fullscreenMobile": {

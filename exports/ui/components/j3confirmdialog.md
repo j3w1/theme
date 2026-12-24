@@ -97,7 +97,7 @@ Import from `@j3w1/ui`.
 | `confirm` | `string` | No | — | Label for the confirmation action. |
 | `cancel` | `string` | No | — | Text for the cancellation action. |
 | `danger` | `boolean` | No | `false` | Use the destructive action treatment. |
-| `loading` | `boolean` | No | `false` | Set it while the confirmed action runs. The dialog cannot be closed, cancelled or confirmed again. |
+| `loading` | `boolean` | No | `false` | Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
 | `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. Cancel and Close still work. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -115,7 +115,7 @@ Import from `@j3w1/ui`.
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
 | `open` | — | `void` | Ask the parent to open the dialog through v-model:open. |
-| `close` | — | `void` | Ask the parent to close the dialog through v-model:open. Ignored while loading. |
+| `close` | — | `void` | Ask the parent to close the dialog through v-model:open. It works while loading too. |
 
 ## Tokens
 

@@ -92,7 +92,7 @@ Import from `@j3w1/ui`.
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
 | `persistent` | `boolean` | No | `false` | Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works. |
-| `busy` | `boolean` | No | `false` | Set it while an action runs. The drawer cannot be closed until it ends. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -108,7 +108,7 @@ Import from `@j3w1/ui`.
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
 | `open` | — | `void` | Ask the parent to open the drawer through v-model:open. |
-| `close` | — | `void` | Ask the parent to close the drawer through v-model:open. Ignored while busy. |
+| `close` | — | `void` | Ask the parent to close the drawer through v-model:open. It works while busy too. |
 
 ## Tokens
 

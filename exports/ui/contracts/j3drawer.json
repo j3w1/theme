@@ -43,7 +43,7 @@
       "busy": {
         "type": "boolean",
         "required": false,
-        "description": "Set it while an action runs. The drawer cannot be closed until it ends.",
+        "description": "Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work.",
         "default": false
       },
       "selectable": {
@@ -87,7 +87,7 @@
       "close": {
         "parameters": [],
         "returns": "void",
-        "description": "Ask the parent to close the drawer through v-model:open. Ignored while busy."
+        "description": "Ask the parent to close the drawer through v-model:open. It works while busy too."
       }
     },
     "tokens": [

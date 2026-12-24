@@ -71,7 +71,7 @@
       },
       "route": {
         "props": [],
-        "description": "Content for a full-width row below the bar."
+        "description": "Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content."
       }
     },
     "events": {},
