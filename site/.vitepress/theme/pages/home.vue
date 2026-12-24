@@ -142,6 +142,8 @@ const workers = ref(4);
 
 .docs-home-starts a {
   justify-self: start;
+  /* The kit pads a link for its reach. The title stays one line high. */
+  margin-block: -0.2em;
   font-weight: 700;
 }
 </style>

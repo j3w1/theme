@@ -912,6 +912,34 @@ test(
 );
 
 test(
+  "Token reference holds every token in the page, and each row works once it is reached",
+  scope(["default", "filtered"], "Every row is in the served HTML. The last row opens its card on keyboard focus, before anything scrolled to it, and the filter works on rows that were never seen."),
+  async ({ page }) => {
+    const html = await (await page.request.get(`${origin}tokens/`)).text();
+    const served = html.match(/<div role="row" class="docs-token"/g)?.length ?? 0;
+    expect(served).toBeGreaterThan(150);
+    await page.goto(`${origin}tokens/`, { waitUntil: "networkidle" });
+    const rows = page.locator(".docs-token:not(.is-head)");
+    await expect(rows).toHaveCount(served);
+
+    const last = rows.last().locator(".docs-token-name");
+    const name = (await last.textContent()).trim();
+    await rows.nth(served - 2).getByRole("button").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(last).toBeFocused();
+    await expect(page.getByRole("dialog", { name: `Token ${name}` })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${origin}tokens/`, { waitUntil: "networkidle" });
+    await page.getByLabel("Filter tokens").fill(name);
+    await expect(rows.first().locator("mark").first()).toBeVisible();
+    await expect(rows.filter({ hasText: name }).first()).toBeVisible();
+    await page.getByLabel("Filter tokens").fill("");
+    await expect(rows).toHaveCount(served);
+  },
+);
+
+test(
   "the article keeps 12 px on its right once, whether or not it scrolls",
   scope(["default"], "Introduction at 1440, 1024 and 412 px, in a short and a very tall window, with a mouse, and at 412 px as a touch phone."),
   async ({ page, browser }) => {

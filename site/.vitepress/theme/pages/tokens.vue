@@ -1,17 +1,30 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { withBase } from "vitepress";
+import { computed, defineAsyncComponent, hydrateOnInteraction, hydrateOnVisible, ref } from "vue";
 import {
-  J3Cluster, J3Code, J3CopyButton, J3EmptyState, J3HoverCard, J3Match, J3ScrollArea, J3SearchField, J3Segmented, J3Select,
+  J3Cluster, J3Code, J3EmptyState, J3ScrollArea, J3SearchField, J3Segmented, J3Select,
 } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 import { matchesAll, searchWords } from "../search";
 import { data as tokens } from "./tokens.data";
 
-/* Every token with a filter. A token's name opens a card with its contrast, its source and the components that use
-   it. */
+/* Every token with a filter. */
 defineProps<{ model: DocPageModel }>();
+
+// All rows are in the page. A row starts when it comes into view or takes the focus.
+const TokenRow = defineAsyncComponent({
+  loader: () => import("../components/TokenRow.vue"),
+  hydrate(hydrate, forEachElement) {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      hydrate();
+    };
+    const stops = [hydrateOnVisible()(start, forEachElement), hydrateOnInteraction("focusin")(start, forEachElement)];
+    return () => stops.forEach((stop) => stop?.());
+  },
+});
 
 const source = ref("Bundle");
 const query = ref("");
@@ -46,33 +59,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
           <div role="row" class="docs-token is-head">
             <span role="columnheader">Token</span><span role="columnheader">Group</span><span role="columnheader">Value</span>
           </div>
-          <div v-for="token in shown" :id="`token${token.name.slice(1)}`" :key="token.name" role="row" class="docs-token">
-            <span role="cell">
-              <J3HoverCard :label="`Token ${token.name}`">
-                <button type="button" class="docs-token-name"><code><J3Match :text="token.name" :query="query" /></code></button>
-                <template #card>
-                  <dl class="docs-token-card">
-                    <dt>Variable</dt><dd><J3CopyButton :value="`var(${token.name})`" :label="`Copy var(${token.name})`" /></dd>
-                    <dt>Value</dt><dd><J3CopyButton :value="token.value" :label="`Copy ${token.value}`" /></dd>
-                    <template v-if="token.ratio"><dt>On black</dt><dd>{{ token.ratio }}:1</dd></template>
-                    <template v-if="token.alias"><dt>Alias</dt><dd><code>{{ token.alias }}</code></dd></template>
-                    <dt>Used by</dt>
-                    <dd>
-                      {{ token.users.length }}<template v-for="(name, index) in token.users.slice(0, 4)" :key="name">
-                        {{ index ? "" : " · " }}<a :href="withBase(`/components/${name.toLowerCase()}/`)">{{ name }}</a>
-                      </template><template v-if="token.users.length > 4"> +{{ token.users.length - 4 }}</template>
-                    </dd>
-                  </dl>
-                </template>
-              </J3HoverCard>
-            </span>
-            <small role="cell"><J3Match :text="token.group" :query="query" /></small>
-            <span role="cell" class="docs-token-value">
-              <i v-if="token.ratio" class="docs-swatch-dot" :style="{ background: `var(${token.name})` }" />
-              <J3Match :text="token.value" :query="query" />
-            </span>
-            <span role="cell"><J3CopyButton :label="`Copy ${token.name}`" :text="token.name" /></span>
-          </div>
+          <TokenRow v-for="token in shown" :key="token.name" :token="token" :query="query" />
         </div>
         <J3EmptyState v-else title="No matching tokens" message="Clear the group or shorten the query." />
       </J3ScrollArea>
@@ -96,7 +83,10 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
 .docs-tokens {
   height: 370px;
 }
+</style>
 
+<!-- Not scoped: the rows are drawn by TokenRow. -->
+<style>
 .docs-token {
   display: grid;
   grid-template-columns: var(--docs-names) var(--docs-groups) minmax(18ch, 1fr) 24px;
@@ -168,7 +158,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   overflow-wrap: anywhere;
 }
 
-.docs-swatch-dot {
+.docs-token-value > i {
   display: inline-block;
   width: 12px;
   height: 12px;
