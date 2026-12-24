@@ -75,7 +75,7 @@ const activeText = computed(() => {
 });
 const activeId = computed(() => {
   const { r, c } = cursor.value;
-  return grid.value?.columns.length && r >= range.value.start && r < range.value.end ? `${id}-${r}-${c}` : undefined;
+  return grid.value?.columns.length && r >= range.value.start && r < range.value.end ? `${id}-r${r}-${c}` : undefined;
 });
 
 const full = ref(false);
@@ -202,7 +202,7 @@ function onContextmenu(event: Event): void {
             <th scope="row">{{ numberText(r + 1) }}</th>
             <td
               v-for="(_, c) in grid.columns"
-              :id="`${id}-${r}-${c}`"
+              :id="`${id}-r${r}-${c}`"
               :key="c"
               role="gridcell"
               :aria-selected="has(r, c)"

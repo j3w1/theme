@@ -33,7 +33,7 @@
     "linux-windows": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "linux-windows-port": "node scripts/ci/shards.mjs \"$GITHUB_JOB\"",
     "pack": "pnpm --filter @j3w1/ui build && REQUIRE_UI_DIST=1 node --test tests/density-default.test.js tests/css-prefix.test.js && pnpm run ui:pack",
-    "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run",
+    "release-dry-run": "node scripts/ci/release-dry-run.mjs --dry-run && pnpm --filter @j3w1/ui build && pnpm run site:build && node scripts/site-check.mjs && node scripts/ci/site-release.mjs --pack && node scripts/ci/site-release.mjs --assemble",
     "select": "node scripts/ci/select.mjs --event \"$GITHUB_EVENT_NAME\" --base \"$BASE\" --head \"$HEAD_SHA\" --ref \"$GITHUB_REF\"",
     "ui-browser": "cp scripts/ci/09-noto-cjk-by-name.conf /etc/fonts/conf.d/ && fetch_font() { timeout -k 10 180 bash -c 'apt-get update && apt-get install -y --no-install-recommends --download-only fonts-noto-cjk'; } && fetch_font || { echo \"::warning::The font download failed or took over 3 minutes; trying once more from archive.ubuntu.com.\"; { grep -rl 'azure\\.archive\\.ubuntu\\.com' /etc/apt || true; } | xargs -r sed -i 's/azure\\.archive\\.ubuntu\\.com/archive.ubuntu.com/g'; fetch_font; } && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk && pnpm run test:browser:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }} && pnpm --filter @j3w1/ui build && pnpm run test:browser:ports",
     "windows-install": "windows-latest: node --test --test-concurrency=1 tests/windows-install.test.js tests/windows-font.test.js tests/windows-compatibility.test.js tests/windows-setup.test.js",
@@ -48,7 +48,15 @@
       ],
       "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
       "gatesRelease": false,
-      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json .cache/packages/site-*.tar.gz --verify-tag --generate-notes"
+    },
+    "deploy": {
+      "events": [
+        "push"
+      ],
+      "condition": "push to refs/tags/v* after release succeeds, unless vars.NPM_PUBLISH_DRY_RUN == 'true'",
+      "gatesRelease": false,
+      "command": "gh release download <every release with a site file>, node scripts/ci/site-release.mjs --assemble --sites .cache/sites, then actions/deploy-pages"
     },
     "telegram-gate": {
       "events": [
