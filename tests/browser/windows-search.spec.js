@@ -21,7 +21,7 @@ const specimen=`<html data-profile="default"><head><style>
  </body></html>`;
 const fill=page=>page.locator('.suggestion, .details, .iconContainer, .title, .secondaryText').evaluateAll(elements=>elements.map(element=>getComputedStyle(element).backgroundColor));
 
-test('Search result fill follows hover and selection without separate child rectangles',verification({component:'list',category:'appearance',states:['default','hover','selected'],variants:[],note:'Generated Search WebView CSS on synthetic markup. Covers hover exit, selection, selected hover and deselection; does not exercise native Search admission or host navigation.'}),async({page})=>{
+test('Search result fill follows hover and selection without separate child rectangles',verification({component:'page',category:'appearance',states:['default','hover','selected'],variants:[],note:'Generated Search WebView CSS on synthetic markup. Covers hover exit, selection, selected hover and deselection; does not exercise native Search admission or host navigation.'}),async({page})=>{
  await page.setContent(specimen);
  const row=page.getByRole('option'),outside=page.getByRole('button',{name:'Outside'});
  await outside.hover();expect(await fill(page)).toEqual(Array(5).fill(color('color.surface.canvas')));
@@ -38,7 +38,7 @@ test('Search result fill follows hover and selection without separate child rect
  await expect(row).toHaveAttribute('aria-selected','false');await expect(row).toHaveAttribute('tabindex','0');
 });
 
-test('Search selection retains the control focus ring and preview retains its container ring',verification({component:'list',category:'keyboard',states:['focus-visible','selected+focus-visible'],variants:[],note:'Synthetic keyboard focus with generated Search CSS. Checks existing focus targets and approved control/container ring mappings; not a native Search keyboard protocol.'}),async({page})=>{
+test('Search selection retains the control focus ring and preview retains its container ring',verification({component:'page',category:'keyboard',states:['focus-visible','selected+focus-visible'],variants:[],note:'Synthetic keyboard focus with generated Search CSS. Checks existing focus targets and approved control/container ring mappings; not a native Search keyboard protocol.'}),async({page})=>{
  await page.setContent(specimen);
  const row=page.getByRole('option');await row.evaluate(element=>element.setAttribute('aria-selected','true'));
  await page.keyboard.press('Tab');await expect(row).toBeFocused();
@@ -54,7 +54,7 @@ test('Search selection retains the control focus ring and preview retains its co
 });
 
 for(const layout of ['outer-container','inner-container','class-selection']) {
- test(`Search selection frame owns the whole result in ${layout}`,verification({component:'list',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Generated CSS on synthetic nested Search markup, including the documented leftPill state. Checks full-row fill, a single reserved frame, selected hover, focus, hover exit and deselection. Native host appearance remains a separate acceptance check.'}),async({page})=>{
+ test(`Search selection frame owns the whole result in ${layout}`,verification({component:'page',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Generated CSS on synthetic nested Search markup, including the documented leftPill state. Checks full-row fill, a single reserved frame, selected hover, focus, hover exit and deselection. Native host appearance remains a separate acceptance check.'}),async({page})=>{
   const outer=layout==='inner-container'?'suggestion':'suggContainer';
   const inner=layout==='inner-container'?'suggContainer':'suggestion';
   const markup=`<html data-profile="default"><head><style>
@@ -93,7 +93,7 @@ for(const layout of ['outer-container','inner-container','class-selection']) {
 }
 
 
-test('Search nested paint layers follow their result state',verification({component:'list',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Synthetic intermediate paint layers reproduce a selected frame whose interior keeps the host background. Checks emitted CSS through hover exit, selection and ARIA deselection; native Search remains separately verified.'}),async({page})=>{
+test('Search nested paint layers follow their result state',verification({component:'page',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Synthetic intermediate paint layers reproduce a selected frame whose interior keeps the host background. Checks emitted CSS through hover exit, selection and ARIA deselection; native Search remains separately verified.'}),async({page})=>{
  await page.setContent(
   '<html><head><style>.suggestion{width:300px;padding:8px;box-sizing:border-box}.hostPaintLayer{display:flex;background:GrayText}.details{flex:1}.iconContainer{padding:8px}</style><style>'+css+'</style></head><body><div class="suggestion leftPill" role="option" aria-selected="false" tabindex="0"><div class="hostPaintLayer"><div class="iconContainer">Icon</div><div class="hostPaintLayer details"><div class="title">Sample application</div><div class="secondaryText">Application</div></div></div></div><button>Outside</button></body></html>'
  );
@@ -112,7 +112,7 @@ test('Search nested paint layers follow their result state',verification({compon
 });
 
 
-for(const direction of ['ltr','rtl'])test('Search result frame stays inside a clipped host column in '+direction,verification({component:'list',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Synthetic native content-box sizing with a clipped, width-constrained result column. Verifies physical frame edges remain visible, row width and height stay stable across state changes, and unrelated controls retain host sizing. Does not certify native Search layout.'}),async({page})=>{
+for(const direction of ['ltr','rtl'])test('Search result frame stays inside a clipped host column in '+direction,verification({component:'page',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Synthetic native content-box sizing with a clipped, width-constrained result column. Verifies physical frame edges remain visible, row width and height stay stable across state changes, and unrelated controls retain host sizing. Does not certify native Search layout.'}),async({page})=>{
  await page.setContent('<html dir="'+direction+'"><head><style>#column{width:280px;max-width:100%;overflow:hidden}.suggestion{width:100%;display:flex;padding:12px;box-sizing:content-box}.details{flex:1;min-width:0}.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iconContainer{padding:8px}.nativeControl{box-sizing:content-box}</style><style>'+css+'</style></head><body><div id="column"><div class="suggestion leftPill" role="option" aria-selected="false" tabindex="0"><div class="iconContainer">Icon</div><div class="details"><div class="title">A long result title that must stay inside the host column</div><div class="secondaryText">Application</div></div></div></div><button class="nativeControl">Outside</button></body></html>');
  const row=page.getByRole('option'),outside=page.getByRole('button',{name:'Outside'});
  await outside.hover();const before=await row.boundingBox();
@@ -138,7 +138,7 @@ for(const direction of ['ltr','rtl'])test('Search result frame stays inside a cl
 // Reconstructed host geometry: the pinned Search package places a 100%-wide
 // inner layer one pixel toward the trailing edge. Its inherited opaque fill
 // can cover the row frame even when the outer border box fits its column.
-for(const direction of ['ltr','rtl'])test('Search nested host layer leaves the trailing frame painted in '+direction,verification({component:'list',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Reconstructed pinned Search geometry, not vendor CSS: a nested full-width layer with a one-pixel directional margin and visible overflow. Checks trailing border paint ownership, stable row bounds, fill, hover exit, deselection and forced colors. Native Search readback remains separate.'}),async({page})=>{
+for(const direction of ['ltr','rtl'])test('Search nested host layer leaves the trailing frame painted in '+direction,verification({component:'page',category:'appearance',states:['default','hover','selected','selected+focus-visible'],variants:[],note:'Reconstructed pinned Search geometry, not vendor CSS: a nested full-width layer with a one-pixel directional margin and visible overflow. Checks trailing border paint ownership, stable row bounds, fill, hover exit, deselection and forced colors. Native Search readback remains separate.'}),async({page})=>{
  await page.setContent('<html><head><style>#column{width:280px;max-width:100%;overflow:hidden}.suggestion{position:relative;height:56px;box-sizing:border-box;overflow:visible}.suggContainer{width:100%;height:100%}.suggDetailsContainer{position:relative;width:100%;height:100%;display:flex;align-items:center;box-sizing:border-box}.details{flex:1;min-width:0}.iconContainer{padding:8px}body[dir="ltr"] .suggContainer{margin-left:1px}body[dir="rtl"] .suggContainer{margin-right:1px}.nativeControl{margin-inline-start:1px}</style><style>'+css+'</style></head><body dir="'+direction+'"><div id="column"><div class="suggestion leftPill" role="option" aria-selected="false" tabindex="0"><div class="suggContainer"><div class="suggDetailsContainer"><div class="iconContainer">Icon</div><div class="details"><div class="title">Sample application</div><div class="secondaryText">Application</div></div></div></div></div></div><button class="nativeControl">Outside</button></body></html>');
  const row=page.getByRole('option'),outside=page.getByRole('button',{name:'Outside'});
  await outside.hover();const before=await row.boundingBox();

@@ -23,14 +23,23 @@ test("the browser query projection returns the same documented results", () => {
 });
 
 test("semantic queries require one documented edge and preserve eligibility", () => {
-  const results = queryUsage(index, { surface: "color.surface.input", query: "border control" });
+  const results = queryUsage(index, { surface: "color.surface.input", query: "--color-border-control" });
   assert.deepEqual(results.map((t) => t.path), ["color.border.control"]);
   assert.equal(results[0].eligibility.action, "use");
-  assert.equal(queryUsage(index, { surface: "color.surface.input", component: "button" }).length, 0);
+  assert.equal(queryUsage(index, { surface: "color.surface.input", query: "--color-border-divider" }).length, 0);
   assert.equal(queryUsage(index, { profile: "extended", eligible: true }).length, 0);
   assert.ok(queryUsage(index, { query: "#e53935" }).length > 1);
   assert.equal(queryUsage(index, { query: "--color-border-control" })[0].path, "color.border.control");
   assert.ok(!queryUsage(index, { query: "input boundary" }).some((t) => t.path === "color.border.divider"));
+});
+
+test("usage facets must match on the same edge, not across two edges of one token", () => {
+  const edge = (part, state) => ({ component: "field", part, state, variant: null, surface: "color.surface.input" });
+  const token = { path: "color.border.control", group: "border", variable: "--color-border-control", css: "#000000", description: "", status: "approved", eligibility: { action: "use" }, uses: [edge("border", "default"), edge("fill", "disabled")] };
+  const fixture = { profiles: { default: { tokens: { [token.path]: token } } } };
+  assert.equal(queryUsage(fixture, { component: "field", part: "border", state: "default" }).length, 1);
+  assert.equal(queryUsage(fixture, { component: "field", part: "fill", state: "disabled" }).length, 1);
+  assert.equal(queryUsage(fixture, { component: "field", part: "border", state: "disabled" }).length, 0);
 });
 
 test("a controlled mapping change updates reverse usage without merging equal values", () => {
