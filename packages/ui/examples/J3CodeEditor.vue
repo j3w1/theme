@@ -21,7 +21,7 @@ const markers: J3CodeEditorMarkers = {
 </script>
 
 <template>
-  <J3Stack :gap="12">
+  <J3Stack>
     <J3Tabs v-model="file" label="Open files" :items="['clamp.ts', 'tokens.css']" />
     <J3CodeEditor
       v-if="file === 'clamp.ts'"

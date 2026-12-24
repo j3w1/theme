@@ -100,9 +100,10 @@ pop-ups opened once:
   are light (#f4eeee family). Rows follow each other when they overlap horizontally by at least 50 % and the
   gap is no taller than the line.
 - **Windows:** light text is at most 35 % of the visible characters in any 240 × 240 px window, stepped on a
-  40 px grid, counting only windows with at least 40 characters. Headings (h1–h6), example captions and named
-  emphasis (sidebar group heads, the one name per row, focused, hovered or selected demo items, type
-  specimens) count in a window's total but not in its light share; the row rule still counts them. Money
+  40 px grid, counting only windows with at least 40 characters. Headings (h1–h6, and the title a component or
+  a shown document draws for itself), example captions and named emphasis (sidebar group heads, the one name
+  per row, a terminal's command, path, progress label and bold text, focused, hovered or selected demo items,
+  type specimens) count in a window's total but not in its light share; the row rule still counts them. Money
   counts like a name; other value columns rest rose; a single stat or total stays light.
 - In lists, menus, nav and tables items rest in rose. Repeated controls side by side rest in rose with quiet
   frames; at most one light item per group at rest. Page-head chips have no exemption. Pure white appears only

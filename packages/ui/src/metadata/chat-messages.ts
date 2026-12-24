@@ -219,7 +219,7 @@ export interface J3MessageListProps {
   height?: number;
   /** Accessible name for the scroll region and conversation log. */
   label?: string;
-  /** Enables per-message J3Checkbox selection. */
+  /** Enables per-message J3Checkbox selection. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. */
   selection?: boolean;
   /** Selected message ids when selection is enabled (v-model:selected). */
   selected?: readonly J3MessageId[];

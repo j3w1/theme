@@ -134,6 +134,21 @@ workflow repeats the allowances and ledger checks before publication:
   (`#368`, core mockup suite + page compare vs v1.38) has passed on the
   release-candidate build.
 
+Start the job on the release candidate with
+`gh workflow run rc-site-quality.yml --repo j3w1/theme --ref v5`. The workflow
+is not on `main`; GitHub registered it from its first pull request run and
+accepted a dispatch by branch (run 50964594635). If GitHub ever answers that
+the workflow was not found, register it on `main` with a placeholder, as
+`parity.yml` does.
+
+The RC workflow uploads candidate page images, diffs, and reports. The v1.38
+half of each pair is private and stays out of this public repository, so a
+paired set comes from a private run. The summary lists, per check, the routes
+where it found nothing to test (`notExercised`); read it before sign-off. In a
+private run, use `--private-images` with an output directory under the task's
+private evidence path to save paired captures for review. The runner refuses
+to combine that flag with `--upload-dir`.
+
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
 - **Description:** `Compact black-and-red UI kit for Vue 3.5: @j3w1/ui components, design tokens and app themes, with docs built for AI agents.`

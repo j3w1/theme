@@ -184,6 +184,11 @@ createApp({
             state: "held",
           }),
           h(J3Composer, {
+            id: "cmp-draft",
+            modelValue: "Draft reply",
+            state: "draft",
+          }),
+          h(J3Composer, {
             id: "cmp-overflow",
             emoji: true,
             modelValue: longDraft.value,

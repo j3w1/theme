@@ -52,13 +52,15 @@ export const CONTROLS = [
 ];
 
 // Active v5 browser specs: the @j3w1/ui Playwright suite plus the two
-// site-independent Windows port browser specs and the site speed spec.
+// site-independent Windows port browser specs and the specs of the docs site.
 const ACTIVE_BROWSER_SPECS = [
   "packages/ui/tests/browser/ui.spec.mjs",
   "tests/browser/windows-markdown.spec.js",
   "tests/browser/windows-search.spec.js",
   "tests/browser/site-speed.spec.js",
   "tests/browser/docs-shell.spec.js",
+  "tests/browser/site-links.spec.js",
+  "tests/browser/rc-site-quality.spec.js",
 ];
 
 // Which active v5 browser specs import each file, directly or transitively.
