@@ -1902,9 +1902,10 @@ test("the frame file refuses an entry without its facts, outside the top bar, or
     [[], /non-empty/], [{}, /non-empty/], [[noCause], /exactly id, cause/], [[{ ...frameEntry(), note: "x" }], /exactly id, cause/],
     [[frameEntry({ cause: " " })], /requires a cause/], [[frameEntry({ ruling: "yes" })], /A-number/],
     [[frameEntry({ removalTrigger: "5.0.0 is dated" })], /removalTrigger/], [[frameEntry({ profiles: {} })], /name its profiles/],
-    [[frameEntry(profiles({}, "w413-dpr1-s1"))], /valid matrix profile/], [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
+    [[frameEntry(profiles({}, "w413-dpr1-s1"))], /not one the page compare takes/],
+    ...["w1600-dpr1-s1", "w412-touch-dpr1-s1", "w1440-dpr2-s1", "w1440-dpr1-s2"].map((name) => [[frameEntry(profiles({}, name))], /not one the page compare takes/]), [[frameEntry(profiles({ note: "x" }))], /exactly rect/],
     [[frameEntry(profiles({ rect: [2, 1, 0, 2] }))], /whole px/], [[frameEntry(profiles({ rect: [2, 1.5, 2, 2] }))], /whole px/],
-    [[frameEntry(profiles({ rect: [2, 41, 2, 2] }))], /inside the top bar/], [[frameEntry(profiles({ rect: [411, 1, 2, 2] }))], /inside the top bar/],
+    [[frameEntry(profiles({ rect: [2, 39, 2, 2] }))], /inside the top bar/], [[frameEntry(profiles({ rect: [411, 1, 2, 2] }))], /inside the top bar/],
     [[frameEntry(profiles({ changed: 5 }))], /does not fit/], [[frameEntry(profiles({ changed: 0 }))], /does not fit/],
     [[frameEntry(profiles({ kitSha256: "b" }))], /64-hex/],
     [[frameEntry(), frameEntry()], /duplicate id/], [[frameEntry(), frameEntry({ id: "key", ...profiles({ rect: [3, 2, 4, 4] }) })], /overlap at w412/],
@@ -1978,5 +1979,6 @@ test("a frame rectangle comes off only on an exact match, and one that does not 
   const stale = judged(takeOffFrame(old, old, exact, profile).checks);
   assert.equal(stale.pass, false);
   assert.equal(stale.status, "FAIL");
+  assert.match(formatPageCheckMarkdown({ ok: false, mode: "page", route: "/introduction/", pageCompare: stale }), /\| page \| w412-dpr1-s1 \|.*\| FAIL \(top bar\) \|/);
   assert.match(stale.problems.join(), /"mark" does not match at w412-dpr1-s1 \[2, 1, 2, 2\]: found 0 changed px/);
 });

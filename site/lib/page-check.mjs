@@ -730,7 +730,7 @@ export function validatePageAllowList(allow, { states = ["page"], file = "<allow
 }
 
 // The docs top bar, in CSS px. A frame entry may name a place inside it only.
-const TOP_BAR_HEIGHT = 42;
+const TOP_BAR_HEIGHT = 40;
 const FRAME_KEYS = ["id", "cause", "ruling", "removalTrigger", "profiles"];
 const FRAME_PIN_KEYS = ["rect", "changed", "v138Sha256", "kitSha256"];
 const sameKeys = (value, keys) => isPlainObject(value) && isDeepStrictEqual(Object.keys(value).sort(), [...keys].sort());
@@ -761,14 +761,17 @@ export function validateFrameList(frame, { file = "<frame>" } = {}) {
     if (!isPlainObject(profiles) || !Object.keys(profiles).length) fail(`"${id}" must name its profiles`);
     for (const [name, pin] of Object.entries(profiles)) {
       const profile = parseProfileKey(name);
-      if (!profile) fail(`"${id}" profile "${name}" is not a valid matrix profile`);
+      // Only these pictures are taken for every page, so only they can show that an entry went stale.
+      if (!profile || !DEFAULT_WIDTHS.includes(profile.width) || profile.touch || profile.dpr !== 1 || profile.scale !== 1) {
+        fail(`"${id}" profile "${name}" is not one the page compare takes`);
+      }
       if (!sameKeys(pin, FRAME_PIN_KEYS)) fail(`"${id}" ${name} must hold exactly ${FRAME_PIN_KEYS.join(", ")}`);
       const { rect, changed, v138Sha256, kitSha256 } = pin;
       if (!Array.isArray(rect) || rect.length !== 4 || !rect.every((n) => Number.isInteger(n) && n >= 0) || !rect[2] || !rect[3]) {
         fail(`"${id}" ${name} rect must be [x, y, width, height] in whole px`);
       }
       const [x, y, width, height] = rect;
-      if (x + width > profile.width * profile.dpr || y + height > TOP_BAR_HEIGHT * profile.dpr) {
+      if (x + width > profile.width || y + height > TOP_BAR_HEIGHT) {
         fail(`"${id}" ${name} rect must lie inside the top bar`);
       }
       if (!Number.isInteger(changed) || changed < 1 || changed > width * height) fail(`"${id}" ${name} changed does not fit its rect`);
@@ -1081,7 +1084,8 @@ export function formatPageCheckMarkdown(report) {
           const pName = c.profile ? profileName(c.profile) : "–";
           const vals = c.error ? "–" : c.differences?.length ? `${c.differences.length} differ` : "equal";
           const px = c.error ? "–" : `${c.pixels?.changed ?? 0} changed`;
-          lines.push(`| ${c.state} | ${pName} | ${vals} | ${px} | ${c.status ?? (c.pass ? "pass" : "FAIL")} |`);
+          const status = c.frame?.some(({ removed }) => !removed) ? "FAIL (top bar)" : c.status ?? (c.pass ? "pass" : "FAIL");
+          lines.push(`| ${c.state} | ${pName} | ${vals} | ${px} | ${status} |`);
         }
         lines.push("");
         const taken = report.pageCompare.captures.filter((c) => c.frame?.some(({ removed }) => removed));

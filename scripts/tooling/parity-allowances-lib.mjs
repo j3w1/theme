@@ -357,7 +357,13 @@ const FRAME_ID = "docs-page-frame";
 /** The accepted differences of the docs pages' top bar (A396), as entries of the same shape. */
 function frameEntries(file, root) {
   const fileRel = inside(file, root) ? path.relative(root, file) : file;
-  return validateFrameList(JSON.parse(readFileSync(file, "utf8")), { file: fileRel }).map((entry) => {
+  let list;
+  try {
+    list = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`Cannot read ${fileRel}: ${error.message}`);
+  }
+  return validateFrameList(list, { file: fileRel }).map((entry) => {
     const pins = Object.keys(entry.profiles).sort().map((profile) => {
       const { rect, changed, v138Sha256, kitSha256 } = entry.profiles[profile];
       const size = `${rect[2]}x${rect[3]}`;
@@ -860,6 +866,7 @@ export async function runAllowances({
   checkIssueState = defaultCheckIssueState,
   version = readUiVersion(),
   root = repoRoot,
+  frameFile = undefined,
 } = {}) {
   if (imagesOut && !evidence) {
     throw new Refusal("--images-out requires --evidence <dir>");
@@ -871,7 +878,7 @@ export async function runAllowances({
       throw new Refusal(`--images-out ${resolvedImages} must be outside exports/ (no PNGs in exports/)`);
     }
   }
-  const collected = await collectAllowances({ dir, root });
+  const collected = await collectAllowances({ dir, root, frameFile });
   const { filesChecked, entries, schemaErrors, commentOnlyErrors } = collected;
   const permanentEntries = entries.filter(e => e.removalTrigger === "permanent");
   const temporaryEntries = entries.filter(e => typeof e.removalTrigger === "number");
