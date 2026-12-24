@@ -317,7 +317,9 @@
     "J3ConfirmDialog": {
       "cancel": "Text for the cancellation action.",
       "confirm": "Label for the confirmation action.",
-      "danger": "Use the destructive action treatment."
+      "danger": "Use the destructive action treatment.",
+      "loading": null,
+      "persistent": null
     },
     "J3CopyButton": {
       "@copy": "Emits the copied value.",

@@ -180,5 +180,9 @@
   }
   @media (forced-colors: active) {
     .j3-amount-field > .j3-amount-field-box:has(> .j3-amount-field-input:focus) { border-color: Highlight; }
+    /* The system's disabled colour replaces the fade, as in J3Select. */
+    .j3-amount-field--disabled { opacity: 1; }
+    .j3-amount-field--disabled > .j3-amount-field-box { border-color: GrayText; }
+    .j3-amount-field--disabled :is(.j3-amount-field-label, .j3-amount-field-sym, .j3-amount-field-input, .j3-amount-field-cur-fixed, .j3-amount-field-hint) { color: GrayText; }
   }
 }
