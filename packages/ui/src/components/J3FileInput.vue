@@ -4,6 +4,7 @@ import { useSelectable } from "../config";
 import { fileInputDefaults, type J3FileInputProps, type J3FileInputEvents } from "../metadata/file-input";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
 import { useFieldsetDisabled } from "../primitives/field";
+import { numberText } from "../primitives/number";
 import J3Button from "./J3Button.vue";
 import J3Icon from "./J3Icon.vue";
 import FileName from "./FileName.vue";
@@ -64,7 +65,7 @@ watch(locked, () => { over.value = false; });
 const drag = computed(() => !locked.value && (over.value || props.dragging));
 const problems = ref<string[]>([]);
 const formats = computed(() => (props.accept ?? "").split(",").map(s => s.trim()).filter(Boolean));
-const count = computed(() => props.maxFiles != null ? `${props.maxFiles.toLocaleString("en-US")} file${props.maxFiles === 1 ? "" : "s"}` : "");
+const count = computed(() => props.maxFiles != null ? `${numberText(props.maxFiles)} file${props.maxFiles === 1 ? "" : "s"}` : "");
 
 // v1.38 actionContent (A4/A5). Fit the artwork to the box with space for the 1.5 px non-scaling stroke.
 function vFitUpload(holder: HTMLElement) {
@@ -77,8 +78,8 @@ function vFitUpload(holder: HTMLElement) {
 
 function size(bytes: number) {
   if (bytes < 1024) return bytes + " B";
-  if (bytes >= 1048576) return (Math.round(bytes / 104857.6) / 10).toLocaleString("en-US") + " MB";
-  return (bytes < 10240 ? Math.round(bytes / 102.4) / 10 : Math.ceil(bytes / 1024)).toLocaleString("en-US") + " KB";
+  if (bytes >= 1048576) return numberText(Math.round(bytes / 104857.6) / 10) + " MB";
+  return numberText(bytes < 10240 ? Math.round(bytes / 102.4) / 10 : Math.ceil(bytes / 1024)) + " KB";
 }
 const hintText = computed(() => props.hint || [
   formats.value.map(s => s.replace(/^\./, "").replace(/\/\*$/, "").toUpperCase()).join(" "),

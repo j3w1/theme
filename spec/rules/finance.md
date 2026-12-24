@@ -3,9 +3,10 @@
 ## finance.money
 
 **Rule:** J3Money comes in four sizes: row 12 px / 16 px, list 14/18, card 20/24, hero 32/36 (hero tracking
-−0.02em), all 700 with tabular figures. One number format for money and charts in every locale: 1,234,567.89
-(comma thousands, no spaces inside a number), 2.40%, a real minus (−); units keep one space (12 kg, 3.2 MB).
-Counts and numbers in other text follow the provider's locale. Movements carry sign + colour (+$1,240.00
+−0.02em), all 700 with tabular figures. One number format everywhere and in every locale, for money, charts,
+counts, inputs and numbers in text: 1,234,567.89 (comma thousands, no spaces inside a number), 2.40%, a real
+minus (−); units keep one space (12 kg, 3.2 MB). The provider's locale changes dates, times and sorting, not
+numbers. Movements carry sign + colour (+$1,240.00
 green, −$318.50 red, $0.00 neutral, sign before the symbol, no arrow); balances and plain totals stay neutral
 without a plus, while net totals of movements (a J3Ledger day, J3CashFlow, a J3PnLCalendar month) and the
 amount left in J3Budget carry sign and colour; changes over time carry arrow + colour with unsigned numbers

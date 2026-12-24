@@ -24,7 +24,7 @@ export interface J3MenuItem {
   checked?: boolean;
   /** Shows the trailing submenu chevron and sets aria-haspopup="menu". */
   submenu?: boolean;
-  /** Optional trailing count formatted in the provider locale. */
+  /** Optional trailing count, written as 1,200 in every locale. */
   count?: number;
 }
 

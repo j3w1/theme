@@ -13,7 +13,7 @@ import {
   watch,
   type ComponentPublicInstance,
 } from "vue";
-import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { selectionKey, useSelectable } from "../config";
 import {
   messageListDefaults,
   type J3MessageId,
@@ -64,7 +64,6 @@ const emit = defineEmits<J3MessageListEvents>();
 defineSlots<J3MessageListSlots>();
 const slots = useSlots();
 const hasCustomMessageSlot = () => Boolean(slots.message);
-const config = useJ3Config();
 const instance = getCurrentInstance();
 const zoomTracker = createZoomListenerTracker();
 const selectable = useSelectable("content", () => props.selectable);
@@ -1510,7 +1509,7 @@ watch(
   { flush: "pre" },
 );
 
-const unreadDividerText = computed(() => unreadText(props.unreadCount, config.value.locale));
+const unreadDividerText = computed(() => unreadText(props.unreadCount));
 const showJumpButton = computed(() => below.value || (props.unreadCount ?? 0) > 0);
 const latestAriaLabel = computed(() =>
   "Jump to latest" + ((props.unreadCount ?? 0) > 0 ? ` · ${unreadDividerText.value}` : ""),
