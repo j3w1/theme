@@ -209,7 +209,7 @@ test("Tab, Enter and Space copy the exact text and leave the button focused", ve
     await page.keyboard.up(key);
     await expect(status).toHaveText("Copied");
     await expect(button.locator("svg")).toHaveCSS("color", green);
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(variant === "icon" ? "var(--color-action-bg)" : "# Page");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(variant === "icon" ? "var(--color-v5-primary)" : "# Page");
     await expect(button.locator("svg")).toHaveCSS("color", heading);
     await expect(button).toBeFocused();
     await page.keyboard.press("Tab");

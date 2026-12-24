@@ -352,7 +352,7 @@ body {
   gap: var(--v5-size-space-6);
   max-width: var(--v5-type-measure);
   margin: 0;
-  padding-inline-start: 24px;
+  padding-inline-start: var(--v5-size-space-24);
 }
 
 /* The article's prose spacing would add to the list's own gap. */
