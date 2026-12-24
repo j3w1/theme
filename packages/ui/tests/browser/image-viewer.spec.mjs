@@ -83,6 +83,16 @@ test("J3ImageViewer draws the v1.38 gallery on v5 roles, with hover and keyboard
   await page.keyboard.press("Shift+Tab");
   await expect(stage).toBeFocused();
   expect(await css(stage, "outline-style", "outline-width", "outline-color", "outline-offset")).toEqual(["solid", "1px", V5.focus, "2px"]);
+
+  // Pressed with no pointer over it, an icon-only tool keeps no fill (J3IconButton); a text tool takes the select fill.
+  const zoomIn = tool(page, "Zoom in");
+  await page.mouse.move(2, 2);
+  await zoomIn.focus();
+  await page.keyboard.down("Space");
+  expect(await zoomIn.evaluate((el) => el.matches(":active"))).toBe(true);
+  await expect(zoomIn).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.keyboard.up("Space");
+  await expect(zoomValue(page)).toHaveText("150%");
 });
 
 test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in the minimap", verification({
@@ -263,6 +273,14 @@ test("J3Lightbox is a modal: focus, arrows, zoom, Escape and its round steps", v
 
   const next = dialog.locator(".j3-lightbox-step--next");
   expect(await css(next, "width", "height", "border-top-color", "border-top-left-radius", "background-color")).toEqual(["24px", "24px", V5.line, "50%", V5.canvas]);
+  // A held Space keeps the round fill; leaving the button drops the press.
+  await next.focus();
+  await page.keyboard.down("Space");
+  expect(await next.evaluate((el) => el.matches(":active"))).toBe(true);
+  await expect(next).toHaveCSS("background-color", V5.canvas);
+  await view.focus();
+  await page.keyboard.up("Space");
+  await expect(caption).toHaveText(/2 \/ 3 · Fit$/);
   await next.hover();
   await expect(next).toHaveCSS("background-color", V5.hover);
   await expect(next).toHaveCSS("color", V5.heading);
