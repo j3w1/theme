@@ -13,7 +13,8 @@
     "props": {
       "legend": {
         "type": "string",
-        "required": true
+        "required": true,
+        "description": "Text that names the group of fields."
       },
       "disabled": {
         "type": "boolean",

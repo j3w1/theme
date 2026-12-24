@@ -137,7 +137,3 @@ Import from `@j3w1/ui`.
 - [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
-
-## Change note
-
-Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.

@@ -28,7 +28,8 @@
       },
       "origin": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip."
       },
       "disabled": {
         "type": "boolean",
@@ -65,15 +66,18 @@
       },
       "editing": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Control edit mode from the parent. Left unset, the component keeps its own state."
       },
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it."
       },
       "autocomplete": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Autofill hint for the browser, such as username or off."
       },
       "selectable": {
         "type": "boolean | \"all\"",
@@ -92,7 +96,8 @@
       "update:editing": {
         "payload": [
           "editing: boolean"
-        ]
+        ],
+        "description": "Write the new value to editing."
       },
       "save": {
         "payload": [

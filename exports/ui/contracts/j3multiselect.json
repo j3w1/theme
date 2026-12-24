@@ -160,7 +160,7 @@
       "j3checkbox",
       "j3radiogroup"
     ],
-    "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+    "change": null,
     "a11y": {
       "keys": [
         [
@@ -176,7 +176,9 @@
           "Close and return to the trigger."
         ]
       ],
-      "notes": []
+      "notes": [
+        "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
+      ]
     },
     "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
     "keyboard": "Tab reaches the trigger and the remove buttons. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. Enter and Space toggle the focused row and leave the list open. Without search, type-ahead moves focus by prefix. Repeat an initial to cycle through matches. With search, other printable keys move from a focused option to the filter and edit it. In the filter, Down focuses the first enabled match and Enter toggles it. Escape returns focus to the trigger. In the filter of the phone sheet, Escape clears typed text first, and with the filter empty it closes the list.",

@@ -44,7 +44,8 @@
       },
       "min": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Smallest column width in pixels. The grid then fits as many equal columns as it can."
       }
     },
     "slots": {

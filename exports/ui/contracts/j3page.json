@@ -29,6 +29,7 @@
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Add the class j3-page--compact for your own styles. The page looks the same without them.",
         "default": false
       },
       "height": {

@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | — | — |
+| `default` | — | Replace the title text. It stays inside the heading. |
 | `actions` | — | Provide custom actions content. |
 | `leading` | — | Provide custom leading content. |
 

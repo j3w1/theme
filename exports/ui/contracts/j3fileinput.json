@@ -79,11 +79,12 @@
       "progress": {
         "type": "readonly number[]",
         "required": false,
-        "description": "Current completion value."
+        "description": "Upload progress of each file in percent, in the order of the files."
       },
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Show one Choose file button with the file name beside it, without the drop area and the file list.",
         "default": false
       },
       "selectable": {
@@ -103,7 +104,8 @@
       "reject": {
         "payload": [
           "file: File"
-        ]
+        ],
+        "description": "Emits each file that was refused."
       },
       "remove": {
         "payload": [

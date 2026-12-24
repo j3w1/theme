@@ -592,6 +592,28 @@ test("An app's aria-disabled gives J3Button the disabled look and no activation,
   }
 });
 
+test("J3Button draws a platform mark before its label and keeps the button's own look", verification({
+  component: "j3button", category: "rendering",
+  states: ["default"], variants: ["mark"],
+  note: "Chromium at rest: the mark, then the text, on one line inside the label; height, fill, frame and label colour equal the same button without a mark. Hover and press share that button's rules and are not repeated.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const [plain, marked] = [root.locator("#mark-none"), root.locator("#mark-text")];
+  const label = marked.locator(".j3-button-label");
+  const { mark, text } = await label.evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.setStartAfter(el.firstElementChild);
+    return { mark: el.firstElementChild.getBoundingClientRect().toJSON(), text: range.getBoundingClientRect().toJSON() };
+  });
+  expect(mark.width).toBeGreaterThan(0);
+  expect(mark.right).toBeLessThanOrEqual(text.left);
+  expect(Math.abs((mark.top + mark.bottom) / 2 - (text.top + text.bottom) / 2)).toBeLessThanOrEqual(1);
+  const look = el => { const { height, color, backgroundColor, borderTopColor, fontWeight } = getComputedStyle(el); return { height, color, backgroundColor, borderTopColor, fontWeight }; };
+  expect(await marked.evaluate(look)).toEqual(await plain.evaluate(look));
+  await expect(marked).toHaveAccessibleName(/Send to North$/);
+});
+
 test("A drag across a J3Button does not select its label unless selectable is set", verification({
   component: "j3button", category: "rendering",
   states: ["default"], variants: ["selectable"],
