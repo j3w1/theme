@@ -1230,3 +1230,46 @@ test.describe("touch under reduced motion", () => {
     }
   });
 });
+
+for (const touchscreen of [false, true]) {
+  test.describe(touchscreen ? "docs specimen, touch" : "docs specimen, mouse", () => {
+    test.use(touchscreen ? { hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } } : { viewport: { width: 1280, height: 800 } });
+    test("An open panel is drawn in place in the docs' specimen mode", verification({
+      component: "j3popover", category: "rendering",
+      states: ["open-trigger", "closed-trigger"], variants: [touchscreen ? "phone-412" : "desktop-1280"],
+      note: "Chromium: J3Popover, J3Menu, J3Select, J3Multiselect, J3DatePicker and J3TimePicker inside j3-specimen, from the server HTML and after hydration. Each panel is in the page flow under its trigger, inside its box; nothing is in the top layer, focus stays where it was, and a popover that is not open stays closed.",
+    }), async ({ page }) => {
+      const problems = [];
+      page.on("pageerror", error => problems.push(error.message));
+      page.on("console", message => { if (/hydration|mismatch/i.test(message.text())) problems.push(message.text()); });
+      await page.goto("/tests/browser/harness.html");
+      await page.evaluate(() => import("/tests/browser/popover-specimen.ts").then(() => undefined));
+      await page.locator("#before").focus();
+      const measure = () => page.evaluate(() => ({
+        top: document.querySelectorAll(":popover-open, dialog[open]").length,
+        focus: document.activeElement?.id,
+        closed: document.querySelectorAll("#in-closed .j3-popover-panel").length,
+        boxes: [...document.querySelectorAll("#popover-specimen [id^=in-]:not(#in-closed)")].map(el => {
+          const panel = el.querySelector(".j3-popover-panel");
+          const trigger = el.querySelector(".j3-popover-trigger > *");
+          if (!panel || !trigger) return { id: el.id, missing: true };
+          const [box, p, t] = [el, panel, trigger].map(node => node.getBoundingClientRect());
+          return {
+            id: el.id, position: getComputedStyle(panel).position, drawn: p.width > 0 && p.height > 0,
+            under: p.top >= t.bottom - 1.5, inside: p.bottom <= box.bottom + 0.5 && p.right <= box.right + 0.5,
+          };
+        }),
+      }));
+      const expected = {
+        top: 0, focus: "before", closed: 0,
+        boxes: ["in-popover", "in-menu", "in-select", "in-multiselect", "in-date", "in-time"]
+          .map(id => ({ id, position: "relative", drawn: true, under: true, inside: true })),
+      };
+      expect(await measure()).toEqual(expected);
+      await page.evaluate(() => window.hydrateSpecimen());
+      await settle(page);
+      expect(await measure()).toEqual(expected);
+      expect(problems).toEqual([]);
+    });
+  });
+}
