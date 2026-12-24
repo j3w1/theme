@@ -13,38 +13,46 @@
     "props": {
       "modelValue": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "suggestions": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Optional list of strings. Type to filter or press Down to browse suggestions. Enter picks the current item."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "name": {
         "type": "string",
@@ -56,7 +64,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -64,13 +73,15 @@
       "update:modelValue": {
         "payload": [
           "tags: string[]"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -112,6 +123,15 @@
         "Don’t mix free-form tag entry with unlabelled icon-only remove buttons."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Chips** hold individual values.",
+        "**Suggestions filter** as you type.",
+        "**Remove** acts on a single chip."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Deduplication and max-tag limit",
     "states": [
       "Empty",
       "Populated",
@@ -120,9 +140,27 @@
     "related": [
       "j3textfield",
       "j3textarea",
-      "j3numberfield"
+      "j3numberfield",
+      "j3searchfield",
+      "j3inlineedit",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter ,",
+          "Add a unique label."
+        ],
+        [
+          "Backspace",
+          "Remove the last chip if the input is empty."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab moves through each removable tag's Remove button and then to the typing input; disabled and read-only fields hide remove buttons, and a disabled input is skipped. Enter or comma adds the trimmed draft (or the highlighted suggestion) when unique, clearing the draft. Backspace on an empty draft removes the last tag. When suggestions are provided, Arrow Down and Arrow Up open and cycle the listbox while keeping focus in the input, Enter picks the highlighted suggestion, and Escape closes the popup without clearing the draft. Composition events are ignored.",
     "accessibility": "Inside a J3Field the field's label names the input through its for and id, its help or error line describes it, and its invalid, required and disabled states reach the control while J3TagInput drops its own label. Alone, label names it; without a label, aria-label or aria-labelledby, development builds warn. Each tag renders as a J3Chip whose remove button is named Remove followed by the tag text and draws its 1 px solid v5 focus ring at 0 px offset on keyboard focus. When suggestions are supplied, the input acts as a combobox with aria-autocomplete list, aria-expanded, aria-controls and aria-activedescendant pointing to the active option in the attached Tag suggestions listbox. The box follows v1.38's field look: a 1 px v5 edge frame on v5 canvas with 2 by 6 px padding, 4 px row gap and 8 px column gap, turning v5 active red on focus or invalid with no outline; disabled dims the box to 38% with cursor not-allowed and hides remove buttons; read-only mutes input text and prevents edits. Errors appear under the box in v5 danger with role alert. Selection defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3taginput/",

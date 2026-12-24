@@ -13,24 +13,29 @@
     "props": {
       "name": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the displayed item."
       },
       "src": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Local or application-supplied media source."
       },
       "size": {
         "type": "number",
         "required": false,
+        "description": "Size variant or display dimension.",
         "default": 28
       },
       "presence": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\"",
-        "required": false
+        "required": false,
+        "description": "Availability of the person."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -52,14 +57,20 @@
     "onPhones": "The circular mark keeps its proportions as the adjacent name wraps.",
     "doAndDont": {
       "do": [
-        "Always pass",
-        "name",
-        "so initials render crisply whenever an image is missing."
+        "Supply a name so the avatar can fall back to initials."
       ],
       "dont": [
-        "Don’t use square avatars — circular 50% shape is reserved semantically for people."
+        "Avoid a blank image when the portrait fails to load."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Picture** identifies the sender.",
+        "**Initials** provide a fallback when the picture is missing."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Avatar stack with presence ring",
     "states": [
       "Small (24 px)",
       "Medium (32 px)",
@@ -68,9 +79,18 @@
     "related": [
       "j3badge",
       "j3chip",
-      "j3status"
+      "j3status",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The avatar adds no tab stop.",
     "accessibility": "Renders a circular span sized in rem from size (default 28 px) so it scales with root text size; draws a 1 px v5 line frame on v5 canvas with bold 12 / 12 px v5 heading initials (first two characters of name, or ? when unset). An informative portrait requires name (or an explicit aria-label or aria-labelledby): with name or presence it exposes role img and aria-label combining them with a middot (e.g. Ana · online), with only caller aria-label or aria-labelledby it exposes role img with that caller name, and without any name it is hidden from assistive technology as decorative (aria-hidden true, no role img). When src is provided it renders a covering image with empty alt and falls back to initials if the image fails to load (including a server-rendered image that already failed before hydration), resetting when src changes. Optional presence renders an 8 px bottom-right dot framed by a 1 px v5 canvas cutout ring, distinguished by both colour and shape: online filled v5 green, away half v5 gold, busy v5 danger with a horizontal v5 canvas bar, and offline a hollow v5 muted ring. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3avatar/",

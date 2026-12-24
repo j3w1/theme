@@ -14,18 +14,21 @@
       "selectable": {
         "type": "boolean | \"all\"",
         "required": false,
+        "description": "Inherit selection or choose true, false or all.",
         "inherits": true,
         "fallback": true
       },
       "motion": {
         "type": "\"auto\" | \"reduce\"",
         "required": false,
+        "description": "Animation preference for this scope.",
         "inherits": true,
         "fallback": "auto"
       },
       "locale": {
         "type": "string",
         "required": false,
+        "description": "Locale for language-sensitive labels.",
         "inherits": true,
         "fallback": "en"
       },
@@ -35,18 +38,21 @@
       },
       "icons": {
         "type": "Readonly<Record<string, Component>>",
-        "required": false
+        "required": false,
+        "description": "Icons available in this scope."
       },
       "dev": {
         "type": "boolean",
         "required": false,
+        "description": "Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration.",
         "inherits": true,
         "fallback": false
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -65,16 +71,20 @@
     "onPhones": "Keep motion and selection preferences on the outer provider so nested panels share them.",
     "doAndDont": {
       "do": [
-        "Mount one root J3Provider at app entry and nest a second only where a pane needs different defaults."
+        "Set shared defaults at the application root."
       ],
       "dont": [
-        "Don’t prop-drill",
-        "selectable",
-        "and",
-        "motion",
-        "manually through 20 leaf components."
+        "Avoid repeating the same settings on every child."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Defaults** flow to descendant controls.",
+        "**Local** settings override the inherited value for one component."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Nested override for an inspector pane",
     "states": [
       "Chrome scope (false)",
       "Content scope (true)",
@@ -83,9 +93,18 @@
     "related": [
       "j3page",
       "j3pageheader",
-      "j3panel"
+      "j3panel",
+      "j3splitter",
+      "j3scrollarea",
+      "j3stack",
+      "j3cluster",
+      "j3grid"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The wrapper adds no tab stop. Its children keep their own keyboard behavior.",
     "accessibility": "Set locale to the language of the content. Use reduced motion when needed. Omitted timeZone and icons inherit from the enclosing provider or app. Set the app selection default with `app.use(J3w1UI, { selectable: true })`. Use the provider for a subtree, v-j3-selectable for one element and useSelectable() for custom content. The plugin also registers v-j3-scroll, the J3ScrollArea bar on an element that scrolls itself. Editable fields remain selectable. In development, Vue skips its hydration attribute check on an element that uses v-j3-selectable, so check that element's server and client attributes yourself.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3provider/",
