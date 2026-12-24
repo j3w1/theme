@@ -298,6 +298,10 @@ test("every code colour J3Code keeps in a selection reaches 4.5:1 on both select
   assert.equal(bound.length, [...css.matchAll(/--j3-code-(?:foreground|token-[a-z-]+):/g)].length, "every code colour is bound to a v5 role");
   const turned = new Set([...css.matchAll(/\[style\*="--j3-code-(token-[a-z-]+)"\]/g)].map(([, name]) => name));
   assert.deepEqual([...turned].sort(), ["token-bracket", "token-comment"]);
+  for (const [name] of bound) {
+    if (!turned.has(name)) assert.ok(css.includes(`span[style*="--j3-code-${name})"]::selection { color: var(--j3-code-${name}); }`), `${name} names its selected colour`);
+  }
+  bound.push(["plain text", "color.v5.terminal-text"]);
   for (const fill of ["color.v5.selection", "color.v5.selection-inactive"]) {
     for (const [name, role] of bound) {
       const kept = turned.has(name) ? "color.v5.heading" : role;

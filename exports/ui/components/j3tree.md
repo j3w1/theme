@@ -11,32 +11,23 @@ Navigate nested folders and select a file.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Provider, J3Tree, type J3TreeItem } from "@j3w1/ui";
+import { J3Tree, type J3TreeItem } from "@j3w1/ui";
 
-const selection = ref<string | number>("draft");
-const openBranches = ref<Array<string | number>>(["release"]);
+const selection = ref<string | number>("tokens.css");
+const openBranches = ref<Array<string | number>>(["packages", "ui", "docs"]);
 const items: J3TreeItem[] = [
   {
-    id: "release",
-    label: "Release notes",
-    children: [
-      { id: "draft", label: "draft.md" },
-      { id: "final", label: "signed.md" },
-    ],
+    id: "packages",
+    label: "packages",
+    children: [{ id: "ui", label: "ui", children: ["J3Button.vue", "J3CopyButton.vue", "tokens.css"] }],
   },
-  { id: "report", label: "checks.json" },
+  { id: "docs", label: "docs", children: ["index.md"] },
+  "package.json",
 ];
 </script>
 
 <template>
-  <J3Provider>
-    <J3Tree
-      v-model="selection"
-      v-model:expanded="openBranches"
-      label="Evidence"
-      :items="items"
-    />
-  </J3Provider>
+  <J3Tree v-model="selection" v-model:expanded="openBranches" label="Evidence" :items="items" />
 </template>
 ```
 

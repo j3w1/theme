@@ -10,15 +10,22 @@ Keep a scannable group of records and its actions together.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Panel } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Button, J3ListRow, J3Panel } from "@j3w1/ui";
+
+const last = ref("");
 </script>
 
 <template>
-  <J3Panel title="Packing list" description="12 cartons" :height="120" scroll-key="packing-list">
-    <template #actions><J3Button>Refresh</J3Button></template>
-    <p v-for="n in 12" :key="n">Carton {{ n }} packed and labelled.</p>
-    <template #footer><J3Button>Review</J3Button></template>
-  </J3Panel>
+  <!-- One root keeps the empty status line from taking space. -->
+  <div>
+    <J3Panel title="Packing list" :count="5">
+      <J3ListRow title="Labels" value="18" />
+      <J3ListRow title="Receipts" value="8" />
+      <template #footer><J3Button @click="last = 'Marked for review'">Review</J3Button></template>
+    </J3Panel>
+    <small role="status">{{ last }}</small>
+  </div>
 </template>
 ```
 
