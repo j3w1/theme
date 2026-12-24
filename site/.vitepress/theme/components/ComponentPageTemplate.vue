@@ -41,7 +41,9 @@ const liveProps = computed(() =>
           v-if="liveExample"
           :class="['docs-example-live', { 'docs-tip-room': model.name === 'J3Tooltip', 'docs-narrow-frame': model.name === 'J3StackBar' }]"
         >
-          <component :is="liveExample" v-bind="liveProps" />
+          <!-- v1.38 frames the side navigation on its own page only (A415). -->
+          <div v-if="model.name === 'J3SidebarNav'" class="docs-nav-box"><component :is="liveExample" v-bind="liveProps" /></div>
+          <component :is="liveExample" v-else v-bind="liveProps" />
         </div>
         <p v-else>Import {{ model.name }} from {{ model.importPath }}.</p>
         <component :is="still" v-if="still" />
