@@ -312,6 +312,7 @@
     align-items: center;
     gap: var(--v5-size-space-8);
     flex-wrap: wrap;
+    margin-bottom: var(--v5-size-space-8);
     padding: var(--v5-size-space-8);
     border: var(--v5-size-hair) solid var(--color-v5-line);
     background-color: var(--color-v5-canvas);

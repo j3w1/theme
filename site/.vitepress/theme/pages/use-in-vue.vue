@@ -377,8 +377,8 @@ defineExpose({ focus: () => input.value?.focus() })`,
   line-height: 1.6;
 }
 
-/* v1.38's own value: a hair under 16 px. */
-.docs-hint {
+/* v1.38's own value: a hair under 16 px. The page template sets small text too, so this has to be more specific. */
+.docs-vue small.docs-hint {
   line-height: calc(1.230769rem * 0.8125);
 }
 

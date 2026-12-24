@@ -303,6 +303,108 @@ test(
 );
 
 test(
+  "J3Chart's donut stands beside its legend from 192 px inside and above it when narrower",
+  verification({
+    component: "j3chart",
+    category: "reflow",
+    states: ["rest", "scale-200", "disabled", "forced-colors"],
+    variants: ["donut"],
+    note: "Chromium layout at 260, 192, 191 and 150 px inside the chart, at 100 % and 200 % text: v1.38's columns (A450), the breakpoint in px, every legend value fully inside its button, and at 200 % text a click near an entry's lower edge reaches that entry (A471); a long name and a too wide value end in an ellipsis inside their entry, and a disabled value keeps its entry's forced colour. Not covered: compact, WebKit and Firefox.",
+  }),
+  async ({ page }) => {
+    await fixture(page);
+    for (const scale of [1, 2]) {
+      for (const inside of [260, 192, 191, 150]) {
+        const box = await page.evaluate(([size, width]) => {
+          document.documentElement.style.fontSize = `${16 * size}px`;
+          const chart = document.querySelector("#chart-donut .j3-chart--donut, #chart-donut.j3-chart--donut");
+          const css = getComputedStyle(chart);
+          const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((sum, key) => sum + parseFloat(css[key]), 0);
+          chart.style.boxSizing = "border-box";
+          chart.style.width = `${width + edges}px`;
+          const ring = chart.querySelector("svg").getBoundingClientRect();
+          const legend = chart.querySelector(".j3-donut-key");
+          const { left, right, top, width: legendWidth } = legend.getBoundingClientRect();
+          return {
+            ring: { right: ring.right, bottom: ring.bottom },
+            legend: { left, right, top, width: legendWidth },
+            end: chart.getBoundingClientRect().right,
+            inside: chart.getBoundingClientRect().width - edges,
+            cut: [...legend.querySelectorAll("button")].filter((entry) => {
+              const value = entry.querySelector("strong").getBoundingClientRect();
+              return [entry, entry.querySelector(".j3-button-label")].some((outer) => {
+                const edge = outer.getBoundingClientRect();
+                return value.width === 0 || value.left < edge.left - 0.5 || value.right > edge.right + 0.5;
+              });
+            }).length,
+          };
+        }, [scale, inside]);
+        const at = `${inside} px inside, text ${scale}`;
+        expect(box.inside, at).toBeCloseTo(inside, 1);
+        expect(box.legend.right, at).toBeLessThanOrEqual(box.end + 0.5);
+        if (inside >= 192) {
+          expect(box.legend.left, at).toBeGreaterThanOrEqual(box.ring.right);
+          expect(box.legend.width, at).toBeCloseTo(Math.max(110, ((inside - 12) * 1.2) / 2.2), 0);
+        } else {
+          expect(box.legend.top, at).toBeGreaterThanOrEqual(box.ring.bottom);
+          expect(box.legend.width, at).toBeCloseTo(inside, 0);
+        }
+        expect(box.cut, `value cut at ${at}`).toBe(0);
+      }
+    }
+
+    // Text is still at 200 %, where an entry's line is taller than its button.
+    const entries = page.locator("#chart-donut .j3-donut-key > button");
+    expect(await entries.count()).toBeGreaterThan(1);
+    await entries.first().scrollIntoViewIfNeeded();
+    const first = await entries.first().boundingBox();
+    await page.evaluate(() => {
+      document.querySelector("#chart-donut .j3-donut-key").addEventListener("click", (event) => {
+        const entry = event.target.closest("button");
+        window.pickedDonutEntry = entry ? [...entry.parentElement.children].indexOf(entry) : -1;
+      });
+    });
+    await page.mouse.click(first.x + first.width / 2, first.y + first.height - 2);
+    expect(await page.evaluate(() => window.pickedDonutEntry)).toBe(0);
+
+    // A value that does not fit ends in "…" inside its entry, never without a mark; a long name is shortened first.
+    const long = await page.evaluate(() => {
+      document.documentElement.style.fontSize = "16px";
+      const chart = document.querySelector("#chart-donut-long .j3-chart--donut, #chart-donut-long.j3-chart--donut");
+      chart.style.boxSizing = "content-box";
+      chart.style.width = "192px";
+      return [...chart.querySelectorAll(".j3-donut-key > button")].map((entry) => {
+        const edge = entry.querySelector(".j3-button-label").getBoundingClientRect();
+        const read = (node) => ({
+          fits: node.scrollWidth <= node.clientWidth,
+          mark: getComputedStyle(node).textOverflow,
+          inside: node.getBoundingClientRect().left >= edge.left - 0.5 && node.getBoundingClientRect().right <= edge.right + 0.5,
+        });
+        return { value: read(entry.querySelector("strong")), name: getComputedStyle(entry.querySelector(".j3-donut-key-name")).textOverflow };
+      });
+    });
+    expect(long.map((entry) => entry.value.inside)).toEqual([true, true, true]);
+    expect(long.map((entry) => entry.value.mark)).toEqual(["ellipsis", "ellipsis", "ellipsis"]);
+    expect(long[0].name).toBe("ellipsis");
+    expect(long[1].value.fits, "the long value is really too wide here").toBe(false);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const disabled = page.locator("#chart-donut-long .j3-donut-key > button:disabled");
+    await expect(disabled).toHaveCount(1);
+    const grey = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = "GrayText";
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    });
+    // These retry: the button's colour changes over 100 ms.
+    await expect(disabled, "a disabled entry").toHaveCSS("color", grey);
+    await expect(disabled.locator("strong"), "a disabled entry's value").toHaveCSS("color", grey);
+  },
+);
+
+test(
   "J3Chart shows forced-colors Highlight focus rings and non-colour multi-series distinction",
   verification({
     component: "j3chart",
