@@ -62,6 +62,11 @@ test("J3SettingsPanel draws v1.38's measured panes, rows, list and simple states
     await expect(simple).toHaveCSS("border-top-color", V5.control);
     expect((await simple.boundingBox()).height, id).toBeCloseTo(height, 1);
   }
+  // Options in a row stand 8 px apart in a panel, 16 px elsewhere.
+  const options = await page.locator("#options .j3-radio").evaluateAll(els => els.map(el => el.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+  expect(options).toHaveLength(3);
+  expect(options[1].left - options[0].right).toBeCloseTo(8, 1);
+  expect(options[2].left - options[1].right).toBeCloseTo(8, 1);
   const bar = page.locator("#dirty .j3-settings-panel-bar");
   await expect(bar).toHaveCSS("border-top-color", V5.line);
   await expect(bar.locator(".j3-settings-panel-dot")).toHaveCSS("background-color", V5.gold);

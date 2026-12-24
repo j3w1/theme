@@ -190,6 +190,7 @@ export const focusRings = {
   ],
   J3Breadcrumbs: [
     { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
+    { part: "The … button of collapsed levels", selector: ".j3-breadcrumbs-more button.j3-icon-button", ring: "J3Button" },
   ],
   // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
   // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
