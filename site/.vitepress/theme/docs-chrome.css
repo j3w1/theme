@@ -459,10 +459,29 @@ body {
   }
 }
 
+/* v1.38's text size and line height for the main example, as in the galleries: not the article's looser lines. */
+.docs-example > :is(.docs-example-live, .docs-stage) {
+  font-size: var(--v5-type-font-panel);
+  line-height: 18px;
+}
+
 @media (max-width: 600px) and (not (pointer: coarse)) {
   div.docs-example-live {
     padding: var(--v5-size-space-8);
   }
+}
+
+/* A sample that is a card itself has no second box. The line over the "Show code" bar stays, as in v1.38. */
+.docs-example.docs-example--bare {
+  border: 0;
+}
+
+.docs-example--bare > div.docs-example-live {
+  padding: 0;
+}
+
+.docs-example--bare > .docs-example-live + div {
+  padding-inline: 0;
 }
 
 .docs-states-list {
@@ -606,6 +625,14 @@ body {
 /* v1.38 keeps the stacked bar's frame narrow. */
 .docs-narrow-frame {
   max-width: 560px;
+}
+
+/* The line around the J3SidebarNav sample on its component page. */
+.docs-nav-box {
+  width: max-content;
+  max-width: 100%;
+  padding: var(--v5-size-space-6);
+  border: 1px solid var(--color-v5-line);
 }
 
 /* A single control keeps its own width; panels, lists and tables fill the frame. */

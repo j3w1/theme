@@ -3,7 +3,7 @@
    input. J3Dialog, J3CommandPalette and J3Popover read the j3-specimen key and draw inline. Add docs-stage--panel to
    show a menu's or picker's panel without its button, and docs-stage--date for a calendar alone, as v1.38 does (A357).
    In a still/ file, docs-stage--flush removes the gap above and docs-stage--desktop hides it on phones;
-   docs-stage--beside puts it to the right of the main example. */
+   docs-stage--beside puts it to the right of the main example, and docs-stage--above puts it over it. */
 import { provide } from "vue";
 
 provide("j3-specimen", true);
@@ -60,7 +60,7 @@ provide("j3-specimen", true);
 @media (min-width: 601px) {
   .docs-example:has(> .docs-stage--beside) {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: minmax(200px, max-content) minmax(0, 1fr);
   }
 
   .docs-example:has(> .docs-stage--beside) > :not(.docs-example-live, .docs-stage) {
@@ -69,6 +69,23 @@ provide("j3-specimen", true);
 
   .docs-example > .docs-example-live + .docs-stage--beside {
     margin: var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-4);
+  }
+}
+
+/* v1.38 draws J3Drawer's and J3ShortcutsDialog's picture over the button, 8 px apart. */
+.docs-example:has(> .docs-stage--above) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.docs-example > .docs-example-live + .docs-stage--above {
+  order: -1;
+  margin: var(--v5-size-space-12) var(--v5-size-space-12) calc(-1 * var(--v5-size-space-4));
+}
+
+@media (max-width: 600px) and (not (pointer: coarse)) {
+  .docs-example > .docs-example-live + .docs-stage--above {
+    margin: var(--v5-size-space-8) var(--v5-size-space-8) 0;
   }
 }
 

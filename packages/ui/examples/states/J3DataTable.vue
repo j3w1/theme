@@ -26,6 +26,7 @@ const columns: J3TableColumn[] = [
       <small>Clickable hover (#0d0707 lift)</small>
       <div class="docs-state-render docs-state-render--hover">
         <J3DataTable
+          class="hug plain"
           select-rows
           label="Clickable rows"
           :columns="columns.slice(1)"
@@ -40,5 +41,14 @@ const columns: J3TableColumn[] = [
 .hug {
   width: fit-content;
   max-width: 100%;
+}
+
+/* As on v1.38's page: one row under a plain header, without the table's toolbar. */
+.plain :deep(.j3-data-table-toolbar) {
+  display: none;
+}
+
+.plain :deep(thead .j3-checkbox) {
+  visibility: hidden;
 }
 </style>

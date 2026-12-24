@@ -173,6 +173,7 @@ const source = movements
 }
 
 .movements > h4 {
+  margin: 0;
   padding: 0 var(--v5-size-space-2) var(--v5-size-space-6);
 }
 
@@ -212,11 +213,16 @@ const source = movements
 }
 
 .allocation {
-  display: grid;
-  gap: var(--v5-size-space-4);
   margin: var(--v5-size-space-4) 0 0 42px;
   font-size: 0.75rem;
   line-height: 1.125rem;
   color: var(--color-v5-subtle);
+}
+
+.allocation > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v5-size-space-4);
+  align-items: center;
 }
 </style>
