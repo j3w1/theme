@@ -496,6 +496,8 @@ describe("J3PageActions", () => {
     expect(menuItems).toHaveLength(2);
     expect(menuItems[0].text()).toContain("(opens in a new tab)");
     expect(menuItems[1].text()).toContain("(opens in a new tab)");
+    // J3Menu says it, so the wrapper must not say it a second time (#795).
+    expect(menuItems.map(item => item.text().split("(opens in a new tab)").length - 1)).toEqual([1, 1]);
     safe.unmount();
 
     const localPlay = mount(J3PageActions, {

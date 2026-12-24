@@ -172,6 +172,9 @@ describe("J3ListRow", () => {
     expect(a2.attributes("target")).toBe("_blank");
     expect(a2.attributes("rel")).toBe("noopener noreferrer");
     expect(a2.classes()).toContain("j3-row-action--external");
+    // The row draws no arrow, so its name says that it opens a new tab (#795).
+    expect(a2.attributes("aria-label")).toBe("Docs (opens in a new tab)");
+    expect(a1.attributes("aria-label")).not.toContain("new tab");
 
     // Refused href without interactive renders plain non-link row
     for (const bad of ["javascript:alert(1)", "data:text/html,hi", "//evil.example"]) {
@@ -224,6 +227,7 @@ describe("J3ListRow", () => {
     expect(anchor.attributes("target")).toBeUndefined();
     expect(anchor.attributes("rel")).toBeUndefined();
     expect(anchor.attributes("aria-disabled")).toBe("true");
+    expect(anchor.attributes("aria-label")).toBe("Locked link");
     await anchor.trigger("click");
     expect(disabledLink.emitted("activate")).toBeUndefined();
     expect(disabledLink.emitted("select")).toBeUndefined();
