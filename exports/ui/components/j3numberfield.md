@@ -41,6 +41,11 @@ Set inclusive min, max, and step bounds so the input width reflects the expected
 
 The numeric keyboard supports direct entry alongside the two step controls.
 
+### Anatomy
+
+1. **Stepper** buttons decrease and increase the value. Each fades at its limit.
+2. **Input** uses `type="text"`, `inputmode="numeric"` and `role="spinbutton"`.
+
 ## States
 
 - Default
@@ -63,34 +68,34 @@ The text input uses inputmode numeric (decimal for a fractional min or step) and
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `modelValue` | `number` | No | — |
-| `label` | `string` | No | — |
-| `min` | `number` | Yes | — |
-| `max` | `number` | Yes | — |
-| `step` | `number` | No | `1` |
-| `readonly` | `boolean` | No | `false` |
-| `disabled` | `boolean` | No | `false` |
-| `required` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `modelValue` | `number` | No | — | — |
+| `label` | `string` | No | — | Names the input and the increase and decrease buttons. |
+| `min` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
+| `max` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
+| `step` | `number` | No | `1` | — |
+| `readonly` | `boolean` | No | `false` | Allow copying and focus. Block edits and both buttons. |
+| `disabled` | `boolean` | No | `false` | Skip the whole control in the tab order. |
+| `required` | `boolean` | No | `false` | Identify the field as required. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 
-| Slot | Props |
-| --- | --- |
-| `prefix` | — |
-| `suffix` | — |
-
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: number` |
-| `validity` | `valid: boolean` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `focus` | — | `void` |
-| `increment` | — | `void` |
-| `decrement` | — | `void` |
+| `prefix` | — | Keep units outside the numeric value. |
+| `suffix` | — | Keep units outside the numeric value. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: number` | Write the new value to modelValue. |
+| `validity` | `valid: boolean` | Emits the validation result. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+| `increment` | — | `void` | Move one step within bounds. |
+| `decrement` | — | `void` | Move one step within bounds. |
 
 ## Tokens
 
@@ -120,6 +125,13 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3TextField](https://j3w1.github.io/theme/components/j3textfield/)
+- [J3Textarea](https://j3w1.github.io/theme/components/j3textarea/)
+- [J3SearchField](https://j3w1.github.io/theme/components/j3searchfield/)
+- [J3TagInput](https://j3w1.github.io/theme/components/j3taginput/)
+- [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
+- [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
+- [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
+- [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
 
 ## Change note

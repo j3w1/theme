@@ -331,6 +331,15 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     samePage: false,
     targetId: "usage",
   });
+  assert.deepEqual(resolveLegacyHash("/theme/", "#c-button--anatomy", "", routeIndex), {
+    path: "/components/j3button/",
+    fullPath: "/theme/components/j3button/",
+    hash: "#usage",
+    search: "",
+    url: "/theme/components/j3button/#usage",
+    samePage: false,
+    targetId: "usage",
+  });
 
   const componentsExport = await readJson("exports/ui/components.json");
   const landedSet = new Set(componentsExport.components.map((c) => c.id));

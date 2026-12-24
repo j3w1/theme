@@ -163,8 +163,10 @@ export function buildDialogDrawerMasks(values) {
     });
   }
 
-  // 4. A32.5 busy spinner arc (submitting state busyArc SVG rect).
-  if (values.state === "submitting" && boxes.busyArc) {
+  // 4. A32.5 busy spinner arc (busyArc SVG rect): J3Dialog's submitting and J3ConfirmDialog's busy (A263). No other state:
+  //    without an arc, J3ConfirmDialog's busyArc part is the whole Confirm button.
+  const drawsArc = values.state === "submitting" || (values.component === "j3confirmdialog" && values.state === "busy");
+  if (drawsArc && boxes.busyArc) {
     masks.push({
       ...CAUSE_CATALOG["a32-5-spinner-arc"],
       test: (x, y) =>

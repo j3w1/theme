@@ -39,6 +39,11 @@ Choose an item height that fits one row without wrapping. Increase overscan for 
 
 Only nearby rows mount as you scroll through a long list.
 
+### Anatomy
+
+1. **Viewport** renders the visible rows and a buffer.
+2. **Row height** determines the offset for a requested index.
+
 ## States
 
 - Windowed rows
@@ -60,29 +65,29 @@ Draws only the visible rows plus the overscan on each side, each placed at its i
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly unknown[]` | Yes | — |
-| `itemHeight` | `number` | No | `26` |
-| `overscan` | `number` | No | `4` |
-| `height` | `number` | No | — |
-| `label` | `string` | No | `"Rows"` |
-| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | Yes | — | Ordered entries to display. |
+| `itemHeight` | `number` | No | `26` | Height of each virtual row in pixels. |
+| `overscan` | `number` | No | `4` | Extra rows to mount outside the viewport. |
+| `height` | `number` | No | — | Height of the visible area in pixels. |
+| `label` | `string` | No | `"Rows"` | Visible or accessible name of the control. |
+| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: unknown; index: number }` |
-| `empty` | — |
-
-| Event | Payload |
-| --- | --- |
-| `range` | `range: { start: number; end: number }` |
-
-| Method | Parameters | Returns |
+| Slot | Props | Description |
 | --- | --- | --- |
-| `measure` | — | `void` |
-| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+| `item` | `scope: { item: unknown; index: number }` | Provide custom item content. |
+| `empty` | — | Message shown when there are no records. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `range` | `range: { start: number; end: number }` | Emits the range of visible rows. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `measure` | — | `void` | — |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Bring the requested row into view. |
 
 ## Tokens
 
@@ -94,6 +99,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Badge](https://j3w1.github.io/theme/components/j3badge/)
+- [J3Chip](https://j3w1.github.io/theme/components/j3chip/)
+- [J3Status](https://j3w1.github.io/theme/components/j3status/)
+- [J3Avatar](https://j3w1.github.io/theme/components/j3avatar/)
+- [J3Stat](https://j3w1.github.io/theme/components/j3stat/)
+- [J3StatList](https://j3w1.github.io/theme/components/j3statlist/)
 - [J3List](https://j3w1.github.io/theme/components/j3list/)
 - [J3ListRow](https://j3w1.github.io/theme/components/j3listrow/)
-- [J3ActivityRow](https://j3w1.github.io/theme/components/j3activityrow/)

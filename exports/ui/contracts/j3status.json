@@ -13,50 +13,61 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "state": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
-        "required": false
+        "required": false,
+        "description": "Current interaction or workflow state."
       },
       "tone": {
         "type": "\"ok\" | \"warn\" | \"danger\" | \"info\" | \"violet\" | \"quiet\" | \"bright\"",
-        "required": false
+        "required": false,
+        "description": "Choose violet or bright for emphasis, or use a semantic status tone."
       },
       "live": {
         "type": "boolean",
         "required": false,
+        "description": "Pulse the single status symbol.",
         "default": false
       },
       "boxed": {
         "type": "boolean",
         "required": false,
+        "description": "Use a framed status treatment.",
         "default": false
       },
       "variant": {
         "type": "\"plain\" | \"tinted\" | \"boxed\" | \"solid\"",
         "required": false,
+        "description": "Choose tinted, plain, boxed or solid.",
         "default": "tinted"
       },
       "size": {
         "type": "\"sm\"",
-        "required": false
+        "required": false,
+        "description": "Use sm in dense tables."
       },
       "count": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Use a number to add a bold count."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "glyph": {
-        "props": []
+        "props": [],
+        "description": "Provide custom glyph content."
       }
     },
     "events": {},
@@ -92,6 +103,14 @@
         "Never use colour alone to communicate state."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Glyph** identifies the state alongside its label. The same glyph pulses when live.",
+        "**Count** follows the label in bold."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Boxed card-headline variant",
     "states": [
       "Inline",
       "Live pulse",
@@ -100,9 +119,18 @@
     "related": [
       "j3badge",
       "j3chip",
-      "j3avatar"
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The status adds no tab stop.",
     "accessibility": "Shows one glyph and a word, never colour alone: the word is the default slot, else the label, else the state's word (Down for state down); a failed, fail, error or absent state labelled offline keeps that label but takes the failed glyph and tone. Each state has one glyph (a check only for ok and success); presence states (online, away, busy, offline, also set by those labels) show an 8 px presence dot told apart by shape (filled, half, bar, hollow ring) as their only glyph. The glyph is hidden from assistive technology. The glyph is 9 px at the chip's 11.5 px text (8 px at sm) and scales with the text. The chip is 16 px tall (14 px at size sm) on a 12 % tint of its tone, never truncated or wrapped; variants plain, tinted (default), boxed (a 1 px frame) and solid. live pulses the same glyph or dot with v5.motion-progress-slide and stops under reduced motion. A count is shown in the chip and read as its number only, formatted in the provider locale. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3status/",

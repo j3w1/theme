@@ -13,54 +13,66 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "value": {
         "type": "string | number",
-        "required": false
+        "required": false,
+        "description": "Current value to display."
       },
       "detail": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Secondary text for this record."
       },
       "tone": {
         "type": "\"normal\" | \"ok\" | \"warn\" | \"danger\" | \"info\" | \"quiet\" | \"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"fail\" | \"down\"",
-        "required": false
+        "required": false,
+        "description": "Semantic colour treatment."
       },
       "status": {
         "type": "\"online\" | \"away\" | \"busy\" | \"offline\" | \"working\" | \"review\" | \"ok\" | \"success\" | \"failed\" | \"error\" | \"waiting\" | \"idle\" | \"queued\" | \"unknown\" | \"absent\" | \"warning\" | \"info\" | \"warn\" | \"fail\" | \"down\"",
-        "required": false
+        "required": false,
+        "description": "Use ok, warn, fail or working for a leading glyph and matching label and value."
       },
       "currency": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Format a numeric value as a neutral currency amount."
       },
       "moneyKind": {
         "type": "\"in\" | \"out\" | \"neutral\" | \"balance\" | \"total\" | \"own\" | \"bill\" | \"credit\" | \"fee\" | \"charge\" | \"loan\" | \"refund\"",
-        "required": false
+        "required": false,
+        "description": "Use in or out to mark a movement."
       },
       "framed": {
         "type": "boolean",
         "required": false,
+        "description": "Opt into a standalone frame. Nested cards supply their own.",
         "default": false
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Show a loading state until content is available.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -95,15 +107,35 @@
         "Don’t colour a bare number green or red without + / − or ▲ / ▼."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Label** names the metric. A status also adds its symbol.",
+        "**Value** follows the status tone when one is set.",
+        "**Change keeps** its own gain or loss colour."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Stat strip with positive, negative & neutral deltas",
     "states": [
       "Loaded",
       "Loading skeleton",
       "Error"
     ],
     "related": [
-      "j3statlist"
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3statlist",
+      "j3list",
+      "j3listrow",
+      "j3activityrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The stat block adds no tab stop. Interactive content placed in the default slot keeps its own keyboard order.",
     "accessibility": "Pairs one metric label with a bold tabular figure and an optional qualifier or trailing slot content. When status is set (warn maps to warning, fail maps to failed), the label renders a J3Status with both glyph and word and propagates the status tone to the figure; without status, tone tints the figure (ok v5 green, warn v5 gold, danger v5 danger, info v5 status-info, quiet v5 muted, default v5 heading). Passing currency with a finite numeric value delegates formatting and spoken text to J3Money (default kind neutral); otherwise finite numbers format with comma grouping and a true minus sign. detail highlights gain prefixes (+, ↑, ▲) in v5 money-in green and loss prefixes (−, ↓, ▼ or a leading hyphen) in v5 money-out red without relying on colour alone. error exposes role alert with a 14 px warning J3Icon beside the message in place of the figure (and an active-red border when framed), and loading sets aria-busy true with a two-line J3Skeleton placeholder. Framed cards sit on v5 canvas with a 1 px v5 line border and 12 px padding. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3stat/",

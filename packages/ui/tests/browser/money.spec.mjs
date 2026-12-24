@@ -497,7 +497,7 @@ test("#587: the room J3Ledger, J3Reconcile and J3StatList give their amounts mov
 }), async ({ page }) => {
   const load = async (text, off) => {
     await page.goto("/tests/browser/harness.html");
-    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-ledger-day-head, .j3-ledger-end, .j3-reconcile-diff, .j3-sl-v { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-ledger-day-head, .j3-ledger-end, .j3-reconcile-amt, .j3-reconcile-diff, .j3-sl-v { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
     await page.evaluate(() => import("/tests/browser/money-list-room.ts").then(() => undefined));
     await expect(page.locator("#money-list-room .room")).toHaveCount(24);
     await expect(page.locator("#money-list-room .j3-money").first()).toBeVisible();
@@ -535,7 +535,7 @@ test("#587: the room J3Ledger, J3Reconcile and J3StatList give their amounts mov
     const on = await read(), onStops = await stops();
     await load(text, true);
     const off = await read(), offStops = await stops();
-    for (const [name, room] of [["ledger", [1, 1]], ["reconcile", [1, 0]], ["statlist", [1, 1]]]) {
+    for (const [name, room] of [["ledger", [1, 1]], ["reconcile", [1, 1]], ["statlist", [1, 1]]]) {
       const wide = item => item.name.startsWith(`${name} `) && item.name.endsWith("700px");
       const seen = on.filter(wide).flatMap(item => item.edges), without = off.filter(wide).flatMap(item => item.edges);
       expect(seen.length, `${name} amounts measured`).toBeGreaterThan(1);
@@ -545,6 +545,76 @@ test("#587: the room J3Ledger, J3Reconcile and J3StatList give their amounts mov
     expect(on.map(({ edges, ...rest }) => rest)).toEqual(off.map(({ edges, ...rest }) => rest));
     expect(offStops.length, "tab stops reached").toBeGreaterThan(8);
     expect(onStops).toEqual(offStops);
+  }
+});
+
+test("#664: J3CashFlow keeps the focus and its period readout while Tab moves through a narrow card, and the edge room does not move the readout", verification({
+  component: "j3cashflow", category: "keyboard",
+  states: ["populated"], variants: ["narrow", "rtl", "text-200"],
+  note: "Chromium Tab and Shift+Tab from a period through the readout's scrolling amounts with the card content at 64 px, the events of a pointer leave and of another window taking the focus, and the open readout's boxes and scroll ranges with the edge room on and off.",
+}), async ({ page }) => {
+  const load = async (text, off) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.addStyleTag({ content: `:root { font-size: ${text} !important; }${off ? " .j3-cash-flow-inspect { --j3-money-start-room: 0px !important; --j3-money-end-room: 0px !important; }" : ""}` });
+    await page.evaluate(() => import("/tests/browser/money-totals.ts").then(() => undefined));
+    await expect(page.locator("#money-totals .j3-money")).toHaveCount(24);
+  };
+  // Only an amount wider than the card scrolls and takes the focus: the first one at 100 % text, both at 200 %.
+  for (const [text, dir, amounts] of [["100%", "ltr", 1], ["100%", "rtl", 1], ["200%", "ltr", 2], ["200%", "rtl", 2]]) {
+    await load(text, false);
+    const room = page.locator(`#money-totals .room[data-name="${dir} 64"]`), readout = room.locator(".j3-cash-flow-inspect");
+    // Where the focus is: the period, one of the readout's amounts, elsewhere in the card, outside it, or lost.
+    const at = () => room.evaluate(el => {
+      const active = document.activeElement;
+      if (!active || active === document.body) return "lost";
+      if (active.matches(".j3-cash-flow-col") && el.contains(active)) return "period";
+      const amount = [...el.querySelectorAll(".j3-cash-flow-inspect .j3-money-val")].indexOf(active);
+      return amount >= 0 ? `amount ${amount + 1}` : el.contains(active) ? "card" : "outside";
+    });
+    const press = async key => { await page.keyboard.press(key); return [await at(), await readout.count()]; };
+    await room.locator(".j3-cash-flow-col").focus();
+    await expect(readout.locator(".j3-money")).toHaveCount(2);
+    for (let n = 1; n <= amounts; n += 1) expect(await press("Tab")).toEqual([`amount ${n}`, 1]);
+    // The pointer leaving the period does not take the readout away from the focus.
+    await room.locator(".j3-cash-flow-col").dispatchEvent("pointerleave");
+    expect([await at(), await readout.count()]).toEqual([`amount ${amounts}`, 1]);
+    // Another window or tab taking the focus sends focusout without a target, and the amount stays the active element.
+    await room.evaluate(() => document.activeElement.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+    expect([await at(), await readout.count()]).toEqual([`amount ${amounts}`, 1]);
+    for (let n = amounts - 1; n >= 1; n -= 1) expect(await press("Shift+Tab")).toEqual([`amount ${n}`, 1]);
+    expect(await press("Shift+Tab")).toEqual(["period", 1]);
+    expect(await press("Shift+Tab")).toEqual(["card", 0]);
+    expect(await press("Tab")).toEqual(["period", 1]);
+    // Leaving from the last amount closes the readout. The last card has nothing after it, so put a button there.
+    await room.evaluate(el => el.after(Object.assign(document.createElement("button"), { textContent: "after" })));
+    for (let n = 1; n <= amounts; n += 1) expect(await press("Tab")).toEqual([`amount ${n}`, 1]);
+    expect(await press("Tab")).toEqual(["outside", 0]);
+    // Dropping the focus without a new target closes it too.
+    expect(await press("Shift+Tab")).toEqual(["period", 1]);
+    expect(await press("Tab")).toEqual(["amount 1", 1]);
+    await room.evaluate(() => document.activeElement.blur());
+    expect([await at(), await readout.count()]).toEqual(["lost", 0]);
+  }
+  const read = () => page.locator("#money-totals .room").evaluateAll(rooms => rooms.map(room => {
+    const from = room.getBoundingClientRect(), card = room.querySelector(".j3-cash-flow");
+    return { name: room.dataset.name, scroll: [room.scrollWidth - room.clientWidth, card.scrollWidth - card.clientWidth],
+      boxes: [...room.querySelectorAll(".j3-cash-flow-inspect, .j3-cash-flow-inspect :is(.j3-money, .j3-money-val, .j3-money-num)")].map(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x - from.x, y - from.y, width, height].map(n => Math.round(n * 10) / 10);
+      }) };
+  }));
+  for (const text of ["100%", "200%"]) {
+    const seen = [];
+    for (const off of [false, true]) {
+      await load(text, off);
+      await page.locator("#money-totals .j3-cash-flow-col").evaluateAll(cols => cols.forEach(col => col.dispatchEvent(new PointerEvent("pointerenter"))));
+      await expect(page.locator("#money-totals .j3-cash-flow-inspect .j3-money")).toHaveCount(16);
+      seen.push(await read());
+    }
+    // The amount's own scroll box and digits may take the room; the readout and the amount as a whole may not move.
+    const outer = items => items.map(({ boxes, ...rest }) => ({ ...rest, boxes: boxes.filter((_, i) => i === 0 || i % 3 === 1) }));
+    expect(seen[0].map(item => item.boxes.length)).toEqual(Array(8).fill(7));
+    expect(outer(seen[0])).toEqual(outer(seen[1]));
   }
 });
 
