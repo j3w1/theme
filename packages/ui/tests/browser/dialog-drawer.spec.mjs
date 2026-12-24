@@ -963,7 +963,7 @@ test("J3Dialog and J3Drawer keep Tab and Shift+Tab in a loop that includes tab s
   component: "j3dialog",
   category: "keyboard",
   states: ["open", "focus"],
-  variants: ["J3Dialog", "J3Drawer", "shadow root first", "shadow root last", "nested shadow root", "slotted button", "tabindex in a shadow root", "tabindex=-1 host"],
+  variants: ["J3Dialog", "J3Drawer", "shadow root first", "shadow root last", "nested shadow root", "slotted button", "tabindex in a shadow root", "tabindex=-1 host", "form field named children"],
   note: "Chromium: open shadow roots are added as the first and last tab stops of a live dialog and drawer. One full Tab loop and one full Shift+Tab loop visit every stop in the browser's own order (a positive tabindex counts only within its shadow root, a slotted button sits at its slot, a tabindex=-1 host hides its content) and never leave the modal. Closed shadow roots are out of scope.",
 }), async ({ page }) => {
   const root = await fixture(page);
@@ -1003,10 +1003,13 @@ test("J3Dialog and J3Drawer keep Tab and Shift+Tab in a loop that includes tab s
       last.shadowRoot.querySelector("#nest").attachShadow({ mode: "open" }).innerHTML = '<button id="nested">Nested</button>';
       const skipped = host('<button id="skipped">Skipped</button>');
       skipped.tabIndex = -1;
-      dialog.append(last, skipped);
+      // A field may be named like a DOM property, which it then replaces on its form.
+      const form = document.createElement("form");
+      form.innerHTML = '<input id="named" name="children"><button id="after-named" type="button">After</button>';
+      dialog.append(form, last, skipped);
     });
 
-    const loop = ["shadow-first", "close", ...footer, "shadow-early", "shadow-a", "slotted", "nested"];
+    const loop = ["shadow-first", "close", ...footer, "named", "after-named", "shadow-early", "shadow-a", "slotted", "nested"];
     const from = loop.indexOf(footer[0]);
     const forward = [...loop.slice(from + 1), ...loop.slice(0, from + 1)];
     expect(await walk("Tab", loop.length), `${id} Tab`).toEqual(forward);

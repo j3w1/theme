@@ -171,8 +171,15 @@ function sequentialTabOrder(
   return node.tabIndex >= 0 && !(node.isContentEditable && node.parentElement?.isContentEditable) ? node.tabIndex : -1;
 }
 
+// Not node.children: a form field named "children" replaces that property on its form.
+function childElements(node: ParentNode): HTMLElement[] {
+  const list: HTMLElement[] = [];
+  for (let child = node.firstElementChild; child; child = child.nextElementSibling) list.push(child as HTMLElement);
+  return list;
+}
+
 /**
- * Every element under root in rendered order, and its tab stops in the browser's order. Open shadow roots and filled
+ * Every element under root in rendered order, and its tab stops in the browser's order. Open shadow roots and their
  * slots are tab scopes: a positive tabindex counts only within its scope, the scope sits where its host or slot does,
  * and tabindex="-1" on the host or slot takes the whole scope out.
  */
@@ -180,28 +187,29 @@ function walkModal(root: HTMLElement): { all: HTMLElement[]; stops: HTMLElement[
   const view = root.ownerDocument.defaultView;
   const hasLayout = root.getClientRects().length > 0;
   const all: HTMLElement[] = [];
-  const scope = (children: Iterable<Element>): HTMLElement[] => {
+  const scope = (children: readonly HTMLElement[]): HTMLElement[] => {
     const found: Array<[HTMLElement[], number]> = [];
     const visit = (el: HTMLElement): void => {
       all.push(el);
       const order = sequentialTabOrder(el, root, hasLayout, view);
       const shadow = el.shadowRoot;
-      const slotted = el.tagName === "SLOT" ? (el as HTMLSlotElement).assignedElements() : [];
+      const slot = el.tagName === "SLOT" && (el.getRootNode() as ShadowRoot).host ? el as HTMLSlotElement : null;
       const own = order < 0 || shadow?.delegatesFocus || isHiddenInAncestry(el, root, hasLayout, view) ? [] : [el];
-      if (!shadow && !slotted.length) {
+      if (!shadow && !slot) {
         if (own.length) found.push([own, order || Infinity]);
-        for (const child of el.children) visit(child as HTMLElement);
+        childElements(el).forEach(visit);
         return;
       }
-      const inner = scope(shadow ? shadow.children : slotted);
+      const slotted = slot?.assignedElements() as HTMLElement[] | undefined;
+      const inner = scope(slotted?.length ? slotted : childElements(shadow ?? el));
       const index = parseInt(el.getAttribute("tabindex") ?? "", 10) || 0;
       if (index >= 0) found.push([[...own, ...inner], index || Infinity]);
     };
-    for (const child of children) visit(child as HTMLElement);
+    children.forEach(visit);
     // Equal orders keep rendered order: the sort is stable, and Infinity - Infinity (NaN) counts as equal.
     return found.sort((a, b) => a[1] - b[1] || 0).flatMap((entry) => entry[0]);
   };
-  const stops = scope(root.children);
+  const stops = scope(childElements(root));
   return { all, stops };
 }
 
@@ -216,7 +224,7 @@ export function focusModalInitial(root: HTMLElement): void {
     '[data-initial]:not(:disabled), footer button:not(:disabled), input:not(:disabled):not([type="hidden"])',
   );
   const candidates = modalFocusables(root);
-  const target = (preferred && candidates.includes(preferred) ? preferred : candidates[0]) ?? root;
+  const target = (preferred && (candidates.includes(preferred) || preferred.shadowRoot?.delegatesFocus) ? preferred : candidates[0]) ?? root;
   if (target === root && !root.hasAttribute("tabindex")) root.setAttribute("tabindex", "-1");
   target.focus(NO_SCROLL);
 }
@@ -245,7 +253,8 @@ export function trapModalTab(event: KeyboardEvent, root: HTMLElement): void {
   // If focus sits on a non-tab-stop inside root (e.g. tabindex="-1") with no tab stop further in that direction, wrap.
   if (!controls.includes(active)) {
     const at = all.indexOf(active);
-    if (!controls.some((ctrl) => (event.shiftKey ? all.indexOf(ctrl) < at : all.indexOf(ctrl) > at))) wrap();
+    const ahead = new Set(event.shiftKey ? all.slice(0, at) : all.slice(at + 1));
+    if (!controls.some((ctrl) => ahead.has(ctrl))) wrap();
   }
 }
 
