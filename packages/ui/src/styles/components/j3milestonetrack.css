@@ -36,6 +36,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* A date is a value, so only the stop keeps the light name colour (A480). */
+  .j3-milestone-track .j3-milestone-track-dates > strong {
+    color: var(--color-v5-text);
+  }
+
   .j3-milestone-track .j3-milestone-track-row small {
     font-size: var(--v5-type-font-caption);
     color: var(--color-v5-subtle);
