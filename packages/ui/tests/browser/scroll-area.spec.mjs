@@ -200,6 +200,57 @@ test("page areas never trap the wheel: an area that cannot scroll further hands 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 
+test("a wheel that sticks at an area's end moves a page that scrolls as a document, unless something contains it", verification({
+  component: "j3scrollarea", category: "reflow",
+  states: ["at-start", "at-end", "hand-on", "no-hand-on"], variants: ["default", "contain", "page-locked"],
+  note: "Untrusted WheelEvents reach the component and never scroll natively, which models the latched wheel (R06); a real latch is not reproducible headless.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const root = await fixture(page);
+  const { node, view } = area(root, "latched");
+  const wheel = async (deltaY) => {
+    const before = await page.evaluate(() => window.scrollY);
+    await view.evaluate(async (el, deltaY) => {
+      el.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true }));
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+    }, deltaY);
+    return (await page.evaluate(() => window.scrollY)) - before;
+  };
+  await node.evaluate(el => el.scrollIntoView({ block: "center" }));
+  const middle = await page.evaluate(() => window.scrollY);
+  expect(middle).toBeGreaterThan(60);
+
+  await view.evaluate(el => (el.scrollTop = el.scrollHeight));
+  const end = await scrollTop(view);
+  expect(await wheel(50)).toBe(50);
+  expect(await scrollTop(view)).toBe(end);
+  // Not at that end: the wheel belongs to the area.
+  expect(await wheel(-50)).toBe(0);
+  await view.evaluate(el => (el.scrollTop = 0));
+  expect(await wheel(-50)).toBe(-50);
+
+  await view.evaluate(el => (el.style.overscrollBehaviorY = "contain"));
+  expect(await wheel(-50)).toBe(0);
+  await view.evaluate(el => (el.style.overscrollBehaviorY = ""));
+  // An ancestor that scrolls and contains keeps it as well, also at its own end.
+  await node.evaluate(el => {
+    const box = document.createElement("div");
+    box.id = "keeps";
+    box.style.cssText = "height: 120px; overflow-y: auto; overscroll-behavior-y: contain";
+    el.before(box);
+    box.append(el);
+  });
+  await page.evaluate(() => document.getElementById("keeps").scrollIntoView({ block: "center" }));
+  await view.evaluate(el => (el.scrollTop = 0));
+  expect(await wheel(-50)).toBe(0);
+  await page.evaluate(() => (document.getElementById("keeps").style.cssText = ""));
+  // A page locked behind an open dialog stays where it is.
+  await page.evaluate(() => (document.documentElement.style.overflowY = "hidden"));
+  expect(await wheel(-50)).toBe(0);
+  await page.evaluate(() => (document.documentElement.style.overflowY = ""));
+  expect(await wheel(-50)).toBe(-50);
+});
+
 test("a remembered position is restored on history traversal without flashing the indicator", verification({
   component: "j3scrollarea", category: "structure",
   states: ["restore"], variants: ["default"],
