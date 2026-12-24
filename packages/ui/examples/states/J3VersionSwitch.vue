@@ -9,7 +9,7 @@ const releases = [
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid subtle>
     <div class="docs-state-unit">
       <small>Archive</small>
       <div class="docs-state-render docs-state-render--hug">

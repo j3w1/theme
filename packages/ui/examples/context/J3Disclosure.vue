@@ -69,7 +69,7 @@ const included = ["Wire matcher", "PDF redactor", "Sheet normaliser", "FX cache"
   right: var(--v5-size-space-12);
   left: var(--v5-size-space-12);
   height: 1px;
-  background: var(--color-v5-line);
+  background: var(--color-v5-track);
   pointer-events: none;
 }
 

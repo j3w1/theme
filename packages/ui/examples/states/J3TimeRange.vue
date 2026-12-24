@@ -8,7 +8,7 @@ const custom = ref<string | number>("Custom");
 </script>
 
 <template>
-  <StateGrid single>
+  <StateGrid subtle single>
     <div class="docs-state-unit">
       <small>Selected · 1M</small>
       <div class="docs-state-render">

@@ -2,8 +2,8 @@
 import { J3EmptyState, J3Grid, J3List, J3Skeleton } from "@j3w1/ui";
 
 const orders = [
-  { id: "R14", label: "Red labels" },
-  { id: "R15", label: "Packing slips" },
+  { id: "R14", label: "Red labels", count: 18 },
+  { id: "R15", label: "Packing slips", count: 8 },
 ];
 </script>
 
