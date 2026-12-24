@@ -256,3 +256,30 @@ test("Last updated is the changelog date of the shown version, or absent without
   assert.equal(versionDate(changelog, "5.0.0"), "Dec 5");
   assert.equal(versionDate(changelog, "5.0.0-alpha.0"), null);
 });
+
+test("one component list sets the order everywhere: complete, without duplicates, at most 8 in a subgroup", async () => {
+  const detailed = await buildDetailedRoutes();
+  const nav = (await readJson("packages/ui/src/metadata/navigation.json")).map(({ id, group }) => ({ id, group }));
+  const ids = nav.map(({ id }) => id);
+  const exported = (await readJson("exports/ui/components.json")).components.map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length, "a component is listed twice");
+  assert.deepEqual([...ids].sort(), [...exported].sort(), "the list and the components differ");
+  for (const [group, members] of Map.groupBy(nav, ({ group }) => group)) {
+    assert.ok(members.length <= 8, `${group} has ${members.length} components`);
+  }
+
+  // The most used component comes first (A297).
+  const inGroup = (name) => nav.filter(({ group }) => group === name).map(({ id }) => id);
+  assert.equal(inGroup("Data display > Labels and status")[0], "j3badge");
+  assert.equal(inGroup("Actions > Buttons")[1], "j3iconbutton");
+
+  const isComponent = new Set(ids);
+  const only = (list) => list.filter((id) => isComponent.has(id));
+  const sidebar = [];
+  const visit = (items) => items.forEach((item) => (item.items ? visit(item.items) : item.id && sidebar.push(item.id)));
+  buildSidebarGroups(detailed).forEach((group) => visit(group.items));
+  assert.deepEqual(only(sidebar), ids, "sidebar");
+  assert.deepEqual(only(buildReadingOrder(detailed)), ids, "Previous and Next");
+  assert.deepEqual(only(buildSearchItems(detailed).map(({ value }) => value)), ids, "search");
+  assert.deepEqual(only(detailed.orderedRoutes.map(({ id }) => id)), ids, "llms.txt and the Markdown twins");
+});

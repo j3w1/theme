@@ -204,6 +204,8 @@ function parseComponentGroup(groupText) {
   };
 }
 
+// Inside a subgroup the order is that of packages/ui/src/metadata/navigation.json, most used first (A297).
+// The sidebar, Previous and Next, the overview, search, llms.txt and the Markdown twins all follow it.
 function componentSortKey(component) {
   const { group, subgroup } = parseComponentGroup(component.group);
   const catIndex = COMPONENT_TREE.findIndex((cat) => cat.name === group);
@@ -212,7 +214,6 @@ function componentSortKey(component) {
   return [
     catIndex >= 0 ? catIndex : Number.MAX_SAFE_INTEGER,
     subIndex >= 0 ? subIndex : Number.MAX_SAFE_INTEGER,
-    component.id,
   ];
 }
 
@@ -256,8 +257,7 @@ export async function buildDetailedRoutes(inputs = {}) {
       const ka = componentSortKey(a);
       const kb = componentSortKey(b);
       if (ka[0] !== kb[0]) return ka[0] - kb[0];
-      if (ka[1] !== kb[1]) return ka[1] - kb[1];
-      return ka[2].localeCompare(kb[2]);
+      return ka[1] - kb[1];
     })
     .map((comp) => {
       if (!/^j3[a-z0-9]+$/.test(comp.id)) {
