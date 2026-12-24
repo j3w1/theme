@@ -162,6 +162,6 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3ChatRow
+- [J3ChatRow](https://j3w1.github.io/theme/components/j3chatrow/)
 - [J3MessageList](https://j3w1.github.io/theme/components/j3messagelist/)
-- J3Composer
+- [J3Composer](https://j3w1.github.io/theme/components/j3composer/)
