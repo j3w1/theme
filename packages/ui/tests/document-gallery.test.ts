@@ -134,7 +134,11 @@ describe("J3DocumentCard", () => {
       global: { plugins: [UI] },
     });
     expect(selectedWrap.classes()).toContain("j3-doc-card--selected");
-    expect(selectedWrap.attributes("aria-selected")).toBe("true");
+    expect(selectedWrap.get(".j3-doc-card-thumb > .j3-doc-card-sr").text()).toBe("Selected");
+    expect(selectedWrap.attributes("aria-selected")).toBeUndefined();
+    await selectedWrap.setProps({ selected: false });
+    expect(selectedWrap.text()).not.toContain("Selected");
+    await selectedWrap.setProps({ selected: true });
     expect(selectedWrap.find("mark.j3-match").text()).toBe("Customs");
 
     await selectedWrap.trigger("keydown", { key: "Enter" });

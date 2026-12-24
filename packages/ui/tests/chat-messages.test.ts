@@ -4708,3 +4708,8 @@ describe("J3MessageList", () => {
     }
   });
 });
+
+it("shows a single message bubble inside the list its role needs", () => {
+  const example = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../examples/gallery/J3MessageBubble.vue"), "utf8");
+  expect(example).toMatch(/<div role="list" aria-label="[^"]+"[^>]*>\s*<J3MessageBubble\b/);
+});

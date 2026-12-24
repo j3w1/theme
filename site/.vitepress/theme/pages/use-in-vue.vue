@@ -404,7 +404,7 @@ defineExpose({ focus: () => input.value?.focus() })`,
 
 .docs-fade-enter-active,
 .docs-fade-leave-active {
-  transition: opacity var(--v5-motion-motion-fast);
+  transition: opacity var(--v5-motion-motion-regular);
 }
 
 .docs-fade-enter-from,

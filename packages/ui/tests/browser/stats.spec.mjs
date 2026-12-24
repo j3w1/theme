@@ -90,6 +90,8 @@ test(
     await expect(root.locator("#s-info > strong")).toHaveCSS("color", V138.statusInfo);
     await expect(root.locator("#s-status-warn > strong")).toHaveCSS("color", V138.gold);
     await expect(root.locator("#s-money > small")).toHaveCSS("color", V138.moneyLabel);
+    // The amount keeps J3Money's own size (A417), not that of the larger value text around it.
+    await expect(root.locator("#s-money .j3-money")).toHaveCSS("font-size", "14px");
   },
 );
 

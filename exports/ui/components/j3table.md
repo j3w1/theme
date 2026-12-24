@@ -34,7 +34,7 @@ const rows = [
 
 ## Usage
 
-Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.
+Keep numbers flush right. Alternate the row fill for tables with six or more records.
 
 ### Do and don't
 

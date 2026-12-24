@@ -216,7 +216,7 @@ gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit
 
 `pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
 412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect on
-it. Component pages also get the leak check, except the 12 components without a parity file (`NO_PARITY_FILE` in
+it. Component pages also get the leak check, except the 11 components without a parity file (`NO_PARITY_FILE` in
 `page-check.mjs`): theirs is reported as not run. Guide pages are reported as not run too: they are covered by the leak
 checks of the component pages, by the source test that page styles change no kit part except the listed ones, and by
 the page comparison itself, where live components must equal v1.38 except for differences with an entry. If a page's

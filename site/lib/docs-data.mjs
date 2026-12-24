@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
+  docPageLead,
   A11Y_FALLBACK_NOTE,
   componentForGallerySection,
   formatComponentMetaDescription,
@@ -432,6 +433,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
       onPhones: text.onPhones,
       anatomy: { parts: text.anatomy.parts.map(splitMarks), note: text.anatomy.note },
     },
+    exampleTitle: text.exampleTitle ?? null,
     examplesTitle: text.examplesTitle,
     states: [...text.states],
     accessibility: {
@@ -510,6 +512,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
     id: route.id,
     title: doc.title,
     description: doc.description,
+    lead: docPageLead(doc),
     sections,
     related,
   };

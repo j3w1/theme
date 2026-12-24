@@ -119,8 +119,7 @@
       "j3splitter",
       "j3scrollarea",
       "j3stack",
-      "j3cluster",
-      "components"
+      "j3cluster"
     ],
     "change": null,
     "a11y": {

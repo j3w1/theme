@@ -1,0 +1,4 @@
+{
+  "state": "idle",
+  "selector": "#states .docs-state-unit:nth-child(1) [data-j3-cmp=\"J3FileInput\"]"
+}

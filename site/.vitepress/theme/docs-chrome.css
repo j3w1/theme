@@ -36,13 +36,14 @@
   scroll-margin-top: var(--v5-size-space-12);
 }
 
-.docs-section > :is(h2, p, ul) {
+/* A section styles the page's own text only; a kit component standing directly in it keeps its look. */
+.docs-section > :is(h2, p, ul):where(:not([data-j3-cmp])) {
   margin: 0;
 }
 
 /* A list has the whole column and its items the reading width, so the indent takes nothing from them. */
-.docs-section > p,
-.docs-section > ul > li,
+.docs-section > p:where(:not([data-j3-cmp])),
+.docs-section > ul:where(:not([data-j3-cmp])) > li,
 .docs-phone-note > p {
   max-width: var(--measure);
 }
@@ -157,10 +158,29 @@
   }
 }
 
+/* v1.38's text size and line height for the main example, as in the galleries: not the article's looser lines. */
+.docs-example > :is(.docs-example-live, .docs-stage) {
+  font-size: var(--v5-type-font-panel);
+  line-height: 18px;
+}
+
 @media (max-width: 600px) and (not (pointer: coarse)) {
   div.docs-example-live {
     padding: var(--v5-size-space-8);
   }
+}
+
+/* A sample that is a card itself has no second box. The line over the "Show code" bar stays, as in v1.38. */
+.docs-example.docs-example--bare {
+  border: 0;
+}
+
+.docs-example--bare > div.docs-example-live {
+  padding: 0;
+}
+
+.docs-example--bare > .docs-example-live + div {
+  padding-inline: 0;
 }
 
 .docs-states-list {
@@ -250,6 +270,11 @@
   }
 }
 
+/* A guide that shows a whole app takes the gallery width; its reading text keeps the guide width. */
+.docs-main--app :is(.docs-page-head, .docs-section > p) {
+  max-width: 760px;
+}
+
 /* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
 .docs-gallery-body {
   gap: 26px;
@@ -303,9 +328,22 @@
   padding-top: 48px;
 }
 
+/* v1.38's sample box is a grid, so J3HoverCard's trigger is as wide as the box. */
+.docs-live-grid {
+  display: grid;
+}
+
 /* v1.38 keeps the stacked bar's frame narrow. */
 .docs-narrow-frame {
   max-width: 560px;
+}
+
+/* The line around the J3SidebarNav sample on its component page. */
+.docs-nav-box {
+  width: max-content;
+  max-width: 100%;
+  padding: var(--v5-size-space-6);
+  border: 1px solid var(--color-v5-line);
 }
 
 /* A single control keeps its own width; panels, lists and tables fill the frame. */
