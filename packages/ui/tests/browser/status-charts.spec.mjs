@@ -223,6 +223,48 @@ test(
 );
 
 test(
+  "a wide J3Gauge centres its bar on the label and keeps the marker text's space under the whole row (A309)",
+  verification({
+    component: "j3gauge",
+    category: "structure",
+    states: ["wide", "scale-200"],
+    variants: ["marker-label"],
+    note: "Chromium layout boxes on a 688 px wide row at 100% and 200% text. The wide-row state of the hosted v1.38 compare covers the pixels.",
+  }),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const root = await fixture(page);
+    const measure = () => root.locator("#gauge-ahead").evaluate((el) => {
+      const box = (name) => el.querySelector(`.j3-gauge-${name}`).getBoundingClientRect();
+      const [row, info, track, cap, value] = ["row", "info", "track", "mark-cap", "val"].map(box);
+      const middle = (r) => r.top + r.height / 2;
+      return {
+        beside: track.left > info.right && track.right < value.left,
+        offCentre: Math.abs(middle(track) - middle(info)),
+        space: row.bottom - info.bottom,
+        gap: cap.top - track.bottom,
+        cap: cap.height,
+        inside: cap.bottom <= row.bottom,
+      };
+    });
+    const normal = await measure();
+    expect(normal.beside).toBe(true);
+    expect(normal.offCentre).toBeLessThan(0.51);
+    expect(normal.space).toBeCloseTo(20, 1);
+    expect(normal.gap).toBeCloseTo(6, 1);
+
+    // The marker text wraps at 200% text, and the space grows by the lines it needs (A123).
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const large = await measure();
+    expect(large.beside).toBe(true);
+    expect(large.offCentre).toBeLessThan(0.51);
+    expect(large.cap).toBeGreaterThan(50);
+    expect(large.space).toBeCloseTo(6 + large.cap, 1);
+    expect(large.inside).toBe(true);
+  },
+);
+
+test(
   "Zero horizontal overflow at desktop (1440), narrow (412 & 320), and 200% text scaling, plus forced-colors and axe-core contrast",
   verification({
     component: "j3gauge",

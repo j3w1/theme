@@ -250,6 +250,10 @@ describe("J3Gauge", () => {
     expect(under.find(".j3-gauge-fill").attributes("style")).toContain("width: 48%");
     expect(under.find(".j3-gauge-marker").attributes("style")).toContain("inset-inline-start: 70%");
     expect(under.find(".j3-gauge-mark-cap").text()).toBe("Limit");
+    // The hidden copy that keeps the space under a wide row adds no text for readers or copying (A309).
+    expect(under.find(".j3-gauge-mark-room").attributes()).toMatchObject({ "aria-hidden": "true", "data-text": "Limit" });
+    expect(under.find(".j3-gauge-mark-room").text()).toBe("");
+    expect(mount(J3Gauge, { props: { label: "Plain", value: 10, marker: 50 } }).find(".j3-gauge-mark-room").exists()).toBe(false);
     expect(under.find(".j3-gauge-val").text()).toBe("48%");
     const underMeter = under.find('[role="meter"]');
     expect(underMeter.attributes("aria-valuenow")).toBe("48");

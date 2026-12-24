@@ -164,6 +164,35 @@
     pointer-events: none;
   }
 
+  /* Wide rows (A309): the bar is centred on the label and the marker text hangs from it, as in v1.38, while the space
+     it needs, 20 px or more, stays free under the whole row. The row's height cannot follow text that hangs out of the
+     bar, so a hidden copy with the same width and lines takes that space. Narrow rows stack and need no copy. */
+  .j3-gauge .j3-gauge-row--has-marker-cap .j3-gauge-bar-col {
+    height: 6px;
+    align-content: start;
+  }
+
+  .j3-gauge .j3-gauge-mark-room {
+    grid-column: 2;
+    align-self: start;
+    display: grid;
+    grid-template-columns: fit-content(var(--_j3-cap-max, 100%)) minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .j3-gauge .j3-gauge-mark-room::after {
+    content: attr(data-text);
+    margin-top: var(--v5-size-space-6);
+    min-height: calc(var(--v5-size-space-20) - var(--v5-size-space-6));
+    max-width: 100cqi;
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.076923rem * 0.8125);
+  }
+
   .j3-gauge .j3-gauge-mark-cap--center {
     transform: translateX(clamp(calc(var(--_j3-mark-pos) * -1cqi), -50%, calc((100 - var(--_j3-mark-pos)) * 1cqi - 100%)));
     text-align: center;
@@ -233,6 +262,15 @@
       grid-column: 1 / -1;
       grid-row: 2;
     }
+
+    .j3-gauge .j3-gauge-row--has-marker-cap .j3-gauge-bar-col {
+      height: auto;
+      align-content: center;
+    }
+
+    .j3-gauge .j3-gauge-mark-room {
+      display: none;
+    }
   }
 
   @media (max-width: 520px) {
@@ -259,6 +297,15 @@
     .j3-gauge .j3-gauge-bar-col {
       grid-column: 1 / -1;
       grid-row: 2;
+    }
+
+    .j3-gauge .j3-gauge-row--has-marker-cap .j3-gauge-bar-col {
+      height: auto;
+      align-content: center;
+    }
+
+    .j3-gauge .j3-gauge-mark-room {
+      display: none;
     }
   }
 

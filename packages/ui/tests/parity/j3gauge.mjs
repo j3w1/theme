@@ -3,6 +3,7 @@
 // at word boundaries with continuous vertical clearance. Scales 0.8 and 1 and full-danger remain 0 px (220/400 exact);
 // exact hosted pins from run 50760192177 cover the 180 s1.15/s1.3/s2 markerLabel captures below (maxChannelDelta 255;
 // omitted from JSON pin objects because parity-lib maxChannelDelta is B6 equal-values only).
+// The fifth state is the live sample in #example: the only wide row v1.38 draws (Analyst A309, #754).
 // J3Gauge against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 24 draws four states in #states via state-names.js:139-142:
 //   1. Under pace (48%, marker 70 "Limit")
@@ -80,6 +81,21 @@ export default {
         caption: "Limit reached",
         value: 100,
         marker: 85,
+      },
+    },
+    // The live sample (A309): over 440 px wide at the desktop widths, where the four cards above are always narrow.
+    "wide-row": {
+      inventory: "Live sample · wide row",
+      drive: "rest",
+      v138: "#example .usage-spec[data-example=J3Gauge] > .j3-gauge",
+      kit,
+      props: {
+        label: "Weekly compute quota",
+        caption: "Resets Thu 04:00",
+        value: 73,
+        marker: 71,
+        markerLabel: "Now · day 5 of 7",
+        paceWarning: "At this pace it runs out Wed 22:00",
       },
     },
   },
