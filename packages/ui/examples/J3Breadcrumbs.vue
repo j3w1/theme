@@ -2,10 +2,10 @@
 import { ref } from "vue";
 import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
-// The full trail renders: every level stays visible.
+// The two middle levels collapse into one "…" button with a menu of them.
 const trail: J3BreadcrumbItem[] = [
   { label: "Library", href: "#usage" },
-  { label: "Gallery", href: "#examples" },
+  { hidden: [{ label: "Gallery", href: "#examples" }, { label: "Boards", href: "#api" }] },
   { label: "Workboard" },
 ];
 const picked = ref("");

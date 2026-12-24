@@ -88,6 +88,9 @@ ordered by topic.
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
 | D-084 | color.v5.document-page | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A195) |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
+| D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa) |
+| D-091 | color.v5.diff-word-add-shared, diff-word-remove-shared | accepted | 2026-12-24 | owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310) |
+| D-093 | color.v5.message-own-app | accepted | 2026-12-24 | owner (j3w1, D-035; renamed only, Analyst A317) |
 
 ### Typography and density
 
@@ -184,7 +187,7 @@ and menus use black fills,
 with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
-publication or merge.
+publication or merge. Superseded in part by D-089 (terminal slots, text and cursor).
 
 ## D-000 Responsibility split
 
@@ -1509,8 +1512,8 @@ renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
 
 **Amendment, `v5.type.font-lead` (#551).** This one size is `0.874999rem`
-instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat and
-J3Disclosure, which write the size themselves, use the same value. Reason: at
+instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat,
+J3Disclosure and J3Budget, which write the size themselves, use the same value. Reason: at
 text scale 0.8 both v1.38 and the product compute 11.2 px, but the product
 lands on the other side of a rounding step and Chromium draws the money digits
 slightly differently. At `0.874999rem` they match v1.38 in every measured
@@ -1745,3 +1748,27 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** v1.38 turned a pasted 1.234,56 into 1.23 without a word, and J3FxConverter still read 1.234 as 1.23. A153 refused other formats until the caller could name them. A fallback to the provider's locale would silently change what 1.234 means. Indian grouping (12,34,567.89) is not supported.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0", Analyst A288).
+
+## D-089 The 5.0 terminal palette
+
+**Decision.** The default profile takes the sixteen terminal colours of the approved v1.38 Terminal page: 0 `#000000`, 1 `#ff6e75`, 2 `#7ee3a8`, 3 `#f2c672`, 4 `#8ac4ff`, 5 `#d9a6ff`, 6 `#7de0d6`, 7 `#f2d6d8`, 8 `#bd7178`, 9 `#ff999e`, 10 `#a4f0c4`, 11 `#fae0a2`, 12 `#b3d9ff`, 13 `#e8c7ff`, 14 `#a8efe8`, 15 `#f4eeee`. Terminal text (`color.terminal.fg`) is ANSI 7, the cursor is `#e53935`, and the selection stays `#420f0c`. The prompt colours and `heritage-ansi` do not change; the proposed `extended` profile takes the new text and cursor and keeps its own slots. These values are for terminal ports: `J3Terminal` keeps its own text role, `color.v5.terminal-text` (D-069). Rules: `code.diff-terminal`, `platform.terminals`.
+
+**Why.** Terminals kept the 4.0 colours while the `color.v5` roles took the 5.0 ones, and ANSI 7 and 15 were the same rose, so bright white could not be told apart from white. Rejected: changing slot 15 alone, which leaves the other slots on the old colours. D-041 records that ordinary white text was too intense, and the new text colour is lighter than today's rose, so it needed its own approval.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa, verified update 250261710: "Yes, use the new set"). Supersedes D-041 in part: terminal slots, text and cursor.
+
+## D-091 color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared
+
+**Decision.** `color.v5.diff-word-add-shared` = `#2c6540` (was `color.diff.added.shared-word`) and `color.v5.diff-word-remove-shared` = `#953d46` (was `color.diff.removed.shared-word`). Only Claude Code's `diffAddedWord` and `diffRemovedWord` use them, because that host draws one key both as text on black and as the fill behind text. Every other changed-word fill uses `color.v5.diff-word-add` (D-067) or `color.v5.diff-word-remove` (D-068), which reach only about 2.6:1 and 2.0:1 as text on black. The values and the contrast limits are those of D-041, about 3:1 on black and beneath ordinary text; this adds no new waiver.
+
+**Why.** The 4.x roles are being removed (#746), and the values were already chosen in D-041. A changed value, or a second app that uses these roles, needs its own approval.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310).
+
+## D-093 color.v5.message-own-app
+
+**Decision.** `color.v5.message-own-app` = `#3d0c0a` (was `color.surface.accent`): the fill of your own message in the Telegram and Claude Code ports. Secondary text on it is `color.v5.muted`, never `color.v5.subtle`, as D-035 says. In both apps a selected or hovered own message takes `color.v5.selection`, because `color.v5.select` is too close to this fill to be seen.
+
+**Why.** The 4.x role is being removed (#746), and j3w1 chose this value by eye in D-035, after two weaker fills looked too much like other messages. `color.v5.message-own` (`#1a0908`) stays the fill of the kit's J3MessageBubble, which also has its own frame, tail and side; in these two apps only the fill sets your message apart.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-035; renamed only, Analyst A317).

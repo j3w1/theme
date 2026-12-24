@@ -9,6 +9,7 @@ import {
   type J3MessageBubbleSlots,
   type J3MessageQuote,
 } from "../metadata/chat-messages";
+import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { returnFocus } from "../primitives/interaction";
 import { MESSAGE_LIST_ITEM_KEY, createZoomListenerTracker, linkAttrs, reactionLabel, senderColour } from "../primitives/messages";
 import J3Button from "./J3Button.vue";
@@ -294,7 +295,7 @@ const accessibleLabel = computed(() =>
               :href="safeLink.href"
               :target="safeLink.target"
               :rel="safeLink.rel"
-              :aria-label="linkAriaLabel"
+              :aria-label="linkAriaLabel + (safeLink.external ? EXTERNAL_LINK_SUFFIX : '')"
             >
               <img v-if="link.image" :src="link.image" alt="" />
               <span>
