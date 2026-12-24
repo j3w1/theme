@@ -76,7 +76,7 @@ test("the directive's bar shows on hover and scrolls its element by drag, page a
 test("the overlay never widens the page when the window gets narrower, even before it is placed again", verification({
   component: "j3scrollarea", category: "reflow",
   states: ["rest"], variants: ["v-j3-scroll"],
-  note: "Chromium page width at 800 px right after 1440 px, with every ResizeObserver callback held back, for an element as wide as the page. Then the bars of that element and of a 200 px one are back over their elements. No claim about what is painted in between.",
+  note: "Chromium page width at 800 px right after 1440 px, with every ResizeObserver callback held back, for an element as wide as the page. Then the bars of that element and of a 200 px one are back over their elements, also while the page is only 150 px wide and after it is 800 px again. No claim about what is painted in between.",
 }), async ({ page }) => {
   await page.addInitScript(() => {
     const Native = window.ResizeObserver;
@@ -94,12 +94,20 @@ test("the overlay never widens the page when the window gets narrower, even befo
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "overflow at 800 px").toBeLessThanOrEqual(0);
 
   await page.evaluate(() => { window.holdResize = false; });
-  for (const [id, side] of [["full", "--across"], ["log", ""]]) {
+  const ends = async (id, side) => {
     await root.locator("#" + id).hover();
     const inner = await root.locator("#" + id).evaluate(el => { const r = el.getBoundingClientRect(); return r.left + el.clientLeft + el.clientWidth; });
     const gutter = root.locator(`#${id} + .j3-scroll-overlay > .j3-scroll-area-gutter${side}`);
     await expect.poll(async () => { const r = await rect(gutter); return Math.round((r.x + r.width - inner) * 64) / 64; }, { message: `${id}: the bar ends where its element ends` }).toBe(0);
-  }
+  };
+  await ends("full", "--across");
+  await ends("log", "");
+  // A 200 px element that sticks out of a 150 px page keeps its whole bar, and widens nothing once there is room again.
+  await page.setViewportSize({ width: 150, height: 900 });
+  await ends("log", "");
+  await page.setViewportSize({ width: 800, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "overflow back at 800 px").toBeLessThanOrEqual(0);
+  await ends("log", "");
 });
 
 test("unmounting the element removes the overlay and nothing is left behind", verification({
