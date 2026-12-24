@@ -12,9 +12,16 @@ const last = ref("");
 
 <template>
   <J3Diagnostics
+    class="problems"
     :items="items"
     selectable
     @select="(item) => { last = `${item.file} · ${item.line}`; }"
   />
   <small v-if="last" role="status">{{ last }}</small>
 </template>
+
+<style scoped>
+.problems {
+  width: 100%;
+}
+</style>
