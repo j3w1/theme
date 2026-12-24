@@ -115,6 +115,7 @@ test("a native port consumer can resolve aliases, units, the CJK stack and artif
         : name === "color.v5.diff-word-remove" ? "D-068"
         : ["color.v5.diff-word-add-shared", "color.v5.diff-word-remove-shared"].includes(name) ? "D-091"
         : name === "color.v5.message-own-app" ? "D-093"
+        : ["color.v5.quote-bar-app", "color.v5.peer-name-app"].includes(name) ? "D-094"
         : name === "color.v5.terminal-text" ? "D-069"
         : name === "color.v5.typing-pill" ? "D-070"
         : name === "color.v5.latest-count" ? "D-071"

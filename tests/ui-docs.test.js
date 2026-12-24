@@ -475,7 +475,7 @@ const focusSection = (name) => {
     : typeof ring === "string" ? `${ring}'s ring`
     : "frame" in ring ? "no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer"
     : "border" in ring ? ring.border
-    : `1 px solid v5 focus red, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
+    : `1 px solid v5 ${ring.ink === "heading" ? "heading" : "focus red"}, ${Math.abs(ring.offset)} px ${ring.offset < 0 ? "inside" : "outside"} its edge`}.`).join("\n"), ""];
 };
 
 test("the focus table covers every shipped component in it and only them", async () => {
@@ -595,8 +595,8 @@ test("the focus table covers every shipped component in it and only them", async
   assert.match(table, /\| J3Breadcrumbs \| Each level's link, or the parent link or button on a coarse pointer \| 1 px solid v5 focus red, 2 px outside its edge \|/);
   assert.match(table, /\| J3ColorField \| The open-picker button \| 1 px solid v5 focus red, 1 px inside its edge \|/);
   assert.match(table, /\| J3ColorField \| .*swatch.* \| 1 px solid v5 focus red, 3 px inside its edge \|/);
-  assert.match(table, /\| J3SplitButton \| The main action button \| 1 px solid v5 focus red, 1 px inside its edge \|/);
-  assert.match(table, /\| J3SplitButton \| The menu trigger button \| 1 px solid v5 focus red, 1 px inside its edge \|/);
+  assert.match(table, /\| J3SplitButton \| The main action button \(focus red on the outline variant\) \| 1 px solid v5 heading, 1 px inside its edge \|/);
+  assert.match(table, /\| J3SplitButton \| The menu trigger button \(focus red on the outline variant\) \| 1 px solid v5 heading, 1 px inside its edge \|/);
   assert.match(table, /\| J3IconButton \| The button, a J3Button with no label \| J3Button's ring \|/);
   assert.match(table, /\| J3Link \| The link \(a disabled link has no destination and takes no focus\) \| 1 px solid v5 focus red, 2 px outside its edge \|/);
 });
