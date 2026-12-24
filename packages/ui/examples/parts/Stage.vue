@@ -60,7 +60,7 @@ provide("j3-specimen", true);
 @media (min-width: 601px) {
   .docs-example:has(> .docs-stage--beside) {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: minmax(200px, max-content) minmax(0, 1fr);
   }
 
   .docs-example:has(> .docs-stage--beside) > :not(.docs-example-live, .docs-stage) {

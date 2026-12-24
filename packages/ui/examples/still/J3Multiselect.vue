@@ -16,6 +16,14 @@ import Stage from "../parts/Stage.vue";
 </template>
 
 <style>
+.docs-multi-still {
+  max-width: 260px;
+}
+
+.docs-multi-still .j3-select-label {
+  display: none;
+}
+
 .docs-multi-still :is(.j3-multiselect, .j3-popover, .j3-popover-panel) {
   width: 100%;
 }
