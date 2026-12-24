@@ -206,14 +206,14 @@ function onPaste(event: ClipboardEvent): void {
   replaceAmount(event.clipboardData?.getData("text") ?? "");
 }
 
-let draggingOwnText = false;
+const draggingOwnText = ref(false);
 
 function onDrop(event: DragEvent): void {
   const text = event.dataTransfer?.getData("text");
   if (locked.value || !text) return;
   event.preventDefault();
   // Part of the amount dropped back into the field must not become the whole amount.
-  if (draggingOwnText) return;
+  if (draggingOwnText.value) return;
   input.value?.focus();
   replaceAmount(text);
 }
