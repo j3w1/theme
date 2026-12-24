@@ -8,6 +8,8 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/code` — Peer dependency — `shiki` (optional).
 - `@j3w1/ui/documents` — Peer dependency — `pdfjs-dist` (optional).
 - `@j3w1/ui/docs`
+- `@j3w1/ui/docs/vitepress` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress.css`
 - `@j3w1/ui/styles.css`
 - `@j3w1/ui/tokens.css`
 
@@ -18,7 +20,9 @@ Vue 3.5 + TypeScript component library for the j3w1 theme.
 - `@j3w1/ui/tokens.css` — design token custom properties only.
 - `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
 - `@j3w1/ui/documents` — `readPdfPages(source, { workerSrc })` reads a PDF's text with PDF.js into the pages `J3DocumentViewer` draws. The viewer itself is in `@j3w1/ui` and needs no PDF.js.
-- `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
+- `@j3w1/ui/docs` — the parts of a docs page, such as the example frame, API table, outline and search. It needs no VitePress.
+- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws pages an app describes with the `page` prop; plain Markdown pages come next.
+- `@j3w1/ui/docs/vitepress.css` — the frame's styles. The theme imports them itself.
 
 ## Usage
 

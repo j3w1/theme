@@ -65,6 +65,8 @@ keep the mapping, lock and deviation workflow below.
 - `@j3w1/ui/code` — Peer dependency — `shiki` (optional).
 - `@j3w1/ui/documents` — Peer dependency — `pdfjs-dist` (optional).
 - `@j3w1/ui/docs`
+- `@j3w1/ui/docs/vitepress` — Peer dependency — `vitepress` (optional).
+- `@j3w1/ui/docs/vitepress.css`
 - `@j3w1/ui/styles.css`
 - `@j3w1/ui/tokens.css`
 
@@ -73,7 +75,9 @@ keep the mapping, lock and deviation workflow below.
 - `@j3w1/ui` — core components and plugin for Vue 3.5.
 - `@j3w1/ui/code` — syntax highlighting with a plain-text fallback for `text`, unknown languages or installs without Shiki.
 - `@j3w1/ui/documents` — reserved for PDF.js viewing. This alpha exports no viewer yet.
-- `@j3w1/ui/docs` — reserved for the documentation theme. This alpha exports no theme yet.
+- `@j3w1/ui/docs` — the parts of a docs page, such as the example frame, API table, outline and search. It needs no VitePress.
+- `@j3w1/ui/docs/vitepress` — the page frame of the theme's own docs site as a VitePress theme. It draws pages an app describes with the `page` prop; plain Markdown pages come next.
+- `@j3w1/ui/docs/vitepress.css` — the frame's styles. The theme imports them itself.
 - `@j3w1/ui/styles.css` — layered tokens, base styles and component styles.
 - `@j3w1/ui/tokens.css` — token custom properties only.
 

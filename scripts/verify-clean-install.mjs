@@ -449,7 +449,7 @@ export function verifyTarballContract(tarball) {
     "packed cli/metadata.generated.json must match generated metadata",
   );
 
-  for (const name of ["documents", "docs"]) {
+  for (const name of ["documents", "docs", "docs/vitepress"]) {
     const entry = pkg.exports[`./${name}`];
     for (const [condition, extension] of [["types", "d.ts"], ["import", "js"]]) {
       const file = `dist/${name}.${extension}`;
@@ -457,6 +457,10 @@ export function verifyTarballContract(tarball) {
       readTarEntry(tarball, `package/${file}`);
     }
   }
+
+  assert.equal(pkg.peerDependenciesMeta?.vitepress?.optional, true, "vitepress must be an optional peer dependency");
+  assert.equal(pkg.exports["./docs/vitepress.css"], "./dist/docs/vitepress.css");
+  readTarEntry(tarball, "package/dist/docs/vitepress.css");
 
   const coreJs = readTarEntry(tarball, "package/dist/index.js");
   const gzipped = gzipSync(coreJs, { level: 9 });

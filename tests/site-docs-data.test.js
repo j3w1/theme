@@ -13,6 +13,7 @@ import {
   buildReadingOrder,
   buildSearchItems,
   buildSidebarGroups,
+  buildVersions,
   findLeakedComponentSelectors,
   loadDocsData,
   splitExampleTabs,
@@ -278,30 +279,24 @@ test("A60 findLeakedComponentSelectors flags any .j3-* selector and allows pure 
   assert.match(violations[1].selector, /\.j3-prose/);
 });
 
-test("docs-chrome.css passes A60, zero literal colours, zero 81.25%, and resolves every var() in exports/tokens.css", async () => {
-  const [chromeCss, tokensCss] = await Promise.all([
-    readText("site/.vitepress/theme/docs-chrome.css"),
-    readText("exports/tokens.css"),
-  ]);
-
-  assert.deepEqual(
-    findLeakedComponentSelectors(chromeCss),
-    [],
-    "docs-chrome.css must never target any .j3-* component selector (A60)",
-  );
-  assert.doesNotMatch(
-    chromeCss,
-    /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i,
-    "docs-chrome.css must not contain literal colour values",
-  );
-  assert.doesNotMatch(chromeCss, /81\.25%/, "docs-chrome.css must not set 81.25% root font-size (A16)");
-
-  const declaredVars = new Set([...tokensCss.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
-  const referencedVars = [...new Set([...chromeCss.matchAll(/var\((--[a-z0-9-]+)/gi)].map((m) => m[1]))];
-  assert.ok(referencedVars.length > 0, "docs-chrome.css should reference v5 token custom properties");
-  for (const name of referencedVars) {
-    assert.ok(declaredVars.has(name), `docs-chrome.css references unknown token ${name}`);
+test("the docs stylesheets pass A60, zero literal colours, zero 81.25%, and resolve every var() in exports/tokens.css", async () => {
+  const declaredVars = new Set([...(await readText("exports/tokens.css")).matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
+  for (const file of ["packages/ui/src/docs/vitepress.css", "site/.vitepress/theme/docs-chrome.css"]) {
+    const css = await readText(file);
+    assert.deepEqual(findLeakedComponentSelectors(css), [], `${file} must never target any .j3-* component selector (A60)`);
+    assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i, `${file} must not contain literal colour values`);
+    assert.doesNotMatch(css, /81\.25%/, `${file} must not set 81.25% root font-size (A16)`);
+    const referencedVars = [...new Set([...css.matchAll(/var\((--[a-z0-9-]+)/gi)].map((m) => m[1]))];
+    assert.ok(referencedVars.length > 0, `${file} should reference v5 token custom properties`);
+    for (const name of referencedVars) assert.ok(declaredVars.has(name), `${file} references unknown token ${name}`);
   }
+});
+
+test("the version switch names the shown version first, then the changelog", () => {
+  assert.deepEqual(buildVersions({ version: "5.0.0", siteBase: "/theme/" }), [
+    { id: "5.0.0", label: "5.0.0 · current", href: "/theme/" },
+    { id: "changelog", label: "Changelog", href: "/theme/changelog/" },
+  ]);
 });
 
 test("Last updated is the changelog date of the shown version, or absent without one", () => {

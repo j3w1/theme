@@ -286,6 +286,9 @@ importers:
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@24.12.0)(esbuild@0.28.2)(yaml@2.9.1)
+      vitepress:
+        specifier: 2.0.0-alpha.21
+        version: 2.0.0-alpha.21(@types/node@24.12.0)(esbuild@0.28.2)(postcss@8.5.35)(typescript@5.9.3)(yaml@2.9.1)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.12.0)(happy-dom@21.0.4)(vite@8.4.4(@types/node@24.12.0)(esbuild@0.28.2)(yaml@2.9.1))
@@ -2548,12 +2551,27 @@ snapshots:
     optionalDependencies:
       '@vue/server-renderer': 3.5.47
 
+  '@vueuse/core@15.1.0(vue@3.5.47(typescript@5.9.3))':
+    dependencies:
+      '@types/web-bluetooth': 0.0.22
+      '@vueuse/metadata': 15.1.0
+      '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@5.9.3))
+      vue: 3.5.47(typescript@5.9.3)
+
   '@vueuse/core@15.1.0(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@types/web-bluetooth': 0.0.22
       '@vueuse/metadata': 15.1.0
       '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@7.0.2))
       vue: 3.5.47(typescript@7.0.2)
+
+  '@vueuse/integrations@15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@5.9.3))':
+    dependencies:
+      '@vueuse/core': 15.1.0(vue@3.5.47(typescript@5.9.3))
+      '@vueuse/shared': 15.1.0(vue@3.5.47(typescript@5.9.3))
+      vue: 3.5.47(typescript@5.9.3)
+    optionalDependencies:
+      focus-trap: 8.2.6
 
   '@vueuse/integrations@15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@7.0.2))':
     dependencies:
@@ -2564,6 +2582,10 @@ snapshots:
       focus-trap: 8.2.6
 
   '@vueuse/metadata@15.1.0': {}
+
+  '@vueuse/shared@15.1.0(vue@3.5.47(typescript@5.9.3))':
+    dependencies:
+      vue: 3.5.47(typescript@5.9.3)
 
   '@vueuse/shared@15.1.0(vue@3.5.47(typescript@7.0.2))':
     dependencies:
@@ -3271,6 +3293,53 @@ snapshots:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
+
+  vitepress@2.0.0-alpha.21(@types/node@24.12.0)(esbuild@0.28.2)(postcss@8.5.35)(typescript@5.9.3)(yaml@2.9.1):
+    dependencies:
+      '@docsearch/css': 4.7.1
+      '@docsearch/js': 4.7.1
+      '@docsearch/sidepanel-js': 4.7.1
+      '@iconify-json/simple-icons': 1.2.107
+      '@shikijs/transformers': 4.6.1
+      '@types/markdown-it': 14.2.0
+      '@vitejs/plugin-vue': 6.1.1(vite@8.4.4(@types/node@24.12.0)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))
+      '@vue/devtools-api': 8.2.1
+      '@vue/shared': 3.5.47
+      '@vueuse/core': 15.1.0(vue@3.5.47(typescript@5.9.3))
+      '@vueuse/integrations': 15.1.0(focus-trap@8.2.6)(vue@3.5.47(typescript@5.9.3))
+      focus-trap: 8.2.6
+      mark.js: 8.11.1
+      minisearch: 7.2.0
+      shiki: 4.6.1
+      vite: 8.4.4(@types/node@24.12.0)(esbuild@0.28.2)(yaml@2.9.1)
+      vue: 3.5.47(typescript@5.9.3)
+    optionalDependencies:
+      postcss: 8.5.35
+    transitivePeerDependencies:
+      - '@types/node'
+      - '@vitejs/devtools'
+      - async-validator
+      - axios
+      - change-case
+      - drauu
+      - esbuild
+      - fuse.js
+      - idb-keyval
+      - jiti
+      - jwt-decode
+      - less
+      - nprogress
+      - qrcode
+      - sass
+      - sass-embedded
+      - sortablejs
+      - stylus
+      - sugarss
+      - terser
+      - tsx
+      - typescript
+      - universal-cookie
+      - yaml
 
   vitepress@2.0.0-alpha.21(@types/node@26.6.12)(esbuild@0.28.2)(postcss@8.5.35)(typescript@7.0.2)(yaml@2.9.1):
     dependencies:
