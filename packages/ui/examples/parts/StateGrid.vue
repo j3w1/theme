@@ -5,7 +5,9 @@
        <small>Label</small>
        <div class="docs-state-render">the component</div>
      </div>
-   Add docs-state-render--hug where the component keeps its own width, such as a button or a link. */
+   Add docs-state-render--hug where the component keeps its own width, such as a button or a link.
+   A picture cannot hold a pointer or the keyboard focus, so docs-state-render--hover, --focus and --pressed paint
+   that look on the component at rest (ruling A286). Every other state uses the component's real props. */
 withDefaults(defineProps<{
   /** Narrowest column in pixels: 214, or 310 for v1.38's wide grids. */
   min?: number;
@@ -61,5 +63,160 @@ withDefaults(defineProps<{
 
 .docs-state-render--hug {
   justify-items: start;
+}
+
+/* Held looks. Each rule repeats, with tokens, what the component's own stylesheet does for :hover, :focus-visible or
+   :active. The "held looks" test in tests/browser/docs-shell.spec.js compares every held cell with the real thing. */
+
+/* Hover */
+.docs-state-render--hover .j3-button:not(.j3-button--primary, :disabled) {
+  background-color: var(--color-v5-hover);
+}
+
+.docs-state-render--hover .j3-button--primary:not(:disabled) {
+  background-color: var(--color-v5-primary-hover);
+}
+
+.docs-state-render--hover .j3-button--danger:not(:disabled) {
+  color: var(--color-v5-heading);
+}
+
+.docs-state-render--hover .j3-copy-button:not(.j3-copy-button--result) > .j3-button--icon-only {
+  border: 0;
+  border-color: var(--color-v5-active);
+}
+
+.docs-state-render--hover .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger):not(:disabled) {
+  background-color: var(--_split-light);
+}
+
+.docs-state-render--hover .j3-link[href] {
+  --_j3-link-ink: var(--color-v5-link);
+}
+
+.docs-state-render--hover button.j3-thumbnail {
+  border-color: var(--color-v5-active);
+}
+
+.docs-state-render--hover .j3-text-field > .j3-text-field-box {
+  border-color: var(--color-v5-control);
+}
+
+.docs-state-render--hover .j3-tree .j3-tree-option:not(:disabled),
+.docs-state-render--hover .j3-sidebar-nav > .j3-sidebar-nav-item:not(:disabled) {
+  background-color: var(--color-v5-hover);
+  color: var(--color-v5-heading);
+}
+
+.docs-state-render--hover a.j3-card {
+  background-color: var(--color-v5-hover);
+  border-color: var(--color-v5-edge);
+}
+
+.docs-state-render--hover .j3-list-row.j3-row-has-action:not([aria-disabled="true"]) {
+  background-color: var(--color-v5-hover);
+}
+
+.docs-state-render--hover .j3-data-table .j3-table > tbody > tr:not([aria-selected="true"]) > td {
+  background-color: var(--color-v5-hover);
+  color: var(--color-v5-heading);
+}
+
+/* Keyboard focus. :where() keeps these two lists weaker than the rules for one component below them. */
+.docs-state-render--focus :where(
+  .j3-button,
+  .j3-link[href],
+  button.j3-thumbnail,
+  button.j3-chip,
+  a.j3-card,
+  .j3-skip-link,
+  .j3-splitter-handle,
+  .j3-breadcrumbs li:first-child .j3-breadcrumbs-link
+) {
+  outline: var(--v5-size-hair) solid var(--color-v5-focus);
+  outline-offset: 2px;
+}
+
+.docs-state-render--focus :where(
+  .j3-range-thumb,
+  .j3-checkbox-control,
+  .j3-radio:first-of-type
+) {
+  outline: var(--v5-size-hair) solid var(--color-v5-focus);
+  outline-offset: 1px;
+}
+
+.docs-state-render--focus .j3-button--primary {
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.docs-state-render--focus .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger) {
+  z-index: 4;
+  outline-offset: -1px;
+}
+
+.docs-state-render--focus .j3-link[href] {
+  --_j3-link-ink: var(--color-v5-link);
+}
+
+.docs-state-render--focus .j3-breadcrumbs li:first-child .j3-breadcrumbs-link {
+  --_j3-breadcrumbs-ink: var(--color-v5-link);
+}
+
+.docs-state-render--focus .j3-range-thumb {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.docs-state-render--focus :is(.j3-text-field-box, .j3-textarea-box) {
+  border-color: var(--color-v5-active);
+}
+
+/* Shown in the flow of the page: a real one sits over the top corner of its page. */
+.docs-state-render--focus .j3-skip-link {
+  position: relative;
+  inset: auto;
+  clip-path: none;
+  pointer-events: auto;
+  border: var(--v5-size-hair) solid var(--color-v5-control);
+  background-color: var(--color-v5-primary);
+}
+
+/* Pressed, with the pointer still on the button */
+.docs-state-render--pressed .j3-button--primary {
+  background-color: var(--color-v5-primary-hover);
+}
+
+.docs-state-render--pressed .j3-button--secondary,
+.docs-state-render--pressed .j3-icon-button.j3-button--tertiary {
+  background-color: var(--color-v5-hover);
+}
+
+.docs-state-render--pressed .j3-icon-button.j3-button--tertiary[aria-pressed="true"] {
+  color: var(--color-v5-text);
+}
+
+.docs-state-render--pressed .j3-button--tertiary:not(.j3-icon-button),
+.docs-state-render--pressed .j3-button--danger {
+  background-color: var(--color-v5-select);
+}
+
+.docs-state-render--pressed .j3-button--danger {
+  color: var(--color-v5-heading);
+}
+
+.docs-state-render--pressed .j3-split-button .j3-split-button-main {
+  background-color: var(--_split-light);
+}
+
+.docs-state-render--pressed .j3-split-button .j3-split-button-trigger {
+  background-color: var(--color-v5-select);
+}
+
+@media (forced-colors: active) {
+  .docs-state-render--focus :is(.j3-button, .j3-link, .j3-range-thumb, .j3-radio) {
+    outline-color: Highlight;
+  }
 }
 </style>
