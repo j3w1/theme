@@ -25,13 +25,17 @@ const message = ref("");
         <J3Popover label="0" icon="agents"><J3Status state="idle" label="No active agents" /></J3Popover>
         <J3Cluster :gap="8">
           <J3Popover label="Inbox" icon="inbox">
-            <template #trigger="{ toggle }"><J3IconButton icon="inbox" label="Inbox" @click="toggle" /></template>
+            <template #trigger="{ toggle, open }">
+              <J3IconButton icon="inbox" label="Inbox" :aria-expanded="open" @click="toggle" />
+            </template>
             Nothing new
           </J3Popover>
           <J3Switch v-model="auto" label="Auto" :disabled="stopped" />
           <J3ToggleButton v-model="stopped" label="Stop" icon="stop" variant="danger" />
           <J3Menu label="More" :items="['Activity', 'Settings']" @select="message = $event.label">
-            <template #default="{ toggle }"><J3IconButton label="More" icon="more" @click="toggle" /></template>
+            <template #default="{ toggle, open, controls }">
+              <J3IconButton label="More" icon="more" aria-haspopup="menu" :aria-expanded="open" :aria-controls="controls" @click="toggle" />
+            </template>
           </J3Menu>
         </J3Cluster>
       </template>

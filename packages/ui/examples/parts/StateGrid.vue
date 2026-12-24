@@ -66,7 +66,7 @@ withDefaults(defineProps<{
 }
 
 /* Held looks. Each rule repeats, with tokens, what the component's own stylesheet does for :hover, :focus-visible or
-   :active. The "held looks" test in tests/browser/docs-shell.spec.js compares every held cell with the real thing. */
+   :active, so a change there needs the same change here. */
 
 /* Hover */
 .docs-state-render--hover .j3-button:not(.j3-button--primary, :disabled) {

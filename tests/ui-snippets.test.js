@@ -75,10 +75,18 @@ test("published Vue examples type-check against UI source and reject invalid pro
     '</script>',
     `<template><J3Select v-model="supplier" :options="[{ label: 'Chen' }]" /></template>`,
   ].join("\n"));
+  // One in a folder, so that a check that skips the folders fails here.
+  await writeFile(join(root, "gallery", "InvalidGallery.vue"), [
+    '<script setup lang="ts">',
+    'import { J3Button } from "@j3w1/ui";',
+    '</script>',
+    '<template><J3Button variant="folder">Save</J3Button></template>',
+  ].join("\n"));
   const invalid = check();
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stdout, /InvalidLayout\.vue.*TS2322.*between/);
   assert.match(invalid.stdout, /UnknownMarker\.vue.*TS2353.*dataJ3Unknown/);
   assert.match(invalid.stdout, /Invalid\.vue.*TS2322.*unknown/);
+  assert.match(invalid.stdout, /gallery\/InvalidGallery\.vue.*TS2322.*folder/);
   assert.match(invalid.stdout, /InvalidSelect\.vue.*TS2322.*label/);
 });
