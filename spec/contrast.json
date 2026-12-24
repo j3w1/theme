@@ -1230,7 +1230,7 @@
     },
     {
       "label": "v5 line number on code-surface",
-      "fg": "color.v5.subtle",
+      "fg": "color.v5.hint",
       "bg": "color.v5.code-surface"
     },
     {

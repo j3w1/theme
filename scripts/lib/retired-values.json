@@ -437,7 +437,7 @@
     {
       "area": "exports",
       "file": "exports/theme.full.md",
-      "reason": "The decision log, the origin notes and the references in this file keep the names and values they were written with",
+      "reason": "The decision log, the origin notes and the references in this file keep the names and values they were written with; #3d0c0a and #a3676b also stand in its live text, as the two colours j3w1 kept",
       "values": ["#630f0d", "#3d0c0a", "#a3676b", "#0c0909", "#c9973f", "#86a46f", "#7e9ebb", "#ad7175", "#8a5559", "#2b0e0d", "#0a0707", "#090707", "#871f19", "#e84b4b", "#8c1212", "#e53131", "#9e474a", "#b71c17", "#ab1612", "#ea3833", "#ad2721", "#dc4f49", "#db433a", "#e82132", "#ed5360", "#e0292f", "#e6565a", "#b17e81", "#f7463c", "#e95551", "#ff7a66", "#140b0b", "#f9faf9", "#dc282e", "color.primitive.ink.*", "color.primitive.red.*", "color.primitive.rose.*", "color.primitive.coral.*", "color.primitive.alpha.*", "color.primitive.ansi.*", "color.primitive.modern.*", "color.surface.*", "color.text.*", "color.border.*", "color.interaction.*", "color.action.*", "color.status.*", "color.code.*", "color.diff.*", "color.icon.*", "font.family.mono", "font.size.display", "font.size.title", "font.line-height.display", "font.line-height.title", "focus.ring-container", "focus.ring-contrast", "icon.stroke", "icon.stroke-action", "density.comfortable.*", "@j3w1/ui/enhance/hover-helper"]
     },
     {

@@ -3,6 +3,7 @@
 export const POLICY_TEXT = "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.";
 
 export const releaseOf = (version) => ({ version, stability: version.split("+")[0].includes("-") ? "prerelease" : "release", policy: POLICY_TEXT });
+const KNOWN_STATUSES = new Set(["observed", "approved", "site-specific", "proposed"]);
 const extension = (token) => token.extensions?.["io.github.j3w1.theme"] ?? {};
 
 export const eligibilityOf = (profile, token, resolved) => {
@@ -22,6 +23,7 @@ export const eligibilityOf = (profile, token, resolved) => {
   if (profile.status !== "approved") return result("blocked", "The profile is not approved.");
   if (token.path.startsWith("color.primitive.")) return result("blocked", "Inspection only: consume semantic roles, not primitives.");
   if (dependencies.some((entry) => entry.deprecated)) return result("blocked", "A role or dependency is deprecated; do not create new approved-profile mappings.");
+  if (dependencies.some((entry) => !KNOWN_STATUSES.has(extension(entry).status))) return result("blocked", "A role or dependency has a status this policy does not know.");
   if (pending.length) {
     if (!profile.default) return result("blocked", "The pending-role exception applies only to the approved default profile.");
     if (pending.some((entry) => !extension(entry).approval?.decision)) return result("blocked", "A pending dependency has no decision ID; resolve its metadata before consumption.");
