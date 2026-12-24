@@ -14,9 +14,10 @@ import { data as type } from "./type.data";
    through. */
 const props = defineProps<{ model: DocPageModel }>();
 
-/* The text's table names the tokens; the page shows their values, each role drawn at its own size. */
+/* The text's table names the tokens; the page shows their values, each role drawn at its own size. The size comes from
+   the value shown: the tokens fall a hair short of whole pixels, which changes how the letters are drawn. */
 const sizeOf = ([, size, leading, weight]: readonly string[]) => ({
-  fontSize: `var(--v5-type-${size})`,
+  fontSize: `${Number.parseFloat(type[size]) / 16}rem`,
   lineHeight: `var(--v5-type-${leading})`,
   fontWeight: weight,
 });
@@ -100,7 +101,7 @@ function reset() {
         </template>
       </p>
       <div class="docs-link-row">
-        <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
+        <J3Link class="docs-row-link" href="https://github.com/j3w1/theme/releases" label="GitHub releases" />
         <ArrowLinks :links="[{ label: 'Open in Playground', href: withBase('/playground/?c=j3code') }]" />
       </div>
     </template>
@@ -137,8 +138,8 @@ function reset() {
         <J3Switch v-model="proofread" label="Proofread" />
         <J3Segmented v-model="weight" label="Weight" :items="['Regular', 'Bold']" />
         <J3Button @click="reset">Reset</J3Button>
-        <J3CopyButton :text="query" label="Copy label" />
-        <J3Link :href="withBase('/colour/')" label="Colour" />
+        <J3CopyButton class="docs-focus-copy" :text="query" label="Copy label" />
+        <J3Link class="docs-focus-link" :href="withBase('/colour/')" label="Colour" />
       </div>
     </template>
   </DocPageTemplate>
@@ -193,6 +194,11 @@ function reset() {
   gap: var(--v5-size-space-12) var(--v5-size-space-16);
 }
 
+/* The same text as the arrow link beside it. */
+.docs-row-link {
+  font: 400 var(--v5-type-font-ui) / 1.5 var(--v5-type-mono);
+}
+
 .docs-stack-pick {
   justify-self: start;
 }
@@ -213,7 +219,20 @@ function reset() {
   margin-block: 5px;
 }
 
-.docs-focus-field {
+.docs-focus-sample > .docs-focus-copy {
+  margin-block: 1px;
+}
+
+.docs-focus-sample > .docs-focus-link {
+  margin-block: var(--v5-size-space-8);
+}
+
+.docs-focus-sample > .docs-focus-field {
   max-width: 145px;
+  margin-top: 0;
+}
+
+.docs-focus-field :deep(label) {
+  margin-bottom: 5px;
 }
 </style>

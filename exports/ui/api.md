@@ -2553,7 +2553,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `row: J3LedgerItem` | Emits the chosen entry. |
-| `evidence` | `row: J3LedgerItem` | Fires when the user requests evidence. |
+| `evidence` | `row: J3LedgerItem` | With a listener, a plain click on a row's evidence fires this and stays on the page (a link when evidenceHref is an allowed address, else a button); without one, an allowed evidenceHref is an ordinary link and any other evidence is plain text. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## J3Reconcile

@@ -45,7 +45,6 @@ const accounts: J3WatchlistItem[] = [
   { code: "GBP", name: "Sterling Hold", subtitle: "Sample Accounts · GBP", amount: 8940, currency: "GBP", changePct: 0.28, sparkline: [8890, 8900, 8915, 8910, 8925, 8940], watched: false },
 ];
 
-// The evidence links open the sample document. Without an address J3Ledger points at a viewer on its own page.
 const evidenceHref = withBase("/gallery-documents/#sample-j3documentviewer");
 const movements: J3LedgerItem[] = [
   { id: "mv-1", day: "Today · Dec 14", title: "Container deposit settlement", counterparty: "Bramblequay Freight Ltd", time: "14:08", kind: "out", amount: 18400, currency: "USD", status: "matched", statusLabel: "Matched · R12", evidence: "Wire #W12", evidenceHref, showCode: false },
