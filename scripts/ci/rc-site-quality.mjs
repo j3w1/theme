@@ -17,7 +17,10 @@ import { pathToFileURL } from "node:url";
 import { PNG } from "pngjs";
 import { buildPageMap } from "../../site/lib/page-map.mjs";
 import { judgePageCaptures, stitchVerticalPngs, takeOffFrame, validateFrameList, withDeadline } from "../../site/lib/page-check.mjs";
-import { captureFullScrollablePng, diffImages, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, watchRequests } from "../tooling/page-check.mjs";
+import {
+  captureFullScrollablePng, diffImages, KIT_MOTION_CSS_INLINE, measurePageLandmarks, prepare, readBreadcrumb, readReleaseTexts,
+  SITE_BREADCRUMB, V138_BREADCRUMB, watchRequests, writeReleaseTexts,
+} from "../tooling/page-check.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, visualClock, visualOptions } from "./visual.mjs";
 import {
   assertNoSymlinks,
@@ -1330,6 +1333,8 @@ export async function runRcSiteQuality(options) {
                   await withDeadline(assertVisualEnvironment(sitePage, visualOptions), remaining(), "site-env");
                   await prepare(sitePage, 1, remaining, withDeadline);
                   const siteLandmarks = await measurePageLandmarks(sitePage, siteRoot, fontFamilies, remaining, withDeadline);
+                  const siteTrail = await withDeadline(sitePage.evaluate(readBreadcrumb, SITE_BREADCRUMB), remaining(), "site-breadcrumb");
+                  const releaseTexts = await withDeadline(sitePage.evaluate(readReleaseTexts), remaining(), "site-release-texts");
                   if (!siteLandmarks.found) throw new Error(`Missing site content landmark for ${route.fullPath}`);
                   const siteShot = await captureFullScrollablePng(sitePage, {
                     rootSelector: siteRoot,
@@ -1365,8 +1370,10 @@ export async function runRcSiteQuality(options) {
                       `refVisible(${route.v138Hash},w${width})`,
                     );
                     await withDeadline(assertVisualEnvironment(refPage, visualOptions), remaining(), "ref-env");
+                    const written = await withDeadline(refPage.evaluate(writeReleaseTexts, releaseTexts), remaining(), "ref-release-texts");
                     await prepare(refPage, 1, remaining, withDeadline);
                     const refLandmarks = await measurePageLandmarks(refPage, refRoot, fontFamilies, remaining, withDeadline);
+                    const refTrail = await withDeadline(refPage.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "ref-breadcrumb");
                     if (!refLandmarks.found) throw new Error(`Missing v1.38 content landmark for ${route.v138Hash}`);
                     const refShot = await captureFullScrollablePng(refPage, {
                       rootSelector: refRoot,
@@ -1387,7 +1394,10 @@ export async function runRcSiteQuality(options) {
                       pageCaptures.push({ state: "page", profile, error: refShot.coverageError || "v1.38 capture truncated below fold" });
                       continue;
                     }
-                    const rest = takeOffFrame(refShot.png, siteShot.png, frameEntries, profile);
+                    const rest = takeOffFrame(refShot.png, siteShot.png, frameEntries, profile, {
+                      page: route.id,
+                      boxes: { v138: refTrail, site: siteTrail },
+                    });
                     const diff = diffImages(rest.v138, rest.site, { PNG });
                     const cap = buildMappedPageCapture({
                       profile,
@@ -1402,6 +1412,7 @@ export async function runRcSiteQuality(options) {
                       siteCoverage: siteShot,
                     });
                     if (rest.checks.length) cap.frame = rest.checks;
+                    cap.releaseTexts = written;
                     if (diff.changed > 0) {
                       const pairDir = path.join(safe.out, "page-compare", `${route.id}-${viewName}`);
                       mkdirSync(pairDir, { recursive: true, mode: 0o700 });

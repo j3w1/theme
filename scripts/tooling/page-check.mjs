@@ -674,8 +674,8 @@ export function readBreadcrumb(selector) {
   const levels = [...found[0].querySelectorAll("li")].map((level) => level.textContent.replace(/\s+/g, " ").trim());
   return { box: [x, y, width, height], levels };
 }
-const V138_BREADCRUMB = ".page-head .crumb";
-const SITE_BREADCRUMB = ".docs-page-head .j3-breadcrumbs";
+export const V138_BREADCRUMB = ".page-head .crumb";
+export const SITE_BREADCRUMB = ".docs-page-head .j3-breadcrumbs";
 
 /** The texts our page shows where v1.38 has a version or a date: a list per place, so a missing or doubled one is seen. */
 export function readReleaseTexts() {
