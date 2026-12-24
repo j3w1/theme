@@ -50,7 +50,8 @@
       },
       "step": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Text shown while connecting. The default is “Opening the session”."
       },
       "reason": {
         "type": "string",

@@ -465,3 +465,68 @@ test("J3Menu in a shadow root judges where focus lands after an item blurred to 
     }
   }
 });
+
+for (const [id, variant] of [["menu-new-tab", "with-filter"], ["menu-new-tab-slot", "item-slot"]]) {
+  test(`J3Menu marks a row that opens a new tab with an arrow after its label and in its name (${variant}, #795)`, verification({
+    component: "j3menu", category: "appearance",
+    states: ["rest", "hover", "disabled"], variants: ["external-link", variant],
+    note: "Chromium desktop 1440 px, SPEC link.icons (A354): the 1em arrow stands 4 px plus the link icon gap after the label, in its colour and never underlined; count and keys keep the right edge of an ordinary row, a long label is cut before the arrow, and a disabled row has neither.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    await root.locator(`#${id} button.j3-button`).click();
+    const rows = root.locator(`#${id} [role="menuitem"]`);
+    await expect(rows).toHaveCount(4);
+    const checkNames = async () => {
+      await expect(rows.nth(0)).toHaveAccessibleName(/^Guide \(opens in a new tab\)/);
+      await expect(rows.nth(1)).toHaveAccessibleName(/^Guide here(?!.*new tab)/);
+      await expect(rows.nth(2)).toHaveAccessibleName(/long name \(opens in a new tab\)/);
+      await expect(rows.nth(3)).toHaveAccessibleName("Guide locked");
+    };
+    await checkNames();
+    await settle(page);
+    const read = () => rows.evaluateAll(all => all.map(row => {
+      const box = selector => {
+        const el = row.querySelector(selector);
+        if (!el) return null;
+        const { left, right, width, height } = el.getBoundingClientRect();
+        return { left, right, width, height };
+      };
+      const label = row.querySelector(".j3-menu-label");
+      const out = row.querySelector(".j3-menu-out");
+      return {
+        height: row.getBoundingClientRect().height, right: row.getBoundingClientRect().right,
+        label: box(".j3-menu-label"), out: box(".j3-menu-out"), count: box(".j3-menu-count"), keys: box(".j3-menu-keys"),
+        cut: label.scrollWidth > label.clientWidth, colour: getComputedStyle(label).color,
+        ink: out && getComputedStyle(out).backgroundColor, line: getComputedStyle(row).textDecorationLine,
+      };
+    }));
+    const [guide, here, long, locked] = await read();
+    expect([guide, here, long, locked].map(row => row.height)).toEqual([24, 24, 24, 24]);
+    expect([here.out, locked.out]).toEqual([null, null]);
+    for (const row of [guide, long]) {
+      expect(row.out.width).toBeCloseTo(11.5, 1);
+      expect(row.out.height).toBeCloseTo(11.5, 1);
+      expect(row.out.left - row.label.right).toBeCloseTo(4 + 11.5 / 4, 1);
+      expect(row.ink).toBe(row.colour);
+      expect(row.line).toBe("none");
+      expect(row.keys.right).toBeCloseTo(row.right - 8, 1);
+    }
+    expect([guide.cut, long.cut]).toEqual([false, true]);
+    expect(long.out.right).toBeLessThanOrEqual(long.keys.left);
+    // The free space stays between the arrow and the count, as in a row without an arrow.
+    expect(guide.keys.left - guide.count.right).toBeCloseTo(here.keys.left - here.count.right, 1);
+
+    await rows.nth(0).hover();
+    await settle(page);
+    const [hovered] = await read();
+    expect(hovered.colour).toBe(V138.heading);
+    expect(hovered.ink).toBe(V138.heading);
+
+    if (variant === "with-filter") {
+      await root.locator(`#${id} input`).fill("guide");
+      await expect(rows.nth(0)).toHaveAttribute("aria-label", "Guide (opens in a new tab)");
+      await checkNames();
+      await expect(rows.nth(0).locator(".j3-menu-out")).toHaveCount(1);
+    }
+  });
+}

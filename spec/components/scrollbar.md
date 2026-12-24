@@ -114,7 +114,7 @@ portability:
   nativeFallbacks:
     - "Obsidian: maps --scrollbar-bg, --scrollbar-thumb-bg, --scrollbar-active-thumb-bg and --scrollbar-radius: 0px."
     - "Windows native and Windhawk: maps ScrollBarTrackFill, ScrollBarThumbBackground/Fill, ScrollBarThumbFillPointerOver/Pressed and native Explorer/PowerToys scrollbar hooks."
-    - "Telegram: only Android article code scrollbars take color.interaction.scrollbar.thumb. Desktop scrollBarBg, scrollBarBgOver, scrollBg, scrollBgOver and the history counterparts are mapped to color.interaction.marquee, and the track and thumb-hover roles have no separate Telegram hook (ports/telegram/capabilities.json). Hosts without scrollbar hooks keep host scrollbars."
+    - "Telegram: Android article code scrollbars and Desktop scrollBarBg and historyScrollBarBg take color.v5.thumb-indicator, and Desktop scrollBarBgOver and historyScrollBarBgOver take color.v5.thumb-expanded. The Desktop tracks scrollBg, scrollBgOver and their history counterparts take color.v5.primary-hover at 12% (ports/telegram/src/coverage.json). Hosts without scrollbar hooks keep host scrollbars."
 fixtures:
   - FX-320
   - FX-360

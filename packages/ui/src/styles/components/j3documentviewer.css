@@ -168,11 +168,6 @@
   .j3-doc-viewer-panes--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .j3-doc-viewer-panes--split > .j3-doc-viewer-view:first-child { border-inline-end: var(--v5-size-hair) solid var(--color-v5-data-rule); }
 
-  /* Room for the page's scroll bar, only while it is drawn. */
-  @media (forced-colors: none) {
-    .j3-doc-viewer-view:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-inline-end: var(--v5-size-gutter); }
-  }
-
   .j3-doc-viewer-view > .j3-scroll-area-viewport > .j3-scroll-area-content { box-sizing: border-box; min-height: 100%; display: grid; }
 
   .j3-doc-viewer-stage {

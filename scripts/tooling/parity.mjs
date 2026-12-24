@@ -16,7 +16,7 @@ import { svgBoxes, svgCaptures } from "./parity-svg-aa.mjs";
 import { assertVisualBrowser, assertVisualEnvironment, pixelDifference, visualClock, visualOptions, visualSystem } from "../ci/visual.mjs";
 import {
   captureFacts, cardCropNote, checkOutput, chooseCropMargin, collectZeroMarginPaintSnapshot, compareBackdrops, compareValues, cropBox, cropCardEdges, CropOverflow, cropSheetRows, declaredProps, driveOf, evaluateCardPaint, evaluateSheetPaint, hasPartEdge, hasWholeTop, holderWidth, isWholeDevicePixelOrigin, judge, KIT_MOTION_CSS, kitProps,
-  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, positionInsideLimit, profileName, profiles, readReference,
+  loadComponent, loadPreviousSummary, MARGIN, matrixName, MEASURED_STYLE_PROPERTIES, NOT_COMPARABLE_OVERFLOW, parityBrowserArgs, parseArgs, planCapture, plannedCaptures, positionInsideLimit, profileName, profiles, readReference,
   rectDeltas, Refusal, runnerClassOf, sameCardBox, scrollerContentSize, sheetCropNote, splitInputs, fixtureInputs, REFERENCE_SHA256, repoRoot, summarizeNotApplicable, summarizeRasterOnly,
   summarizeShiftCompares, summaryMarkdown, targetOf, partsOf, viewportOf, placementAfterFocus, wholePixelShift,
   resetVisualViewport,
@@ -867,84 +867,82 @@ async function run(argv) {
       timezoneId: visualOptions.timezoneId, reducedMotion: visualOptions.reducedMotion, colorScheme: visualOptions.colorScheme,
       fonts: fonts.digest, reference: REFERENCE_SHA256,
     };
-    for (const profile of profiles(options)) {
-      for (const name of stateNames) {
-        const svg = svgCaptures[`${component.id}/${name}/${profileName(profile)}`];
-        const state = svg ? { ...component.states[name], svgSelectors: svg.selectors, badge: svg.badge } : component.states[name];
-        const capture = planCapture(component, name, profile);
-        captures.push(capture);
-        if (capture.status) {
-          capture.record = { environment };
-          continue;
-        }
-        let v138 = null;
-        try {
-          const take = async (inside = null) => {
-            v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile, inside });
-            for (const [axis, { position }] of Object.entries(inside ?? {})) {
-              if (v138.rect[axis] !== position) throw new Error(`v1.38 did not land at ${axis} ${position} inside the limit (got ${v138.rect[axis]})`);
-            }
-            return captureKit(browser, {
-              origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
-              width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
-              openedViaTrigger: v138.openedViaTrigger, referenceSheet: v138.referenceSheet, v138ZeroMargin: v138.zeroMargin,
-              v138HasPng4: Boolean(v138.png), v138Overflow4: v138.overflow4, v138OutOfBounds4: v138.outOfBounds4, v138Viewport: v138.viewport,
-              v138Rect: v138.rect, v138Placement: v138.placement,
-            });
-          };
-          // A237: where the viewport limits the card, both sides are taken again at the next whole position inside it.
-          const kit = await take().catch(error => {
-            if (!(error instanceof PositionLimited)) throw error;
-            capture.clamped = error.inside;
-            return take(error.inside);
+    for (const [name, profile] of plannedCaptures(component, stateNames, options)) {
+      const svg = svgCaptures[`${component.id}/${name}/${profileName(profile)}`];
+      const state = svg ? { ...component.states[name], svgSelectors: svg.selectors, badge: svg.badge } : component.states[name];
+      const capture = planCapture(component, name, profile);
+      captures.push(capture);
+      if (capture.status) {
+        capture.record = { environment };
+        continue;
+      }
+      let v138 = null;
+      try {
+        const take = async (inside = null) => {
+          v138 = await captureV138(browser, { origin, reference, fonts, component, state, profile, inside });
+          for (const [axis, { position }] of Object.entries(inside ?? {})) {
+            if (v138.rect[axis] !== position) throw new Error(`v1.38 did not land at ${axis} ${position} inside the limit (got ${v138.rect[axis]})`);
+          }
+          return captureKit(browser, {
+            origin, fonts, component, state, profile, at: { x: v138.rect.x, y: v138.rect.y }, scroller: v138.scroller, copy: v138.copy,
+            width: holderWidth(component, v138.widths), breakKitBorder: options.breakKitBorder, declared,
+            openedViaTrigger: v138.openedViaTrigger, referenceSheet: v138.referenceSheet, v138ZeroMargin: v138.zeroMargin,
+            v138HasPng4: Boolean(v138.png), v138Overflow4: v138.overflow4, v138OutOfBounds4: v138.outOfBounds4, v138Viewport: v138.viewport,
+            v138Rect: v138.rect, v138Placement: v138.placement,
           });
-          if (svg && kit.cropMargin !== MARGIN) throw new Error("D-082 requires the standard crop margin");
-          if (kit.cropMargin !== 0 && !v138.png) {
-            if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);
-            throw new Error(`The crop ${JSON.stringify(v138.outOfBounds4?.clip)} leaves the ${v138.viewport.width} x ${v138.viewport.height} viewport`);
-          }
-          const v138Png = kit.cropMargin === 0 ? v138.png0 : v138.png;
-          const diff = diffImages(v138Png, kit.png);
-          artifacts.set(capture, { v138: v138Png, kit: kit.png, diff: diff.png });
-          // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
-          const held = driveOf(state, "v138") !== driveOf(state, "kit");
-          capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
-          if (v138.sheet) {
-            const scrim = compareBackdrops(v138.sheet.backdrop, kit.sheet.backdrop);
-            capture.backdrop = { v138: v138.sheet.backdrop, kit: kit.sheet.backdrop, equal: scrim.length === 0 };
-            capture.differences.push(...scrim);
-            const cropNote = sheetCropNote(v138.rect.y, profile.dpr);
-            if (cropNote) capture.cropNote = cropNote;
-          }
-          if (v138.openedViaTrigger && !v138.sheet && kit.cropMargin === 0) {
-            const cropNote = cardCropNote(v138.rect, profile.dpr);
-            if (cropNote) capture.cropNote = cropNote;
-          }
-          capture.pixels = {
-            changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
-            v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
-            ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
-            ...(v138.sheet ? { sheetLayout: { v138: v138.sheet.layout, kit: kit.sheet.layout } } : {}),
-          };
-          capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
-          capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
-          const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {
-            void png; void png0; void overflow4; void outOfBounds4; void copy; return rest;
-          };
-          capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit) };
-        } catch (error) {
-          if (error instanceof Refusal) throw error;
-          if (error instanceof CropOverflow) {
-            capture.status = NOT_COMPARABLE_OVERFLOW;
-            capture.notComparable = error;
-            capture.record = { environment };
-          } else {
-            capture.error = String(error?.message ?? error).trim().split("\n")[0] || "Capture failed without a diagnostic";
-            if (v138) {
-              const { png, png0, overflow4, outOfBounds4, copy, ...rest } = v138;
-              void png; void png0; void overflow4; void outOfBounds4; void copy;
-              capture.record = { environment, v138: rest };
-            }
+        };
+        // A237: where the viewport limits the card, both sides are taken again at the next whole position inside it.
+        const kit = await take().catch(error => {
+          if (!(error instanceof PositionLimited)) throw error;
+          capture.clamped = error.inside;
+          return take(error.inside);
+        });
+        if (svg && kit.cropMargin !== MARGIN) throw new Error("D-082 requires the standard crop margin");
+        if (kit.cropMargin !== 0 && !v138.png) {
+          if (v138.overflow4) throw new CropOverflow("v138", v138.overflow4);
+          throw new Error(`The crop ${JSON.stringify(v138.outOfBounds4?.clip)} leaves the ${v138.viewport.width} x ${v138.viewport.height} viewport`);
+        }
+        const v138Png = kit.cropMargin === 0 ? v138.png0 : v138.png;
+        const diff = diffImages(v138Png, kit.png);
+        artifacts.set(capture, { v138: v138Png, kit: kit.png, diff: diff.png });
+        // A held v1.38 copy is at rest while the kit is driven, so their input facts are not compared.
+        const held = driveOf(state, "v138") !== driveOf(state, "kit");
+        capture.differences = compareValues(v138.values, kit.values, { skip: held ? ["input"] : [] });
+        if (v138.sheet) {
+          const scrim = compareBackdrops(v138.sheet.backdrop, kit.sheet.backdrop);
+          capture.backdrop = { v138: v138.sheet.backdrop, kit: kit.sheet.backdrop, equal: scrim.length === 0 };
+          capture.differences.push(...scrim);
+          const cropNote = sheetCropNote(v138.rect.y, profile.dpr);
+          if (cropNote) capture.cropNote = cropNote;
+        }
+        if (v138.openedViaTrigger && !v138.sheet && kit.cropMargin === 0) {
+          const cropNote = cardCropNote(v138.rect, profile.dpr);
+          if (cropNote) capture.cropNote = cropNote;
+        }
+        capture.pixels = {
+          changed: diff.changed, maxChannelDelta: diff.maxChannelDelta, v138Size: diff.v138Size, kitSize: diff.kitSize,
+          v138Sha256: sha(v138Png), kitSha256: sha(kit.png),
+          ...(kit.prose ? { proseLayout: { v138: v138.prose, kit: kit.prose } } : {}),
+          ...(v138.sheet ? { sheetLayout: { v138: v138.sheet.layout, kit: kit.sheet.layout } } : {}),
+        };
+        capture.facts = captureFacts(capture.differences, v138.rects, kit.rects, capture.pixels);
+        capture.rectDeltas = rectDeltas(v138.rects, kit.rects);
+        const side = ({ png, png0, overflow4, outOfBounds4, copy, ...rest }) => {
+          void png; void png0; void overflow4; void outOfBounds4; void copy; return rest;
+        };
+        capture.record = { environment, cropMargin: kit.cropMargin, v138: side(v138), kit: side(kit) };
+      } catch (error) {
+        if (error instanceof Refusal) throw error;
+        if (error instanceof CropOverflow) {
+          capture.status = NOT_COMPARABLE_OVERFLOW;
+          capture.notComparable = error;
+          capture.record = { environment };
+        } else {
+          capture.error = String(error?.message ?? error).trim().split("\n")[0] || "Capture failed without a diagnostic";
+          if (v138) {
+            const { png, png0, overflow4, outOfBounds4, copy, ...rest } = v138;
+            void png; void png0; void overflow4; void outOfBounds4; void copy;
+            capture.record = { environment, v138: rest };
           }
         }
       }
@@ -954,7 +952,7 @@ async function run(argv) {
     await server?.close();
     rmSync(cacheDir, { recursive: true, force: true });
   }
-  const matrix = matrixName(options, stateNames, Object.keys(component.states));
+  const matrix = matrixName(options, stateNames, Object.keys(component.states), component.states);
   const verdict = judge(captures, component.allow, stateNames, {
     spec: component, images: artifacts, runnerClass: environment.runnerClass, profiles: profiles(options),
   });
