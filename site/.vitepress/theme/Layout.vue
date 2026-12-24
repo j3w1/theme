@@ -213,7 +213,7 @@ watch(
         />
         <a class="docs-brand" :href="withBase('/')">
           <img class="docs-brand-mark" :src="withBase('/favicon.svg')" alt="" width="16" height="16" />
-          {{ site.title }}
+          j3w1 / theme
         </a>
         <div class="docs-search">
           <J3DocsSearch :items="theme.searchItems" @select="openResult" />
@@ -319,6 +319,7 @@ watch(
             <footer class="docs-footer">
               <J3Pager :previous="chrome.pager.previous ?? undefined" :next="chrome.pager.next ?? undefined" />
               <div class="docs-footer-meta">
+                <span v-if="chrome.updated">Last updated {{ chrome.updated }}</span>
                 <span>{{ site.title }} {{ chrome.versions[0].id }}</span>
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>

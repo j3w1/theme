@@ -581,11 +581,20 @@ export function buildDocPageModel(route, { pageText, portEntries = [], shippedId
   };
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** The date CHANGELOG.md gives a version, written short ("Sep 28"), or null while the version has no dated entry. */
+export function versionDate(changelog, version) {
+  const dates = [...changelog.matchAll(/^## \[([^\]]+)\] - \d{4}-(\d{2})-(\d{2})\s*$/gm)];
+  const entry = dates.find(([, name]) => name === version);
+  return entry ? `${MONTHS[Number(entry[2]) - 1]} ${Number(entry[3])}` : null;
+}
+
 /**
  * Build per-route chrome metadata (active tab, breadcrumbs, outline items,
  * pager prev/next, page actions links, and version switch options).
  */
-export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed)) {
+export function buildPageChromeModel(route, detailed, readingOrder = buildReadingOrder(detailed), updated = null) {
   const version = detailed.version;
   return {
     routeId: route.id,
@@ -614,6 +623,7 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
       { id: version, label: `${version} · current`, href: detailed.siteBase },
       { id: "changelog", label: "Changelog", href: withSiteBase(detailed.siteBase, "/changelog/") },
     ],
+    updated,
   };
 }
 
@@ -626,6 +636,7 @@ export async function loadDocsData(inputs = {}) {
   const sidebarGroups = buildSidebarGroups(detailed);
   const readingOrder = buildReadingOrder(detailed);
   const searchItems = buildSearchItems(detailed);
+  const updated = versionDate(await fs.readFile(path.join(rootDir, "CHANGELOG.md"), "utf8"), detailed.version);
 
   const contracts = new Map();
   const exampleSources = new Map();
@@ -646,7 +657,7 @@ export async function loadDocsData(inputs = {}) {
   const pages = {};
   const chrome = {};
   for (const route of detailed.orderedRoutes) {
-    chrome[route.id] = buildPageChromeModel(route, detailed, readingOrder);
+    chrome[route.id] = buildPageChromeModel(route, detailed, readingOrder, updated);
     if (route.kind === "component") {
       pages[route.id] = buildComponentPageModel(route, {
         pageText: detailed.pageText,

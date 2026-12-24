@@ -28,8 +28,8 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `horizontal` | `boolean` | No | `false` | Scroll along the horizontal axis. |
 | `both` | `boolean` | No | `false` | Allow scrolling on both axes. |
-| `restore` | `boolean` | No | `true` | On by default. the position is kept in the history entry, so Back, Forward and reload return it. No web storage. Set :restore="false" to opt out. |
-| `scrollKey` | `string` | No | — | Names the area in scroll memory when its label is not unique on the page. |
+| `restore` | `boolean` | No | `true` | — |
+| `scrollKey` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -436,7 +436,7 @@ Import from `@j3w1/ui`.
 | `dragging` | `boolean` | No | `false` | Show the active drop area. |
 | `multiple` | `boolean` | No | `false` | Allow more than one selection. |
 | `progress` | `readonly number[]` | No | — | Current completion value. |
-| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `compact` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -891,7 +891,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `zoom` | `src: string` | Emits the image or zoom request. |
-| `error` | — | Emits the error returned by the operation. |
+| `error` | — | — |
 
 ## J3Tooltip
 
@@ -987,7 +987,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
-| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `compact` | `boolean` | No | `false` | — |
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -1065,7 +1065,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `brand` | `string` | No | — | — |
 | `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
-| `version` | `string` | No | — | Legacy app version. Theme text is ignored. The compact pin always comes from J3.version. |
+| `version` | `string` | No | — | — |
 | `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -1616,7 +1616,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `close` | — | Fires when the user requests close. |
+| `close` | — | — |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## J3Chart
@@ -1703,10 +1703,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `select` | — | Emits the chosen entry. |
-| `activate` | `event: MouseEvent` | Make the full row a single keyboard action. A disabled row cannot activate. |
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | `event: MouseEvent` |
 
 ## J3ActivityRow
 
@@ -1736,10 +1736,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `select` | — | Emits the chosen entry. |
-| `activate` | `event: MouseEvent` | Make the full row a single keyboard action. A disabled row cannot activate. |
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | `event: MouseEvent` |
 
 ## J3Sparkline
 
@@ -2090,9 +2090,9 @@ Import from `@j3w1/ui`.
 | `meta` | `props: J3NodeChipSlotProps` | Supporting information for the entry. |
 | `counts` | `props: J3NodeChipSlotProps` | Summary counts below the title. |
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `select` | — | Emits the chosen entry. |
+| Event | Payload |
+| --- | --- |
+| `select` | — |
 
 ## J3FxRate
 
@@ -2380,7 +2380,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `platform` | `string` | No | — | Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } }). |
+| `platform` | `string` | No | — | — |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
 | `brand` | `boolean` | No | `true` | — |

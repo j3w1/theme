@@ -84,7 +84,6 @@
       "compact": {
         "type": "boolean",
         "required": false,
-        "description": "Use smaller internal spacing.",
         "default": false
       },
       "selectable": {

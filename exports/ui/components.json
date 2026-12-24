@@ -134,13 +134,11 @@
         "restore": {
           "required": false,
           "type": "boolean",
-          "default": true,
-          "description": "On by default. the position is kept in the history entry, so Back, Forward and reload return it. No web storage. Set :restore=\"false\" to opt out."
+          "default": true
         },
         "scrollKey": {
           "required": false,
-          "type": "string",
-          "description": "Names the area in scroll memory when its label is not unique on the page."
+          "type": "string"
         },
         "selectable": {
           "required": false,
@@ -2565,8 +2563,7 @@
         "compact": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Use smaller internal spacing."
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -5285,8 +5282,7 @@
           "description": "Emits the image or zoom request."
         },
         "error": {
-          "payload": [],
-          "description": "Emits the error returned by the operation."
+          "payload": []
         }
       },
       "methods": {},
@@ -5871,8 +5867,7 @@
         "compact": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Use smaller internal spacing."
+          "default": false
         },
         "height": {
           "required": false,
@@ -6366,8 +6361,7 @@
         },
         "version": {
           "required": false,
-          "type": "string",
-          "description": "Legacy app version. Theme text is ignored. The compact pin always comes from J3.version."
+          "type": "string"
         },
         "appVersion": {
           "required": false,
@@ -6413,7 +6407,7 @@
       "keyboard": "Tab moves through slotted controls and the version stamp (tabindex 0) in source order. Focusing the version stamp opens its J3Tooltip with the full version string immediately; Escape dismisses the tooltip and leaves focus on the stamp. On keyboard focus the stamp draws a 1 px solid v5 focus ring 2 px outside its edge, never after a mouse press. When the bar overflows with no inline menu, the stamp moves into the fallback More J3Popover whose tertiary icon-only J3Button trigger draws J3Button's 2 px outside focus ring and opens the popover on Enter or Space.",
       "accessibility": "Renders a header element framed on v5 canvas by a 1 px v5 line border (v1.38 html:1226-1228), at least 36 px tall (34 px inner row on v5 canvas) with 0 10 px side padding (narrowing to 4 px from tight down), 8 px column gaps and 13 / 18 px mono text (D-061 rem products). The leading brand renders in bold v5 heading ink unless replaced by the brand slot; the default slot holds inline navigation such as J3Tabs (shrinking to 88 px before wrapping onto a full-width second row when overflowing or clipped). The trailing end group pairs the 11 / 16 px v5 muted version stamp (always derived from the kit's package version, with appVersion or legacy version app segments appended after a middle dot and always exposed via aria-label and J3Tooltip) with the agents slot (or actions when no agents slot is given; when agents is present, actions sit before the end group). As horizontal room narrows on fine pointers in either LTR or RTL, data-fit steps through full, compact (10 / 16 px short stamp), tight (4 px side padding), more or fallback (moving the full version note into an inline menu via J3_APP_BAR_VERSION_KEY or the fallback More popover), and dense or fallback-dense; if content still overflows at the final step, data-wrap lets inline tabs and control groups wrap cleanly onto additional rows, and on coarse pointers the full version stamp wraps inside the row without overflowing while retaining full aria-label and tooltip access. Optional place and tabs slots render below the primary row; setting bottomTabs wraps the tabs slot in a nav landmark named Main destinations that sticks to the bottom edge on coarse-pointer phones. Pass an inline J3RouteProgress through the route slot to anchor the 2 px route bar immediately below the header's bottom border without covering it. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Keep identity, workspace context and global actions in one header.",
-      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step.",
+      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line.",
       "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
       "doAndDont": {
         "do": [
@@ -6461,6 +6455,7 @@
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-text",
+        "--j3-app-bar-border-width",
         "--v5-size-gap",
         "--v5-size-hair",
         "--v5-size-space-10",
@@ -9694,8 +9689,7 @@
       },
       "events": {
         "close": {
-          "payload": [],
-          "description": "Fires when the user requests close."
+          "payload": []
         },
         "retry": {
           "payload": [],
@@ -10228,14 +10222,12 @@
       },
       "events": {
         "select": {
-          "payload": [],
-          "description": "Emits the chosen entry."
+          "payload": []
         },
         "activate": {
           "payload": [
             "event: MouseEvent"
-          ],
-          "description": "Make the full row a single keyboard action. A disabled row cannot activate."
+          ]
         }
       },
       "methods": {},
@@ -10408,14 +10400,12 @@
       },
       "events": {
         "select": {
-          "payload": [],
-          "description": "Emits the chosen entry."
+          "payload": []
         },
         "activate": {
           "payload": [
             "event: MouseEvent"
-          ],
-          "description": "Make the full row a single keyboard action. A disabled row cannot activate."
+          ]
         }
       },
       "methods": {},
@@ -12602,8 +12592,7 @@
       },
       "events": {
         "select": {
-          "payload": [],
-          "description": "Emits the chosen entry."
+          "payload": []
         }
       },
       "methods": {},
@@ -14580,8 +14569,7 @@
       "props": {
         "platform": {
           "required": false,
-          "type": "string",
-          "description": "Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } })."
+          "type": "string"
         },
         "name": {
           "required": false,
@@ -14611,7 +14599,7 @@
       "keyboard": "The platform mark adds no tab stop.",
       "accessibility": "Identifies a source platform or payment brand while preserving its approved brand colour. Pair the mark with a visible text name when several platforms share one list. Renders a 16 px square inline-grid (customisable via size) with isolation isolate, role img, and aria-label set to the non-empty caller aria-label or the platform/name prop (or aria-hidden true when unnamed and no caller aria-label or aria-labelledby is supplied). App-registered marks added via registerMarks({ name: { svg, color } }) validate complete well-formed SVG markup, inject the SVG namespace on the root element when absent, and render as centred contain CSS masks isolated from surrounding text tone; aliwangwang is pre-registered in color.v5.aliwangwang. Built-in brand marks render inline SVG with SSR-safe gradient and mask IDs scoped by mark key and useId(); when multiple independent Vue apps render the same mark into one document, configure a distinct app.config.idPrefix per app root. With brand true (default), built-in and registered marks render in their real brand colours; with brand false, marks switch to currentColor (monochrome variants where provided) while black-and-white marks (tiktok, apple, x, github, ios, apple-pay) stay white and j3w1 retains its active-red dots. Unknown or missing marks fall back to J3Icon grid. Artwork provenance, versions, licences and the Android CC BY 3.0 attribution are recorded in docs/brand-sources.md and packages/ui/README.md. Selection follows the provider and defaults to on for content.",
       "purpose": "Identify the source platform while keeping its approved brand colour.",
-      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.",
+      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
       "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
       "doAndDont": {
         "do": [
@@ -17553,7 +17541,7 @@
       "keyboard": "Tab reaches the Search trigger button, and Ctrl+K or Cmd+K toggles J3CommandPalette from anywhere on the page. Enter or Space on the trigger opens J3CommandPalette and focuses its search combobox; ArrowUp, ArrowDown and Enter choose a result while Home and End move the query caret, and Escape closes the palette and restores focus to the opener (or the trigger when opened from the document body). The trigger draws J3Button's 1 px solid v5 focus ring 2 px outside its edge on keyboard focus only.",
       "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Pairs a display: contents wrapper holding a 32 px secondary J3Button trigger (width min(220 px, 100 %), leading search icon, \"Search\" label and trailing quiet J3Kbd \"Ctrl K\" cap) with J3CommandPalette for searchable documentation entries. The trigger carries aria-label set to title (default \"Search docs\"), matching the palette dialog heading. open supports controlled v-model:open or uncontrolled internal state; select forwards the chosen entry while keeping the current page open until the caller navigates. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Find an app guide by its name or task.",
-      "usage": "Keep the current page open until the reader selects a result.",
+      "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset).",
       "onPhones": "The search palette fills the screen with the query above scrollable results.",
       "doAndDont": {
         "do": [
@@ -17603,6 +17591,7 @@
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
       "tokens": [
+        "--j3-docs-search-height",
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding"
       ],
@@ -18101,7 +18090,6 @@
         "--v5-size-space-8",
         "--v5-type-font-caption",
         "--v5-type-font-panel",
-        "--v5-type-leading-reading",
         "--v5-type-mono"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3pager/",
