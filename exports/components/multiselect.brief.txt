@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — multiselect
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-hAf0H8HN5vVLfihP5gDlgqFn0nczY9KU9+DYMuwPch8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/multiselect.json
 spec: spec/components/multiselect.md  site: https://j3w1.github.io/theme/reference/#c-multiselect
 maturity: stable  priority: R2
@@ -35,7 +35,6 @@ Tokens (resolved):
   dependency.role-color-status-danger-border              #e53935  ({color.status.danger.border})  use
   dependency.role-color-status-danger-text                #f07178  ({color.status.danger.text})  use
   dependency.role-color-text-disabled                     #a3676b  ({color.text.disabled})  use
-  dependency.role-density-comfortable-control-height      32px  ({density.comfortable.control-height})  use
   dependency.role-density-compact-control-height          24px  ({density.compact.control-height})  use
   dependency.role-focus-offset                            -2px  ({focus.offset})  use
   dependency.role-focus-ring                              1px dashed #e53935  ({focus.ring})  use
@@ -64,7 +63,7 @@ Keyboard:
   Escape: Clear a non-empty query without clearing selection.
 
 ARIA: Fieldset, legend, search input and native checkboxes
-Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at both densities; only bounded data regions may scroll horizontally.
+Responsive: Wrap labels and actions without changing source order. Use logical spacing in RTL. Preserve native target sizes at compact density; only bounded data regions may scroll horizontally.
 Portability: Select zero or more named values using a labelled native checkbox list. Local search filters visible choices without clearing selections. Successful checkboxes retain repeated native form keys. Clear selection is an explicit action.
   native: Use equivalent native semantics and approved roles; record any unsupported behavior as a mapping deviation.
 

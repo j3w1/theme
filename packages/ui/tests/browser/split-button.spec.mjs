@@ -621,40 +621,6 @@ test("an icon-only main half keeps its size in a 290 px container and short labe
   }
 });
 
-test("comfortable density keeps the 8x5 chevron unclipped inside the 26 px trigger", verification({
-  component: "j3splitbutton",
-  category: "appearance",
-  variants: ["primary", "outline", "danger"],
-  states: ["rest"],
-  note: "Chromium comfortable-density J3Provider geometry and trigger chevron bounds.",
-}), async ({ page }) => {
-  await fixture(page, "comfortable");
-  for (const [id, rootH, mainH] of [
-    ["#comf-primary", "32px", "30px"],
-    ["#comf-outline", "32px", "30px"],
-    ["#comf-danger", "34px", "32px"],
-  ]) {
-    const root = page.locator(id);
-    const main = root.locator("> button.j3-split-button-main");
-    const trigger = root.locator("button.j3-split-button-trigger");
-    const label = trigger.locator("> .j3-button-label");
-    const chev = trigger.locator("svg.j3-split-button-chevron");
-    await expect(root).toHaveCSS("height", rootH);
-    await expect(main).toHaveCSS("height", mainH);
-    await expect(trigger).toHaveCSS("width", "26px");
-    await expect(trigger).toHaveCSS("height", "30px");
-    await expect(trigger).toHaveCSS("padding-left", "8px");
-    await expect(trigger).toHaveCSS("padding-right", "8px");
-    const labelBox = await label.boundingBox();
-    const chevBox = await chev.boundingBox();
-    expect(labelBox.width).toBeGreaterThanOrEqual(8);
-    expect(chevBox.width).toBe(8);
-    expect(chevBox.height).toBe(5);
-    expect(chevBox.x).toBeGreaterThanOrEqual(labelBox.x - 0.5);
-    expect(chevBox.x + chevBox.width).toBeLessThanOrEqual(labelBox.x + labelBox.width + 0.5);
-  }
-});
-
 test.describe("coarse pointer touch hit region", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
 

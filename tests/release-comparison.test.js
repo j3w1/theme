@@ -98,6 +98,10 @@ test("missing historical exports/profile stay unsupported and altered exported b
   assert.equal((await read(missingComponent)).supported, false);
   const corrupt = fixture(); corrupt.files["exports/tokens.resolved.json"] += " ";
   await assert.rejects(read(corrupt), /digest mismatch/);
+  const short = fixture(), ledger = JSON.parse(short.files["exports/digests.json"]);
+  ledger.files = { "exports/tokens.resolved.json": ledger.files["exports/tokens.resolved.json"] };
+  short.files["exports/digests.json"] = stableJson(ledger);
+  await assert.rejects(read(short), /No full digest ledger at .* is not listed; compare release tags/);
   await assert.rejects(readRelease(A, "default", { source: fixture().source, expectedRevision: B }), /pin moved/);
 });
 

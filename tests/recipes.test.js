@@ -66,13 +66,13 @@ test("CSS scoping preserves nested selector lists and rem geometry without rewri
   assert.throws(() => scopeRecipeCss('.x { background: url(asset.png); }'), /assets/);
 });
 
-test("token closure includes aliases and both densities, rejecting missing and blocked dependencies", async () => {
+test("token closure includes aliases and the compact density only, rejecting missing and blocked dependencies", async () => {
   const manifest = await readJson("theme.json");
   const profile = manifest.profiles.find((p) => p.default);
   const tokens = resolveTokens(await loadProfile(profile.tokens));
   const result = recipeTokenCss(['.x { color: var(--color-text-default); height: var(--density-control-height); }'], tokens, profile);
   assert.ok(result.paths.includes("density.compact.control-height"));
-  assert.ok(result.paths.includes("density.comfortable.control-height"));
+  assert.deepEqual(result.paths.filter((p) => p.startsWith("density.comfortable")), []);
   for (const dependency of tokens.get("color.text.default").chain) assert.ok(result.paths.includes(dependency));
   assert.throws(() => recipeTokenCss(['.x { color: var(--missing); }'], tokens, profile), /Missing/);
   assert.throws(() => recipeTokenCss(['.x { color: var(--color-text-default); }'], tokens, { ...profile, status: "proposed" }), /blocked/);
