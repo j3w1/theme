@@ -65,6 +65,8 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(caption).toHaveCSS("letter-spacing", "1px");
   await expect(caption).toHaveCSS("margin-top", "16px");
   await expect(caption).toHaveCSS("color", V5.subtle);
+  // Column headings start 8 px in (html:2485).
+  await expect(explorer.locator(".j3-ex-sort").first()).toHaveCSS("padding-left", "8px");
   const group = explorer.locator(".j3-ex-group").first();
   await expect(group).toHaveCSS("font-weight", "700");
   await expect(group).toHaveCSS("color", V5.text);

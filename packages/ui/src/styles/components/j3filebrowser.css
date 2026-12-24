@@ -468,7 +468,7 @@
     gap: var(--v5-size-space-4);
     min-width: 0;
     height: 100%;
-    padding: 0 var(--v5-size-space-6);
+    padding: 0 var(--v5-size-space-8);
     border: 0;
     background: none;
     color: var(--color-v5-muted);
