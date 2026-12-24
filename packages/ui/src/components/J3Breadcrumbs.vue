@@ -70,22 +70,26 @@ export default /* @__PURE__ */ defineComponent({
       class: "j3-breadcrumbs-dots", width: 18, height: 18, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": 1.35, "aria-hidden": "true", focusable: "false",
     }, [3.5, 8, 12.5].map(cx => h("circle", { cx, cy: 8, r: 1.1 })));
 
+    // J3Menu reports the row first, then its click reaches the menu's root: only the click tells a plain press, which
+    // may go through the router, from one that opens a new tab. Kept across renders, which can come between the two.
+    let picked: { entry: J3BreadcrumbItem; link: ReturnType<typeof routeLink> } | undefined;
+
     /** Collapsed levels: one "…" button that opens a menu of them, in path order. */
     const more = (item: J3BreadcrumbItem, hidden: readonly J3BreadcrumbItem[]) => {
       const label = breadcrumbLabel(item) || BREADCRUMBS.more(hidden.length);
       const links = hidden.map(entry => typeof entry === "object" ? routeLink(entry.to, entry.href) : null);
-      // J3Menu reports the row first, then its click reaches the menu's root: only the click tells a plain press, which
-      // may go through the router, from one that opens a new tab.
-      let picked = -1;
       return h(J3Menu, {
         class: "j3-breadcrumbs-more", label, selectable: props.selectable,
         items: hidden.map((entry, value) => ({ label: breadcrumbLabel(entry), value, ...(links[value] && { href: links[value].href }) })),
-        onSelect: (row: J3MenuItem) => { picked = Number(row.value); },
+        onSelect: (row: J3MenuItem) => {
+          const index = Number(row.value);
+          picked = { entry: hidden[index]!, link: links[index] ?? null };
+        },
         onClick: (event: MouseEvent) => {
-          const entry = hidden[picked];
-          const link = links[picked];
-          picked = -1;
-          if (entry === undefined || (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button))) return;
+          if (!picked) return;
+          const { entry, link } = picked;
+          picked = undefined;
+          if (link && (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button)) return;
           link?.onClick?.(event);
           emit("select", entry);
         },
@@ -125,12 +129,12 @@ export default /* @__PURE__ */ defineComponent({
     };
 
     return () => {
-      // An empty hidden list has no level to show.
-      const items = (props.items ?? []).filter(item => breadcrumbHidden(item)?.length !== 0);
+      // An empty hidden list has no level to show; the last item is the current page and always stays.
+      const items = (props.items ?? []).filter((item, index, all) => index === all.length - 1 || breadcrumbHidden(item)?.length !== 0);
       const phone = coarse.value && items.length > 1;
       const entries = phone ? parentEntries(items) : items.map((item, index) => {
         const last = index === items.length - 1;
-        // As in v1.38, an item slot draws every item itself, and the current page is never collapsed.
+        // As in v1.38, an item slot draws every item itself. The current page is never collapsed.
         const hidden = last || slots.item ? undefined : breadcrumbHidden(item);
         // The chevron ends its level's item, so a wrapped line ends with it, as v1.38's flat row wraps.
         return h("li", { class: "j3-breadcrumbs-item" }, [

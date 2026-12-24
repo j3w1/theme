@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import UI, { J3Breadcrumbs, J3Provider, type J3BreadcrumbItem } from "../src/index";
+import UI, { J3Breadcrumbs, J3Menu, J3Provider, type J3BreadcrumbItem } from "../src/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -162,6 +162,9 @@ describe("J3Breadcrumbs", () => {
     const wrapper = mount(J3Breadcrumbs, { props: { items: ["Root", { hidden: [] }, { label: "Here", hidden: ["Below"] }] } });
     expect(levels(wrapper)).toEqual(["span:Root", "span[current]:Here"]);
     expect(wrapper.find("button").exists()).toBe(false);
+    // The current page stays, also with an empty list, and the level before it keeps its link.
+    const last = mount(J3Breadcrumbs, { props: { items: [{ label: "Projects", href: "#p" }, { label: "Here", hidden: [] }] } });
+    expect(levels(last)).toEqual(["a:Projects", "span[current]:Here"]);
   });
 
   it("sends a plain press on a hidden route level through the router and leaves a modified one to the browser", async () => {
@@ -187,6 +190,29 @@ describe("J3Breadcrumbs", () => {
     expect(push.mock.calls).toEqual([[{ name: "docs" }]]);
     expect(wrapper.emitted("select")).toEqual([[docs]]);
     wrapper.unmount();
+  });
+
+  it("keeps a chosen hidden level when the app renders the trail again before the click arrives", async () => {
+    const wrapper = mount(J3Breadcrumbs, { props: { items: deep }, attachTo: document.body });
+    const row = (await openMore(wrapper))[2]!;
+    // The menu has reported the row; a new items array renders before the same choice's click reaches the root.
+    wrapper.getComponent(J3Menu).vm.$emit("select", { label: "Inputs", value: 2 });
+    await wrapper.setProps({ items: [...deep] });
+    row.element.parentElement!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(wrapper.emitted("select")).toEqual([["Inputs"]]);
+    wrapper.unmount();
+  });
+
+  it("keeps two collapsed groups apart, and an item slot draws every item itself", async () => {
+    const two: J3BreadcrumbItem[] = ["Root", { hidden: ["A", "B"] }, "Middle", { hidden: ["C"] }, "Here"];
+    const wrapper = mount(J3Breadcrumbs, { props: { items: two }, attachTo: document.body });
+    expect(wrapper.findAll(".j3-breadcrumbs-more button").map(button => button.attributes("aria-label"))).toEqual(["Show 2 hidden levels", "Show 1 hidden level"]);
+    await (await openMore(wrapper))[1]!.trigger("click");
+    expect(wrapper.emitted("select")).toEqual([["B"]]);
+    wrapper.unmount();
+    const drawn = mount(J3Breadcrumbs, { props: { items: two }, slots: { item: ({ item }: { item: J3BreadcrumbItem }) => typeof item === "string" ? item : "more" } });
+    expect(drawn.find("button").exists()).toBe(false);
+    expect(drawn.findAll("li").map(li => li.text())).toEqual(["Root", "more", "Middle", "more", "Here"]);
   });
 
   it("on a coarse pointer, shows the last hidden level when it is the parent", async () => {

@@ -443,13 +443,19 @@ test("J3Breadcrumbs Collapsed levels: a 24 px button without a frame, on one lin
 
 test("J3SkipLink and J3Breadcrumbs pass axe, at rest and with the skip link focused", verification({
   component: "j3breadcrumbs", category: "axe",
-  states: ["default-trail", "at-rest", "focused"], variants: ["default"],
-  note: "Automated axe-core WCAG scan in Chromium of the skip link (at rest, then focused) and both trails (landmark name, list structure, link names, contrast). Does not prove manual keyboard or screen-reader conformance.",
+  states: ["default-trail", "at-rest", "focused", "menu-open"], variants: ["default"],
+  note: "Automated axe-core WCAG scan in Chromium of the skip link (at rest, then focused) and the trails, then with a … menu open (landmark name, list structure, link names, contrast). Does not prove manual keyboard or screen-reader conformance.",
 }), async ({ page }) => {
   await fixture(page);
   expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
   await page.keyboard.press("Tab");
   await expect(page.locator("#skip")).toHaveCSS("background-color", V138.primary);
+  expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
+  const deep = page.locator("#crumbs-deep");
+  await deep.getByRole("button").click();
+  const panel = deep.locator(".j3-popover-panel");
+  await expect(panel).toBeVisible();
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
 });
 

@@ -15,7 +15,7 @@ export type J3BreadcrumbItem = string | {
   href?: string;
   /** A vue-router location: with $router on the app the level is a link whose plain left clicks call router.push(to); without a router a safe string is a plain link. */
   to?: J3RouteLocation;
-  /** Levels to collapse, in path order: they become one "…" button with a menu of them. label then names the button; href and to are not used. */
+  /** Levels to collapse, in path order: they become one "…" button with a menu of them. label then names the button; href and to are not used. The last item is the current page and ignores this. */
   hidden?: readonly (string | { label?: string; href?: string; to?: J3RouteLocation })[];
 };
 
