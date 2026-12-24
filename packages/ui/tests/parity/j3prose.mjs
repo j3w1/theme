@@ -55,11 +55,13 @@ const markdownShellSyntaxPixels = {
   "w412-touch-dpr1-s1": { v138Size: "370x462", kitSize: "370x462", changed: 559, maxChannelDelta: 90, v138Sha256: "d9be3c67e71925424248c139958170fad6b10ae57098b8fa04ad3e1d08c84fec", kitSha256: "33360b1c4ea569b2f5d2f00180dc04ab77e95adbb8003dd4dcedc56be097bb60" },
   "w412-touch-dpr1-s1.15": { v138Size: "370x502", kitSize: "370x502", changed: 710, maxChannelDelta: 93, v138Sha256: "92f4dc3ce354e17d580ebcd96e8d12de9d51f2492bd8e05319b3e907efb24148", kitSha256: "10fb4fb94cd27b13135dc60876ccf198c8f94eec924b81dfb57a7a98ef468fa9" },
   "w412-touch-dpr1-s1.3": { v138Size: "370x571", kitSize: "370x571", changed: 819, maxChannelDelta: 93, v138Sha256: "29038df5dc21f142a7984e6365472595a2f25b0c007be7bcf44b66bba9a1d7f9", kitSha256: "90843cd6221f6a86ef4eca35bd3f9dd6ea74e42ffa539e9a95551827c80be578" },
+  "w412-dpr1-s2": { v138Size: "374x864", kitSize: "374x864", changed: 1728, maxChannelDelta: 93, v138Sha256: "e286f6d86df29e08a0b29bd5ac27844415c511d72e6b258efbd42baccc3e3217", kitSha256: "235dfaf527b51b6754fe0bb0e899af879d1fb7f4b689c0be3fac47871cb83fbc" },
   "w412-touch-dpr1-s2": { v138Size: "370x864", kitSize: "370x864", changed: 1728, maxChannelDelta: 93, v138Sha256: "fc0a5a0fa7ab903e31848e1bd69618dbfdc0c0961b521f2b34b285d68c7c79ca", kitSha256: "b60ce0ca61fb09c644ed063079e44b08aa3b58055d99a4347de0cd16f4657846" },
   "w412-touch-dpr2-s0.8": { v138Size: "740x796", kitSize: "740x796", changed: 1145, maxChannelDelta: 93, v138Sha256: "caf1b75b284686dc802f52f2277dddeca4e01f96abcf57df92e18c700b893a1b", kitSha256: "f6d3312a533b928f2ac91080c7e473283db1e90e9ab2c0d980874190dc5741ac" },
   "w412-touch-dpr2-s1": { v138Size: "740x924", kitSize: "740x924", changed: 1728, maxChannelDelta: 93, v138Sha256: "405965d616ada47f7694cac95b70072a24ca6563d22767137a923b6b0a4b8956", kitSha256: "4dfb56ad833691cce74b44f25e58afdab4c8547c71e1bb04cda20e7bc81fdf77" },
   "w412-touch-dpr2-s1.15": { v138Size: "740x1004", kitSize: "740x1004", changed: 2267, maxChannelDelta: 93, v138Sha256: "d2c503d7acfec9987999e817476346e664939a2d208a6868f0a043426f52086e", kitSha256: "79a0be5c7bcdb7a89ee81d11337ecac00bdb5c567b92a7b0dc070af42a5ab93f" },
   "w412-touch-dpr2-s1.3": { v138Size: "740x1142", kitSize: "740x1142", changed: 2652, maxChannelDelta: 93, v138Sha256: "6a4db9b78b17c09bdf4a6d41835dad627fa13cdbdf50df46923c58ea4b5fc317", kitSha256: "4c6e5b107fbe429c54e7306f52c72fe854d9c89e62322c35b091cef4d665577a" },
+  "w412-dpr2-s2": { v138Size: "748x1728", kitSize: "748x1728", changed: 5586, maxChannelDelta: 93, v138Sha256: "cc86943fbc369a880576a07c2c42de381d80d54fd2ff21691853d6b79a59b08a", kitSha256: "785e99c0a8793b27aeecbe084e59b0eeebd49085b5475fd6446c5bfe40ab8b9f" },
   "w412-touch-dpr2-s2": { v138Size: "740x1728", kitSize: "740x1728", changed: 5586, maxChannelDelta: 93, v138Sha256: "27d2d0a903deffd0a30db541fae71cf9e4cef365f675ef3c6cefd4a36e6c6f7e", kitSha256: "5aa6eb6d84fa3facc52322b2e95e95dd8e5c6820f72edc1dd471e8867ee567d3" },
 };
 
@@ -86,8 +88,10 @@ const markdownShellFractionalPixels = {
   "w1440-dpr1.5-s1.3": { v138Size: "1092x776", kitSize: "1092x776", changed: 3667, maxChannelDelta: 93, v138Sha256: "551e2048c9a9af41bb741aa701edb0d1b0c6ef944d36bf90fbe50116c8d11920", kitSha256: "672f879b54a0b9d4982fb71833623438f2cf99a568d021dca558e216db9daeeb" },
   "w1440-dpr1.5-s2": { v138Size: "1113x1109", kitSize: "1113x1109", changed: 5496, maxChannelDelta: 93, v138Sha256: "0fccdbe1f1bc3bbde52157dedda2b227b42cb7989515061c367aa8e6eec78bab", kitSha256: "d76d51276eda6e948dd15ebfcb1c3640e8e35c8ebe2e5aa5606810be2856f6d8" },
   "w412-dpr1.5-s1.3": { v138Size: "561x857", kitSize: "561x857", changed: 2605, maxChannelDelta: 93, v138Sha256: "79104119da237fffab7a75cf2c86e840bd423907ec0e4779719d3afe1f30cab6", kitSha256: "a755d80744100a3123d33d3c24aeab8e57de22804f71cca09241086c3fdfd6fe" },
+  "w412-dpr1.25-s2": { v138Size: "468x1080", kitSize: "468x1080", changed: 3423, maxChannelDelta: 93, v138Sha256: "13886d06e3dec430837756faf3e5851f6e1f685ad6995bf0be9922b41ca06ff1", kitSha256: "0df69e706dc54d0b4704589be501a27f81ee9336757160e67e23b8ac3be019e4" },
   "w412-touch-dpr1.25-s2": { v138Size: "463x1080", kitSize: "463x1080", changed: 3413, maxChannelDelta: 93, v138Sha256: "8aadd20ca20fb2c3011488abb3154a11db2cb6b641bf05733b1bdb0d9c4a6bbf", kitSha256: "84f138f889dfc27bfdb7e57394ef98e49dfdfba2f7a506b2226e16ffc774a825" },
   "w412-touch-dpr1.5-s1.3": { v138Size: "555x857", kitSize: "555x857", changed: 2593, maxChannelDelta: 93, v138Sha256: "ae498d16207cc8e4529d1bca500b16c7a12db76a77858bd7814667b8645d6050", kitSha256: "8d8241a9899e300d60afbc58501b6d672213a5c0ef2655a2c5686901a9952d14" },
+  "w412-dpr1.5-s2": { v138Size: "561x1296", kitSize: "561x1296", changed: 4392, maxChannelDelta: 93, v138Sha256: "3e5f3419c263b6e6a74169cab6cc5cab7802e18c5c21d4b205b9f85c12bb1ab3", kitSha256: "d66b56482b528240b00598e956b6c23645fc864e387b6dac2f823339a180fed9" },
   "w412-touch-dpr1.5-s2": { v138Size: "555x1296", kitSize: "555x1296", changed: 4380, maxChannelDelta: 93, v138Sha256: "b0b437cbe138dbe3330c091fc28b09e339da1f889e90b9804556df51be2acc1d", kitSha256: "0f67d04ad44850228e75ec0b4a25a2c75d21128ed89e8cff49155d962db09d25" },
 };
 
@@ -120,7 +124,7 @@ export default {
     {
       id: "a50-2-a71-markdown-shell-syntax-pixels",
       ruling: "A98 (A50.2 / A71 / decision 293): Shiki shellscript grammar scopes fenced shell command and arguments with role tokens instead of v1.38 regex plain text",
-      cause: "A98: Inside J3Prose Markdown's fenced J3Code shell block (pnpm add @j3w1/ui; v1.38 fences it as shell, html:24315), Shiki's shellscript TextMate grammar assigns entity.name.function.call.shell (--color-v5-syntax-function #82b4ff) to pnpm and string.unquoted.argument.shell (--color-v5-syntax-string #82d9a0) to add and @j3w1/ui where v1.38's ember.js regex left them plain #d8bbbe (maxChannelDelta 90-93). Values, rects, sizes and every pixel outside that single code line match v1.38 (0 changed px); byte-stable across hosted runs 50687814597/50687818107 and 50687821690/50687825345.",
+      cause: "A98: Inside J3Prose Markdown's fenced J3Code shell block (pnpm add @j3w1/ui; v1.38 fences it as shell, html:24315), Shiki's shellscript TextMate grammar assigns entity.name.function.call.shell (--color-v5-syntax-function #82b4ff) to pnpm and string.unquoted.argument.shell (--color-v5-syntax-string #82d9a0) to add and @j3w1/ui where v1.38's ember.js regex left them plain #d8bbbe (maxChannelDelta 90-93). Values, rects, sizes and every pixel outside that single code line match v1.38 (0 changed px); byte-stable across hosted runs 50687814597/50687818107 and 50687821690/50687825345; w412 mouse captures at scale 2 (A352) across 51530931144/51533375054.",
       removalTrigger: "permanent",
       state: "markdown",
       pixels: markdownShellSyntaxPixels,
@@ -136,7 +140,7 @@ export default {
     {
       id: "a50-2-a71-a29-markdown-shell-fractional-pixels",
       ruling: "A98 (A50.2 / A71 / decision 293) + A29 / A32.1 / A32.3",
-      cause: "Fractional-DPR (1.25 and 1.5) Markdown captures where Shiki shellscript syntax colouring on pnpm add @j3w1/ui (A98: A50.2 / A71, maxChannelDelta 93) combined with the A152-verified A29 heading and Markdown fence header hairline steps (1 device px vs v1.38's unscaled 1 CSS px; plus 1-row link-underline antialias on desktop DPR 1.25 scale 2) exceeds A48's 2,000 px raster-only cap. Values, rects, sizes and every other pixel (including everything below the code block) match v1.38; byte-stable across hosted runs 50835134481/50835141089, 50838089273/50838096352 and 50843585488/50843593946.",
+      cause: "Fractional-DPR (1.25 and 1.5) Markdown captures where Shiki shellscript syntax colouring on pnpm add @j3w1/ui (A98: A50.2 / A71, maxChannelDelta 93) combined with the A152-verified A29 heading and Markdown fence header hairline steps (1 device px vs v1.38's unscaled 1 CSS px; plus 1-row link-underline antialias on desktop DPR 1.25 scale 2) exceeds A48's 2,000 px raster-only cap. Values, rects, sizes and every other pixel (including everything below the code block) match v1.38; byte-stable across hosted runs 50835134481/50835141089, 50838089273/50838096352 and 50843585488/50843593946; w412 mouse captures at scale 2 (A352) across 51530931144/51533375054.",
       removalTrigger: "permanent",
       state: "markdown",
       pixels: markdownShellFractionalPixels,
