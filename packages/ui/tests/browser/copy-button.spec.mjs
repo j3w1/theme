@@ -245,7 +245,15 @@ test("beside other controls the copy button takes the row's colours and keeps th
     await expect(button(id).locator("svg"), `${id} under the pointer`).toHaveCSS("color", ink);
     await page.mouse.move(0, 0);
   }
-  await expect(button("row-label-copied").locator(".j3-copy-button-label")).toHaveCSS("color", green);
+  const words = id => button(id).locator(".j3-copy-button-label");
+  await expect(words("row-label-copied")).toHaveCSS("color", green);
+  await button("row-label").focus();
+  await page.keyboard.press("Tab");
+  await expect(button("row-label-copied")).toBeFocused();
+  await expect(words("row-label-copied")).toHaveCSS("color", green);
+  await expect(button("row-label-error")).toHaveAttribute("data-j3-in-row", "");
+  await expect(words("row-label-error")).toHaveCSS("color", bright);
+  await expect(button("row-label-error").locator("svg")).toHaveCSS("color", danger);
   await expect(button("alone")).not.toHaveAttribute("data-j3-in-row");
   await expect(button("alone").locator("svg")).toHaveCSS("color", heading);
 });
