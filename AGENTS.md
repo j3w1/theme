@@ -22,8 +22,9 @@ with [the Windows update procedure](ports/windows/UPDATE.md).
 
 1. `README.md`, then `theme.json` (versions, profiles, entry points).
 2. `spec/identity.md`, `spec/foundations.md`, `spec/accessibility.md`,
-   `spec/portability.md`, and `spec/decisions.md` (what is approved and what
-   is only proposed).
+   `spec/portability.md`, `spec/rules/README.md` (the rules by id: what must
+   be true, why, and the test that covers it), and `spec/decisions.md` (what is
+   approved and what is only proposed).
 3. The token files the profile lists, and `schemas/roles.mjs` for the required
    role set.
 4. The component you are touching: `spec/components/<id>.md`, its
@@ -102,7 +103,9 @@ only the owner changes a status.
 ## Never
 
 - Weaken a test, add a tolerance, or remove a state to obtain a green result.
-- Add a literal colour to a stylesheet or demo; only token variables.
+- Add a literal colour to a stylesheet or demo; only token variables. Sample
+  data that stands for an app's own colour (a graph identity, a brand mark, a
+  picked colour, a picture file) is content, not styling.
 - Commit vendor template material, credentials or private project data.
   `scripts/lib/private-material.mjs` holds the scan; the words it forbids are
   not repeated anywhere else.
