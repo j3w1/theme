@@ -4,8 +4,6 @@
 
 These approved rules stay as written. The code is not there yet. Every row is closed before Job F, or dropped by j3w1's card. Checked against v5 at cae7a33f (Dec 24).
 
-Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceChart. Every sentence about one of them, in any rule, belongs to its row in A.
-
 ## A. Work that already has an issue
 
 | Rule | What the code lacks today | Issue |
@@ -20,7 +18,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | code.editor-pages | the six pages have short text but no specimens | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
 | component.tree | the Components overview | #375 |
-| component.tree | 150 of the 153 components are on v5; the three above are missing | #291, #293, #539 |
 | component.selectable | one docs page with all four ways | #381 |
 | content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | the Introduction's identity screen, live component pages, Playground, Tokens, Icons, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
@@ -33,7 +30,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | colour.contrast, app themes | the disabled look with `color.v5.hint` and `color.v5.disabled-border` (`spec/foundations.md`, Interaction states, rule 5) | #746 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
-| doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the contents of the `documents` subpath, which is an empty placeholder | #291, #293 |
 | finance.kit, finance.arrows-coins, colour.red-jobs | J3PriceChart | #539 |
 | component.vue-api, component.behaviours | the approved helpers `useToast`, `useConfirm`, `useClipboard`, `useHotkeys`, `useScrollArea`, `useBreakpoint`, `useTokens` and `v-j3-tooltip`; that PR adds their names to the rules | #697 (PR #706) |
 | pattern.action-card | the wide form of J3FileInput from 480 px | #684 (PR #688) |
