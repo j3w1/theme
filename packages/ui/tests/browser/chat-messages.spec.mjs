@@ -38,11 +38,13 @@ test("J3MessageBubble keeps the time and loading mark of a message being sent cl
   category: "rendering",
   states: ["sending"],
   variants: ["own", "short", "wrapped", "media-only", "text-80", "text-100", "text-115", "text-130", "text-200"],
-  note: "Chromium layout check (A328): at all five text sizes the trailing time and 16 px loading mark touch no line of a short or wrapped text and fit the room kept for them, the time stays on the text line, and at 100% one-line and picture-only bubbles have the height of sent ones.",
+  note: "Chromium layout check (A328): at all five text sizes the trailing time and 16 px loading mark touch no line of a short or wrapped text and fit the room kept for them, the time stays on the text line, a picture-only bubble has the height of a sent one, and at 100% a one-line bubble has too.",
 }), async ({ page }) => {
   const root = await fixture(page);
+  const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
   for (const scale of [80, 100, 115, 130, 200]) {
     await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    expect(Math.abs(await heightOf("mb-media-sending") - await heightOf("mb-media-sent")), `picture-only height at ${scale}%`).toBeLessThanOrEqual(0.1);
     for (const id of ["mb-sending", "mb-sending-long"]) {
       const box = await root.locator(`#${id}`).evaluate((el) => {
         const text = el.querySelector(".j3-message-bubble-text");
@@ -61,9 +63,7 @@ test("J3MessageBubble keeps the time and loading mark of a message being sent cl
   }
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   await expect(root.locator("#mb-sending .j3-loading-indicator-ring").last()).toHaveCSS("width", "16px");
-  const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
   expect(await heightOf("mb-sending")).toBeCloseTo(await heightOf("mb-own-read"), 1);
-  expect(await heightOf("mb-media-sending")).toBeCloseTo(await heightOf("mb-media-sent"), 1);
 });
 
 test("J3MessageBubble computes approved v5 fills, 2 px failed border, media scrim, safe links and built-in zoom", verification({

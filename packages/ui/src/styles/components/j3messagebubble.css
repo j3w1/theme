@@ -467,9 +467,11 @@
     pointer-events: none;
     user-select: none;
   }
-  /* The ring has no text baseline of its own: centre the indicator, so it neither moves the time nor raises the bubble. */
+  /* The ring has no text baseline of its own: centre the indicator, so it does not move the time. Text smaller
+     than 100% has a line below 16 px; the ring then reaches over it instead of raising the bubble. */
   .j3-message-bubble .j3-message-bubble-meta > .j3-loading-indicator {
     align-self: center;
+    margin-block: min(0px, calc((1lh - 16px) / 2));
     line-height: inherit;
   }
   /* Room for the whole loading indicator drawn over it: 16 px ring, gap and word (A328). */
