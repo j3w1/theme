@@ -5,7 +5,6 @@
     display: grid;
     gap: var(--v5-size-space-4);
     min-width: 0;
-    max-width: 100%;
     padding: var(--v5-size-space-8) var(--v5-size-space-12);
     border: var(--v5-size-hair) solid color-mix(in srgb, var(--_j3-callout-ink) 30%, var(--color-v5-canvas));
     border-radius: 0;

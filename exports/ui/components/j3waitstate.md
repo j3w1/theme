@@ -46,7 +46,7 @@ Adds no tab stop when rendered without actions or details. Optional details togg
 
 ## Accessibility
 
-Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure (decision 287). Optional technical details currently render through a private internal inline toggle (not exported) that matches v1.38's disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body) and will be swapped for J3Disclosure when the C2-10 slice lands. Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.
+Exposed with role status (or alert when state resolves to a danger tone). Framed on the v5 canvas with a 1 px v5 line border, 8 / 12 px padding, 56 px minimum height and 11.5 px / 1.5 UI typography, with the wrapping status chip (default state queued, labelled by title) and message or default slot centred vertically and horizontally within a 32ch measure. Optional technical details render through a private internal inline toggle (not exported) with the disclosure layout (11.5 px / 1.6 mono inline code inside the indented disclosure body). Optional Retry and Dismiss buttons use J3Button. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
