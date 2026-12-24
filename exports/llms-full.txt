@@ -890,7 +890,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-space-6`
 - `--v5-size-space-8`
 - `--v5-state-disabled-opacity`
-- `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
 
@@ -2576,7 +2575,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
-- `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
@@ -5770,7 +5768,7 @@ const loading = ref(true);
 
 ## Usage
 
-Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line.
+Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).
 
 ### Do and don't
 
@@ -5836,6 +5834,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-muted`
 - `--color-v5-text`
 - `--j3-app-bar-border-width`
+- `--j3-app-bar-padding-x`
 - `--v5-size-gap`
 - `--v5-size-hair`
 - `--v5-size-space-10`
@@ -15991,9 +15990,7 @@ Import from `@j3w1/ui/docs`.
 - `--v5-motion-motion-fast`
 - `--v5-size-control-icon-gap`
 - `--v5-size-hair`
-- `--v5-size-link-icon-gap`
 - `--v5-size-space-8`
-- `--v5-type-font-caption`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
 
@@ -17086,7 +17083,7 @@ const sections: J3SidebarNavGroup[] = [
 
 ## Usage
 
-Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).
+Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset). Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).
 
 ### Do and don't
 
@@ -17156,6 +17153,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-track`
+- `--j3-sidebar-nav-icon-gap`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`

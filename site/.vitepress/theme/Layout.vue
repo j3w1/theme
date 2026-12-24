@@ -235,13 +235,14 @@ watch(
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
             <J3Button
+              class="docs-settings-toggle"
               variant="tertiary"
               aria-label="Settings"
               :aria-expanded="String(open)"
               @click="toggle"
             >
               <template #icon>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.8 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z" />
                 </svg>
               </template>
@@ -335,8 +336,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
+            <a class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
           </template>
         </J3DocsOutline>
       </template>
