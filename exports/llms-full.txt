@@ -1021,7 +1021,6 @@ Import from `@j3w1/ui`.
 - [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
 - [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
 - [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
-- [Components](https://j3w1.github.io/theme/components/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3Text
 
@@ -2648,7 +2647,6 @@ Import from `@j3w1/ui`.
 - [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
 - [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
 - [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
-- [Components](https://j3w1.github.io/theme/components/)
 
 # @j3w1/ui 5.0.0-alpha.0 — J3TextField
 
@@ -7194,7 +7192,7 @@ h4 {
 
 ## Usage
 
-Change the state to compare the full mark set. Keep unknown separate from idle and absent.
+Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.
 
 ### Do and don't
 
@@ -8486,7 +8484,7 @@ const rows = [
 
 ## Usage
 
-Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.
+Keep numbers flush right. Alternate the row fill for tables with six or more records.
 
 ### Do and don't
 
@@ -11791,7 +11789,7 @@ p {
 
 ## Usage
 
-Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.
+Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.
 
 ### Do and don't
 

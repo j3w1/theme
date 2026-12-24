@@ -135,7 +135,7 @@ h4 {
 
 ## Usage
 
-Change the state to compare the full mark set. Keep unknown separate from idle and absent.
+Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.
 
 ### Do and don't
 

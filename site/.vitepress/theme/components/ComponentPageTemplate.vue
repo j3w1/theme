@@ -19,6 +19,9 @@ const summary = computed(() => {
   const { summary: text, doAndDont } = props.model.usage;
   return text === doAndDont.do.join(" ") && doAndDont.dont.length ? null : text;
 });
+/* v1.38 puts the Usage sentence of these pages under the Do and Don't card, not over it. */
+const SENTENCE_BELOW = new Set(["J3Code", "J3Dialog", "J3Status", "J3Table"]);
+
 /* Samples that draw a card of their own: v1.38 puts no second box around them. */
 const OWN_BOX = new Set([
   "J3AllocationSplit", "J3BalanceHero", "J3Budget", "J3CashFlow", "J3Diagnostics", "J3DocumentCard",
@@ -64,12 +67,13 @@ const liveProps = computed(() =>
         <h3>{{ model.usage.note.title }}</h3>
         <p v-for="paragraph in model.usage.note.paragraphs" :key="paragraph">{{ paragraph }}</p>
       </template>
-      <p v-if="summary">{{ summary }}</p>
+      <p v-if="summary && !SENTENCE_BELOW.has(model.name)">{{ summary }}</p>
       <J3DosAndDonts
         v-if="model.usage.doAndDont.do.length && model.usage.doAndDont.dont.length"
         :good="model.usage.doAndDont.do.join(' ')"
         :bad="model.usage.doAndDont.dont.join(' ')"
       />
+      <p v-if="summary && SENTENCE_BELOW.has(model.name)">{{ summary }}</p>
       <div class="docs-phone-note">
         <strong>On phones</strong>
         <p>{{ model.usage.onPhones }}</p>

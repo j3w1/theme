@@ -103,8 +103,7 @@
       "j3splitbutton",
       "j3togglebutton",
       "j3buttongroup",
-      "j3copybutton",
-      "components"
+      "j3copybutton"
     ],
     "change": null,
     "a11y": {

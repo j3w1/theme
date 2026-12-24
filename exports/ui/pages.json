@@ -976,8 +976,7 @@
         "j3splitter",
         "j3scrollarea",
         "j3stack",
-        "j3cluster",
-        "components"
+        "j3cluster"
       ],
       "change": null,
       "a11y": {
@@ -1917,7 +1916,7 @@
       "name": "J3Dialog",
       "group": "Overlays > Dialogs",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
+      "usage": "Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -3895,8 +3894,7 @@
         "j3splitbutton",
         "j3togglebutton",
         "j3buttongroup",
-        "j3copybutton",
-        "components"
+        "j3copybutton"
       ],
       "change": null,
       "a11y": {
@@ -6487,7 +6485,7 @@
       "name": "J3Status",
       "group": "Data display > Labels and status",
       "purpose": "Describe a live state with both a glyph and a word.",
-      "usage": "Change the state to compare the full mark set. Keep unknown separate from idle and absent.",
+      "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
       "doAndDont": {
         "do": [
@@ -6588,7 +6586,7 @@
       "name": "J3Table",
       "group": "Data display > Tables",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",
+      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [

@@ -107,4 +107,3 @@ Import from `@j3w1/ui`.
 - [J3ScrollArea](https://j3w1.github.io/theme/components/j3scrollarea/)
 - [J3Stack](https://j3w1.github.io/theme/components/j3stack/)
 - [J3Cluster](https://j3w1.github.io/theme/components/j3cluster/)
-- [Components](https://j3w1.github.io/theme/components/)
