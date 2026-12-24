@@ -58,6 +58,13 @@
     transition-property: none;
   }
 
+  /* The controls in the row change size with the step too. They keep their own transitions unless motion is reduced. */
+  @media (prefers-reduced-motion: reduce) {
+    .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row * { transition-property: none; }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row * { transition-property: none; }
+
   .j3-app-bar > .j3-app-bar-tabs {
     display: contents;
   }
