@@ -81,8 +81,8 @@ const activeId = computed(() => {
 const full = ref(false);
 useViewerFullscreen(full, root, () => { full.value = false; });
 const help = ref(false);
-// The other states have no grid and no sheet of shortcuts, which must not come back with the grid.
-watch(() => !props.loading && !props.error && Boolean(grid.value), (shown) => { if (!shown) help.value = false; });
+// The other states have no grid. Full screen and the sheet of shortcuts must not come back with it.
+watch(() => !props.loading && !props.error && Boolean(grid.value), (shown) => { if (!shown) full.value = help.value = false; });
 
 function choose(next: string | number): void {
   chosen.value = Number(next);
