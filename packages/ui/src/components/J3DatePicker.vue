@@ -61,7 +61,8 @@ const formAttr = vueComputed(() => (typeof attrs.form === "string" ? attrs.form 
 const dialogId = `${useId()}-calendar`;
 
 const controlAttrs = vueComputed<Record<string, unknown>>(() => {
-  const out: Record<string, unknown> = {};
+  // Enter commits the date; an app can name another key.
+  const out: Record<string, unknown> = { enterkeyhint: "done" };
   for (const [key, value] of Object.entries(attrs)) {
     if (key === "class" || key === "style" || key === "name" || key.startsWith("data-")) continue;
     out[key] = value;
@@ -548,6 +549,10 @@ function syncNativeValidity(rawDraft: string = currentDraft.value): void {
 if (popOpen.value) showMonth();
 
 onMounted(() => {
+  if (popOpen.value) {
+    showMonth();
+    scheduleMidnightRefresh();
+  }
   syncNativeValidity();
   bindSubmitTarget();
 });

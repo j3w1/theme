@@ -50,11 +50,6 @@
     max-width: 100%;
     padding: var(--v5-size-space-4) 5px var(--v5-size-space-8) var(--v5-size-space-6);
   }
-  @media (pointer: fine) and (forced-colors: none) {
-    .j3-message-list > .j3-message-list-thread:has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-      padding-inline-end: var(--v5-size-gutter);
-    }
-  }
   .j3-message-list .j3-message-list-items {
     display: flex;
     flex-direction: column;
@@ -144,12 +139,6 @@
     background-color: var(--color-v5-track);
     color: var(--color-v5-rose);
     border-color: var(--color-v5-line);
-  }
-  .j3-message-list .j3-message-list-empty {
-    padding: var(--v5-size-space-16) var(--v5-size-space-8);
-    color: var(--color-v5-muted);
-    font-size: var(--v5-type-font-ui);
-    text-align: center;
   }
   .j3-message-list .j3-message-list-typing {
     display: flex;

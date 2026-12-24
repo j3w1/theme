@@ -10,7 +10,7 @@ Lead a treasury screen with the primary balance, an approximate conversion, toda
 
 ```vue
 <script setup lang="ts">
-import { J3BalanceHero, J3QuickActions } from "@j3w1/ui";
+import { J3BalanceHero } from "@j3w1/ui";
 </script>
 
 <template>
@@ -21,13 +21,9 @@ import { J3BalanceHero, J3QuickActions } from "@j3w1/ui";
     :approx-amount="916793.9"
     approx-currency="CNY"
     :change="{ pct: 2.4, amount: 2960 }"
-    :sparkline="[118200, 119450, 121300, 126480.5]"
+    :sparkline="[118200, 119450, 117100, 121300, 124250, 126480.5]"
     as-of="14:02"
-  >
-    <template #actions>
-      <J3QuickActions />
-    </template>
-  </J3BalanceHero>
+  />
 </template>
 ```
 
@@ -84,7 +80,7 @@ Import from `@j3w1/ui`.
 | `asOf` | `string` | No | — | Time of the most recent update. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | — |
+| `empty` | `boolean` | No | `false` | Show the “No balance yet” block instead of the amount. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

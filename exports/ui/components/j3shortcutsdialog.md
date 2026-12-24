@@ -16,7 +16,9 @@ import { J3Button, J3Kbd, J3ShortcutsDialog, type J3Shortcut } from "@j3w1/ui";
 const visible = ref(false);
 
 const shortcuts: J3Shortcut[] = [
+  { label: "Keyboard shortcuts", keys: ["?"] },
   { label: "Open command palette", keys: ["Ctrl", "K"] },
+  { label: "Find in editor", keys: ["Ctrl", "F"] },
   { label: "Save active panel", keys: ["Ctrl", "S"] },
   { label: "Dismiss overlay", keys: ["Esc"] },
 ];
@@ -74,7 +76,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3Shortcut[]` | No | — | Ordered entries to display. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. The Close button still works. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

@@ -10,19 +10,18 @@ Attach a visible label and help text to a custom control.
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Field } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3Field, J3TextField } from "@j3w1/ui";
 
 const slug = ref("theme-renovation");
-const error = computed(() => (/^[a-z0-9-]+$/.test(slug.value) ? "" : "Use lowercase letters, digits and hyphens."));
+// Plain HTML attributes reach the input inside the text field.
+const limit = { maxlength: 40 };
 </script>
 
 <template>
-  <!-- The default slot gives the control its id and the wiring for the help or error line under it. -->
-  <J3Field label="Task slug" required hint="Used in worktree paths and branch names." :error="error" :count="slug.length" :max="40">
-    <template #default="{ id, describedBy, invalid, required, disabled }">
-      <input :id="id" v-model="slug" :aria-describedby="describedBy" :aria-invalid="invalid" :required="required" :disabled="disabled" maxlength="40" />
-    </template>
+  <!-- The field's label and help line name and describe the text field inside it. -->
+  <J3Field label="Task slug" required hint="Used in worktree paths and branch names." :count="slug.length" :max="40">
+    <J3TextField v-model="slug" v-bind="limit" />
   </J3Field>
 </template>
 ```
@@ -74,8 +73,8 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `count` | `number` | No | — | — |
-| `max` | `number` | No | — | — |
+| `count` | `number` | No | — | Current length of the value. It shows beside the label as count / max when max is set. |
+| `max` | `number` | No | — | Highest allowed length. It turns the counter on, and the counter turns red above it. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

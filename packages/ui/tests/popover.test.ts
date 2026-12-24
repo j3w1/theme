@@ -465,7 +465,7 @@ it("follows the provider's selection on the panel", async () => {
 
 it("renders on the server: a closed trigger with no panel, and an open one with a manual popover panel", async () => {
   const closed = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment" }, () => "Text") }));
-  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="true" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
+  expect(closed).toMatch(/^<div class="j3-popover" data-j3-cmp="J3Popover"><div class="j3-popover-trigger"><!--\[--><button type="button" class="j3-button j3-button--secondary" data-j3-selectable="false" aria-expanded="false" aria-controls="[^"]+"><span class="j3-button-label"><!--\[-->Shipment<svg class="j3-popover-chevron"[^>]*>.*<\/svg><!--\]--><\/span><\/button><!--\]--><\/div><!--v-if--><\/div>$/);
   const shown = await renderToString(createSSRApp({ render: () => h(J3Popover, { label: "Shipment", open: true }, () => "Text") }));
   expect(shown).toMatch(/<div id="([^"]+)" popover="manual" class="j3-popover-panel" role="group" aria-label="Shipment" tabindex="-1" data-j3-selectable="true">/);
   expect(shown).toContain("Text");
@@ -528,14 +528,14 @@ const openPanels = () => [
   h(J3Menu, { label: "File", items: [{ label: "Rename" }], open: true }),
   h(J3Select, { label: "Workspace", options: ["1: terminal", "2: editor"], modelValue: "2: editor", open: true }),
   h(J3Multiselect, { label: "Topics", options: ["Releases", "Guides"], modelValue: ["Guides"], open: true }),
-  h(J3DatePicker, { label: "Release date", modelValue: "2026-12-12" }),
+  h(J3DatePicker, { label: "Release date", modelValue: "2031-03-12" }),
   h(J3TimePicker, { label: "End time", modelValue: "14:30" }),
 ];
 
 it("draws open panels in place in the docs' specimen mode, in the server HTML too", async () => {
   const html = await renderToString(createSSRApp(inSpecimen(openPanels)));
   expect(html.match(/class="j3-popover-panel"/g)).toHaveLength(6);
-  for (const text of ["Last checked at 14:00", "Rename", "1: terminal", "Releases", "December 2026", "j3-time-pop"]) expect(html).toContain(text);
+  for (const text of ["Last checked at 14:00", "Rename", "1: terminal", "Releases", "March 2031", "j3-time-pop"]) expect(html).toContain(text);
   expect(html).not.toContain('popover="manual"');
   expect(html).not.toContain("j3-popover-scrim");
 });

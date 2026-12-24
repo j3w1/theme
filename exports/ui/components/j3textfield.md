@@ -10,21 +10,14 @@ Use a text field for a single line. Keep leading zeros in identifiers and use a 
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { J3Field, J3TextField } from "@j3w1/ui";
+import { ref } from "vue";
+import { J3TextField } from "@j3w1/ui";
 
 const repository = ref("theme");
-const tag = ref("v5.0.0");
-const error = computed(() => (/^[a-z0-9-]+$/.test(repository.value) ? "" : "Lowercase letters only."));
 </script>
 
 <template>
-  <!-- Alone, the text field draws its own label and error line. -->
-  <J3TextField v-model="repository" label="Repository" placeholder="name" :error="error" clearable />
-  <!-- Inside a J3Field the field's label and help name and describe the input. -->
-  <J3Field label="Release tag" hint="Pushed with the release." required>
-    <J3TextField v-model="tag" :loading="tag.length > 0 && !tag.startsWith('v')" />
-  </J3Field>
+  <J3TextField v-model="repository" label="Repository name" clearable style="width: 300px" />
 </template>
 ```
 
@@ -78,7 +71,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces. |
 | `label` | `string` | No | — | Identifies the input even when it has a value. |
-| `type` | `"text" \| "email" \| "url" \| "tel" \| "password" \| "search"` | No | `"text"` | — |
+| `type` | `"text" \| "email" \| "url" \| "tel" \| "password" \| "search"` | No | `"text"` | Kind of text to enter. Phones choose their keyboard from it. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
 | `readonly` | `boolean` | No | `false` | Allow focus and copying, with no edits. |
 | `disabled` | `boolean` | No | `false` | Skip the field while the action is unavailable. |
@@ -86,10 +79,10 @@ Import from `@j3w1/ui`.
 | `clearable` | `boolean` | No | `false` | Offer a clear action when the value can change. |
 | `loading` | `boolean` | No | `false` | Show a small arc while checking the input. |
 | `error` | `string` | No | — | Attach an explanation with aria-describedby and set aria-invalid. |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | Keyboard a phone shows when type does not choose the right one. |
 | `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 
 | Slot | Props | Description |
@@ -146,7 +139,3 @@ Import from `@j3w1/ui`.
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
 - [J3Switch](https://j3w1.github.io/theme/components/j3switch/)
 - [Forms](https://j3w1.github.io/theme/forms/)
-
-## Change note
-
-Use one labelled input. Pass external validation through error.

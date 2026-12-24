@@ -68,7 +68,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `time` | `string \| number \| Date` | Yes | — | — |
+| `time` | `string \| number \| Date` | Yes | — | The moment to show, as a date, a timestamp or a date string. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens

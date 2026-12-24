@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { J3Disclosure, J3Graph, J3Stack, J3Switch, type J3GraphGroup, type J3GraphNode } from "@j3w1/ui";
-import Example from "../J3Graph.vue";
+import Example from "../gallery/J3Graph.vue";
 
 const open = ref(false);
 const orphan = ref(false);

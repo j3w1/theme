@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -7,11 +9,13 @@ import UI, {
   J3Provider,
   type J3ChartItem,
 } from "../src/index";
-import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
+import { CHART_COLOR_ROLES, CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
+import { moneyFill } from "../src/primitives/money";
 import {
   axisLabelBox,
   badgeBoxHeight,
   badgeBoxWidth,
+  colorsRepeat,
   computeCoreExtents,
   estimateTextEmWidth,
   formatCssFlexGrow,
@@ -1629,6 +1633,118 @@ describe("J3Chart (C3-05)", () => {
     expect(keyPairs).toEqual(plotPairs);
     expect(new Set(keyPairs).size).toBe(6);
     multi.unmount();
+  });
+
+  it("A345: starts the plot where v1.38 does for the longest axis number", () => {
+    // The highest value and its half are axis numbers: 8 and 4, 24 and 12, 200 and 100, 25 and 12.5.
+    for (const [max, longest, start] of [[8, "8", 19], [24, "24", 26], [200, "200", 33], [25, "12.5", 40]] as const) {
+      for (const type of ["bar", "line"] as const) {
+        const w = mount(J3Chart, { props: { items: [max / 2, max], type, axis: true, label: `Axis ${max}` } });
+        const svg = w.find("svg.j3-point");
+        const ticks = svg.findAll('text[text-anchor="end"]').map((el) => el.text());
+        expect(ticks, `${type} ${max}`).toContain(longest);
+        const starts = svg.findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0]));
+        expect(new Set(starts), `${type} ${max}`).toEqual(new Set([start]));
+        w.unmount();
+      }
+    }
+  });
+
+  it("A345: keeps the room enlarged axis numbers need, and never gives them more than 40 % of the width", async () => {
+    const starts = (w: ReturnType<typeof mount>) =>
+      new Set(w.find("svg.j3-point").findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0])));
+    const before = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const large = mount(J3Chart, { props: { items: [100, 200], type: "bar", axis: true, label: "Large text" } });
+      await large.vm.$nextTick();
+      // Three characters of 22 px text need 44 px; 12 + 7 x 3 would leave them 33 in all.
+      expect(starts(large)).toEqual(new Set([54]));
+      large.unmount();
+    } finally {
+      document.documentElement.style.fontSize = before;
+    }
+    const origRO = globalThis.ResizeObserver;
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(cb: ResizeObserverCallback) { callbacks.push(cb); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const narrow = mount(J3Chart, { props: { items: [4, 8], type: "bar", axis: true, label: "Narrow" } });
+      await narrow.vm.$nextTick();
+      const target = narrow.find("figure.j3-chart").element;
+      for (const cb of callbacks) cb([{ target, contentRect: { width: 44, height: 160 } } as unknown as ResizeObserverEntry], {} as ResizeObserver);
+      await narrow.vm.$nextTick();
+      // One character asks for 19 px, and 40 % of 44 px is 17.
+      expect(starts(narrow)).toEqual(new Set([17]));
+      narrow.unmount();
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
+  it("A309: numbers series in palette colours only from the first repeat, and gives each a round legend dot", () => {
+    const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
+      const row = Array.from({ length: count }, (_, s) => 10 + s * 4);
+      const w = mount(J3Chart, {
+        props: { items: [{ label: "Jan", bars: row }, { label: "Feb", bars: row }], type, series: row.map((_, s) => `S${s + 1}`), label: type },
+      });
+      const dots = w.findAll<HTMLElement>(".j3-plot-key .j3-plot-key-dot").map((dot) => dot.element.style.backgroundColor);
+      const seen = { dots: dots.length, colours: new Set(dots).size, numbers: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    // Grouped bars take the six chart colours, stacked bars and lines the five plot colours.
+    expect(chart("grouped", 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
+    expect(chart("grouped", 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
+    for (const type of ["stacked", "multi-line"] as const) {
+      expect(chart(type, 5)).toEqual({ dots: 5, colours: 5, numbers: 0, badges: false });
+      expect(chart(type, 6)).toEqual({ dots: 6, colours: 5, numbers: 6, badges: true });
+    }
+  });
+
+  it("A309: numbers series that share a colour below the palette size", () => {
+    const numbers = (props: Record<string, unknown>) => {
+      const w = mount(J3Chart, { props: { label: "Shared colours", ...props } as never });
+      const seen = { key: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    const items = [{ label: "Jan", bars: [20, 14] }, { label: "Feb", bars: [24, 12] }];
+    const income = [{ label: "Salary", money: "in" }, { label: "Freelance", money: "in" }];
+    const numbered = { key: 2, badges: true };
+    const plain = { key: 0, badges: false };
+    for (const type of ["grouped", "stacked", "multi-line", "combo"]) {
+      expect(numbers({ type, items, series: income }), type).toEqual(numbered);
+      expect(numbers({ type, items, series: ["Built", "Reviewed"] }), type).toEqual(plain);
+    }
+    // The first palette colour and money out are two nearly equal reds (A370).
+    expect(numbers({ type: "grouped", items, series: ["Built", { label: "Spent", money: "out" }] })).toEqual(numbered);
+    expect(numbers({ type: "grouped", items, series: ["Built", { label: "Earned", money: "in" }] })).toEqual(plain);
+    // The own colour of the first series is the palette colour of the second.
+    expect(numbers({ type: "grouped", items, series: [{ label: "Built", color: "gold" }, "Reviewed"] })).toEqual(numbered);
+    // Two roles with the same value: money in and green.
+    expect(numbers({ type: "stacked", items, series: [{ label: "A", color: "green" }, { label: "B", money: "in" }] })).toEqual(numbered);
+    // The money of an item paints its whole group alike.
+    expect(numbers({ type: "grouped", items: [{ ...items[0], money: "out" }, items[1]], series: ["Built", "Reviewed"] })).toEqual(numbered);
+  });
+
+  it("A309: knows every pair of chart colours that have the same value, and the one nearly equal pair", () => {
+    const css = readFileSync(path.resolve(__dirname, "../../../exports/tokens.css"), "utf8");
+    const names = [...new Set([...Object.values(CHART_COLOR_ROLES), ...CHART_SERIES_PALETTE, ...PLOT_SERIES_PALETTE, ...["in", "out", "bill"].map((money) => moneyFill({ money })!)])];
+    const value = (name: string) => {
+      const hex = css.match(new RegExp(`${name.slice(4, -1)}:\\s*(#[0-9a-f]+);`))?.[1];
+      expect(hex, name).toBeTruthy();
+      return hex;
+    };
+    // The one named exception: two reds that differ in value but not to a reader (A370).
+    const reds = ["var(--color-v5-accent)", "var(--color-v5-money-out-fill)"];
+    expect(names).toEqual(expect.arrayContaining(reds));
+    const nearlyEqual = (a: string, b: string) => reds.includes(a) && reds.includes(b);
+    for (const a of names) for (const b of names) expect(colorsRepeat([a, b]), `${a} and ${b}`).toBe(value(a) === value(b) || nearlyEqual(a, b));
   });
 
   it("a6.9: normalizes treemap weights so [MAX_VALUE, MAX_VALUE, MAX_VALUE] yields finite flex-grow styles", () => {

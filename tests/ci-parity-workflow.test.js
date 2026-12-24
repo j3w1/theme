@@ -114,7 +114,7 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
       const value = flag => args[args.indexOf(flag) + 1];
       const page = value("--route");
       const specimen = args.includes("--state") ? [value("--state"), value("--selector")] : null;
-      calls.push({ page, mode: value("--mode"), allow: args.includes("--allow"), specimen, env: opts.env });
+      calls.push({ page, mode: value("--mode"), allow: args.includes("--allow"), frame: args.includes("--frame") ? value("--frame") : null, specimen, env: opts.env });
       const { status, summary } = outcomes[page];
       const capture = path.join(value("--out"), "page/w1440-dpr1-s1");
       mkdirSync(capture, { recursive: true });
@@ -141,6 +141,16 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
   assert.ok(result.uploadedFiles.includes("j3badge/page/w1440-dpr1-s1/diff.png"));
   assert.equal(readFileSync(path.join(tmp, "output.txt"), "utf8"), "has_artifacts=true\n");
   assert.ok(!result.uploadedFiles.some(file => /v138\.png|site\.png/.test(file)));
+
+  // The frame file, once it exists, goes to every page.
+  assert.ok(calls.every(({ frame }) => frame === null));
+  const frameFile = path.join(repoDir, mod.PAGE_FRAME_FILE);
+  writeFileSync(frameFile, "[]");
+  calls.length = 0;
+  dirs.outDir = path.join(tmp, "out-frame");
+  dirs.uploadDir = path.join(tmp, "upload-frame");
+  run({ introduction: { status: 0, summary: null }, j3badge: { status: 0, summary: null } });
+  assert.deepEqual(calls.map(({ frame }) => frame), [frameFile, frameFile]);
 
   // Exit 0 alone is never a pass.
   const captures = [{ pass: true }];

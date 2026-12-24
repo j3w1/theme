@@ -28,12 +28,14 @@ for (const kind of ["pairs", "anchors"]) {
   });
 }
 
+// The baseline was 942 pairs. The 79 spec/contrast.json pairs on 4.x roles went
+// with those roles (D-095); the terminal text pair is the one left.
 test("the 4.x baseline is fixed", () => {
-  assert.deepEqual(manifest.baseline, { pairs: 942, anchors: 1100 });
+  assert.deepEqual(manifest.baseline, { pairs: 863, anchors: 1100 });
 });
 
 test("new 5.0 pairs cannot hide a dropped 4.x pair", () => {
-  assert.equal(legacyPairs([{ fg: "color.v5.ink" }, { fg: "color.text.default" }]).length, 1);
+  assert.equal(legacyPairs([{ fg: "color.v5.ink" }, { fg: "color.terminal.fg" }]).length, 1);
 });
 
 test("a manifest entry needs a deleted file, a reason, whole counts and no duplicate", () => {

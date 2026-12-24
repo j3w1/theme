@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { J3AllocationSplit, type J3AllocationSplitItem } from "@j3w1/ui";
 
-const items: readonly J3AllocationSplitItem[] = [
+const costs: readonly J3AllocationSplitItem[] = [
   { id: "goods", label: "Inventory goods", amount: 64200, color: "money-in" },
   { id: "freight", label: "Ocean freight", amount: 18400, color: "gold" },
   { id: "customs", label: "Duties & customs", amount: 9850, color: "violet" },
@@ -11,5 +11,5 @@ const items: readonly J3AllocationSplitItem[] = [
 </script>
 
 <template>
-  <J3AllocationSplit title="December settlement split" currency="USD" :items="items" />
+  <J3AllocationSplit title="December settlement split" currency="USD" :items="costs" />
 </template>

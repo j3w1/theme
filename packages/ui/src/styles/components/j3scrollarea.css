@@ -31,6 +31,11 @@
     :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-gutter--across { right: var(--v5-size-gutter); }
     :is(.j3-scroll-area--both, .j3-scroll-overlay):has(> .j3-scroll-area-gutter--across) > .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across) { bottom: var(--v5-size-gutter); }
   }
+  /* A vertical area that scrolls keeps the bar's column free, so no control sits under the thumb (v1.38 html:3048, A336).
+     As in v1.38 it wins over a component's own end padding. On touch the component keeps the same room itself. */
+  @media (pointer: fine) and (forced-colors: none) {
+    .j3-scroll-area:not(.j3-scroll-area--horizontal, .j3-scroll-area--both):has(> .j3-scroll-area-gutter:not(.j3-scroll-area-gutter--across)) > .j3-scroll-area-viewport > .j3-scroll-area-content { padding-inline-end: var(--v5-size-gutter); }
+  }
   :is(.j3-scroll-area, .j3-scroll-overlay) > .j3-scroll-area-gutter {
     position: absolute;
     z-index: 3;

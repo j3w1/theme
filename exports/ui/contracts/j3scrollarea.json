@@ -31,11 +31,13 @@
       "restore": {
         "type": "boolean",
         "required": false,
+        "description": "Set it to false to stop keeping the scroll position. It has an effect only with a scrollKey.",
         "default": true
       },
       "scrollKey": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Remember the scroll position for each history entry under this key. Without a key, nothing is kept."
       },
       "selectable": {
         "type": "boolean | \"all\"",

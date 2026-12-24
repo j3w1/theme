@@ -108,7 +108,7 @@ If your copy came from a different revision, fetch it again.
 ## 3. Pick a profile
 
 <!-- eligibility:start -->
-Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
+Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Deprecated roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 <!-- eligibility:end -->
 
 The policy block above is generated. Each resolved token lists its pending
@@ -121,12 +121,17 @@ replacement, and a profile preview does not authorize delivered work.
 
 ```
 https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/theme.compact.md
-https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/components/<id>.json      one per component you implement
-https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/tokens.resolved.json      only for aliases the component JSON does not inline
+https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/ui/contracts/<id>.json    one per component you implement
+https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/ui/briefs/<id>.md         the same component in short prose
+https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/tokens.resolved.json      the value of every token
 https://raw.githubusercontent.com/j3w1/theme/<rev>/exports/digests.json              to record what you used
 ```
 
-Optional: `exports/theme.full.md` for the whole specification;
+`exports/ui/components.json` lists the component ids, and `spec/rules/README.md`
+the approved rules. A release before 5.0.0 has `exports/components/<id>.json`
+instead.
+
+Optional: `exports/theme.full.md` for the whole specification except the components (`exports/ui/briefs/` and `exports/ui/contracts/`) and the rules (`spec/rules/`);
 `exports/tokens.css` for a ready-made custom-property sheet. The website
 `https://j3w1.github.io/theme/` is for visual confirmation only, never a source
 of values; screenshots never override tokens.
@@ -145,7 +150,7 @@ of values; screenshots never override tokens.
 - Map roles to the target's native keys, using only resolved token values.
 - Do not restyle anything the requester did not name.
 - Do not change behaviour, markup semantics, focus order or keyboard handling,
-  except where a component's `keyboard` or `aria` section requires it and the
+  except where a component's contract (`keyboard`, `accessibility`) requires it and the
   host allows it.
 - Keep host accessibility at least as strong as before: never remove a focus
   indicator, never lower a contrast ratio the host already met, never set
@@ -153,12 +158,13 @@ of values; screenshots never override tokens.
 - Radii are 0, borders 1px, the family is monospace; a host that forbids one
   gets a deviation, not a redesign.
 - Selection is a fill; focus is a ring. On fills, the ring takes the colour
-  the component JSON declares for that state (D-015). Status roles keep their
+  the rule `focus.ring` gives for that fill (D-015). Status roles keep their
   glyphs.
 
 ## 7. Validate and report
 
-1. Check computed values against the component JSON for every declared state.
+1. Check computed values against the resolved tokens for every state the
+   component contract lists.
 2. Write the deviation report (below) into the pull request or commit body.
 3. Write `theme.lock.json` (below) at the path the consumer chooses.
 
@@ -167,8 +173,7 @@ of values; screenshots never override tokens.
 - Invent, blend, lighten, darken or "harmonise" colours; use resolved values
   only.
 - Use a blocked value, deliver a proposed profile, or leave out the required
-  pending-decision disclosures; historical-only values are not approved UI
-  roles.
+  pending-decision disclosures.
 - Take values from the site's HTML, from screenshots or from memory.
 - Touch unrelated components, layouts, copy, dependencies or build
   configuration.
@@ -223,15 +228,15 @@ deviations again.
   "exports": {
     "exports/theme.compact.md": "sha256-…",
     "exports/tokens.resolved.json": "sha256-…",
-    "exports/components/text-field.json": "sha256-…"
+    "exports/ui/contracts/j3textfield.json": "sha256-…"
   },
-  "components": ["text-field"],
+  "components": ["j3textfield"],
   "deviations": [
     {
-      "component": "text-field",
+      "component": "j3textfield",
       "target": "read-only",
       "kind": "unsupported",
-      "specValue": "color.border.divider dotted bottom edge",
+      "specValue": "color.v5.muted value text",
       "applied": null,
       "reason": "The host renders read-only as disabled; no separate style hook."
     }
@@ -258,5 +263,5 @@ Without that setup, say it in full:
 
 > Implement this interface using `j3w1/theme`. Resolve and record a theme
 > revision, follow `agents/consume.md`, use the approved default profile, and
-> read the relevant component specifications. Preserve this project's
+> read the relevant component contracts. Preserve this project's
 > behaviour and framework; report unsupported mappings and deviations.

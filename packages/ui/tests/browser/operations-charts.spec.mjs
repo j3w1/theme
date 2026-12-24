@@ -111,6 +111,26 @@ test(
 );
 
 test(
+  "J3Gantt and J3UptimeBar keep their legend keys in forced colours (#755)",
+  verification({
+    component: "j3gantt",
+    category: "appearance",
+    states: ["populated", "forced-colors"],
+    variants: ["j3gantt", "j3uptimebar"],
+    note: "Chromium with forced colours emulation and every component sheet loaded: a J3Chart rule must not hide the keys. The keys' own marks are in the unit test.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    await page.emulateMedia({ forcedColors: "active" });
+    for (const id of ["#gn-populated", "#ub-populated"]) {
+      const keys = root.locator(`${id} .j3-plot-key .j3-plot-dot`);
+      expect(await keys.count(), id).toBeGreaterThan(1);
+      for (const key of await keys.all()) await expect(key).toBeVisible();
+    }
+  },
+);
+
+test(
   "C3-11 operations charts keyboard navigation, focus-visible ring discipline, table toggle, and pointer selection",
   verification({
     component: "j3funnel",

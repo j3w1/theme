@@ -11,15 +11,28 @@ Choose, drop or paste local files and reject unsupported types before transfer.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Field, J3FileInput, type J3FileInputFile } from "@j3w1/ui";
+import { J3Cluster, J3FileInput, J3Stack, J3Switch, J3Text, type J3FileInputFile } from "@j3w1/ui";
 
-const files = ref<J3FileInputFile[]>([]);
+const dragging = ref(false);
+// Files a server already knows can prefill the list by name and size; only picked files are submitted.
+const uploads = ref([
+  { name: "tokens.resolved.json", size: 49152, done: true },
+  { name: "j3w1-ui-5.0.0.tgz", size: 319488, progress: 64 },
+  { name: "archive-full.zip", size: 15518924, error: "Exceeds 10 MB limit. Compress or split the archive." },
+] as J3FileInputFile[]);
+const single = ref<J3FileInputFile[]>([]);
 </script>
 
 <template>
-  <J3Field label="Attachments" required>
-    <J3FileInput v-model="files" accept=".png,.svg,.json" multiple :max-files="5" :max-bytes="10485760" />
-  </J3Field>
+  <J3Stack :gap="8" style="max-width: 520px">
+    <J3Cluster :gap="8" justify="space-between">
+      <strong style="color: var(--color-v5-text); font-size: 0.75rem">Multiple files</strong>
+      <J3Switch v-model="dragging" label="Drag preview" />
+    </J3Cluster>
+    <J3FileInput v-model="uploads" aria-label="Multiple files" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple style="max-width: none" />
+    <J3Text kind="h4">Single file</J3Text>
+    <J3FileInput v-model="single" aria-label="Single file" accept=".png,.svg" :max-bytes="10485760" style="max-width: none" />
+  </J3Stack>
 </template>
 ```
 
@@ -80,14 +93,14 @@ Import from `@j3w1/ui`.
 | `hint` | `string` | No | — | Help text below the control. |
 | `dragging` | `boolean` | No | `false` | Show the active drop area. |
 | `multiple` | `boolean` | No | `false` | Allow more than one selection. |
-| `progress` | `readonly number[]` | No | — | Current completion value. |
-| `compact` | `boolean` | No | `false` | — |
+| `progress` | `readonly number[]` | No | — | Upload progress of each file in percent, in the order of the files. |
+| `compact` | `boolean` | No | `false` | Show one Choose file button with the file name beside it, without the drop area and the file list. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `files: J3FileInputFile[]` | Write the new value to modelValue. |
-| `reject` | `file: File` | — |
+| `reject` | `file: File` | Emits each file that was refused. |
 | `remove` | `file: J3FileInputFile` | Fires when the user requests remove. |
 
 ## Tokens

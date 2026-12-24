@@ -31,7 +31,7 @@ provide("j3-specimen", true);
 }
 
 :is(.docs-stage--panel, .docs-stage--date) .j3-popover--inline > .j3-popover-panel {
-  margin-top: 0;
+  margin: 0;
 }
 
 .docs-stage--date .j3-text-field > .j3-text-field-box {

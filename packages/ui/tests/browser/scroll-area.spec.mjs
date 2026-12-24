@@ -50,6 +50,24 @@ test("the rest indicator shows while the pointer is inside, then fades after idl
   expect(Date.now() - left).toBeGreaterThanOrEqual(900);
 });
 
+test("a vertical area that scrolls keeps the bar's column free of content", verification({
+  component: "j3scrollarea", category: "structure",
+  states: ["overflow", "fits", "forced-colors"], variants: ["default", "horizontal", "both"],
+  note: "Chromium layout with a mouse pointer: rows end where the gutter starts; areas that fit, scroll sideways or scroll both ways get no end padding, and forced colours drop it.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const { node, view, gutter } = area(root, "tall");
+  const room = id => root.locator(`#${id} > .j3-scroll-area-viewport > .j3-scroll-area-content`).evaluate(el => getComputedStyle(el).paddingInlineEnd);
+  await expect(gutter).toHaveCount(1);
+  const row = await view.getByText("Row 1", { exact: true }).boundingBox();
+  expect(row.x + row.width).toBeCloseTo((await gutter.boundingBox()).x, 1);
+  const outer = await node.boundingBox();
+  expect(outer.x + outer.width - row.x - row.width).toBeCloseTo(12, 1);
+  expect([await room("fits"), await room("wide"), await room("grid")]).toEqual(["0px", "0px", "0px"]);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await room("tall")).toBe("0px");
+});
+
 test("using the gutter expands the bar with arrows, pages and steps", verification({
   component: "j3scrollarea", category: "appearance",
   states: ["gutter-hover", "arrows", "paging"], variants: ["default"],

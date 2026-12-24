@@ -27,6 +27,6 @@ const branch = ref("main");
   margin: 0;
   color: var(--color-v5-muted);
   font-size: var(--v5-type-font-panel);
-  line-height: 20px;
+  line-height: calc(1.538462rem * 0.8125);
 }
 </style>

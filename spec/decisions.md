@@ -91,6 +91,8 @@ ordered by topic.
 | D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa) |
 | D-091 | color.v5.diff-word-add-shared, diff-word-remove-shared | accepted | 2026-12-24 | owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310) |
 | D-093 | color.v5.message-own-app | accepted | 2026-12-24 | owner (j3w1, D-035; renamed only, Analyst A317) |
+| D-094 | color.v5.quote-bar-app and color.v5.peer-name-app | accepted | 2026-12-24 | owner (j3w1, D-043 and D-044; renamed only, Analyst A327) |
+| D-095 | The 4.x tokens and the heritage and extended profiles are removed | accepted | 2026-12-24 | owner (j3w1, Dec 18 instruction and card oq-72546c8cae6d576d86dae89a, "Delete both") |
 
 ### Typography and density
 
@@ -102,6 +104,7 @@ ordered by topic.
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-087 | One density: compact; `data-density="comfortable"` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266) |
 | D-088 | Pasted amounts state their format (`pasteLocale`) | accepted | 2026-12-24 | owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0"; Analyst A288) |
+| D-090 | The lit keycap takes v1.38's whole look; `color.v5.key-lit-edge` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, Analyst A308) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
@@ -119,6 +122,7 @@ ordered by topic.
 | D-042 | Hover helpers follow the pointer; long ones scroll and pin | accepted | 2026-11-06 | j3w1 (answered Accept D-042 on CE card oq-95b0074a4e1c13c6bd1652ce) |
 | D-050 | Theme 5.0 CSS cascade layers, `.j3-` class prefix, and 1px solid focus ring | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-054 | Theme 5.0 anchored popups supersede D-042 | accepted | 2026-12-19 | owner (j3w1, decision 110 on Dec 12 and decision 236 v1.38 final look) |
+| D-092 | Chart series are solid; stripes and dashes mean forecast | accepted | 2026-12-24 | owner (j3w1, answered "Solid, as in the mockup" on CE card oq-7ea6182c28a3f52e3cf5199e) |
 
 ### Site, tools and distribution
 
@@ -187,7 +191,8 @@ and menus use black fills,
 with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
-publication or merge. Superseded in part by D-089 (terminal slots, text and cursor).
+publication or merge. Superseded in part by D-089 (terminal slots, text and cursor) and D-095 (the
+historical ANSI primitives and profile are not kept).
 
 ## D-000 Responsibility split
 
@@ -606,7 +611,7 @@ and chose `#6e4448` (fill ~`#211212` on incoming bubbles, Telegram card
 
 **Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Bar #6e4448
 (darkest)" on Telegram card 250260077 after "Still not dark enough" on
-250260076.
+250260076. In 5.0 `color.v5.quote-bar-app` carries this value (D-094).
 
 ## D-044 Dim rose peer-name role for Telegram Desktop received quotes
 
@@ -638,7 +643,8 @@ dark. Rejected: `#bd787d` (fill ~`#2a1819`, 5.66:1) and keeping `text.bright`
 (`#ffa2a7`, fill ~`#321d1e`).
 
 **Status.** accepted · 2026-12-01 · owner (j3w1), choosing "Names #a3676b
-(darker)" on Telegram card 250260093.
+(darker)" on Telegram card 250260093. In 5.0
+`color.v5.peer-name-app` carries this value (D-094).
 
 ## D-045 Diff markers and diff counts use status green/red and muted zero
 
@@ -1299,7 +1305,7 @@ Rejected: substituting the nearest existing ramp steps, which would not be
 the v1.38 look, and a lighter lit edge that meets `3:1`, which would change a
 v1.38 colour.
 
-**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look). D-090 replaces the `color.v5.key-lit-edge` half: that role and its contrast pair are removed.
 
 ## D-054 Theme 5.0 anchored popups supersede D-042
 
@@ -1617,7 +1623,7 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 
 ## D-071 color.v5.latest-count
 
-**Decision.** `color.v5.latest-count` = `#9e1d1a`: the unread count badge on J3MessageList's jump-to-latest button, with heading `#f4eeee` text (6.92:1, passes). Source: `design/docs-site-v1.38.html:1787`. Census row 105 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+**Decision.** `color.v5.latest-count` = `#9e1d1a`: the fill of a count pill, on J3MessageList's jump-to-latest button and on a flat J3SidebarNav row (A308, A311), with heading `#f4eeee` text (6.92:1, passes). Source: `design/docs-site-v1.38.html:1787` and `:1939`. Census row 105 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
 
@@ -1675,7 +1681,7 @@ A delta of 2–3 at integer DPR stays an exact pin, and above 3 goes to the Anal
 
 ## D-079 color.v5.explorer-selected
 
-**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The sidebar place uses `color.v5.select`, and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
+**Decision.** `color.v5.explorer-selected` = `#4a1010`: the fill of the selected row in J3FileBrowser (`aria-selected=true`), with heading text (`#f4eeee`, 13.34:1). It follows j3w1's explicit explorer reference (ref-10; v1.38 html:2435 notes the exception to the no-brown-red-fill rule). It is only for this explorer row. The current sidebar place uses a `color.v5.hover` fill with bold heading text (Analyst A336, v1.38 html:5001), and other lists keep their own selection roles. Source: `design/docs-site-v1.38.html:2511`. Census v20 row 112 (`VALUE-CENSUS-v20.md`, sha256 `2f0b6563b4702fe241371014e4bb989f162ed08b06cf5412f9630023614b2156`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A93).
 
@@ -1757,6 +1763,19 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa, verified update 250261710: "Yes, use the new set"). Supersedes D-041 in part: terminal slots, text and cursor.
 
+## D-090 The lit keycap takes v1.38's whole look
+
+**Decision.** `J3Kbd` with `variant="lit"` draws v1.38's lit key whole (`design/docs-site-v1.38.html:798`), not only its text sizes. Two colour roles change:
+
+- `color.v5.cap` becomes `#050303`, the lit key's face. It was ramp step wine-50. The lit key is its only user. Its `color.v5.ember` legend measures 6.96:1 on it, which meets the `4.5:1` text floor.
+- `color.v5.key-lit-edge` (`#801f1a`, D-053) is removed with its contrast pair and waiver. The 2 px bottom edge is `color.v5.canvas`, so the role has no user left.
+
+`color.v5.key-legend-pressed` and the rest of D-053 stay.
+
+**Why.** j3w1 approved v1.38 as the final look (decision 236). Analyst A308 compared the gallery page with v1.38 and found that the rule at html:798 applies to the lit key and comes later than the rule D-053 was taken from. Rejected: keeping the old edge, which is not v1.38's look, and keeping the role without a user.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, Analyst A308).
+
 ## D-091 color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared
 
 **Decision.** `color.v5.diff-word-add-shared` = `#2c6540` (was `color.diff.added.shared-word`) and `color.v5.diff-word-remove-shared` = `#953d46` (was `color.diff.removed.shared-word`). Only Claude Code's `diffAddedWord` and `diffRemovedWord` use them, because that host draws one key both as text on black and as the fill behind text. Every other changed-word fill uses `color.v5.diff-word-add` (D-067) or `color.v5.diff-word-remove` (D-068), which reach only about 2.6:1 and 2.0:1 as text on black. The values and the contrast limits are those of D-041, about 3:1 on black and beneath ordinary text; this adds no new waiver.
@@ -1765,6 +1784,14 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, D-041 Shared Claude diff colours; renamed only, Analyst A310).
 
+## D-092 Solid chart series
+
+**Decision.** J3Chart draws several series as solid bars and solid lines, with round legend dots. A hatch or a dash means only a forecast. Pattern fills, dashes and marker shapes tell series apart in forced colours only. Everywhere else the reader has the fixed series order, the series name in every reading and, on full-size charts, the table view. Series numbers appear when two series have the same colour, or the two nearly equal reds accent and money-out-fill. Rule: `spec/accessibility.md`, Colour is never the only channel, and `spec/foundations.md`, Rules that apply everywhere, rule 3.
+
+**Why.** The approved v1.38 (decision 236) draws solid series and uses stripes and dashes for forecasts, so a striped ordinary series says something false. Cost: readers who cannot tell red from green lose the stripes on ordinary series, and crossing lines are the hardest case for them. Rejected alternative: keep the stripes, which is easier for those readers but differs from v1.38 and looks close to a forecast. Decision 236 does not cover giving up this accessibility rule, so j3w1 was asked separately (Analyst A309, A312).
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, answered "Solid, as in the mockup" on CE card oq-7ea6182c28a3f52e3cf5199e).
+
 ## D-093 color.v5.message-own-app
 
 **Decision.** `color.v5.message-own-app` = `#3d0c0a` (was `color.surface.accent`): the fill of your own message in the Telegram and Claude Code ports. Secondary text on it is `color.v5.muted`, never `color.v5.subtle`, as D-035 says. In both apps a selected or hovered own message takes `color.v5.selection`, because `color.v5.select` is too close to this fill to be seen.
@@ -1772,3 +1799,19 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** The 4.x role is being removed (#746), and j3w1 chose this value by eye in D-035, after two weaker fills looked too much like other messages. `color.v5.message-own` (`#1a0908`) stays the fill of the kit's J3MessageBubble, which also has its own frame, tail and side; in these two apps only the fill sets your message apart.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, D-035; renamed only, Analyst A317).
+
+## D-094 color.v5.quote-bar-app and color.v5.peer-name-app
+
+**Decision.** `color.v5.quote-bar-app` = `#6e4448` (was `color.border.quote-bar`): the decorative quote and reply bar of the Telegram port, on the four keys of D-043. `color.v5.peer-name-app` = `#a3676b` (was `color.text.peer-name`): Telegram Desktop sender names, and the received-message quote bar and 12% quote fill they drive, on the eight Desktop keys of D-044. Android sender names and the selected sender-name keys stay as D-044 says. No other key or port takes either role.
+
+**Why.** The 4.x roles are being removed (#746). j3w1 asked for "a really dark background to the quotes" and chose both values by eye in the real app. Telegram makes the quote fill from 12% of this colour, so `color.v5.muted` for the names would make the received fill visibly lighter (colour difference 8.7 from the bubble instead of 5.9). Sender names now reach 4.60:1 on the incoming bubble (`color.v5.raised`), which is a pass. The accepted limits stay for names on your own bubble (3.75:1) and for the bars (2.52:1 on `color.v5.raised`, 2.06:1 on `color.v5.message-own-app`), where the quote text carries the meaning. This corrects A310, which gave the bars `color.v5.primary` and the names `color.v5.muted`.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, D-043 and D-044; renamed only, Analyst A327).
+
+## D-095 The 4.x tokens and the heritage and extended profiles are removed
+
+**Decision.** Theme 5.0 ships only its own tokens. Every 4.x role and primitive is removed, and so are the profiles `heritage-ansi` and `extended`; `default` is the only profile. What stays is what 5.0 reads: `color.v5.*` and `v5.*`, the `color.primitive.ramp.*` and `color.primitive.brand.*` primitives behind them, the terminal slots `color.terminal.*` (D-089), `font.weight.*`, `radius.none` and `density.compact.*` (D-087). No value that stays changes. An app that used a 4.x name moves to the `--color-v5-*` role for the same job. Rules: `spec/foundations.md`, `spec/identity.md` (Profile, Naming).
+
+**Why.** j3w1 asked on Dec 18: "make sure the whole implementation focuses on a total renovation and not stay shy to delete or refactor or edit parts of the whole codebase . what matters is that the whole new codebase focuses solely on 5..0 and removes anything that will not be related to the new vue 5.0.0 version". The kit, the site and all nine app themes already read only 5.0 roles (#746), so the old names were a second palette that nothing used and that the release scan refuses. Asked about the two profiles, j3w1 answered "Delete both". Rejected: keeping `heritage-ansi` as an archive, because the v3.0.0 tag still holds its exact values.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, instruction of Dec 18 and card oq-72546c8cae6d576d86dae89a, "Delete both", Telegram update 250261753). Supersedes the sentence in D-041 that preserves the historical ANSI primitives and the historical profile.

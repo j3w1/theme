@@ -11,16 +11,18 @@ Edit a small source file while keeping search and copy nearby.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3CodeEditor, type J3CodeEditorMarkers } from "@j3w1/ui";
+import { J3CodeEditor, J3Stack, J3Tabs, type J3ChoiceValue, type J3CodeEditorMarkers } from "@j3w1/ui";
 
+const file = ref<J3ChoiceValue>("clamp.ts");
 const source = ref([
   "export function clamp(n: number, lo: number, hi: number) {",
-  "  const val = Math.min(hi, Math.max(lo, n));",
-  "  if (Number.isNaN(val)) return lo; // warning",
-  "  return unknownSym; // error",
-  "  // info hint",
+  "  const val = Math.min(hi, Math.max(lo, n))",
+  "  if (Number.isNaN(val)) return lo  // warning + other find match",
+  "  return unknownSym  // error squiggle + gutter mark",
+  "  // info hint · indent guide · whitespace",
   "}",
 ].join("\n"));
+const styles = ref(":root {\n  --canvas: #000000;\n  --text: #f4eeee;\n}");
 
 const markers: J3CodeEditorMarkers = {
   3: "warning",
@@ -30,14 +32,18 @@ const markers: J3CodeEditorMarkers = {
 </script>
 
 <template>
-  <J3CodeEditor
-    v-model="source"
-    language="ts"
-    label="clamp.ts"
-    :rows="7"
-    :active-line="2"
-    :markers="markers"
-  />
+  <J3Stack :gap="12">
+    <J3Tabs v-model="file" label="Open files" :items="['clamp.ts', 'tokens.css']" />
+    <J3CodeEditor
+      v-if="file === 'clamp.ts'"
+      v-model="source"
+      label="clamp.ts"
+      :rows="9"
+      :active-line="2"
+      :markers="markers"
+    />
+    <J3CodeEditor v-else v-model="styles" label="tokens.css" :rows="7" />
+  </J3Stack>
 </template>
 ```
 
@@ -87,12 +93,12 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the text stays plain. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `rows` | `number` | No | `8` | Rows of content to show. |
-| `markers` | `J3CodeEditorMarkers` | No | — | — |
+| `markers` | `J3CodeEditorMarkers` | No | — | Gutter marks and underlines by line number, starting at 1: error, warning or info. |
 | `activeLine` | `number` | No | — | Line to highlight in the editor. |
 | `wrap` | `boolean` | No | `false` | Continue long lines on the next row. Off by default: lines stay whole and scroll sideways. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

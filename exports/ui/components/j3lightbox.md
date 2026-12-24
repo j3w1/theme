@@ -12,17 +12,17 @@ Inspect an image at a larger size without losing the current page.
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { J3Button, J3Lightbox } from "@j3w1/ui";
-
-const drawing = (path: string) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="270"><path d="${path}" fill="none" stroke="white" stroke-width="2"/></svg>`)}`;
+import labelSheet from "./assets/label-sheet.svg";
+import parcel from "./assets/parcel.svg";
+import reviewPlan from "./assets/review-plan.svg";
 
 const images = [
-  { alt: "Parcel outline", src: drawing("M80 92 180 48 280 92 180 136ZM80 92V188L180 232V136M280 92V188L180 232") },
-  { alt: "Whiteboard review plan", src: drawing("M40 30H320V220H40ZM64 60H152V104H64ZM208 60H296V104H208Z") },
-  { alt: "Packing list", src: drawing("M110 30H250V240H110ZM130 70H230M130 110H230M130 150H190") },
+  { alt: "Whiteboard review plan", src: reviewPlan },
+  { alt: "Parcel outline", src: parcel },
+  { alt: "Label sheet", src: labelSheet },
 ];
 const open = ref(false);
-const at = ref(1);
+const at = ref(0);
 const neighbours = computed(() => [images[at.value - 1]?.src, images[at.value + 1]?.src].filter((src) => src !== undefined));
 </script>
 
@@ -93,10 +93,10 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `index` | `number` | No | `0` | Zero-based position in the collection. |
 | `total` | `number` | No | `0` | Total number of items or units. |
-| `zoomed` | `boolean` | No | `false` | — |
-| `preload` | `readonly string[]` | No | — | — |
+| `zoomed` | `boolean` | No | `false` | Show the image at 200 % of its fitted size. |
+| `preload` | `readonly string[]` | No | — | Addresses of neighbouring images to load while the lightbox is open. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on backdrop presses. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -106,7 +106,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
-| `update:zoomed` | `zoomed: boolean` | — |
+| `update:zoomed` | `zoomed: boolean` | Emits true when the image is zoomed in and false when it returns to fit. |
 | `previous` | — | Fires when the user requests previous. |
 | `next` | — | Fires when the user requests next. |
 
@@ -137,5 +137,5 @@ Import from `@j3w1/ui`.
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
 - [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

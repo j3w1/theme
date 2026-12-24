@@ -11,29 +11,30 @@ Break a sequential task into a small number of named steps.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Field, J3Wizard } from "@j3w1/ui";
+import { J3Button, J3Checkbox, J3Stack, J3Wizard } from "@j3w1/ui";
 
-const index = ref(0);
-const tag = ref("");
-const published = ref("");
+const step = ref(1);
+const titles = ["Choose tokens", "Verify clean install", "Publish"];
+const axeCheck = ref(true);
+const message = ref("");
 </script>
 
 <template>
-  <J3Wizard v-model="index" aria-label="Publish release" :steps="['Choose tag', 'Review']"
-    :disabled="!tag.trim()" finish-label="Publish" @finish="published = tag">
-    <template #default="{ index: active }">
-      <J3Field v-if="active === 0" label="Release tag" required>
-        <template #default="{ id, required }">
-          <input :id="id" v-model="tag" :required="required" />
+  <J3Wizard v-model="step" :steps="['Tokens', 'Verify', 'Publish']" @finish="message = 'Simulation complete'">
+    <template #default="{ index }">
+      <J3Stack :gap="8">
+        <strong>Step {{ index + 1 }}: {{ titles[index] }}</strong>
+        <template v-if="index === 1">
+          <span>Confirm tarball checksum and zero banned elements before publishing.</span>
+          <J3Checkbox v-model="axeCheck" label="Run Playwright axe check" />
         </template>
-      </J3Field>
-      <strong v-else>Publish {{ tag }}?</strong>
+        <small v-if="message" role="status">{{ message }}</small>
+      </J3Stack>
     </template>
     <template #actions>
-      <J3Button variant="secondary" @click="index = 0; tag = ''">Reset</J3Button>
+      <J3Button @click="message = 'Draft saved locally'">Save draft</J3Button>
     </template>
   </J3Wizard>
-  <p role="status">{{ published ? 'Published ' + published : '' }}</p>
 </template>
 ```
 
@@ -84,11 +85,11 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
 | `modelValue` | `number` | No | `0` | Parent value for modelValue. |
-| `disabled` | `boolean` | No | `false` | — |
+| `disabled` | `boolean` | No | `false` | Block the Next and Finish button. Back still works. |
 | `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
-| `backLabel` | `string` | No | `"Back"` | — |
-| `nextLabel` | `string` | No | `"Next"` | — |
-| `finishLabel` | `string` | No | `"Finish"` | — |
+| `backLabel` | `string` | No | `"Back"` | Text of the Back button. |
+| `nextLabel` | `string` | No | `"Next"` | Text of the Next button. |
+| `finishLabel` | `string` | No | `"Finish"` | Text of the forward button on the last step. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
