@@ -230,7 +230,7 @@
     "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
     "doAndDont": {
       "do": [
-        "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
+        "Give every row a unique, stable ID. Without one, a row is known by its object: replace the object and its tick and unsaved edit are gone.",
         "Keep every candidate row in columnSet when filtering outside the table."
       ],
       "dont": [

@@ -11,7 +11,7 @@ default profile by `npm run generate`; never edit it by hand.
   cursor text, selection background and foreground, palette 0–15, and
   `split-divider-color` (`color.border.divider`, use-and-report under D-008).
 - Inherited: font family, size and cell height stay in your own config (the
-  theme's font is `SauceCodePro NFM` at 13 px; a pixel line height has no exact
+  theme's font is `Hack Nerd Font` at 13 px; a pixel line height has no exact
   `adjust-cell-height` equivalent).
 - Unsupported: light mode; the theme has no light profile.
 

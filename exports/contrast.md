@@ -227,6 +227,45 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | v5 syntax-bracket on selected | — | text | `color.v5.syntax-bracket` #f73f35 | `color.v5.selected` #140808 | 5.35 | 4.5 | pass |
 | v5 syntax-operator on selected | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.selected` #140808 | 7.10 | 4.5 | pass |
 | v5 syntax-tag on selected | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.selected` #140808 | 6.87 | 4.5 | pass |
+| v5 diff line comment on diff-add | — | text | `color.v5.subtle` #bd787d | `color.v5.diff-add` #0f2a17 | 4.51 | 4.5 | pass |
+| v5 diff line bracket on diff-add | — | text | `color.v5.ember` #ff5e73 | `color.v5.diff-add` #0f2a17 | 5.21 | 4.5 | pass |
+| v5 diff line syntax-keyword on diff-add | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.diff-add` #0f2a17 | 5.21 | 4.5 | pass |
+| v5 diff line syntax-property on diff-add | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.diff-add` #0f2a17 | 8.05 | 4.5 | pass |
+| v5 diff line syntax-string on diff-add | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.diff-add` #0f2a17 | 9.85 | 4.5 | pass |
+| v5 diff line syntax-function on diff-add | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.diff-add` #0f2a17 | 7.28 | 4.5 | pass |
+| v5 diff line syntax-number on diff-add | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.diff-add` #0f2a17 | 9.60 | 4.5 | pass |
+| v5 diff line syntax-type on diff-add | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.diff-add` #0f2a17 | 7.96 | 4.5 | pass |
+| v5 diff line syntax-punctuation on diff-add | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.diff-add` #0f2a17 | 5.56 | 4.5 | pass |
+| v5 diff line syntax-operator on diff-add | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.diff-add` #0f2a17 | 5.56 | 4.5 | pass |
+| v5 diff line syntax-tag on diff-add | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.diff-add` #0f2a17 | 5.38 | 4.5 | pass |
+| v5 diff line syntax-plain on diff-add | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.diff-add` #0f2a17 | 8.63 | 4.5 | pass |
+| v5 diff line code link on diff-add | — | text | `color.v5.sky` #82b4ff | `color.v5.diff-add` #0f2a17 | 7.28 | 4.5 | pass |
+| v5 diff line comment on diff-remove | — | text | `color.v5.subtle` #bd787d | `color.v5.diff-remove` #3a1110 | 4.85 | 4.5 | pass |
+| v5 diff line bracket on diff-remove | — | text | `color.v5.ember` #ff5e73 | `color.v5.diff-remove` #3a1110 | 5.60 | 4.5 | pass |
+| v5 diff line syntax-keyword on diff-remove | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.diff-remove` #3a1110 | 5.60 | 4.5 | pass |
+| v5 diff line syntax-property on diff-remove | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.diff-remove` #3a1110 | 8.66 | 4.5 | pass |
+| v5 diff line syntax-string on diff-remove | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.diff-remove` #3a1110 | 10.60 | 4.5 | pass |
+| v5 diff line syntax-function on diff-remove | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.diff-remove` #3a1110 | 7.83 | 4.5 | pass |
+| v5 diff line syntax-number on diff-remove | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.diff-remove` #3a1110 | 10.33 | 4.5 | pass |
+| v5 diff line syntax-type on diff-remove | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.diff-remove` #3a1110 | 8.56 | 4.5 | pass |
+| v5 diff line syntax-punctuation on diff-remove | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.diff-remove` #3a1110 | 5.98 | 4.5 | pass |
+| v5 diff line syntax-operator on diff-remove | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.diff-remove` #3a1110 | 5.98 | 4.5 | pass |
+| v5 diff line syntax-tag on diff-remove | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.diff-remove` #3a1110 | 5.79 | 4.5 | pass |
+| v5 diff line syntax-plain on diff-remove | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.diff-remove` #3a1110 | 9.29 | 4.5 | pass |
+| v5 diff line code link on diff-remove | — | text | `color.v5.sky` #82b4ff | `color.v5.diff-remove` #3a1110 | 7.83 | 4.5 | pass |
+| v5 diff line comment on diff-change | — | text | `color.v5.subtle` #bd787d | `color.v5.diff-change` #2a2210 | 4.61 | 4.5 | pass |
+| v5 diff line bracket on diff-change | — | text | `color.v5.ember` #ff5e73 | `color.v5.diff-change` #2a2210 | 5.32 | 4.5 | pass |
+| v5 diff line syntax-keyword on diff-change | — | text | `color.v5.syntax-keyword` #ff5e73 | `color.v5.diff-change` #2a2210 | 5.32 | 4.5 | pass |
+| v5 diff line syntax-property on diff-change | — | text | `color.v5.syntax-property` #ffa2a7 | `color.v5.diff-change` #2a2210 | 8.23 | 4.5 | pass |
+| v5 diff line syntax-string on diff-change | — | text | `color.v5.syntax-string` #7ee3a8 | `color.v5.diff-change` #2a2210 | 10.07 | 4.5 | pass |
+| v5 diff line syntax-function on diff-change | — | text | `color.v5.syntax-function` #82b4ff | `color.v5.diff-change` #2a2210 | 7.43 | 4.5 | pass |
+| v5 diff line syntax-number on diff-change | — | text | `color.v5.syntax-number` #f2c672 | `color.v5.diff-change` #2a2210 | 9.81 | 4.5 | pass |
+| v5 diff line syntax-type on diff-change | — | text | `color.v5.syntax-type` #d9a6ff | `color.v5.diff-change` #2a2210 | 8.13 | 4.5 | pass |
+| v5 diff line syntax-punctuation on diff-change | — | text | `color.v5.syntax-punctuation` #d4868b | `color.v5.diff-change` #2a2210 | 5.68 | 4.5 | pass |
+| v5 diff line syntax-operator on diff-change | — | text | `color.v5.syntax-operator` #d4868b | `color.v5.diff-change` #2a2210 | 5.68 | 4.5 | pass |
+| v5 diff line syntax-tag on diff-change | — | text | `color.v5.syntax-tag` #f07178 | `color.v5.diff-change` #2a2210 | 5.50 | 4.5 | pass |
+| v5 diff line syntax-plain on diff-change | — | text | `color.v5.syntax-plain` #d8bbbe | `color.v5.diff-change` #2a2210 | 8.82 | 4.5 | pass |
+| v5 diff line code link on diff-change | — | text | `color.v5.sky` #82b4ff | `color.v5.diff-change` #2a2210 | 7.43 | 4.5 | pass |
 | v5 text on green-tint | — | text | `color.v5.text` #e99499 | `color.v5.green-tint` #07160d | 8.11 | 7 | pass |
 | v5 text on red-tint | — | text | `color.v5.text` #e99499 | `color.v5.red-tint` #230b0a | 8.15 | 7 | pass |
 | v5 text on sky-tint | — | text | `color.v5.text` #e99499 | `color.v5.sky-tint` #08121e | 8.21 | 7 | pass |
