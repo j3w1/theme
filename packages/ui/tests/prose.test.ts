@@ -548,7 +548,8 @@ it("excludes nested J3Button and component roots from prose flow margins while k
   expect(marginRules(nestedBtn)).toEqual([]);
   expect(marginRules(wrapper.element.querySelector("#nested-copy")!)).toEqual([]);
   expect(marginRules(wrapper.element.querySelector("#nested-stack")!)).toEqual([]);
-  expect(marginRules(wrapper.element.querySelector("#nested-code")!)).toEqual([]);
+  // A294, the one exception: a slotted J3Code between other content takes the ruled outer margin and nothing else.
+  expect(marginRules(wrapper.element.querySelector("#nested-code")!).map((r) => r.body)).toEqual(["margin-block: 14px;"]);
   // Component internals remain outside the @scope boundary.
   expect(matchingProseRules(nestedBtn.querySelector("strong")!, rules)).toEqual([]);
   expect(matchingProseRules(nestedBtn.querySelector("code")!, rules)).toEqual([]);
