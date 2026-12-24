@@ -26,7 +26,7 @@ const branch = ref("main");
 .docs-inline-edit > p {
   margin: 0;
   color: var(--color-v5-muted);
-  font-size: var(--v5-type-font-ui);
-  line-height: 18px;
+  font-size: var(--v5-type-font-panel);
+  line-height: 20px;
 }
 </style>

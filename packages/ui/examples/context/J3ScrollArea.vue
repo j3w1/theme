@@ -26,6 +26,10 @@ import { J3Cluster, J3ListRow, J3ScrollArea } from "@j3w1/ui";
 </template>
 
 <style scoped>
+h3 {
+  margin: 0;
+}
+
 p {
   max-width: 100%;
   margin: 0;

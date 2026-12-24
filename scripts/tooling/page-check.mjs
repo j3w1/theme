@@ -536,6 +536,36 @@ async function settle(page, remaining, withDeadline) {
   );
 }
 
+/**
+ * Wait until a page's height has stayed the same for a whole second. v1.38's Vue page loads a sample 650 ms after it
+ * opens and then gets shorter, which left the capture heading for a scroll position that no longer existed. A page
+ * that keeps changing is measured after five seconds; the capture's own checks still refuse any gap.
+ */
+export async function waitForSteadyHeight(readHeight, { quietMs = 1000, limitMs = 5000, stepMs = 100, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
+  let height = await readHeight();
+  let quiet = 0;
+  for (let waited = 0; waited < limitMs && quiet < quietMs; waited += stepMs) {
+    await sleep(stepMs);
+    const next = await readHeight();
+    quiet = next === height ? quiet + stepMs : 0;
+    height = next;
+  }
+  return { height, steady: quiet >= quietMs };
+}
+
+const steadyPage = (page, rootSelector, remaining, withDeadline) =>
+  waitForSteadyHeight(() =>
+    withDeadline(
+      page.evaluate((selector) => {
+        const heights = [];
+        for (let node = document.querySelector(selector); node; node = node.parentElement) heights.push(node.scrollHeight);
+        return heights.join();
+      }, rootSelector),
+      remaining(),
+      "read-page-height",
+    ),
+  );
+
 async function prepare(page, scale, remaining, withDeadline) {
   const faces = await withDeadline(
     page.evaluate(async (textScale) => {
@@ -1560,6 +1590,7 @@ async function captureV138Page(
       extractedInputs = await extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline);
     }
 
+    await steadyPage(page, `main[data-page="${v138Hash}"]`, remaining, withDeadline);
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
     const full = await captureFullScrollablePng(page, {
       rootSelector: `main[data-page="${v138Hash}"]`,
@@ -1656,6 +1687,7 @@ async function captureSitePage(
       "detect-chrome",
     );
 
+    await steadyPage(page, "main, #main", remaining, withDeadline);
     const measured = await measurePageLandmarks(page, "main, #main", fonts.families, remaining, withDeadline);
     const full = needFullPng
       ? await captureFullScrollablePng(page, {
