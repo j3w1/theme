@@ -38,6 +38,7 @@ const ALL_PORTS = ["chatgpt", "claude-code", "codex", "ghostty", "obsidian", "or
 const EXPECTED_CONDITIONAL = [
   "dependabot-refresh",
   "deploy",
+  "npm",
   "release",
   "telegram",
   "telegram-gate",
@@ -414,11 +415,11 @@ test("PR merge base and push endpoints retain deletions, both rename sides and u
 test("push and workflow_dispatch events report matching mandatory and conditional jobs", () => {
   const pushGeneric = run("push", ["docs/ci.md"]);
   assert.deepEqual(pushGeneric.proofs, EXPECTED_MANDATORY);
-  assert.deepEqual(pushGeneric.conditional, ["deploy", "release", "telegram", "telegram-gate"]);
+  assert.deepEqual(pushGeneric.conditional, ["deploy", "npm", "release", "telegram", "telegram-gate"]);
 
   const pushTag = run("push", ["package.json"], { ref: "refs/tags/v5.0.0" });
   assert.deepEqual(pushTag.proofs, ALL);
-  assert.deepEqual(pushTag.conditional, ["deploy", "release"]);
+  assert.deepEqual(pushTag.conditional, ["deploy", "npm", "release"]);
 
   const pushMain = run("push", ["ports/telegram/dist/j3w1.tdesktop-theme"], { ref: "refs/heads/main" });
   assert.deepEqual(pushMain.proofs, [...EXPECTED_MANDATORY, "linux-ports", ...WINDOWS].sort());
@@ -431,7 +432,8 @@ test("push and workflow_dispatch events report matching mandatory and conditiona
   const manual = run("workflow_dispatch", null, { full: true });
   assert.equal(manual.floor, true);
   assert.deepEqual(manual.proofs, ALL);
-  assert.deepEqual(manual.conditional, []);
+  assert.deepEqual(manual.conditional, ["npm"]);
+  assert.deepEqual(run("workflow_dispatch", null, { ref: "refs/heads/v5" }).conditional, []);
 });
 
 test("control files are recorded in reasons and browserImporters discovers active v5 browser fixtures", () => {

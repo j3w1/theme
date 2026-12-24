@@ -26,16 +26,25 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
 
 ## Distribution (A37)
 
-- `@j3w1/ui` is published publicly to **npm** from the tag-only `release` job in
-  `.github/workflows/ci.yml` after `pack`, `clean-install-proof`, and
-  `release-gate` succeed on the tagged commit.
+- A `v*` tag starts three jobs in `.github/workflows/ci.yml` after `pack`,
+  `clean-install-proof` and `release-gate` succeed on the tagged commit: `release`
+  makes the GitHub release, then `deploy` puts the site online and `npm` publishes
+  `@j3w1/ui` publicly to **npm**. The site and npm do not wait for each other.
 - Build once, pack once: `pack` builds and packs one `.tgz` and writes
   `.cache/packages/release.json` (name, version, file, integrity, `sha256`,
   bytes, notices). `clean-install-proof` verifies that exact `.tgz` through a
-  registry install, and `release` verifies the `sha256` before publishing the
-  exact same `.tgz` to npm and attaching it to the GitHub release.
-- **Trusted publishing:** `release` runs in the GitHub `npm` environment
-  (restricted to `v*` tags) with `id-token: write` (granted to `release`, and to
+  registry install, and `release` verifies the `sha256` before attaching the exact
+  same `.tgz` to the GitHub release. `npm` takes it from there, verifies it again
+  and publishes that file.
+- **npm can come later:** `npm` runs only while the repository variable
+  `NPM_PUBLISH` is `enabled`. Until then `release` ends with a warning and the next
+  command, and people can install the `.tgz` named in the release notes. When the
+  `npm` environment is ready, set the variable and run
+  `gh workflow run ci.yml --ref v<version> -f npm=true`. The tag's whole CI runs
+  again, then the released file goes to npm. The same command retries a failed
+  publish. On a branch, or without the variable, the run fails at its first job.
+- **Trusted publishing:** `npm` runs in the GitHub `npm` environment
+  (restricted to `v*` tags) with `id-token: write` (granted to `npm`, and to
   `deploy` for GitHub Pages)
   and publishes with `npm publish --provenance --access public`.
 - **First-publish bootstrap token (Job F only):** npm trusted publishing
@@ -48,6 +57,8 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   `node scripts/ci/release-dry-run.mjs --dry-run`) verifies the single pack,
   digest, notices (`LICENSE.md`, `THIRD-PARTY-NOTICES.md`), and publish command
   without publishing to npm or creating a GitHub release.
+- **Release notes:** GitHub writes the list of changes. Above it stand how to install
+  and, if it exists, the text of `docs/release-notes/v<version>.md`.
 
 ## Site deploy
 
@@ -60,22 +71,25 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   prerelease is at `/theme/`: a tag such as `v5.0.0-rc.1` replaces the live 4.0 site.
 - The version menu of every release reads `/theme/versions.json` when it opens, so
   an older release also lists the later ones.
-- Set `NPM_PUBLISH_DRY_RUN` as a repository variable, not in the `npm` environment:
-  `deploy` reads it too.
+- Set `NPM_PUBLISH_DRY_RUN` and `NPM_PUBLISH` as repository variables, not in the `npm`
+  environment: jobs outside it read them too. The dry run stops all three jobs' output.
 - To deploy again, rerun the failed `deploy` job of the tag. It changes no release.
 
 ## GitHub settings before the first tag (j3w1 only)
 
-Both are under <https://github.com/j3w1/theme/settings/environments>. Without the
-first, GitHub refuses `deploy`. Without the second, GitHub creates `npm` by itself
-with no limit to tags, so create it before the first tag.
+Both are under <https://github.com/j3w1/theme/settings/environments>. The first is
+needed before the tag: without it GitHub refuses `deploy`. The second can wait. Do it
+before `NPM_PUBLISH` is `enabled`, because GitHub otherwise creates `npm` by itself with
+no limit to tags.
 
 1. **`github-pages`:** open it. Under "Deployment branches and tags" choose "Add
    deployment branch or tag rule", ref type "Tag", name pattern `v*`, "Add rule".
 2. **`npm`:** "New environment", name `npm`, "Configure environment". Under
    "Deployment branches and tags" choose "Selected branches and tags", then "Add
    deployment branch or tag rule", ref type "Tag", name pattern `v*`, "Add rule".
-   For the first publish only, add the environment secret `NPM_BOOTSTRAP_TOKEN`.
+   For the first publish only, add the environment secret `NPM_BOOTSTRAP_TOKEN`. Then
+   set the repository variable `NPM_PUBLISH` to `enabled` under
+   <https://github.com/j3w1/theme/settings/variables/actions>.
 
 ## Pre-tag release gates (A61)
 
@@ -83,7 +97,7 @@ Before tagging `v5.0.0`, the release operator verifies all three A61 gates, the
 A173 size budgets and the full digest ledger, and the tag-only `release`
 workflow repeats the allowances and ledger checks before publication:
 
-- **Enforced in CI (`release` job before `npm publish`):**
+- **Enforced in CI (`release` job before the GitHub release):**
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
   allowances referencing an open trigger issue.
 - **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
@@ -109,8 +123,8 @@ workflow repeats the allowances and ledger checks before publication:
   fails when it matches nothing any more. `exports/` and the ports are reported
   on every run. The `release` job, which passes `--tag`, fails on any hit there
   and on any exception that names an end (`until`), also in a dry run.
-- **Pre-tag operator requirement:** the owner (`j3w1`) has signed
-  `exports/parity/permanent-differences.md`.
+- **Pre-tag operator requirement:** `exports/parity/permanent-differences.md` lists
+  only differences with a recorded ruling. For 5.0.0: "Released on j3w1's go of Fri Dec 25, 03:34 (no further confirmation); the list was reviewed by the Analyst".
 - **Pre-tag operator requirement:** the release-candidate site quality job
   (`#368`, core mockup suite + page compare vs v1.38) has passed on the
   release-candidate build.
