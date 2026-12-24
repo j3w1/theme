@@ -31,9 +31,9 @@ test("legacy reference and port redirect pages land on canonical routes with que
   await expect(page.locator("#releases")).toBeVisible();
 
   await page.goto("reference/?profile=default#t-color-text-default");
-  await expect(page).toHaveURL(/\/theme\/tokens\/\?profile=default#token-groups$/);
+  await expect(page).toHaveURL(/\/theme\/tokens\/\?profile=default#all-tokens$/);
   await expect(page.locator("main#main h1")).toHaveText("Token reference");
-  await expect(page.locator("#token-groups")).toBeVisible();
+  await expect(page.locator("#all-tokens")).toBeVisible();
 
   await page.goto("reference/?from=old#s-stress");
   await expect(page).toHaveURL(/\/theme\/checklist\/\?from=old#gates$/);

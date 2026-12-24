@@ -10905,13 +10905,12 @@
     {
       "id": "scrollbar",
       "title": "Scrollbars",
-      "description": "Scroll area indicators, expanded thumbs, scroll memory and reduced motion.",
+      "description": "Keep long panels usable with a quiet scroll indicator.",
       "sections": [
         {
-          "id": "indicator-behaviour",
-          "title": "Indicator behaviour",
+          "id": "frozen-states",
+          "title": "Windows-style scrollbar states",
           "paragraphs": [
-            "Keep long panels usable with a quiet scroll indicator.",
             "Keep a long list in view without moving the page. The same scrollbar runs in the navigation, dialogs and this build log.",
             "The indicator uses a 4 px pill. Move to the 12 px gutter to expand it to 8 px. The arrows keep their end space while the thumb is narrow. A drag retains the expanded state.",
             "These four examples hold each appearance for comparison. Use the following panes to test the live controls."
@@ -10919,15 +10918,158 @@
           "bullets": []
         },
         {
-          "id": "scroll-memory",
-          "title": "Scroll memory",
+          "id": "live-areas",
+          "title": "Live J3ScrollArea panes",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Panes",
+              "columns": [
+                "Pane",
+                "Behaviour"
+              ],
+              "rows": [
+                [
+                  "Vertical pane",
+                  "12 px gutter · 4 px → 8 px + ▲/▼"
+                ],
+                [
+                  "Horizontal strip",
+                  "12 px gutter · 4 px → 8 px + ◀/▶"
+                ],
+                [
+                  "Small / rounded",
+                  "< 160 px tall · 4 px clear, no arrows"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "state-table",
+          "title": "From rest to drag",
           "paragraphs": [
             "Below 160 px, omit arrows and leave 4 px at each end. Touch keeps native momentum and shows the same thin indicator while scrolling. Reduced motion switches states immediately."
           ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Scrollbar states",
+              "columns": [
+                "State",
+                "Value",
+                "Description"
+              ],
+              "rows": [
+                [
+                  "Indicator",
+                  "4 px · #c81a1a",
+                  "Enter, focus or scroll the area to reveal the thumb. After leaving, it waits 1 s and fades over 240 ms."
+                ],
+                [
+                  "Expanded",
+                  "8 px · #9e231f",
+                  "Enter the 12 px gutter to expand in 80 ms. The arrows move one row per click. Dragging holds this state."
+                ],
+                [
+                  "Collapse",
+                  "200 ms · ease-out",
+                  "Leave the gutter to narrow the thumb. Its position stays fixed while the arrows fade."
+                ]
+              ]
+            },
+            {
+              "label": "Timing reference",
+              "columns": [
+                "Event",
+                "Timing",
+                "Result"
+              ],
+              "rows": [
+                [
+                  "Enter or scroll",
+                  "100 ms",
+                  "Show the indicator."
+                ],
+                [
+                  "Enter gutter",
+                  "80 ms",
+                  "Expand the thumb and show arrows."
+                ],
+                [
+                  "Drag",
+                  "While held",
+                  "Keep the thumb expanded."
+                ],
+                [
+                  "Leave gutter",
+                  "200 ms",
+                  "Collapse the thumb and fade the arrows."
+                ],
+                [
+                  "Leave area",
+                  "1 s idle",
+                  "Fade out over 240 ms."
+                ],
+                [
+                  "Window blur",
+                  "240 ms",
+                  "Cancel timers and hide the thumb."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v-j3-scroll",
+          "title": "Use the same scrolling region",
+          "paragraphs": [
+            "Wrap long content with J3ScrollArea. Use horizontal for wide content and both for a region that scrolls in two directions."
+          ],
           "bullets": []
+        },
+        {
+          "id": "css",
+          "title": "Overlay measurements",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Measurements",
+              "columns": [
+                "Variable",
+                "Value"
+              ],
+              "rows": [
+                [
+                  "--v5-size-gutter",
+                  "12px"
+                ],
+                [
+                  "--v5-size-indicator",
+                  "4px"
+                ],
+                [
+                  "--v5-size-expanded",
+                  "8px"
+                ],
+                [
+                  "--v5-motion-expand-time",
+                  "80ms"
+                ],
+                [
+                  "--v5-motion-collapse-time",
+                  "200ms"
+                ]
+              ]
+            }
+          ]
         }
       ],
-      "related": [],
+      "related": [
+        "j3dialog"
+      ],
       "path": "/scrollbar/",
       "docsUrl": "https://j3w1.github.io/theme/scrollbar/",
       "markdownUrl": "https://j3w1.github.io/theme/scrollbar.md"
@@ -11052,14 +11194,21 @@
     {
       "id": "tokens",
       "title": "Token reference",
-      "description": "Browse canonical design token names, CSS custom properties and values.",
+      "description": "Filter the exact token names and values in the theme.",
       "sections": [
         {
-          "id": "token-groups",
-          "title": "Token groups",
+          "id": "all-tokens",
+          "title": "All tokens",
           "paragraphs": [
-            "Use a semantic variable such as --heading. The full set comes from tokens.json in this bundle. Size and timing values include units.",
-            "Filter the exact token names and values in the theme."
+            "Filter by name or value. Select a token to inspect its role and the components that use it."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "use-a-token",
+          "title": "Use a token",
+          "paragraphs": [
+            "Use a semantic variable such as --color-v5-heading. Size and timing values include units."
           ],
           "bullets": []
         }

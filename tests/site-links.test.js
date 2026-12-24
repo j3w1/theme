@@ -384,20 +384,20 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
   );
   assert.equal(
     resolveLegacyHash("/theme/", "#t-color-text-default", "?profile=default", routeIndex)?.url,
-    "/theme/tokens/?profile=default#token-groups",
+    "/theme/tokens/?profile=default#all-tokens",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#tp-extended-color-text-default", "", routeIndex)?.url,
-    "/theme/tokens/#token-groups",
+    "/theme/tokens/#all-tokens",
   );
   assert.equal(
     resolveLegacyHash("/theme/tokens/", "#t-color-text-default", "", routeIndex)?.url,
-    "/theme/tokens/#token-groups",
+    "/theme/tokens/#all-tokens",
   );
   assert.equal(
-    resolveLegacyHash("/theme/tokens/", "#token-groups", "", routeIndex),
+    resolveLegacyHash("/theme/tokens/", "#all-tokens", "", routeIndex),
     null,
-    "canonical #token-groups on /tokens/ must no-op to avoid redirect loops",
+    "canonical #all-tokens on /tokens/ must no-op to avoid redirect loops",
   );
   assert.equal(resolveLegacyHash("/theme/", "#f-actions", "", routeIndex)?.url, "/theme/components/#cat-actions");
   assert.equal(resolveLegacyHash("/theme/", "#f-display", "", routeIndex)?.url, "/theme/components/#cat-data-display");
@@ -461,6 +461,9 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/colour/", "#status-colours", "", "/theme/colour/#statuses", "statuses"],
     ["/theme/spacing-and-density/", "#scale", "", "/theme/spacing-and-density/#spacing-steps", "spacing-steps"],
     ["/theme/motion/", "#durations", "", "/theme/motion/#tokens", "tokens"],
+    ["/theme/scrollbar/", "#indicator-behaviour", "", "/theme/scrollbar/#frozen-states", "frozen-states"],
+    ["/theme/scrollbar/", "#scroll-memory", "", "/theme/scrollbar/#state-table", "state-table"],
+    ["/theme/tokens/", "#token-groups", "", "/theme/tokens/#all-tokens", "all-tokens"],
     ["/theme/checklist/", "#keyboard", "", "/theme/checklist/#gates", "gates"],
     ["/theme/checklist/", "#visual-and-motion", "", "/theme/checklist/#gates", "gates"],
     ["/theme/focus-and-selection/", "#focus-rings", "", "/theme/focus-and-selection/#focus-ring", "focus-ring"],
@@ -979,8 +982,8 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     ["#c-button--keyboard-and-accessibility", "?q=1", "/theme/components/j3button/?q=1#accessibility"],
     ["#d-decisions", "?q=1", "/theme/changelog/?q=1#releases"],
     ["#d-decisions--d-024", "?q=1", "/theme/changelog/?q=1#releases"],
-    ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
+    ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#all-tokens"],
+    ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#all-tokens"],
     ["#s-stress", "?q=1", "/theme/checklist/?q=1#gates"],
     ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#gates"],
     ["#x-glass", "?q=1", "/theme/checklist/?q=1#gates"],
@@ -989,8 +992,8 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#gates"],
     ["#references", "?q=1", "/theme/introduction/?q=1#principles"],
     ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
-    ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#token-groups"],
+    ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#all-tokens"],
+    ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#all-tokens"],
     ["#d-foundations--spacing-and-density-d-009", "?q=1", "/theme/spacing-and-density/?q=1#spacing-steps"],
     ["#button-states", "?q=1", "/theme/components/j3button/?q=1#states"],
     ["#i3-window-frame-states", "?q=1", "/theme/components/?q=1#overview"],

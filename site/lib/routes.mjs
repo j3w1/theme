@@ -94,11 +94,11 @@ const DOC_PAGES = Object.freeze([
   { id: "spacing-and-density", kind: "doc", path: "/spacing-and-density/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("spacing-steps", "Spacing steps"), section("compact-sizes", "Compact component sizes"), section("touch-hit-areas", "Touch: at least 24 px of reach"), section("reading-measure", "Reading measure"), section("shapes", "Shapes")] },
   { id: "motion", kind: "doc", path: "/motion/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("tokens", "Motion tokens"), section("allowed", "Allowed motions"), section("vue-transitions", "Vue transitions"), section("reduced-motion", "Reduced-motion still states")] },
   { id: "icons", kind: "doc", path: "/icons/", group: "Foundations", subgroup: null, tab: "Icons", sections: [section("icon-set", "Icon set"), section("sizing-and-stroke", "Sizing and stroke")] },
-  { id: "scrollbar", kind: "doc", path: "/scrollbar/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("indicator-behaviour", "Indicator behaviour"), section("scroll-memory", "Scroll memory")] },
+  { id: "scrollbar", kind: "doc", path: "/scrollbar/", group: "Foundations", subgroup: null, tab: "Docs", sections: [section("frozen-states", "Windows-style scrollbar states"), section("live-areas", "Live J3ScrollArea panes"), section("state-table", "From rest to drag"), section("v-j3-scroll", "Use the same scrolling region"), section("css", "Overlay measurements")] },
   { id: "checklist", kind: "doc", path: "/checklist/", group: "Foundations", subgroup: "Accessibility", tab: "Docs", sections: [section("gates", "Per-component gates")] },
   { id: "contrast", kind: "doc", path: "/contrast/", group: "Foundations", subgroup: "Accessibility", tab: "Docs", sections: [section("pairs", "Measured colour pairs"), section("exceptions", "Known exceptions")] },
   { id: "focus-and-selection", kind: "doc", path: "/focus-and-selection/", group: "Foundations", subgroup: "Accessibility", tab: "Docs", sections: [section("focus-ring", "Focus ring and filled surfaces"), section("selection", "Text selection colour"), section("hover", "Hover (border-only on fields, clickable only)"), section("per-component-selectable", "Selection by component")] },
-  { id: "tokens", kind: "doc", path: "/tokens/", group: "Tokens", subgroup: null, tab: "Tokens", sections: [section("token-groups", "Token groups")] },
+  { id: "tokens", kind: "doc", path: "/tokens/", group: "Tokens", subgroup: null, tab: "Tokens", sections: [section("all-tokens", "All tokens"), section("use-a-token", "Use a token")] },
   {
     id: "components",
     kind: "components-index",

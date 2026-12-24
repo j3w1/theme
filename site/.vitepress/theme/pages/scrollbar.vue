@@ -1,0 +1,215 @@
+<script setup lang="ts">
+import { ref, useTemplateRef } from "vue";
+import { J3Code, J3Grid, J3Icon, J3ListRow, J3ScrollArea, J3Segmented, J3Stack } from "@j3w1/ui";
+import type { DocPageModel } from "../types";
+import DocPageTemplate from "../components/DocPageTemplate.vue";
+import DocTable from "../components/DocTable.vue";
+
+/* The scrollbar's four looks held side by side, then live areas to scroll, and its timings. */
+defineProps<{ model: DocPageModel }>();
+
+const direction = ref("Vertical");
+const position = ref(0);
+const log = useTemplateRef("log");
+const steps = ["Read manifest", "Resolve dependencies", "Compile templates", "Check component types", "Build stylesheet",
+  "Compare tokens", "Render examples", "Write preview"];
+
+function measure() {
+  const view = log.value?.view;
+  if (view) position.value = Math.round(direction.value === "Vertical" ? view.scrollTop : view.scrollLeft);
+}
+
+const example = `<J3ScrollArea label="Build log" style="height: 208px">
+  <div v-for="line in lines" :key="line.id">{{ line.message }}</div>
+</J3ScrollArea>`;
+const css = (rows: readonly (readonly string[])[]) =>
+  `.example { ${rows.map(([name, value]) => `${name}: ${value};`).join(" ")} }`;
+</script>
+
+<template>
+  <DocPageTemplate :model="model" class="docs-scrollbar" related="links">
+    <template #body-frozen-states="{ section }">
+      <p v-for="paragraph in section.paragraphs.slice(0, 2)" :key="paragraph">{{ paragraph }}</p>
+      <h3>J3ScrollArea states (indicator &amp; expanded side by side)</h3>
+      <!-- Drawn, not live: a real scrollbar leaves these states as soon as the pointer does. -->
+      <J3Grid :min="140" :gap="12">
+        <J3Stack v-for="state in ['Rest', 'Indicator', 'Expanded', 'Pressed / drag']" :key="state">
+          <small>{{ state }}</small>
+          <div class="docs-held" role="img" :aria-label="`Scrollbar state: ${state}`">
+            <div v-for="n in 7" :key="n" class="docs-log-row">Row {{ n }}</div>
+            <div v-if="state !== 'Rest'" :class="['docs-held-gutter', { 'is-expanded': state !== 'Indicator' }]">
+              <svg v-for="end in 2" :key="end" viewBox="0 0 11 9" width="11" height="9">
+                <path d="M.8 7.7 5.5 1l4.7 6.7Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" />
+              </svg>
+              <i />
+            </div>
+          </div>
+        </J3Stack>
+      </J3Grid>
+      <p>{{ section.paragraphs[2] }}</p>
+    </template>
+
+    <template #body-live-areas="{ section }">
+      <J3Segmented v-model="direction" class="docs-start" label="Direction" :items="['Vertical', 'Horizontal']" @update:model-value="position = 0" />
+      <h3>
+        {{ direction === "Vertical" ? "1. Vertical pane" : "2. Horizontal strip" }}
+        <small>({{ section.tables[0].rows[direction === "Vertical" ? 0 : 1][1] }})</small>
+      </h3>
+      <div>
+        <J3ScrollArea
+          ref="log"
+          :key="direction"
+          :class="['docs-log', { 'is-horizontal': direction === 'Horizontal' }]"
+          label="Build log"
+          :horizontal="direction === 'Horizontal'"
+          @scroll.capture="measure"
+        >
+          <div v-for="n in direction === 'Vertical' ? 32 : 4" :key="n" class="docs-log-row">
+            <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" />{{ steps[(n - 1) % steps.length] }}
+            <span v-if="direction === 'Horizontal'"> · {{ steps.join(" → ") }} · Completed</span>
+          </div>
+        </J3ScrollArea>
+        <div class="docs-log-position">
+          <J3Icon name="scroll" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
+        </div>
+      </div>
+      <h3>2. Horizontal strip ({{ section.tables[0].rows[1][1] }})</h3>
+      <J3ScrollArea horizontal label="Long command" class="docs-strip">
+        <div class="docs-log-row">{{ steps.join(" → ") }} → Release prepared</div>
+      </J3ScrollArea>
+      <h3>3. Small / rounded ({{ section.tables[0].rows[2][1] }})</h3>
+      <J3ScrollArea label="Recent jobs" class="docs-compact">
+        <J3ListRow v-for="n in 8" :key="n" :title="`Job ${n}`" />
+      </J3ScrollArea>
+    </template>
+
+    <template #body-state-table="{ section }">
+      <DocTable v-bind="section.tables[0]">
+        <template #cell="{ column, value }">
+          <code v-if="column === 'State'">{{ value }}</code>
+          <template v-else>{{ value }}</template>
+        </template>
+      </DocTable>
+      <p>{{ section.paragraphs[0] }}</p>
+      <DocTable v-bind="section.tables[1]" />
+    </template>
+
+    <template #section-v-j3-scroll>
+      <J3Code lang="vue" :text="example" label="Vertical log" />
+    </template>
+
+    <template #body-css="{ section }">
+      <J3Code lang="css" :text="css(section.tables[0].rows)" label="Resolved values · CSS" />
+    </template>
+  </DocPageTemplate>
+</template>
+
+<style scoped>
+h3 > small {
+  color: var(--color-v5-text);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.docs-start {
+  justify-self: start;
+}
+
+.docs-log-row {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-12);
+  height: 26px;
+  padding-inline: 14px;
+  font-size: var(--v5-type-font-ui);
+}
+
+.docs-log-row > svg {
+  color: var(--color-v5-green);
+}
+
+.docs-log-row > small {
+  color: var(--color-v5-muted);
+}
+
+.docs-held {
+  position: relative;
+  height: 176px;
+  overflow: hidden;
+  border: 1px solid var(--color-v5-line);
+}
+
+.docs-held-gutter {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--v5-size-gutter);
+  color: var(--color-v5-control);
+}
+
+.docs-held-gutter > i {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: var(--v5-size-indicator);
+  height: 44px;
+  border-radius: 999px;
+  background: var(--color-v5-thumb-indicator);
+  translate: -50%;
+}
+
+.docs-held-gutter > svg {
+  position: absolute;
+  top: 0;
+  left: 0.5px;
+  opacity: 0;
+}
+
+.docs-held-gutter > svg + svg {
+  top: auto;
+  bottom: 0;
+  rotate: 180deg;
+}
+
+.docs-held-gutter.is-expanded > i {
+  width: var(--v5-size-expanded);
+  background: var(--color-v5-thumb-expanded);
+}
+
+.docs-held-gutter.is-expanded > svg {
+  opacity: 1;
+}
+
+.docs-log {
+  height: 208px;
+  border: 1px solid var(--color-v5-line);
+}
+
+.docs-log.is-horizontal {
+  height: 124px;
+}
+
+.docs-log-position {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-space-8);
+  padding: 6px 12px;
+  border: 1px solid var(--color-v5-line);
+  border-top: 0;
+  color: var(--color-v5-muted);
+  font-size: var(--v5-type-font-ui);
+  line-height: 18px;
+}
+
+.docs-log-position > svg {
+  color: var(--color-v5-accent);
+}
+
+.docs-strip {
+  height: 48px;
+}
+
+.docs-compact {
+  height: 108px;
+  border: 1px solid var(--color-v5-line);
+}
+</style>

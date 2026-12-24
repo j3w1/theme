@@ -93,6 +93,13 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "cat-developer": anchorFor.siteCategory("Developer tools"),
     "cat-files": anchorFor.siteCategory("Documents and media"),
   }),
+  "/scrollbar/": Object.freeze({
+    "indicator-behaviour": anchorFor.siteSection("frozen-states"),
+    "scroll-memory": anchorFor.siteSection("state-table"),
+  }),
+  "/tokens/": Object.freeze({
+    "token-groups": anchorFor.siteSection("all-tokens"),
+  }),
   "/checklist/": Object.freeze({
     keyboard: anchorFor.siteSection("gates"),
     "visual-and-motion": anchorFor.siteSection("gates"),
@@ -128,7 +135,7 @@ export const DOC_HUB_TARGETS = Object.freeze({
 
 export const DOC_DEFAULT_HASHES = Object.freeze({
   decisions: `#${anchorFor.siteSection("releases")}`,
-  "figma-bridge": `#${anchorFor.siteSection("token-groups")}`,
+  "figma-bridge": `#${anchorFor.siteSection("all-tokens")}`,
 });
 
 export const DOC_SECTION_TARGETS = Object.freeze({
@@ -182,7 +189,7 @@ export const FAMILY_HUB_TARGETS = Object.freeze({
 });
 
 const DECISIONS_TARGET_HASH = `#${anchorFor.siteSection("releases")}`;
-const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("token-groups")}`;
+const TOKENS_TARGET_HASH = `#${anchorFor.siteSection("all-tokens")}`;
 const FIXTURE_TARGET_HASH = `#${anchorFor.siteSection("gates")}`;
 const STATES_TARGET_HASH = `#${anchorFor.componentSection("states")}`;
 const COMPONENTS_OVERVIEW_HASH = `#${anchorFor.siteSection("overview")}`;
