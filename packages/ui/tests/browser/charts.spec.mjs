@@ -449,6 +449,44 @@ test(
 );
 
 test(
+  "J3Chart draws solid series with round legend dots and shows patterns in forced colours only (A309)",
+  verification({
+    component: "j3chart",
+    category: "appearance",
+    states: ["default", "forced-colors"],
+    variants: ["grouped", "stacked", "multi-line"],
+    note: "Chromium computed styles with and without forced colours emulation. The forced colours test above covers the patterns themselves.",
+  }),
+  async ({ page }) => {
+    const root = await fixture(page);
+    const shown = (selector) => root.locator(selector).evaluateAll((els) => els.filter((el) => getComputedStyle(el).display !== "none").length);
+    for (const id of ["#chart-grouped", "#chart-stacked", "#chart-multiline"]) {
+      expect(await shown(`${id} .j3-chart-pattern`), `${id} patterns`).toBe(0);
+      expect(await shown(`${id} .j3-plot-swatch`), `${id} pattern swatches`).toBe(0);
+      const dots = root.locator(`${id} .j3-plot-key-dot`);
+      expect(await dots.count()).toBeGreaterThan(1);
+      for (const dot of await dots.all()) {
+        await expect(dot).toHaveCSS("width", "8px");
+        await expect(dot).toHaveCSS("height", "8px");
+        await expect(dot).toHaveCSS("border-radius", "50%");
+      }
+    }
+    const lines = root.locator("#chart-multiline .j3-plot-svg .j3-plot-line");
+    expect(await lines.count()).toBe(3);
+    for (const line of await lines.all()) await expect(line).toHaveCSS("stroke-dasharray", "none");
+    expect(await shown('#chart-multiline .j3-plot-svg .j3-plot-mark:not([data-series="0"])')).toBe(0);
+    expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBeGreaterThan(0);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await shown("#chart-grouped .j3-plot-swatch")).toBe(2);
+    expect(await shown("#chart-grouped .j3-plot-key-dot")).toBe(0);
+    expect(await shown("#chart-grouped .j3-chart-pattern")).toBeGreaterThan(0);
+    expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBe(0);
+    await expect(lines.nth(1)).not.toHaveCSS("stroke-dasharray", "none");
+  },
+);
+
+test(
   "J3Chart draws a treemap without a frame, with 6 by 8 px tile padding (A309)",
   verification({
     component: "j3chart",

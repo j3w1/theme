@@ -11,7 +11,7 @@ Import from `@j3w1/ui`.
 | `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
 | `motion` | `"auto" \| "reduce"` | No | Inherited (fallback `"auto"`) | Animation preference for this scope. |
 | `locale` | `string` | No | Inherited (fallback `"en"`) | Locale for language-sensitive labels. |
-| `timeZone` | `string` | No | — | — |
+| `timeZone` | `string` | No | — | Time zone for the times in this scope, such as Asia/Shanghai. Left unset, the reader's own zone is used. |
 | `icons` | `Readonly<Record<string, Component>>` | No | — | Icons available in this scope. |
 | `dev` | `boolean` | No | Inherited (fallback `false`) | Development messages in the console, off by default: J3Graph logs each region colour it lightens (once per colour per mount). See Getting started › Installation › Configuration. |
 
@@ -28,7 +28,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
-| `compact` | `boolean` | No | `false` | — |
+| `compact` | `boolean` | No | `false` | Add the class j3-page--compact for your own styles. The page looks the same without them. |
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -53,7 +53,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | — | — |
+| `default` | — | Replace the title text. It stays inside the heading. |
 | `actions` | — | Provide custom actions content. |
 | `leading` | — | Provide custom leading content. |
 
@@ -69,7 +69,7 @@ Import from `@j3w1/ui`.
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `scrollKey` | `string` | No | — | — |
+| `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -110,8 +110,8 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `horizontal` | `boolean` | No | `false` | Scroll along the horizontal axis. |
 | `both` | `boolean` | No | `false` | Allow scrolling on both axes. |
-| `restore` | `boolean` | No | `true` | — |
-| `scrollKey` | `string` | No | — | — |
+| `restore` | `boolean` | No | `true` | Set it to false to stop keeping the scroll position. It has an effect only with a scrollKey. |
+| `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -167,7 +167,7 @@ Import from `@j3w1/ui`.
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 | `columns` | `number \| string` | No | `2` | Column definitions or number of tracks. |
-| `min` | `number` | No | — | — |
+| `min` | `number` | No | — | Smallest column width in pixels. The grid then fits as many equal columns as it can. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -217,7 +217,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `markdown` | `string` | No | — | — |
+| `markdown` | `string` | No | — | Markdown text to render. Left unset, the default slot is shown. |
 | `copyable` | `boolean` | No | `true` | Set false to disable copying inline values. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` | HTML element used for the outer container. |
@@ -234,7 +234,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `variant` | `"quiet" \| "lit"` | No | `"quiet"` | The default and quiet keys have black faces. Set lit to opt into the backlit treatment. |
-| `pressed` | `boolean` | No | `false` | — |
+| `pressed` | `boolean` | No | `false` | Show the key held down, with a lit legend. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -257,7 +257,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `time` | `string \| number \| Date` | Yes | — | — |
+| `time` | `string \| number \| Date` | Yes | — | The moment to show, as a date, a timestamp or a date string. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## J3Icon
@@ -268,7 +268,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `name` | `string` | Yes | — | Movement symbols include incoming, outgoing, credit, refund and transfer. |
 | `size` | `number` | No | — | Size variant or display dimension. |
-| `brand` | `boolean` | No | `false` | — |
+| `brand` | `boolean` | No | `false` | Draw a brand mark in its own colours. Without it, most marks take the text colour. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## J3PlatformMark
@@ -300,6 +300,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Name the action with a verb. |
 | `icon` | — | Place a named icon before the label. The #icon slot takes priority. |
+| `mark` | — | Place a registered J3PlatformMark before the label. Keep the normal button colours. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -318,14 +319,14 @@ Import from `@j3w1/ui`.
 | `label` | `string` | Yes | — | Visible or accessible name of the control. |
 | `icon` | `string` | No | — | Registered icon name. |
 | `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` | Choose a visual treatment. |
-| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | — |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | Use submit or reset inside a form. The default is button. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `icon` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `icon` | — | Draw your own symbol. It replaces the icon prop. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -347,13 +348,13 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `icon` | `string` | No | — | Name of the primary symbol. |
 | `iconOnly` | `boolean` | No | `false` | Show only the primary icon. Keep label for assistive technology. |
-| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` | — |
+| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` | Choose primary, outline or danger. |
 | `open` | `boolean` | No | — | Parent value for open. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `icon` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `icon` | — | Draw your own symbol in the main half. It replaces the icon prop. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -408,7 +409,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Copy"` | Visible or accessible name of the control. |
 | `showLabel` | `boolean` | No | `false` | Keep the label visible while the icon shows the result. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `state` | `"copied" \| "error"` | No | — | — |
+| `state` | `"copied" \| "error"` | No | — | Show the copied or error result without writing to the clipboard. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -445,7 +446,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Each edit emits update:modelValue with the new string. Use .trim to strip outer spaces. |
 | `label` | `string` | No | — | Identifies the input even when it has a value. |
-| `type` | `"text" \| "email" \| "url" \| "tel" \| "password" \| "search"` | No | `"text"` | — |
+| `type` | `"text" \| "email" \| "url" \| "tel" \| "password" \| "search"` | No | `"text"` | Kind of text to enter. Phones choose their keyboard from it. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
 | `readonly` | `boolean` | No | `false` | Allow focus and copying, with no edits. |
 | `disabled` | `boolean` | No | `false` | Skip the field while the action is unavailable. |
@@ -453,10 +454,10 @@ Import from `@j3w1/ui`.
 | `clearable` | `boolean` | No | `false` | Offer a clear action when the value can change. |
 | `loading` | `boolean` | No | `false` | Show a small arc while checking the input. |
 | `error` | `string` | No | — | Attach an explanation with aria-describedby and set aria-invalid. |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | Keyboard a phone shows when type does not choose the right one. |
 | `selectable` | `boolean \| "all"` | No | — | Controls the label. Input values stay selectable. |
 
 | Slot | Props | Description |
@@ -488,10 +489,10 @@ Import from `@j3w1/ui`.
 | `rows` | `number` | No | `3` | Rows of content to show. |
 | `maxLength` | `number` | No | — | Maximum length of the entered text. |
 | `lang` | `string` | No | — | Language of the supplied content. |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
-| `name` | `string` | No | — | — |
-| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — | Use .trim to send the value without outer spaces, or .lazy to send it on change instead of on each edit. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `inputmode` | `"none" \| "text" \| "decimal" \| "numeric" \| "tel" \| "search" \| "email" \| "url"` | No | — | Keyboard a phone shows when the default one does not fit. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -509,11 +510,11 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `number` | No | — | — |
+| `modelValue` | `number` | No | — | The number. Left unset, the field shows the minimum. Only a number in range and on a step is emitted. |
 | `label` | `string` | No | — | Names the input and the increase and decrease buttons. |
 | `min` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
 | `max` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
-| `step` | `number` | No | `1` | — |
+| `step` | `number` | No | `1` | Increment between allowed values, counted from min. It must be above 0. |
 | `readonly` | `boolean` | No | `false` | Allow copying and focus. Block edits and both buttons. |
 | `disabled` | `boolean` | No | `false` | Skip the whole control in the tab order. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
@@ -576,8 +577,8 @@ Import from `@j3w1/ui`.
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `name` | `string` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
+| `name` | `string` | No | — | Name that each tag submits under in a form. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -597,22 +598,22 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
-| `origin` | `string` | No | — | — |
+| `origin` | `string` | No | — | Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `maxLength` | `number` | No | — | Maximum length of the entered text. |
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `editing` | `boolean` | No | — | — |
-| `name` | `string` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
+| `editing` | `boolean` | No | — | Control edit mode from the parent. Left unset, the component keeps its own state. |
+| `name` | `string` | No | — | Name of the text field while it is being edited. At rest there is no field, so a form sends nothing for it. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `value: string` | Write the new value to modelValue. |
-| `update:editing` | `editing: boolean` | — |
+| `update:editing` | `editing: boolean` | Write the new value to editing. |
 | `save` | `value: string` | Fires when the user requests save. |
 | `cancel` | — | Fires when the user requests cancel. |
 
@@ -653,7 +654,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChoiceItem[]` | No | — | Ordered entries to display. |
 | `options` | `readonly J3ChoiceItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `legend` | `string` | No | — | — |
+| `legend` | `string` | No | — | Visible name of the group. It takes the place of label. Inside a J3Field, the field's label is shown instead. |
 | `hint` | `string` | No | — | One line of guidance below the options. Error replaces it. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` | Vertical by default. Choose horizontal for a few short options. |
@@ -796,12 +797,12 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `mode` | `"time" \| "duration" \| "range"` | No | `"time"` | Select the interaction or display mode. |
-| `use24h` | `boolean` | No | `true` | — |
+| `use24h` | `boolean` | No | `true` | Show times on the 24-hour clock. Set it to false for AM and PM. |
 | `minuteStep` | `number` | No | `30` | Interval between times in minutes. |
 | `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — | Selectable choices in display order. |
 | `start` | `string` | No | `"22:00"` | Parent value for start. |
 | `end` | `string` | No | `"07:00"` | Parent value for end. |
-| `days` | `readonly number[]` | No | — | — |
+| `days` | `readonly number[]` | No | — | Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday. |
 | `showDays` | `boolean` | No | `true` | Include weekday controls. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
@@ -914,14 +915,14 @@ Import from `@j3w1/ui`.
 | `hint` | `string` | No | — | Help text below the control. |
 | `dragging` | `boolean` | No | `false` | Show the active drop area. |
 | `multiple` | `boolean` | No | `false` | Allow more than one selection. |
-| `progress` | `readonly number[]` | No | — | Current completion value. |
-| `compact` | `boolean` | No | `false` | — |
+| `progress` | `readonly number[]` | No | — | Upload progress of each file in percent, in the order of the files. |
+| `compact` | `boolean` | No | `false` | Show one Choose file button with the file name beside it, without the drop area and the file list. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `files: J3FileInputFile[]` | Write the new value to modelValue. |
-| `reject` | `file: File` | — |
+| `reject` | `file: File` | Emits each file that was refused. |
 | `remove` | `file: J3FileInputFile` | Fires when the user requests remove. |
 
 ## J3Field
@@ -935,8 +936,8 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `count` | `number` | No | — | — |
-| `max` | `number` | No | — | — |
+| `count` | `number` | No | — | Current length of the value. It shows beside the label as count / max when max is set. |
+| `max` | `number` | No | — | Highest allowed length. It turns the counter on, and the counter turns red above it. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -949,7 +950,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `legend` | `string` | Yes | — | — |
+| `legend` | `string` | Yes | — | Text that names the group of fields. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -965,11 +966,11 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `steps` | `readonly J3WizardStep[]` | Yes | — | Ordered stages of the workflow. |
 | `modelValue` | `number` | No | `0` | Parent value for modelValue. |
-| `disabled` | `boolean` | No | `false` | — |
+| `disabled` | `boolean` | No | `false` | Block the Next and Finish button. Back still works. |
 | `busy` | `boolean` | No | `false` | Show progress and ignore repeated actions. |
-| `backLabel` | `string` | No | `"Back"` | — |
-| `nextLabel` | `string` | No | `"Next"` | — |
-| `finishLabel` | `string` | No | `"Finish"` | — |
+| `backLabel` | `string` | No | `"Back"` | Text of the Back button. |
+| `nextLabel` | `string` | No | `"Next"` | Text of the Next button. |
+| `finishLabel` | `string` | No | `"Finish"` | Text of the forward button on the last step. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -988,22 +989,22 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `brand` | `string` | No | — | — |
+| `brand` | `string` | No | — | Workspace or app name at the start of the bar. The #brand slot replaces it. |
 | `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
-| `version` | `string` | No | — | — |
+| `version` | `string` | No | — | Older way to pass an app version. Only its app part is added after the theme version. Use appVersion instead. |
 | `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
 | `stamp` | `boolean` | No | `true` | Shows the version stamp. Set it to false to leave out the stamp, its tooltip and its More menu, for example when the page shows the version itself. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `brand` | — | — |
+| `brand` | — | Replace the brand name with your own content. |
 | `default` | — | Main content supplied by the caller. |
 | `actions` | — | Provide custom actions content. |
 | `place` | — | Provide custom place content. |
 | `tabs` | — | Destinations shown in the tab strip. |
 | `agents` | — | Provide custom agents content. |
-| `route` | — | — |
+| `route` | — | Place for an inline J3RouteProgress. It draws a 2 px line right under the bar, takes no clicks and is no row for other content. |
 
 ## J3WorkspaceSwitcher
 
@@ -1036,7 +1037,7 @@ Import from `@j3w1/ui`.
 | `groups` | `J3SidebarNavGroup[]` | No | — | Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items. |
 | `label` | `string` | No | `"Pages"` | Visible or accessible name of the control. |
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
-| `scrollKey` | `string` | No | — | — |
+| `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1108,7 +1109,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `number` | No | `1` | Parent value for modelValue. |
 | `pages` | `number` | No | `1` | Available pages or total page count. |
-| `more` | `boolean` | No | `false` | — |
+| `more` | `boolean` | No | `false` | Show one Show more button instead of page numbers. On touch the button is always shown, as Load more. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -1201,7 +1202,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | — |
+| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | Replace the default trigger button with your own control. |
 | `item` | `scope: { item: J3MenuItem; disabled: boolean }` | Provide custom item content. |
 
 | Event | Payload | Description |
@@ -1217,7 +1218,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | — | Heading for the content. |
-| `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and optional shortcut. |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1442,7 +1443,7 @@ Import from `@j3w1/ui`.
 | `overscan` | `number` | No | `4` | Extra rows to mount outside the viewport. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | `"Rows"` | Visible or accessible name of the control. |
-| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | — |
+| `itemKey` | `(item: unknown, index: number) => string \| number` | No | — | Return a unique key for each item, so a row keeps its state when the list changes. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1456,7 +1457,7 @@ Import from `@j3w1/ui`.
 
 | Method | Parameters | Returns | Description |
 | --- | --- | --- | --- |
-| `measure` | — | `void` | — |
+| `measure` | — | `void` | Measure the list again after its size changes. |
 | `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Bring the requested row into view. |
 
 ## J3DescriptionList
@@ -2117,8 +2118,8 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Names the dialog through aria-labelledby. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Use 400, 560 or 720 px within the available viewport. |
-| `persistent` | `boolean` | No | `false` | — |
-| `busy` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. The Close button still works. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work. |
 | `fullscreenMobile` | `boolean` | No | `false` | Use the full visible viewport on phones, including for non-form content. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2149,9 +2150,9 @@ Import from `@j3w1/ui`.
 | `confirm` | `string` | No | — | Label for the confirmation action. |
 | `cancel` | `string` | No | — | Text for the cancellation action. |
 | `danger` | `boolean` | No | `false` | Use the destructive action treatment. |
-| `loading` | `boolean` | No | `false` | — |
+| `loading` | `boolean` | No | `false` | Set it while the confirmed action runs. The person cannot close, cancel or confirm the dialog again; open and close() still work. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. Cancel and Close still work. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2164,10 +2165,10 @@ Import from `@j3w1/ui`.
 | `confirm` | — | Fires when the user requests confirm. |
 | `cancel` | — | Fires when the user requests cancel. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `open` | — | `void` |
-| `close` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `open` | — | `void` | Ask the parent to open the dialog through v-model:open. |
+| `close` | — | `void` | Ask the parent to close the dialog through v-model:open. It works while loading too. |
 
 ## J3Drawer
 
@@ -2179,24 +2180,24 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
-| `busy` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The person cannot close the drawer until it ends; open and close() still work. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
-| `header-actions` | `scope: { close: () => void }` | — |
+| `header-actions` | `scope: { close: () => void }` | Add actions to the header, before the Close button. |
 | `footer` | `scope: { close: () => void }` | Content below the main body. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `open` | — | `void` |
-| `close` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `open` | — | `void` | Ask the parent to open the drawer through v-model:open. |
+| `close` | — | `void` | Ask the parent to close the drawer through v-model:open. It works while busy too. |
 
 ## J3ShortcutsDialog
 
@@ -2208,7 +2209,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `items` | `readonly J3Shortcut[]` | No | — | Ordered entries to display. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. The Close button still works. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -2222,13 +2223,13 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `text` | `string` | No | — | Text to display. |
-| `shortcut` | `string` | No | — | — |
-| `open` | `boolean` | No | `false` | — |
+| `shortcut` | `string` | No | — | Key that triggers the control. It shows as a key cap after the text. |
+| `open` | `boolean` | No | `false` | Keep the tooltip shown, for example to change its text to Copied. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | The control that the tooltip describes. |
 
 ## J3Popover
 
@@ -2262,13 +2263,13 @@ Import from `@j3w1/ui`.
 | `delay` | `number` | No | `300` | Delay before the detail appears, in milliseconds. |
 | `width` | `number` | No | `300` | Width or size preset. |
 | `maxWidth` | `number` | No | `420` | Maximum width in pixels. |
-| `disabled` | `boolean` | No | `false` | — |
+| `disabled` | `boolean` | No | `false` | Keep the card closed. |
 | `open` | `boolean` | No | — | Parent value for open. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | — | — |
+| `default` | — | The content that shows the card on hover, focus or tap. |
 | `card` | `scope: { close: () => void }` | Provide custom card content. |
 
 | Event | Payload | Description |
@@ -2753,14 +2754,14 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `fit` | `"cover" \| "contain"` | No | `"cover"` | Use contain to keep a complete document visible, or cover for photos. |
 | `state` | `"loading" \| "failed"` | No | — | Current interaction or workflow state. |
-| `empty` | `string` | No | — | — |
+| `empty` | `string` | No | — | Text shown when there is no image source. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `zoom` | `src: string` | Emits the image or zoom request. |
-| `error` | — | — |
+| `error` | — | Fires when the image cannot be loaded. |
 
 ## J3DocumentViewer
 

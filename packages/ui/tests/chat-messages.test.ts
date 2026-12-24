@@ -360,10 +360,18 @@ describe("J3MessageList", () => {
   it("supports loading skeleton, empty state, selection mode and bubble event forwarding", async () => {
     const loading = mount(J3MessageList, { props: { messages: [], loading: true } });
     expect(loading.find("[data-j3-cmp='J3Skeleton']").exists()).toBe(true);
-    expect(loading.find(".j3-message-list-empty").exists()).toBe(false);
+    expect(loading.find("[data-j3-cmp='J3EmptyState']").exists()).toBe(false);
 
     const empty = mount(J3MessageList, { props: { messages: [] } });
-    expect(empty.get(".j3-message-list-empty").text()).toContain("No messages");
+    expect(empty.get("[data-j3-cmp='J3EmptyState'] .j3-empty-state-title").text()).toBe("No messages");
+
+    // The slot is drawn as it is, without a wrapper around it, and only while there is nothing to show.
+    const slots = { empty: '<p id="own-empty">Start the thread below.</p>' };
+    const own = mount(J3MessageList, { props: { messages: [] }, slots });
+    expect(own.get("#own-empty").element.parentElement).toBe(own.get(".j3-message-list-log").element);
+    expect(own.find("[data-j3-cmp='J3EmptyState']").exists()).toBe(false);
+    const busy = mount(J3MessageList, { props: { messages: [], loading: true }, slots });
+    expect(busy.find("#own-empty").exists()).toBe(false);
 
     const sel = mount(J3MessageList, {
       props: {

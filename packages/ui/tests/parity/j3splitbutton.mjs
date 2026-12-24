@@ -787,7 +787,7 @@ export default {
     {
       "id": "a324-a121-r4-focus-main-pixels",
       "ruling": "Analyst A324 and A121 R4 (permanent, j3w1/theme#766, j3w1/theme#388): the primary main half's ring is v5 heading and sits 1 px inside it (A14); its width matches",
-      "cause": "A324: 3:1 for the ring (WCAG 1.4.11); v1.38 draws red on red. A121: html:1521 specificity over A14/html:3596 puts v1.38's primary main focus ring 1 px outside the half.",
+      "cause": "A324: 3:1 for the ring (WCAG 1.4.11); v1.38 draws red on red. A121: html:1521 specificity over A14/html:3596 puts v1.38's primary main focus ring 1 px outside the half. A362: at 412 px and text 1.15, v1.38's own picture has two forms at the chevron's tip; the kit's is always the same. The largest colour step against the kit is 229.",
       "removalTrigger": "permanent",
       "state": "primary-focus-main",
       "pixels": {
@@ -1228,9 +1228,15 @@ export default {
         "w412-dpr1-s1.15": {
           "v138Size": "116x32",
           "kitSize": "116x32",
-          "v138Sha256": "48807b80a165d741b92d625f3d1b11e57cba94b3691b0cd5c6dcbb87e0d4e3c2",
+          "v138Sha256": [
+            "48807b80a165d741b92d625f3d1b11e57cba94b3691b0cd5c6dcbb87e0d4e3c2",
+            "ac4c76c6545084d9611d8928cea6d84063e4dd1f6c3966ae8e56d6c75f46c6b5"
+          ],
           "kitSha256": "50fe9d5805687e1772e70942275824f2aeb54b1ca54ff3679b919d81c7a3020c",
-          "changed": 416
+          "changed": [
+            416,
+            418
+          ]
         },
         "w412-dpr1-s1.3": {
           "v138Size": "124x32",

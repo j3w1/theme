@@ -66,6 +66,7 @@ export default /* @__PURE__ */ defineComponent({
         // In a joined row the text gets its own box, so it paints the ellipsis and wraps on focus while
         // the icon, of any renderer, stays a centred flex item with its gap (#430 reviews a3, a4).
         h("span", { class: "j3-button-label" }, [
+          slots.mark?.(),
           icon,
           grouped && slots.default ? h("span", { class: "j3-button-text" }, slots.default()) : slots.default?.(),
         ].filter(child => child != null)),

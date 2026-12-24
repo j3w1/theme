@@ -813,7 +813,7 @@
         "j3link",
         "forms"
       ],
-      "change": "J3Button is 24 px tall. Labels use 12 px text.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -1047,7 +1047,8 @@
           "Label series directly and leave the plot frameless."
         ],
         "dont": [
-          "Avoid blue series and decorative borders."
+          "Avoid blue series and decorative borders.",
+          "Avoid a compact chart for several series unless the text next to it names them."
         ]
       },
       "anatomy": {
@@ -1719,7 +1720,7 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
-          "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
+          "Give every row a unique, stable ID. Without one, a row is known by its object: replace the object and its tick and unsaved edit are gone.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
@@ -1908,7 +1909,7 @@
       "name": "J3Dialog",
       "group": "Overlays > Dialogs",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.",
+      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -1941,7 +1942,7 @@
         "j3hovercard",
         "scrollbar"
       ],
-      "change": "A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -2194,7 +2195,7 @@
         ],
         "notes": []
       },
-      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
@@ -4423,7 +4424,7 @@
         "j3checkbox",
         "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead. Type a prefix to move focus without choosing. With search, printable keys edit the filter. Space on a row toggles it.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4439,7 +4440,9 @@
             "Close and return to the trigger."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter. Press Space on an option to toggle it."
+        ]
       },
       "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "shipped": true,
@@ -4529,7 +4532,7 @@
         "j3switch",
         "forms"
       ],
-      "change": "Side buttons replace stacked browser arrows. The input takes its width from the bounds. Hold a button for 400 ms to repeat every 80 ms.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -4541,7 +4544,9 @@
             "Jump to the first or last allowed step."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Hold a side button for 400 ms to repeat the step every 80 ms."
+        ]
       },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3numberfield/",
@@ -5753,7 +5758,7 @@
         "j3checkbox",
         "j3radiogroup"
       ],
-      "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+      "change": null,
       "a11y": {
         "keys": [
           [
@@ -5769,7 +5774,9 @@
             "Close and return to the trigger."
           ]
         ],
-        "notes": []
+        "notes": [
+          "Type the first letters of an option to move to it without choosing it. In a searchable list, typing edits the filter."
+        ]
       },
       "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "shipped": true,
@@ -6891,7 +6898,7 @@
         "j3switch",
         "forms"
       ],
-      "change": "Use one labelled input. Pass external validation through error.",
+      "change": null,
       "a11y": {
         "keys": [
           [

@@ -343,6 +343,43 @@ test("A264: a two-form pin may hold two counts, and each v1.38 checksum takes on
   assert.throws(() => validate({ v138Sha256: a }), /changed list needs a v138Sha256 list/);
 });
 
+test("A386: a permanent pin may name two exact kit forms, each with only its own count (#803)", async () => {
+  const [a, b, c, v138] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: v138, kitSha256: [a, b], changed: [120, 130], ...extra });
+  const entry = (pixels, extra) => [{
+    id: "a386-two-kit-forms", ruling: "A386", cause: "The kit's picture has two forms.", removalTrigger: "permanent", state: "rest", pixels, ...extra,
+  }];
+  const passes = (kitSha256, changed, v138Sha256 = v138) => {
+    const taken = shot("rest", changed, { sha: kitSha256 });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 120), true);
+  assert.equal(passes(b, 130), true);
+  assert.equal(passes(a, 130), false, "the other form's count");
+  assert.equal(passes(b, 120), false, "the other form's count");
+  assert.equal(passes(a, 125), false, "a third count");
+  for (const changed of [120, 130]) assert.equal(passes(c, changed), false, "a third kit picture");
+  assert.equal(passes(a, 120, c), false, "another v1.38 picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = (value, extra) => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": value }, extra) }, "j3thumbnail");
+  validate(pin());
+  for (const kitSha256 of [[], [a], [a, a], [a, b, c]]) {
+    assert.throws(() => validate(pin({ kitSha256 })), /exactly two different checksums/, JSON.stringify(kitSha256));
+  }
+  assert.throws(() => validate(pin({ kitSha256: [a, "abc"] })), /kitSha256 must be 64 hex digits/);
+  for (const changed of [null, 120, [120], [120, 120], [120, 125, 130]]) {
+    assert.throws(() => validate(pin({ changed })), /exactly two different counts/, JSON.stringify(changed));
+  }
+  assert.throws(() => validate(pin({ changed: [120, 0] })), /positive whole number/);
+  const alone = /needs one v138Sha256, no orZero and no byRunnerClass/;
+  assert.throws(() => validate(pin({ v138Sha256: [v138, c] })), alone);
+  assert.throws(() => validate(pin({ orZero: true, maxChannelDelta: 1 })), alone);
+  assert.throws(() => validate({ byRunnerClass: { aws: pin() } }), alone);
+  assert.throws(() => validate(pin(), { removalTrigger: 803 }), /a kitSha256 list needs removalTrigger "permanent"/);
+});
+
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   const refused = allow => {
@@ -1275,6 +1312,26 @@ test("viewportHeight gives only the named state, scale and pointer captures a ta
   ]) {
     const spec = field();
     spec.states.help.viewportHeight = bad;
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
+test("viewportHeight per width leaves every other width alone (#782)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: { 412: 1000 } } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const height = !p.touch && p.scale === 2 && p.width === 412 ? 1000 : undefined;
+    assert.deepEqual(viewportOf(p, tall), { width: p.width, height: height ?? (p.touch ? 915 : 900) }, profileName(p));
+    assert.equal(parityLib.planCapture({ states: { tall } }, "tall", p).viewportHeight, height, profileName(p));
+  }
+  const spec = field();
+  spec.states.help.viewportHeight = { 1.15: 1000, 2: { 412: 1000, 1024: 1400 } };
+  validateComponent(spec, "j3field");
+  for (const [bad, message] of [
+    [{}, /non-empty \{ \[viewport width\]/], [{ wide: 1000 }, /non-empty \{ \[viewport width\]/], [{ 412: 900 }, /whole number above 900/],
+    [{ 412: 4001 }, /at most 4000/], [{ 412: { 1: 1000 } }, /whole number above 900/],
+  ]) {
+    spec.states.help.viewportHeight = { 2: bad };
     assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
   }
 });
@@ -3266,11 +3323,28 @@ test("A168: a live sheet's paint must be contained and its scrim is compared by 
   assert.equal(judge([capture("rgba(0, 0, 0, 0.7)")], allow, ["example"]).pass, false);
 });
 
-test("A168: every committed sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
+// The ten sheet pins J3Menu carried until #586 made them unnecessary (A283), kept as examples of the rule.
+const A168_SHEET_PINS = Object.entries({
+  "w412-touch-dpr1.25-s0.8": { v138Size: "494x236", kitSize: "494x236", changed: 1939, v138Sha256: "f0c0821ac5fc524171c304e84aa0d50a7fe5094152f2e1e854adbba7e74b9ae4", kitSha256: "b7cda52e823bf98aebead0fcd1bba7db31b2187c0295a6e125fe5a0d2ec2fe96" },
+  "w412-touch-dpr1.25-s1": { v138Size: "515x236", kitSize: "515x236", changed: 2329, v138Sha256: "c77a02610f023f6703cecba890d4bdedcc952524b21e5be7dcc5eb035b1d1a17", kitSha256: "ebcc24c6c3f8947114ecb9e70c78cc6a7ba02e520a206eb3f027c9cf9cb02cad" },
+  "w412-touch-dpr1.25-s1.15": { v138Size: "515x236", kitSize: "515x236", changed: 1868, v138Sha256: "1e82b6331a0a24a7c862ee1ec244689455f20627bb1f0b34227d5b1548c39c2d", kitSha256: "51dc54eccf8f905d88071c3102747587bf9dc241f598f81a91aabc440c0f09e2" },
+  "w412-touch-dpr1.25-s1.3": { v138Size: "515x236", kitSize: "515x236", changed: 3814, v138Sha256: "a7b5b7627c02f8b9b28f4fdd359ac63d7c960d7871efbdcf4f9ce8cb44c06b07", kitSha256: "36b056b2a8ff1d0cb522cb65948bdaf12caa51af35ca4b4b2c9c8596c9415f96" },
+  "w412-touch-dpr1.25-s2": { v138Size: "515x236", kitSize: "515x236", changed: 1891, v138Sha256: "5fb7ba370979be63ac85214a7684e21de1c871f29c69458a566791e55d3a1a68", kitSha256: "9153075154251c0bcbc3b0dd7218d3e0874c8a750682d25e14085dfb1787fb08" },
+  "w412-touch-dpr1.5-s0.8": { v138Size: "593x284", kitSize: "593x284", changed: 4994, v138Sha256: "b3057f42583265f338e757eda406048ec7ffbda6c250c5151f93f2e2ce5e7beb", kitSha256: "e91f100d24e34692e575989aa81cd092210ff0540110c4e9742f26d0692cb477" },
+  "w412-touch-dpr1.5-s1": { v138Size: "618x284", kitSize: "618x284", changed: 4727, v138Sha256: "b0809478d3f23824ff3ca8643eb380e275c8182cda28f1a3bc36c731ada396df", kitSha256: "cc38d00ead5345bd3bec640b453a69b9a8c52171ce90099eb2bdb3afd8f45ec0" },
+  "w412-touch-dpr1.5-s1.15": { v138Size: "618x284", kitSize: "618x284", changed: 3825, v138Sha256: "2b5cac56d213fbb652dd0f5ba5dc559ea21bf3903f9aad1fbe3532011eec9ae3", kitSha256: "a7566aa980453d4db7e360cd98e33884ec410c460f2cdc9ebccfe63f4232e02b" },
+  "w412-touch-dpr1.5-s1.3": { v138Size: "618x284", kitSize: "618x284", changed: 5901, v138Sha256: "5ec74845c661b1b59040fdf921c784aaab5719b4f41dde60849135cd67132aae", kitSha256: "804e63333887d1e2dd326c4ade921ca3411c9fda224982b53c1857e38a820a9c" },
+  "w412-touch-dpr1.5-s2": { v138Size: "618x284", kitSize: "618x284", changed: 5514, v138Sha256: "488512cb7a3b5e64d2fc7431ffcd427c8e65213956f45923ee23961f0b06aaa7", kitSha256: "27449306b2f05ad0ff4982d8230e42875b81650e30463db62f51a489f13b58d1" },
+}).map(([name, pin]) => ({
+  id: `a168-example-${name}`, ruling: "Analyst A168", cause: "A168: fractional-DPR raster of a live phone sheet", removalTrigger: "permanent",
+  state: "example", pixels: { [name]: pin },
+}));
+
+test("A168: a sheet pin accepts its capture together with the ruled scrim, and nothing else (#524 review a3.1)", async () => {
   const { judge, profileName, profiles } = parityLib;
   const { default: menu } = await import("../packages/ui/tests/parity/j3menu.mjs");
   const scrim = menu.allow.find(entry => entry.id === "a12-touch-sheet-scrim");
-  const pins = menu.allow.filter(entry => entry.id.startsWith("a168-example-"));
+  const pins = A168_SHEET_PINS;
   assert.equal(pins.length, 10);
   const matrix = profiles({ widths: [], touch: true, dprs: [1.25, 1.5], scales: [0.8, 1, 1.15, 1.3, 2] });
   for (const entry of pins) {

@@ -4,7 +4,7 @@ import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
 import { createSSRApp, h, nextTick, ref } from "vue";
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from "vitest";
-import { components, J3Field, J3Fieldset, J3Select, type J3SelectProps } from "../src/index";
+import { components, J3Field, J3Fieldset, J3Popover, J3Select, type J3SelectProps } from "../src/index";
 import { readUiStyles } from "./helpers/styles";
 
 // Happy DOM has no layout. Give the real popover an anchor inside a non-empty viewport.
@@ -286,4 +286,19 @@ it("marks the root while it draws its own label, and only then (#448, A179)", ()
     props: { label: "Supplier" }, slots: { default: () => h(J3Select, { ...props, label: "Own" }) },
   });
   expect(inField.get(".j3-select").attributes("data-j3-labelled")).toBeUndefined();
+});
+
+it("scrolls its own rows, while a popover inside an option keeps its scroll area (#586)", async () => {
+  const wrapper = mount(J3Select, {
+    props: { label: "Supplier", options: ["Lin"] },
+    slots: { option: () => h(J3Popover, { open: true, label: "More" }, { default: () => "Details" }) },
+  });
+  await wrapper.get("button").trigger("click");
+  const nested = wrapper.get("[role=option] .j3-popover-panel").element;
+  expect([...nested.children].filter(el => el.matches(".j3-scroll-area"))).toHaveLength(1);
+  // The first match is the select's own panel; the test renderer puts a transition stub around it.
+  const list = wrapper.get(".j3-select-popup .j3-popover-panel").element;
+  expect([...list.children].filter(el => el.matches(".j3-scroll-area"))).toHaveLength(1);
+  expect(wrapper.get("[role=listbox]").element.closest(".j3-scroll-area")?.parentElement).toBe(list);
+  wrapper.unmount();
 });

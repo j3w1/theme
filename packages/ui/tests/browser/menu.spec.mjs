@@ -333,6 +333,8 @@ test.describe("touch", () => {
     await expect(searchWrap).toBeVisible();
     const searchBox = await searchWrap.evaluate(el => el.getBoundingClientRect().toJSON());
     expect(Math.round(searchBox.height)).toBe(42);
+    // The bar is outside the scroller, so it stays put while the rows scroll (#586).
+    await expect(panel.locator(".j3-scroll-area .j3-menu-search")).toHaveCount(0);
     const filterInput = searchWrap.getByRole("textbox", { name: "Filter options" });
     await expect(filterInput).toBeVisible();
     await expect(filterInput).not.toBeFocused();
@@ -495,6 +497,24 @@ test("the default trigger is v1.38's picker button, and its structure frame stay
   await settle(page);
   expect((await styleOf(trigger, ["border-top-color"]))["border-top-color"]).not.toBe(structure);
   await expect(root.locator("#custom-trigger")).not.toHaveClass(/j3-menu-trigger/);
+});
+
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+
+  test("the default trigger keeps its label colour when :hover stays behind (A308)", verification({
+    component: "j3menu", category: "appearance",
+    states: ["closed", "hover"], variants: ["default", "touch"],
+    note: "Chromium phone emulation (hover: none), with :hover set through the mouse, as a tap can leave it: the label stays v5 text. The trigger stands outside a row, where J3Button alone would turn bright. No real phone.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    expect(await page.evaluate(() => matchMedia("(hover: hover)").matches)).toBe(false);
+    const trigger = root.locator("#menu-plain button.j3-button");
+    await trigger.hover();
+    expect(await trigger.evaluate(el => el.matches(":hover"))).toBe(true);
+    await settle(page);
+    expect((await styleOf(trigger, ["color"])).color).toBe(V138.text);
+  });
 });
 
 for (const [id, variant] of [["menu-new-tab", "with-filter"], ["menu-new-tab-slot", "item-slot"]]) {
