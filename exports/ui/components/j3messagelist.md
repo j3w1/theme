@@ -75,6 +75,8 @@ const transcript: J3MessageItem[] = [
 
 .line {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: flex-end;
   gap: 8px;
 }

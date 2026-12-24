@@ -45,7 +45,7 @@ const sheets: readonly J3Sheet[] = [
 
 ## Usage
 
-Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.
+Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.
 
 ### Do and don't
 
