@@ -40,8 +40,9 @@ const environmentSelect = () =>
     "onUpdate:modelValue": (value: string) => { environment.value = value; },
   });
 const tabs = () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Logs" });
+// Reduced motion gives this holder a transition too, and its new width would then reach the bar a frame late.
 const bar = (id: string, children: () => unknown) =>
-  h("div", { "data-id": id, style: `width: ${width.value}px` }, [children() as never]);
+  h("div", { "data-id": id, style: `width: ${width.value}px; transition: none` }, [children() as never]);
 
 // The value is 5ch wide, so the kit's font must be in place before the first render on every host.
 await Promise.all([...document.fonts].filter(face => face.family.includes("Hack")).map(face => face.load()));
