@@ -204,7 +204,8 @@ gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit
 
 `pages` builds the docs site and runs `scripts/tooling/page-check.mjs` for each page at widths 1440, 1280, 1024 and
 412, DPR 1 and scale 1. It runs instead of the component matrix, so leave `components` blank; `scales` has no effect
-on it. Component pages also get the leak check. If a page's States block does not mark the component for
+on it. Component pages also get the leak check, except the 12
+components without a parity file (`NO_PARITY_FILE` in `page-check.mjs`): theirs is reported as not run. If a page's States block does not mark the component for
 it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
 state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`. The artifact has the same name and holds `parity-report.json`, each page's
 `summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
@@ -258,8 +259,9 @@ A description may also use these options; without them a run is the same as befo
   accessor, no cycle and no Vue internal (a `__v_` key) at any depth, so a VNode-shaped object cannot mount an element;
   `kit.slot` is text. A component name must match its contract's name.
 - `viewportHeight: { 2: 1400 }` on a state gives both sides a taller pointer viewport (900 px by default, at most 4000)
-  at the named text scales only, for a specimen that does not fit; touch captures keep 915 px, every other capture is
-  unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
+  at the named text scales only, for a specimen that does not fit; `{ 2: { 412: 1000 } }` limits it to the named
+  viewport widths, because a taller window can move the specimen and so its pixels at the others; touch captures keep
+  915 px, every other capture is unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
   so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field),

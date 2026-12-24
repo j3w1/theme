@@ -14,7 +14,7 @@ import { ref } from "vue";
 import { J3PageActions } from "@j3w1/ui/docs";
 
 const markdown = ref(false);
-const text = "# Welcome\n\nCopy or read this page as Markdown.";
+const text = "# Track parcels\n\nChoose an open shipment.";
 </script>
 
 <template>
@@ -22,7 +22,7 @@ const text = "# Welcome\n\nCopy or read this page as Markdown.";
     :text="text"
     :markdown="markdown"
     edit-href="https://github.com/j3w1/theme/edit/v5/README.md"
-    playground="#usage"
+    playground="#main"
     @toggle="(next) => { markdown = next; }"
   />
 </template>
@@ -31,6 +31,10 @@ const text = "# Welcome\n\nCopy or read this page as Markdown.";
 ## Usage
 
 Offer edit and playground links only when they have a destination.
+
+### Styling hooks
+
+A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).
 
 ### Do and don't
 
@@ -92,11 +96,11 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-line`
 - `--color-v5-text`
 - `--font-weight-regular`
+- `--j3-page-actions-font-size`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-icon-gap`
 - `--v5-size-hair`
-- `--v5-size-link-icon-gap`
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-ui`

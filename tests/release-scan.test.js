@@ -137,6 +137,29 @@ test("a built tree fails on a planted colour, name, file, stale exception or pri
   await assert.rejects(run({}), /no files in the built package/);
 });
 
+test("the built site may hold only fonts that are byte for byte a listed one, and point only to them", async () => {
+  const font = await fs.readFile("fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2");
+  const changed = Buffer.from(font);
+  changed[changed.length - 1] ^= 1;
+  // Built from pieces: the repository scan reads this file too.
+  const css = (url) => `${"@" + "font-face"}{font-family:"Hack Nerd Font";src:url(${url}) format("woff2")}`;
+  const run = (area, files) => withScratch("j3w1-release-scan-", async (root) => {
+    await put(root, files);
+    return checkBuilt(area, root, list);
+  });
+  const name = "assets/HackNerdFont-Regular.BfghRi27.woff2";
+  const own = "/theme/assets/HackNerdFont-Regular.BfghRi27.woff2";
+  assert.deepEqual(await run("site", { [name]: font, "assets/style.CE6FF04B.css": css(own) }), { scanned: 2 });
+  assert.deepEqual(await run("site", { [name]: font, "assets/style.CE6FF04B.css": css("./HackNerdFont-Regular.BfghRi27.woff2") }), { scanned: 2 });
+  await assert.rejects(run("site", { [name]: changed }), /font binary by extension/);
+  await assert.rejects(run("site", { "assets/readme.txt": changed }), /font binary by magic bytes/);
+  for (const url of ["/theme/assets/Other.woff2", "/other/assets/HackNerdFont-Regular.BfghRi27.woff2", `/\t/example.com${own}`, "https://example.com/assets/HackNerdFont-Regular.BfghRi27.woff2", `//example.com${own}`]) {
+    await assert.rejects(run("site", { [name]: font, "assets/style.CE6FF04B.css": css(url) }), /font-face src/, url);
+  }
+  await assert.rejects(run("site", { [name]: changed, "assets/style.CE6FF04B.css": css(own) }), /font-face src/);
+  await assert.rejects(run("package", { "dist/HackNerdFont-Regular.woff2": font }), /font binary by extension/);
+});
+
 test("exports and ports are reported on a normal run and fail a release, as does an exception with an end", async () => {
   await withScratch("j3w1-release-scan-", async (root) => {
     await put(root, { "exports/a.json": "{\"c\":\"#ff7a66\"}", "ports/x/dist/a.json": "{\"c\":\"#0c0909\"}", "ports/x/README.md": "#0c0909" });

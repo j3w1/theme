@@ -15,6 +15,9 @@ const modules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/*
 const contextModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/context/*.vue");
 const stateModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/states/*.vue");
 
+// A gallery page's own sample, where it differs from the one on the component's page.
+const galleryModules = import.meta.glob<ExampleModule>("../../../packages/ui/examples/gallery/*.vue");
+
 function byName(found: Record<string, () => Promise<ExampleModule>>): Record<string, Component> {
   const components: Record<string, Component> = {};
   for (const [filePath, load] of Object.entries(found)) {
@@ -25,6 +28,7 @@ function byName(found: Record<string, () => Promise<ExampleModule>>): Record<str
 }
 
 const EXAMPLE_COMPONENTS = byName(modules);
+const GALLERY_COMPONENTS = byName(galleryModules);
 const SECTION_COMPONENTS = { context: byName(contextModules), states: byName(stateModules) };
 
 export interface ExampleContext {
@@ -40,6 +44,11 @@ export function resolveExampleComponent(name: string): Component | null {
 export function resolveSectionExample(name: string, section: "context" | "states"): Component | null {
   const components = SECTION_COMPONENTS[section];
   return Object.hasOwn(components, name) ? components[name] : null;
+}
+
+/** Return the sample a gallery page shows for a component: its own one, or else the component page's. */
+export function resolveGalleryExample(name: string): Component | null {
+  return Object.hasOwn(GALLERY_COMPONENTS, name) ? GALLERY_COMPONENTS[name] : resolveExampleComponent(name);
 }
 
 /** Supply safe default props for examples with required props (e.g. J3CopyButton). */

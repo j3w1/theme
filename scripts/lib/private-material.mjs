@@ -234,13 +234,15 @@ export const loadVerifiedFonts = async (root = repoRoot) => {
 };
 
 /* Check a single @font-face url(...) value. Only relative URLs that stay inside
-   the repo and point to a verified font listed in fonts/ are permitted. */
+   the repo and point to a verified font listed in fonts/ are permitted. A built
+   site addresses its own files from the root, so there fromRoot decides. */
 const isAllowedFontUrl = (file, rawUrl, verifiedFonts) => {
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//") || trimmed.startsWith("/")) return false;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || trimmed.startsWith("//")) return false;
   const withoutQuery = trimmed.split(/[?#]/)[0];
   if (!withoutQuery || withoutQuery.includes("\\")) return false;
+  if (withoutQuery.startsWith("/")) return Boolean(verifiedFonts.fromRoot?.(path.posix.normalize(withoutQuery)));
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(file), withoutQuery));
   if (resolved.startsWith("../") || resolved === ".." || path.posix.isAbsolute(resolved)) return false;
   return verifiedFonts.has(resolved);
@@ -406,9 +408,23 @@ const hasInvalidFontFace = (file, ext, text, verifiedFonts) => {
   return validateCssSnippets(file, blocks, verifiedFonts);
 };
 
-/* Scans repo-relative files. Returns an array of { file, problem }. */
-export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {}) => {
+/* The fonts of a built tree that are byte for byte a font listed in fonts/. A
+   build renames them, so the checksum decides, never the name. */
+export const builtFontFiles = async (files) => {
+  const listed = new Set([...(await loadVerifiedFonts()).values()].map((font) => font.sha256));
+  return new Set(files.filter(({ file, buffer }) =>
+    FONT_EXTENSIONS.includes(path.extname(file).toLowerCase()) && listed.has(sha256Hex(buffer))).map(({ file }) => file));
+};
+
+/* Scans repo-relative files. Returns an array of { file, problem }. builtFonts:
+   what builtFontFiles found in a built tree; its CSS may point to these only, by
+   a relative address or by the exact one under the site's base. */
+export const scanFiles = async (files, { textOnly = false, root = repoRoot, builtFonts } = {}) => {
   const verifiedFonts = await loadVerifiedFonts(root);
+  const base = builtFonts ? `${JSON.parse(await fs.readFile(path.join(repoRoot, "theme.json"), "utf8")).site.base}/` : "";
+  const cssFonts = builtFonts
+    ? { has: (file) => builtFonts.has(file), fromRoot: (url) => url.startsWith(base) && builtFonts.has(url.slice(base.length)) }
+    : verifiedFonts;
   const fontsDirs = await resolveFontsDir(root);
   const findings = [];
   for (const file of files) {
@@ -417,7 +433,7 @@ export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {
     const full = path.join(root, file);
     const buffer = await fs.readFile(full);
     const listedFont = file.startsWith("fonts/") ? verifiedFonts.get(file) : undefined;
-    let isApprovedFont = false;
+    let isApprovedFont = Boolean(builtFonts?.has(file));
     if (listedFont && fontsDirs && isFontBuffer(buffer) && sha256Hex(buffer) === listedFont.sha256) {
       const realFull = await fs.realpath(full).catch(() => null);
       isApprovedFont = Boolean(
@@ -467,7 +483,7 @@ export const scanFiles = async (files, { textOnly = false, root = repoRoot } = {
     for (const pattern of CREDENTIAL_PATTERNS) {
       if (pattern.test(text)) findings.push({ file, problem: `matches credential pattern ${pattern}` });
     }
-    if (hasInvalidFontFace(file, ext, text, verifiedFonts)) {
+    if (hasInvalidFontFace(file, ext, text, cssFonts)) {
       findings.push({ file, problem: "@font-face src may contain local() or relative repo URLs to listed fonts only" });
     }
     if (/data:(?:font|application\/(?:x-)?font|application\/octet-stream;base64,d09G)/i.test(text)) findings.push({ file, problem: "embedded font data URI" });

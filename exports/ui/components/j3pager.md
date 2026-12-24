@@ -15,8 +15,8 @@ import { J3Pager } from "@j3w1/ui/docs";
 
 <template>
   <J3Pager
-    :previous="{ label: 'Getting started', id: 'usage' }"
-    :next="{ label: 'Reference', id: 'api' }"
+    :previous="{ label: 'Getting started', id: 'main' }"
+    :next="{ label: 'Reference', id: 'main' }"
   />
 </template>
 ```
@@ -82,7 +82,6 @@ Import from `@j3w1/ui/docs`.
 - `--v5-size-space-8`
 - `--v5-type-font-caption`
 - `--v5-type-font-panel`
-- `--v5-type-leading-reading`
 - `--v5-type-mono`
 
 ## Related

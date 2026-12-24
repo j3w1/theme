@@ -35,7 +35,11 @@ const sections: J3SidebarNavGroup[] = [
 
 ## Usage
 
-Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).
+Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open.
+
+### Styling hooks
+
+In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).
 
 ### Do and don't
 
@@ -106,6 +110,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--color-v5-track`
+- `--j3-sidebar-nav-icon-gap`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-control-height`

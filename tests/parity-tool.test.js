@@ -1316,6 +1316,26 @@ test("viewportHeight gives only the named state, scale and pointer captures a ta
   }
 });
 
+test("viewportHeight per width leaves every other width alone (#782)", () => {
+  const { viewportOf } = parityLib;
+  const tall = { viewportHeight: { 2: { 412: 1000 } } };
+  for (const p of profiles({ widths: [1440, 1280, 1024, 412], dprs: DPRS, scales: parityLib.TEXT_SCALES, touch: true })) {
+    const height = !p.touch && p.scale === 2 && p.width === 412 ? 1000 : undefined;
+    assert.deepEqual(viewportOf(p, tall), { width: p.width, height: height ?? (p.touch ? 915 : 900) }, profileName(p));
+    assert.equal(parityLib.planCapture({ states: { tall } }, "tall", p).viewportHeight, height, profileName(p));
+  }
+  const spec = field();
+  spec.states.help.viewportHeight = { 1.15: 1000, 2: { 412: 1000, 1024: 1400 } };
+  validateComponent(spec, "j3field");
+  for (const [bad, message] of [
+    [{}, /non-empty \{ \[viewport width\]/], [{ wide: 1000 }, /non-empty \{ \[viewport width\]/], [{ 412: 900 }, /whole number above 900/],
+    [{ 412: 4001 }, /at most 4000/], [{ 412: { 1: 1000 } }, /whole number above 900/],
+  ]) {
+    spec.states.help.viewportHeight = { 2: bad };
+    assert.throws(() => validateComponent(spec, "j3field"), message, JSON.stringify(bad));
+  }
+});
+
 // Issue #356: A55.1 scrollLayer flag and #267 a5.1/a5.2/a5.3 baseline tightening (A59(1) split to its own PR).
 test("A55.1: scrollLayer: true drops the 2,000 px cap while keeping the 1 % cap and all other A48 conditions (#356)", () => {
   const mk = ({ dpr = 1.5, changed = 3112, v138Size = "800x500", kitSize = "800x500", scrollLayer, maxChannelDelta = 180 } = {}) => ({

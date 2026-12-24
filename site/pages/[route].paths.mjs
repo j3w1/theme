@@ -6,11 +6,11 @@ const pages = new Map();
 export default {
   async paths() {
     const detailed = await buildDetailedRoutes();
-    const { orderedRoutes, portEntries, pageText, shippedIds } = detailed;
+    const { orderedRoutes, portEntries, galleryEntries, pageText, shippedIds } = detailed;
     const { pages: models, chrome } = await loadDocsData({ detailed });
     pages.clear();
     return orderedRoutes.map((entry) => {
-      const markdown = renderRouteMarkdown(entry, { pageText, portEntries, shippedIds });
+      const markdown = renderRouteMarkdown(entry, { pageText, portEntries, galleryEntries, shippedIds });
       pages.set(entry.routeParam, { model: models[entry.id], chrome: chrome[entry.id], markdown });
       return {
         params: {

@@ -16,12 +16,11 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | finance.kit | the Finance patterns page | #382 |
 | code.editor-pages | the six pages have short text but no specimens | #382 |
 | code.block | docs examples with script, template and style tabs | #376 to #380 |
-| component.tree | the Components overview | #375 |
+| component.tree | the Components overview | #381 |
 | component.selectable | one docs page with all four ways | #381 |
 | content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
-| docs.pages, docs.foundation-pages, docs.agents | the Introduction's identity screen, live component pages, Playground, Tokens, Icons, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
+| docs.pages, docs.foundation-pages, docs.agents | live component pages, Playground, Tokens, Icons, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
 | docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
-| docs.speed-seo | the web fonts on the site | #375 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
 
@@ -30,4 +29,3 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
 | docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |
-| component.tree | the order "most used first" in the sidebar, overview, search groups, llms.txt and Markdown twins | #674 does the sidebar, the rest #375 |

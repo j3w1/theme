@@ -2927,6 +2927,7 @@
     "j3-sidebar-nav--groups",
     "j3-sidebar-nav-arrow",
     "j3-sidebar-nav-caption",
+    "j3-sidebar-nav-caption--divider",
     "j3-sidebar-nav-count",
     "j3-sidebar-nav-group",
     "j3-sidebar-nav-group--nested",

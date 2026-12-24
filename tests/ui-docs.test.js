@@ -24,7 +24,7 @@ test("J3Multiselect exports its disabled frame, chevron and chip border roles", 
   }
 });
 
-// In navigation order: C1 components follow J3Button, C2 components come last.
+// Which components exist, in one block per batch.
 const names = [
   "J3Provider", "J3ScrollArea", "J3Stack", "J3Cluster", "J3Grid", "J3Icon", "J3Kbd", "J3Match", "J3Button",
   // C1 components (C1 coordinator).
@@ -109,6 +109,9 @@ const names = [
   "J3MessageList", "J3MessageBubble",
   "J3ChatRow", "J3Composer",
 ];
+// Their order is navigation.json's (A297).
+const nameOf = new Map(names.map((name) => [name.toLowerCase(), name]));
+const listed = (await readJson("packages/ui/src/metadata/navigation.json")).map(({ id }) => nameOf.get(id) ?? id);
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
   J3ScrollArea: ["--v5-size-gutter", "--v5-size-indicator", "--v5-size-expanded", "--color-v5-thumb-indicator", "--color-v5-thumb-expanded"], // C0 row 2
@@ -344,10 +347,10 @@ const requiredTokens = {
   J3ExampleFrame: ["--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--color-v5-rose", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-panel-padding", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-size-link-icon-gap", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 7
   J3DocsSearch: ["--v5-size-control-padding", "--v5-size-control-icon-gap"], // C6 row 3
   J3VersionSwitch: ["--v5-size-space-6", "--v5-size-hair", "--color-v5-line", "--color-v5-bright", "--color-v5-structure", "--color-v5-text", "--v5-type-font-caption"], // C6 row 4
-  J3PageActions: ["--v5-size-space-8", "--v5-size-control-icon-gap", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-caption", "--font-weight-regular", "--v5-motion-motion-fast", "--v5-motion-motion-ease", "--color-v5-heading", "--color-v5-green", "--color-v5-active", "--color-v5-focus", "--v5-size-link-icon-gap"], // C6 row 6
+  J3PageActions: ["--v5-size-space-8", "--v5-size-control-icon-gap", "--v5-size-hair", "--color-v5-line", "--color-v5-canvas", "--color-v5-text", "--v5-type-mono", "--v5-type-font-ui", "--v5-type-font-caption", "--font-weight-regular", "--v5-motion-motion-fast", "--v5-motion-motion-ease", "--color-v5-heading", "--color-v5-green", "--color-v5-active", "--color-v5-focus"], // C6 row 6
   J3DocsLayout: ["--v5-size-space-16", "--v5-size-space-8", "--v5-size-space-6", "--color-v5-text", "--color-v5-subtle", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-leading-reading"], // C6 row 1
   J3DocsOutline: ["--color-v5-rose", "--color-v5-line", "--color-v5-active", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-2", "--v5-size-space-10", "--v5-size-space-20", "--v5-type-leading-reading", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-caption", "--v5-type-font-ui", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 2
-  J3Pager: ["--color-v5-line", "--color-v5-text", "--color-v5-subtle", "--color-v5-active", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-type-leading-reading", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 5
+  J3Pager: ["--color-v5-line", "--color-v5-text", "--color-v5-subtle", "--color-v5-active", "--color-v5-heading", "--color-v5-focus", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-panel", "--v5-type-font-caption", "--v5-motion-motion-fast", "--v5-motion-motion-ease"], // C6 row 5
   J3ApiTable: ["--color-v5-text", "--color-v5-canvas", "--color-v5-structure", "--color-v5-inline-tint", "--v5-type-font-ui", "--v5-type-font-caption", "--color-v5-subtle", "--color-v5-header-separator", "--color-v5-zebra", "--color-v5-inline-frame", "--color-v5-bright", "--v5-type-font-reading", "--v5-type-leading-reading", "--color-v5-muted", "--color-v5-rose", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-inline"], // C6 row 8
   J3DosAndDonts: ["--color-v5-line", "--color-v5-green", "--color-v5-danger", "--color-v5-text", "--v5-size-hair", "--v5-size-space-6", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono"], // C6 row 9
   J3Callout: ["--color-v5-sky", "--color-v5-green", "--color-v5-gold", "--color-v5-danger", "--color-v5-canvas", "--color-v5-rose", "--v5-size-hair", "--v5-size-space-4", "--v5-size-space-8", "--v5-size-space-12", "--v5-type-mono", "--v5-type-font-reading", "--v5-type-leading-reading", "--v5-size-space-6"], // C6 row 10
@@ -436,7 +439,8 @@ test("catalogue and Markdown twins share the public API, examples and usage note
   const catalogue = await readJson("exports/ui/components.json");
   assert.equal(catalogue.version, pkg.version, "components.json top-level version must match @j3w1/ui package version (A49.3)");
   const { components } = catalogue;
-  assert.deepEqual(components.map((item) => item.name), names);
+  assert.deepEqual(components.map((item) => item.name), listed);
+  assert.deepEqual(components.map((item) => item.name).sort(), [...names].sort());
   const api = await readText("exports/ui/api.md");
   const pageText = await loadPageText();
   const shippedIds = new Set(components.map((item) => item.id));
@@ -618,7 +622,7 @@ test("llms links use the release tag and full text preserves exact twins in navi
   const index = await readText("exports/llms.txt");
   const raw = manifest.sourceRevision.rawBase.replace("{rev}", `v${manifest.version}`);
   assert.deepEqual(index.split("\n").filter((line) => line.startsWith("- [J3")),
-    names.map((name) => `- [${name}](${raw}${pathOf(name)})`));
-  const twins = await Promise.all(names.map((name) => readText(pathOf(name))));
+    listed.map((name) => `- [${name}](${raw}${pathOf(name)})`));
+  const twins = await Promise.all(listed.map((name) => readText(pathOf(name))));
   assert.equal(await readText("exports/llms-full.txt"), twins.join("\n"));
 });

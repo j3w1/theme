@@ -8,8 +8,8 @@
   "counts": {
     "components": 153,
     "shippedComponents": 153,
-    "pages": 41,
-    "total": 194
+    "pages": 59,
+    "total": 212
   },
   "components": [
     {
@@ -256,7 +256,7 @@
       "name": "J3AppBar",
       "group": "Navigation > App shell",
       "purpose": "Keep identity, workspace context and global actions in one header.",
-      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap. As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step.",
+      "usage": "Put local actions on a page header. The place and tabs slots keep navigation readable as tools wrap.",
       "onPhones": "Enable the bottom tab option to keep frequent destinations within thumb reach.",
       "doAndDont": {
         "do": [
@@ -294,6 +294,7 @@
         "keys": [],
         "notes": []
       },
+      "stylingHooks": "As the bar narrows it squeezes its controls only through their own density hooks: every step below full hides J3Select labels, dense and fallback-dense narrow J3Select triggers to 44–72 px, dense hides J3Switch labels, and fallback-dense draws J3Tabs tabs with 6 px side padding. Hidden labels still name their controls, and controls inside a popover or dialog opened from the bar keep their shipped look. A bar holding a J3Select or J3Multiselect that draws its own label gets 6 px above and below at every step. A page whose bar is its own top edge sets `--j3-app-bar-border-width`, the width of the bar's frame (1 px on all four sides when unset), for example to keep only the bottom line, and `--j3-app-bar-padding-x`, its side padding (10 px, or 4 px once tight, when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3appbar/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3appbar.md"
@@ -580,6 +581,43 @@
         "keys": [],
         "notes": []
       },
+      "apiContract": {
+        "title": "Print and export",
+        "rows": [
+          [
+            "owns",
+            "Drawing only. The component never fetches, stores, counts prints or exports files. The parent owns the data, code history, print count and export. A src image is an ordinary image that the browser loads."
+          ],
+          [
+            "print size",
+            "barcode: 40 × 20 mm. mark: 148.5 × 105 mm, A6 landscape. widthMm and heightMm override both."
+          ],
+          [
+            "resolution",
+            "dpi, 300 by default. The canvas is widthMm × dpi / 25.4 px wide: 472 × 236 px for barcode and 1,754 × 1,240 px for mark."
+          ],
+          [
+            "SVG output",
+            "toSVG() returns one SVG string per label, with its size in mm and its viewBox in print pixels. It draws the same bars, text and logo as the canvas. The logo is embedded, so the file needs nothing else."
+          ],
+          [
+            "PNG output",
+            "toBlob() resolves a PNG at print resolution with its dpi written in the file, so print dialogs size the label correctly. It resolves null when no label is drawn, and rejects a dpi outside 1 to 1,200."
+          ],
+          [
+            "@media print",
+            "The canvas prints at exactly widthMm × heightMm, without its caption."
+          ],
+          [
+            "errors",
+            "Invalid input shows its message and emits it with @error. Nothing is drawn."
+          ],
+          [
+            "symbology",
+            "CODE128 only. Any other value shows an error."
+          ]
+        ]
+      },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3barcodelabel/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3barcodelabel.md"
@@ -792,9 +830,8 @@
           ]
         ],
         "notes": [
-          "Renders a native button element. Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
-          "While loading is true, the button sets aria-busy and aria-disabled while keeping its accessible name; announce the completed action result in the surrounding view.",
-          "Keyboard focus draws a solid focus ring outside the frame and never appears on pointer click."
+          "Name the action with a concise verb in the default slot; icon-only buttons require aria-label, aria-labelledby, or title.",
+          "While loading is true, the button keeps its accessible name; announce the completed action result in the surrounding view."
         ]
       },
       "shipped": true,
@@ -2158,6 +2195,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3docssearch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3docssearch.md"
@@ -3190,6 +3228,13 @@
           ]
         ],
         "notes": []
+      },
+      "usageNote": {
+        "title": "Identity colours",
+        "paragraphs": [
+          "Use app colours for graph and map identities. Exclude orange, peach and salmon from 5° to 50°. Exclude blue from 190° to 250°.",
+          "Keep Working light blue beside its glyph. Reserve gold for warnings and questions."
+        ]
       },
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3graph/",
@@ -4345,7 +4390,7 @@
       "name": "J3Multiselect",
       "group": "Forms > Choices",
       "purpose": "Pick several keys while the list remains open.",
-      "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger. It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
+      "usage": "The model is an array. Each selection toggles membership. Press Escape to finish and return to the trigger.",
       "onPhones": "Search in the sheet and tap several rows before dismissing it.",
       "doAndDont": {
         "do": [
@@ -4397,6 +4442,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "It shares J3Select's density hooks and `data-j3-labelled` marker; once it holds chips, its frame keeps its full width.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3multiselect/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3multiselect.md"
@@ -4585,6 +4631,7 @@
         "keys": [],
         "notes": []
       },
+      "stylingHooks": "A page header sets `--j3-page-actions-font-size`, the text size of the copy button and the links (11 px when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3pageactions/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3pageactions.md"
@@ -4773,7 +4820,7 @@
       "name": "J3PlatformMark",
       "group": "Text and content > Icons and marks",
       "purpose": "Identify the source platform while keeping its approved brand colour.",
-      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
+      "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks.",
       "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
       "doAndDont": {
         "do": [
@@ -5673,7 +5720,7 @@
       "name": "J3Select",
       "group": "Forms > Choices",
       "purpose": "Choose one option from a named list.",
-      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape. Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
+      "usage": "Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.",
       "onPhones": "Choose from a bottom sheet. Longer lists include a search field.",
       "doAndDont": {
         "do": [
@@ -5725,6 +5772,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3select/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3select.md"
@@ -5916,7 +5964,7 @@
       "name": "J3SidebarNav",
       "group": "Navigation > App shell",
       "purpose": "Navigate a set of destinations with one current item.",
-      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open (#452, J3SidebarNav per-entry memory journeys, will keep them per history entry).",
+      "usage": "Use items for a flat list or groups for nested sections. Give groups stable IDs. Links follow href. The model updates before select returns the original item. Use the item slot for custom content. Give it a scrollKey to keep the scroll position per history entry. Open groups last while the sidebar is mounted; a new mount starts from the defaults with the current item's branch open.",
       "onPhones": "Place the same navigation in a drawer with one scroll area. Share a scrollKey across layouts to keep the scroll position on close; groups start from their defaults when the drawer opens again. Escape collapses the nearest group or closes the drawer.",
       "doAndDont": {
         "do": [
@@ -5967,6 +6015,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "In a flat list, `--j3-sidebar-nav-icon-gap` sets the gap between icon and label (none when unset).",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3sidebarnav/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3sidebarnav.md"
@@ -6452,7 +6501,7 @@
       "name": "J3Switch",
       "group": "Forms > Choices",
       "purpose": "Apply a binary setting as soon as it changes.",
-      "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.",
+      "usage": "Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.",
       "onPhones": "Keep the label next to the switch on the same row.",
       "doAndDont": {
         "do": [
@@ -6496,6 +6545,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3switch/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3switch.md"
@@ -6550,7 +6600,7 @@
       "name": "J3Tabs",
       "group": "Navigation > In the page",
       "purpose": "Switch between sibling views and keep live counts visible.",
-      "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change. Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.",
+      "usage": "Arrow keys move between enabled tabs. Preserve the selected key when counts change.",
       "onPhones": "Swipe the tab strip sideways. The edge cue indicates more destinations.",
       "doAndDont": {
         "do": [
@@ -6597,6 +6647,7 @@
         ],
         "notes": []
       },
+      "stylingHooks": "Density hook: a parent short of room sets `--j3-tabs-tab-padding-x`, the side padding of each tab (v5 space-8 when unset). J3AppBar sets v5 space-6 at its fallback-dense step.",
       "shipped": true,
       "docsUrl": "https://j3w1.github.io/theme/components/j3tabs/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3tabs.md"
@@ -8624,6 +8675,14 @@
             "J3SettingsPanel: Organise settings into a two-pane searchable panel or a compact list of rows.",
             "J3Terminal: Display recorded command output with restrained severity colours."
           ]
+        },
+        {
+          "id": "live-specimens",
+          "title": "Live specimens",
+          "paragraphs": [
+            "Every component running side by side in task groups, as the gallery showed them."
+          ],
+          "bullets": []
         }
       ],
       "related": [],
@@ -8917,6 +8976,1154 @@
       "markdownUrl": "https://j3w1.github.io/theme/forms.md"
     },
     {
+      "id": "gallery-actions",
+      "title": "Actions and shortcuts",
+      "description": "Compare button weights and see how controls respond to a shortcut, a pending action or an unavailable choice.",
+      "sections": [
+        {
+          "id": "sample-j3button",
+          "title": "J3Button",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3buttongroup",
+          "title": "J3ButtonGroup",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3iconbutton",
+          "title": "J3IconButton",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3icon",
+          "title": "J3Icon",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3splitbutton",
+          "title": "J3SplitButton",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3menu",
+          "title": "J3Menu",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3toolbar",
+          "title": "J3Toolbar",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3copybutton",
+          "title": "J3CopyButton",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3kbd",
+          "title": "J3Kbd",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3tooltip",
+          "title": "J3Tooltip",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3shortcutsdialog",
+          "title": "J3ShortcutsDialog",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-actions/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-actions/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-actions.md"
+    },
+    {
+      "id": "gallery-charts",
+      "title": "Charts and gauges",
+      "description": "Read missing days, compare capacity and separate a forecast from recorded values.",
+      "sections": [
+        {
+          "id": "sample-j3chart",
+          "title": "J3Chart",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3stackbar",
+          "title": "J3StackBar",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3gauge",
+          "title": "J3Gauge",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3sparkline",
+          "title": "J3Sparkline",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3latency",
+          "title": "J3Latency",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3funnel",
+          "title": "J3Funnel",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3heatmap",
+          "title": "J3Heatmap",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3gantt",
+          "title": "J3Gantt",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3milestonetrack",
+          "title": "J3MilestoneTrack",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3uptimebar",
+          "title": "J3UptimeBar",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-charts/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-charts/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-charts.md"
+    },
+    {
+      "id": "gallery-data",
+      "title": "Lists and tables",
+      "description": "Filter shipments, sort a column and select orders for a bulk action.",
+      "sections": [
+        {
+          "id": "sample-j3filterbar",
+          "title": "J3FilterBar",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3datatable",
+          "title": "J3DataTable",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3match",
+          "title": "J3Match",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3list",
+          "title": "J3List",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3listrow",
+          "title": "J3ListRow",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3table",
+          "title": "J3Table",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3money",
+          "title": "J3Money",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3pagination",
+          "title": "J3Pagination",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3tree",
+          "title": "J3Tree",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3virtuallist",
+          "title": "J3VirtualList",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3scrollarea",
+          "title": "J3ScrollArea",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3board",
+          "title": "J3Board",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-data/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-data/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-data.md"
+    },
+    {
+      "id": "gallery-docs",
+      "title": "Documentation",
+      "description": "Build app guides with reusable page structure, search and reference examples.",
+      "sections": [
+        {
+          "id": "sample-j3docslayout",
+          "title": "J3DocsLayout",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3docsoutline",
+          "title": "J3DocsOutline",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3docssearch",
+          "title": "J3DocsSearch",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3versionswitch",
+          "title": "J3VersionSwitch",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3pager",
+          "title": "J3Pager",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3pageactions",
+          "title": "J3PageActions",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3exampleframe",
+          "title": "J3ExampleFrame",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3apitable",
+          "title": "J3ApiTable",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3dosanddonts",
+          "title": "J3DosAndDonts",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3callout",
+          "title": "J3Callout",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-docs/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-docs/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-docs.md"
+    },
+    {
+      "id": "gallery-documents",
+      "title": "Documents and viewers",
+      "description": "Inspect redacted document cards, a 500-card virtual gallery, PDF viewer with version compare, image viewer, spreadsheet and text viewers.",
+      "sections": [
+        {
+          "id": "sample-j3documentcard",
+          "title": "J3DocumentCard",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3documentgallery",
+          "title": "J3DocumentGallery",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3documentviewer",
+          "title": "J3DocumentViewer",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3imageviewer",
+          "title": "J3ImageViewer",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3sheetviewer",
+          "title": "J3SheetViewer",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3textviewer",
+          "title": "J3TextViewer",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-documents/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-documents/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-documents.md"
+    },
+    {
+      "id": "gallery-fields",
+      "title": "Fields and filters",
+      "description": "Try a limit, correct an invalid draft and compare read-only with disabled controls.",
+      "sections": [
+        {
+          "id": "sample-j3field",
+          "title": "J3Field",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3fieldset",
+          "title": "J3Fieldset",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3textfield",
+          "title": "J3TextField",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3textarea",
+          "title": "J3Textarea",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3inlineedit",
+          "title": "J3InlineEdit",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3numberfield",
+          "title": "J3NumberField",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3range",
+          "title": "J3Range",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3rangeslider",
+          "title": "J3RangeSlider",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3searchfield",
+          "title": "J3SearchField",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3checkbox",
+          "title": "J3Checkbox",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3radiogroup",
+          "title": "J3RadioGroup",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-fields/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-fields/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-fields.md"
+    },
+    {
+      "id": "gallery-finance",
+      "title": "Finance and treasury",
+      "description": "Compare balances, live FX quotes, conversions, ledgers, reconciliation, cash flow and budgets with invented data.",
+      "sections": [
+        {
+          "id": "sample-j3balancehero",
+          "title": "J3BalanceHero",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3quickactions",
+          "title": "J3QuickActions",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3currencycoin",
+          "title": "J3CurrencyCoin",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3fxrate",
+          "title": "J3FxRate",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3fxconverter",
+          "title": "J3FxConverter",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3amountfield",
+          "title": "J3AmountField",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3pricechart",
+          "title": "J3PriceChart",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3timerange",
+          "title": "J3TimeRange",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3watchlist",
+          "title": "J3Watchlist",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3assetrow",
+          "title": "J3AssetRow",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3statlist",
+          "title": "J3StatList",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3ledger",
+          "title": "J3Ledger",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3reconcile",
+          "title": "J3Reconcile",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3allocationsplit",
+          "title": "J3AllocationSplit",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3cashflow",
+          "title": "J3CashFlow",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3budget",
+          "title": "J3Budget",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3pnlcalendar",
+          "title": "J3PnLCalendar",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-finance/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-finance/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-finance.md"
+    },
+    {
+      "id": "gallery-graph",
+      "title": "Graph and nodes",
+      "description": "Inspect the handoff between roles. Drag to pan, use the arrow keys to move between nodes and press Enter to select.",
+      "sections": [
+        {
+          "id": "sample-j3graph",
+          "title": "J3Graph",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3nodechip",
+          "title": "J3NodeChip",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-graph/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-graph/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-graph.md"
+    },
+    {
+      "id": "gallery-layout",
+      "title": "Layout and text",
+      "description": "Arrange a review page with a summary, a resizable detail view and actions that stay in reach.",
+      "sections": [
+        {
+          "id": "sample-j3page",
+          "title": "J3Page",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3pageheader",
+          "title": "J3PageHeader",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3panel",
+          "title": "J3Panel",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3grid",
+          "title": "J3Grid",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3stack",
+          "title": "J3Stack",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3cluster",
+          "title": "J3Cluster",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3stat",
+          "title": "J3Stat",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3card",
+          "title": "J3Card",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3text",
+          "title": "J3Text",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3splitter",
+          "title": "J3Splitter",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3disclosure",
+          "title": "J3Disclosure",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3descriptionlist",
+          "title": "J3DescriptionList",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3prose",
+          "title": "J3Prose",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3provider",
+          "title": "J3Provider",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-layout/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-layout/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-layout.md"
+    },
+    {
+      "id": "gallery-media",
+      "title": "Media and labels",
+      "description": "Compare preview states, reconnect a simulated remote screen and inspect a printed barcode.",
+      "sections": [
+        {
+          "id": "sample-j3thumbnail",
+          "title": "J3Thumbnail",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3lightbox",
+          "title": "J3Lightbox",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3remoteframe",
+          "title": "J3RemoteFrame",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3barcodelabel",
+          "title": "J3BarcodeLabel",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3platformmark",
+          "title": "J3PlatformMark",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-media/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-media/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-media.md"
+    },
+    {
+      "id": "gallery-messages",
+      "title": "Chat and composer",
+      "description": "Follow a bilingual conversation, retry a failed message and review a proposed reply. Sending is simulated.",
+      "sections": [
+        {
+          "id": "sample-j3chatrow",
+          "title": "J3ChatRow",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3avatar",
+          "title": "J3Avatar",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3messagelist",
+          "title": "J3MessageList",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3messagebubble",
+          "title": "J3MessageBubble",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3composer",
+          "title": "J3Composer",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-messages/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-messages/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-messages.md"
+    },
+    {
+      "id": "gallery-overlays",
+      "title": "Overlays and menus",
+      "description": "Open each surface and use Escape to return to the trigger. All actions are local.",
+      "sections": [
+        {
+          "id": "sample-j3hovercard",
+          "title": "J3HoverCard",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3dialog",
+          "title": "J3Dialog",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3confirmdialog",
+          "title": "J3ConfirmDialog",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3drawer",
+          "title": "J3Drawer",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3commandpalette",
+          "title": "J3CommandPalette",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-overlays/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-overlays/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-overlays.md"
+    },
+    {
+      "id": "gallery-pickers",
+      "title": "Pickers and files",
+      "description": "Choose a date, set a reminder, attach a local file or collect several labels.",
+      "sections": [
+        {
+          "id": "sample-j3select",
+          "title": "J3Select",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3multiselect",
+          "title": "J3Multiselect",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3taginput",
+          "title": "J3TagInput",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3datepicker",
+          "title": "J3DatePicker",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3timepicker",
+          "title": "J3TimePicker",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3colorfield",
+          "title": "J3ColorField",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3fileinput",
+          "title": "J3FileInput",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3wizard",
+          "title": "J3Wizard",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-pickers/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-pickers/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-pickers.md"
+    },
+    {
+      "id": "gallery-shell",
+      "title": "Shell and navigation",
+      "description": "Move between workspaces, open the inbox and pause automatic work.",
+      "sections": [
+        {
+          "id": "sample-j3appbar",
+          "title": "J3AppBar",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3workspaceswitcher",
+          "title": "J3WorkspaceSwitcher",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3popover",
+          "title": "J3Popover",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3togglebutton",
+          "title": "J3ToggleButton",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3switch",
+          "title": "J3Switch",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3tabs",
+          "title": "J3Tabs",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3breadcrumbs",
+          "title": "J3Breadcrumbs",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3segmented",
+          "title": "J3Segmented",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3sidebarnav",
+          "title": "J3SidebarNav",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3skiplink",
+          "title": "J3SkipLink",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3link",
+          "title": "J3Link",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-shell/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-shell/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-shell.md"
+    },
+    {
+      "id": "gallery-status",
+      "title": "Status and feedback",
+      "description": "Compare the marks, words and recovery actions a person sees while a task changes state.",
+      "sections": [
+        {
+          "id": "sample-j3status",
+          "title": "J3Status",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3badge",
+          "title": "J3Badge",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3chip",
+          "title": "J3Chip",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3banner",
+          "title": "J3Banner",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3alert",
+          "title": "J3Alert",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3toast",
+          "title": "J3Toast",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3waitstate",
+          "title": "J3WaitState",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3emptystate",
+          "title": "J3EmptyState",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3errorstate",
+          "title": "J3ErrorState",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3skeleton",
+          "title": "J3Skeleton",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3loadingindicator",
+          "title": "J3LoadingIndicator",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3progress",
+          "title": "J3Progress",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3routeprogress",
+          "title": "J3RouteProgress",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-status/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-status/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-status.md"
+    },
+    {
+      "id": "gallery-timeline",
+      "title": "Time and activity",
+      "description": "Compare a day of work with the steps of a single release.",
+      "sections": [
+        {
+          "id": "sample-j3timeline",
+          "title": "J3Timeline",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3relativetime",
+          "title": "J3RelativeTime",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3activityrow",
+          "title": "J3ActivityRow",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-timeline/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-timeline/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-timeline.md"
+    },
+    {
+      "id": "gallery-tools",
+      "title": "Editors and tools",
+      "description": "Read a patch, inspect diagnostics and move through a long stream of output.",
+      "sections": [
+        {
+          "id": "sample-j3code",
+          "title": "J3Code",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3codeeditor",
+          "title": "J3CodeEditor",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3editorsearch",
+          "title": "J3EditorSearch",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3diffview",
+          "title": "J3DiffView",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3diagnostics",
+          "title": "J3Diagnostics",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3jsonviewer",
+          "title": "J3JsonViewer",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3terminal",
+          "title": "J3Terminal",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3logviewer",
+          "title": "J3LogViewer",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3filebrowser",
+          "title": "J3FileBrowser",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "sample-j3settingspanel",
+          "title": "J3SettingsPanel",
+          "paragraphs": [],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-tools/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-tools/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-tools.md"
+    },
+    {
+      "id": "gallery-trade-operations",
+      "title": "Trade operations workbench",
+      "description": "End-to-end settlement scene combining documents, PDF reading, wire-to-receipt reconciliation, balances and FX with invented data.",
+      "sections": [
+        {
+          "id": "case-hl-2026-14",
+          "title": "Case HL-2026-14",
+          "paragraphs": [
+            "Invented data · treasury balance, live FX quote and container budget."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "documents",
+          "title": "Documents",
+          "paragraphs": [
+            "Invented evidence pack with press-and-hold redaction and offline PDF version compare."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "reconciliation",
+          "title": "Reconciliation",
+          "paragraphs": [
+            "Match outbound wires against incoming bank receipts using glyph-and-colour status cues."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "ledger-and-cost-split",
+          "title": "Ledger and cost split",
+          "paragraphs": [
+            "Day-grouped settlement movements beside the container allocation split."
+          ],
+          "bullets": []
+        }
+      ],
+      "related": [],
+      "path": "/gallery-trade-operations/",
+      "docsUrl": "https://j3w1.github.io/theme/gallery-trade-operations/",
+      "markdownUrl": "https://j3w1.github.io/theme/gallery-trade-operations.md"
+    },
+    {
       "id": "home",
       "title": "j3w1/theme",
       "description": "Compact, dark Vue 3.5 components, design tokens and app themes.",
@@ -9022,40 +10229,16 @@
     {
       "id": "introduction",
       "title": "Introduction",
-      "description": "Explore the principles and identity screen built from @j3w1/ui components.",
+      "description": "Explore the components in a working dispatch screen.",
       "sections": [
         {
-          "id": "principles-at-a-glance",
-          "title": "Principles at a glance",
-          "paragraphs": [
-            "Select a principle to see how it works.",
-            "Explore the components in a working dispatch screen."
-          ],
-          "bullets": [
-            "Black first",
-            "Red with restraint",
-            "Say it once",
-            "Compact, never cramped",
-            "Nothing jumps",
-            "Glyphs over words",
-            "One monospace voice",
-            "Made for people and agents"
-          ]
-        },
-        {
-          "id": "identity-in-one-screen",
-          "title": "Identity in one screen",
-          "paragraphs": [
-            "Explore the principles and identity screen built from @j3w1/ui components."
-          ],
+          "id": "principles",
+          "title": "Principles",
+          "paragraphs": [],
           "bullets": []
         }
       ],
-      "related": [
-        "principles",
-        "install",
-        "components"
-      ],
+      "related": [],
       "path": "/introduction/",
       "docsUrl": "https://j3w1.github.io/theme/introduction/",
       "markdownUrl": "https://j3w1.github.io/theme/introduction.md"
@@ -9123,13 +10306,66 @@
       "description": "Design principles for compact, dark j3w1 interfaces.",
       "sections": [
         {
-          "id": "design-principles",
-          "title": "Design principles",
+          "id": "black-first",
+          "title": "Black first",
           "paragraphs": [
-            "Follow one principle at a time.",
-            "Use these principles to design and review an interface.",
-            "Start on black and lift only the surfaces that need depth.",
-            "Surfaces · Contrast"
+            "Start on black and lift only the surfaces that need depth."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "red-with-restraint",
+          "title": "Red with restraint",
+          "paragraphs": [
+            "Reserve red for actions, states and the lines that explain structure."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "say-it-once",
+          "title": "Say it once",
+          "paragraphs": [
+            "Give each action one clear label and one place to use it."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "compact",
+          "title": "Compact, never cramped",
+          "paragraphs": [
+            "Keep controls close together and leave enough room to tap each one."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "nothing-jumps",
+          "title": "Nothing jumps",
+          "paragraphs": [
+            "Preserve the layout as focus, loading and feedback change."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "glyphs",
+          "title": "Glyphs over words",
+          "paragraphs": [
+            "Pair a familiar symbol with a short label so colour never carries meaning alone."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "one-voice",
+          "title": "One monospace voice",
+          "paragraphs": [
+            "Use Hack for the interface and Inter for the words people send."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "people-and-agents",
+          "title": "Made for people and agents",
+          "paragraphs": [
+            "Ship a Markdown twin for every page alongside the tokens, fonts and component contracts."
           ],
           "bullets": []
         }
@@ -9256,7 +10492,7 @@
     },
     {
       "id": "type",
-      "title": "Typography and fonts",
+      "title": "Typography & fonts",
       "description": "Font families, fallback stacks, type scale and tabular numerals.",
       "sections": [
         {

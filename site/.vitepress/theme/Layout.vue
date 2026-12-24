@@ -10,12 +10,14 @@ import {
 } from "@j3w1/ui/docs";
 import ComponentPageTemplate from "./components/ComponentPageTemplate.vue";
 import DocPageTemplate from "./components/DocPageTemplate.vue";
-import type { ComponentPageModel, DocPageModel, DocsChromeModel } from "./types";
+import GalleryPage from "./components/GalleryPage.vue";
+import IntroductionPage from "./components/IntroductionPage.vue";
+import type { ComponentPageModel, DocPageModel, DocsChromeModel, GalleryPageModel } from "./types";
 import { applyLegacyHashTranslation } from "../../lib/legacy-hash.mjs";
 
 interface DocsPage {
   chrome: DocsChromeModel;
-  model: ComponentPageModel | DocPageModel;
+  model: ComponentPageModel | DocPageModel | GalleryPageModel;
   markdown: string;
 }
 
@@ -28,6 +30,8 @@ const markdown = ref(false);
 watch(() => route.path, () => { markdown.value = false; });
 const settings = reactive({ motion: true, selectable: false });
 const browse = ref(false);
+// The graph gallery page has a second view that takes the whole width. Its address is #crown.
+const crown = ref(false);
 
 // The article scrolls inside its own column, so the window never does: this keeps the outline marker on the
 // section in view, starts a new page at its top, and returns Back and Forward to where the reader was.
@@ -38,6 +42,8 @@ const marker = ref({ top: 0, height: 0 });
 const positions = new Map<string, number>();
 let shown = "";
 let shownPath = route.path;
+// True from Back or Forward until the saved place is back: where the page stands meanwhile is not the reader's place.
+let restoring = false;
 const entryKey = () =>
   (window as { navigation?: { currentEntry?: { key: string } | null } }).navigation?.currentEntry?.key ?? "";
 
@@ -61,7 +67,7 @@ watch([active, () => chrome.value?.routeId], () => nextTick(() => {
 }));
 
 function keepPlace() {
-  if (shown && article.value?.view) positions.set(shown, article.value.view.scrollTop);
+  if (shown && !restoring && article.value?.view) positions.set(shown, article.value.view.scrollTop);
 }
 
 function onScroll() {
@@ -95,11 +101,13 @@ const pagePath = (href: string) => {
   return path.endsWith("/") || path.endsWith(".html") ? path : `${path}.html`;
 };
 
-function hasSection(hash: string) {
+const showsCrown = () => chrome.value?.routeId === "gallery-graph" && window.location.hash === "#crown";
+
+function findSection(hash: string) {
   try {
-    return document.getElementById(decodeURIComponent(hash).slice(1)) !== null;
+    return document.getElementById(decodeURIComponent(hash).slice(1));
   } catch {
-    return false; // Not a valid escape, so no section has that name.
+    return null; // Not a valid escape, so no section has that name.
   }
 }
 
@@ -115,23 +123,36 @@ function settle(to: string) {
   const sameEntry = shown !== "" && shown === entry && new URL(to, window.location.origin).hash === hash;
   shownPath = route.path;
   shown = entry;
+  const leftCrown = crown.value && !showsCrown();
+  crown.value = showsCrown();
   browse.value = false;
   const saved = sameEntry ? undefined : positions.get(entry);
+  restoring = saved !== undefined;
   void nextTick(() => {
     const view = article.value?.view;
     // A new page without the #section in the address opens at its title, like one without a #section. An old
     // section name has been replaced in the address by now, so it is read again.
     const section = window.location.hash;
-    const atTop = !section || (!samePage && !hasSection(section));
+    const atTop = !section || (!samePage && !findSection(section));
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (shown === entry) view.scrollTop = saved; }));
-    } else if (view && atTop) {
-      view.scrollTop = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (shown !== entry) return;
+        view.scrollTop = saved;
+        restoring = false;
+      }));
+    } else {
+      restoring = false;
+      if (view && atTop) view.scrollTop = 0;
     }
-    // VitePress itself moves the focus to a #section.
-    if (!samePage && atTop) focusTitle();
+    // VitePress itself moves the focus to a #section, but not for an address typed by hand. Leaving the full-width
+    // view removes the link that had the focus and makes the page narrower, so the section is found again here.
+    const target = leftCrown ? findSection(section) : null;
+    if (target) {
+      if (saved === undefined) target.scrollIntoView();
+      target.focus({ preventScroll: true });
+    } else if ((!samePage && atTop) || leftCrown) focusTitle();
     follow();
   });
 }
@@ -155,13 +176,25 @@ function openResult(item: unknown) {
 const translateLegacyHash = () => {
   if (typeof window === "undefined") return;
   if (page.value.isNotFound) return;
-  applyLegacyHashTranslation(theme.value?.routeIndex);
+  // The old address of the full-width view, typed on its own page, becomes #crown without a navigation.
+  if (applyLegacyHashTranslation(theme.value?.routeIndex)?.samePage) crown.value = showsCrown();
+};
+
+// v1.38 trims the empty sides of a text link's icon: its box becomes the drawing plus half its line, set against the text.
+const trimIcon = (link: unknown) => {
+  const svg = link instanceof Element ? link.querySelector("svg") : null;
+  const box = svg?.getBBox();
+  if (!svg || !box?.width || !box.height) return;
+  const pad = parseFloat(getComputedStyle(svg).strokeWidth) / 2;
+  svg.setAttribute("viewBox", `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`);
+  svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
 };
 
 onMounted(() => {
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
+  crown.value = showsCrown();
   // A scroll event comes a frame after the scroll, so a link followed within that frame would keep an older place.
   router.onBeforeRouteChange = keepPlace;
   router.onAfterRouteChange = settle;
@@ -192,19 +225,22 @@ watch(
     :selectable="settings.selectable ? 'all' : undefined"
   >
     <J3SkipLink href="#main" />
-    <J3AppBar class="docs-bar">
+    <J3AppBar class="docs-bar" :stamp="false">
       <template #brand>
         <J3Button
           v-if="chrome"
           class="docs-nav-toggle"
           variant="tertiary"
-          icon="menu"
           aria-label="Open navigation"
           @click="browse = true"
-        />
+        >
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+          </template>
+        </J3Button>
         <a class="docs-brand" :href="withBase('/')">
           <J3Icon name="j3w1" :size="16" class="docs-brand-mark" />
-          {{ site.title }}
+          j3w1 / theme
         </a>
         <div class="docs-search">
           <J3DocsSearch :items="theme.searchItems" @select="openResult" />
@@ -221,18 +257,19 @@ watch(
       <template #actions>
         <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
-          <J3PlatformMark platform="github" :size="14" />
+          <J3PlatformMark platform="github" :size="12.25" />
         </a>
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
             <J3Button
+              class="docs-settings-toggle"
               variant="tertiary"
               aria-label="Settings"
               :aria-expanded="String(open)"
               @click="toggle"
             >
               <template #icon>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <path d="M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.8 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z" />
                 </svg>
               </template>
@@ -264,7 +301,7 @@ watch(
         </nav>
       </section>
     </main>
-    <J3DocsLayout v-else-if="docs && chrome" class="docs-shell">
+    <J3DocsLayout v-else-if="docs && chrome" :class="['docs-shell', { 'docs-shell--wide': crown }]" :wide="crown">
       <template #navigation>
         <div class="docs-side">
           <J3ScrollArea label="Page navigation" scroll-key="docs-nav">
@@ -275,7 +312,7 @@ watch(
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
         <div class="docs-main-wrap">
-          <main id="main" class="docs-main" :data-route="page.relativePath">
+          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
               <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />
@@ -305,11 +342,14 @@ watch(
                 :model="docs.model"
                 :markdown-text="docs.markdown"
               />
+              <GalleryPage v-else-if="'groups' in docs.model" :key="docs.model.id" :model="docs.model" :crown="crown" />
+              <IntroductionPage v-else-if="docs.model.id === 'introduction'" :model="docs.model" />
               <DocPageTemplate v-else :model="docs.model" />
             </J3Prose>
             <footer class="docs-footer">
               <J3Pager :previous="chrome.pager.previous ?? undefined" :next="chrome.pager.next ?? undefined" />
               <div class="docs-footer-meta">
+                <span v-if="chrome.updated">Last updated {{ chrome.updated }}</span>
                 <span>{{ site.title }} {{ chrome.versions[0].id }}</span>
                 <J3Button class="docs-footer-top" variant="tertiary" icon="up" @click="backToTop">Back to top</J3Button>
               </div>
@@ -325,8 +365,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new" target="_blank" rel="noopener noreferrer"><J3Icon name="warning" :size="12" />Report an issue<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
           </template>
         </J3DocsOutline>
       </template>

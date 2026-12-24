@@ -760,3 +760,10 @@ it("does not let late groups or a cleared filter scroll over a position the nav 
     navHost.cleanup();
   }
 });
+
+it("marks a caption that starts a new part of a group with a line", () => {
+  const items = [{ caption: "Text" }, "Heading", { caption: "Kits", divider: true }, "Finance"];
+  const wrapper = mount(J3SidebarNav, { props: { groups: [{ id: "components", label: "Components", items }] } });
+  const divided = wrapper.findAll(".j3-sidebar-nav-caption").filter((caption) => caption.classes("j3-sidebar-nav-caption--divider"));
+  expect(divided.map((caption) => caption.text())).toEqual(["Kits"]);
+});
