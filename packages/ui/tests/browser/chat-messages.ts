@@ -229,13 +229,13 @@ createApp({
             height: 200,
           }),
         ]),
-        // One long and one short day label, in a short list and in one long enough to be windowed.
-        h("div", { style: "max-width: 480px; margin-top: 16px" }, [["ml-days", 30], ["ml-days-windowed", 260]].map(([id, count]) =>
+        // One long and one short day label: in a short list, a windowed one, and a windowed one whose first day outlasts its rows.
+        h("div", { style: "max-width: 480px; margin-top: 16px" }, [["ml-days", 30, 4], ["ml-days-windowed", 260, 4], ["ml-days-carried", 260, 60]].map(([id, count, first]) =>
           h(J3MessageList, {
             id: String(id),
             messages: Array.from({ length: Number(count) }, (_, i) => ({
               id: i + 1,
-              day: i < 4 ? "Wednesday, December 9" : "Today",
+              day: i < Number(first) ? "Wednesday, December 9" : "Today",
               sender: i % 2 ? "Lin" : "Ana",
               text: `Message ${i + 1}`,
               time: "09:11",

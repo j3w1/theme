@@ -508,6 +508,46 @@ test("J3MessageList shows one day label at the top, without a band behind it (A4
   }
 });
 
+test("J3MessageList hides the label of a day whose first rows are gone when the next day touches it (A432)", verification({
+  component: "j3messagelist",
+  category: "rendering",
+  states: ["before-touch", "half-over", "back-to-first-day"],
+  variants: ["windowed"],
+  note: "Chromium geometry and computed styles at the default desktop size: the label a windowed list draws for a day whose first message it no longer renders follows the same rule as the others. Set scroll positions only, no touch scrolling and no screen reader.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const list = root.locator("#ml-days-carried");
+  const view = list.locator(".j3-scroll-area-viewport");
+  const carried = list.locator(".j3-message-list-day--carried");
+  const today = list.locator(".j3-message-list-day:not(.j3-message-list-day--carried)", { hasText: "Today" });
+  await view.evaluate((el) => { el.scrollTop = 0; });
+  await expect(carried).toHaveCount(0);
+  // Down in steps until the second day comes near and the list draws its label.
+  await expect.poll(async () => {
+    if (await today.count()) return true;
+    await view.evaluate((el) => { el.scrollTop += 100; });
+    return false;
+  }, { intervals: [50], timeout: 15000 }).toBe(true);
+  const gap = () => view.evaluate((el) => {
+    const [first, next] = [".j3-message-list-day--carried", ".j3-message-list-day:not(.j3-message-list-day--carried)"].map((name) => el.querySelector(name));
+    return next.firstElementChild.getBoundingClientRect().top - first.firstElementChild.getBoundingClientRect().bottom;
+  });
+  // Rows are measured as they appear, so step to the place instead of computing it once.
+  const place = async (distance) => {
+    await expect.poll(async () => {
+      const off = await gap() - distance;
+      if (Math.abs(off) >= 1) await view.evaluate((el, by) => { el.scrollTop += by; }, off);
+      return Math.abs(off) < 1;
+    }, { intervals: [50], timeout: 10000 }).toBe(true);
+  };
+  for (const [distance, opacity] of [[4, "1"], [-10, "0"], [4, "1"]]) {
+    await place(distance);
+    await expect(carried).toHaveText("Wednesday, December 9");
+    await expect(carried).toHaveCSS("opacity", opacity);
+    await expect(today).toHaveCSS("opacity", "1");
+  }
+});
+
 for (const hasTouch of [false, true]) {
   test.describe(hasTouch ? "picture gap, touch" : "picture gap, mouse", () => {
     test.use({ hasTouch });
