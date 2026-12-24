@@ -399,7 +399,21 @@ test(
     await script.waiting();
     await section("Example");
     await expect.poll(() => articleTop(page)).toBe(example);
+    // The late load jumps to the old section for one frame, then the reader's place is back. A fixed wait can end in
+    // that frame on a slow machine, so the place is read three frames after the jump.
+    await article(page).evaluate((view, top) => {
+      window.placeAfterJump = new Promise((done) => {
+        let frames = 0;
+        const look = () => {
+          if (frames || Math.round(view.scrollTop) !== top) frames += 1;
+          if (frames > 3) done(Math.round(view.scrollTop));
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
+    }, example);
     await script.release();
+    expect(await page.evaluate(() => window.placeAfterJump)).toBe(example);
     await expect(page).toHaveURL(/#example$/);
     expect(await articleTop(page)).toBe(example);
   },
