@@ -44,11 +44,7 @@ const columns: J3TableColumn[] = [
 }
 
 /* As on v1.38's page: one row under a plain header, without the table's toolbar. */
-.plain :deep(.j3-data-table-toolbar) {
+.plain :deep(:is(.j3-data-table-toolbar, thead .j3-checkbox)) {
   display: none;
-}
-
-.plain :deep(thead .j3-checkbox) {
-  visibility: hidden;
 }
 </style>
