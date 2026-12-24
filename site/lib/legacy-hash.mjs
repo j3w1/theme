@@ -55,6 +55,10 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     styles: anchorFor.siteSection("import-the-styles-once"),
     "import-styles": anchorFor.siteSection("import-the-styles-once"),
   }),
+  "/use-in-vue/": Object.freeze({
+    "provider-setup": anchorFor.siteSection("provide-inject"),
+    "using-components": anchorFor.siteSection("connect-a-field"),
+  }),
   "/type/": Object.freeze({
     scale: anchorFor.siteSection("reading"),
     "type-scale": anchorFor.siteSection("reading"),

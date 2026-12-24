@@ -10897,28 +10897,149 @@
     "use-in-vue": {
       "id": "use-in-vue",
       "title": "Usage with Vue",
-      "description": "Set up J3Provider, components and composables in a Vue 3.5 application.",
+      "description": "Run a Vue 3.5 example and see how the components fit.",
       "sections": [
         {
-          "id": "provider-setup",
-          "title": "Provider setup",
+          "id": "start-a-project",
+          "title": "Start a Vue project",
           "paragraphs": [
-            "Run a Vue 3.5 example and see how the proposed components would fit.",
-            "Write screens as single-file components: `<script setup>` for state, `<template>` for markup.",
-            "Use a Node.js version supported by Vue and npm. Run the first command and choose the project name theme-demo. Skip optional features, then run the remaining commands."
+            "Write screens as single-file components: `<script setup>` for state, `<template>` for markup. Use a Node.js version supported by Vue and npm. Run the first command and choose the project name `theme-demo`. Skip optional features, then run the remaining commands."
           ],
           "bullets": []
         },
         {
-          "id": "using-components",
-          "title": "Using components",
+          "id": "release-summary",
+          "title": "Render a release summary",
           "paragraphs": [
-            "Save this as src/App.vue. The default is four workers. The example below passes a live worker count to the same component."
+            "Save this as `src/App.vue`. The default is four workers. The example below passes a live worker count to the same calculation."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "connect-a-field",
+          "title": "Connect a field",
+          "paragraphs": [
+            "Add a kit field and pass its value down. Save the summary as `ReleaseSummary.vue` and use it as a child.",
+            "The parent owns the count. The field emits update:modelValue for a valid number. The summary’s computed value then updates. The child never changes its prop."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "define-model",
+          "title": "Models and modifiers",
+          "paragraphs": [
+            "The parent owns the value. A default model emits update:modelValue. A named open model emits update:open. Trim text where it enters the form and keep a numeric field numeric."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "generics",
+          "title": "Typed choices",
+          "paragraphs": [
+            "Use the row’s id type for the selection. J3Select infers the type of its value from its options."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "scoped-slots",
+          "title": "Scoped slots",
+          "paragraphs": [
+            "The table owns the row and column. The consumer chooses how to render each value."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "provide-inject",
+          "title": "Shared defaults",
+          "paragraphs": [
+            "J3Provider uses provide and inject to set a subtree default. Try selecting each value, then toggle the scope. An explicit child setting wins."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "composables",
+          "title": "Composable helpers",
+          "paragraphs": [
+            "The package exports three composables. Write your own for the rest, and use the same cleanup pattern as the example when a component owns a listener."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Composables in the package",
+              "columns": [
+                "Name",
+                "What it does"
+              ],
+              "rows": [
+                [
+                  "`useJ3Config`",
+                  "Read the settings of the nearest J3Provider."
+                ],
+                [
+                  "`useSelectable`",
+                  "Resolve a component’s own setting before the provider default."
+                ],
+                [
+                  "`usePrivacyMode`",
+                  "Read and switch the masking of money amounts."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "teleport-transitions",
+          "title": "Teleport and transitions",
+          "paragraphs": [
+            "The dialog opens above the page, so nothing clips it. TransitionGroup keys let a notification enter or leave without replacing its neighbours."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "suspense-errors",
+          "title": "Async loading and recovery",
+          "paragraphs": [
+            "Suspense is experimental. This example loads a local async component with a simulated delay. The parent captures the error and Retry creates a fresh attempt."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "keep-alive",
+          "title": "KeepAlive tabs",
+          "paragraphs": [
+            "Type a note, switch tabs and return. Each tab keeps its local draft while these two components stay cached. Leaving the page releases the cache."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "directives",
+          "title": "Directives and wrappers",
+          "paragraphs": [
+            "app.use(J3w1UI) registers two directives. `v-j3-scroll` gives an element that scrolls itself the kit’s scrollbar, and `v-j3-selectable` sets text selection on one element. J3ScrollArea and the selectable prop do the same for components."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "vue-router",
+          "title": "Router integration",
+          "paragraphs": [
+            "The example simulates a router delay. In your router, clear progress on success, cancellation and failure. Vue Router is not part of the package."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "refs-ssr-hydration",
+          "title": "Template refs and hydration",
+          "paragraphs": [
+            "Vue 3.5 provides useId for stable associations and useTemplateRef for focus. Expose only the methods the caller needs. Lazy hydration applies to server-rendered async components."
           ],
           "bullets": []
         }
       ],
-      "related": []
+      "related": [
+        "j3numberfield",
+        "forms"
+      ]
     },
     "use-with-agents": {
       "id": "use-with-agents",
