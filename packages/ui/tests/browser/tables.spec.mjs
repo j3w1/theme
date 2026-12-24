@@ -408,6 +408,64 @@ test("J3DataTable hydrates a bounded server-rendered window with zero mismatch w
   await expect(host.locator('tr[data-row-index="499"]')).toContainText("Lot 500");
 });
 
+for (const name of ["even", "notes"]) for (const place of ["in the drawn rows", "below the drawn rows", "at the end"]) {
+  test(`J3DataTable keeps its place when it hydrates after a scroll (${name}, ${place})`, verification({
+    component: "j3datatable",
+    category: "rendering",
+    states: ["hydrated", "windowed", "scrolled-before-hydration"],
+    variants: ["datatable-windowed"],
+    note: "Chromium scrolls the renderToString markup of a 1,000-row J3DataTable and then hydrates it: rows of one height, and every 25th row with five lines.",
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/tables-ssr.ts").then(() => undefined));
+    const host = page.locator(`#tables-ssr-${name}`);
+    const read = () => host.evaluate((el) => {
+      const view = el.querySelector(".j3-scroll-area-viewport");
+      const top = el.querySelector("thead").getBoundingClientRect().bottom;
+      const rows = [...el.querySelectorAll(".j3-data-table-row")].map((row) => {
+        const box = row.getBoundingClientRect();
+        return { index: Number(row.dataset.rowIndex), top: box.top - top, height: box.height };
+      });
+      return { rows, scrollTop: view.scrollTop, end: view.scrollHeight - view.clientHeight, body: view.getBoundingClientRect().top + view.clientHeight - top };
+    });
+    const sizes = (await read()).rows;
+    const line = sizes[4].height;
+    const extra = sizes[3].height - line;
+    expect(extra > 0).toBe(name === "notes");
+
+    await host.locator(".j3-scroll-area-viewport").evaluate((el, to) => { el.scrollTop = to ?? el.scrollHeight; },
+      { "in the drawn rows": 240, "below the drawn rows": 5000 }[place]);
+    const before = await read();
+    await page.evaluate(async () => {
+      window.hydrate();
+      for (let i = 0; i < 6; i += 1) await new Promise(requestAnimationFrame);
+    });
+    const after = await read();
+
+    // The body of the view is filled with rows, without empty space.
+    expect(after.rows[0].top).toBeLessThan(1);
+    const last = after.rows.at(-1);
+    expect(last.top + last.height).toBeGreaterThan(after.body - 1);
+    if (place === "at the end") {
+      expect(last.index).toBe(999);
+      expect(Math.abs(after.scrollTop - after.end)).toBeLessThan(1.5);
+      return;
+    }
+    const first = after.rows.find((row) => row.top + row.height > 1);
+    expect(first.index).toBe(Math.floor((before.scrollTop - extra) / line));
+    if (place === "in the drawn rows") {
+      // The rows that were on the screen before do not move.
+      const shown = before.rows.find((row) => row.top > 0);
+      expect(Math.abs(after.rows.find((row) => row.index === shown.index).top - shown.top)).toBeLessThan(1.5);
+      expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThan(1.5);
+    } else {
+      // The scroll bar's gutter changes the width, so the heights of rows no longer drawn are estimated again: the
+      // position can change by the extra height of the one tall row above, while the same row stays at the top.
+      expect(Math.abs(after.scrollTop - before.scrollTop)).toBeLessThan(extra + 1.5);
+    }
+  });
+}
+
 test("J3DataTable windows 10,000 rows with bounded DOM, sticky thead, logical zebra, cross-window selection, keyboard nav and zero overflow", verification({
   component: "j3datatable",
   category: "rendering",
@@ -586,7 +644,7 @@ test("J3DataTable keeps checkbox focus visible on controlled sort", verification
   })).toBe(true);
 });
 
-test("J3DataTable settles on one row height when some amounts are empty", verification({
+test("J3DataTable settles with each row at its own height when some amounts are empty", verification({
   component: "j3datatable",
   category: "rendering",
   states: ["windowed", "mixed-money-cells"],
@@ -599,7 +657,8 @@ test("J3DataTable settles on one row height when some amounts are empty", verifi
   const result = await table.evaluate(async (host) => {
     const view = host.querySelector(".j3-scroll-area-viewport");
     const frames = async (n) => { for (let i = 0; i < n; i += 1) await new Promise(requestAnimationFrame); };
-    const heights = () => [...host.querySelectorAll(".j3-data-table-row")].map((row) => row.getBoundingClientRect().height);
+    const heights = (money) => [...host.querySelectorAll(".j3-data-table-row")]
+      .filter((row) => Boolean(row.querySelector(".j3-money")) === money).map((row) => row.getBoundingClientRect().height);
     const out = [];
     for (const share of [0, 0.25, 0.5013, 0.777, 1]) {
       view.scrollTop = share * (view.scrollHeight - view.clientHeight);
@@ -609,8 +668,7 @@ test("J3DataTable settles on one row height when some amounts are empty", verifi
       observer.observe(host, { subtree: true, childList: true, attributes: true });
       await frames(12);
       observer.disconnect();
-      const all = heights();
-      out.push({ share, changes, spread: Math.max(...all) - Math.min(...all), height: Math.max(...all) });
+      out.push({ share, changes, money: heights(true), empty: heights(false) });
     }
     view.scrollTop = view.scrollHeight;
     await frames(6);
@@ -620,24 +678,27 @@ test("J3DataTable settles on one row height when some amounts are empty", verifi
   });
   for (const at of result.out) {
     expect(at.changes, `idle changes at ${at.share}`).toBe(0);
-    expect(at.spread, `row heights at ${at.share}`).toBeLessThan(0.02);
-    expect(at.height, `row height at ${at.share}`).toBeLessThan(34);
+    expect(at.money.length, `rows with money at ${at.share}`).toBeGreaterThan(3);
+    expect(at.empty.length, `rows without money at ${at.share}`).toBeGreaterThan(3);
+    for (const height of at.money) expect(Math.abs(height - 32), `row with money at ${at.share}`).toBeLessThan(0.02);
+    for (const height of at.empty) expect(Math.abs(height - 30), `row without money at ${at.share}`).toBeLessThan(0.02);
   }
   expect(result.last.bottom).toBeLessThanOrEqual(result.box.bottom + 1);
   expect(result.last.top).toBeGreaterThan(result.box.top);
 });
 
 for (const [name, css] of [["zoom", "zoom: 1.25"], ["scale", "transform: scale(1.1); transform-origin: 0 0"]]) {
-  test(`J3DataTable keeps its row height inside a parent with ${name}`, verification({
+  test(`J3DataTable keeps its row heights inside a parent with ${name}`, verification({
     component: "j3datatable",
     category: "rendering",
     states: ["windowed", "mixed-money-cells"],
     variants: ["datatable-windowed", `parent-${name}`],
-    note: "Chromium only. Checks the enforced row height over 40 frames.",
+    note: "Chromium only. Checks the heights of both kinds of row over 40 frames.",
   }), async ({ page }) => {
     const root = await fixture(page);
     const heights = await root.locator("#datatable-money-host").evaluate(async (host, css) => {
-      const read = () => Number.parseFloat(host.querySelector(".j3-data-table-window").style.getPropertyValue("--_j3-table-row"));
+      const read = () => [...host.querySelectorAll(".j3-data-table-row")]
+        .map((row) => [Boolean(row.querySelector(".j3-money")), Number.parseFloat(getComputedStyle(row).height)]);
       const frames = async (n) => { for (let i = 0; i < n; i += 1) await new Promise(requestAnimationFrame); };
       await frames(4);
       const out = [read()];
@@ -652,8 +713,12 @@ for (const [name, css] of [["zoom", "zoom: 1.25"], ["scale", "transform: scale(1
       }
       return out;
     }, css);
-    expect(heights[0]).toBeGreaterThan(20);
-    expect(Math.max(...heights) - heights[0]).toBeLessThan(0.1);
+    for (const [at, rows] of heights.entries()) {
+      expect(rows.length).toBeGreaterThan(5);
+      // At zoom 1.25 a row with money measures 31.6 px, because the browser rounds to whole screen pixels.
+      const withMoney = name === "zoom" && at > 0 ? 31.6 : 32;
+      for (const [money, height] of rows) expect(Math.abs(height - (money ? withMoney : 30)), `reading ${at}`).toBeLessThan(0.1);
+    }
   });
 }
 
@@ -676,6 +741,120 @@ test("J3DataTable scrolls to a row when the first taller rows are at the destina
   await expect.poll(async () => { const at = await offset(700); return at !== null && Math.abs(at) < 2; }).toBe(true);
   await host.getByRole("button", { name: "Go to the end" }).click();
   await expect.poll(async () => { const at = await offset(999, "end"); return at !== null && at < 2; }).toBe(true);
+});
+
+for (const [name, options] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["phone", { viewport: { width: 412, height: 800 }, hasTouch: true, isMobile: true }]]) {
+  test(`J3DataTable scrolls, moves focus and keeps the selection over rows of different heights (${name})`, verification({
+    component: "j3datatable",
+    category: "keyboard",
+    states: ["windowed", "row-selection", "row-focus", "scroll-to-index"],
+    variants: ["datatable-windowed", ...(name === "phone" ? ["coarse-pointer"] : [])],
+    note: "Chromium only, with touch emulation for the phone. The fixture shows line breaks in cells, so every 25th row has five lines.",
+  }), async ({ browser }) => {
+    const context = await browser.newContext(options);
+    try {
+      const page = await context.newPage();
+      const root = await fixture(page);
+      const host = root.locator("#datatable-notes-host");
+      await host.scrollIntoViewIfNeeded();
+      const read = () => host.evaluate((el) => {
+        const view = el.querySelector(".j3-scroll-area-viewport");
+        const top = el.querySelector("thead").getBoundingClientRect().bottom;
+        const rows = [...el.querySelectorAll(".j3-data-table-row:not(.j3-data-table-row--pinned)")].map((row) => {
+          const rect = row.getBoundingClientRect();
+          return { index: Number(row.dataset.rowIndex), top: rect.top - top, bottom: rect.bottom - top, height: rect.height };
+        });
+        return { rows, end: view.getBoundingClientRect().bottom - top, focus: Number(document.activeElement?.closest("tr")?.dataset.rowIndex) };
+      });
+      const frames = () => page.evaluate(async () => { for (let i = 0; i < 4; i += 1) await new Promise(requestAnimationFrame); });
+      const oneLine = (await read()).rows[0].height;
+      const check = async (what) => {
+        await frames();
+        const at = await read();
+        for (const [i, row] of at.rows.entries()) {
+          if (row.index % 25 === 3) expect(row.height, `${what}: row ${row.index} has five lines`).toBeGreaterThan(oneLine + 50);
+          else expect(Math.abs(row.height - oneLine), `${what}: row ${row.index} has one line`).toBeLessThan(0.02);
+          if (i) expect(Math.abs(row.top - at.rows[i - 1].bottom), `${what}: no gap above row ${row.index}`).toBeLessThan(0.02);
+        }
+        // Rows fill the view from the header to its lower edge.
+        expect(at.rows[0].top, what).toBeLessThan(1);
+        expect(at.rows.at(-1).bottom, what).toBeGreaterThan(at.end - 20);
+        return at;
+      };
+      await check("start");
+      const first = host.locator('[data-row-index="0"] .j3-checkbox-control');
+      await first.click();
+      await first.focus();
+
+      await host.getByRole("button", { name: "Go to note 700" }).evaluate((el) => el.click());
+      const there = await check("row 700");
+      expect(Math.abs(there.rows.find((row) => row.index === 700).top)).toBeLessThan(2);
+
+      // Up over rows that were never drawn: each step moves the rows in view by exactly that step.
+      for (let step = 0; step < 12; step += 1) {
+        const before = await read();
+        const mark = before.rows.find((row) => row.top >= 0);
+        await host.locator(".j3-scroll-area-viewport").evaluate((el) => { el.scrollTop -= 60; });
+        const after = await check(`step ${step}`);
+        const moved = after.rows.find((row) => row.index === mark.index);
+        expect(Math.abs(moved.top - mark.top - 60), `step ${step}`).toBeLessThan(1.5);
+      }
+
+      await first.focus();
+      await page.keyboard.press("End");
+      const end = await check("end");
+      expect(end.focus).toBe(999);
+      expect(end.rows.at(-1).index).toBe(999);
+      expect(end.rows.at(-1).bottom).toBeLessThanOrEqual(end.end + 1);
+      await page.keyboard.press("PageUp");
+      const up = await check("page up");
+      expect(up.focus).toBeLessThan(995);
+      expect(up.rows.find((row) => row.index === up.focus).top).toBeGreaterThan(-1);
+      await page.keyboard.press("Home");
+      expect((await check("home")).focus).toBe(0);
+      await expect(host.locator('[data-row-index="0"]')).toHaveAttribute("aria-selected", "true");
+      await expect(host.locator('[aria-selected="true"]')).toHaveCount(1);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("J3DataTable opens new rows at the real scroll position and keeps the application's own scroll", verification({
+  component: "j3datatable",
+  category: "rendering",
+  states: ["windowed", "rows-replaced"],
+  variants: ["datatable-windowed"],
+  note: "Chromium only. Every 25th row has five lines.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const host = root.locator("#datatable-notes-host");
+  const press = async (name) => {
+    await host.getByRole("button", { name, exact: true }).evaluate((el) => el.click());
+    await page.evaluate(async () => { for (let i = 0; i < 6; i += 1) await new Promise(requestAnimationFrame); });
+  };
+  const read = () => host.evaluate((el) => {
+    const view = el.querySelector(".j3-scroll-area-viewport");
+    const top = el.querySelector("thead").getBoundingClientRect().bottom;
+    const rows = [...el.querySelectorAll(".j3-data-table-row")].map((row) => [Number(row.dataset.rowIndex), row.getBoundingClientRect().top - top]);
+    return { scrollTop: view.scrollTop, first: rows[0], last: rows.at(-1)[1], height: view.clientHeight };
+  });
+  await press("Go to note 700");
+  expect((await read()).scrollTop).toBeGreaterThan(20000);
+  await press("Clear notes");
+  await press("Load other notes");
+  const fresh = await read();
+  expect(fresh.scrollTop).toBe(0);
+  expect(fresh.first[0]).toBe(0);
+  expect(Math.abs(fresh.first[1])).toBeLessThan(1);
+
+  await press("Load notes and scroll");
+  const scrolled = await read();
+  // Rows drawn for the first time after the scroll may be taller, so the view can move by their extra height only.
+  expect(scrolled.scrollTop).toBeGreaterThanOrEqual(8999);
+  expect(scrolled.scrollTop).toBeLessThan(9200);
+  expect(scrolled.first[1]).toBeLessThan(1);
+  expect(scrolled.last).toBeGreaterThan(scrolled.height - 80);
 });
 
 for (const viewport of [{ width: 412, height: 800 }, { width: 800, height: 360 }]) test(`J3DataTable Load more keeps its place when the new rows start windowing (${viewport.width} by ${viewport.height})`, verification({

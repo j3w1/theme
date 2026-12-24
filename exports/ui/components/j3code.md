@@ -113,7 +113,7 @@ Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in
 
 ## Keyboard
 
-In block mode, Tab moves through the active header tab (when tabs are provided; ArrowLeft, ArrowRight, Home and End switch tabs with roving tabindex), the header action buttons (wrap, expand/collapse or fullscreen, and copy), the scrolling viewport when lines overflow (or the tabbed pre panel itself with tabindex 0 and an inset 3 px focus ring when tabbed source does not overflow), and the footer fold button on blocks over 20 lines. Inside the header strip, tabs and icon buttons draw a 1 px solid v5 focus ring 3 px inside their edge; Escape closes the fullscreen dialog and restores focus to the fullscreen toggle. In inline mode, a copyable chip is one tab stop (Enter and Space copy it; a mouse click never shows a focus ring) drawing a 1 px solid v5 focus ring 2 px outside its edge.
+In block mode, Tab moves through the active header tab (when tabs are provided; ArrowLeft, ArrowRight, Home and End switch tabs with roving tabindex), the header action buttons (wrap, expand/collapse or fullscreen, and copy), the scrolling viewport when lines overflow (or the tabbed pre panel itself with tabindex 0 and an inset 3 px focus ring when tabbed source does not overflow), and the footer fold button on blocks over 20 lines. Inside the header strip, tabs and icon buttons draw a 1 px solid v5 focus ring 3 px inside their edge; Escape closes the fullscreen dialog, before any dialog, drawer or popover around the block, and restores focus to the fullscreen toggle. In inline mode, a copyable chip is one tab stop (Enter and Space copy it; a mouse click never shows a focus ring) drawing a 1 px solid v5 focus ring 2 px outside its edge.
 
 ## Accessibility
 

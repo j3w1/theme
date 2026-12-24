@@ -1,0 +1,4 @@
+{
+  "state": "static",
+  "selector": "#example [data-j3-cmp=\"J3Card\"]:nth-child(1)"
+}

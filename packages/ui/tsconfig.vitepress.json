@@ -1,0 +1,6 @@
+{
+  // VitePress' types add $frontmatter and $params to every Vue component, so its entry is checked apart from the kit.
+  "extends": "./tsconfig.json",
+  "include": ["src/docs/*.ts", "src/docs/*.vue", "tests/docs-vitepress*.test.ts"],
+  "exclude": []
+}

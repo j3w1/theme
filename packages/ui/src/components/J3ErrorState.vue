@@ -121,9 +121,7 @@ const onRetry = () => {
             :aria-expanded="detailsOpen"
             :aria-controls="detailsId"
             @click="detailsOpen = !detailsOpen"
-          >
-            <i class="j3-error-state-triangle" aria-hidden="true" />{{ detailsOpen ? "Hide details" : "Show details" }}
-          </J3Button>
+          ><i class="j3-error-state-triangle" aria-hidden="true" />{{ detailsOpen ? "Hide details" : "Show details" }}</J3Button>
         </div>
       </div>
       <J3Button

@@ -12,7 +12,7 @@ const columns: J3TableColumn[] = [
 <template>
   <StateGrid :min="310">
     <div class="docs-state-unit">
-      <small>Selected row (checked, #0d0707 lift)</small>
+      <small>Selected row (checked, lift)</small>
       <div class="docs-state-render">
         <J3Table class="hug" label="Selected rows" :columns="columns" :rows="[{ id: 'R14', label: 'Red labels', count: 18 }]" :selected="['R14']">
           <template #cell="{ column, value }">

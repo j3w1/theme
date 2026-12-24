@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import Example from "../J3ActivityRow.vue";
+import { J3ActivityRow } from "@j3w1/ui";
 </script>
 
 <template>
-  <Example data-j3-component="J3ActivityRow" data-j3-state="rest" />
+  <J3ActivityRow title="Packing list" meta="Last sync" time="14:25" state="working" />
 </template>

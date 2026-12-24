@@ -25,6 +25,7 @@ import { J3Provider, J3Text } from "@j3w1/ui";
   gap: var(--v5-size-space-8);
   border: 1px solid var(--color-v5-line);
   padding: var(--v5-size-space-10) var(--v5-size-space-12);
+  line-height: 1.6;
 }
 
 .provider-outer {
@@ -35,5 +36,6 @@ import { J3Provider, J3Text } from "@j3w1/ui";
 .provider-inner small {
   color: var(--color-v5-muted);
   font-size: var(--v5-type-font-caption);
+  line-height: calc(16 / 11);
 }
 </style>

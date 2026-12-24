@@ -1,10 +1,11 @@
 import { createApp, h, nextTick } from "vue";
-import UI, { J3Provider, J3Status, J3Table, type J3StatusState, type J3TableColumn, type J3TableRow } from "../../src/index";
+import UI, { J3Button, J3DataTable, J3Provider, J3Status, J3Table, type J3StatusState, type J3TableColumn, type J3TableRow } from "../../src/index";
 import { assertParityProps } from "./parity-guard";
 
 // The kit side of tests/parity/j3table.mjs (Analyst A113 / A114); no spec imports it.
 // Renders J3Table with the ComponentSample.vue #cell J3Status (size="sm") slot for #example .table-sample
 // (static-4 hairlines and zebra-8 zebra stripes) in the measured v1.38 container width.
+// For tests/parity/j3datatable.mjs it renders J3DataTable with the #bulk slot of v1.38's main example (A434).
 export const parityInputs: readonly string[] = [];
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number; scrollWidth?: number; scrollHeight?: number };
@@ -19,10 +20,11 @@ type ParityInput = {
 const input = (window as unknown as { parityInput?: ParityInput }).parityInput;
 
 if (input) {
-  if (input.component !== "J3Table") {
-    throw new Error(`parity-table.ts renders J3Table, not ${input.component}`);
+  if (input.component !== "J3Table" && input.component !== "J3DataTable") {
+    throw new Error(`parity-table.ts renders J3Table and J3DataTable, not ${input.component}`);
   }
-  const props = assertParityProps("J3Table", input.props);
+  const props = assertParityProps(input.component, input.props);
+  const dataTable = input.component === "J3DataTable";
 
   document.getElementById("app")?.setAttribute("hidden", "");
   const target = document.body.appendChild(document.createElement("section"));
@@ -32,7 +34,9 @@ if (input) {
     h("div", { id: "parity-scroller" }, [
       h("div", { id: "parity-content" }, [
         h("div", { id: "parity-at" }, [
-          h(J3Table, props, {
+          dataTable ? h(J3DataTable, props, {
+            bulk: () => [h(J3Button, { variant: "tertiary" }, () => "Show names"), h("small", { role: "status" })],
+          }) : h(J3Table, props, {
             cell: ({ column, row, value }: { column: J3TableColumn; row: J3TableRow; value: unknown }) => {
               const key = typeof column === "string" ? column : column.key;
               if (key === "state") {

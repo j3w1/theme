@@ -13,7 +13,7 @@ import StateGrid from "../parts/StateGrid.vue";
       </div>
     </div>
     <div class="docs-state-unit">
-      <small>Hover (#f4eeee)</small>
+      <small>Hover</small>
       <div class="docs-state-render docs-state-render--hug docs-state-render--hover"><J3Link href="../../tokens/" label="Tokens reference" /></div>
     </div>
     <div class="docs-state-unit">

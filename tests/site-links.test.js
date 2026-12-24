@@ -369,36 +369,36 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
   assert.equal(resolveLegacyHash("/theme/", "#d-identity", "?q=1", routeIndex)?.url, "/theme/introduction/?q=1");
   assert.equal(resolveLegacyHash("/theme/", "#d-foundations", "", routeIndex)?.url, "/theme/colour/");
   assert.equal(resolveLegacyHash("/theme/", "#d-accessibility", "", routeIndex)?.url, "/theme/checklist/");
-  assert.equal(resolveLegacyHash("/theme/", "#d-decisions", "", routeIndex)?.url, "/theme/changelog/#releases");
+  assert.equal(resolveLegacyHash("/theme/", "#d-decisions", "", routeIndex)?.url, "/theme/changelog/#v5-0-0");
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#d-decisions--d-024", "?ref=old", routeIndex)?.url,
-    "/theme/changelog/?ref=old#releases",
+    "/theme/changelog/?ref=old#v5-0-0",
   );
   assert.equal(
     resolveLegacyHash("/theme/changelog/", "#d-decisions--d-024", "", routeIndex)?.url,
-    "/theme/changelog/#releases",
+    "/theme/changelog/#v5-0-0",
   );
   assert.equal(
-    resolveLegacyHash("/theme/changelog/", "#releases", "", routeIndex),
+    resolveLegacyHash("/theme/changelog/", "#v5-0-0", "", routeIndex),
     null,
-    "canonical #releases on /changelog/ must no-op to avoid redirect loops",
+    "canonical #v5-0-0 on /changelog/ must no-op to avoid redirect loops",
   );
   assert.equal(
     resolveLegacyHash("/theme/", "#t-color-text-default", "?profile=default", routeIndex)?.url,
-    "/theme/tokens/?profile=default#token-groups",
+    "/theme/tokens/?profile=default#all-tokens",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#tp-extended-color-text-default", "", routeIndex)?.url,
-    "/theme/tokens/#token-groups",
+    "/theme/tokens/#all-tokens",
   );
   assert.equal(
     resolveLegacyHash("/theme/tokens/", "#t-color-text-default", "", routeIndex)?.url,
-    "/theme/tokens/#token-groups",
+    "/theme/tokens/#all-tokens",
   );
   assert.equal(
-    resolveLegacyHash("/theme/tokens/", "#token-groups", "", routeIndex),
+    resolveLegacyHash("/theme/tokens/", "#all-tokens", "", routeIndex),
     null,
-    "canonical #token-groups on /tokens/ must no-op to avoid redirect loops",
+    "canonical #all-tokens on /tokens/ must no-op to avoid redirect loops",
   );
   assert.equal(resolveLegacyHash("/theme/", "#f-actions", "", routeIndex)?.url, "/theme/components/#cat-actions");
   assert.equal(resolveLegacyHash("/theme/", "#f-display", "", routeIndex)?.url, "/theme/components/#cat-data-display");
@@ -406,15 +406,15 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
   assert.equal(resolveLegacyHash("/theme/", "#s-text-ladder", "", routeIndex)?.url, "/theme/colour/#canvas-and-text");
   assert.equal(
     resolveLegacyHash("/theme/", "#s-selection-focus", "", routeIndex)?.url,
-    "/theme/focus-and-selection/#focus-rings",
+    "/theme/focus-and-selection/#focus-ring",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#s-stress", "?from=old", routeIndex)?.url,
-    "/theme/checklist/?from=old#visual-and-motion",
+    "/theme/checklist/?from=old#gates",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#fx-overflow", "", routeIndex)?.url,
-    "/theme/checklist/#visual-and-motion",
+    "/theme/checklist/#gates",
   );
   assert.equal(
     resolveLegacyHash("/theme/reference/", "#button-states", "?from=hub", routeIndex)?.url,
@@ -451,11 +451,33 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/components/j3button/", "#do-and-dont", "", "/theme/components/j3button/#usage", "usage"],
     ["/theme/components/j3button/", "#button-states", "", "/theme/components/j3button/#states", "states"],
     ["/theme/install/", "#add-the-package", "?pm=pnpm", "/theme/install/?pm=pnpm#install-the-package", "install-the-package"],
+    ["/theme/install/", "#import-styles", "", "/theme/install/#import-the-styles-once", "import-the-styles-once"],
     ["/theme/install/", "#without-vue", "", "/theme/install/#install-the-package", "install-the-package"],
+    ["/theme/use-in-vue/", "#provider-setup", "", "/theme/use-in-vue/#provide-inject", "provide-inject"],
+    ["/theme/use-with-agents/", "#agent-prompt", "", "/theme/use-with-agents/#prompt", "prompt"],
+    ["/theme/use-with-agents/", "#machine-readable-files", "", "/theme/use-with-agents/#agent-files", "agent-files"],
+    ["/theme/build-docs/", "#templates", "", "/theme/build-docs/#getting-started", "getting-started"],
     ["/theme/introduction/", "#principles-at-a-glance", "?x=1", "/theme/introduction/?x=1#principles", "principles"],
     ["/theme/principles/", "#design-principles", "", "/theme/principles/#black-first", "black-first"],
-    ["/theme/type/", "#scale", "", "/theme/type/#type-scale", "type-scale"],
-    ["/theme/type/", "#numbers", "", "/theme/type/#numerals", "numerals"],
+    ["/theme/type/", "#scale", "", "/theme/type/#reading", "reading"],
+    ["/theme/type/", "#type-scale", "", "/theme/type/#reading", "reading"],
+    ["/theme/type/", "#numbers", "", "/theme/type/#values", "values"],
+    ["/theme/type/", "#numerals", "", "/theme/type/#values", "values"],
+    ["/theme/type/", "#fonts", "", "/theme/type/#families", "families"],
+    ["/theme/colour/", "#status-colours", "", "/theme/colour/#statuses", "statuses"],
+    ["/theme/spacing-and-density/", "#scale", "", "/theme/spacing-and-density/#spacing-steps", "spacing-steps"],
+    ["/theme/motion/", "#durations", "", "/theme/motion/#tokens", "tokens"],
+    ["/theme/icons/", "#icon-set", "", "/theme/icons/#the-set", "the-set"],
+    ["/theme/icons/", "#sizing-and-stroke", "", "/theme/icons/#sizes", "sizes"],
+    ["/theme/scrollbar/", "#indicator-behaviour", "", "/theme/scrollbar/#frozen-states", "frozen-states"],
+    ["/theme/scrollbar/", "#scroll-memory", "", "/theme/scrollbar/#state-table", "state-table"],
+    ["/theme/tokens/", "#token-groups", "", "/theme/tokens/#all-tokens", "all-tokens"],
+    ["/theme/checklist/", "#keyboard", "", "/theme/checklist/#gates", "gates"],
+    ["/theme/checklist/", "#visual-and-motion", "", "/theme/checklist/#gates", "gates"],
+    ["/theme/focus-and-selection/", "#focus-rings", "", "/theme/focus-and-selection/#focus-ring", "focus-ring"],
+    ["/theme/focus-and-selection/", "#selection-rules", "", "/theme/focus-and-selection/#selection", "selection"],
+    ["/theme/contrast/", "#contrast-targets", "", "/theme/contrast/#exceptions", "exceptions"],
+    ["/theme/contrast/", "#approved-exceptions", "", "/theme/contrast/#exceptions", "exceptions"],
     ["/theme/components/", "#tools", "?from=bookmark", "/theme/components/?from=bookmark#cat-developer-tools", "cat-developer-tools"],
     ["/theme/components/", "#editors-and-tools", "?from=bookmark", "/theme/components/?from=bookmark#cat-developer-tools", "cat-developer-tools"],
     ["/theme/components/", "#data", "?from=bookmark", "/theme/components/?from=bookmark#cat-data-display", "cat-data-display"],
@@ -491,8 +513,8 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/components/j3button/", "#api"],
     ["/theme/components/j3button/", "#accessibility"],
     ["/theme/components/j3button/", "#unknown"],
-    ["/theme/spacing-and-density/", "#scale"],
-    ["/theme/type/", "#type-scale"],
+    ["/theme/spacing-and-density/", "#spacing-steps"],
+    ["/theme/type/", "#reading"],
     ["/theme/components/", "#cat-data-display"],
     ["/theme/", "#d-not-a-real-doc"],
     ["/theme/components/j3button/", "#constructor"],
@@ -966,21 +988,21 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
   for (const [hash, search, expected] of [
     ["", "?q=1", "/theme/introduction/?q=1"],
     ["#c-button--keyboard-and-accessibility", "?q=1", "/theme/components/j3button/?q=1#accessibility"],
-    ["#d-decisions", "?q=1", "/theme/changelog/?q=1#releases"],
-    ["#d-decisions--d-024", "?q=1", "/theme/changelog/?q=1#releases"],
-    ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#s-stress", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#x-glass", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#for-agents", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
-    ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
+    ["#d-decisions", "?q=1", "/theme/changelog/?q=1#v5-0-0"],
+    ["#d-decisions--d-024", "?q=1", "/theme/changelog/?q=1#v5-0-0"],
+    ["#t-color-text-default", "?q=1", "/theme/tokens/?q=1#all-tokens"],
+    ["#tp-extended-color-text-default", "?q=1", "/theme/tokens/?q=1#all-tokens"],
+    ["#s-stress", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#s-non-examples", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#x-glass", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#gates"],
+    ["#for-agents", "?q=1", "/theme/use-with-agents/?q=1#prompt"],
+    ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#gates"],
     ["#references", "?q=1", "/theme/introduction/?q=1#principles"],
-    ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
-    ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#token-groups"],
-    ["#d-foundations--spacing-and-density-d-009", "?q=1", "/theme/spacing-and-density/?q=1#scale"],
+    ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#prompt"],
+    ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#all-tokens"],
+    ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#all-tokens"],
+    ["#d-foundations--spacing-and-density-d-009", "?q=1", "/theme/spacing-and-density/?q=1#spacing-steps"],
     ["#button-states", "?q=1", "/theme/components/j3button/?q=1#states"],
     ["#i3-window-frame-states", "?q=1", "/theme/components/?q=1#overview"],
   ]) {
@@ -993,14 +1015,14 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     "/theme/introduction/?q=1#custom-anchor",
   );
 
-  // Verify /reference/fixtures/ redirect script translates #s-non-examples and #x-* to /theme/checklist/#visual-and-motion (a4.3)
+  // Verify /reference/fixtures/ redirect script translates #s-non-examples and #x-* to /theme/checklist/#gates (a4.3)
   const fixturesDoc = parse(await fs.readFile(path.join(outDir, "reference/fixtures/index.html"), "utf8"));
   const fixturesScript = extractInlineScripts(fixturesDoc)[0];
   for (const [hash, expected] of [
-    ["#s-non-examples", "/theme/checklist/?from=fixtures#visual-and-motion"],
-    ["#x-glass", "/theme/checklist/?from=fixtures#visual-and-motion"],
-    ["#x-pills", "/theme/checklist/?from=fixtures#visual-and-motion"],
-    ["#fx-fx-long", "/theme/checklist/?from=fixtures#visual-and-motion"],
+    ["#s-non-examples", "/theme/checklist/?from=fixtures#gates"],
+    ["#x-glass", "/theme/checklist/?from=fixtures#gates"],
+    ["#x-pills", "/theme/checklist/?from=fixtures#gates"],
+    ["#fx-fx-long", "/theme/checklist/?from=fixtures#gates"],
   ]) {
     const out = runRedirectScript(fixturesScript, {
       pathname: "/theme/reference/fixtures/",
@@ -1011,7 +1033,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     assertFragmentExists(out, `reference/fixtures/index.html ${hash}`);
   }
 
-  // Verify /reference/contrast/#contrast-report redirects to /theme/contrast/#contrast-targets (a5.3)
+  // Verify /reference/contrast/#contrast-report redirects to /theme/contrast/#pairs (a5.3)
   const contrastDoc = parse(await fs.readFile(path.join(outDir, "reference/contrast/index.html"), "utf8"));
   const contrastScript = extractInlineScripts(contrastDoc)[0];
   const contrastOut = runRedirectScript(contrastScript, {
@@ -1019,7 +1041,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     search: "?from=summary",
     hash: "#contrast-report",
   });
-  assert.equal(contrastOut, "/theme/contrast/?from=summary#contrast-targets");
+  assert.equal(contrastOut, "/theme/contrast/?from=summary#pairs");
   assertFragmentExists(contrastOut, "reference/contrast/index.html #contrast-report");
 
   // Crawl EVERY historical published anchor from tests/fixtures/reference-anchors.txt + retired figma-bridge & TOC anchors (a4.2, a4.3, a5.3)
@@ -1163,8 +1185,10 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
 
   // Layout.vue must remain token-styled (no literal colours, no 81.25%) and gate hash translation on 404 pages
   const layoutText = await readText("site/.vitepress/theme/Layout.vue");
-  assert.doesNotMatch(layoutText, LITERAL_COLOR_RE, "Layout.vue must not contain literal colours");
-  assert.doesNotMatch(layoutText, /81\.25%/, "Layout.vue must not set 81.25% root font-size");
+  for (const text of [layoutText, await readText("packages/ui/src/docs/VitePressLayout.vue")]) {
+    assert.doesNotMatch(text, LITERAL_COLOR_RE, "Layout.vue must not contain literal colours");
+    assert.doesNotMatch(text, /81\.25%/, "Layout.vue must not set 81.25% root font-size");
+  }
   assert.match(
     layoutText,
     /if\s*\(\s*page\.value\.isNotFound\s*\)\s*return/,

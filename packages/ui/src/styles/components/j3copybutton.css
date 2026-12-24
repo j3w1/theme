@@ -38,6 +38,10 @@
       border: 0;
       border-color: var(--color-v5-active);
     }
+    /* In a row the icon rests in the row's colour, but under the pointer it is bright, as it is alone. */
+    .j3-copy-button.j3-copy-button--icon:not(.j3-copy-button--result) > .j3-button[data-j3-in-row]:hover:not(:disabled) {
+      color: var(--color-v5-bright);
+    }
     .j3-copy-button.j3-copy-button--result > .j3-button:hover:not(:disabled) { color: var(--_copy-result); }
   }
 

@@ -39,12 +39,6 @@ export interface DocsPageActionsModel {
   playgroundHref?: string;
 }
 
-export interface DocsVersionOption {
-  id: string;
-  label: string;
-  href: string;
-}
-
 export interface DocsChromeModel {
   routeId: string;
   kind: string;
@@ -55,7 +49,6 @@ export interface DocsChromeModel {
   outline: DocsOutlineItem[];
   pager: DocsPager;
   actions: DocsPageActionsModel;
-  versions: DocsVersionOption[];
   updated: string | null;
 }
 
@@ -116,11 +109,18 @@ export interface ComponentPageModel {
   sections: readonly DocsSectionRef[];
 }
 
+export interface DocPageTable {
+  label: string;
+  columns: string[];
+  rows: string[][];
+}
+
 export interface DocPageSection {
   id: string;
   title: string;
   paragraphs: string[];
   bullets: string[];
+  tables: DocPageTable[];
   links: DocsIconLink[];
 }
 

@@ -157,9 +157,7 @@ function onRowKeydown(event: KeyboardEvent, index: number): void {
           :selectable="false"
           :aria-pressed="tableView"
           @click="tableView = !tableView"
-        >
-          {{ tableView ? "View as chart" : "View as table" }}
-        </J3Button>
+        >{{ tableView ? "View as chart" : "View as table" }}</J3Button>
       </div>
       <div v-if="mixedCurrencies" class="j3-allocation-split-head">
         <span role="img" aria-label="Mixed currencies">—</span>

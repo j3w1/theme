@@ -294,9 +294,7 @@ defineExpose<J3AmountFieldMethods>({
         :disabled="locked || !usableLimit"
         :selectable="selectable"
         @click="onPickAmount(limit)"
-      >
-        Max {{ formatGrouped(limit) }}
-      </J3Button>
+      >Max {{ formatGrouped(limit) }}</J3Button>
     </div>
     <div :class="['j3-amount-field-box', { 'j3-amount-field-box--focused': focused }]">
       <span class="j3-amount-field-sym" aria-hidden="true">{{ symbols[0] }}</span>
@@ -351,9 +349,7 @@ defineExpose<J3AmountFieldMethods>({
         :disabled="locked"
         :selectable="selectable"
         @click="onPickAmount(val)"
-      >
-        {{ formatChipLabel(val) }}
-      </J3Button>
+      >{{ formatChipLabel(val) }}</J3Button>
     </div>
     <small v-if="errText" :id="wiring.errorId" class="j3-amount-field-err" role="alert">
       <span aria-hidden="true">✕ </span>{{ errText }}

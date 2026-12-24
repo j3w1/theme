@@ -301,3 +301,57 @@ test("selected code keeps its syntax colours, and comments and brackets turn the
     }
   }
 });
+
+for (const outer of ["dialog", "drawer", "popover"]) {
+  test(`Escape leaves J3Code's full screen before it closes the ${outer} around it`, verification({
+    component: "j3code",
+    category: "keyboard",
+    states: ["fullscreen"],
+    variants: [outer],
+    note: "Chromium: the first Escape closes only the full screen and returns focus to its button; the second closes the window around it.",
+  }), async ({ page }) => {
+    await page.goto("/tests/browser/harness.html");
+    await page.evaluate(() => import("/tests/browser/code-layers.ts").then(() => undefined));
+    await page.getByRole("button", { name: `Open ${outer}` }).click();
+    const block = page.locator(`div#code-${outer}`);
+    const button = block.locator(".j3-code-screen");
+    await button.click();
+    const full = page.locator(`dialog#code-${outer}[open]`);
+    await expect(full.locator(".j3-code-screen")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(full).toHaveCount(0);
+    await expect(block).toBeVisible();
+    await expect(button).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(block).toBeHidden();
+  });
+}
+
+test("Tab goes round in J3Code's full screen inside a dialog", verification({
+  component: "j3code",
+  category: "keyboard",
+  states: ["fullscreen"],
+  variants: ["dialog"],
+  note: "Chromium: J3Code is the last thing in the dialog; Tab leaves the last control of the full screen and comes back to it, and never reaches the dialog behind.",
+}), async ({ page }) => {
+  await page.goto("/tests/browser/harness.html");
+  await page.evaluate(() => import("/tests/browser/code-layers.ts").then(() => undefined));
+  await page.getByRole("button", { name: "Open dialog" }).click();
+  await page.locator("div#code-dialog .j3-code-screen").click();
+  const full = page.locator("dialog#code-dialog[open]");
+  const screen = full.locator(".j3-code-screen");
+  await expect(screen).toBeFocused();
+  let left = false;
+  let back = false;
+  for (let press = 0; press < 10 && !back; press += 1) {
+    await page.keyboard.press("Tab");
+    const where = await screen.evaluate(el => {
+      const active = document.activeElement;
+      return active === el ? "screen" : active === document.body || el.closest("dialog").contains(active) ? "inside" : "outside";
+    });
+    expect(where).not.toBe("outside");
+    if (where === "inside") left = true;
+    back = left && where === "screen";
+  }
+  expect(back).toBe(true);
+});
