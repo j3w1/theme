@@ -137,7 +137,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Remove the action from the tab order. Explain the prerequisite nearby. |
 | `loading` | `boolean` | No | `false` | Keep the label width, set aria-busy and suppress clicks. |
 | `icon` | `string` | No | — | Place a named icon before the label. The #icon slot takes priority. |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -790,7 +790,7 @@ Import from `@j3w1/ui`.
 | `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | — |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props |
 | --- | --- |
