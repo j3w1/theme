@@ -219,9 +219,10 @@ createApp({
             empty: () => h("div", { id: "ml-own-empty", style: "height: 40px" }, "Start the thread below."),
           }),
         ]),
-        ...[["wide", "480px", "ltr"], ["narrow", "280px", "ltr"], ["tight", "200px", "ltr"], ["rtl", "480px", "rtl"]].map(([column, width, dir]) =>
+        ...([["wide", "480px", "ltr", {}], ["narrow", "280px", "ltr", {}], ["rtl", "480px", "rtl", {}],
+          ["tight", "200px", "ltr", {}], ["tightrtl", "200px", "rtl", {}], ["group", "200px", "ltr", { group: "general" }], ["forward", "200px", "ltr", { forward: true }]] as const).map(([column, width, dir, extra]) =>
           h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
-            h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17" }))))),
+            h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17", ...extra }))))),
         h("div", { style: "width: 200px; max-width: 100%" }, [
           h(J3MessageBubble, { id: "mb-tight-failed", images: [pictures[160]], alt: "Label", own: true, state: "failed", time: "09:17", error: "Offline" }),
           h(J3MessageBubble, { id: "mb-tight-edited", images: [pictures[160]], alt: "Label", own: true, state: "edited", time: "09:17" }),
