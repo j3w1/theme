@@ -741,6 +741,8 @@ export async function measurePageLandmarks(page, rootSelector, families, remaini
       ({ rootSelector: sel, headingSelector, properties, families: fontFamilies }) => {
         const root = document.querySelector(sel);
         if (!root) return { found: false, values: {}, rects: {}, sectionCount: 0, sectionKeys: [] };
+        // The pictures start at the top of the page, so the places are read there too: v1.38 opens its Playground scrolled down.
+        for (let node = root; node; node = node.parentElement) node.scrollTop = 0;
 
         const recordNode = (name, node, values, rects) => {
           const style = getComputedStyle(node);
