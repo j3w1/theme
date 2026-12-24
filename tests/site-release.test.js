@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import fs from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { parse as parseYaml } from "yaml";
+import { assembleSites, currentRelease, packSite, siteAsset } from "../scripts/ci/site-release.mjs";
+import { SITE_URL } from "../site/lib/routes.mjs";
+import { checkSiteOutput } from "../site/lib/site-output.mjs";
+
+const page = (body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head><body><main id="main">${body}</main></body></html>`;
+
+async function scratch(t) {
+  const dir = await fs.mkdtemp(path.join(tmpdir(), "site-release-test-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+async function site(dir, { body = "", js = "", marker = true } = {}) {
+  await fs.mkdir(path.join(dir, "components"), { recursive: true });
+  await fs.mkdir(path.join(dir, "assets"), { recursive: true });
+  await fs.writeFile(path.join(dir, "index.html"), page(`<a href="/theme/components/">Components</a>${body}`));
+  await fs.writeFile(path.join(dir, "components/index.html"), page('<a href="/theme/">Home</a>'));
+  await fs.writeFile(path.join(dir, "assets/app.js"), js);
+  if (marker) await fs.writeFile(path.join(dir, ".nojekyll"), "");
+  return dir;
+}
+
+test("site-output passes listed hosts, page routes and code text, and names each fault by its rule", async (t) => {
+  const root = await scratch(t);
+  const good = await site(path.join(root, "good"), {
+    body: '<a href="https://github.com/j3w1/theme">GitHub</a><a href="https://j3w1.github.io/theme/">Site</a><code>https://unpkg.com/x</code>',
+    js: 'const a = "/theme/assets/x.js", b = "/components/", c = JSON.parse("{\\"p\\":\\"/components/\\"}"), d = `/__VP_BASE__/`, e = `/index`;',
+  });
+  assert.deepEqual((await checkSiteOutput(good)).errors, []);
+
+  const faults = [
+    ["outside-host", { body: '<a href="https://example.com/">x</a>' }],
+    ["outside-host", { body: '<img srcset="/theme/a.png 1x, //cdn.example.com/b.png 2x" alt="">' }],
+    ["outside-host", { body: `<a href="${new URL("/other/", SITE_URL)}">x</a>` }],
+    ["data-link", { body: '<a href="data:text/plain,x">x</a>' }],
+    ["repeated-id", { body: '<p id="main">x</p>' }],
+    ["script-path", { js: 'fetch("/assets/app.js")' }],
+    ["script-path", { js: 'fetch("/themes/app.js")' }],
+    ["script-path", { js: 'go("/no-such-page/")' }],
+    ["nojekyll", { marker: false }],
+  ];
+  for (const [index, [rule, options]] of faults.entries()) {
+    const { ok, errors } = await checkSiteOutput(await site(path.join(root, `bad-${index}`), options));
+    assert.equal(ok, false);
+    assert.deepEqual(errors.map((error) => error.rule), [rule], JSON.stringify(options));
+  }
+  const missing = await checkSiteOutput(path.join(root, "none"));
+  assert.ok(missing.errors.some((error) => error.rule === "missing-dist"));
+});
+
+test("the newest stable release is at the root; a prerelease only when nothing is stable", () => {
+  assert.equal(currentRelease(["5.0.0", "5.10.0", "5.9.0", "6.0.0-rc.1"]), "5.10.0");
+  assert.equal(currentRelease(["5.0.0-alpha.0", "5.0.0-rc.1"]), "5.0.0-rc.1");
+});
+
+test("packed sites of several releases assemble into one site that keeps each version and .nojekyll", async (t) => {
+  const root = await scratch(t);
+  const sites = path.join(root, "sites");
+  await fs.mkdir(sites);
+  for (const version of ["5.0.0", "5.1.0"]) {
+    const dist = await site(path.join(root, version), { body: `<p>Release ${version}</p>` });
+    const dir = path.join(root, `pkg-${version}`);
+    await fs.mkdir(dir);
+    await fs.writeFile(path.join(dir, "release.json"), JSON.stringify({ version }));
+    const file = packSite({ dist, dir });
+    assert.equal(path.basename(file), siteAsset(version));
+    const bytes = readFileSync(file);
+    await fs.utimes(path.join(dist, "index.html"), new Date(0), new Date(0));
+    assert.ok(readFileSync(packSite({ dist, dir })).equals(bytes), "packing again gives the same bytes");
+    await fs.copyFile(file, path.join(sites, siteAsset(version)));
+  }
+  const out = path.join(root, "out");
+  assert.deepEqual(await assembleSites({ sites, out }), { currentVersion: "5.1.0", versions: ["5.1.0", "5.0.0"] });
+  assert.match(readFileSync(path.join(out, "index.html"), "utf8"), /Release 5\.1\.0/);
+  for (const version of ["5.0.0", "5.1.0"]) {
+    assert.ok(readFileSync(path.join(out, `v/${version}/index.html`), "utf8").includes(`Release ${version}`));
+  }
+  assert.ok(existsSync(path.join(out, ".nojekyll")));
+  assert.equal(JSON.parse(readFileSync(path.join(out, "versions.json"), "utf8")).current, "5.1.0");
+
+  await assert.rejects(assembleSites({ sites: path.join(root, "5.0.0"), out: path.join(root, "out2") }), /No site-<version>/);
+});
+
+test("a release tag deploys the checked site after the package, and nothing else can deploy", () => {
+  const { jobs } = parseYaml(readFileSync(".github/workflows/ci.yml", "utf8"));
+  const { deploy, release } = jobs;
+  const dryRun = jobs["release-dry-run"];
+  assert.deepEqual(deploy.needs, ["release"]);
+  assert.match(deploy.if, /github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/v'\) && needs\.release\.result == 'success' && vars\.NPM_PUBLISH_DRY_RUN != 'true'/);
+  assert.deepEqual(deploy.permissions, { contents: "read", pages: "write", "id-token": "write" });
+  assert.equal(deploy.environment.name, "github-pages");
+  assert.equal(deploy.concurrency["cancel-in-progress"], false);
+  const upload = deploy.steps.find((step) => step.uses?.startsWith("actions/upload-pages-artifact@"));
+  assert.equal(upload.with["include-hidden-files"], true, "the upload drops .nojekyll otherwise");
+  assert.ok(!deploy.steps.some((step) => step.run?.includes("site:build")), "the deploy job never builds another site");
+
+  // One build: checked and packed on every run, then the same file goes to the release and from there to the site.
+  const build = dryRun.steps.find((step) => step.run?.includes("site:build")).run;
+  assert.ok(build.indexOf("site-check.mjs") > build.indexOf("site:build"));
+  assert.ok(build.indexOf("--pack") > build.indexOf("site-check.mjs"));
+  const uploaded = dryRun.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@")).with.name;
+  assert.ok(release.steps.some((step) => step.uses?.startsWith("actions/download-artifact@") && step.with.name === uploaded));
+  assert.match(release.steps.find((step) => step.run?.includes("gh release create")).run, /site-\*\.tar\.gz/);
+
+  for (const [name, job] of Object.entries(jobs)) {
+    const deploys = job.permissions?.pages === "write" || job.steps?.some((step) => step.uses?.startsWith("actions/deploy-pages@"));
+    assert.equal(Boolean(deploys), name === "deploy", name);
+  }
+});
