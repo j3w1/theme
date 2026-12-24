@@ -969,7 +969,7 @@ function scanMarkdownWithInheritedD1(
   rules,
   { inheritedByComponent, mdRenderer, errors, inheritedD1Warnings },
 ) {
-  // Removal trigger: scrub ui-metadata.mjs and bump theme.json to 5.0.0 at Job F (Job F release gate fails while inheritedD1Warnings.length > 0).
+  // Listed apart so the report names the source; scripts/site-check.mjs fails while there is one.
   const lines = text.replaceAll("\r\n", "\n").split("\n");
   const componentMatch = /^components\/(j3[a-z0-9]+)\.md$/.exec(relFile);
   const isLlmsFull = relFile === "llms-full.txt";
@@ -1477,7 +1477,7 @@ export async function checkDocsLint(distDir = DEFAULT_DIST_DIR, options = {}) {
   const resolvedDist = path.resolve(distDir);
   const themeDirs = options.themeDir ? [path.resolve(options.themeDir)] : THEME_DIRS;
   const errors = [];
-  // Removal trigger: scrub ui-metadata.mjs and bump theme.json to 5.0.0 at Job F (Job F release gate fails while inheritedD1Warnings.length > 0).
+  // Listed apart so the report names the source; scripts/site-check.mjs fails while there is one.
   const inheritedD1Warnings = [];
 
   let distWalk;
