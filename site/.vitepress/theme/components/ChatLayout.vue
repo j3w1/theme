@@ -367,7 +367,7 @@ function send(text: string) {
   background: var(--color-v5-track);
   color: var(--color-v5-bright);
   font-size: var(--v5-type-font-panel);
-  line-height: 1.6;
+  line-height: var(--v5-type-leading-reading);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
