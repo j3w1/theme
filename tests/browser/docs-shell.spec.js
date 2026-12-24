@@ -967,8 +967,9 @@ test(
     const last = rows.last().locator(".docs-token-name");
     const name = (await last.textContent()).trim();
     const before = rows.nth(served - 2);
-    await before.locator(".docs-token-name").focus();
-    await before.getByRole("button", { name: /^Copy / }).focus();
+    const beforeName = before.locator(".docs-token-name");
+    await beforeName.focus();
+    await before.getByRole("button", { name: `Copy ${(await beforeName.textContent()).trim()}`, exact: true }).focus();
     await page.keyboard.press("Tab");
     await expect(last).toBeFocused();
     await expect(page.getByRole("dialog", { name: `Token ${name}` })).toBeVisible();

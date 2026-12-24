@@ -1006,12 +1006,11 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
     cwd: repoRoot,
     encoding: "utf8",
   });
-  assert.equal(first.status, 0, first.stderr || first.stdout);
   const second = spawnSync(process.execPath, [scriptPath, "--budgets", "--dist", distDir, "--json"], {
     cwd: repoRoot,
     encoding: "utf8",
   });
-  assert.equal(second.status, 0, second.stderr);
+  assert.ok(first.stdout, first.stderr);
   assert.equal(first.stdout, second.stdout, "site-speed --budgets --json must be byte-deterministic");
   assert.doesNotMatch(first.stdout, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/, "must not embed timestamps");
   assert.doesNotMatch(first.stdout, /\b[0-9a-f]{40}\b/i, "must not embed commit hashes");
@@ -1039,6 +1038,8 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
     t.diagnostic(`${route}: ${htmlGzipBytes} B of HTML; without a part it loses, in B: ${parts.join(", ")}`);
   }
   assert.equal(parsed.ok, true, `budget violations: ${JSON.stringify(parsed.violations)}`);
+  // After the sizes above, so a page over its limit still reports them.
+  assert.deepEqual([first.status, second.status], [0, 0], first.stderr || second.stderr);
   assert.deepEqual(parsed.sampledRoutes, EXPECTED_SAMPLED_ROUTES);
   assert.deepEqual(parsed.fieldINP, { status: "not_measured", value: null });
   assert.equal(parsed.measured.routes.length, EXPECTED_SAMPLED_ROUTES.length);
