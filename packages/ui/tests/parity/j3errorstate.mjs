@@ -2,10 +2,12 @@
 // Inventory C3 row 35 lists two states in the States card: Block (details closed) and Inline one-line.
 // Analyst A35 / decision 287: non-inline J3ErrorState is centred both ways with 32 ch measure (v1.38 html:4491
 // targeted .j3-error:not(.inline) while the docs demo rendered .j3-notice.error); all 100 Block captures are pinned
-// under A35 below. Inline one-line passes 89/100 at 0 changed px and 11/100 fractional-DPR captures (5 at dpr1.25-s1,
-// 5 at dpr1.5-s1.15, 1 at w1024-dpr1.25-s2) as A48 raster-only with equal values and rects (re-verified on v5 c0d93c88).
+// under A35 below; 70 of their pictures were recut under A458, because J3Button's label sits as in v1.38 since A78
+// (7cab94fc). Inline one-line passes 99/100 at 0 changed px; w1024-dpr1.25-s2 is A48 raster-only with equal values and
+// rects (hosted run 51594383284).
 const A35 = "Analyst A35 / decision 287: non-inline J3ErrorState is centred both ways (32 ch measure); v1.38 html:4491 missed .j3-notice.error";
 const A35_CAUSE = "Non-inline J3ErrorState is centred both ways with a 32 ch measure per decision 287; v1.38's .j3-error selector missed its own .j3-notice.error demo.";
+const A35_PIXELS_CAUSE = "A35.2 (decision 287: centred); the content of its buttons sits as in v1.38 since A78";
 const unit = n => `#states .state-unit:nth-child(${n}) > .state-render > .j3-notice.error`;
 const kit = "#parity-errorstate";
 
@@ -49,7 +51,7 @@ export default {
     {
       id: "a35-block-pixels",
       ruling: A35,
-      cause: A35_CAUSE,
+      cause: A35_PIXELS_CAUSE,
       removalTrigger: "permanent",
       state: "block",
       pixels: {
