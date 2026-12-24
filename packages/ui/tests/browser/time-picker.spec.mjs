@@ -157,6 +157,13 @@ test(
     // Filter input takes focus automatically on open, accepts jump query "10p" -> ArrowDown -> ArrowUp -> ArrowDown -> Enter.
     const filter = root.locator("#tp-rest input.j3-time-filter");
     await expect(filter).toBeFocused();
+    // The first arrow moves from the selected 14:15, not from the start of the list.
+    const highlighted = root.locator("#tp-rest .j3-time-opt--hi .j3-time-opt-label");
+    await expect(highlighted).toHaveCount(0);
+    await page.keyboard.press("ArrowDown");
+    await expect(highlighted).toHaveText("14:30");
+    await page.keyboard.press("ArrowUp");
+    await expect(highlighted).toHaveText("14:15");
     await filter.fill("10p");
     await expect(root.locator('#tp-rest [role="option"]')).toHaveCount(2);
     await page.keyboard.press("ArrowDown");
@@ -173,6 +180,9 @@ test(
     await page.keyboard.press("Space");
     await expect(panel).toBeVisible();
     await expect(filter).toBeFocused();
+    await expect(highlighted).toHaveCount(0);
+    await page.keyboard.press("ArrowUp");
+    await expect(highlighted).toHaveText("22:00");
     const firstOpt = root.locator('#tp-rest [role="option"]').first();
     const lastOpt = root.locator('#tp-rest [role="option"]').last();
     let landedOnOption = false;
