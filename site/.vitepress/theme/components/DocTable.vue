@@ -136,6 +136,10 @@ const cellClass = (column: string, index: number) => ({
     padding-block: var(--v5-size-space-6);
     white-space: normal;
   }
+
+  .is-stacked td + td {
+    margin-top: var(--v5-size-space-4);
+  }
 }
 
 .docs-column-set {

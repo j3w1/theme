@@ -7,6 +7,7 @@ import { matchesAll, searchWords } from "../search";
 import { data } from "./components.data";
 import ComponentReference from "../components/ComponentReference.vue";
 import LateBlock from "../components/LateBlock.vue";
+import { vTrimIcons } from "../trim-icons";
 
 /* Every component in the order of the sidebar, with a filter, then the example galleries, any
    component's API, the kit's tokens and the rules every component follows. */
@@ -77,7 +78,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
       <h2>{{ section("live-specimens")?.title }}</h2>
       <p v-for="paragraph in section('live-specimens')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
       <div class="docs-specimens" :data-docs-late="drawn ? undefined : ''">
-        <a v-for="link in section('live-specimens')?.links" :key="link.id" class="docs-specimen" :href="link.href">
+        <a v-for="link in section('live-specimens')?.links" :key="link.id" v-trim-icons class="docs-specimen" :href="link.href">
           <template v-if="link.icon"><J3Icon v-if="drawn" :name="link.icon" /><i v-else /></template>{{ link.label }}<J3Icon v-if="drawn" name="arrow" /><i v-else />
         </a>
       </div>

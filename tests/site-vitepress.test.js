@@ -92,6 +92,8 @@ test("Astro entry points are retired and VitePress scaffold scripts are configur
     "site/.vitepress/theme/index.ts",
     "site/.vitepress/theme/Layout.vue",
     "site/.vitepress/theme/docs-chrome.css",
+    "packages/ui/src/docs/VitePressLayout.vue",
+    "packages/ui/src/docs/vitepress.css",
     "site/lib/routes.mjs",
     "site/pages/[route].md",
     "site/pages/[route].paths.mjs",
@@ -108,7 +110,7 @@ test("VitePress docs layout uses tokens only and never sets :root font-size 81.2
   assert.match(configText, /cacheDir:\s*["']\.\.\/\.cache\/vitepress["']/, "VitePress cacheDir must target root .cache/vitepress");
 
   assert.equal(await exists("site/.vitepress/theme/placeholder.css"), false);
-  for (const file of ["site/.vitepress/theme/Layout.vue", "site/.vitepress/theme/docs-chrome.css"]) {
+  for (const file of ["site/.vitepress/theme/Layout.vue", "site/.vitepress/theme/docs-chrome.css", "packages/ui/src/docs/VitePressLayout.vue", "packages/ui/src/docs/vitepress.css"]) {
     const text = await readText(file);
     assert.doesNotMatch(
       text,

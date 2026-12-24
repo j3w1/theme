@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
@@ -34,6 +34,9 @@ const emitPackageStyles = (): Plugin => ({
     mkdirSync(outDir, { recursive: true });
     const baseTokens = readFileSync(path.join(repoRoot, "exports/tokens.css"), "utf8");
     writeFileSync(path.join(outDir, "tokens.css"), `${baseTokens}\n${buildDensityCssFromResolved()}`);
+
+    mkdirSync(path.join(outDir, "docs"), { recursive: true });
+    copyFileSync(path.join(pkgRoot, "src/docs/vitepress.css"), path.join(outDir, "docs/vitepress.css"));
 
     await viteBuild({
       configFile: false,
@@ -130,12 +133,13 @@ export default defineConfig({
         code: path.resolve(pkgRoot, "src/code.ts"),
         documents: path.resolve(pkgRoot, "src/documents.ts"),
         docs: path.resolve(pkgRoot, "src/docs.ts"),
+        "docs/vitepress": path.resolve(pkgRoot, "src/docs/vitepress.ts"),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
-      external: ["vue", /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
+      external: ["vue", "vitepress", /^@j3w1\/ui\/.*\.css$/, /^pdfjs-dist(?:\/|$)/, "shiki", /^shiki\//],
       // Metadata modules define top-level *Metadata objects that read *Defaults.<prop>; without this,
       // Rollup retains dead *Defaults objects and bare property reads in dist/index.js, bloating single-component imports.
       treeshake: { propertyReadSideEffects: false },

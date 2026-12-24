@@ -180,6 +180,8 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const lint = await checkDocsLint(distDir);
   assert.equal(lint.ok, true, `checkDocsLint failed:\n${JSON.stringify(lint.errors, null, 2)}`);
+  const styled = await Promise.all(["site/.vitepress/theme", "packages/ui/src/docs"].map((dir) => fs.readdir(path.join(repoRoot, dir), { recursive: true })));
+  assert.equal(lint.stats.themeFilesScanned, styled.flat().filter((name) => /\.(?:css|vue)$/.test(name)).length, "the lint reads the site's theme and the package's page frame");
   assert.ok(Array.isArray(lint.inheritedD1Warnings), "checkDocsLint must expose inheritedD1Warnings array");
   assert.equal(
     lint.inheritedD1WarningsCount,
@@ -1339,6 +1341,7 @@ test("the built CSS keeps the exact sizes of its sources", async () => {
   const sources = exact(await read([
     ...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))),
     path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css"),
+    path.join(repoRoot, "packages/ui/src/docs/vitepress.css"),
   ]));
   const built = exact(await read(await cssIn(distDir)));
   assert.ok(sources.has(0.9999998125), "the sources hold v1.38's exact sizes");
@@ -1348,7 +1351,7 @@ test("the built CSS keeps the exact sizes of its sources", async () => {
 test("a styled underline carries Safari's prefix in the sources, and the build keeps it", async () => {
   const cssIn = async (dir) => (await fs.readdir(dir, { recursive: true })).filter((name) => name.endsWith(".css")).map((name) => path.join(dir, name));
   const read = async (files) => (await Promise.all(files.map((file) => fs.readFile(file, "utf8")))).join("\n");
-  const source = await read([...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))), path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css")]);
+  const source = await read([...(await cssIn(path.join(repoRoot, "packages/ui/src/styles"))), path.join(repoRoot, "site/.vitepress/theme/docs-chrome.css"), path.join(repoRoot, "packages/ui/src/docs/vitepress.css")]);
   const styled = [...source.matchAll(/(?<!-webkit-)\btext-decoration:\s*([^;}]+)/g)].map(([, value]) => value.trim()).filter((value) => /var\(|wavy|dotted|dashed|double|\d/.test(value));
   assert.ok(styled.length >= 3, "J3CodeEditor marks errors, warnings and notes");
   assert.deepEqual(styled.filter((value) => !source.includes(`-webkit-text-decoration: ${value};\n    text-decoration: ${value};`)), []);

@@ -1,4 +1,4 @@
-/* The docs site's own chrome (site/.vitepress) draws no button: a button's
+/* The docs site's own chrome (site/.vitepress and the package's VitePress theme) draws no button: a button's
    look comes from the @j3w1/ui components, and the chrome takes its spacing
    and type from the v5 tokens. */
 
@@ -7,7 +7,7 @@ import test from "node:test";
 import postcss from "postcss";
 import { listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 
-const source = await listFiles("site/.vitepress", { filter: (f) => /\.(css|vue|ts|mts)$/.test(f) && !/\/(?:cache|dist)\//.test(f) });
+const source = (await Promise.all(["site/.vitepress", "packages/ui/src/docs"].map((dir) => listFiles(dir, { filter: (f) => /\.(css|vue|ts|mts)$/.test(f) && !/\/(?:cache|dist)\//.test(f) })))).flat();
 /* Every chrome stylesheet: the .css files and the <style> blocks of the
    Vue files. */
 const chrome = [];
@@ -73,7 +73,7 @@ const rulesOf = (css) => {
 };
 
 test("no chrome stylesheet declares a button look", () => {
-  assert.ok(chrome.some(([file]) => file.endsWith("/docs-chrome.css")));
+  for (const name of ["/docs-chrome.css", "/docs/vitepress.css"]) assert.ok(chrome.some(([file]) => file.endsWith(name)), name);
   const problems = [];
   for (const [file, css] of chrome) for (const rule of rulesOf(css)) {
     for (const selector of rule.selectors.filter(targetsButton)) {
@@ -182,6 +182,8 @@ const KIT_PARTS = {
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
   ],
   "The page's own table, drawn by the site's table component": [
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: 0.71875rem }`,
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td:first-child) { padding-block: 0 }`,
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { padding-block: 15px }`,
   ],
 };

@@ -30,7 +30,9 @@ test("each VitePress page receives only its own chrome, template model and Markd
 });
 
 test("docs chrome never targets kit component selectors", async () => {
-  assert.deepEqual(findLeakedComponentSelectors(await readText("site/.vitepress/theme/docs-chrome.css")), []);
+  for (const file of ["packages/ui/src/docs/vitepress.css", "site/.vitepress/theme/docs-chrome.css"]) {
+    assert.deepEqual(findLeakedComponentSelectors(await readText(file)), [], file);
+  }
 });
 
 test("each doc page component fills only slots of its own sections and never targets kit selectors", async () => {
