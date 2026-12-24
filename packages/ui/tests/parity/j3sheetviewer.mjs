@@ -393,7 +393,6 @@ export default {
     } },
     { id: "sheet-multi-sheet-workbook-pixels-28", ...SHEET, state: "multi-sheet-workbook", cause: "Copy icons light, not rose (A5): 404 px; the browser draws v1.38's sticky sheet cells at another device position; values and boxes equal (A226): 347 px; 0 px unassigned.", pixels: {
       "w1280-dpr1.5-s1": { v138Size: "1152x561", kitSize: "1152x561", v138Sha256: "d31ca30e887d801076d4cd1bf9d86ff79990fb7b6c2173d2d21d7aa27507fd23", kitSha256: "87e8eb05e9fe3a958519cafcfdc4febd7f4b8d1fee4e89389c4abbb27ac5335a" },
-      "w1440-dpr1.5-s1": { v138Size: "1152x561", kitSize: "1152x561", v138Sha256: "8880fe1acf4bf35ae1037285d7b4f1b80bc746a28d40bf3497602344909b5af6", kitSha256: "b2e12be91f9263758e38904047bd085948787d21b26158dac003f40252da33a0" },
     } },
     { id: "sheet-multi-sheet-workbook-pixels-29", ...SHEET, state: "multi-sheet-workbook", cause: "Copy icons light, not rose (A5): 324 px; the ? label, whose line height is taller than v1.38's (A246): 71 px; the Full screen label, same cause (A246): 566 px; 0 px unassigned.", pixels: {
       "w1280-dpr1.5-s1.15": { v138Size: "1152x608", kitSize: "1152x608", v138Sha256: "c10eeedcbe04ced2f921b7b2c73c2d19c21376e2f54e3a22a87783aa796c6385", kitSha256: "6b0072c03f2efcc01ad3cca6a19e49e579f9c17598416ddc3fc83c43a454ca63" },
