@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parse } from "vue/compiler-sfc";
 import { buildControls, findTag, playgroundPlugin, readAttributes, templateOf, writeProps } from "../site/lib/playground.mjs";
 import { listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 
@@ -71,8 +72,9 @@ test("every shipped example opens its component to the Playground", async () => 
     const source = await readText(file);
     const { component } = await readJson(`exports/ui/contracts/${name.toLowerCase()}.json`);
     const changed = transform(source, `/repo/${file}`);
-    assert.equal(changed?.code.split('v-bind="$playground"').length, 2, name);
-    assert.equal(changed.code.replace(' v-bind="$playground"', ""), source, name);
+    assert.equal(changed?.code.split(':="$playground"').length, 2, name);
+    assert.equal(changed.code.replace(' :="$playground"', ""), source, name);
+    assert.deepEqual(parse(changed.code, { filename: file }).errors, [], name);
     assert.ok(Array.isArray(buildControls(component, source)), name);
   }
   assert.equal(transform(SOURCE, "/repo/packages/ui/examples/gallery/J3Sample.vue"), undefined);
