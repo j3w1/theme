@@ -1086,15 +1086,16 @@ function scrollToEnd(emitEvent: boolean): void {
   }
 }
 
-/** Every day label sticks to the same place, so an earlier one stays under the next: only the last one there shows (A418). */
+/** Every day label sticks to the same place, so the next one moves over it: an earlier label hides from the first touch (A418, A432). */
 function showLastDayLabel(): void {
   if (!viewportEl || !itemsRef.value || viewportEl.clientHeight === 0) return;
   const labels = Array.from(itemsRef.value.children).filter(
     (el) => el.classList.contains("j3-message-list-day") && !el.classList.contains("j3-message-list-day--unread"),
   );
-  const tops = labels.map((el) => el.getBoundingClientRect().top);
+  // The pill, not the label's row: the row has space above the pill.
+  const pills = labels.map((el) => (el.firstElementChild ?? el).getBoundingClientRect());
   labels.forEach((el, i) => {
-    el.classList.toggle("j3-message-list-day--past", i + 1 < tops.length && tops[i + 1] - tops[i] < 1);
+    el.classList.toggle("j3-message-list-day--past", i + 1 < pills.length && pills[i + 1].top < pills[i].bottom);
   });
 }
 

@@ -19,6 +19,7 @@ for (let group = 0; group < GROUPS; group += 1) {
     test.skip(info.project.name !== "desktop", "A font size rule does not depend on this width.");
     test.setTimeout(90_000);
     const left = {};
+    const seen = {};
     for (const name of fixtures.filter((_, index) => index % GROUPS === group)) {
       await page.goto("/tests/browser/harness.html");
       await page.evaluate((file) => import(`/tests/browser/${file}`).then(() => undefined), name);
@@ -26,14 +27,20 @@ for (let group = 0; group < GROUPS; group += 1) {
       const found = await page.evaluate(() => {
         // The first layer has the lowest priority, so only text no rule sizes takes this size.
         document.head.insertAdjacentHTML("afterbegin", "<style>@layer small-text-probe { small { font-size: 77px; } }</style>");
-        return [...document.querySelectorAll("small")]
-          .filter((el) => getComputedStyle(el).fontSize === "77px")
+        const own = [...document.querySelectorAll("small")]
           .map((el) => ({ el, file: el.__vnode?.ctx?.type?.__file ?? "" }))
-          .filter(({ file }) => /\/packages\/ui\/src\//.test(file))
-          .map(({ el, file }) => `${file.split("/").pop()} ${el.className || "(no class)"}`);
+          .filter(({ file }) => /\/packages\/ui\/src\//.test(file));
+        return {
+          files: own.map(({ file }) => file.split("/").pop()),
+          unsized: own.filter(({ el }) => getComputedStyle(el).fontSize === "77px")
+            .map(({ el, file }) => `${file.split("/").pop()} ${el.className || "(no class)"}`),
+        };
       });
-      if (found.length) left[name] = [...new Set(found)];
+      seen[name] = found.files;
+      if (found.unsized.length) left[name] = [...new Set(found.unsized)];
     }
     expect(left).toEqual({});
+    // The sweep does see a component's own small text: the messages have some.
+    if ("chat-messages.ts" in seen) expect(seen["chat-messages.ts"]).toContain("J3MessageBubble.vue");
   });
 }

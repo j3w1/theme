@@ -375,9 +375,9 @@ test("J3MessageList windows 1,000 mixed-height messages with bounded DOM, unread
 test("J3MessageList shows one day label at the top, without a band behind it (A418)", verification({
   component: "j3messagelist",
   category: "rendering",
-  states: ["first-day", "second-day", "back-to-first-day"],
+  states: ["opened", "first-day", "before-touch", "half-over", "second-day", "back-to-first-day"],
   variants: ["plain", "windowed"],
-  note: "Chromium geometry and computed styles at the default desktop size: of the day labels at the top of the list only the last has any opacity, in a short and a windowed list, also after scrolling back; the label row has no background and a message stands beside the label. Real scroll events only, no touch scrolling and no screen reader.",
+  note: "Chromium geometry and computed styles at the default desktop size: of the day labels at the top of the list only the last has any opacity, from the moment its pill touches the earlier one, in a short and a windowed list, as opened and after scrolling back; the label row has no background and a message stands beside the label. Real scroll events only, no touch scrolling and no screen reader.",
 }), async ({ page }) => {
   const root = await fixture(page);
   for (const id of ["ml-days", "ml-days-windowed"]) {
@@ -396,6 +396,17 @@ test("J3MessageList shows one day label at the top, without a band behind it (A4
       };
     });
     const NONE = ["rgba(0, 0, 0, 0)"];
+    // The days that show in the first 60 px, wherever their pills stand.
+    const shown = () => view.evaluate((el) => {
+      const top = el.getBoundingClientRect().top;
+      return [...el.querySelectorAll(".j3-message-list-day")]
+        .filter((label) => { const box = label.firstElementChild.getBoundingClientRect(); return box.top < top + 60 && box.bottom > top; })
+        .filter((label) => getComputedStyle(label).opacity !== "0")
+        .map((label) => label.textContent.trim());
+    });
+
+    // It opens at the newest message.
+    await expect.poll(atTop, id).toMatchObject({ labels: ["Today"], backgrounds: NONE });
 
     await scrollTo(0);
     await expect.poll(atTop, id).toMatchObject({ labels: ["Wednesday, December 9"], backgrounds: NONE });
@@ -415,8 +426,41 @@ test("J3MessageList shows one day label at the top, without a band behind it (A4
 
     await scrollTo(30);
     await expect.poll(atTop, id).toEqual({ labels: ["Wednesday, December 9"], backgrounds: NONE, message: true });
+
+    // A432: the long label hides when the next pill touches it, and returns at the same place.
+    const touch = await view.evaluate((el) => {
+      const pill = (day) => [...el.querySelectorAll(".j3-message-list-day")].find((label) => label.textContent.trim() === day).firstElementChild.getBoundingClientRect();
+      return el.scrollTop + pill("Today").top - pill("Wednesday, December 9").bottom;
+    });
+    const before = Math.floor(touch) - 1;
+    const halfOver = Math.ceil(touch) + 10;
+    for (const top of [before, halfOver, before]) {
+      await scrollTo(top);
+      await expect.poll(shown, `${id} at ${top}`).toEqual(top === before ? ["Wednesday, December 9", "Today"] : ["Today"]);
+    }
   }
 });
+
+for (const hasTouch of [false, true]) {
+  test.describe(hasTouch ? "picture gap, touch" : "picture gap, mouse", () => {
+    test.use({ hasTouch });
+
+    test("Pictures in a message stand 4 px apart, 3 px on touch (A417)", verification({
+      component: "j3messagebubble",
+      category: "appearance",
+      states: ["default"],
+      variants: ["media", hasTouch ? "touch" : "mouse"],
+      note: "Chromium computed gap of the picture grid, with and without touch emulation. No device check.",
+    }), async ({ page }) => {
+      const root = await fixture(page);
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(hasTouch);
+      const gap = hasTouch ? "3px" : "4px";
+      const grid = root.locator("#mb-media .j3-message-bubble-media-grid");
+      await expect(grid).toHaveCSS("row-gap", gap);
+      await expect(grid).toHaveCSS("column-gap", gap);
+    });
+  });
+}
 
 test("J3MessageList without messages shows J3EmptyState, or the empty slot with nothing around it", verification({
   component: "j3messagelist",
