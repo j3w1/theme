@@ -412,13 +412,15 @@ function onFilterKeydown(event: KeyboardEvent, close: () => void): void {
     return;
   }
   if (!opts.length) return;
+  // Before the first arrow nothing is highlighted, so the arrows start from the selected time.
+  const from = hi.value >= 0 ? hi.value : opts.findIndex((opt) => opt.value === normalizedCurVal.value);
   if (event.key === "ArrowDown") {
     event.preventDefault();
-    hi.value = hi.value < 0 || hi.value >= opts.length - 1 ? 0 : hi.value + 1;
+    hi.value = from >= opts.length - 1 ? 0 : from + 1;
     void nextTick(scrollHighlighted);
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
-    hi.value = hi.value <= 0 || hi.value >= opts.length ? opts.length - 1 : hi.value - 1;
+    hi.value = from <= 0 || from >= opts.length ? opts.length - 1 : from - 1;
     void nextTick(scrollHighlighted);
   }
 }
