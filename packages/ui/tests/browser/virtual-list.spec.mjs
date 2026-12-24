@@ -188,18 +188,19 @@ test("a 1 px track frame counts in the given height, 12 px stay free at the end,
 test("plain text starts at the top of its row, not in the middle (A353)", verification({
   component: "j3virtuallist", category: "appearance",
   states: ["windowed-rows"], variants: ["default"],
-  note: "Chromium layout: the text of a 26 px row sits in one line box that starts at the row's top edge, as v1.38 draws it; the text's own box is centred in that line, not in the row.",
+  note: "Chromium layout: with an 18 px line in a 26 px row, the text sits in a line that starts at the row's top edge, as v1.38 draws it. Centred in the row it would sit 4 px lower.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const { rows } = list(root, "long");
   const at = await rows.first().evaluate(el => {
+    el.style.lineHeight = "18px"; // the harness page has no line height of its own
     const range = document.createRange();
     range.selectNodeContents(el);
-    const text = range.getBoundingClientRect(), row = el.getBoundingClientRect(), line = parseFloat(getComputedStyle(el).lineHeight);
-    return { top: text.top - row.top, inLine: (line - text.height) / 2, inRow: (row.height - text.height) / 2 };
+    const text = range.getBoundingClientRect(), row = el.getBoundingClientRect();
+    return { row: row.height, top: text.top - row.top, expected: (18 - text.height) / 2 };
   });
-  expect(at.inRow - at.inLine).toBeGreaterThan(2);
-  expect(Math.abs(at.top - at.inLine)).toBeLessThanOrEqual(1);
+  expect(at.row).toBe(26);
+  expect(Math.abs(at.top - at.expected)).toBeLessThanOrEqual(1);
 });
 
 test("without a height prop the list stays bounded: 240 px by default, or the size its parent or flex column gives it", verification({
