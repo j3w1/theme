@@ -860,7 +860,8 @@ not every extension menu or keyboard/DPI/accessibility variant.
 ### Notification action buttons
 
 Toast action buttons (`Button#VerbButton`) use the 5.0 default-button colours:
-canvas fill, edge border, hover and select states. The native `ContentPresenter` owns `CommonStates`, as documented by the
+canvas fill, edge border, hover and select states; a disabled button keeps the
+canvas fill with a hint label and the disabled-border frame. The native `ContentPresenter` owns `CommonStates`, as documented by the
 Microsoft [Button template](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Button_themeresources.xaml).
 Normal, PointerOver, Pressed and Disabled receive their approved fill, label
 and border roles. Native focus visuals retain their host behavior; no focus

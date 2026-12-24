@@ -26,7 +26,7 @@ static decltype(&CreateFileW) originalCreateFile;
 static std::wstring templatePath;
 static std::atomic<bool> enabled{false};
 static thread_local bool redirecting=false;
-static constexpr COLORREF progressTrack=RGB(66,15,12);
+static constexpr COLORREF progressTrack=RGB(36,20,20);
 static constexpr COLORREF progressFill=RGB(125,19,16);
 static constexpr COLORREF progressBorder=RGB(200,26,26);
 static decltype(&DrawThemeBackground) originalProgressBackground;

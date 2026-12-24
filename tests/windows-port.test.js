@@ -551,7 +551,7 @@ test('Settings resource overrides retain shared brushes and stay isolated from o
  const tokens=await defaultTokens();
  const settings=host.stylers.find(m=>m.id==='windows-11-settings-styler');
  const expected={SystemControlFocusVisualPrimaryBrush:'color.v5.focus',SystemControlFocusVisualSecondaryBrush:'color.v5.canvas',FocusStrokeColorOuterBrush:'color.v5.focus',FocusStrokeColorInnerBrush:'color.v5.canvas',ToolTipBackground:'color.v5.canvas',ToolTipForeground:'color.v5.text',ToolTipBorderBrush:'color.v5.control',ToolTipBackgroundBrush:'color.v5.canvas',ToolTipForegroundBrush:'color.v5.text'};
- Object.assign(expected,{ProgressBarBackground:'color.v5.select',ProgressBarForeground:'color.v5.primary',ProgressBarBorderBrush:'color.v5.control',ToggleSwitchContentForeground:'color.v5.text',ToggleSwitchContentForegroundDisabled:'color.v5.hint',ToggleSwitchHeaderForeground:'color.v5.text',ToggleSwitchHeaderForegroundDisabled:'color.v5.hint',ToggleSwitchKnobStrokeOn:'color.v5.control'});
+ Object.assign(expected,{ProgressBarBackground:'color.v5.track',ProgressBarForeground:'color.v5.primary',ProgressBarBorderBrush:'color.v5.control',ToggleSwitchContentForeground:'color.v5.text',ToggleSwitchContentForegroundDisabled:'color.v5.hint',ToggleSwitchHeaderForeground:'color.v5.text',ToggleSwitchHeaderForegroundDisabled:'color.v5.hint',ToggleSwitchKnobStrokeOn:'color.v5.control'});
  for(const [suffix,off,on] of [['','color.v5.canvas','color.v5.primary'],['PointerOver','color.v5.hover','color.v5.primary-hover'],['Pressed','color.v5.select','color.v5.primary'],['Disabled','color.v5.strip','color.v5.strip']]){
   expected['ToggleSwitchFillOff'+suffix]=off;expected['ToggleSwitchFillOn'+suffix]=on;
   for(const state of ['Off','On']){
@@ -961,7 +961,7 @@ test('toast actions use the secondary palette across native states without chang
   ['Normal','color.v5.canvas','color.v5.bright','color.v5.edge'],
   ['PointerOver','color.v5.hover','color.v5.bright','color.v5.edge'],
   ['Pressed','color.v5.select','color.v5.bright','color.v5.active'],
-  ['Disabled','color.v5.strip','color.v5.hint','color.v5.line'],
+  ['Disabled','color.v5.canvas','color.v5.hint','color.v5.disabled-border'],
  ]){
   for(const [key,role] of [['Background',bg],['Foreground',fg],['BorderBrush',border]])
    assert.ok(presenter.styles.includes(expected(`${key}@${state}`,role)),`${key}@${state}`);
@@ -1946,11 +1946,11 @@ test('composite button resource ladders cover hover exit, split halves and check
   '':['color.v5.canvas','color.v5.text','color.v5.control'],
   PointerOver:['color.v5.hover','color.v5.text','color.v5.active'],
   Pressed:['color.v5.select','color.v5.text','color.v5.active'],
-  Disabled:['color.v5.strip','color.v5.hint','color.v5.line'],
+  Disabled:['color.v5.canvas','color.v5.hint','color.v5.disabled-border'],
   Checked:['color.v5.select','color.v5.heading','color.v5.active'],
   CheckedPointerOver:['color.v5.select','color.v5.heading','color.v5.active'],
   CheckedPressed:['color.v5.select','color.v5.text','color.v5.active'],
-  CheckedDisabled:['color.v5.strip','color.v5.hint','color.v5.line'],
+  CheckedDisabled:['color.v5.canvas','color.v5.hint','color.v5.disabled-border'],
  };
  for(const family of ['SubtleButton','SplitButton'])for(const [state,roles]of Object.entries(ladders)){
   if(family==='SubtleButton'&&state.startsWith('Checked'))continue;
@@ -1964,7 +1964,7 @@ test('composite button resource ladders cover hover exit, split halves and check
   assert.equal(palette.SplitButtonInAppBarUnfocusedPointerOver,'color.v5.select');
   assert.equal(palette.SplitButtonBorderBrushDivider,'color.v5.line');
   assert.equal(palette.SplitButtonBorderBrushCheckedDivider,'color.v5.line');
-  assert.equal(palette.ButtonBackgroundDisabled,'color.v5.strip');
+  assert.equal(palette.ButtonBackgroundDisabled,'color.v5.canvas');
   for(const state of ['','PointerOver','Pressed'])assert.equal(palette['DropDownButtonForegroundSecondary'+state],'color.v5.muted');
   assert.ok(!Object.keys(palette).some(key=>key.startsWith('DropDownButtonBackground')),'dropdown background belongs to the inherited button template');
  }
@@ -2178,7 +2178,7 @@ test('Quick Settings maps its own media, toggle and slider states without changi
   assert.ok(rules(target).includes('CornerRadius=0'));
  }
  const tile=rules('ControlCenter.PaginatedToggleButton > ContentPresenter#ContentPresenter@CommonStates');
- for(const [state,bg,fg]of [['Normal','color.v5.canvas','color.v5.text'],['PointerOver','color.v5.hover','color.v5.text'],['Pressed','color.v5.select','color.v5.text'],['Checked','color.v5.primary','color.v5.bright'],['CheckedPointerOver','color.v5.primary-hover','color.v5.bright'],['CheckedPressed','color.v5.primary','color.v5.bright'],['Disabled','color.v5.strip','color.v5.hint'],['CheckedDisabled','color.v5.strip','color.v5.hint']]){
+ for(const [state,bg,fg]of [['Normal','color.v5.canvas','color.v5.text'],['PointerOver','color.v5.hover','color.v5.text'],['Pressed','color.v5.select','color.v5.text'],['Checked','color.v5.primary','color.v5.bright'],['CheckedPointerOver','color.v5.primary-hover','color.v5.bright'],['CheckedPressed','color.v5.primary','color.v5.bright'],['Disabled','color.v5.canvas','color.v5.hint'],['CheckedDisabled','color.v5.canvas','color.v5.hint']]){
   assert.ok(tile.includes('Background@'+state+'='+tokens[bg].css));
   assert.ok(tile.includes('Foreground@'+state+'='+tokens[fg].css));
  }

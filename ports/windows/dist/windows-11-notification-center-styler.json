@@ -402,9 +402,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
@@ -463,9 +463,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#e99499",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b",
+        "BorderBrush@Disabled=#2a1a1a",
         "Background@Checked=#7d1310",
         "Foreground@Checked=#ffa2a7",
         "BorderBrush@Checked=#c81a1a",
@@ -475,9 +475,9 @@
         "Background@CheckedPressed=#7d1310",
         "Foreground@CheckedPressed=#ffa2a7",
         "BorderBrush@CheckedPressed=#e53935",
-        "Background@CheckedDisabled=#0d0707",
+        "Background@CheckedDisabled=#000000",
         "Foreground@CheckedDisabled=#b06f73",
-        "BorderBrush@CheckedDisabled=#482b2b"
+        "BorderBrush@CheckedDisabled=#2a1a1a"
       ]
     },
     {
@@ -493,9 +493,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
@@ -511,9 +511,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
@@ -529,9 +529,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
@@ -547,9 +547,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
@@ -565,9 +565,9 @@
         "Background@Pressed=#420f0c",
         "Foreground@Pressed=#ffa2a7",
         "BorderBrush@Pressed=#e53935",
-        "Background@Disabled=#0d0707",
+        "Background@Disabled=#000000",
         "Foreground@Disabled=#b06f73",
-        "BorderBrush@Disabled=#482b2b"
+        "BorderBrush@Disabled=#2a1a1a"
       ]
     },
     {
@@ -830,8 +830,8 @@
     "ButtonBorderBrush=#c81a1a",
     "ButtonBorderBrushPointerOver=#e53935",
     "ButtonBorderBrushPressed=#e53935",
-    "ButtonBorderBrushDisabled=#482b2b",
-    "ButtonBackgroundDisabled=#0d0707",
+    "ButtonBorderBrushDisabled=#2a1a1a",
+    "ButtonBackgroundDisabled=#000000",
     "SubtleButtonBackground=#000000",
     "SubtleButtonForeground=#e99499",
     "SubtleButtonBorderBrush=#c81a1a",
@@ -841,9 +841,9 @@
     "SubtleButtonBackgroundPressed=#420f0c",
     "SubtleButtonForegroundPressed=#e99499",
     "SubtleButtonBorderBrushPressed=#e53935",
-    "SubtleButtonBackgroundDisabled=#0d0707",
+    "SubtleButtonBackgroundDisabled=#000000",
     "SubtleButtonForegroundDisabled=#b06f73",
-    "SubtleButtonBorderBrushDisabled=#482b2b",
+    "SubtleButtonBorderBrushDisabled=#2a1a1a",
     "SplitButtonBackground=#000000",
     "SplitButtonForeground=#e99499",
     "SplitButtonBorderBrush=#c81a1a",
@@ -853,9 +853,9 @@
     "SplitButtonBackgroundPressed=#420f0c",
     "SplitButtonForegroundPressed=#e99499",
     "SplitButtonBorderBrushPressed=#e53935",
-    "SplitButtonBackgroundDisabled=#0d0707",
+    "SplitButtonBackgroundDisabled=#000000",
     "SplitButtonForegroundDisabled=#b06f73",
-    "SplitButtonBorderBrushDisabled=#482b2b",
+    "SplitButtonBorderBrushDisabled=#2a1a1a",
     "SplitButtonBackgroundChecked=#420f0c",
     "SplitButtonForegroundChecked=#f4eeee",
     "SplitButtonBorderBrushChecked=#e53935",
@@ -865,9 +865,9 @@
     "SplitButtonBackgroundCheckedPressed=#420f0c",
     "SplitButtonForegroundCheckedPressed=#e99499",
     "SplitButtonBorderBrushCheckedPressed=#e53935",
-    "SplitButtonBackgroundCheckedDisabled=#0d0707",
+    "SplitButtonBackgroundCheckedDisabled=#000000",
     "SplitButtonForegroundCheckedDisabled=#b06f73",
-    "SplitButtonBorderBrushCheckedDisabled=#482b2b",
+    "SplitButtonBorderBrushCheckedDisabled=#2a1a1a",
     "SplitButtonForegroundSecondary=#d4868b",
     "SplitButtonForegroundSecondaryPressed=#d4868b",
     "SplitButtonBorderBrushDivider=#482b2b",
@@ -885,9 +885,9 @@
     "AccentButtonBackgroundPressed=#7d1310",
     "AccentButtonForegroundPressed=#ffa2a7",
     "AccentButtonBorderBrushPressed=#e53935",
-    "AccentButtonBackgroundDisabled=#0d0707",
+    "AccentButtonBackgroundDisabled=#000000",
     "AccentButtonForegroundDisabled=#b06f73",
-    "AccentButtonBorderBrushDisabled=#482b2b",
+    "AccentButtonBorderBrushDisabled=#2a1a1a",
     "MenuFlyoutItemBackgroundBrush=#070303",
     "MenuFlyoutPresenterBackground=#070303",
     "MenuFlyoutPresenterBorderBrush=#c81a1a",

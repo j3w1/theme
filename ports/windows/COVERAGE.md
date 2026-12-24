@@ -626,6 +626,7 @@ The shell stylers supply normal, hover, pressed, disabled and supported checked
 Button, SubtleButton, SplitButton, DropDownButton and AccentButton brush aliases.
 Settings also uses the square-corner role for its native button classes. These
 mappings cover control families instead of naming the Windows Update command;
+disabled buttons of every kind share a hint label, canvas fill and disabled-border frame;
 they retain commands, dimensions and disabled state. The existing styler
 lifecycle owns restoration. Cached shell templates and the reported Update
 split button still require a rendered check after installation.
