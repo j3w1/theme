@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3List brief
+# @j3w1/ui 5.0.0 — J3List brief
 
-Theme 5.0.0-alpha.0 · Data display > Lists
+Theme 5.0.0 · Data display > Lists
 
 Import `J3List` from `@j3w1/ui`.
 

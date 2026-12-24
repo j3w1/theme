@@ -233,6 +233,24 @@ test("J3AppBar with stamp off shows no version anywhere and still tightens and w
   })).toBe(true);
 });
 
+test("J3AppBar keeps its controls inside at 240 px with the package's own version (#731)", verification({
+  component: "j3appbar", category: "reflow",
+  states: ["narrow"], variants: ["240px-package-version"],
+  note: "Chromium: a 240 px bar with the version the package really has shows either the short stamp or the More button, and every control stays inside its row.",
+}), async ({ page }) => {
+  const root = await openFixture(page);
+  const row = root.locator('[data-id="narrow-stamp"] .j3-app-bar-row');
+  await expect(row).not.toHaveAttribute("data-fit", "full");
+  await expect(row.locator(".j3-app-bar-stamp-short, .j3-app-bar-stamp-fallback button.j3-button").filter({ visible: true })).toHaveCount(1);
+  expect(await row.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll(".j3-app-bar-brand, .j3-app-bar-stamp-short, button")].every(node => {
+      const r = node.getBoundingClientRect();
+      return !r.width || (r.left >= box.left - 0.5 && r.right <= box.right + 0.5);
+    });
+  })).toBe(true);
+});
+
 test("J3AppBar More popover version note reflows inside the panel at 240 px fallback with long appVersion and 200 % text", verification({
   component: "j3appbar", category: "reflow",
   states: ["fallback", "open"], variants: ["240px-long-version-100%", "240px-long-version-200%"],

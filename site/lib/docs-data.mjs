@@ -36,8 +36,8 @@ export { buildApiTableRows };
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-// Switch to main when the site is published from the release branch.
-export const DOCS_SOURCE_BRANCH = "v5";
+// The branch the published site's edit, source and guide links open.
+export const DOCS_SOURCE_BRANCH = "main";
 const PAGE_TEXT_PATH = `${DOCS_SOURCE_BRANCH}/packages/ui/src/metadata/page-text.json`;
 
 export const SIDEBAR_GROUP_ORDER = Object.freeze([

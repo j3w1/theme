@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Budget
+# @j3w1/ui 5.0.0 — J3Budget
 
-Theme 5.0.0-alpha.0 · Finance > Planning
+Theme 5.0.0 · Finance > Planning
 
 [Documentation](https://j3w1.github.io/theme/components/j3budget/)
 

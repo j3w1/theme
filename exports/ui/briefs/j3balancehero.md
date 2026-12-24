@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3BalanceHero brief
+# @j3w1/ui 5.0.0 — J3BalanceHero brief
 
-Theme 5.0.0-alpha.0 · Finance > Amounts
+Theme 5.0.0 · Finance > Amounts
 
 Import `J3BalanceHero` from `@j3w1/ui`.
 

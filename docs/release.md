@@ -3,8 +3,9 @@
 The theme specification (`theme.json`) and `@j3w1/ui` (`packages/ui/package.json`)
 share one version number (for example, `5.0.0` for tag `v5.0.0`). Every public
 change carries a changeset under `.changeset/`. Because Changesets versions
-`packages/ui/package.json` only, the release PR must also synchronize
-`theme.json`'s `version` and run `node scripts/generate.mjs --release`, which
+`packages/ui/package.json` only, the release PR must also set the same version in
+`theme.json`, the root `package.json`, `VERSION` in `packages/ui/src/index.ts` and
+`themeVersion` in every `ports/*/port.json`, and run `node scripts/generate.mjs --release`, which
 also writes every export into `exports/digests.json` (other commits list only
 `exports/tokens.resolved.json`, so branches do not conflict on it); the
 `release` job refuses a tag without that full ledger. After the release PR
@@ -47,7 +48,7 @@ to proceed if `theme.json`, the packed `package.json`, `release.json`, and the
   (restricted to `v*` tags) with `id-token: write` (granted to `npm`, and to
   `deploy` for GitHub Pages)
   and publishes with `npm publish --provenance --access public`.
-- **First-publish bootstrap token (Job F only):** npm trusted publishing
+- **First-publish bootstrap token (first publish only):** npm trusted publishing
   requires the package to exist on npm before an OIDC publisher can be bound to
   it. For the very first publish only, the owner places a short-lived (7-day)
   granular publish token in the `npm` environment secret `NPM_BOOTSTRAP_TOKEN` and
@@ -105,15 +106,12 @@ workflow repeats the allowances and ledger checks before publication:
   `pnpm run ui:parity:allowances --no-write` passes with zero temporary parity
   allowances referencing an open trigger issue.
 - **Enforced in CI (`release-gate` on every `v*` tag, A173):** the site's
-  stylesheet, script and total size budgets are gates again. They are
-  report-only until the release candidate. Set each limit to the measured size
+  stylesheet, script and total size budgets must be gates. Set each limit to the measured size
   plus 10%, rounded up to the next KiB: the `gzipBytes` limits in
   `SPEED_BUDGETS` (`site/lib/seo.mjs`) from `site-speed.mjs --budgets`, and the
   transfer limits there and in `lighthouserc.json` from `--measure`. Raw sizes
-  have no limit; never set a transfer limit from one (A176). Then change `warn` back to `error`, and empty
-  `reportOnlySizes`. In `tests/site-seo.test.js`, restore the upper bounds on
-  `cssGzipBytes`, `jsGzipBytes` and `totalGzipBytes`
-  (`<= parsed.budgets.gzipBytes.css`, `.js` and `.total`). `node scripts/site-speed.mjs --budgets` prints each size
+  have no limit; never set a transfer limit from one (A176). The tag is refused while `lighthouserc.json` has a `warn` or
+  `reportOnlySizes` is not empty. `node scripts/site-speed.mjs --budgets` prints each size
   and its change from `site/speed-sizes.json`; `--record` updates that file.
 - **Pre-tag operator requirement, repeated in the `release` job:**
   `node scripts/generate.mjs --check --release --only=digests` passes on the
@@ -149,6 +147,43 @@ private run, use `--private-images` with an output directory under the task's
 private evidence path to save paired captures for review. The runner refuses
 to combine that flag with `--upload-dir`.
 
+## Release day, step by step
+
+Written for 5.0.0; later releases change the number. Every step needs the one before it.
+
+1. **Merge the release PR** into `v5` after its review and a green `release-gate`. The date in `CHANGELOG.md` is the day
+   of the tag. #368 has passed, the README pictures (#566) are in, and no exception
+   waits for an open issue.
+2. **Merge `v5` into `main`** with a pull request and a merge commit, not a squash, so `main` holds the reviewed commits.
+   Wait for the green CI of that merge commit on `main`.
+3. **Check the ledger, then tag that commit.** The `release` job refuses a short `exports/digests.json`, and by then the
+   tag cannot move. If anything that changes an export was merged after the release PR, first merge one more pull request
+   with a fresh `node scripts/generate.mjs --release`. Only the tag publishes:
+
+   ```sh
+   git fetch origin main
+   git switch --detach origin/main
+   git log -1 --format='%H %s'               # must be the merge commit of step 2
+   node scripts/generate.mjs --check --release --only=digests   # must pass
+   git tag v5.0.0 <that commit>
+   git push origin v5.0.0
+   ```
+
+4. **Watch the tag's CI run:** `gh run list --branch v5.0.0 --limit 1`. The whole suite runs first, then `release`, then
+   `deploy`. `npm` is skipped while `NPM_PUBLISH` is not `enabled`, and `release` says so in a warning. When a job fails for
+   an outside reason, rerun it with `gh run rerun <run> --failed`. A fault in the code needs a new patch version, because
+   a tag never moves.
+5. **Look at the result:** `gh release view v5.0.0` lists the `.tgz`, `release.json` and `site-5.0.0.tar.gz`. Open
+   <https://j3w1.github.io/theme/>, <https://j3w1.github.io/theme/v/5.0.0/>, <https://j3w1.github.io/theme/versions.json>,
+   <https://j3w1.github.io/theme/llms.txt> and one old address. If the site is broken, see "Rolling back".
+6. **Record the release in a pull request into `main`** (and into `v5` while that branch is in use): set `release` in `theme.json` to the tag and its commit, change the same two
+   values in `tests/obsidian-port.test.js`, and run `pnpm run generate`. The install commands in the app theme guides then
+   point to 5.0.0.
+7. **Set the About texts** of the next section.
+8. **npm, when j3w1 has added the token:** set `NPM_PUBLISH` to `enabled` and run
+   `gh workflow run ci.yml --ref v5.0.0 -f npm=true`. Wait until its `npm` job is green, then
+   delete the token.
+
 ## Staged GitHub repository About (A13, applied at 5.0.0 release only)
 
 - **Description:** `Compact black-and-red UI kit for Vue 3.5: @j3w1/ui components, design tokens and app themes, with docs built for AI agents.`
@@ -156,3 +191,40 @@ to combine that flag with `--upload-dir`.
 - **Topics:** `vue`, `vue3`, `ui-kit`, `component-library`, `design-system`,
   `design-tokens`, `dark-theme`, `typescript`, `css`, `npm-package`,
   `ai-agents`, `llms-txt`, `color-scheme`, `terminal-theme`
+
+## Rolling back
+
+Never move or delete a tag. The normal way back is a corrected patch release: its
+site takes the root, and npm's `latest` moves to it. While that is made:
+
+- **The site, when an earlier release has a site file:** hide the bad release with
+  `gh release edit v<bad> --draft`, then run the `deploy` job of the earlier tag again:
+  `gh run list --workflow ci.yml --branch v<earlier> --event push --limit 1` shows its run,
+  `gh run view <run> --json jobs -q '.jobs[]|select(.name=="deploy").databaseId'`
+  the id of the job, and `gh run rerun --job <id>` starts it.
+  `deploy` leaves drafts out, so the earlier release is at the root again. The bad
+  release's `.tgz` address stops working too. Do not run the bad tag's own CI again:
+  it would publish the draft.
+- **The site, for 5.0.0:** no earlier release has a site file, but the last CI run of
+  4.x on `main` can put its site back. That run deploys only when no deployment counts
+  as live, so switch the 5.0.0 one off first:
+
+  ```sh
+  id=$(gh api 'repos/j3w1/theme/deployments?environment=github-pages&per_page=1' -q '.[0].id')
+  gh api "repos/j3w1/theme/deployments/$id/statuses" -f state=inactive
+  gh run rerun 50641990783
+  ```
+
+  Check that its `deploy` job ran, because a run that skips it is green too:
+  `gh run view 50641990783 --json jobs -q '.jobs[]|select(.name=="deploy").conclusion'`
+  must say `success`. If only that job failed, rerun it alone with
+  `gh run rerun 50641990783 --failed`. A second full run on the same day finds two
+  site files and stops.
+- **npm:** do not unpublish. Run
+  `npm deprecate @j3w1/ui@<bad> "<what is wrong>"` and name the good version in it once
+  there is one. If an earlier version is there, also run
+  `npm dist-tag add @j3w1/ui@<earlier> latest`.
+
+GitHub repeats a run only within 30 days of its start. That holds for both site steps:
+an earlier release older than that needs a corrected release instead, and the way back
+to 4.x ends on Jan 19, 2027.

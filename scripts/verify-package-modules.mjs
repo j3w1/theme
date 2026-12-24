@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { repoRoot } from "./lib/fs.mjs";
-import { verifyPackageModules } from "./lib/package-modules.mjs";
+import { CORE_GZIP_LIMIT_BYTES, assertSizeLimit, verifyPackageModules } from "./lib/package-modules.mjs";
 
 const directory = path.join(repoRoot, ".cache/packages");
 const { file: archive } = JSON.parse(await fs.readFile(path.join(directory, "release.json"), "utf8"));
@@ -20,7 +20,8 @@ try {
     .filter((file) => /^J3\w+\.vue$/.test(file))
     .map((file) => file.slice(0, -4));
   const graph = verifyPackageModules(modules, components);
-  console.log(`Verified ${graph.modules} modules in ${archive} (${components.length} components; whole core entry ${graph.coreModules} modules, ${graph.coreGzipBytes} B gzip summed per module)`);
+  console.log(`Verified ${graph.modules} modules in ${archive} (${components.length} components; whole core entry ${graph.coreModules} modules, ${graph.coreGzipBytes} B of ${CORE_GZIP_LIMIT_BYTES} B gzip summed per module)`);
+  assertSizeLimit("The whole core entry", graph.coreGzipBytes, CORE_GZIP_LIMIT_BYTES);
 } finally {
   await fs.rm(unpacked, { recursive: true, force: true });
 }

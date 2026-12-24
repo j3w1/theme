@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3Pagination brief
+# @j3w1/ui 5.0.0 — J3Pagination brief
 
-Theme 5.0.0-alpha.0 · Navigation > In the page
+Theme 5.0.0 · Navigation > In the page
 
 Import `J3Pagination` from `@j3w1/ui`.
 

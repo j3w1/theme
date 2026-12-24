@@ -55,15 +55,16 @@ warns about hard-coded durations, in `.vue` and `.css` files). There is no copy 
 
 ## pkg.budgets
 
-**Rule:** Byte sizes are measured from the packed tarball with pinned gzip settings. The size of a single
-named import is a gate for each component; the size of the whole core and of `styles.css` is reported on every
-run. Vue and the optional peers do not count; the docs kit's components have sizes of their own.
+**Rule:** Byte sizes are measured from the packed tarball with pinned gzip settings. Three sizes are gates: a
+single named import for each component, all modules of the core together, and `styles.css`. Vue and the optional
+peers do not count; the docs kit's components have sizes of their own.
 
 **Why:** compact applies to bytes too.
 
 **Do / Don't:** Do measure the tarball. Don't measure the source.
 
-**Check:** `tests/bundle-budget.test.js`.
+**Check:** `tests/bundle-budget.test.js`, `tests/package-modules.test.js`, `scripts/verify-package-modules.mjs`,
+`scripts/verify-clean-install.mjs`.
 
 ## ci.fast-lane
 

@@ -1,6 +1,6 @@
-# @j3w1/ui 5.0.0-alpha.0 — J3DosAndDonts brief
+# @j3w1/ui 5.0.0 — J3DosAndDonts brief
 
-Theme 5.0.0-alpha.0 · Docs kit > Page content
+Theme 5.0.0 · Docs kit > Page content
 
 Import `J3DosAndDonts` from `@j3w1/ui/docs`.
 
