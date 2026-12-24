@@ -886,6 +886,31 @@ test(
 );
 
 test(
+  "leaving the graph's full-width view within the frame it opened in still puts the focus on the title",
+  scope(["gallery-crown"], "Both links followed before the next frame, at 1440 px. Focus only; no screen reader."),
+  async ({ page }) => {
+    await page.goto(`${origin}gallery-graph/`, { waitUntil: "networkidle" });
+    const focused = await page.evaluate(async () => {
+      const link = (text) => [...document.querySelectorAll("#crown a")].find((a) => a.textContent.includes(text));
+      const until = async (text) => {
+        // Promises only, so no frame runs in between.
+        for (let i = 0; i < 1000 && !link(text); i += 1) await Promise.resolve();
+        return link(text);
+      };
+      let frames = 0;
+      requestAnimationFrame(() => { frames += 1; });
+      (await until("Open compact crown layout")).click();
+      (await until("Return to examples")).click();
+      await until("Open compact crown layout");
+      const before = frames;
+      for (let i = 0; i < 4; i += 1) await new Promise((done) => requestAnimationFrame(done));
+      return { before, tag: document.activeElement?.tagName, text: document.activeElement?.textContent.trim() };
+    });
+    expect(focused).toEqual({ before: 0, tag: "H1", text: "Graph and nodes" });
+  },
+);
+
+test(
   "the article keeps 12 px on its right once while it scrolls, and v1.38's whole margin when it does not",
   scope(["default"], "Introduction at 1440, 1024 and 412 px, in a short and a very tall window, with a mouse, and at 412 px as a touch phone."),
   async ({ page, browser }) => {
