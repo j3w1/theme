@@ -114,9 +114,11 @@ const workers = ref(4);
   outline-offset: 1px;
 }
 
+/* The items keep the reading width; the list gets the column, so its indent takes nothing from them. */
 .docs-home-news {
   display: grid;
   gap: var(--v5-size-space-6);
+  max-width: 100%;
   margin: 0;
   padding-inline-start: 18px;
 }
