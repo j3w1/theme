@@ -1748,7 +1748,7 @@
     "color.surface.accent": {
       "state": "out-of-scope",
       "surface": "developer-surfaces",
-      "reason": "Replaced by color.v5.message-own: this port uses the 5.0 colour roles (A310)."
+      "reason": "Replaced by color.v5.message-own-app: this port uses the 5.0 colour roles (A310, A317)."
     },
     "color.surface.backdrop": {
       "state": "out-of-scope",
@@ -2018,7 +2018,7 @@
     "color.text.prose": {
       "state": "inherited",
       "surface": "typography",
-      "reason": "Messages, reading and Instant View use rose color.text.default; no near-white prose override or bold-to-white mapping."
+      "reason": "Messages, reading and Instant View use rose color.v5.text; no near-white prose override or bold-to-white mapping."
     },
     "color.text.subtle": {
       "state": "out-of-scope",
@@ -2276,9 +2276,9 @@
       "reason": "Canonical color.v5.link; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.message-own": {
-      "state": "mapped",
-      "surface": "messages",
-      "reason": "Canonical color.v5.message-own; native keys are listed in mapping.json and use no derived colours."
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
     },
     "color.v5.money-in": {
       "state": "out-of-scope",
@@ -2514,6 +2514,21 @@
       "state": "out-of-scope",
       "surface": "developer-surfaces",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role that no Telegram key in this port takes."
+    },
+    "color.v5.diff-word-add-shared": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "out-of-scope",
+      "surface": "developer-surfaces",
+      "reason": "Accepted 5.0 colour role that no Telegram key in this port takes."
+    },
+    "color.v5.message-own-app": {
+      "state": "mapped",
+      "surface": "messages",
+      "reason": "Canonical color.v5.message-own-app; native keys are listed in mapping.json and use no derived colours."
     },
     "color.v5.document-page": {
       "state": "out-of-scope",

@@ -39,7 +39,7 @@ Never tint photos, video, document content or user-defined data colours.
 | `text.muted` | secondary text; the darkest colour permitted for ordinary chrome text |
 | `text.subtle` | metadata, comments, line numbers |
 | `text.disabled` | disabled controls only (exempt under WCAG 1.4.3; at least 3:1 by policy) |
-| `text.peer-name` | Telegram Desktop sender names and the received-message quote bar and 12% derived quote fill they drive only (`#a3676b`, below 4.5:1 on message bubbles; owner-accepted decision limit, D-044) |
+| `text.peer-name` | 4.x role that no port uses now (`#a3676b`, below 4.5:1 on message bubbles; owner-accepted decision limit, D-044); Telegram Desktop sender names, and the received-message quote bar and 12% derived quote fill they drive, take `color.v5.muted` |
 | `text.accent` | restrained red accent text on canvas and default surfaces |
 | `text.accent-strong` | red emphasis suitable for raised surfaces |
 | `text.link` | underlined links; hover uses `text.link-hover` on `interaction.hover.bg` |
@@ -65,10 +65,11 @@ the one wider edge, at twice the emphasis width.
 - `border.control` (`#c81a1a`) is the edge of every form control at rest.
 - `border.active` (`#e53935`) marks the focused or active control.
 - `border.overlay` (`#c81a1a`) frames every floating layer.
-- `border.quote-bar` (`#6e4448`) is a decorative quote and reply bar on Telegram
-  only, never a control boundary or state indicator; it sits below 3:1 on
-  message surfaces by design so Telegram's 12% derived quote fill stays dark,
-  while the quote text carries the meaning (D-043).
+- `border.quote-bar` (`#6e4448`) is a 4.x role that no port uses now. Telegram's
+  decorative quote and reply bars take `color.v5.primary` (`#7d1310`), never a
+  control boundary or state indicator; it sits below 3:1 on message surfaces by
+  design so Telegram's 12% derived quote fill stays dark, while the quote text
+  carries the meaning (D-043).
 
 Styles: solid by default; dashed only for focus, drop targets and read-only
 fields; dotted for hints; double for conflicts. Radius is `0` everywhere,
@@ -230,8 +231,8 @@ Programs choose the slots and may emit 256-colour or true-colour values that
 bypass them. A theme cannot repair host dimming or independently recolour
 text that shares a host theme key with a background. Port guides record
 those limits; Claude Code's shared word-highlight and edit-summary keys are
-one example. Their dedicated `diff.added.shared-word` and
-`diff.removed.shared-word` roles balance summary-on-black and ordinary
+one example. Their dedicated `v5.diff-word-add-shared` and
+`v5.diff-word-remove-shared` roles balance summary-on-black and ordinary
 rose-on-highlight at about 3:1. These roles apply only where a host combines
 those two uses; they do not replace standard diff emphasis or relax the
 ordinary-text contrast floor. Syntax foregrounds require separate host review.

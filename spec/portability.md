@@ -93,10 +93,11 @@ when work begins.
   catalogue feeds the summaries, drill-downs and task kits; private parity
   records never enter it.
 - Every port classifies a new role, even when only one maps it. Telegram takes
-  `color.v5.message-own` for outgoing bubbles (incoming take `color.v5.raised`,
-  timestamps on both `color.v5.muted`), `color.v5.primary-hover` at 50% for
-  Android text selection (Desktop takes `color.v5.select` with near-white
-  text), `color.v5.primary` for decorative quote and reply bars so Telegram's
+  `color.v5.message-own-app` for outgoing bubbles (D-093; incoming take
+  `color.v5.raised`, timestamps on both `color.v5.muted`, selected bubbles on
+  both sides `color.v5.selection`), `color.v5.primary-hover` at 50% for
+  Android text selection (Desktop takes `color.v5.selection` with
+  near-white text), `color.v5.primary` for decorative quote and reply bars so Telegram's
   12% derived quote fill stays dark (D-043), and `color.v5.muted` for Desktop
   sender names `historyPeer1NameFg`..`historyPeer8NameFg` and the
   received-message quote bar and 12% derived quote fill they drive.

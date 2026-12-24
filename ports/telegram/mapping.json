@@ -170,10 +170,6 @@
       "android:chats_tabUnreadUnactiveBackground",
       "android:picker_disabledButton"
     ],
-    "color.v5.message-own": [
-      "android:chat_outBubble",
-      "desktop:msgOutBg"
-    ],
     "color.v5.backdrop": [
       "android:chat_mediaTimeBackground",
       "android:chat_emojiPanelShadowLine",
@@ -1260,6 +1256,10 @@
       "android:chat_outBubbleSelected",
       "desktop:msgInBgSelected",
       "desktop:msgOutBgSelected"
+    ],
+    "color.v5.message-own-app": [
+      "android:chat_outBubble",
+      "desktop:msgOutBg"
     ]
   },
   "unmapped": {
@@ -1604,7 +1604,7 @@
     "color.text.link-hover": "color.text.link-hover has no separate native hook in this projection; related controls share the declared canonical role instead.",
     "color.text.link-underline": "color.text.link-underline has no separate native hook in this projection; related controls share the declared canonical role instead.",
     "color.text.on-selection": "color.text.on-selection has no separate native hook in this projection; related controls share the declared canonical role instead.",
-    "color.text.prose": "Messages, reading and Instant View use rose color.text.default; no near-white prose override or bold-to-white mapping.",
+    "color.text.prose": "Messages, reading and Instant View use rose color.v5.text; no near-white prose override or bold-to-white mapping.",
     "color.v5.1688-brand": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.alipay": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.callout-warning": "Accepted 5.0 colour role that no Telegram key in this port takes.",
@@ -1855,7 +1855,7 @@
     "color.surface.default": "Replaced by color.v5.strip: this port uses the 5.0 colour roles (A310).",
     "color.surface.raised": "Replaced by color.v5.raised: this port uses the 5.0 colour roles (A310).",
     "color.surface.overlay": "Replaced by color.v5.raised: this port uses the 5.0 colour roles (A310).",
-    "color.surface.accent": "Replaced by color.v5.message-own: this port uses the 5.0 colour roles (A310).",
+    "color.surface.accent": "Replaced by color.v5.message-own-app: this port uses the 5.0 colour roles (A310, A317).",
     "color.surface.input": "Replaced by color.v5.canvas: this port uses the 5.0 colour roles (A310).",
     "color.surface.backdrop": "Replaced by color.v5.backdrop: this port uses the 5.0 colour roles (A310).",
     "color.text.default": "Replaced by color.v5.text: this port uses the 5.0 colour roles (A310).",
@@ -1902,6 +1902,9 @@
     "color.code.syntax.comment": "Replaced by color.v5.syntax-comment: this port uses the 5.0 colour roles (A310).",
     "color.interaction.selection.inactive-bg": "Replaced by color.v5.selection-inactive: this port uses the 5.0 colour roles (A310).",
     "color.text.on-light": "Replaced by color.v5.canvas: this port uses the 5.0 colour roles (A310).",
-    "color.text.highlight": "Replaced by color.v5.heading: this port uses the 5.0 colour roles (A310)."
+    "color.text.highlight": "Replaced by color.v5.heading: this port uses the 5.0 colour roles (A310).",
+    "color.v5.diff-word-add-shared": "Accepted 5.0 colour role that no Telegram key in this port takes.",
+    "color.v5.diff-word-remove-shared": "Accepted 5.0 colour role that no Telegram key in this port takes.",
+    "color.v5.message-own": "Accepted 5.0 colour role that no Telegram key in this port takes."
   }
 }

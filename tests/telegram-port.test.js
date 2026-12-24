@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 677); // 387 (D-041/D-043/D-044) + 262 approved Theme 5.0 tokens (D-048/D-049) + icon.stroke-action and color.v5.icon (D-051) + color.v5.key-legend-pressed and color.v5.key-lit-edge (D-053) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058) + color.v5.time-rule (D-059) + color.v5.strip (D-060) + color.v5.on-hover and color.v5.on-press (D-062) + color.v5.print-surface (D-064) + color.v5.aliwangwang (D-065) + color.v5.diff-remove-text (D-066) + color.v5.diff-word-add (D-067) + color.v5.diff-word-remove (D-068) + color.v5.terminal-text (D-069) + color.v5.typing-pill (D-070) + color.v5.latest-count (D-071) + color.v5.media-scrim (D-072) + color.v5.data-rule (D-073) + color.v5.toggle-rest (D-074) + color.v5.tool-frame (D-075) + color.v5.device-bezel (D-077) + color.v5.remote-scrim (D-078) + color.v5.explorer-selected (D-079) + color.v5.explorer-selected-border (D-080) + color.v5.optical-white (D-081) + color.v5.danger-fill, danger-fill-border and danger-fill-hover (D-083) + color.v5.document-page (D-084) + color.v5.busy-ring (D-085) - 5 density.comfortable tokens removed (D-087, #654).
+  assert.equal(resolved.size, 680); // 387 (D-041/D-043/D-044) + 262 approved Theme 5.0 tokens (D-048/D-049) + icon.stroke-action and color.v5.icon (D-051) + color.v5.key-legend-pressed and color.v5.key-lit-edge (D-053) + color.v5.backdrop (D-055) + color.v5.skeleton (D-057) + color.v5.title-line (D-058) + color.v5.time-rule (D-059) + color.v5.strip (D-060) + color.v5.on-hover and color.v5.on-press (D-062) + color.v5.print-surface (D-064) + color.v5.aliwangwang (D-065) + color.v5.diff-remove-text (D-066) + color.v5.diff-word-add (D-067) + color.v5.diff-word-remove (D-068) + color.v5.terminal-text (D-069) + color.v5.typing-pill (D-070) + color.v5.latest-count (D-071) + color.v5.media-scrim (D-072) + color.v5.data-rule (D-073) + color.v5.toggle-rest (D-074) + color.v5.tool-frame (D-075) + color.v5.device-bezel (D-077) + color.v5.remote-scrim (D-078) + color.v5.explorer-selected (D-079) + color.v5.explorer-selected-border (D-080) + color.v5.optical-white (D-081) + color.v5.danger-fill, danger-fill-border and danger-fill-hover (D-083) + color.v5.document-page (D-084) + color.v5.busy-ring (D-085) + color.v5.diff-word-add-shared and color.v5.diff-word-remove-shared (D-091) + color.v5.message-own-app (D-093) - 5 density.comfortable tokens removed (D-087, #654).
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);
@@ -327,7 +327,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.equal(roleOf("android", "chat_wallpaper_gradient_to"), "color.v5.canvas");
   const wallpaper = [android.get("chat_wallpaper"), android.get("chat_wallpaper_gradient_to")];
   for (const [target, incoming, outgoing, inSelected, outSelected] of [["android", "chat_inBubble", "chat_outBubble", "chat_inBubbleSelected", "chat_outBubbleSelected"], ["desktop", "msgInBg", "msgOutBg", "msgInBgSelected", "msgOutBgSelected"]]) {
-    assert.equal(roleOf(target, incoming), "color.v5.raised"); assert.equal(roleOf(target, outgoing), "color.v5.message-own");
+    assert.equal(roleOf(target, incoming), "color.v5.raised"); assert.equal(roleOf(target, outgoing), "color.v5.message-own-app");
     // D-035: the owner found own and other people's messages too alike at
     // ΔE 7.4, and still too alike at 12.6; own bubbles stay ΔE ≥ 20 apart (CIE76).
     assert.ok(deltaE(values[target].get(incoming), values[target].get(outgoing)) >= 20, `${target} bubbles are visibly apart`);
@@ -384,7 +384,7 @@ test("wallpaper, solid bubbles, rose messages, chrome emphasis and avatars keep 
   assert.equal(peerOnIn.pass, true, "sender names on msgInBg reach 4.5:1");
   assert.equal(peerOnIn.display, "7.41");
   assert.equal(peerOnOut.pass, true, "sender names on msgOutBg reach 4.5:1");
-  assert.equal(peerOnOut.display, "6.98");
+  assert.equal(peerOnOut.display, "6.04");
   const peerOnInk30 = evaluatePair({ fg: hexToColor("#d4868b"), bg: hexToColor("#160b0b"), min: 4.5 });
   assert.equal(peerOnInk30.pass, true, "sender names on ink.30 reach 4.5:1");
   assert.equal(peerOnInk30.display, "6.98");

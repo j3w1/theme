@@ -215,7 +215,7 @@ earlier value is unknown.
   - `terminalMinimumContrastRatio` = 1, which is Color Contrast Off. Any other
     value lets Orca change the colours.
   - `terminalDividerColorDark` and `terminalDividerColorLight`: the pane divider
-    (`color.border.divider`, use-and-report under D-008; every run says so).
+    (`color.v5.line`).
   - `terminalFontFamily`: `Hack Nerd Font`.
   - `leftSidebarAppearanceMode` = Match Terminal, at the owner's request; it
     affects the legacy terminal-derived sidebar. The app plugin above themes
