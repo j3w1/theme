@@ -62,7 +62,7 @@ matrix. Other port selections continue to require all four native Windows
 jobs. Unknown inputs, incomplete history, manual runs and tag pushes select
 all nine ports and all four native Windows jobs.
 Shared test files run in full, including cross-port cases. The two short
-Windows CSS browser specs stay with the UI browser checks on every change.
+Windows CSS browser specs run in `docs-browser` on every change.
 The regeneration step must match the clean checkout before digest checks
 or port suites start. Downstream jobs check out that same revision.
 
