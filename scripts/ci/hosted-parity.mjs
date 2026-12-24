@@ -259,7 +259,9 @@ export function parseComponents(raw, { repoDir = process.cwd() } = {}) {
 
 // Page ids are the site's route ids; page-check.mjs refuses one its page map does not know.
 export function parsePages(raw) {
-  const ids = String(raw ?? "").split(/[\s,]+/).filter(Boolean);
+  const text = String(raw ?? "");
+  const ids = text.split(/[\s,]+/).filter(Boolean);
+  if (text && !ids.length) throw new Error("inputs.pages names no page.");
   for (const id of ids) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error(`Page id "${id}" is not kebab-case.`);
   }
@@ -712,12 +714,15 @@ export function runHostedPages({
     try { summary = JSON.parse(readFileSync(path.join(pageOut, "summary.json"), "utf8")); } catch { summary = null; }
     const captures = Array.isArray(summary?.captures) ? summary.captures : [];
     const passed = captures.filter((capture) => capture?.pass === true).length;
+    // A leak check counts only inside the final docs layout and prose; page-check.mjs reports that apart from ok.
+    const check = summary?.leakCheck;
+    const leak = !check ? "not run" : check.ok !== true ? "FAIL" : check.gateEligible === true ? "pass" : "not eligible";
     return {
       page,
       exitCode,
-      pass: exitCode === 0 && summary?.ok === true,
+      pass: exitCode === 0 && summary?.ok === true && captures.length > 0 && ["pass", "not run"].includes(leak),
       counts: { total: captures.length, passed },
-      leak: summary?.leakCheck ? (summary.leakCheck.ok === true ? "pass" : "FAIL") : "not run",
+      leak,
     };
   });
 

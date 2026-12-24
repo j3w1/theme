@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -86,6 +87,7 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
   const mod = await import("../scripts/ci/hosted-parity.mjs");
   assert.deepEqual(mod.parsePages(" introduction, j3badge introduction "), ["introduction", "j3badge"]);
   assert.deepEqual(mod.parsePages(""), []);
+  for (const empty of [" ", ", ,"]) assert.throws(() => mod.parsePages(empty), /names no page/);
   for (const bad of ["../x", "--json", "/introduction/", "J3Badge"]) assert.throws(() => mod.parsePages(bad), /not kebab-case/);
 
   const tmp = scratchDirSync(t, "hosted-pages-");
@@ -120,7 +122,7 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
 
   const result = run({
     introduction: { status: 0, summary: { ok: true, captures: [{ pass: true }], leakCheck: null } },
-    j3badge: { status: 1, summary: { ok: false, captures: [{ pass: true }, { pass: false }], leakCheck: { ok: true } } },
+    j3badge: { status: 1, summary: { ok: false, captures: [{ pass: true }, { pass: false }], leakCheck: { ok: true, gateEligible: true } } },
     j3unknown: { status: 2, summary: null },
   });
   assert.deepEqual(calls.map(({ page, mode, allow }) => [page, mode, allow]), [
@@ -132,7 +134,35 @@ test("parity.yml builds the docs site only for a page compare, and hosted-parity
     ["introduction", true, 1, 1, "not run"], ["j3badge", false, 1, 2, "pass"], ["j3unknown", false, 0, 0, "not run"],
   ]);
   assert.ok(result.uploadedFiles.includes("j3badge/page/w1440-dpr1-s1/diff.png"));
+  assert.equal(readFileSync(path.join(tmp, "output.txt"), "utf8"), "has_artifacts=true\n");
   assert.ok(!result.uploadedFiles.some(file => /v138\.png|site\.png/.test(file)));
+
+  // Exit 0 alone is never a pass.
+  const captures = [{ pass: true }];
+  const cases = {
+    good: [{ ok: true, captures, leakCheck: { ok: true, gateEligible: true } }, true, "pass"],
+    outside: [{ ok: true, captures, leakCheck: { ok: true, gateEligible: false } }, false, "not eligible"],
+    leaking: [{ ok: true, captures, leakCheck: { ok: false, gateEligible: true } }, false, "FAIL"],
+    differs: [{ ok: false, captures, leakCheck: null }, false, "not run"],
+    unseen: [{ ok: true, captures: [], leakCheck: null }, false, "not run"],
+    silent: [null, false, "not run"],
+  };
+  for (const [page, [summary, pass, leak]] of Object.entries(cases)) {
+    dirs.outDir = path.join(tmp, `out-${page}`);
+    dirs.uploadDir = path.join(tmp, `upload-${page}`);
+    const { exitCode, report } = run({ [page]: { status: 0, summary } });
+    assert.deepEqual([exitCode, report.pages[0].pass, report.pages[0].leak], [pass ? 0 : 1, pass, leak], page);
+  }
+
+  const both = spawnSync(process.execPath, [PARITY_SCRIPT], {
+    encoding: "utf8",
+    env: {
+      PATH: process.env.PATH, PARITY_PAGES: "introduction", PARITY_COMPONENTS: "j3button",
+      PARITY_OUT: dirs.outDir, PARITY_UPLOAD_DIR: dirs.uploadDir, PARITY_REF_DIR: dirs.refDir,
+    },
+  });
+  assert.equal(both.status, 1);
+  assert.match(both.stderr, /either inputs\.pages or inputs\.components, not both/);
 });
 
 test("select.mjs selects changes to parity.yml and hosted-parity.mjs without making ui-parity a required gate", () => {
