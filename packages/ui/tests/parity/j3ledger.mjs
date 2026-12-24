@@ -1730,9 +1730,9 @@ export default {
           "v138Size": "588x593",
           "kitSize": "588x593",
           "v138Sha256": "381d444d6f3f2ae189d061f0007b7e24c2548d4fc75b3ac8ad7a9b903f1a8d6b",
-          "kitSha256": "f0b107a16b8647c68d14b2766210a99b9b11a60585ef0bb89654b1c8b373153a",
-          "changed": 2506,
-          "maxChannelDelta": 37
+          "kitSha256": "9878c7116621f1395509ef29cd37d43eac1ce7ca6e19e83bbd177a3c784ca9db",
+          "changed": 1986,
+          "maxChannelDelta": 12
         },
         "w412-touch-dpr1.25-s0.8": {
           "v138Size": "495x494",
