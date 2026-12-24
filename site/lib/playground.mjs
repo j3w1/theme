@@ -97,7 +97,8 @@ export function playgroundPlugin() {
       const name = /\/packages\/ui\/examples\/(J3\w+)\.vue$/.exec(id)?.[1];
       const tag = name && findTag(code, name);
       if (!tag) return;
-      const open = tag.text.replace(/\s*\/?>$/, (end) => ` v-bind="$playground"${end}`);
+      // `:=` is short for `v-bind=`. Vue refuses a second `v-bind` on a tag, and an example may have its own.
+      const open = tag.text.replace(/\s*\/?>$/, (end) => ` :="$playground"${end}`);
       return { code: code.slice(0, tag.start) + open + code.slice(tag.start + tag.text.length), map: null };
     },
   };
