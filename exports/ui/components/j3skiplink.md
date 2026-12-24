@@ -92,7 +92,7 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
-- J3WorkspaceSwitcher
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
 - [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)

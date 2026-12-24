@@ -1031,6 +1031,27 @@ Import from `@j3w1/ui`.
 | `agents` | — | Provide custom agents content. |
 | `route` | — | — |
 
+## J3WorkspaceSwitcher
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3WorkspaceSwitcherItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` | Provide custom option content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3SelectItem` | Emits the chosen entry. |
+
 ## J3Disclosure
 
 Import from `@j3w1/ui`.
@@ -2450,6 +2471,38 @@ Import from `@j3w1/ui`.
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
 | `close-tab` | `tab: J3FileBrowserTab` | — |
+
+## J3RemoteFrame
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `state` | `"connected" \| "connecting" \| "lost" \| "paused" \| "disconnected"` | No | `"disconnected"` | Current interaction or workflow state. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `device` | `"phone" \| "desktop" \| "none"` | No | `"none"` | none (no bezel), phone (rounded bezel and notch) or desktop. The bezel is opt-in. |
+| `src` | `string` | No | — | Local or application-supplied media source. |
+| `quality` | `"good" \| "fair" \| "poor"` | No | — | Connection quality shown in the toolbar. |
+| `latency` | `number` | No | — | Round-trip time in milliseconds. |
+| `resolution` | `string` | No | — | Dimensions of the displayed screen. |
+| `step` | `string` | No | — | Increment between allowed values. |
+| `reason` | `string` | No | — | Explanation for the current state. |
+| `status` | `string \| readonly string[]` | No | — | The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+| `actions` | — | Provide custom actions content. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `connect` | — | Fires when the user requests connect. |
+| `reconnect` | — | Fires when the user requests reconnect. |
+| `pause` | — | Fires when the user requests pause. |
+| `fullscreen` | — | Fires when the user requests fullscreen. |
+| `rotate` | — | Fires when the user requests rotate. |
+| `keyboard` | — | Fires when the user requests keyboard. |
 
 ## J3TextViewer
 
