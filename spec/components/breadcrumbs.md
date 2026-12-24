@@ -17,7 +17,7 @@ variants:
   - id: truncated
     name: Truncated
     description: Middle levels collapsed behind an ellipsis button that discloses them.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

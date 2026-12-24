@@ -19,7 +19,7 @@ variants:
     name: Grouped options
   - id: no-results
     name: No results
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

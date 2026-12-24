@@ -21,7 +21,7 @@ variants:
   - id: selectable
     name: Selectable
     description: Options in a listbox with aria-selected; the selection fill when chosen.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover
@@ -95,8 +95,7 @@ option when the user picks among units. Not a dialog, a form or a table row.
 
 ## Anatomy
 
-Parts as listed in the anatomy. Padding 12px in `comfortable`, 8px in
-`compact`.
+Parts as listed in the anatomy. Padding 8px.
 
 ## States
 

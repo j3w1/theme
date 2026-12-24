@@ -22,7 +22,7 @@ variants:
   - id: folded
     name: Folded region
     description: A collapsed block with its fold marker and skipped line numbers.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - focus-visible
@@ -122,7 +122,7 @@ keyboard:
     action: Reaches the editor as one stop in the reference; whether Tab inserts or moves focus is the host's rule and is announced by the host.
   - key: Escape
     action: In hosts that trap Tab, Escape must release focus to the next stop; the theme does not provide it.
-responsive: The box fills its container with min-width 0 and scrolls horizontally inside itself; lines never wrap in the reference; at 320px the gutter stays and the text pane scrolls. Type is the code scale in both densities; density does not change editor metrics. RTL keeps code left-to-right (bidi isolation) while the gutter mirrors to the inline-start edge.
+responsive: The box fills its container with min-width 0 and scrolls horizontally inside itself; lines never wrap in the reference; at 320px the gutter stays and the text pane scrolls. Type is the code scale in compact density; density does not change editor metrics. RTL keeps code left-to-right (bidi isolation) while the gutter mirrors to the inline-start edge.
 portability:
   web: "role=textbox aria-multiline=true aria-readonly=true over <pre>, tabindex=0, one focus stop; a live editor (CodeMirror, Monaco, contenteditable) is a host surface that maps these roles onto its own theme API and keeps its own caret, selection and keyboard handling."
   nativeFallbacks:
