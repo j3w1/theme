@@ -21,6 +21,7 @@ import J3Button from "./J3Button.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Skeleton from "./J3Skeleton.vue";
+import { useHeldFocus } from "../primitives/held-focus";
 import { vJ3Scroll } from "../scroll";
 import { moneyFill, numberText } from "../primitives/money";
 import {
@@ -855,6 +856,7 @@ export default /* @__PURE__ */ defineComponent({
     const tableWrap = ref<HTMLElement | null>(null);
     const tableEl = ref<HTMLElement | null>(null);
     const tableOverflow = ref(false);
+    const { held, hold, release } = useHeldFocus();
     let tableObserver: ResizeObserver | undefined;
 
     function measureTableOverflow(): void {
@@ -894,7 +896,7 @@ export default /* @__PURE__ */ defineComponent({
       [tableView, tableContentKey],
       () => {
         if (tableView.value) measureTableOverflow();
-        else tableOverflow.value = false;
+        else tableOverflow.value = held.value = false;
       },
       { flush: "post" },
     );
@@ -1896,7 +1898,9 @@ export default /* @__PURE__ */ defineComponent({
           ref: tableWrap,
           role: "region",
           "aria-label": title,
-          tabindex: tableOverflow.value ? 0 : undefined,
+          tabindex: tableOverflow.value || held.value ? 0 : undefined,
+          onFocus: hold,
+          onBlur: release,
         },
         [
           h("table", { class: "j3-plot-table", ref: tableEl }, [
