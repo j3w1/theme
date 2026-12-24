@@ -4,6 +4,8 @@ import { focusRings } from "../../src/metadata/focus.ts";
 
 // spec focus.ring: one indicator, 1 px #e53935 (v1.38 --active), pinned here so a changed token fails.
 const FOCUS_RED = "rgb(229, 57, 53)";
+// A ring on a red fill is v5 heading (#766).
+const HEADING = "rgb(244, 238, 238)";
 // Where a ring named after another component is measured: that component's own focusable part.
 const REFERENCES = { J3Button: '[data-c0="J3Button"] button', J3ScrollArea: '[data-c0="J3ScrollArea"] .j3-scroll-area-viewport' };
 
@@ -132,7 +134,7 @@ const isFrame = ring => ring !== null && typeof ring === "object" && "frame" in 
 
 const expectedRing = (ring, references) => (
   typeof ring === "string" ? references[ring]
-    : { visible: true, style: "solid", width: "1px", color: FOCUS_RED, offset: `${ring.offset}px` }
+    : { visible: true, style: "solid", width: "1px", color: ring.ink === "heading" ? HEADING : FOCUS_RED, offset: `${ring.offset}px` }
 );
 
 const expectRing = async (part, ring, references, label) => {
@@ -191,7 +193,7 @@ const referenceRings = async (page, root, maxSteps) => {
 
 focusTest("Focus table: Tab reaches exactly the listed stops and draws each listed ring or frame", {
   states: ["focus-visible", "blur"], variants: ["default"],
-  note: "Tab reaches exactly the listed stops. Outline entries match the 1 px solid #e53935 ring at their listed offset or the named component's ring. Frame entries turn the frame solid red (#e53935, 1 px) on Tab and clear on blur, with no outline on the frame or the control.",
+  note: "Tab reaches exactly the listed stops. Outline entries match the 1 px solid #e53935 ring (#f4eeee where the table lists heading) at their listed offset or the named component's ring. Frame entries turn the frame solid red (#e53935, 1 px) on Tab and clear on blur, with no outline on the frame or the control.",
 }, async ({ page }) => {
   const root = await fixture(page);
   const names = await root.locator("[data-c0]").evaluateAll(boxes => boxes.map(box => box.dataset.c0));

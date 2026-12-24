@@ -245,6 +245,13 @@
     outline-offset: -1px;
   }
 
+  /* The ring sits on the half's own fill, where focus red is too close to the primary and danger reds. */
+  @media (forced-colors: none) {
+    .j3-split-button:is([data-variant="primary"], [data-variant="danger"]) :is(.j3-split-button-main, .j3-split-button-trigger):focus-visible {
+      outline-color: var(--color-v5-heading);
+    }
+  }
+
   /* Touch reach (WCAG 2.2 / v1.38 html:5360-5380): 24 px minimum vertical hit target without expanding painted height or crossing halves. */
   @media (pointer: coarse) {
     .j3-split-button :is(.j3-split-button-main, .j3-split-button-trigger) {
