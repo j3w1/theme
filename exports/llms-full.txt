@@ -15387,46 +15387,99 @@ Read multi-page PDFs with a thumbnail rail, zoom, drag pan, J3Match search and v
 ## Example
 
 ```vue
-<script setup lang="ts">
-import { J3DocumentViewer, type J3DocumentViewerPage } from "@j3w1/ui";
+<script lang="ts">
+import type { J3DocumentViewerPage } from "@j3w1/ui";
 
-const pages: readonly J3DocumentViewerPage[] = [
+export const pages: readonly J3DocumentViewerPage[] = [
   {
-    page: 1,
-    label: "Settlement cover",
-    header: "BRAMBLEQUAY FREIGHT LTD · SETTLEMENT PACK",
-    ref: "CASE HL-2026-14 · REV 2",
+    page: 1, label: "Settlement cover & wire summary",
+    header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK",
+    ref: "CASE HL-2026-14 · REV 2 · DEC 14, 2026",
     blocks: [
-      {
-        title: "Parties & accounts",
-        lines: [
-          "Sender: North Pier Trading LLC · Acct •••• 4812",
-          "Beneficiary: Bramblequay Freight Ltd · Acct •••• 9034",
-        ],
-      },
+      { title: "Parties & accounts", lines: [
+        "Sender: North Pier Trading LLC · Alderstone Sample Bank · Acct •••• 4812",
+        "Beneficiary: Bramblequay Freight Ltd · Coralbay Sample Bank · Acct •••• 9034",
+        "Reference: MT-8821 · Ocean Container Batch HL-Alpha (42 cartons)",
+      ] },
+      { title: "Amount breakdown", lines: [
+        "Container deposit wire (W12): $18,400.00 USD · Matched to Receipt R12",
+        "Customs prepayment (W15): $9,200.00 USD · Awaiting beneficiary slip",
+        "Total confirmed to date: $64,200.00 USD (FX reference 7.2485 CNY/USD)",
+      ] },
     ],
-    footer: "Page 1 of 2 · Invented sample document",
+    footer: "Page 1 of 3 · Invented sample document · j3w1/theme 5.0",
   },
   {
-    page: 2,
-    label: "Container manifest",
-    header: "NORTH PIER LOGISTICS · PACKING ANNEX",
-    ref: "MANIFEST HL-14 · 42 CARTONS",
-    blocks: [{ title: "Carton lots", lines: ["Lot A (Cartons 01–24): Ceramic display ware"] }],
-    footer: "Page 2 of 2 · Invented sample document",
+    page: 2, label: "Wire MT103 fields & bank stamp",
+    header: "ALDERSTONE SAMPLE BANK · OUTGOING WIRE ACKNOWLEDGMENT (W12)",
+    ref: "MT103-8821 · VALUE DATE DEC 14, 2026",
+    blocks: [
+      { title: "SWIFT field extract", lines: [
+        ":20: Sender Reference: HL20261214-W12",
+        ":32A: Value Date / Currency / Amount: Dec 14 · USD 18,400.00",
+        ":50K: Ordering Customer: NORTH PIER TRADING LLC · ACCT •••• 4812",
+        ":59: Beneficiary: BRAMBLEQUAY FREIGHT LTD · ACCT •••• 9034",
+        ":71A: Details of Charges: OUR (sender covers lifting fee)",
+      ] },
+      { title: "Verification check", lines: [
+        "Beneficiary credit confirmed 14:08 local time (Receipt RCPT-4409).",
+        "Zero variance between wire debit and credited settlement.",
+      ] },
+    ],
+    footer: "Page 2 of 3 · Invented sample document · j3w1/theme 5.0",
+  },
+  {
+    page: 3, label: "Container manifest & sign-off",
+    header: "NORTH PIER LOGISTICS · PACKING & CLEARANCE ANNEX",
+    ref: "MANIFEST HL-14 · 42 CARTONS · 1,480 KG",
+    blocks: [
+      { title: "Carton lot summary", lines: [
+        "Lot A (Cartons 01–24): Ceramic display ware · Tallowbox Packaging Co",
+        "Lot B (Cartons 25–42): Retail shelving hardware · Larkspur Port Clearing",
+        "Inspection note: Seals intact at Bay 4 intake check, 14:02.",
+      ] },
+      { title: "Sign-off", lines: [
+        "Prepared by: M. Soto · Reviewed by: D. Paredes · Status: Ready for dispatch",
+      ] },
+    ],
+    footer: "Page 3 of 3 · Invented sample document · j3w1/theme 5.0",
   },
 ];
-const earlier: readonly J3DocumentViewerPage[] = [
-  { ...pages[0], ref: "CASE HL-2026-14 · REV 1" },
+
+export const earlierPages: readonly J3DocumentViewerPage[] = [
+  {
+    page: 1, label: "Settlement cover (rev 1 · superseded)",
+    header: "BRAMBLEQUAY FREIGHT LTD · COMMERCIAL SETTLEMENT PACK (REV 1)",
+    ref: "CASE HL-2026-14 · REV 1 · DEC 11, 2026 · SUPERSEDED",
+    blocks: [
+      { title: "Parties & accounts", lines: [
+        "Sender: North Pier Trading LLC · Alderstone Sample Bank · Acct •••• 4812",
+        "Beneficiary: Bramblequay Freight Ltd · Coralbay Sample Bank · Acct •••• 9034",
+        "Reference: MT-8821 · Ocean Container Batch HL-Alpha (40 cartons)",
+      ] },
+      { title: "Amount breakdown (rev 1)", lines: [
+        "Container deposit wire (W12): $18,000.00 USD (updated +$400 in rev 2)",
+        "Customs prepayment (W15): $9,200.00 USD · Pending",
+        "Total stated in rev 1: $63,800.00 USD",
+      ] },
+    ],
+    footer: "Page 1 of 3 · Superseded draft · j3w1/theme 5.0",
+  },
+  pages[1],
+  pages[2],
 ];
+</script>
+
+<script setup lang="ts">
+import { J3DocumentViewer } from "@j3w1/ui";
 </script>
 
 <template>
   <J3DocumentViewer
-    doc-id="settlement-pack"
+    doc-id="doc-w12"
     title="W12 · Commercial settlement pack.pdf"
     :pages="pages"
-    :compare-pages="earlier"
+    :compare-pages="earlierPages"
   />
 </template>
 ```
@@ -16897,7 +16950,7 @@ const message = ref("");
 </script>
 
 <template>
-  <J3Stack>
+  <J3Stack class="composers">
     <J3Composer
       v-for="state in states"
       :key="state"
@@ -16914,6 +16967,13 @@ const message = ref("");
     {{ message }}
   </J3Stack>
 </template>
+
+<style scoped>
+.composers {
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+</style>
 ```
 
 ## Usage
@@ -17376,8 +17436,14 @@ function onSelect(option: J3VersionOptionObject): void {
 </script>
 
 <template>
-  <J3VersionSwitch :label="current" :options="options" @select="onSelect" />
+  <J3VersionSwitch class="version" :label="current" :options="options" @select="onSelect" />
 </template>
+
+<style scoped>
+.version {
+  justify-self: start;
+}
+</style>
 ```
 
 ## Usage

@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import {
-  J3AllocationSplit, J3BalanceHero, J3Budget, J3DocumentGallery, J3FxRate, J3Ledger, J3QuickActions, J3Reconcile, J3Stack,
+  J3AllocationSplit, J3BalanceHero, J3Budget, J3DocumentGallery, J3DocumentViewer, J3FxRate, J3Ledger, J3QuickActions, J3Reconcile, J3Stack,
   type J3DocumentCardView, type J3DocumentGalleryItem, type J3ReconcileRecord, type J3ReconcileState,
 } from "@j3w1/ui";
 import { costs } from "../../../../packages/ui/examples/J3AllocationSplit.vue";
 import { documents } from "../../../../packages/ui/examples/J3DocumentGallery.vue";
+import { earlierPages, pages } from "../../../../packages/ui/examples/J3DocumentViewer.vue";
 import { movements } from "../../../../packages/ui/examples/J3Ledger.vue";
 import { receipt, wire } from "../../../../packages/ui/examples/J3Reconcile.vue";
 import type { GalleryPageSection } from "../types";
 import GallerySection from "./GallerySection.vue";
 
 /* One settlement case across documents, reconciliation, balances and FX. The data is invented. Opening a document
-   shows its wire and receipt under Reconciliation. */
+   shows it in the viewer and its wire and receipt under Reconciliation. */
 defineProps<{ sections: GalleryPageSection[] }>();
 
 const PARTS: Record<string, readonly string[]> = {
   "case-hl-2026-14": ["J3BalanceHero", "J3QuickActions", "J3FxRate", "J3Budget"],
-  documents: ["J3DocumentGallery"],
+  documents: ["J3DocumentGallery", "J3DocumentViewer"],
   reconciliation: ["J3Reconcile"],
   "ledger-and-cost-split": ["J3Ledger", "J3AllocationSplit"],
 };
@@ -51,9 +52,11 @@ const matches: Record<string, Match> = {
 };
 const selected = ref<string[]>(["doc-w12"]);
 const view = ref<J3DocumentCardView>("grid");
+const active = ref(documents[0]);
 const match = ref(matched);
 
 function openDocument(document: J3DocumentGalleryItem) {
+  active.value = document;
   match.value = matches[document.id] ?? matched;
 }
 </script>
@@ -96,15 +99,17 @@ function openDocument(document: J3DocumentGalleryItem) {
         <J3Budget label="Container HL-14 budget" :spent="18400" :limit="26000" currency="USD" variant="bar" :pace-pct="55" />
       </J3Stack>
     </div>
-    <J3DocumentGallery
-      v-else-if="section.id === 'documents'"
-      v-model:selected="selected"
-      v-model:view="view"
-      label="Settlement evidence"
-      :items="documents"
-      :height="320"
-      @open="openDocument"
-    />
+    <div v-else-if="section.id === 'documents'" class="documents">
+      <J3DocumentGallery
+        v-model:selected="selected"
+        v-model:view="view"
+        label="Settlement evidence"
+        :items="documents"
+        :height="320"
+        @open="openDocument"
+      />
+      <J3DocumentViewer :doc-id="active.id" :title="active.title" :pages="pages" :compare-pages="earlierPages" />
+    </div>
     <J3Reconcile v-else-if="section.id === 'reconciliation'" v-bind="match" />
     <div v-else class="split">
       <J3Ledger label="Movements" :items="movements" currency="USD" :height="300" />
@@ -115,9 +120,15 @@ function openDocument(document: J3DocumentGalleryItem) {
 
 <style scoped>
 .case,
+.documents,
 .split {
   display: grid;
   gap: 12px;
+}
+
+.documents {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
 }
 
 .case {

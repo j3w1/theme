@@ -19,5 +19,11 @@ function onSelect(option: J3VersionOptionObject): void {
 </script>
 
 <template>
-  <J3VersionSwitch :label="current" :options="options" @select="onSelect" />
+  <J3VersionSwitch class="version" :label="current" :options="options" @select="onSelect" />
 </template>
+
+<style scoped>
+.version {
+  justify-self: start;
+}
+</style>
