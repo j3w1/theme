@@ -2,10 +2,10 @@
 import { ref } from "vue";
 import { J3Breadcrumbs, type J3BreadcrumbItem } from "@j3w1/ui";
 
+// "hidden" levels collapse into one "…" button with a menu of them.
 const path: J3BreadcrumbItem[] = [
   { label: "Theme", href: "/theme/components/" },
-  { label: "Components", href: "/theme/components/" },
-  { label: "Navigation", href: "/theme/gallery-shell/" },
+  { hidden: [{ label: "Components", href: "/theme/components/" }, { label: "Navigation", href: "/theme/gallery-shell/" }] },
   { label: "Forms", href: "/theme/forms/" },
   { label: "J3TimePicker" },
 ];
