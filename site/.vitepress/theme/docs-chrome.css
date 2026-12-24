@@ -467,6 +467,17 @@ body {
   gap: var(--v5-size-space-8);
 }
 
+/* The link to the graph page's second view stands directly under the picker. */
+.docs-gallery-second-view {
+  margin-top: -26px;
+  font-size: var(--v5-type-font-ui);
+  line-height: 18px;
+}
+
+.docs-gallery-second-view > p {
+  font: inherit;
+}
+
 .docs-gallery-live {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -525,8 +536,9 @@ body {
   margin-left: auto;
 }
 
-.docs-gallery-note {
-  margin: 0;
+/* v1.38 sets the note 8 px under the API line, closer than the 12 px between other parts of a section. */
+.docs-section > .docs-gallery-note {
+  margin: calc(-1 * var(--v5-size-space-4)) 0 0;
   color: var(--color-v5-muted);
   font-size: var(--v5-type-font-ui);
   line-height: 18px;
