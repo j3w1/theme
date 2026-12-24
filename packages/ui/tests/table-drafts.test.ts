@@ -1,7 +1,20 @@
 import { mount } from "@vue/test-utils";
 import { h, nextTick } from "vue";
 import { describe, expect, it } from "vitest";
-import { J3DataTable } from "../src/index";
+import { J3DataTable, type J3TableRow } from "../src/index";
+
+function makeRows(count: number): J3TableRow[] {
+  const out: J3TableRow[] = new Array(count);
+  for (let i = 0; i < count; i += 1) {
+    out[i] = {
+      id: `ORD-${String(i + 1).padStart(5, "0")}`,
+      supplier: `Supplier ${i + 1}`,
+      items: (i * 7) % 1000,
+      disabled: i === 2,
+    };
+  }
+  return out;
+}
 
 describe("static data table draft ownership", () => {
   it("keeps a draft with its column when columns share the same field", async () => {
@@ -104,6 +117,101 @@ describe("static data table draft ownership", () => {
     } finally {
       table.unmount();
       host.remove();
+    }
+  });
+
+  it.each([undefined, true])("keeps the unsaved contenteditable draft and range on the static table (virtual=%s)", async (virtual) => {
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      props: { rows: makeRows(201), columns: ["id"], query: "ORD-000", virtual },
+      slots: { cell: () => h("div", { contenteditable: "true" }, "Draft") },
+    });
+    const selection = document.getSelection()!;
+    try {
+      const table = wrapper.get("table").element;
+      const editor = wrapper.get<HTMLElement>("tbody [contenteditable]").element;
+      editor.focus();
+      editor.textContent = "Draft with changes";
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      const text = editor.firstChild!;
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 7);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      for (const [query, count] of [["", 201], ["ORD-000", 99]] as const) {
+        await wrapper.setProps({ query });
+        await nextTick();
+        const current = wrapper.get<HTMLElement>("tbody [contenteditable]").element;
+        expect(current.textContent).toBe("Draft with changes");
+        expect(current === editor && document.activeElement === editor).toBe(true);
+        const saved = selection.getRangeAt(0);
+        expect(saved.startContainer === text && saved.endContainer === text).toBe(true);
+        expect([saved.startOffset, saved.endOffset]).toEqual([2, 7]);
+        expect(wrapper.get("table").element === table).toBe(true);
+        expect(wrapper.find(".j3-data-table-window").exists()).toBe(false);
+        expect(wrapper.findAll("tbody tr")).toHaveLength(count);
+      }
+    } finally {
+      selection.removeAllRanges();
+      wrapper.unmount();
+    }
+  });
+
+  it("preserves the native highlighted draft and range while filtering other editable cells", async () => {
+    const rows = [{ id: 1, name: "Original", code: "Original" }, ...makeRows(200)];
+    const wrapper = mount(J3DataTable, {
+      attachTo: document.body,
+      attrs: { contenteditable: "true" },
+      props: { columns: ["name", "code"], rows, query: "Original", virtual: true },
+    });
+    const selection = document.getSelection()!;
+    try {
+      const cell = wrapper.get<HTMLElement>('td[data-column="name"]').element;
+      const mark = wrapper.get("tbody mark").element;
+      mark.textContent = "Unsubmitted";
+      const text = mark.firstChild!;
+      const range = document.createRange();
+      range.setStart(text, 2);
+      range.setEnd(text, 7);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      await wrapper.setProps({ query: "" });
+      expect(wrapper.findAll("tbody tr")).toHaveLength(201);
+      expect(wrapper.get('td[data-column="name"]').element === cell).toBe(true);
+      expect(cell.textContent).toBe("Unsubmitted");
+      expect(wrapper.find('td[data-column="code"] mark').exists()).toBe(false);
+      await wrapper.setProps({ query: "Orig", columns: ["name", "code", "id"] });
+      expect(wrapper.get('td[data-column="code"] mark').text()).toBe("Orig");
+      expect(cell.textContent).toBe("Unsubmitted");
+      const saved = selection.getRangeAt(0);
+      expect(saved.startContainer === text && saved.endContainer === text).toBe(true);
+      expect([saved.startOffset, saved.endOffset]).toEqual([2, 7]);
+    } finally {
+      selection.removeAllRanges();
+      wrapper.unmount();
+    }
+  });
+
+  it("inherits an editable ancestor and preserves direct native edits through inline filters", async () => {
+    const outer = document.createElement("div");
+    outer.setAttribute("contenteditable", "");
+    document.body.append(outer);
+    const wrapper = mount(J3DataTable, {
+      attachTo: outer,
+      props: { columns: [{ key: "id", filter: true }], rows: makeRows(201), filterable: true, virtual: true },
+    });
+    try {
+      await nextTick();
+      expect(wrapper.findAll("tbody tr")).toHaveLength(201);
+      const cell = wrapper.get("tbody td").element;
+      cell.textContent = "Unsubmitted";
+      await wrapper.setProps({ filters: { id: "ORD-00001" } });
+      expect(wrapper.get("tbody td").text()).toBe("Unsubmitted");
+      expect(wrapper.get("tbody td").element === cell).toBe(true);
+    } finally {
+      wrapper.unmount();
+      outer.remove();
     }
   });
 

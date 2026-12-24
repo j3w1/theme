@@ -1,6 +1,7 @@
 /* J3DiffView: unified and split diff viewer on v5 canvas with 1 px track frame, 3 ch / 1 ch / 1 fr row grid,
    12 / 20 px tabular mono rows (D-061 rem products), word marks on D-067 and D-068 roles, removed text on
-   D-066 role, and lazy syntax colours mapped onto v5 syntax roles. */
+   D-066 role, and lazy syntax colours mapped onto v5 syntax roles. Comments take subtle and brackets ember,
+   because the syntax roles for them miss 4.5:1 on the diff fills (D-048). */
 @layer j3.components {
   .j3-diff-view {
     /* Its own copy of the page's 18 px line height, so a Chinese page's 1.6 stays out (A228). */
@@ -10,14 +11,14 @@
     --j3-code-token-constant: var(--color-v5-syntax-number);
     --j3-code-token-string: var(--color-v5-syntax-string);
     --j3-code-token-string-expression: var(--color-v5-syntax-string);
-    --j3-code-token-comment: var(--color-v5-syntax-comment);
+    --j3-code-token-comment: var(--color-v5-subtle);
     --j3-code-token-keyword: var(--color-v5-syntax-keyword);
     --j3-code-token-parameter: var(--color-v5-syntax-property);
     --j3-code-token-property: var(--color-v5-syntax-property);
     --j3-code-token-function: var(--color-v5-syntax-function);
     --j3-code-token-type: var(--color-v5-syntax-type);
     --j3-code-token-tag: var(--color-v5-syntax-tag);
-    --j3-code-token-bracket: var(--color-v5-syntax-bracket);
+    --j3-code-token-bracket: var(--color-v5-ember);
     --j3-code-token-operator: var(--color-v5-syntax-operator);
     --j3-code-token-punctuation: var(--color-v5-syntax-punctuation);
     --j3-code-token-link: var(--color-v5-sky);
