@@ -25,12 +25,12 @@ const message = ref("");
       @select="message = String($event)"
     />
     <J3SplitButton
-      label="Rotate"
-      icon="rotate"
+      label="Refresh"
+      icon="refresh"
       icon-only
       variant="outline"
       :options="['Reload', 'Full history']"
-      @click="message = 'Rotate requested'"
+      @click="message = 'Refresh requested'"
       @select="message = String($event)"
     />
     <J3SplitButton
@@ -40,7 +40,7 @@ const message = ref("");
       @click="message = 'Study requested'"
       @select="message = String($event)"
     />
-    <span role="status" aria-live="polite">{{ message }}</span>
+    <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
 ```
