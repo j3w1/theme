@@ -449,7 +449,7 @@ export function verifyTarballContract(tarball) {
     "packed cli/metadata.generated.json must match generated metadata",
   );
 
-  for (const name of ["documents", "docs", "docs/vitepress"]) {
+  for (const name of ["documents", "docs", "docs/vitepress", "docs/vitepress-config"]) {
     const entry = pkg.exports[`./${name}`];
     for (const [condition, extension] of [["types", "d.ts"], ["import", "js"]]) {
       const file = `dist/${name}.${extension}`;
@@ -1782,6 +1782,87 @@ function startDistServer(distDir) {
   });
 }
 
+// A docs site of two Markdown pages, as an app would write it (#703): the theme, its config helper and the themeConfig.
+function writeDocsSite(dir, { version, registryUrl }) {
+  const put = (rel, content) => {
+    const full = path.join(dir, rel);
+    mkdirSync(path.dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  };
+  put(".npmrc", `@j3w1:registry=${registryUrl}/\nverify-deps-before-run=false\n`);
+  const { devDependencies } = JSON.parse(readFileSync(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+  put("package.json", `${JSON.stringify({
+    name: "j3w1-docs-site-proof", private: true, type: "module",
+    dependencies: { "@j3w1/ui": version, vitepress: devDependencies.vitepress, vue: devDependencies.vue },
+  }, null, 2)}\n`);
+  put("docs/.vitepress/config.mts", `import { defineDocsConfig } from "@j3w1/ui/docs/vitepress-config";
+
+export default defineDocsConfig({
+  title: "Acme",
+  description: "The Acme kit.",
+  themeConfig: {
+    brand: { name: "Acme / docs" },
+    tabs: [{ id: "docs", label: "Docs", path: "/" }],
+    sidebarGroups: [{ id: "guide", label: "Guide", items: [
+      { id: "home", label: "Welcome", href: "/" },
+      { id: "start", label: "Start", href: "/guide/start.html" },
+    ] }],
+    searchItems: [{ id: "start", label: "Start", group: "Guide", href: "/guide/start.html" }],
+    versions: [{ id: "1.0.0", label: "1.0.0" }],
+    editLink: { pattern: "https://github.com/acme/ui/edit/main/docs/:path" },
+    repository: "https://github.com/acme/ui",
+  },
+});
+`);
+  put("docs/.vitepress/theme/index.ts", 'export { default } from "@j3w1/ui/docs/vitepress";\n');
+  put("docs/index.md", "---\ndescription: What Acme is.\n---\n\n# Welcome\n\n## Overview\n\nRead [the start page](./guide/start.md).\n");
+  put("docs/guide/start.md", "# Start\n\n## Install\n\n```sh\npnpm add acme\n```\n\n::: tip\nOne import is enough.\n:::\n");
+}
+
+async function verifyDocsSite(distDir) {
+  assert.equal(readFileSync(path.join(distDir, "guide/start.md"), "utf8"), "# Start\n\n## Install\n\n```sh\npnpm add acme\n```\n\n::: tip\nOne import is enough.\n:::\n");
+  assert.equal(
+    readFileSync(path.join(distDir, "llms.txt"), "utf8"),
+    "# Acme\n\n> The Acme kit.\n\n## Guide\n\n- [Welcome](/index.md): What Acme is.\n- [Start](/guide/start.md)\n",
+  );
+  assert.match(readFileSync(path.join(distDir, "guide/start.html"), "utf8"), /pnpm add acme/, "the page's code must be in the built HTML");
+  const { server, url } = await startDistServer(distDir);
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const errors = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error" || /hydration/i.test(msg.text())) errors.push(msg.text());
+    });
+    await page.goto(url, { waitUntil: "networkidle" });
+    assert.deepEqual(await page.locator("h1").allTextContents(), ["Welcome"], "a page has one title");
+    assert.equal(await page.locator(".docs-lead").textContent(), "What Acme is.");
+    assert.equal((await page.locator(".docs-brand").textContent())?.trim(), "Acme / docs");
+    await page.locator("#main").getByRole("link", { name: "the start page" }).click();
+    await page.waitForURL("**/guide/start.html");
+    await page.locator("h1", { hasText: /^Start$/ }).waitFor();
+    assert.equal((await page.locator('.docs-side-nav [aria-current="page"]').textContent())?.trim(), "Start");
+    assert.match(await page.locator('#main [data-j3-cmp="J3Code"]').innerText(), /pnpm add acme/);
+    assert.match(await page.locator('#main [data-j3-cmp="J3Callout"]').innerText(), /Tip\s+One import is enough\./);
+    assert.equal(await page.locator(".docs-outline a").first().getAttribute("href"), "#install");
+    assert.equal(await page.locator(".j3-page-actions-edit").getAttribute("href"), "https://github.com/acme/ui/edit/main/docs/guide/start.md");
+    const frame = await page.evaluate(() => ({
+      sidebar: document.querySelector(".docs-side").getBoundingClientRect().width,
+      main: document.querySelector("#main").getBoundingClientRect().width,
+      gap: getComputedStyle(document.querySelector("#main .docs-note")).marginTop,
+    }));
+    assert.ok(frame.sidebar > 200 && frame.sidebar <= 240 && frame.main > 400 && frame.main <= 760, `the docs columns must be drawn: ${JSON.stringify(frame)}`);
+    assert.equal(frame.gap, "12px", "the parts of a Markdown page must keep their distance");
+    assert.deepEqual(errors, [], `The docs site must run with zero browser errors: ${errors.join("; ")}`);
+    console.log("Two-page docs site built from the packed package OK");
+  } finally {
+    await browser?.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
 async function verifyRealBrowserMount(distDir) {
   const { server, url } = await startDistServer(distDir);
   let browser;
@@ -2033,6 +2114,17 @@ async function main(argv) {
       assert.match(initCss, /--color-v5-primary/, "initialized empty Vite app CSS must include theme tokens");
     } finally {
       rmSync(initDir, { recursive: true, force: true });
+    }
+
+    // Its own folder: VitePress brings Shiki, which the app above must not find.
+    const docsDir = mkdtempSync(path.join(os.tmpdir(), "j3w1-docs-site-proof-"));
+    try {
+      writeDocsSite(docsDir, { version: installedPkg.version, registryUrl });
+      await execPnpmAsync(["install", "--ignore-workspace", "--no-lockfile"], { cwd: docsDir, stdio: "inherit" });
+      await execPnpmAsync(["exec", "vitepress", "build", "docs"], { cwd: docsDir, stdio: "inherit" });
+      await verifyDocsSite(path.join(docsDir, "docs/.vitepress/dist"));
+    } finally {
+      rmSync(docsDir, { recursive: true, force: true });
     }
     console.log(`Installed j3w1-ui bin (check + empty-dir init + Vite 8 build) verified (${cliVersion})`);
     await execPnpmAsync(["exec", "vue-tsc", "--noEmit"], {

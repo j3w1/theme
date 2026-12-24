@@ -16,6 +16,8 @@ export interface J3DocsThemeConfig {
   searchItems?: readonly (J3CommandPaletteItem & { href?: string })[];
   /** The version switch, with the version on screen first. */
   versions?: readonly J3VersionOptionObject[];
+  /** The address of a Markdown page's source for "Edit on GitHub", with :path in place of the file. */
+  editLink?: { pattern: string };
   /** The GitHub address of the repository, for the GitHub link and "Report an issue". */
   repository?: string;
 }
@@ -34,8 +36,8 @@ export interface J3DocsPage {
   outline?: J3DocsOutlineItem[];
   previous?: J3PagerLink | null;
   next?: J3PagerLink | null;
-  /** The page as Markdown, for "Copy page" and "View as Markdown". */
-  markdown: string;
+  /** The page as Markdown, for "Copy page" and "View as Markdown"; without it the page has no actions. */
+  markdown?: string;
   editHref?: string;
   sourceHref?: string;
   /** Passed to J3PageActions' playground. */
