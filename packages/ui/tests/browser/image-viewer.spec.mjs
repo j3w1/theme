@@ -23,6 +23,11 @@ const withPage = async (browser, options, run, query) => {
 const css = (locator, ...names) => locator.evaluate((el, list) => list.map((name) => getComputedStyle(el).getPropertyValue(name)), names);
 const tool = (page, name) => page.locator("#gallery .j3-image-viewer-tools").getByRole("button", { name, exact: true });
 const zoomValue = (page) => page.locator("#gallery .j3-image-viewer-zoom");
+/** Where an element sits inside the frame around it, read at one moment, so a page still scrolling does not count. */
+const inside = (locator, frame) => locator.evaluate((el, selector) => {
+  const [box, outer] = [el, el.closest(selector)].map((node) => node.getBoundingClientRect());
+  return { x: box.x - outer.x, y: box.y - outer.y, height: box.height };
+}, frame);
 const middle = async (locator) => {
   const box = await locator.boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
@@ -100,7 +105,11 @@ test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in th
     // At fit the page keeps a downward scroll.
     await page.mouse.wheel(0, 100);
     await expect(zoomValue(page)).toHaveText("100%");
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    // The wheel scrolls smoothly: let it come to rest, or the page still moves under the measurements below.
+    await expect.poll(() => page.evaluate(() => new Promise((done) => {
+      const from = scrollY;
+      setTimeout(() => done(from > 0 && scrollY === from), 100);
+    }))).toBe(true);
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     for (const value of ["125%", "150%", "175%", "200%"]) {
       await page.mouse.wheel(0, -100);
@@ -115,17 +124,19 @@ test("J3ImageViewer zooms around the pointer, pans 1:1 and frames the view in th
     const map = page.locator("#gallery .j3-image-viewer-map");
     expect(await css(map, "width", "height", "border-top-color", "background-color")).toEqual(["96px", "64px", "rgb(247, 63, 53)", V5.canvas]);
     expect(await css(map.locator("i"), "background-color", "border-top-color")).toEqual(["color(srgb 0.968627 0.247059 0.207843 / 0.22)", V5.heading]);
-    const frame = await map.locator("i").boundingBox();
-    const start = await image.boundingBox();
+    const frame = await inside(map.locator("i"), ".j3-image-viewer-map");
+    const start = await inside(image, ".j3-image-viewer-stage");
     await page.mouse.down();
     await page.mouse.move(point.x - 30, point.y + 20, { steps: 4 });
     await page.mouse.up();
-    const moved = await image.boundingBox();
+    const moved = await inside(image, ".j3-image-viewer-stage");
     expect(moved.x - start.x).toBeCloseTo(-30, 0);
     expect(moved.y - start.y).toBeCloseTo(20, 0);
-    const shifted = await map.locator("i").boundingBox();
+    const shifted = await inside(map.locator("i"), ".j3-image-viewer-map");
     expect(shifted.x).toBeGreaterThanOrEqual(frame.x);
     expect(shifted.y).toBeLessThan(frame.y);
+    // The minimap draws the picture 62 px high, so its frame moves the drag's share of that, the other way.
+    expect(shifted.y - frame.y).toBeCloseTo(-20 * (62 / start.height), 0);
 
     await stage.dblclick({ position: { x: 200, y: 60 } });
     await expect(zoomValue(page)).toHaveText("100%");
