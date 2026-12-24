@@ -1,7 +1,7 @@
 // J3Popover against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md; Analyst A421).
-// Menu, Select, Multiselect and the two pickers draw their panel through J3Popover. Both states use the live "Filter
+// Menu, Select, Multiselect and the two pickers draw their panel through J3Popover. The open state uses the live "Filter
 // options" of the main example, with its two unticked checkboxes. The still panel under it is not used: v1.38's own
-// closing rule hides it (A420).
+// closing rule hides it (A420), and its trigger stands so close that the closed state uses the States card's "Filter".
 const live = "#example .usage-spec[data-example=J3Popover] > .j3-pop";
 const trigger = `${live} > .j3-anchor > button`;
 
@@ -21,7 +21,12 @@ export default {
     last: ":scope :is(.j3-check, .j3-checkbox):last-child > button, :scope :is(.j3-chevron, .j3-popover-chevron)",
   },
   states: {
-    closed: { inventory: "Closed trigger", drive: "rest", v138: trigger, kit: ".j3-popover-trigger button" },
+    closed: {
+      inventory: "Closed trigger", drive: "rest",
+      v138: "#states .state-unit:nth-child(1) > .state-render .j3-pop > .j3-anchor > button",
+      kit: ".j3-popover-trigger button",
+      props: { label: "Filter" },
+    },
     open: {
       inventory: "Open trigger (live Example, A421)", drive: "rest", scrollLayer: true,
       v138: `${live} > .j3-fly`,
