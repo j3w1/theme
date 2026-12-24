@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { J3DocumentGallery, type J3DocumentGalleryItem } from "@j3w1/ui";
-import { documents } from "../J3DocumentGallery.vue";
+import { documents } from "../parts/document-samples";
 import ExampleGroup from "../parts/ExampleGroup.vue";
 
 const types = ["PDF", "PNG", "JPG", "XLSX", "TEXT"];

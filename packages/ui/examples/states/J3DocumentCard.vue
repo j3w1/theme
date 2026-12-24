@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { J3DocumentCard } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
-import { documents } from "../J3DocumentGallery.vue";
+import { documents } from "../parts/document-samples";
 </script>
 
 <template>

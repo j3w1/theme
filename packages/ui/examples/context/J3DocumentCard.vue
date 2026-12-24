@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { J3DocumentCard, J3Grid } from "@j3w1/ui";
-import { documents } from "../J3DocumentGallery.vue";
+import { documents } from "../parts/document-samples";
 import ExampleGroup from "../parts/ExampleGroup.vue";
 </script>
 

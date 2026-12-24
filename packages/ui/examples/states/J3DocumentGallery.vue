@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { J3DocumentGallery } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
-import { documents } from "../J3DocumentGallery.vue";
+import { documents } from "../parts/document-samples";
 
 const selected = ref<string[]>(["doc-w12"]);
 </script>
