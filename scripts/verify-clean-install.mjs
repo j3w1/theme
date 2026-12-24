@@ -47,7 +47,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Icon: 7 * 1024, // measured 5915 B
   J3Kbd: 3 * 1024, // measured 1992 B
   J3Match: 3 * 1024, // measured 2556 B
-  J3Popover: 19 * 1024, // measured 18397 B on v5 (theme5/batch-29, 90a2e856), 35 B under 18 KiB, before the docs' open-panel mode (#798, A357) adds its code; next KiB only, not +10 %: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
+  J3Popover: 19 * 1024, // measured 18397 B on v5 (theme5/batch-29, 90a2e856), 35 B under 18 KiB, and 18488 B with the docs' open-panel mode (#798, A357; hosted job 159429434599 on 446adf57); next KiB only, not +10 %: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
   J3Provider: 3 * 1024, // measured 2261 B
   J3ScrollArea: 9 * 1024, // measured 7960 B
   J3Stack: 3 * 1024, // measured 2051 B
