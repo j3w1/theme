@@ -168,6 +168,36 @@ for (const [component, selector] of Object.entries(PANES)) {
     }
   });
 
+  test(`${component}: a scroll by the app as it goes Back stays off a page that has no place`, about(["restore", "close", "traversal"], "nothing saved on either page, the pane scrolled and closed in the app's popstate or currententrychange listener, before the pane's own; also Back in the task of the push"), async ({ page }) => {
+    await page.addInitScript(() => {
+      const closeOn = type => () => {
+        if (window.closing !== type) return;
+        document.querySelector(window.paneSelector).scrollTop = 100;
+        window.shortPane.mounted = false;
+      };
+      window.addEventListener("popstate", closeOn("popstate"));
+      window.navigation.addEventListener("currententrychange", closeOn("currententrychange"));
+    });
+    const it = await open(page);
+    await page.evaluate((selector) => { window.paneSelector = selector; }, selector);
+    for (const closing of ["popstate", "currententrychange"]) {
+      for (const wait of [100, 0]) {
+        await page.evaluate(async ([closing, wait]) => {
+          history.pushState({}, "", "#next");
+          if (wait) await new Promise(done => setTimeout(done, wait));
+          window.closing = closing;
+          history.back();
+        }, [closing, wait]);
+        await expect(it.pane).toHaveCount(0);
+        await expect.poll(() => new URL(page.url()).hash).toBe("");
+        expect(await it.saved(), `${closing} ${wait}`).toBeUndefined();
+        await page.evaluate(() => { window.closing = ""; });
+        await it.open();
+        expect(await it.top(), `${closing} ${wait}`).toBe(0);
+      }
+    }
+  });
+
   test(`${component}: a place that waited as the reader left is written when they return`, about(["restore", "rate-limit", "traversal", "reload"], "the write budget spent, a first place on a new page, Back, the pane closed, Forward, the pane opened, a reload"), async ({ page }) => {
     const it = await open(page);
     // One scroll a frame spends the budget, and a clock that stands still never refills it: the place on the next page has to wait.

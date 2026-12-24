@@ -196,12 +196,15 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   let seen: { entry: unknown; owner: object; field: string } | null = null;
   const look = (key: string) => {
     const { owner, field } = cacheAddress(key, window.history.state, routerKey);
+    on = navKey();
     return (seen = { entry: entryId(), owner, field });
   };
   // False on a page the app pushed since: the value held is still the page's before it.
   const own = () => !navKey() || !seen || seen.entry === navKey();
-  // From Back or Forward until the next read, the caller still shows the page that was left.
-  let arriving = false;
+  // The entry the caller shows, as far as it has heard; none from Back or Forward until the next read, when it still
+  // shows the page left. An app can close it at any moment in between.
+  let on: string | undefined;
+  const here = () => !!on && on === navKey();
   // The document kept a place for this entry that its own record does not have.
   let late = false;
   function read() {
@@ -213,7 +216,6 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     const { owner, field } = look(key);
     const state = window.history.state;
     const stored = record(state) && Object.hasOwn(state, key) && !copied(state) ? state[key] : undefined;
-    arriving = false;
     late = false;
     const waiting = pending.get(key);
     if (waiting && entryId() === pendingEntry) {
@@ -257,8 +259,8 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     // A write that still waits for the page left is older than what the caller shows now.
     if (pending.size && entryId() !== pendingEntry) flush();
     const mine = seen?.entry === from.key;
-    if (key && (mine || !arriving)) keep(window, fieldOf(key, from.key), mine);
-    arriving = navigationType === "traverse";
+    if (key && on === from.key) keep(window, fieldOf(key, from.key), mine);
+    on = navigationType === "traverse" ? undefined : navKey();
     options.moved?.(navigationType === "push");
   };
   // On an entry whose last place never reached its record: write it now, so a reload finds it too.
@@ -291,7 +293,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   });
   // Only call restore after pushState. Unlike traversal it starts fresh,
   // even if a router spread the previous entry into the new one.
-  return { state: value, hasStored, save, read, resume, own, restore: () => save(parse(null)) };
+  return { state: value, hasStored, save, read, resume, own, here, restore: () => save(parse(null)) };
 }
 
 export function useSidebarMemory(id: string, routerKey?: () => string) {
@@ -345,18 +347,14 @@ export function useScrollMemory(
   };
   let retry = 0;
   let settling = 0;
-  // The pushed page the pane was still on a frame later, so the reader saw it there. The page's key, because an app can
-  // close the pane on the next page before the pane hears of the change.
-  let stayed: string | undefined;
+  // The pane was still there a frame after a push, so the reader saw it on the new page.
+  let stayed = false;
   let acted = -Infinity;
   // Save what no scroll event will: a scroll in the last frame before the pane closes, and the place a pane shows on
   // a page the app pushed under it.
   const close = () => {
-    // Without the Navigation API nothing tells whether the pane still shows this page.
-    const here = navKey();
-    if (!here || !(typeof id === "string" ? id : id())) return;
-    // Still showing the page it stayed on, which is not this one.
-    if (stayed && stayed !== here) return;
+    // Only on the page the pane shows; without the Navigation API nothing tells.
+    if (!entry.here() || !(typeof id === "string" ? id : id())) return;
     const own = entry.own();
     const now = shown(own);
     if (!element || !now) return;
@@ -364,11 +362,11 @@ export function useScrollMemory(
     if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
   };
   const moved = (push: boolean) => {
-    stayed = undefined;
+    stayed = false;
     cancelAnimationFrame(settling);
     if (!push) return;
     settling = requestAnimationFrame(() => {
-      stayed = navKey();
+      stayed = true;
       if (!retry) close();
     });
   };
