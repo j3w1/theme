@@ -533,9 +533,7 @@ const RenderNode = (p: { node: VNode | null }) => p.node;
         :disabled="!canConvert"
         :selectable="selectable"
         @click="onConvert"
-      >
-        {{ isStale ? "Refresh quote" : "Lock & convert" }}
-      </J3Button>
+      >{{ isStale ? "Refresh quote" : "Lock & convert" }}</J3Button>
     </div>
   </section>
 </template>

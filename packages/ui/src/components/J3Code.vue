@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from "vue";
 import { useJ3Config, useSelectable } from "../config";
 import {
   codeDefaults,
@@ -16,6 +16,7 @@ import {
   type CodeToken,
 } from "../primitives/code-highlight";
 import { beginCopy, copyHold } from "../primitives/copy";
+import { pushOverlayLayer } from "../primitives/interaction";
 import { useLiveStatus } from "../primitives/live-status";
 import {
   anchorInlineCopy,
@@ -395,6 +396,12 @@ async function screen(value: boolean): Promise<void> {
   rail.value?.measure?.();
   syncViewportFocusable();
 }
+
+// Escape belongs to the full screen before any window around it.
+watch(full, (open, _, cleanup) => {
+  if (open) cleanup(pushOverlayLayer(dialogEl, undefined, true).remove);
+}, { flush: "post" });
+onDeactivated(() => { if (full.value) void screen(false); });
 
 function attachDialogCloseGuard(): void {
   const dialog = dialogEl.value as (HTMLDialogElement & { __j3CloseGuarded?: boolean }) | null;

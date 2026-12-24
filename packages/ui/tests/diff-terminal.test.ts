@@ -197,6 +197,24 @@ describe("J3DiffView", () => {
     fallback.unmount();
   });
 
+  it.each([false, true])("draws comments in italic, also inside a word mark (split: %s)", async (split) => {
+    setDiffHighlighter(async () => async (_code, lang) => ({
+      lang: lang ?? "text",
+      fallback: false,
+      html: '<pre class="shiki j3w1-css-vars"><code><span class="line"><span style="color:var(--j3-code-foreground)">run(); </span><span style="color:var(--j3-code-token-comment);font-style:italic">// old name</span></span></code></pre>',
+    }));
+    const wrapper = mount(J3DiffView, {
+      props: { language: "ts", split, lines: [{ kind: "remove", line: 1, text: "run(); // old name", mark: "name" }] },
+    });
+    await vi.waitFor(() => expect(wrapper.findAll(".j3-diff-text span[style]")).toHaveLength(2), { timeout: 2000 });
+    const [code, comment] = wrapper.findAll<HTMLElement>(".j3-diff-text span[style]");
+    expect(code.element.style.fontStyle).toBe("");
+    expect(comment.element.style.fontStyle).toBe("italic");
+    expect(wrapper.get("mark.j3-diff-word i").text()).toBe("name");
+    expect(wrapper.get(".j3-diff-text").text()).toBe("run(); // old name");
+    wrapper.unmount();
+  });
+
   it("clears stale syntax tokens immediately while a replacement highlight is pending and keeps heading contrast inside word marks", async () => {
     let resolveReplacement: ((result: { lang: string; fallback: boolean; html: string }) => void) | null = null;
     let callCount = 0;
