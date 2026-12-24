@@ -220,6 +220,15 @@ test("C6-03 docs-nav components have zero horizontal overflow at 1440 px and 412
   }
 });
 
+test("J3DocsSearch: the button's name holds what it shows", verification({
+  component: "j3docssearch", category: "axe", states: ["rest"], variants: ["default"], note: "axe-core label-content-name-mismatch.",
+}), async ({ page }) => {
+  await fixture(page);
+  const scan = await new AxeBuilder({ page }).include("#dn-search").withRules(["label-content-name-mismatch"]).analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
+  expect(scan.passes.map((v) => v.id)).toEqual(["label-content-name-mismatch"]);
+});
+
 test("reduced motion also reaches pseudo-elements", verification({
   component: "j3provider", category: "motion", states: ["rest"], variants: ["reduced-motion"],
   note: "Computed transition of ::before and ::after inside J3Provider.",

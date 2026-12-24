@@ -183,7 +183,7 @@ function onSelect(item: J3CommandPaletteItem): void {
     <J3Button
       variant="secondary"
       icon="search"
-      :aria-label="resolvedTitle"
+      aria-label="Search Ctrl K"
       :selectable="resolvedSelectable"
       class="j3-docs-search-trigger"
       @click="setOpen(true)"
