@@ -927,3 +927,27 @@ test(
     await expect(section.locator("h2")).toBeInViewport();
   },
 );
+
+test(
+  "the header's icons sit where v1.38 puts them on a narrow window and a phone",
+  scope(["default"], "Measured icon positions at 1024 and 412 px, the search label's colour at 1440 px, and how the settings icon is drawn. Pixels are compared by the page compare."),
+  async ({ page }) => {
+    const place = async (selector) => {
+      const { x, width } = await page.locator(selector).first().boundingBox();
+      return [x, width];
+    };
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+    await expect(page.locator(".docs-search button")).toHaveCSS("color", "rgb(255, 162, 167)");
+    await expect(page.locator(".docs-settings-toggle svg")).toHaveCSS("stroke-linejoin", "round");
+    expect(await place(".docs-github-link svg")).toEqual([1377, 14]);
+
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect.poll(() => place(".docs-search button svg")).toEqual([151, 16]);
+
+    await page.setViewportSize({ width: 412, height: 900 });
+    await expect.poll(() => place(".docs-search button svg")).toEqual([380, 16]);
+    expect(await place(".docs-github-link")).toEqual([336, 24]);
+    expect(await place(".docs-settings-toggle")).toEqual([304, 24]);
+  },
+);
