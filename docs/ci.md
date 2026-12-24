@@ -430,17 +430,14 @@ for every state and profile, and `summary.md` go to the given directory, which m
 repository and the reference's folder: use the job's evidence folder. Vite's dependency cache goes to a directory
 of the run under the OS temp folder and is removed after it.
 
-## Deferred 4.0 Astro site suites
+## Root browser suites
 
-The v5 build packs the UI library. It does not build or deploy the old portal.
-Until the portal is replaced, the workflow and
-`pnpm run test:all` exclude the following suites.
-
-- `tests/dist/*.test.js` (`base-paths.test.js`, `consistency.test.js`, `hex-swatches.test.js`, `payload.test.js`, `portal.test.js`, `private-material-dist.test.js`, `reference-hub.test.js`, `release-comparison.test.js`)
-- Site-dependent root Playwright specs in `tests/browser/` (`choice-helper.spec.js`, `chrome-controls.spec.js`, `eligibility.spec.js`, `hex-swatches.spec.js`, `hover-popups.spec.js`, `page.spec.js`, `portal.spec.js`, `ports.spec.js`, `recipes.spec.js`, `reference-hub.spec.js`, `release-comparison.spec.js`, `spec-tables.spec.js`, `usage.spec.js`) and `tests/browser/components/*.spec.js`. (`choice-helper.spec.js`, `hover-popups.spec.js`, and `portal.spec.js` also reference retired v4 `/theme/ui/enhance/*` subpaths.)
+The tests of the removed 4.0 Astro site are deleted (#726). The unit tests in
+`tests/site-*.test.js` build and check the VitePress site.
+`tests/browser/site-links.spec.js` covers its redirects in a browser; no hosted
+job runs that spec yet.
 
 Both active configs (`packages/ui/playwright.config.mjs` and
 `playwright.ui.config.mjs`) use the list reporter. All four active specs
 import `tests/browser/evidence-fixture.mjs` and `tests/browser/verification.mjs`.
-The portal-only helpers `helpers.mjs` and `tokens.mjs` belong to the deferred
-specs. Neither active suite writes `test-results/evidence.json`.
+Neither active suite writes `test-results/evidence.json`.

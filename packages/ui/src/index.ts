@@ -154,6 +154,7 @@ import J3BarcodeLabel from "./components/J3BarcodeLabel.vue";
 import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
+import J3DocumentViewer from "./components/J3DocumentViewer.vue";
 import J3SheetViewer from "./components/J3SheetViewer.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
 import J3ImageViewer from "./components/J3ImageViewer.vue";
@@ -578,6 +579,14 @@ export type {
   J3DocumentGalleryProps,
   J3DocumentGallerySlots,
 } from "./components/J3DocumentGallery.vue";
+export { J3DocumentViewer };
+export type {
+  J3DocumentViewerBlock,
+  J3DocumentViewerEvents,
+  J3DocumentViewerPage,
+  J3DocumentViewerProps,
+  J3DocumentViewerSlots,
+} from "./components/J3DocumentViewer.vue";
 export { J3SheetViewer };
 export type {
   J3Sheet,
@@ -877,6 +886,7 @@ export const components: {
   readonly J3BarcodeLabel: typeof J3BarcodeLabel;
   readonly J3DocumentCard: typeof J3DocumentCard;
   readonly J3DocumentGallery: typeof J3DocumentGallery;
+  readonly J3DocumentViewer: typeof J3DocumentViewer;
   readonly J3SheetViewer: typeof J3SheetViewer;
   readonly J3FileBrowser: typeof J3FileBrowser;
   readonly J3ImageViewer: typeof J3ImageViewer;
@@ -1025,6 +1035,7 @@ export const components: {
   J3BarcodeLabel,
   J3DocumentCard,
   J3DocumentGallery,
+  J3DocumentViewer,
   J3SheetViewer,
   J3FileBrowser,
   J3ImageViewer,
@@ -1198,6 +1209,7 @@ declare module "vue" {
     J3BarcodeLabel: typeof J3BarcodeLabel;
     J3DocumentCard: typeof J3DocumentCard;
     J3DocumentGallery: typeof J3DocumentGallery;
+    J3DocumentViewer: typeof J3DocumentViewer;
     J3SheetViewer: typeof J3SheetViewer;
     J3FileBrowser: typeof J3FileBrowser;
     J3ImageViewer: typeof J3ImageViewer;

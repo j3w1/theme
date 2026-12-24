@@ -235,6 +235,31 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3DocumentViewer | The Previous page button (when not on the first page) | J3Button's ring |
+| J3DocumentViewer | The Next page button (when not on the last page) | J3Button's ring |
+| J3DocumentViewer | The Zoom out button | J3Button's ring |
+| J3DocumentViewer | The Zoom in button | J3Button's ring |
+| J3DocumentViewer | The 1:1 button | J3Button's ring |
+| J3DocumentViewer | The Fit button | J3Button's ring |
+| J3DocumentViewer | The Rotate 90 degrees button | J3Button's ring |
+| J3DocumentViewer | The Compare versions button (when comparePages has pages) | J3Button's ring |
+| J3DocumentViewer | The Copy page text button | J3Button's ring |
+| J3DocumentViewer | The Copy link button (when docId is set) | J3Button's ring |
+| J3DocumentViewer | The Download PDF button | J3Button's ring |
+| J3DocumentViewer | The Print document button | J3Button's ring |
+| J3DocumentViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
+| J3DocumentViewer | The Full screen button, which reads Exit in full screen | J3Button's ring |
+| J3DocumentViewer | The search field (when Find is on) | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3DocumentViewer | The previous match button (when Find has matches) | J3Button's ring |
+| J3DocumentViewer | The next match button (when Find has matches) | J3Button's ring |
+| J3DocumentViewer | The search field's Clear button (when it has text) | 1 px solid v5 focus red, 1 px inside its edge |
+| J3DocumentViewer | The Find text in document button | J3Button's ring |
+| J3DocumentViewer | The thumbnail list's scroll viewport (when it overflows) | J3ScrollArea's ring |
+| J3DocumentViewer | The current page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | The first page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | The last page's thumbnail button | J3Button's ring |
+| J3DocumentViewer | A page's scroll viewport (when the page overflows) | J3ScrollArea's ring |
+| J3DocumentViewer | The Retry button (in the error state) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3ImageViewer | The viewer itself (its ring moves 1 px inside in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3ImageViewer | The Zoom out button | J3Button's ring |
 | J3ImageViewer | The Zoom in button | J3Button's ring |

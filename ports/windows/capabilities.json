@@ -2499,6 +2499,11 @@
       "surface": "unsupported",
       "reason": "color.v5.danger-fill-hover: Outside Windows visual adapter scope; preserve host semantics."
     },
+    "color.v5.document-page": {
+      "state": "unsupported",
+      "surface": "unsupported",
+      "reason": "color.v5.document-page: Outside Windows visual adapter scope; preserve host semantics."
+    },
     "color.v5.busy-ring": {
       "state": "unsupported",
       "surface": "unsupported",
