@@ -11014,7 +11014,7 @@
           "id": "use-a-token",
           "title": "Use a token",
           "paragraphs": [
-            "Use a semantic variable such as --color-v5-heading. Size and timing values include units."
+            "Use a semantic variable such as --color-v5-heading. The full set comes from @j3w1/ui/tokens.css. Size and timing values include units."
           ],
           "bullets": []
         }
