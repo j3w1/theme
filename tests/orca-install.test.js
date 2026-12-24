@@ -20,7 +20,7 @@ import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { scratchDir } from "./helpers/scratch.mjs";
 
 const install = path.join(repoRoot, "ports/orca/install");
-const FONT = "SauceCodePro NFM Regular (TrueType)";
+const FONT = "Hack Nerd Font Regular (TrueType)";
 const BLOCK_START = "# >>> j3w1-theme (managed; do not edit) >>>";
 const BLOCK_END = "# <<< j3w1-theme <<<";
 const TOKENS = "exports/tokens.resolved.json";
@@ -364,7 +364,7 @@ test("apply sets exactly the managed keys and keeps every other value", { skip }
   assert.equal(after.settings.leftSidebarAppearanceMode, "match-terminal");
   assert.equal(after.settings.terminalDividerColorDark, color(roles.orca.settings.terminalDividerColorDark.token));
   assert.equal(after.settings.terminalDividerColorLight, color(roles.orca.settings.terminalDividerColorLight.token));
-  assert.equal(after.settings.terminalFontFamily, tokens["font.family.mono"].value[0]);
+  assert.equal(after.settings.terminalFontFamily, tokens["v5.type.mono"].value[0]);
   assert.equal(after.settings.terminalFontSize, 14, "the machine's font size is kept");
   for (const literal of ["90071992547409931234", "1.5e-7", '"2026-09-20T08:15:30.123Z"', "h\u00e9llo w\u00f6rld \u2713 \u65e5\u672c"]) {
     assert.ok(text.includes(literal), `${literal} survives verbatim`);
@@ -474,7 +474,7 @@ test("a missing font stops with the exact fix; -SkipFontCheck proceeds", { skip 
   const tree = await makeTree(t);
   const refused = apply(tree, [], { J3W1_KIT_TEST_FONTS: "Cascadia Mono Regular (TrueType)" });
   assert.notEqual(refused.status, 0, "refused without the font");
-  for (const text of ["'SauceCodePro NFM' is not installed", "nerd-fonts/releases", "SauceCodePro Nerd Font Mono", "SauceCodeProNerdFontMono-", "-SkipFontCheck"]) {
+  for (const text of ["'Hack Nerd Font' is not installed", "nerd-fonts/releases", "fonts\\install-windows.ps1", "HackNerdFont-", "-SkipFontCheck"]) {
     assert.ok(refused.stderr.includes(text), `the fix names ${text}\n${refused.stderr}`);
   }
   assert.equal(await fs.readFile(tree.store, "utf8"), STORE);
@@ -482,9 +482,13 @@ test("a missing font stops with the exact fix; -SkipFontCheck proceeds", { skip 
   assert.deepEqual(backups(tree), []);
   const skipped = apply(tree, ["-SkipFontCheck"], { J3W1_KIT_TEST_FONTS: "" });
   ok(skipped, "-SkipFontCheck proceeds");
-  assert.match(skipped.stdout, /WARNING: The terminal font 'SauceCodePro NFM' was not found/);
-  const long = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "SauceCodePro Nerd Font Mono Regular (TrueType)" });
-  ok(long, "the long Nerd Fonts family name also counts");
+  assert.match(skipped.stdout, /WARNING: The terminal font 'Hack Nerd Font' was not found/);
+  const long = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "Hack Nerd Font (TrueType)" });
+  ok(long, "the family name without a style also counts");
+  const mono = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "Hack Nerd Font Mono Regular (TrueType)" });
+  assert.notEqual(mono.status, 0, "the Mono family is another family");
+  const bold = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "Hack Nerd Font BoldItalic (TrueType)" });
+  ok(bold, "a style name after the family counts");
 });
 
 test("restore returns every touched key and the Ghostty file to their pre-kit state", { skip }, async (t) => {

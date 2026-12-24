@@ -8,6 +8,7 @@ import { parse } from "parse5";
 import { build as buildVitePress } from "vitepress";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
+import { checkBuilt, loadRetired } from "../scripts/lib/release-scan.mjs";
 import { UI_RULES } from "../scripts/lib/ui-rules.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
 
@@ -197,6 +198,11 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const anchors = await checkAnchors(distDir);
   assert.equal(anchors.ok, true, `checkAnchors failed:\n${JSON.stringify(anchors.errors, null, 2)}`);
+});
+
+test("the built site has no retired value, stale exception or private material (platform.release-scan)", async () => {
+  const { scanned } = await checkBuilt("site", distDir, await loadRetired());
+  assert.ok(scanned > 100, `files scanned: ${scanned}`);
 });
 
 test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified llms.txt, llms-full.txt, components.json, and broken alternate link", async (t) => {
@@ -412,6 +418,8 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["input placeholder containing Figma (a4.3)", "introduction/index.html", '<input type="text" placeholder="Search Figma tokens">'],
     ["visible submit input value containing Without Vue (a4.3)", "introduction/index.html", '<input type="submit" value="Without Vue">'],
     ["VitePress VPBadge emitting New (a4.3)", "introduction/index.html", '<span class="VPBadge tip">New</span>'],
+    ["a heading inside <details>", "introduction/index.html", "<details><summary>More</summary><div><h3>Rule</h3></div></details>"],
+    ["a table inside <details>", "introduction/index.html", "<details><summary>More</summary><table><tr><td>Rule</td></tr></table></details>"],
   ];
 
   for (const [label, relFile, snippet] of htmlCases) {
@@ -422,6 +430,30 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     const res = await checkDocsLint(copyDir);
     assert.equal(res.ok, false, `checkDocsLint must fail on ${label}`);
     assert.ok(res.errors.some((e) => e.file === relFile), `must report ${relFile} for ${label}`);
+  }
+
+  const hidden = "<details>\n<summary>More</summary>\n\n### Rule\n\n</details>";
+  for (const [label, relFile, add] of [
+    ["a heading", "introduction/index.html", "<details><summary>More</summary><h3>Rule</h3></details>"],
+    ["a role=table", "introduction/index.html", '<details><summary>More</summary><div role="table">Rule</div></details>'],
+    ["a heading in a nested box's summary", "introduction/index.html", "<details><summary>A</summary><details><summary><h3>Rule</h3></summary></details></details>"],
+    ["a Markdown heading between blank lines", "introduction.md", `\n${hidden}\n`],
+  ]) {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, relFile);
+    const text = await fs.readFile(full, "utf8");
+    await fs.writeFile(full, relFile.endsWith(".html") ? text.replace("</main>", `${add}</main>`) : text + add, "utf8");
+    const res = await checkDocsLint(copyDir);
+    assert.ok(res.errors.some((e) => e.file === relFile && e.rule === "normative-in-details"), `${label} inside <details> must fail`);
+  }
+
+  {
+    const { copyDir } = await copyDist(t);
+    const full = path.join(copyDir, "introduction/index.html");
+    const html = await fs.readFile(full, "utf8");
+    await fs.writeFile(full, html.replace("</main>", "<details><summary><h3>More</h3></summary><p>Extra note.</p></details></main>"), "utf8");
+    const res = await checkDocsLint(copyDir);
+    assert.deepEqual(res.errors.filter((e) => e.rule === "normative-in-details"), [], "a heading in the visible <summary> is allowed");
   }
 
   // Raw colour literals in themeDir via PostCSS (a2.4): hex, named colour, oklch, Vue <style>
@@ -518,6 +550,12 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
       true,
       `radio/checkbox hidden submission values must not trigger docs-lint, got:\n${JSON.stringify(radioRes.errors, null, 2)}`,
     );
+
+    // Text taken over from a component source may not hide a heading or table either.
+    await fs.writeFile(path.join(fixtureDist, "components/j3button.md"), `---\ntitle: J3Button\n---\n\n${hidden}\n`, "utf8");
+    const hiddenLines = new Map(hidden.split("\n").filter(Boolean).map((line) => [line, 1]));
+    const hiddenRes = await checkDocsLint(fixtureDist, { inheritedByComponent: new Map([["j3button", hiddenLines]]) });
+    assert.ok(hiddenRes.errors.some((e) => e.file === "components/j3button.md" && e.rule === "normative-in-details"), "an inherited hidden heading is an error, not a warning");
 
     // A clean component twin with no inherited stale lines reports zero warnings and passes.
     await fs.rm(path.join(fixtureDist, "llms-full.txt"));

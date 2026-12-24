@@ -100,8 +100,8 @@
       "group": "Layout > Page",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-surface-canvas",
-        "--color-text-default",
+        "--color-v5-canvas",
+        "--color-v5-text",
         "--heading",
         "--mono",
         "--selection",
@@ -518,7 +518,7 @@
       "events": {},
       "methods": {},
       "keyboard": "The decorative icon adds no tab stop. Put the accessible name on the control.",
-      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. Selection follows the provider and defaults to off for chrome.",
+      "accessibility": "Pair symbols with visible text. The icon is hidden from assistive technology. Size follows density unless specified in pixels. The icon draws in currentColor: the element that holds it supplies the colour role, and brand adds only the j3-icon-brand class. v1.38's 16-unit icons (inbox, globe, more) keep their own 1.35 stroke, and its role marks (rm-) and status glyphs (sg-) are filled; this full set needs app.use(UI). A name with nothing to draw stays empty and warns once in development. Selection follows the provider and defaults to off for chrome.",
       "purpose": "Use a familiar symbol at a consistent optical size.",
       "usage": "Icons are decorative. For an action, use a named J3IconButton. Browse all available symbols on the Icons page.",
       "onPhones": "Keep the icon next to its label when a group wraps.",
@@ -559,8 +559,7 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-rose",
-        "--density-icon",
-        "--icon-stroke"
+        "--density-icon"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
@@ -859,7 +858,6 @@
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-action-primary-bg",
         "--color-v5-active",
         "--color-v5-bright",
         "--color-v5-canvas",
@@ -2598,7 +2596,7 @@
       },
       "methods": {},
       "keyboard": "Tab reaches the visually hidden native file input. Enter or Space opens the chooser. Its keyboard ring appears on Browse or, in compact mode, Choose file. Tab also reaches a shortened name to show the full name and each Remove button. Disabled and readonly pickers are skipped. Paste files while the picker has focus.",
-      "accessibility": "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. A form reset empties the list. To restore default files, set them after update:modelValue reports the empty list. A list that is already empty reports nothing, so set them in the reset handler then. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
+      "accessibility": "Give the input a label or place it alone in a J3Field for its label, description, error, required and disabled states. Picks, drops and pastes replace the selection or append with multiple. The model starts empty and holds native File objects, each optionally carrying progress, done and error. File progress overrides the progress array. A polite status announces each accepted selection, including replacements with the same filename. Each row has its full filename and describes any upload error. Each rejected file emits reject and has an alert explaining the directory, format, size or count restriction. Without multiple, the first valid file of a drop or paste is kept and each other file is rejected this way. A zero maxFiles allows no files. A zero maxBytes allows only empty files. The native selection is ready for submission when update:modelValue fires. Readonly keeps selected files in form data while disabled excludes them. An uncancelled reset of the owning form clears the selection and rejection messages, including when the form attribute names the owner. A form reset empties the list. To restore default files, set them after update:modelValue reports the empty list. A list that is already empty reports nothing, so set them in the reset handler then. Remove emits the removed file. Compact shows the first file and clears the selection on removal. The v1.38 card measures up to 448 px wide with 12 px padding and gaps, a 1 px line frame on canvas, a 32 px rose icon, a bold 13/16 px heading and an 11/16 px hint. Dragging changes the border to v5 structure and raises the active red icon 2 px unless motion is reduced. Disabled fades the control to 38%.",
       "purpose": "Choose, drop or paste local files and reject unsupported types before transfer.",
       "usage": "The model receives File objects. The caller owns upload progress and retry. This preview never transfers a file.",
       "onPhones": "Tap Browse to open the device picker. Selected names wrap inside the list.",
@@ -10144,6 +10142,7 @@
         "--v5-size-space-16",
         "--v5-size-space-2",
         "--v5-size-space-4",
+        "--v5-size-space-6",
         "--v5-size-space-8",
         "--v5-type-font-caption",
         "--v5-type-font-panel",
@@ -13606,6 +13605,198 @@
       "markdownUrl": "https://j3w1.github.io/theme/components/j3timerange.md"
     },
     {
+      "name": "J3PriceChart",
+      "props": {
+        "title": {
+          "required": false,
+          "type": "string",
+          "default": "Portfolio value",
+          "description": "Heading for the content."
+        },
+        "mode": {
+          "required": false,
+          "type": "\"area\" | \"candlestick\"",
+          "default": "area",
+          "description": "Use area for closing values or candlestick for open, high, low and close."
+        },
+        "currency": {
+          "required": false,
+          "type": "string",
+          "default": "USD",
+          "description": "Currency code used for monetary values."
+        },
+        "points": {
+          "required": false,
+          "type": "readonly J3PriceChartPoint[]",
+          "description": "Time-ordered prices or OHLC records."
+        },
+        "baseline": {
+          "required": false,
+          "type": "number",
+          "description": "Reference level for gains and losses."
+        },
+        "range": {
+          "required": false,
+          "type": "string | number",
+          "default": "1M",
+          "description": "Selected period for the displayed series."
+        },
+        "ranges": {
+          "required": false,
+          "type": "readonly J3SegmentedItem[]",
+          "description": "Available time windows."
+        },
+        "asOf": {
+          "required": false,
+          "type": "string",
+          "default": "14:02",
+          "description": "Time of the latest update."
+        },
+        "source": {
+          "required": false,
+          "type": "string",
+          "description": "Origin of the displayed data."
+        },
+        "stale": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Warn that the data may be out of date."
+        },
+        "height": {
+          "required": false,
+          "type": "number",
+          "default": 180,
+          "description": "Height of the visible area in pixels."
+        },
+        "loading": {
+          "required": false,
+          "type": "boolean",
+          "default": false,
+          "description": "Show a loading state until content is available."
+        },
+        "error": {
+          "required": false,
+          "type": "string",
+          "description": "Display the supplied error message."
+        },
+        "selectable": {
+          "required": false,
+          "type": "boolean | \"all\"",
+          "description": "Inherit selection or choose true, false or all."
+        }
+      },
+      "slots": {},
+      "events": {
+        "update:range": {
+          "payload": [
+            "value: string | number"
+          ],
+          "description": "Write the new value to range."
+        },
+        "select": {
+          "payload": [
+            "point: J3PriceChartSelectPayload"
+          ],
+          "description": "Emits the chosen entry."
+        },
+        "retry": {
+          "payload": [],
+          "description": "Emits the request to retry the operation."
+        }
+      },
+      "methods": {},
+      "keyboard": "Tab moves through the View as table / View as chart J3Button toggle (1 px focus ring offset 2 px outward), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 1 px focus ring offset 2 px outward; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+      "accessibility": "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). The chart reserves at least a third of its width for the series. It shortens price labels or omits labels that cannot fit. View as table shows a semantic HTML table without those abbreviations. Candlestick prices display four decimal places. Area prices display up to 15 decimal places. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets hover and drag state when the title, points array, mode, range or currency changes. Change the title to identify a new instrument when reusing the same points array. It renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+      "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
+      "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
+      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
+      "doAndDont": {
+        "do": [
+          "Compare against the opening level. Use candlestick mode to expose the full trading range."
+        ],
+        "dont": [
+          "Avoid using colour as the only indication of a change."
+        ]
+      },
+      "anatomy": {
+        "parts": [],
+        "note": "The first price anchors the colour split. The crosshair connects the selected date to its price."
+      },
+      "examplesTitle": "In context",
+      "states": [
+        "Live · green/red split",
+        "Stale",
+        "Loading",
+        "Empty",
+        "Error"
+      ],
+      "related": [
+        "j3money",
+        "j3currencycoin",
+        "j3balancehero",
+        "j3amountfield",
+        "j3quickactions",
+        "j3fxrate",
+        "j3fxconverter",
+        "j3assetrow"
+      ],
+      "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Inspect the previous or next price."
+          ],
+          [
+            "Home End",
+            "Jump to the first or last price."
+          ]
+        ],
+        "notes": [
+          "The chart label includes the price and currency. The current value also appears above the plot."
+        ]
+      },
+      "id": "j3pricechart",
+      "group": "Finance > Markets",
+      "import": "@j3w1/ui",
+      "tokens": [
+        "--color-v5-canvas",
+        "--color-v5-control",
+        "--color-v5-data-rule",
+        "--color-v5-edge",
+        "--color-v5-focus",
+        "--color-v5-gold",
+        "--color-v5-hairline",
+        "--color-v5-heading",
+        "--color-v5-line",
+        "--color-v5-money-in",
+        "--color-v5-money-label",
+        "--color-v5-money-out",
+        "--color-v5-rose",
+        "--color-v5-structure",
+        "--color-v5-subtle",
+        "--color-v5-text",
+        "--color-v5-track",
+        "--v5-size-gap",
+        "--v5-size-hair",
+        "--v5-size-space-10",
+        "--v5-size-space-12",
+        "--v5-size-space-16",
+        "--v5-size-space-2",
+        "--v5-size-space-20",
+        "--v5-size-space-4",
+        "--v5-size-space-6",
+        "--v5-size-space-8",
+        "--v5-type-font-caption",
+        "--v5-type-font-panel",
+        "--v5-type-font-ui",
+        "--v5-type-mono"
+      ],
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pricechart/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pricechart.md"
+    },
+    {
       "name": "J3Ledger",
       "props": {
         "items": {
@@ -16811,14 +17002,14 @@
         "--color-v5-diff-remove-text",
         "--color-v5-diff-word-add",
         "--color-v5-diff-word-remove",
+        "--color-v5-ember",
         "--color-v5-gold",
         "--color-v5-green",
         "--color-v5-heading",
         "--color-v5-line",
         "--color-v5-muted",
         "--color-v5-sky",
-        "--color-v5-syntax-bracket",
-        "--color-v5-syntax-comment",
+        "--color-v5-subtle",
         "--color-v5-syntax-function",
         "--color-v5-syntax-keyword",
         "--color-v5-syntax-number",
