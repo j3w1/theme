@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Comment, computed, useSlots } from "vue";
-import { useJ3Config, useSelectable } from "../config";
+import { useSelectable } from "../config";
 import {
   badgeDefaults,
   resolveBadgeTone,
@@ -19,11 +19,10 @@ const emit = defineEmits<J3BadgeEvents>();
 defineSlots<J3BadgeSlots>();
 const slots = useSlots();
 
-const config = useJ3Config();
 const selectable = useSelectable("chrome", () => props.selectable);
 const tone = computed(() => resolveBadgeTone(props.tone));
 const interactive = computed(() => props.pressed !== undefined);
-const text = computed(() => (props.label === undefined ? "" : textOf(props.label, config.value.locale)));
+const text = computed(() => (props.label === undefined ? "" : textOf(props.label)));
 function removeLabel(): string {
   const targetName = slotText(slots.default?.(), Comment) || text.value.trim();
   return targetName ? `Remove ${targetName}` : "Remove";

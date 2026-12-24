@@ -304,6 +304,25 @@ export function useDrag() {
   };
 }
 
+/**
+ * The backdrop rule every modal shares: a click dismisses only when it lands on the dialog itself and its press did not
+ * begin inside, so a text selection dragged out of the frame keeps the dialog open.
+ */
+export function useBackdropPress(surface: Readonly<Ref<HTMLElement | null>>) {
+  let startedInside = false;
+  return {
+    onPointerdown(event: PointerEvent): void {
+      startedInside = event.target !== surface.value;
+    },
+    /** Ask once per click: the answer also ends the press. */
+    isBackdropClick(event: MouseEvent): boolean {
+      const inside = startedInside;
+      startedInside = false;
+      return !inside && event.target === surface.value;
+    },
+  };
+}
+
 export type ModalDismissSource = "escape" | "backdrop" | "swipe" | "close";
 
 export interface UseModalDialogOptions {
@@ -322,7 +341,7 @@ export function useModalDialog(options: UseModalDialogOptions) {
   let overlayHandle: OverlayLayerHandle | null = null;
   let lockedDoc: Document | null = null;
   let lockedEl: HTMLElement | null = null;
-  let pointerStartedInside = false;
+  const backdrop = useBackdropPress(options.surface);
   let bodyResize: ResizeObserver | null = null;
   let deactivated = false;
   let unmounted = false;
@@ -476,17 +495,8 @@ export function useModalDialog(options: UseModalDialogOptions) {
     if (isLive() && options.open()) options.emitClose();
   }
 
-  function onPointerDown(event: PointerEvent): void {
-    pointerStartedInside = event.target !== options.surface.value;
-  }
-
   function onClick(event: MouseEvent): void {
-    const startedInside = pointerStartedInside;
-    pointerStartedInside = false;
-    if (options.specimen || startedInside) return;
-    if (event.target === options.surface.value) {
-      requestDismiss("backdrop");
-    }
+    if (backdrop.isBackdropClick(event)) requestDismiss("backdrop");
   }
 
   function onCancel(event: Event): void {
@@ -506,6 +516,9 @@ export function useModalDialog(options: UseModalDialogOptions) {
     }
     const el = options.surface.value;
     if (event.key === "Tab" && el) {
+      // An open dialog inside this one, such as J3Code's full screen, keeps its own focus.
+      const inner = (event.target as Element | null)?.closest?.("dialog[open]");
+      if (inner && inner !== el && el.contains(inner)) return;
       trapModalTab(event, el);
     }
   }
@@ -525,7 +538,7 @@ export function useModalDialog(options: UseModalDialogOptions) {
     rootHandlers: {
       onSubmitCapture: onSubmit,
       onClose,
-      onPointerdown: onPointerDown,
+      onPointerdown: backdrop.onPointerdown,
       onClick,
       onCancel,
       onKeydown,

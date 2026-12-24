@@ -378,7 +378,7 @@ export function useScrollMemory(
   }), routerKey, { current: shown, moved });
   // A kept-alive element is detached while inactive; show its position again on return.
   onActivated(() => entry.resume());
-  onMounted(() => watch(target, (next, _, cleanup) => {
+  onMounted(() => watch(target, (next, previous, cleanup) => {
     element = next ?? null;
     if (!next) return;
     const el = next;
@@ -390,6 +390,11 @@ export function useScrollMemory(
       acted = performance.now();
       cancel();
     };
+    // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays. Only the
+    // run at mount has no previous target (null when there was none): a target that arrives later is not the server's.
+    const stays = previous === undefined && !entry.hasStored.value && (el.scrollTop || el.scrollLeft);
+    if (stays) entry.save({ top: el.scrollTop, left: el.scrollLeft });
+    // An area without a key stores nothing, so it has no place to apply here.
     const stop = watch(entry.state, (stored) => {
       const { top, left } = stored;
       showing = stored;
@@ -409,7 +414,7 @@ export function useScrollMemory(
         else if (!entry.own()) close();
       };
       apply();
-    }, { immediate: true, flush: "post" });
+    }, { immediate: !stays || entry.hasStored.value, flush: "post" });
     const save = () => {
       const { scrollTop: top, scrollLeft: left } = el;
       if (top === applied.top && left === applied.left) return;
