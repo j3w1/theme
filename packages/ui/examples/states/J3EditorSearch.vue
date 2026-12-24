@@ -19,3 +19,11 @@ import StateGrid from "../parts/StateGrid.vue";
     </div>
   </StateGrid>
 </template>
+
+<style scoped>
+/* v1.38's States draw the search field 72 px wide, so that the bar fits its half of the page. */
+.docs-state-render :deep(.j3-editor-search-field .j3-text-field-input) {
+  flex-basis: 56px;
+  width: 56px;
+}
+</style>

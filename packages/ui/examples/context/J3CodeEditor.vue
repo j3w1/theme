@@ -26,6 +26,6 @@ const source = [
   margin: 0;
   color: var(--color-v5-muted);
   font-size: var(--v5-type-font-ui);
-  line-height: 18px;
+  line-height: 1.25rem;
 }
 </style>
