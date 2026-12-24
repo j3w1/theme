@@ -14,8 +14,7 @@
       "title": {
         "type": "string",
         "required": false,
-        "description": "Heading for the content.",
-        "default": "Portfolio value"
+        "description": "Heading and accessible name of the chart. Without it no heading shows and the accessible name is “Price chart”."
       },
       "mode": {
         "type": "\"area\" | \"candlestick\"",
@@ -53,8 +52,7 @@
       "asOf": {
         "type": "string",
         "required": false,
-        "description": "Time of the latest update.",
-        "default": "14:02"
+        "description": "Time of the latest price. Without it the “As of” part is left out."
       },
       "source": {
         "type": "string",

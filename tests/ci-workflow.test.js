@@ -289,9 +289,16 @@ test("both font installs limit the download to 3 minutes and try exactly once mo
   assert.equal(browser.length, 3);
   const [fetch, attempts, install] = browser;
   assert.match(fetch, /^fetch_font\(\) \{ timeout -k 10 180 bash -c '[^']*--download-only fonts-noto-cjk'; \}$/);
-  assert.match(attempts, /^fetch_font \|\| \{ .*; fetch_font; \}$/);
+  // The download runs only when the cached package is missing or differs from Ubuntu's checksum, and its package is what the cache keeps.
+  assert.match(attempts, /^sha256sum -c --status <<< '[a-f0-9]{64}  \.cache\/fonts-noto-cjk\.deb' \|\| \{ mkdir -p \.cache; fetch_font \|\| \{ .*; fetch_font; \}; cp \/var\/cache\/apt\/archives\/fonts-noto-cjk_\*\.deb \.cache\/fonts-noto-cjk\.deb; \}$/);
   assert.equal(attempts.match(/\bfetch_font\b/g).length, 2, "one try and one retry");
-  assert.equal(install, "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk");
+  assert.equal(install, "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./.cache/fonts-noto-cjk.deb");
+  for (const job of [workflow.jobs["ui-browser"], parity.jobs["ui-parity"]]) {
+    const cache = job.steps.findIndex((s) => s.with?.path === ".cache/fonts-noto-cjk.deb");
+    assert.match(job.steps[cache]?.uses ?? "", /^actions\/cache@/);
+    assert.deepEqual(job.steps[cache].with, { path: ".cache/fonts-noto-cjk.deb", key: "fonts-noto-cjk-20230817-repack1-3" });
+    assert.ok(cache < job.steps.findIndex((s) => s.run?.includes("fonts-noto-cjk")), "restored before the install");
+  }
 });
 
 test("ui-browser copies the Noto font rule under a name fontconfig loads, before it installs the font", () => {

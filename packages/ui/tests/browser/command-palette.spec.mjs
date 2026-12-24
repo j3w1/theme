@@ -379,3 +379,55 @@ test("J3CommandPalette hydrates server-rendered markup without mismatches or con
 
   expect(issues).toEqual([]);
 });
+
+test("J3CommandPalette holds the page still while open and survives a text drag that ends outside", verification({
+  component: "j3commandpalette", category: "reflow",
+  states: ["open"], variants: ["desktop-modal", "tall-page"],
+  note: "Chromium mouse wheel over the backdrop and the header on a tall page (scroll.behaviour): the page does not move while the palette is open and scrolls again after it closes. A mouse drag that selects the query and ends on the backdrop keeps the palette open; a press on the backdrop closes it.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fixture(page);
+  await page.evaluate(() => {
+    const tall = document.body.appendChild(document.createElement("div"));
+    tall.style.height = "3000px";
+  });
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const turnWheel = async (x, y) => {
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, 200);
+    // Long enough for a scroll to show and for the next turn to be a new gesture: Chromium keeps one on its scroller.
+    await page.waitForTimeout(700);
+  };
+
+  await turnWheel(10, 10);
+  await expect.poll(scrollY).toBeGreaterThan(0);
+  const before = await scrollY();
+
+  await page.evaluate(() => window.setOpen(true));
+  const dialog = page.locator("dialog#live-palette[open]");
+  const input = dialog.locator("input[role='combobox']");
+  await expect(input).toBeFocused();
+  await turnWheel(10, 10);
+  expect(await scrollY()).toBe(before);
+  const header = await dialog.locator(".j3-command-palette-header").boundingBox();
+  await turnWheel(header.x + header.width / 2, header.y + header.height / 2);
+  expect(await scrollY()).toBe(before);
+
+  // Select the query with the mouse and let go over the backdrop.
+  await page.keyboard.type("command");
+  const box = await input.boundingBox();
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(10, 10, { steps: 8 });
+  await page.mouse.up();
+  expect(await input.evaluate((el) => el.selectionEnd - el.selectionStart)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.openState)).toBe(true);
+  await expect(dialog).toBeVisible();
+  await expect(input).toHaveValue("command");
+
+  await page.mouse.click(10, 10);
+  await expect(page.locator("dialog#live-palette")).toBeHidden();
+  expect(await scrollY()).toBe(before);
+  await turnWheel(10, 10);
+  await expect.poll(scrollY).toBeGreaterThan(before);
+});

@@ -78,7 +78,6 @@
     border-radius: 0;
     box-shadow: none;
   }
-  .j3-stat > strong .j3-money { font-size: inherit; }
   .j3-stat:not(.j3-stat--has-status) > strong { color: var(--color-v5-heading); }
   .j3-stat--has-status > small:first-child {
     display: flex;

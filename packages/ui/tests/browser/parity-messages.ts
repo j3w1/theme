@@ -3,13 +3,16 @@ import UI, { J3Button, J3MessageBubble, J3Provider } from "../../src/index";
 
 // Kit side of the J3MessageBubble v1.38 parity description (tests/parity/j3messagebubble.mjs).
 // Mounts one J3MessageBubble per capture, adding the #actions slot for State 3 (Square controls)
-// which parity.ts's text-only slot cannot express. Declares no custom parityInputs for P5 (#221).
-export const parityInputs: readonly string[] = [];
+// which parity.ts's text-only slot cannot express. inList draws the bubble inside J3MessageList's class, for a v1.38
+// specimen that sits in a conversation; above is the message of the same sender just over it, whose lower edge is
+// inside the crop.
+export const parityInputs: readonly string[] = ["inList", "above"];
 
 type Box = { x: number; y: number; width: number; height: number; top: number; left: number };
 type ParityInput = {
   component: string;
   props: Record<string, unknown>;
+  inputs?: { inList?: boolean; above?: Record<string, unknown> };
   at: { x: number; y: number };
   scroller: Box | null;
   width?: number | null;
@@ -21,6 +24,21 @@ if (input) {
     throw new Error(`parity-messages.ts renders J3MessageBubble, not ${input.component}`);
   }
   const isSquareActions = input.props.id === "pm-bubble-square";
+  const above = input.inputs?.above;
+  const slotClass = "j3-message-list-slot j3-message-list-slot--grouped";
+
+  const bubble = () => h(
+    J3MessageBubble,
+    input.props,
+    isSquareActions
+      ? {
+          actions: () => [
+            h(J3Button, { variant: "primary" }, () => "Approve"),
+            h(J3Button, { variant: "secondary" }, () => "Hold"),
+          ],
+        }
+      : undefined,
+  );
 
   document.getElementById("app")?.setAttribute("hidden", "");
   const target = document.body.appendChild(document.createElement("section"));
@@ -29,19 +47,9 @@ if (input) {
   createApp(() => h(J3Provider, { style: "position: absolute; inset: 0" }, () => [
     h("div", { id: "parity-scroller" }, [
       h("div", { id: "parity-content" }, [
-        h("div", { id: "parity-at" }, [
-          h(
-            J3MessageBubble,
-            input.props,
-            isSquareActions
-              ? {
-                  actions: () => [
-                    h(J3Button, { variant: "primary" }, () => "Approve"),
-                    h(J3Button, { variant: "secondary" }, () => "Hold"),
-                  ],
-                }
-              : undefined,
-          ),
+        h("div", { id: "parity-at", class: input.inputs?.inList ? "j3-message-list" : undefined }, [
+          above ? h("div", { class: slotClass }, [h(J3MessageBubble, above)]) : null,
+          above ? h("div", { class: slotClass }, [bubble()]) : bubble(),
         ]),
       ]),
     ]),

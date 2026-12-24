@@ -13,7 +13,7 @@ import {
   watch,
   type ComponentPublicInstance,
 } from "vue";
-import { selectionKey, useJ3Config, useSelectable } from "../config";
+import { selectionKey, useSelectable } from "../config";
 import {
   messageListDefaults,
   type J3MessageId,
@@ -24,6 +24,7 @@ import {
   type J3MessagePosition,
 } from "../metadata/chat-messages";
 import { useMessageAnchorMemory, type MessageScrollAnchor } from "../primitives/memory";
+import { numberText } from "../primitives/number";
 import { useAreaKey } from "../primitives/scroll-keys";
 import {
   MESSAGE_DAY_ESTIMATE,
@@ -64,7 +65,6 @@ const emit = defineEmits<J3MessageListEvents>();
 defineSlots<J3MessageListSlots>();
 const slots = useSlots();
 const hasCustomMessageSlot = () => Boolean(slots.message);
-const config = useJ3Config();
 const instance = getCurrentInstance();
 const zoomTracker = createZoomListenerTracker();
 const selectable = useSelectable("content", () => props.selectable);
@@ -1086,8 +1086,22 @@ function scrollToEnd(emitEvent: boolean): void {
   }
 }
 
+/** Every day label sticks to the same place, so the next one moves over it: an earlier label hides from the first touch (A418, A432). */
+function showLastDayLabel(): void {
+  if (!viewportEl || !itemsRef.value || viewportEl.clientHeight === 0) return;
+  const labels = Array.from(itemsRef.value.children).filter(
+    (el) => el.classList.contains("j3-message-list-day") && !el.classList.contains("j3-message-list-day--unread"),
+  );
+  // The pill, not the label's row: the row has space above the pill.
+  const pills = labels.map((el) => (el.firstElementChild ?? el).getBoundingClientRect());
+  labels.forEach((el, i) => {
+    el.classList.toggle("j3-message-list-day--past", i + 1 < pills.length && pills[i + 1].top < pills[i].bottom);
+  });
+}
+
 function onViewportScroll(): void {
   if (!viewportEl) return;
+  showLastDayLabel();
   if (programmaticScrollTop !== null && Math.abs(viewportEl.scrollTop - programmaticScrollTop) < 1) {
     programmaticScrollTop = null;
     return;
@@ -1235,6 +1249,7 @@ onMounted(() => {
               scrollToEnd(false);
             }
           }
+          showLastDayLabel();
         });
         observeElement(view);
         if (contentEl) observeElement(contentEl);
@@ -1247,6 +1262,7 @@ onMounted(() => {
       }
       syncMountedRowHeights();
       restoreInitialScroll();
+      showLastDayLabel();
       if (isWindowed.value && !restoringAnchor) {
         const epoch = restoreEpoch;
         const expectedKey = rawScrollKey();
@@ -1265,6 +1281,8 @@ watch(
   },
   { flush: "pre" },
 );
+
+watch([renderedRows, carriedDay], showLastDayLabel, { flush: "post" });
 
 onBeforeUnmount(() => {
   invalidatePendingScroll();
@@ -1492,7 +1510,7 @@ watch(
   { flush: "pre" },
 );
 
-const unreadDividerText = computed(() => unreadText(props.unreadCount, config.value.locale));
+const unreadDividerText = computed(() => unreadText(props.unreadCount));
 const showJumpButton = computed(() => below.value || (props.unreadCount ?? 0) > 0);
 const latestAriaLabel = computed(() =>
   "Jump to latest" + ((props.unreadCount ?? 0) > 0 ? ` · ${unreadDividerText.value}` : ""),
@@ -1712,7 +1730,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
           <path d="M4.5 6.2L8 9.8l3.5-3.6" />
         </svg>
       </button>
-      <span v-if="(unreadCount ?? 0) > 0" class="j3-message-list-latest-count" aria-hidden="true">{{ unreadCount }}</span>
+      <span v-if="(unreadCount ?? 0) > 0" class="j3-message-list-latest-count" aria-hidden="true">{{ numberText(unreadCount) }}</span>
     </div>
   </div>
 </template>

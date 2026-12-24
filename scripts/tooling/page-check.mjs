@@ -572,6 +572,28 @@ const steadyPage = (page, rootSelector, remaining, withDeadline) =>
     ),
   );
 
+/* A block of the site that is drawn only when the reader comes near has to be there before the page is measured. */
+const drawLateBlocks = (page, remaining, withDeadline) =>
+  withDeadline(
+    page.evaluate(async () => {
+      const late = "[data-docs-late]";
+      const waiting = [...document.querySelectorAll(late)];
+      if (!waiting.length) return;
+      const end = performance.now() + 5000;
+      for (const block of waiting) {
+        block.scrollIntoView();
+        while (block.matches(late)) {
+          if (performance.now() > end) throw new Error("A late block of the page was never drawn");
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+      }
+      for (let node = waiting[0]; node; node = node.parentElement) node.scrollTop = 0;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }),
+    remaining(),
+    "draw-late-blocks",
+  );
+
 /* A capture of a page that never settled may miss rows, so it does not count as covered. */
 export function requireSteady(capture, { steady }) {
   if (capture && !steady) {
@@ -1703,6 +1725,7 @@ async function captureSitePage(
       "detect-chrome",
     );
 
+    await drawLateBlocks(page, remaining, withDeadline);
     const steadiness = await steadyPage(page, "main, #main", remaining, withDeadline);
     const measured = await measurePageLandmarks(page, "main, #main", fonts.families, remaining, withDeadline);
     const full = needFullPng

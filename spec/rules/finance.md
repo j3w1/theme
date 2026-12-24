@@ -3,9 +3,10 @@
 ## finance.money
 
 **Rule:** J3Money comes in four sizes: row 12 px / 16 px, list 14/18, card 20/24, hero 32/36 (hero tracking
-−0.02em), all 700 with tabular figures. One number format for money and charts in every locale: 1,234,567.89
-(comma thousands, no spaces inside a number), 2.40%, a real minus (−); units keep one space (12 kg, 3.2 MB).
-Counts and numbers in other text follow the provider's locale. Movements carry sign + colour (+$1,240.00
+−0.02em), all 700 with tabular figures. One number format everywhere and in every locale, for money, charts,
+counts, inputs and numbers in text: 1,234,567.89 (comma thousands, no spaces inside a number), 2.40%, a real
+minus (−); units keep one space (12 kg, 3.2 MB). The provider's locale changes dates, times and sorting, not
+numbers. Movements carry sign + colour (+$1,240.00
 green, −$318.50 red, $0.00 neutral, sign before the symbol, no arrow); balances and plain totals stay neutral
 without a plus, while net totals of movements (a J3Ledger day, J3CashFlow, a J3PnLCalendar month) and the
 amount left in J3Budget carry sign and colour; changes over time carry arrow + colour with unsigned numbers
@@ -55,12 +56,15 @@ map; a budget bar and ring; a score gauge; "as of" freshness on market values; s
 phones. J3AmountField and J3FxConverter take pasted amounts in the kit's number format, and in the format
 named by `pasteLocale`; anything else, or a text with two readings, keeps the old amount and shows an example
 of the right format. In J3AmountField a negative one becomes 0. A total never adds different currencies: with
-a mixed list it shows "—", read as "Mixed currencies", and J3Ledger shows one total per currency. Examples use
-invented data only.
+a mixed list it shows "—", read as "Mixed currencies", and J3Ledger shows one total per currency. A component
+never fills in a missing rate, fee, time, source, period or state: it leaves the part out or shows its empty
+state. Examples use invented data only.
 
 **Why:** a complete finance set built from the same base.
 
 **Do / Don't:** Do mask every amount on the page with the eye. Don't use real account data in docs.
+Don't give a prop a sample value as its default.
 
 **Check:** `browser/finance-planning.spec.mjs`, `browser/ledger-reconcile.spec.mjs`,
-`browser/balance-hero.spec.mjs`, `browser/markets.spec.mjs`.
+`browser/balance-hero.spec.mjs`, `browser/markets.spec.mjs`, `ui/markets.test.ts`,
+`ui/finance-planning.test.ts`, `ui/reconcile.test.ts`.
