@@ -164,7 +164,7 @@ onBeforeUnmount(clear);
   align-items: center;
   justify-content: space-between;
   gap: var(--v5-size-space-8);
-  padding: 3px 8px;
+  padding: 3px var(--v5-size-space-8);
   border: 1px solid var(--color-v5-line);
 }
 
@@ -189,7 +189,7 @@ onBeforeUnmount(clear);
   flex-wrap: wrap;
   align-items: end;
   gap: var(--v5-size-space-12) var(--v5-size-space-16);
-  padding: 7px 10px;
+  padding: 7px var(--v5-size-space-10);
   border: 1px solid var(--color-v5-line);
   border-top: 0;
   background: var(--color-v5-surface);
@@ -197,7 +197,7 @@ onBeforeUnmount(clear);
 
 .docs-play-status {
   margin: 0;
-  padding: 4px 10px;
+  padding: var(--v5-size-space-4) var(--v5-size-space-10);
   border: 1px solid var(--color-v5-line);
   border-top: 0;
   color: var(--color-v5-muted);

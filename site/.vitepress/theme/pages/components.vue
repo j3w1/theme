@@ -127,21 +127,21 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-caption,
 .docs-overview-kits {
   color: var(--color-v5-subtle);
-  font: 700 0.625rem / 14px var(--v5-type-mono);
+  font: 700 0.625rem / 0.875rem var(--v5-type-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .docs-overview-caption {
-  margin: 4px 0 -8px;
+  margin: var(--v5-size-space-4) 0 calc(-1 * var(--v5-size-space-8));
 }
 
 .docs-overview-kits {
-  margin: 28px 0 6px;
-  padding: 12px 0 4px;
+  margin: 28px 0 var(--v5-size-space-6);
+  padding: var(--v5-size-space-12) 0 var(--v5-size-space-4);
   border-top: 1px solid var(--color-v5-track);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: 1rem;
   letter-spacing: 0.08em;
 }
 
@@ -157,7 +157,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   align-content: start;
   gap: var(--v5-size-space-4);
   min-height: 56px;
-  padding: 8px 12px;
+  padding: var(--v5-size-space-8) var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
   color: var(--color-v5-rose);
   text-decoration: none;
@@ -166,7 +166,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-grid strong {
   font-size: 0.75rem;
   font-weight: 400;
-  line-height: 24px;
+  line-height: 1.5rem;
 }
 
 .docs-overview-card > span {
@@ -225,12 +225,12 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   border-bottom: 1px solid var(--color-v5-structure);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 .docs-overview-tokens > div > span {
   min-width: 0;
-  padding: 6px 12px;
+  padding: var(--v5-size-space-6) var(--v5-size-space-12);
 }
 
 /* The hairline between the two headings, down to the header line, as in every kit table. */
@@ -305,7 +305,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   padding: 7px var(--v5-size-space-4);
   border-bottom: 1px solid var(--color-v5-line);
   color: var(--color-v5-link);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
   text-decoration: none;
 }

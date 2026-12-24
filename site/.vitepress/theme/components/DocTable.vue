@@ -91,7 +91,7 @@ const cellClass = (column: string, index: number) => ({
 }
 
 .is-reference td {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.125rem;
 }
 
@@ -123,7 +123,7 @@ const cellClass = (column: string, index: number) => ({
   .is-stacked.is-stacked td {
     width: auto;
     min-width: 0;
-    padding-block: 6px;
+    padding-block: var(--v5-size-space-6);
     white-space: normal;
   }
 }

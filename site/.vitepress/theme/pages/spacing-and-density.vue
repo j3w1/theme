@@ -80,7 +80,7 @@ const term = ref("");
 }
 
 .docs-reach-note.docs-reach-note {
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 .docs-touch {

@@ -103,7 +103,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   align-items: center;
   column-gap: var(--v5-size-space-8);
   min-width: calc(var(--docs-names) + var(--docs-groups) + 18ch + 72px);
-  padding: 4px 12px;
+  padding: var(--v5-size-space-4) var(--v5-size-space-12);
 }
 
 .docs-token:nth-of-type(odd):not(.is-head) {
@@ -118,7 +118,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   background: var(--color-v5-canvas);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 /* The hairline between two headings, down to the header line, as in every kit table. */
@@ -129,7 +129,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
 .docs-token.is-head > :not(:first-child)::before {
   content: "";
   position: absolute;
-  inset: calc(25% - 4px) auto -4px calc(var(--v5-size-space-8) / -2);
+  inset: calc(25% - var(--v5-size-space-4)) auto calc(-1 * var(--v5-size-space-4)) calc(var(--v5-size-space-8) / -2);
   width: 1px;
   background: var(--color-v5-header-separator);
 }
@@ -204,7 +204,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
     grid-template-columns: minmax(0, 1fr) auto 24px;
     gap: var(--v5-size-space-4) var(--v5-size-space-8);
     min-width: 0;
-    padding: 8px;
+    padding: var(--v5-size-space-8);
   }
 
   .docs-token > :first-child {
