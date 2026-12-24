@@ -92,6 +92,10 @@ const cellClass = (column: string, index: number) => ({
   line-height: 1.125rem;
 }
 
+.is-reference tbody tr:nth-child(even) > td {
+  background: var(--color-v5-zebra);
+}
+
 .is-reference th {
   line-height: 1rem;
 }

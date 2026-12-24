@@ -125,6 +125,15 @@ h3 > small {
   margin-top: var(--v5-size-space-12);
 }
 
+.docs-scrollbar small {
+  line-height: 1.5;
+}
+
+/* v1.38 leaves 30 px above this row; the page gap already gives 24. */
+.docs-scrollbar > :deep(.docs-next-links) {
+  margin-top: var(--v5-size-space-6);
+}
+
 /* The direction control stands beside its heading. */
 .docs-scrollbar :deep(#live-areas) {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -143,12 +152,14 @@ h3 > small {
 .docs-scrollbar :deep(#live-areas > .docs-direction) {
   grid-area: 1 / 2;
   align-self: center;
+  margin-top: calc(-1 * var(--v5-size-space-12));
 }
 
 @media (pointer: coarse) {
   .docs-scrollbar :deep(#live-areas > .docs-direction) {
     grid-area: 2 / 1;
     justify-self: start;
+    margin-top: 0;
   }
 }
 

@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { J3Button, J3Cluster, J3Code, J3ListRow, J3Segmented, J3Text, J3TextField } from "@j3w1/ui";
 import type { DocPageModel } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
+import MarkedText from "../components/MarkedText.vue";
 
 /* Controls to tab through, text to select, a row that answers next to one that does not, and the three values of
    `selectable` on live content. */
@@ -45,11 +46,13 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
       <J3ListRow title="Open batch" interactive :active="open" @activate="open = !open" />
       <J3ListRow title="Recorded yesterday" meta="Read only" />
     </template>
-    <template #section-per-component-selectable>
+    <template #body-per-component-selectable="{ section }">
+      <p><MarkedText :text="section.paragraphs[0]" /></p>
       <small>Live selectable mode:</small>
       <J3Segmented v-model="mode" class="docs-start" label="Selection" :items="['True', 'False', 'All']" />
       <J3Text kind="code" text="release/queue/R14" :selectable="selectable" />
       <div class="docs-field"><J3TextField v-model="draft" label="Editable value" :selectable="selectable" /></div>
+      <p v-for="paragraph in section.paragraphs.slice(1)" :key="paragraph"><MarkedText :text="paragraph" /></p>
       <J3Code lang="vue" label="Four ways to set selectable" :text="ways" />
     </template>
   </DocPageTemplate>
@@ -62,7 +65,7 @@ const selectable = computed(() => (mode.value === "All" ? "all" : mode.value ===
 
 .docs-frame {
   padding: var(--v5-size-space-12);
-  border: 1px solid var(--color-v5-line);
+  border: 1px solid var(--color-v5-primary);
 }
 
 @media (max-width: 600px) {

@@ -118,6 +118,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   background: var(--color-v5-canvas);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
+  line-height: 16px;
 }
 
 /* The hairline between two headings, down to the header line, as in every kit table. */

@@ -8632,7 +8632,7 @@
     {
       "id": "components",
       "title": "Components",
-      "description": "Vue 3.5 components grouped by job and domain kit.",
+      "description": "Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",

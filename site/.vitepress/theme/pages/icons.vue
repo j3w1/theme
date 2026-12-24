@@ -96,15 +96,14 @@ const tags = (icon: IconEntry) => {
 .docs-icon-set {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
-  gap: 6px 14px;
+  gap: var(--v5-size-space-8) 14px;
 }
 
 .docs-icon-set > div {
   display: flex;
   align-items: center;
   gap: var(--v5-size-space-6);
-  box-sizing: border-box;
-  min-height: 35px;
+  min-height: 28px;
   border-bottom: 1px solid var(--color-v5-line);
 }
 
@@ -126,7 +125,7 @@ const tags = (icon: IconEntry) => {
 
 .docs-icon-name > code {
   color: var(--color-v5-link);
-  font-size: var(--v5-type-font-panel);
+  font-size: calc(var(--v5-type-font-ui) * 0.97);
   text-decoration: underline 1px var(--color-v5-control);
   text-underline-offset: 3px;
 }

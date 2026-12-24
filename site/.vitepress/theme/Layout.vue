@@ -305,7 +305,7 @@ watch(
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
         <div class="docs-main-wrap">
-          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model }]" :data-route="page.relativePath">
+          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model || docs.model.id === 'components' }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
               <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />

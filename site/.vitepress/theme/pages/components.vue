@@ -37,7 +37,6 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 <template>
   <div class="docs-page-body docs-overview">
     <section id="overview" tabindex="-1" aria-label="Overview">
-      <p v-for="paragraph in section('overview')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
       <J3SearchField v-model="query" class="docs-overview-filter" label="Filter components" placeholder="Search by name or task" :count="total" />
     </section>
     <J3EmptyState v-if="!total" title="No matching components" message="Try a shorter name or a task such as copy." />
@@ -72,6 +71,10 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 </template>
 
 <style scoped>
+#overview {
+  margin-bottom: 22px;
+}
+
 .docs-overview-filter {
   width: min(320px, 100%);
 }
@@ -131,6 +134,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-grid strong {
   font-size: 0.75rem;
   font-weight: 400;
+  line-height: 24px;
 }
 
 .docs-overview-grid > a > span {
