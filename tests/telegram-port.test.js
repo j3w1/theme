@@ -118,7 +118,7 @@ test("emission is byte-identical across repeats and time zones", () => {
 });
 
 test("every token and upstream key has one classification with direct, non-redundant inheritance", () => {
-  assert.equal(resolved.size, 330); // 682 minus the 352 4.x tokens D-095 removed
+  assert.equal(resolved.size, 329); // 682 minus the 352 4.x tokens D-095 removed and color.v5.key-lit-edge (D-090)
   assertPortMapping({ ...port, mapping }, resolved.keys());
   assertCapabilities({ ...port, mapping }, capabilities);
   const keys = Object.values(mapping.mappings).flat(); assert.equal(new Set(keys).size, keys.length);

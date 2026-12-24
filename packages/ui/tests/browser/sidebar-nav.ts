@@ -52,6 +52,7 @@ createApp(() => h(J3Provider, null, () => [
     cell("state-disabled", h(J3SidebarNav, { label: "Views", items: [{ label: "Overview", disabled: true }, "Tasks"], modelValue: "Tasks" })),
   ]),
   cell("examples", h(J3SidebarNav, { label: "Project", items: ["Labels", "Orders", "Receipts"], modelValue: pick.value, "onUpdate:modelValue": (v: string | number) => (pick.value = v) })),
+  cell("counts", h(J3SidebarNav, { label: "Counts", items: ["Overview", { label: "Releases", count: 3 }, { label: "Archive", count: 1234 }], modelValue: "Archive" })),
   cell("usage", h(J3SidebarNav, { label: "Workspace", groups: usage, modelValue: "Overview" }), "width: 143px"),
   cell("docs", h(J3SidebarNav, { label: "Pages", groups: docs, modelValue: "J3Page" }), "width: 243px"),
   cell("scroll", h(J3SidebarNav, {

@@ -784,11 +784,6 @@
       "surface": "outside-codex",
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
-    "color.v5.key-lit-edge": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
-    },
     "color.v5.keyword": {
       "state": "out-of-scope",
       "surface": "outside-codex",

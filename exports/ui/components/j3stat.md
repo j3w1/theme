@@ -10,14 +10,15 @@ Give one high-priority number a label and a short qualifier.
 
 ```vue
 <script setup lang="ts">
-import { J3Grid, J3Stat } from "@j3w1/ui";
+import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Grid :min="160" :gap="12">
-    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week" />
-    <J3Stat framed label="Available cash" :value="84240.5" currency="USD" money-kind="balance" detail="+2.4% today" />
-    <J3Stat framed label="Feed status" error="Unavailable" />
+  <J3Grid :min="150">
+    <J3Stat framed label="Render p95" value="14.2 ms" detail="▼ 12% vs last week">
+      <J3Sparkline label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
+    </J3Stat>
+    <J3Stat framed label="Bundle gzip" value="41.2 KB" detail="68% of 60 KB budget" />
   </J3Grid>
 </template>
 ```

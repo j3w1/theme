@@ -1021,3 +1021,46 @@ for (const name of HELD_PAGES) {
     },
   );
 }
+
+test(
+  "the article keeps 12 px on its right once, whether or not it scrolls",
+  scope(["default"], "Introduction at 1440, 1024 and 412 px, in a short and a very tall window, with a mouse, and at 412 px as a touch phone."),
+  async ({ page, browser }) => {
+    const room = (target) => target.locator(".docs-main-wrap").evaluate((wrap) => {
+      const column = wrap.closest(".docs-article").getBoundingClientRect();
+      return Math.round((column.right - wrap.getBoundingClientRect().right + parseFloat(getComputedStyle(wrap).paddingRight)) * 100) / 100;
+    });
+    const scrolls = (target) => article(target).evaluate((view) => view.scrollHeight > view.clientHeight);
+    for (const width of [1440, 1024, 412]) {
+      for (const [height, scrolling] of [[900, true], [9000, false]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+        expect(await scrolls(page), `${width} x ${height}`).toBe(scrolling);
+        await expect.poll(() => room(page), { message: `${width} x ${height}` }).toBe(12);
+      }
+    }
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const touch = await phone.newPage();
+      await touch.goto(`${origin}introduction/`, { waitUntil: "networkidle" });
+      expect(await room(touch)).toBe(12);
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
+  "a section address typed in the graph page's full-width view opens that section",
+  scope(["gallery-crown"], "The address changes as it does when typed, without a click, at 1440 px. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}gallery-graph/#crown`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "Fixed layout · compact nodes" })).toBeVisible();
+    await page.evaluate(() => { window.location.hash = "#sample-j3nodechip"; });
+    await expect(page.locator(".docs-outline")).toBeVisible();
+    const section = page.locator("#sample-j3nodechip");
+    await expect(section).toBeFocused();
+    await expect(section.locator("h2")).toBeInViewport();
+  },
+);
