@@ -81,6 +81,11 @@
   .j3-time-picker .j3-time-picker-trigger[aria-expanded="true"]:not(:disabled) {
     border-color: var(--color-v5-control);
   }
+  /* Invalid: the red frame every field takes, open or closed, never a fill. In a range both triggers take it. */
+  .j3-time-picker.j3-time-picker--invalid .j3-time-picker-trigger:not(:disabled, :focus-visible),
+  .j3-time-picker .j3-time-picker-trigger[aria-invalid="true"]:not(:disabled, :focus-visible) {
+    border-color: var(--color-v5-active);
+  }
   .j3-time-picker .j3-time-picker-trigger:disabled {
     opacity: var(--v5-state-disabled-opacity);
     border-color: var(--color-v5-disabled-border);

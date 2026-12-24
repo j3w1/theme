@@ -1,9 +1,9 @@
 <script lang="ts">
-import { computed, defineComponent, h, inject, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
+import { defineComponent, h, inject, onMounted, ref, warn, type PropType, type VNodeChild } from "vue";
 import J3Icon from "./J3Icon.vue";
 import { usePress } from "../primitives/interaction";
 import { buttonGroupKey, useButtonRow } from "../primitives/button-row";
-import { useJ3Config, type J3Selectable } from "../config";
+import { useSelectable, type J3Selectable } from "../config";
 import type { J3ButtonProps, J3ButtonVariant } from "../metadata/button";
 
 export type { J3ButtonProps, J3ButtonVariant } from "../metadata/button";
@@ -36,9 +36,10 @@ export default /* @__PURE__ */ defineComponent({
     usePress(button);
     const inRow = useButtonRow(button);
     const grouped = inject(buttonGroupKey, false);
-    const config = useJ3Config();
-    const selectable = computed<J3Selectable>(() => props.selectable ?? config.value.selectable);
-    const busy = computed(() => props.loading && !props.disabled);
+    const selectable = useSelectable("chrome", () => props.selectable);
+    // An app's own aria-disabled looks and acts as disabled but keeps the button focusable. Read in the render and in the
+    // click, as attrs is not reactive.
+    const ariaDisabled = () => String(attrs["aria-disabled"] ?? attrs.ariaDisabled) === "true";
     // An icon-only button has no text to name it; development builds say so, as J3Popover does for its trigger.
     onMounted(() => {
       const named = ["aria-label", "ariaLabel", "aria-labelledby", "ariaLabelledby", "title"].some(key => attrs[key] != null && attrs[key] !== "");
@@ -47,7 +48,7 @@ export default /* @__PURE__ */ defineComponent({
 
     function onClick(event: MouseEvent): void {
       // A busy button keeps its focus but never acts; a busy submit button does not submit its form.
-      if (props.disabled || props.loading) {
+      if (props.disabled || props.loading || ariaDisabled()) {
         event.preventDefault();
         return;
       }
@@ -56,6 +57,8 @@ export default /* @__PURE__ */ defineComponent({
 
     return () => {
       const iconOnly = !slots.default;
+      const off = ariaDisabled();
+      const busy = props.loading && !props.disabled && !off;
       const icon: VNodeChild = slots.icon?.()
         ?? (props.icon ? h(J3Icon, { name: props.icon, size: iconOnly ? (props.variant === "primary" ? 20 : 18) : 16 }) : null);
       const children = [
@@ -66,18 +69,18 @@ export default /* @__PURE__ */ defineComponent({
           icon,
           grouped && slots.default ? h("span", { class: "j3-button-text" }, slots.default()) : slots.default?.(),
         ].filter(child => child != null)),
-        busy.value ? h("svg", { class: "j3-button-arc", viewBox: "0 0 12 12", "aria-hidden": "true", focusable: "false" },
+        busy ? h("svg", { class: "j3-button-arc", viewBox: "0 0 12 12", "aria-hidden": "true", focusable: "false" },
           h("path", { d: ARC, fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round" })) : null,
       ].filter(child => child != null);
       return h("button", {
         ref: button,
         type: props.type,
         disabled: props.disabled,
-        class: ["j3-button", `j3-button--${props.variant}`, { "j3-button--icon-only": iconOnly, "j3-button--busy": busy.value }],
+        class: ["j3-button", `j3-button--${props.variant}`, { "j3-button--icon-only": iconOnly, "j3-button--busy": busy, "j3-button--disabled": off }],
         "data-j3-selectable": String(selectable.value),
         "data-j3-in-row": inRow.value ? "" : undefined,
         "aria-disabled": props.disabled || props.loading ? "true" : undefined,
-        "aria-busy": busy.value ? "true" : undefined,
+        "aria-busy": busy ? "true" : undefined,
         onClick,
       }, children);
     };
