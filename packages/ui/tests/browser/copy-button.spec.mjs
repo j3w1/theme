@@ -76,6 +76,43 @@ for (const pending of [true, false]) {
   });
 }
 
+test("the status outlives the app's last copy button until it has been read (#403)", verification({
+  component: "j3copybutton", category: "structure", variants: ["icon"], states: ["copied"],
+  note: "Chromium with a paused clock: onCopy unmounts the only copy button before the message is filled. Tests DOM text only.",
+}), async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-write"]);
+  await page.clock.install();
+  await fixture(page, "last");
+  await page.clock.pauseAt(Date.now() + 60_000);
+  await page.locator(".j3-copy-button button").evaluate(button => button.click());
+  await expect(page.locator(".j3-copy-button")).toHaveCount(0);
+  // The region is there, empty, before its text changes.
+  const status = page.locator('body > [role="status"][aria-live="polite"]');
+  await expect(status).toHaveCount(1);
+  await expect(status).toHaveText("");
+  await page.clock.runFor(32);
+  await expect(status).toHaveText("Copied");
+  await expect(status).toHaveCSS("clip-path", "inset(50%)");
+  await page.clock.runFor(1000);
+  await expect(page.locator('[role="status"]')).toHaveCount(0);
+});
+
+test("closing a modal opened beside another moves the status to the one still open (#403)", verification({
+  component: "j3copybutton", category: "structure", variants: ["icon"], states: ["copied"],
+  note: "Chromium: two sibling native modals, a copy in the second, then both close in turn. Checks the region's place, not spoken output.",
+}), async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-write"]);
+  await fixture(page, "siblings");
+  await expect(page.locator("dialog:modal")).toHaveCount(2);
+  await page.locator("#second .j3-copy-button button").click();
+  await expect(page.locator('#second > [role="status"]')).toHaveText("Copied");
+  await page.locator("#second").evaluate(closeOverlay);
+  await expect(page.locator('#first > [role="status"]')).toHaveText("Copied");
+  await page.locator("#first").evaluate(closeOverlay);
+  await expect(page.locator('body > [role="status"]')).toHaveText("Copied");
+  await expect(page.locator('[role="status"]')).toHaveCount(1);
+});
+
 test.describe("copy on a touch device", () => {
   test.use({ hasTouch: true });
 

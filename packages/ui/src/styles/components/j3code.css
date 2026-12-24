@@ -527,18 +527,6 @@
     animation-name: j3-code-copy-fade;
   }
 
-  .j3-code-live {
-    position: fixed;
-    inset: 0 auto auto 0;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    contain: strict;
-    overflow: hidden;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
   @media (forced-colors: active) {
     .j3-code .j3-code-tab:focus-visible,
     .j3-code .j3-code-actions .j3-button:focus-visible,
