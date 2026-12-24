@@ -236,12 +236,12 @@ describe("Composer interaction boundaries", () => {
     wrapper.unmount();
   });
 
-  it.each([true, false])("commits the lazy draft once when the caller accepts=%s", async accepted => {
+  it.each([true, false])("sends a trimmed draft once when the caller accepts=%s", async accepted => {
     const value = ref("");
     const sent: string[] = [];
     const wrapper = mount(defineComponent({
       setup: () => () => h(J3Composer, {
-        modelValue: value.value, modelModifiers: { lazy: true, trim: true },
+        modelValue: value.value, modelModifiers: { trim: true },
         "onUpdate:modelValue": (text: string) => { value.value = text; },
         onSend: (text: string) => { sent.push(text); if (accepted) value.value = ""; },
       }),
@@ -249,7 +249,7 @@ describe("Composer interaction boundaries", () => {
     const area = wrapper.get("textarea");
     area.element.value = " first ";
     await area.trigger("input");
-    expect(value.value).toBe("");
+    expect(value.value).toBe("first");
     await area.trigger("keydown", { key: "Enter" });
     await area.trigger("keydown", { key: "Enter" });
     expect(sent).toEqual(["first"]);
@@ -315,25 +315,50 @@ describe("Composer interaction boundaries", () => {
   });
 });
 
+// These callers all bind v-model.lazy, which the composer ignores: held-back text was lost or reached another chat.
 describe("Composer drafts and locks", () => {
-  function lazyComposer(initial: Record<string, unknown> = {}) {
-    const text = ref(""), extra = ref<Record<string, unknown>>(initial), sent: string[] = [];
+  const LOCKS = ["readonly", "loading", "disabled"];
+
+  function composer() {
+    const text = ref(""), locked = ref<Record<string, boolean>>({}), sent: string[] = [];
     const wrapper = mount(defineComponent({
-      setup: () => () => h(J3Composer, {
-        modelValue: text.value, modelModifiers: { lazy: true }, ...extra.value,
-        "onUpdate:modelValue": (next: string) => { text.value = next; },
-        onSend: (value: string) => { sent.push(value); text.value = ""; },
-      }),
+      components: { J3Composer },
+      setup: () => ({ text, locked, onSend: (value: string) => { sent.push(value); text.value = ""; } }),
+      template: '<J3Composer v-bind="locked" v-model.lazy="text" @send="onSend" />',
     }));
-    return { wrapper, text, extra, sent, area: wrapper.get("textarea") };
+    return { wrapper, text, locked, sent, area: wrapper.get("textarea") };
   }
 
-  it("sends the same text again after a lazy caller cleared the first one", async () => {
-    const { wrapper, text, sent, area } = lazyComposer();
+  /** Two chats, each with its own draft; the lock stands before v-model, the order that once lost text. */
+  function chats(flag: string, keyed: boolean) {
+    const drafts = ref<Record<string, string>>({ a: "", b: "" }), chat = ref("a"), locked = ref(false), sent: string[] = [];
+    const wrapper = mount(defineComponent({
+      components: { J3Composer },
+      setup: () => ({ drafts, chat, locked, onSend: (value: string) => { sent.push(`${chat.value}:${value}`); } }),
+      template: `<J3Composer ${keyed ? ':key="chat"' : ""} :${flag}="locked" v-model.lazy="drafts[chat]" @send="onSend" />`,
+    }), { attachTo: document.body });
+    return { wrapper, drafts, chat, locked, sent };
+  }
+
+  it("gives the app every edit at once and emits nothing more when the field is left", async () => {
+    const wrapper = mount(J3Composer, { props: { modelValue: "", modelModifiers: { lazy: true } as Record<string, boolean> } });
+    const area = wrapper.get("textarea");
+    area.element.value = "note";
+    await area.trigger("input");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["note"]]);
+    await area.trigger("change");
+    await area.trigger("blur");
+    expect(wrapper.emitted("update:modelValue")).toEqual([["note"]]);
+    wrapper.unmount();
+  });
+
+  it("sends the same text again after the caller cleared the first one", async () => {
+    const { wrapper, text, sent, area } = composer();
     area.element.value = "OK";
     await area.trigger("input");
     await area.trigger("keydown", { key: "Enter" });
     await nextTick();
+    expect(text.value).toBe("");
     text.value = "OK";
     await nextTick();
     expect(wrapper.get(".j3-composer-send").attributes("disabled")).toBeUndefined();
@@ -342,87 +367,87 @@ describe("Composer drafts and locks", () => {
     wrapper.unmount();
   });
 
-  it.each(["readonly", "loading", "disabled"])("commits a typed lazy draft when %s arrives and keeps it on screen", async flag => {
-    const { wrapper, text, extra, area } = lazyComposer();
+  it.each(LOCKS)("keeps typed text through a %s lock and a blur", async flag => {
+    const { wrapper, text, locked, area } = composer();
     area.element.value = "unsent";
     await area.trigger("input");
-    extra.value = { [flag]: true };
+    locked.value = { [flag]: true };
     await nextTick();
     await area.trigger("change");
-    area.element.dispatchEvent(new FocusEvent("blur"));
-    await nextTick();
-    expect(area.element.value).toBe("unsent");
+    await area.trigger("blur");
     expect(text.value).toBe("unsent");
-    extra.value = {};
+    expect(area.element.value).toBe("unsent");
+    locked.value = {};
     await nextTick();
-    area.element.dispatchEvent(new FocusEvent("blur"));
-    await nextTick();
+    await area.trigger("blur");
     expect(text.value).toBe("unsent");
     expect(area.element.value).toBe("unsent");
     wrapper.unmount();
   });
 
-  it.each([["readonly", true], ["readonly", false], ["loading", true], ["disabled", true]] as const)(
-    "keeps a lazy draft in its own chat when %s arrives before a switch (blurred=%s)", async (flag, blurred) => {
-      const drafts = ref<Record<string, string>>({ a: "", b: "" });
-      const chat = ref("a");
-      const locked = ref(false);
-      const sent: string[] = [];
-      const wrapper = mount(defineComponent({
-        setup: () => () => h(J3Composer, {
-          modelValue: drafts.value[chat.value], modelModifiers: { lazy: true }, [flag]: locked.value,
-          "onUpdate:modelValue": (next: string) => { drafts.value[chat.value] = next; },
-          onSend: (text: string) => sent.push(`${chat.value}:${text}`),
-        }),
-      }), { attachTo: document.body });
-      const area = wrapper.get("textarea");
-      area.element.value = "for A";
-      await area.trigger("input");
+  it.each(LOCKS.flatMap(flag => [[flag, true, true], [flag, true, false], [flag, false, true], [flag, false, false]] as const))(
+    "keeps text in its own chat when %s arrives with a switch (keyed=%s, same update=%s)", async (flag, keyed, together) => {
+      const { wrapper, drafts, chat, locked, sent } = chats(flag, keyed);
+      const first = wrapper.get("textarea").element;
+      first.focus();
+      first.value = "for A";
+      await wrapper.get("textarea").trigger("input");
       locked.value = true;
-      await nextTick();
-      if (blurred) area.element.dispatchEvent(new FocusEvent("blur"));
-      await nextTick();
+      if (!together) await nextTick();
       chat.value = "b";
       await nextTick();
+      // Chromium fires these on a focused field while it is being removed.
+      first.dispatchEvent(new Event("change"));
+      first.dispatchEvent(new FocusEvent("blur"));
       locked.value = false;
       await nextTick();
-      expect(area.element.value).toBe("");
-      await area.trigger("keydown", { key: "Enter" });
+      expect(wrapper.get("textarea").element.value).toBe("");
+      await wrapper.get("textarea").trigger("keydown", { key: "Enter" });
       expect(sent).toEqual([]);
       expect(drafts.value).toEqual({ a: "for A", b: "" });
       wrapper.unmount();
     });
 
-  it.each(["readonly", "loading", "disabled"])(
-    "keeps the app's new text when %s is bound before v-model and both change in one update", async flag => {
-      const text = ref(""), locked = ref(false), sent: string[] = [];
-      // A compiled template sets props in attribute order; h() always sets modelValue first and hides the fault.
-      const wrapper = mount(defineComponent({
-        components: { J3Composer },
-        setup: () => ({ text, locked, onSend: (value: string) => { sent.push(value); } }),
-        template: `<J3Composer :${flag}="locked" v-model.lazy="text" @send="onSend" />`,
-      }));
-      const area = wrapper.get("textarea");
-      area.element.value = "half typed";
-      await area.trigger("input");
-      text.value = "proposal";
-      locked.value = true;
-      await nextTick();
-      expect(text.value).toBe("proposal");
-      expect(area.element.value).toBe("proposal");
-      locked.value = false;
-      await nextTick();
-      await area.trigger("keydown", { key: "Enter" });
-      expect(sent).toEqual(["proposal"]);
-      wrapper.unmount();
-    });
+  it("keeps text in its own chat when a focused, keyed composer is replaced without a lock", async () => {
+    const { wrapper, drafts, chat, sent } = chats("readonly", true);
+    const first = wrapper.get("textarea").element;
+    first.focus();
+    first.value = "for A";
+    await wrapper.get("textarea").trigger("input");
+    chat.value = "b";
+    await nextTick();
+    first.dispatchEvent(new Event("change"));
+    first.dispatchEvent(new FocusEvent("blur"));
+    await nextTick();
+    expect(drafts.value).toEqual({ a: "for A", b: "" });
+    await wrapper.get("textarea").trigger("keydown", { key: "Enter" });
+    expect(sent).toEqual([]);
+    wrapper.unmount();
+  });
+
+  it.each(LOCKS)("keeps the app's new text when it arrives together with a %s lock", async flag => {
+    const { wrapper, drafts, locked, sent } = chats(flag, false);
+    const area = wrapper.get("textarea");
+    area.element.value = "half typed";
+    await area.trigger("input");
+    drafts.value.a = "proposal";
+    locked.value = true;
+    await nextTick();
+    expect(drafts.value.a).toBe("proposal");
+    expect(area.element.value).toBe("proposal");
+    locked.value = false;
+    await nextTick();
+    await area.trigger("keydown", { key: "Enter" });
+    expect(sent).toEqual(["a:proposal"]);
+    wrapper.unmount();
+  });
 
   it("keeps text from an unfinished composition when a lock arrives, and sends nothing", async () => {
-    const { wrapper, text, extra, sent, area } = lazyComposer();
+    const { wrapper, text, locked, sent, area } = composer();
     await area.trigger("compositionstart");
     area.element.value = "にほ";
     await area.trigger("input");
-    extra.value = { readonly: true };
+    locked.value = { readonly: true };
     await nextTick();
     await area.trigger("compositionend");
     await area.trigger("keydown", { key: "Enter", keyCode: 229 });
@@ -433,76 +458,19 @@ describe("Composer drafts and locks", () => {
     wrapper.unmount();
   });
 
-  it("commits a lazy draft once when the field is left before the lock", async () => {
-    const extra = ref<Record<string, unknown>>({}), text = ref(""), updates: string[] = [];
-    const wrapper = mount(defineComponent({
-      setup: () => () => h(J3Composer, {
-        modelValue: text.value, modelModifiers: { lazy: true }, ...extra.value,
-        "onUpdate:modelValue": (next: string) => { updates.push(next); text.value = next; },
-      }),
-    }));
-    const area = wrapper.get("textarea");
-    area.element.value = "note";
-    await area.trigger("input");
-    await area.trigger("change");
-    await area.trigger("blur");
-    extra.value = { readonly: true };
-    await nextTick();
-    extra.value = {};
-    await nextTick();
-    expect(updates).toEqual(["note"]);
-    wrapper.unmount();
-  });
-
-  it("does not bring a sent lazy draft back when sending locks the composer", async () => {
-    const { wrapper, text, extra, sent, area } = lazyComposer();
+  it("does not bring sent text back when sending locks the composer", async () => {
+    const { wrapper, text, locked, sent, area } = composer();
     area.element.value = "OK";
     await area.trigger("input");
     await area.trigger("keydown", { key: "Enter" });
-    extra.value = { loading: true };
+    locked.value = { loading: true };
     await nextTick();
-    extra.value = {};
+    locked.value = {};
     await nextTick();
     await area.trigger("keydown", { key: "Enter" });
     expect(sent).toEqual(["OK"]);
     expect(text.value).toBe("");
     expect(area.element.value).toBe("");
-    wrapper.unmount();
-  });
-
-  it("keeps a lazy draft out of the next chat when one update locks and switches a keyed composer", async () => {
-    const drafts = ref<Record<string, string>>({ a: "", b: "" });
-    const chat = ref("a"), locked = ref(false), sent: string[] = [];
-    const wrapper = mount(defineComponent({
-      setup: () => () => h(J3Composer, {
-        key: chat.value, modelValue: drafts.value[chat.value], modelModifiers: { lazy: true }, readonly: locked.value,
-        "onUpdate:modelValue": (next: string) => { drafts.value[chat.value] = next; },
-        onSend: (text: string) => sent.push(text),
-      }),
-    }));
-    wrapper.get("textarea").element.value = "for A";
-    await wrapper.get("textarea").trigger("input");
-    locked.value = true;
-    chat.value = "b";
-    await nextTick();
-    locked.value = false;
-    await nextTick();
-    expect(wrapper.get("textarea").element.value).toBe("");
-    await wrapper.get("textarea").trigger("keydown", { key: "Enter" });
-    expect(sent).toEqual([]);
-    // Replacing the keyed composer drops the uncommitted draft, as v-model.lazy does.
-    expect(drafts.value).toEqual({ a: "", b: "" });
-    wrapper.unmount();
-  });
-
-  it("emits one update when a lazy edit is left normally", async () => {
-    const wrapper = mount(J3Composer, { props: { modelValue: "", modelModifiers: { lazy: true } } });
-    const area = wrapper.get("textarea");
-    area.element.value = "note";
-    await area.trigger("input");
-    await area.trigger("change");
-    await area.trigger("blur");
-    expect(wrapper.emitted("update:modelValue")).toEqual([["note"]]);
     wrapper.unmount();
   });
 

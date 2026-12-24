@@ -2520,6 +2520,52 @@ Import from `@j3w1/ui`.
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
 
+## J3ImageViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3ImageViewerItem[]` | No | — |
+| `modelValue` | `number` | No | `0` |
+| `loading` | `boolean` | No | `false` |
+| `error` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `index: number` |
+| `retry` | — |
+
+## J3Lightbox
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `open` | `boolean` | No | `false` |
+| `title` | `string` | No | — |
+| `src` | `string` | No | — |
+| `alt` | `string` | No | — |
+| `index` | `number` | No | `0` |
+| `total` | `number` | No | `0` |
+| `zoomed` | `boolean` | No | `false` |
+| `preload` | `readonly string[]` | No | — |
+| `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` |
+| `persistent` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:open` | `open: boolean` |
+| `update:zoomed` | `zoomed: boolean` |
+| `previous` | — |
+| `next` | — |
+
 ## J3RemoteFrame
 
 Import from `@j3w1/ui`.
@@ -3265,7 +3311,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — |
 | `label` | `string` | No | — |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — |
 | `placeholder` | `string` | No | — |

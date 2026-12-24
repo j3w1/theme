@@ -1,6 +1,5 @@
 import type { J3Selectable } from "../config";
 import type { ComponentMetadata } from "./component";
-import type { J3TextModelModifiers } from "./text-field";
 
 // J3Composer metadata and TypeScript contracts from v1.38 chat-i6.js.
 // Spec rule msg.composer grow cap: 170 px (calc(9 * 18px + 8px)) inside J3ScrollArea.
@@ -13,8 +12,8 @@ export const COMPOSER_MAX_HEIGHT_PX = 170;
 export interface J3ComposerProps {
   /** Current message draft (v-model). The caller clears it only after accepting the send event. */
   modelValue?: string;
-  /** Vue v-model modifiers (trim, lazy) shared with J3Textarea. With lazy, give each conversation its own `:key`, so a draft never moves to another chat. */
-  modelModifiers?: J3TextModelModifiers;
+  /** v-model's trim modifier. The composer sends every edit to the app at once, so `.lazy` has no effect. */
+  modelModifiers?: { trim?: boolean };
   /** Accessible name for the scroll region and message textarea (default "Message"). */
   label?: string;
   /** Optional draft/review status line rendered above the composer row. */
@@ -85,7 +84,7 @@ export const COMPOSER_STATE_LABELS: Readonly<Record<string, string>> = {
 export const composerMetadata = {
   props: {
     modelValue: { required: false, type: "string" },
-    modelModifiers: { required: false, type: "{ trim?: boolean; lazy?: boolean }" },
+    modelModifiers: { required: false, type: "{ trim?: boolean }" },
     label: { required: false, type: "string" },
     state: { required: false, type: '"draft" | "proposed" | "approved" | "held" | (string & {})' },
     placeholder: { required: false, type: "string" },

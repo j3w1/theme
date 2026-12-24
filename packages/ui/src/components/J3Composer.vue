@@ -30,7 +30,11 @@ provide(selectionKey, selectable);
 provide(embeddedScroll, true);
 
 const area = useTemplateRef<HTMLTextAreaElement>("area");
-const { model, value, onInput, onChange, resetDraft, normalize } = useTextModel(props);
+// v-model.lazy has no effect here: text held back from the app could be lost, or reach another chat.
+const { model, value, onInput, resetDraft, normalize } = useTextModel({
+  get modelValue() { return props.modelValue; },
+  get modelModifiers() { return { trim: Boolean(props.modelModifiers?.trim) }; },
+});
 
 const resolvedLabel = computed(() => props.label || "Message");
 const resolvedPlaceholder = computed(() => props.placeholder || "Message");
@@ -95,62 +99,28 @@ onBeforeUnmount(() => resize?.disconnect());
 const composing = ref(false);
 const submitted = ref<string>();
 let submitting = false;
-// An edit under a lazy model that no change event has committed yet.
-let uncommitted = false;
-// The model value that edit started from: a draft never overwrites a value the app has set since.
-let editBase: string | undefined;
 // While sending, the built-in actions turn inert instead of disabled: v1.38 keeps them at full strength.
 const lockedActions = computed(() => isLocked.value || props.loading);
 const sendingAttrs = computed<Record<string, unknown>>(() => (props.loading ? { inert: true } : {}));
 watch(model, next => {
-  uncommitted = false;
   if (next !== submitted.value) submitted.value = undefined;
 });
 
 function edit(event: Event): void {
   if (lockedActions.value) return;
   submitted.value = undefined;
-  if (!uncommitted) editBase = model.value;
-  uncommitted = Boolean(props.modelModifiers?.lazy);
   onInput(event);
-}
-
-function commit(event: Event): void {
-  if (lockedActions.value) return;
-  uncommitted = false;
-  onChange(event);
-}
-
-function commitDraft(): void {
-  // The lock watcher can run before the model's own watchers, so compare the value itself.
-  if (uncommitted && model.value === editBase) model.value = normalize(value.value);
-  uncommitted = false;
-}
-
-// A lock commits typed text at once: held back, it could surface in, and be sent to, the next chat.
-watch(lockedActions, locked => {
-  if (locked) commitDraft();
-});
-
-function leave(): void {
-  commitDraft();
-  resetDraft();
 }
 
 function send(): void {
   const current = normalize(value.value);
   if (submitting || !current.trim() || composing.value || lockedActions.value || submitted.value === current) return;
-  // Commit lazy edits before notifying the caller, even if it clears back to the original value.
   submitting = true;
   submitted.value = current;
-  if (props.modelModifiers?.lazy) model.value = current;
-  uncommitted = false;
   resetDraft();
   emit("send", current);
   void nextTick(() => {
     submitting = false;
-    // A caller that clears a lazy draft at once leaves the model unchanged, so its watcher never runs.
-    if (normalize(value.value) !== current) submitted.value = undefined;
   });
 }
 
@@ -222,8 +192,7 @@ defineExpose({ focus: () => area.value?.focus() });
             @input="edit"
             @compositionstart="composing = true"
             @compositionend="composing = false"
-            @change="commit"
-            @blur="leave"
+            @blur="resetDraft"
             @keydown="onKeydown"
           />
         </J3ScrollArea>

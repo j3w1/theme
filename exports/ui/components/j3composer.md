@@ -55,7 +55,7 @@ The reply field stays above the keyboard. Voice and send share one bottom-aligne
 
 ## Keyboard
 
-Tab visits the enabled controls in source order: emoji button (J3Button's ring), message textarea (whose 1 px pill border turns v5 active red on any focus with no outer outline), any actions slot controls, attach button (J3Button's ring), camera button while empty (J3Button's ring), and the round primary record or send button (1 px solid v5 focus ring 1 px outside its edge). Pressing Enter sends a non-empty draft on every device including phones unless IME composition is active or Shift is held; Shift+Enter inserts a newline. Submitting commits a lazy draft before emitting send. A lock (disabled, readonly or loading) commits a lazy draft when it arrives, unless the same update gave the composer new text, which then wins. With v-model.lazy, give each conversation its own key: without one, an update that both locks the composer and switches to a chat with the same saved text saves the draft there. Replacing a keyed composer drops a draft that was not committed yet. The caller clears modelValue after accepting the draft. If the caller declines it, edit the retained draft before retrying. Repeated Enter and the Enter key confirming IME text do not submit.
+Tab visits the enabled controls in source order: emoji button (J3Button's ring), message textarea (whose 1 px pill border turns v5 active red on any focus with no outer outline), any actions slot controls, attach button (J3Button's ring), camera button while empty (J3Button's ring), and the round primary record or send button (1 px solid v5 focus ring 1 px outside its edge). Pressing Enter sends a non-empty draft on every device including phones unless IME composition is active or Shift is held; Shift+Enter inserts a newline. Every edit emits update:modelValue at once; v-model.trim is supported and v-model.lazy has no effect. The caller clears modelValue after accepting the draft. If the caller declines it, edit the retained draft before retrying. Repeated Enter and the Enter key confirming IME text do not submit.
 
 ## Accessibility
 
@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default |
 | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — |
-| `modelModifiers` | `{ trim?: boolean; lazy?: boolean }` | No | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — |
 | `label` | `string` | No | — |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — |
 | `placeholder` | `string` | No | — |
