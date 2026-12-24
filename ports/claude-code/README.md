@@ -105,8 +105,8 @@ Claude Code's own; `test` prints them.
   There is no independent summary or word-text foreground setting.
 - Dimmed/rejected diff rows retain their added/removed line tint; those theme
   keys are backgrounds, not disabled foreground text.
-- The selected item in a picker changes its text colour only; there is no
-  selection fill.
+- The selected item in a picker changes its text colour only, to the red
+  accent; there is no selection fill.
 - Subagent names follow the semantic terminal hues. Normal/bright pairs may
   share values; the displayed name remains the identity channel.
 - Mouse selection keeps each span's own colour on the selection background;

@@ -74,7 +74,7 @@
       "name": "comment",
       "scope": "comment",
       "settings": {
-        "foreground": "#bd787d",
+        "foreground": "#b06f73",
         "fontStyle": "italic"
       }
     },
@@ -85,35 +85,38 @@
         "storage"
       ],
       "settings": {
-        "foreground": "#c7a0e8"
+        "foreground": "#ff5e73"
       }
     },
     {
       "name": "operator",
       "scope": "keyword.operator",
       "settings": {
-        "foreground": "#e99499"
+        "foreground": "#d4868b"
       }
     },
     {
       "name": "string",
-      "scope": "string",
+      "scope": [
+        "string",
+        "punctuation.definition.string"
+      ],
       "settings": {
-        "foreground": "#82d9a0"
+        "foreground": "#7ee3a8"
       }
     },
     {
       "name": "number",
       "scope": "constant.numeric",
       "settings": {
-        "foreground": "#e5c07b"
+        "foreground": "#f2c672"
       }
     },
     {
       "name": "constant",
       "scope": "constant.language",
       "settings": {
-        "foreground": "#e5c07b"
+        "foreground": "#f2c672"
       }
     },
     {
@@ -130,28 +133,33 @@
         "support.type"
       ],
       "settings": {
-        "foreground": "#78d4d4"
+        "foreground": "#d9a6ff"
       }
     },
     {
       "name": "variable",
       "scope": "variable",
       "settings": {
-        "foreground": "#e99499"
+        "foreground": "#d8bbbe"
       }
     },
     {
       "name": "property",
-      "scope": "variable.other.property",
+      "scope": [
+        "variable.other.property",
+        "meta.object-literal.key",
+        "support.type.property-name",
+        "punctuation.support.type.property-name"
+      ],
       "settings": {
-        "foreground": "#78d4d4"
+        "foreground": "#ffa2a7"
       }
     },
     {
       "name": "attribute",
       "scope": "entity.other.attribute-name",
       "settings": {
-        "foreground": "#e5c07b"
+        "foreground": "#ffa2a7"
       }
     },
     {
@@ -165,7 +173,7 @@
       "name": "escape",
       "scope": "constant.character.escape",
       "settings": {
-        "foreground": "#e5c07b"
+        "foreground": "#7ee3a8"
       }
     },
     {
@@ -173,6 +181,22 @@
       "scope": "punctuation",
       "settings": {
         "foreground": "#d4868b"
+      }
+    },
+    {
+      "name": "bracket",
+      "scope": [
+        "meta.brace",
+        "punctuation.definition.block",
+        "punctuation.definition.parameters",
+        "punctuation.definition.arguments",
+        "punctuation.definition.dictionary",
+        "punctuation.definition.array",
+        "punctuation.section",
+        "punctuation.definition.tag"
+      ],
+      "settings": {
+        "foreground": "#f73f35"
       }
     },
     {
