@@ -824,6 +824,8 @@ under 3:1.
 **Status.** proposed · 2026-09-06. Clarified by D-015 (declared component ring
 mappings on fills). Since D-027 a selected row (`#531310`, 3.38:1) takes the
 ordinary ring.
+Superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-014 Automatic inline literal color previews
 
@@ -865,6 +867,8 @@ affected workbench configurations unresolved.
 
 **Status.** proposed · 2026-09-07. The owner directed application on 2026-09-07;
 formal status remains owner-managed.
+Its focus-ring mappings are superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-024 Distinguish links from body text and headings
 
@@ -919,6 +923,8 @@ names it once for every consumer and port. Rejected: keeping it written out;
 
 **Status.** accepted · 2026-10-15 · owner, choosing a new role and then the
 name `focus.ring-contrast` for all twelve uses. Builds on D-006 (proposed).
+Superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-042 Hover helpers follow the pointer; long ones scroll and pin
 
@@ -1195,6 +1201,8 @@ confirmed the plan with "use your recommendations and set plan ready".
 On 2026-12-14 he also specified "Focus ring width -> 1px" (decision 184).
 
 **Status.** accepted · 2026-12-17 · owner (j3w1, 5.0 production plan decisions 236 and 237).
+Note (2026-12-24): J3Button draws the 1px solid ring now (`j3button.css`); the
+sentence about its dashed ring describes the state on 2026-12-17.
 
 ## D-051 Theme 5.0 icon colour and stroke tokens
 
