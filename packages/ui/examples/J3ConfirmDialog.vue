@@ -1,27 +1,32 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { J3Button, J3ConfirmDialog } from "@j3w1/ui";
+import { computed, ref } from "vue";
+import { J3Button, J3Cluster, J3ConfirmDialog, J3Stack, J3Text } from "@j3w1/ui";
 
 const visible = ref(false);
 const deleting = ref(false);
+const status = ref("Pending");
+const ask = computed(() => deleting.value
+  ? { title: "Delete workspace?", message: "Deleting this workspace removes all draft artifacts. This is a simulation.", confirm: "Delete workspace" }
+  : { title: "Publish v5.0.0?", message: "Create a simulated release.", confirm: "Publish" });
 
-async function deleteDraft(): Promise<void> {
-  deleting.value = true;
-  await new Promise((resolve) => setTimeout(resolve, 800)); // Your request goes here.
-  deleting.value = false;
+function review(danger: boolean): void {
+  deleting.value = danger;
+  visible.value = true;
+}
+// The dialog stays open until you close it, so a request can run first.
+function confirmed(): void {
+  status.value = "Confirmed locally";
   visible.value = false;
 }
 </script>
 
 <template>
-  <J3Button variant="danger" @click="visible = true">Delete draft</J3Button>
-  <J3ConfirmDialog
-    v-model:open="visible"
-    title="Delete draft?"
-    message="Removes the draft permanently."
-    confirm="Delete draft"
-    danger
-    :loading="deleting"
-    @confirm="deleteDraft"
-  />
+  <J3Stack>
+    <J3Cluster>
+      <J3Button variant="primary" @click="review(false)">Review publish</J3Button>
+      <J3Button variant="danger" @click="review(true)">Delete workspace</J3Button>
+    </J3Cluster>
+    <J3ConfirmDialog v-model:open="visible" v-bind="ask" :danger="deleting" cancel="Cancel" @confirm="confirmed" @cancel="status = 'Cancelled'" />
+    <J3Text kind="small" role="status" :text="status" />
+  </J3Stack>
 </template>
