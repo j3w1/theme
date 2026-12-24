@@ -110,6 +110,9 @@ const DOC_PAGES = Object.freeze([
       section("overview", "Overview"),
       ...COMPONENT_TREE.map((cat) => ({ id: cat.slug, title: cat.name })),
       section("live-specimens", "Live specimens"),
+      section("component-reference", "Component reference"),
+      section("theme-tokens", "Theme tokens"),
+      section("interaction-rules", "Interaction rules"),
     ],
   },
   // Their sections come from page-text.json, one for each component that ships.

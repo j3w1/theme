@@ -163,7 +163,8 @@ export function validatePageText(raw) {
 }
 
 export async function loadPageText(file = PAGE_TEXT_PATH) {
-  return validatePageText(await readJson(file));
+  // {n} stands for the number of components that ship.
+  return validatePageText(JSON.parse(JSON.stringify(await readJson(file)).replaceAll("{n}", String(navigation.length))));
 }
 
 export function getComponentPageText(pageText, id) {
@@ -409,6 +410,8 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
     } else if (route.id === "components" && entry.id === "live-specimens") {
       for (const gallery of galleryEntries) lines.push(`- [${gallery.title}](${gallery.path})`);
       lines.push("");
+    } else if (route.id === "components" && entry.id === "theme-tokens") {
+      lines.push("The names and values are in the [Token reference](/tokens/).", "");
     } else if (route.kind === "gallery") {
       const component = componentForGallerySection(pageText, entry.id);
       if (component) lines.push(`[Open the ${component.name} page](${routePathForId(component.id)})`, "");

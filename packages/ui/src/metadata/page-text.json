@@ -8466,6 +8466,69 @@
             "Every component running side by side in task groups, as the gallery showed them."
           ],
           "bullets": []
+        },
+        {
+          "id": "component-reference",
+          "title": "Component reference",
+          "paragraphs": [
+            "Search all {n} Vue components. The props, defaults, events and slots come from the components in this version."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "theme-tokens",
+          "title": "Theme tokens",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "interaction-rules",
+          "title": "Interaction rules",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Interaction rules",
+              "columns": [
+                "Rule",
+                "What it means"
+              ],
+              "rows": [
+                [
+                  "Selection",
+                  "Chrome excludes selection by default. Content allows selection. Editable values always allow selection. Use selectable=\"all\" for whole values."
+                ],
+                [
+                  "Disabled",
+                  "Remove the fill and hover, fade the whole control and keep a dark red border. Explain unavailable actions nearby."
+                ],
+                [
+                  "Focus",
+                  "A field turns its own border red on focus. Every other control uses a single 1 px keyboard outline."
+                ],
+                [
+                  "Busy",
+                  "Reserve the label width while a trackless 270° arc turns. A busy control ignores repeated activation."
+                ],
+                [
+                  "Scroll",
+                  "Expand at the gutter, keep both arrow spaces reserved and collapse on leave. The indicator shows while the pointer or the keyboard focus is inside and while scrolling, and fades after 1 s idle. On touch only the thin indicator shows."
+                ],
+                [
+                  "Motion",
+                  "Reduced motion stops animation, transitions and smooth scrolling. Keep the current state visible."
+                ],
+                [
+                  "Shape",
+                  "Square controls and panels. Round avatars, radio marks, handles, indicator dots, progress ends and thumb edges. Plain bubbles join on the sender side."
+                ],
+                [
+                  "Print",
+                  "Only a barcode label may have a white print margin."
+                ]
+              ]
+            }
+          ]
         }
       ],
       "related": []
