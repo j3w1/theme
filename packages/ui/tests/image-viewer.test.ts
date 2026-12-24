@@ -145,6 +145,9 @@ describe("J3ImageViewer states", () => {
     expect(w.findAll(".j3-image-viewer-tools button").map((b) => b.attributes("aria-label") ?? b.text())).toEqual([
       "Zoom out", "Zoom in", "1:1", "Fit", "Rotate 90 degrees", "Info", "Keyboard shortcuts", "Full screen",
     ]);
+    expect(w.findAll("button.j3-icon-button").map((b) => b.attributes("aria-label"))).toEqual([
+      "Zoom out", "Zoom in", "Rotate 90 degrees", "Previous image", "Next image",
+    ]);
     expect(tool(w, "Fit").attributes("aria-pressed")).toBe("true");
     expect(tool(w, "1:1").attributes("aria-pressed")).toBe("false");
     expect(w.get(".j3-image-viewer-stage").attributes()).toMatchObject({ role: "group", tabindex: "0", "aria-label": "Image canvas" });
@@ -447,6 +450,7 @@ describe("J3Lightbox", () => {
     expect(w.get("h3").text()).toBe("Parcel preview");
     expect(w.get(".j3-lightbox-image").attributes("alt")).toBe("Parcel outline");
     expect(caption(w)).toBe("Parcel outline · 1 / 3 · Fit");
+    expect(w.findAll(".j3-lightbox-step.j3-icon-button").map((b) => b.attributes("aria-label"))).toEqual(["Previous image", "Next image"]);
     expect(w.get(".j3-lightbox-step--previous").attributes("disabled")).toBeDefined();
     expect(w.get(".j3-lightbox-step--next").attributes("disabled")).toBeUndefined();
     expect(w.findAll("small").map((s) => s.text())).toEqual(["Esc closes · ← / → switch · double-click zooms", "Double-tap zooms · ‹ › switch"]);
