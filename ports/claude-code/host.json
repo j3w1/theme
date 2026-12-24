@@ -42,7 +42,7 @@
     },
     "background": {
       "token": "color.v5.bright",
-      "why": "Background-task labels are a text accent, one rung above body text."
+      "why": "Background-task labels are a rose text accent beside the lighter body text."
     },
     "bashBorder": {
       "token": "color.v5.active",
@@ -54,7 +54,7 @@
     },
     "blue_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.12",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "briefLabelClaude": {
       "token": "color.v5.active",
@@ -62,7 +62,7 @@
     },
     "briefLabelYou": {
       "token": "color.v5.bright",
-      "why": "Your label, one rung above body text."
+      "why": "Your label, in rose beside the lighter body text."
     },
     "chromeYellow": {
       "token": "color.v5.bright",
@@ -98,7 +98,7 @@
     },
     "cyan_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.14",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "diffAdded": {
       "token": "color.v5.diff-add",
@@ -142,7 +142,7 @@
     },
     "green_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.10",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "ide": {
       "token": "color.v5.muted",
@@ -170,7 +170,7 @@
     },
     "orange_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.3",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "permission": {
       "token": "color.v5.accent",
@@ -182,7 +182,7 @@
     },
     "pink_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.13",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "planMode": {
       "token": "color.v5.status-info",
@@ -202,7 +202,7 @@
     },
     "purple_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.5",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "rainbow_blue": {
       "token": "color.v5.active",
@@ -270,11 +270,11 @@
     },
     "red_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.9",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     },
     "remember": {
       "token": "color.v5.bright",
-      "why": "Memory and CLAUDE.md indicators read as a label, one rung above body text."
+      "why": "Memory and CLAUDE.md indicators read as a rose label beside the lighter body text."
     },
     "selectionBg": {
       "token": "color.v5.select",
@@ -298,7 +298,7 @@
     },
     "text": {
       "token": "color.terminal.fg",
-      "why": "Owner-selected rose ordinary terminal and agent foreground, independent of the host base ANSI slot."
+      "why": "The terminal and agent text colour (D-089), independent of the host base ANSI slot."
     },
     "userMessageBackground": {
       "token": "color.v5.message-own-app",
@@ -318,7 +318,7 @@
     },
     "yellow_FOR_SUBAGENTS_ONLY": {
       "token": "color.terminal.ansi.11",
-      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-041)."
+      "why": "Preserve the named categorical terminal hue so concurrent agents remain distinguishable (D-089)."
     }
   },
   "deviations": [
@@ -384,7 +384,7 @@
       "kind": "substituted",
       "specValue": "eight distinct colours",
       "applied": "semantic terminal palette slots 3, 5, 9, 10, 11, 12, 13 and 14",
-      "reason": "Named agent hues follow the semantic terminal palette (D-041); normal and bright pairs may share values, so names and labels remain the identity channel."
+      "reason": "Named agent hues follow the semantic terminal palette (D-089); normal and bright pairs may share values, so names and labels remain the identity channel."
     },
     {
       "component": "terminal",

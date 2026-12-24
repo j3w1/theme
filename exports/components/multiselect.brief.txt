@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — multiselect
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-TjvSYTYNtp0nt/510jUlPQo/AqoIhMgQZzTJuaBB+mA=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-FSpdMm9BXYqzaJHVxH6tMdwZY2qH1DEA3Ti5uEZYA8I=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/multiselect.json
 spec: spec/components/multiselect.md  site: https://j3w1.github.io/theme/reference/#c-multiselect
 maturity: stable  priority: R2
