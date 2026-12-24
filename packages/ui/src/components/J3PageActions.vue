@@ -15,8 +15,8 @@ import {
   usePhone,
   type J3MenuItem,
 } from "../primitives/docs-menu";
-import { trimLinkIcon } from "../primitives/link-icon";
 import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
+import { trimLinkIcon } from "../primitives/link-icon";
 import J3Button from "./J3Button.vue";
 import J3CopyButton from "./J3CopyButton.vue";
 import J3Icon from "./J3Icon.vue";
