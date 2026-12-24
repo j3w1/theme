@@ -17,9 +17,9 @@ async function face(button, bg, color, border, weight) {
   await expect(button).toHaveCSS("border", border);
   await expect(button).toHaveCSS("font-weight", weight);
 }
-async function ring(button, offset) {
+async function ring(button, offset, color = red) {
   await expect(button).toBeFocused();
-  await expect(button).toHaveCSS("outline", "1px solid rgb(229, 57, 53)");
+  await expect(button).toHaveCSS("outline", `1px solid ${color}`);
   await expect(button).toHaveCSS("outline-offset", offset);
 }
 
@@ -348,7 +348,8 @@ test("a grouped labelled button that fits keeps v1.38's 22 px box on keyboard fo
       expect.soft(rest, `${name} at ${scale}`).toEqual({ top: 1, height: 22 });
       await button(from).focus();
       await page.keyboard.press(key);
-      await ring(button(name), "-3px");
+      // Publish is a pressed primary toggle: its ring sits on the fill.
+      await ring(button(name), "-3px", name === "Publish" ? heading : red);
       expect.soft(await box(name), `${name} focused at ${scale}`).toEqual(rest);
     }
   }

@@ -55,7 +55,7 @@ Strongest j3w1 identity: bright rose text on true black.
 | Accent | `#e53935` |
 | Background | `#000000` |
 | Foreground | `#ffa2a7` |
-| UI font size | 15 px |
+| UI font size | 13 px |
 | Code font size | 13 px |
 | Reduce motion | System |
 | Separate light and dark | Off |
@@ -66,7 +66,7 @@ Strongest j3w1 identity: bright rose text on true black.
 Import string (Settings > Appearance > Dark theme > Import):
 
 ```text
-codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":46,"fonts":{"code":null,"ui":null},"ink":"#ffa2a7","opaqueWindows":true,"semanticColors":{"diffAdded":"#82d9a0","diffRemoved":"#f07178","skill":"#e53935"},"surface":"#000000"},"variant":"dark"}
+codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":46,"fonts":{"code":null,"ui":null},"ink":"#ffa2a7","opaqueWindows":true,"semanticColors":{"diffAdded":"#82d9a0","diffRemoved":"#ff9d99","skill":"#e53935"},"surface":"#000000"},"variant":"dark"}
 ```
 
 ### j3w1 Reading
@@ -80,7 +80,7 @@ Calmer rose for long reading sessions.
 | Accent | `#e53935` |
 | Background | `#000000` |
 | Foreground | `#e99499` |
-| UI font size | 15 px |
+| UI font size | 13 px |
 | Code font size | 13 px |
 | Reduce motion | System |
 | Separate light and dark | Off |
@@ -91,7 +91,7 @@ Calmer rose for long reading sessions.
 Import string (Settings > Appearance > Dark theme > Import):
 
 ```text
-codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":52,"fonts":{"code":null,"ui":null},"ink":"#e99499","opaqueWindows":true,"semanticColors":{"diffAdded":"#82d9a0","diffRemoved":"#f07178","skill":"#e53935"},"surface":"#000000"},"variant":"dark"}
+codex-theme-v1:{"codeThemeId":"chatgpt","theme":{"accent":"#e53935","contrast":52,"fonts":{"code":null,"ui":null},"ink":"#e99499","opaqueWindows":true,"semanticColors":{"diffAdded":"#82d9a0","diffRemoved":"#ff9d99","skill":"#e53935"},"surface":"#000000"},"variant":"dark"}
 ```
 <!-- presets:end -->
 
@@ -104,12 +104,12 @@ foreground toward white: the rose text is a large part of the j3w1 look.
 ## Where the values come from
 
 Every colour and size is a theme role from the approved `default` profile,
-named in `src/presets.json`: foreground `color.text.bright` (Signature) or
-`color.text.default` (Reading), accent `color.interaction.focus.ring`,
-background `color.surface.canvas`, sizes `font.size.reading` and
-`font.size.code`; in the import string, diff and skill colours
-`color.status.success.text`, `color.status.danger.text` and
-`color.text.accent`.
+named in `src/presets.json`: foreground `color.v5.bright` (Signature) or
+`color.v5.text` (Reading), accent `color.v5.focus`,
+background `color.v5.canvas`, sizes `v5.type.font-reading` and
+`v5.type.font-panel`; in the import string, diff and skill colours
+`color.v5.green`, `color.v5.diff-remove-text` and
+`color.v5.active`.
 
 Contrast, diff markers, reduce motion and the base theme are ChatGPT settings
 calibrated in real use, not theme roles. Diff markers stay on because j3w1
@@ -120,7 +120,7 @@ so each preset picks one step of the j3w1 text ladder, for this app only.
 
 ChatGPT cannot express these parts of j3w1, and the port does not claim them:
 
-- zero-radius corners and the dashed focus ring;
+- zero-radius corners and the solid 1px focus ring;
 - separate surface levels (only one background);
 - separate text roles (only one foreground);
 - border colours;

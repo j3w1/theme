@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallow
 import { useJ3Config, useSelectable } from "../config";
 import { PROSE_ELEMENTS, proseDefaults, type J3ProseProps } from "../metadata/prose";
 import { beginCopy, copyHold } from "../primitives/copy";
+import { EXTERNAL_LINK_SUFFIX } from "../primitives/external-link";
 import { useLiveStatus } from "../primitives/live-status";
 import {
   anchorInlineCopy,
@@ -61,7 +62,8 @@ function owns(el: Element): boolean {
   return !el.matches(COMPONENT_BOUNDARY);
 }
 
-const suffix = "(opens in new tab)";
+/** An author may have written the cue already, in this wording or the kit's earlier one. */
+const CUE = /\(opens in (?:a )?new tab\)/;
 const names = new WeakMap<HTMLElement, { original: string | null; generated: string }>();
 const describedLinks = new Set<HTMLElement>();
 
@@ -114,8 +116,8 @@ function describeLink(link: HTMLElement, blank: boolean): void {
   const original = previous && previous.generated === current ? previous.original : current;
   const label = blank && !idsOf(link).length ? original?.trim() || (link.childElementCount ? "" : link.textContent?.trim()) : "";
   let next = original;
-  if (label && !label.includes(suffix)) {
-    next = `${label} ${suffix}`;
+  if (label && !CUE.test(label)) {
+    next = label + EXTERNAL_LINK_SUFFIX;
     names.set(link, { original, generated: next });
     describedLinks.add(link);
   } else {

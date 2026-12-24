@@ -20,7 +20,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
 | `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
 | `linux-core` | Always | Build `@j3w1/ui`, then the remaining root tests including CI, private material, components, forms, styling and new unassigned files |
-| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility, recipes and references |
+| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
 | `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
 | `linux-orca` | Orca | Orca installation and theme |
@@ -393,6 +393,13 @@ comparable, and are listed by name with their own count: the result line reads `
 state compares nothing fails, unless the caller selected only the other pointer type. An allow entry or a pinned
 profile that can only match profiles its states do not apply to fails as stale, whatever profiles ran; an entry that
 also covers applicable ones stays valid.
+
+A state may have its own size instead of the run's matrix: `at: { width: 412 | 384, ruling: "A267" }` (A267). It is
+captured once, with a fine pointer at that width, DPR 1 and text scale 1, whatever `--widths`, `--dpr`, `--scale` and
+`--touch` say, and `summary.md` names its size apart from the matrix. It takes no `pointer` limit, and a run in which it
+compares nothing fails. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. `j3appbar-gallery`
+uses it to compare the full app bar of v1.38's Shell gallery page in the bar's two tightest layouts.
+
 J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would
 show the trigger behind the dimmed page. Its `tap` state, the phone sheet itself, is touch only. The anchored desktop
 card gets its own fine-only state, opened with `v138Open.pointer: "touch"`.

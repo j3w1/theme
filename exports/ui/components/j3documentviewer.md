@@ -148,7 +148,6 @@ Import from `@j3w1/ui`.
 - `--color-v5-subtle`
 - `--color-v5-text`
 - `--font-weight-bold`
-- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-10`
 - `--v5-size-space-12`

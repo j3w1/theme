@@ -80,8 +80,10 @@ const ghosttyConfig = ({ manifest, port, mapping, resolved }) => {
       return [token.resolved].flat()[0];
     }
     if (key === "font-size") {
-      if (token.type !== "dimension" || token.resolved.unit !== "px") throw new Error(`ports/${port.id}: ${role} is not a px size`);
-      return String(token.resolved.value);
+      // 5.0 type sizes are rem at a 16 px root; Ghostty takes whole px.
+      const { value, unit } = token.type === "dimension" ? token.resolved : {};
+      if (unit !== "px" && unit !== "rem") throw new Error(`ports/${port.id}: ${role} is not a px or rem size`);
+      return String(unit === "rem" ? Math.round(value * 16) : value);
     }
     return hexOf(port, role, token);
   });

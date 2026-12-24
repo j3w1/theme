@@ -100,12 +100,12 @@ function results(p) {
 
 for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
   ["docs", ["AGENTS.md", "docs/ci.md"], []],
-  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/components/button.md", "exports/components/button.json", "exports/digests.json", "exports/theme.full.md"], []],
+  ["component and regenerated metadata", ["packages/ui/src/index.ts", "spec/rules/actions.md", "exports/ui/contracts/j3button.json", "exports/digests.json", "exports/theme.full.md"], []],
   ["one port", ["ports/warp/dist/j3w1.yaml"], ["warp"]],
   ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"]],
   ["agent host map", ["ports/codex/host.json"], ["codex", "orca"]],
   ["mixed ports", ["ports/telegram/publish.mjs", "ports/orca/install/J3w1Orca.psm1"], ["orca", "telegram"]],
-  ["overlay token", ["tokens/profiles/extended.tokens.json"], ALL_PORTS],
+  ["token source", ["tokens/semantic.tokens.json"], ALL_PORTS],
   ["resolved tokens", ["exports/tokens.resolved.json"], ALL_PORTS],
   ["shared generator", ["scripts/lib/port-artifacts.mjs"], ALL_PORTS],
   ["shared schema", ["schemas/json/port-mapping.schema.json"], ALL_PORTS],

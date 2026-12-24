@@ -59,6 +59,8 @@
     background: var(--color-v5-canvas);
     line-height: 1.37500025rem;
   }
+  /* A parent that sets the density hooks measures at once: see J3AppBar on reduced motion. */
+  .j3-select .j3-select-trigger, .j3-select .j3-select-content { transition-property: none; }
   .j3-select .j3-select-content {
     display: flex;
     align-items: center;

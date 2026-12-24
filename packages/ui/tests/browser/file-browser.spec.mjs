@@ -5,7 +5,9 @@ const V5 = {
   canvas: "rgb(0, 0, 0)",
   line: "rgb(72, 43, 43)",
   control: "rgb(200, 26, 26)",
-  select: "rgb(66, 15, 12)",
+  hover: "rgb(13, 7, 7)",
+  text: "rgb(233, 148, 153)",
+  subtle: "rgb(189, 120, 125)",
   explorerSelected: "rgb(74, 16, 16)",
   explorerSelectedBorder: "rgb(178, 58, 50)",
   heading: "rgb(244, 238, 238)",
@@ -24,7 +26,7 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   category: "keyboard",
   states: ["selected-row", "empty-folder", "explorer", "medium-container", "narrow-container"],
   variants: ["classic", "explorer"],
-  note: "Chromium computed styles and behaviour for classic Selected row and Empty folder states, Explorer D-079/D-080 roles, ArrowDown/Enter/Backspace keyboard journeys, sortable columnheaders, tab close + active-tab recovery, pointer/keyboard column resize with Escape cancel, D-050 focus ring, and independent <= 720 px and <= 480 px container queries.",
+  note: "Chromium computed styles and behaviour for classic Selected row and Empty folder states, Explorer D-079/D-080 roles, v1.38's pane headings, captions, places and wrapping file rows (A336), ArrowDown/Enter/Backspace keyboard journeys, sortable columnheaders, tab close + active-tab recovery, pointer/keyboard column resize with Escape cancel, D-050 focus ring, and independent <= 720 px and <= 480 px container queries.",
 }), async ({ page }) => {
   const root = await fixture(page);
 
@@ -47,8 +49,48 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(explorer).toHaveCSS("background-color", V5.canvas);
 
   const currentPlace = explorer.locator('.j3-ex-place[aria-current="page"]');
-  await expect(currentPlace).toHaveCSS("background-color", V5.select);
+  await expect(currentPlace).toHaveCSS("background-color", V5.hover);
   await expect(currentPlace).toHaveCSS("color", V5.heading);
+  await expect(currentPlace).toHaveCSS("font-weight", "700");
+  await expect(currentPlace).toHaveCSS("padding-left", "16px");
+
+  // v1.38's pane headings and captions, and file rows that grow with wrapped text (A336).
+  const level = explorer.locator(".j3-ex-tree-level");
+  await expect(level).toHaveCSS("font-size", "12px");
+  await expect(level).toHaveCSS("color", V5.text);
+  const caption = explorer.locator(".j3-ex-caption").first();
+  await expect(caption).toHaveCSS("font-size", "10px");
+  await expect(caption).toHaveCSS("line-height", "14px");
+  await expect(caption).toHaveCSS("letter-spacing", "1px");
+  await expect(caption).toHaveCSS("margin-top", "16px");
+  await expect(caption).toHaveCSS("color", V5.subtle);
+  const group = explorer.locator(".j3-ex-group").first();
+  await expect(group).toHaveCSS("font-weight", "700");
+  await expect(group).toHaveCSS("color", V5.text);
+  await expect(explorer.locator(".j3-ex-pane .j3-scroll-area-content")).toHaveCSS("row-gap", "4px");
+  // Short text in every cell keeps one line at any project width; a long name, date or type then grows the row, a size does not.
+  const heights = await explorer.locator(".j3-ex-row").first().evaluate((row) => {
+    const cells = [row.querySelector(".j3-ex-cell-name > span"), ...[...row.children].slice(1)];
+    const before = cells.map((cell) => cell.textContent);
+    for (const cell of cells) cell.textContent = "a";
+    const height = () => row.getBoundingClientRect().height;
+    const one = height();
+    const long = cells.map((cell) => {
+      const shown = getComputedStyle(cell).display !== "none";
+      cell.textContent = "a long value ".repeat(24);
+      const grown = height();
+      cell.textContent = "a";
+      return shown ? grown : null;
+    });
+    cells.forEach((cell, index) => { cell.textContent = before[index]; });
+    return { one, long };
+  });
+  expect(heights.one).toBe(26);
+  const [longName, longDate, longType, longSize] = heights.long;
+  expect(longName).toBeGreaterThan(41);
+  expect(longDate).toBeGreaterThan(41);
+  if (longType !== null) expect(longType).toBeGreaterThan(41);
+  expect(longSize).toBe(26);
 
   const selectedRow = explorer.locator('.j3-ex-row[aria-selected="true"]');
   await expect(selectedRow).toHaveCSS("background-color", V5.explorerSelected);
@@ -204,5 +246,36 @@ test("J3FileBrowser has zero horizontal overflow at 1440 px and 412 px and hydra
     expect(issues).toEqual([]);
   } finally {
     await ssrContext.close();
+  }
+});
+
+test("J3FileBrowser explorer keeps v1.38's date and size widths on phones and room for the name at 200% text", verification({
+  component: "j3filebrowser",
+  category: "reflow",
+  states: ["explorer", "narrow-container"],
+  variants: ["explorer"],
+  note: "Chromium used grid tracks at 412 and 360 px viewports: date 114 px and size 72 px at normal text; at 200% root text the name keeps at least 96 px and no cell passes the row's edge (A337).",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const row = root.locator("#fb-explorer .j3-ex-row").first();
+  const measure = () => row.evaluate((el) => ({
+    columns: getComputedStyle(el).gridTemplateColumns.split(" ").map(parseFloat),
+    overflow: el.scrollWidth - el.clientWidth,
+    past: Math.max(...[...el.children].map((cell) => cell.getBoundingClientRect().right)) - el.getBoundingClientRect().right,
+  }));
+  for (const width of [412, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    const normal = await measure();
+    expect(normal.columns, `${width} px tracks`).toHaveLength(3);
+    expect(normal.columns[0], `${width} px name`).toBeGreaterThanOrEqual(96);
+    expect(normal.columns[1], `${width} px date`).toBeCloseTo(114, 1);
+    expect(normal.columns[2], `${width} px size`).toBeCloseTo(72, 1);
+
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    const scaled = await measure();
+    expect(scaled.columns[0], `${width} px name at 200%`).toBeGreaterThanOrEqual(96);
+    expect(scaled.overflow, `${width} px row overflow at 200%`).toBeLessThanOrEqual(0);
+    expect(scaled.past, `${width} px cells past the row at 200%`).toBeLessThanOrEqual(0);
   }
 });
