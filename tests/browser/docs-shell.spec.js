@@ -995,3 +995,17 @@ test(
     expect(seen).toEqual(["12px"]);
   },
 );
+
+test(
+  "the gallery's time sample hydrates cleanly, then counts back from the reader's clock",
+  scope(["gallery-relative-time"], "Three labels after mount at a fixed clock, and no hydration message in the console."),
+  async ({ page }) => {
+    const messages = [];
+    page.on("console", (message) => messages.push(message.text()));
+    page.on("pageerror", (error) => messages.push(String(error)));
+    await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
+    await page.goto(`${origin}gallery-timeline/`, { waitUntil: "networkidle" });
+    await expect(page.locator("#sample-j3relativetime time")).toHaveText(["3 min ago", "4 hr ago", "Nov 22"]);
+    expect(messages.filter((text) => /hydrat|mismatch/i.test(text))).toEqual([]);
+  },
+);

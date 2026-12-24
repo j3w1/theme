@@ -47,6 +47,13 @@ createApp(() => h(J3Provider, null, () => h("div", {
       { id: "dispatch", label: "Dispatch" },
     ],
   }),
+  // As wide as the page's example at 412 px, where the fourth step no longer fits (A377).
+  h("div", { style: "max-width: 358px" }, h(J3Timeline, {
+    id: "tl-wrap",
+    stepper: true,
+    current: "Review",
+    items: ["Plan", "Build", "Review", "Ship"].map((id) => ({ id, label: id })),
+  })),
   h(J3Timeline, {
     id: "tl-day",
     day: true,
