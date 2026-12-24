@@ -224,6 +224,7 @@
     "J3Button": {
       "#default": "Name the action with a verb.",
       "#icon": "Place a named icon before the label. The #icon slot takes priority.",
+      "#mark": "Place a registered J3PlatformMark before the label. Keep the normal button colours.",
       "disabled": "Remove the action from the tab order. Explain the prerequisite nearby.",
       "icon": "Place a named icon before the label. The #icon slot takes priority.",
       "loading": "Keep the label width, set aria-busy and suppress clicks.",

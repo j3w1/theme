@@ -54,6 +54,10 @@
       "icon": {
         "props": [],
         "description": "Place a named icon before the label. The #icon slot takes priority."
+      },
+      "mark": {
+        "props": [],
+        "description": "Place a registered J3PlatformMark before the label. Keep the normal button colours."
       }
     },
     "events": {

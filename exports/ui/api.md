@@ -143,6 +143,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Name the action with a verb. |
 | `icon` | — | Place a named icon before the label. The #icon slot takes priority. |
+| `mark` | — | Place a registered J3PlatformMark before the label. Keep the normal button colours. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
