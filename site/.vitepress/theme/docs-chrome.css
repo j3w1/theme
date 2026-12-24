@@ -351,8 +351,13 @@ body {
   padding-inline-start: 24px;
 }
 
+/* The article's prose spacing would add to the list's own gap. */
+.docs-anatomy-list > li {
+  margin: 0;
+}
+
 .docs-anatomy-list b {
-  color: var(--color-v5-heading);
+  color: var(--color-v5-rose);
 }
 
 /* Live content of the Examples and States sections. */
@@ -364,9 +369,10 @@ body {
   border: 1px solid var(--color-v5-primary);
 }
 
-/* v1.38's tighter boxes on phones. Touch screens keep the 12 px around the main example. */
+/* v1.38's tighter boxes on phones; its labelled States grid keeps 12 px. Touch screens keep the 12 px around the main
+   example. */
 @media (max-width: 580px) {
-  .docs-case--states {
+  .docs-case--states:not(:has(.docs-state-grid)) {
     padding: var(--v5-size-space-10);
   }
 }
@@ -396,9 +402,16 @@ body {
 .docs-key-row {
   display: grid;
   grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
-  gap: var(--v5-size-space-8);
-  align-items: baseline;
-  padding: var(--v5-size-space-4) 0;
+  gap: var(--v5-size-space-12);
+  padding: 9px 0;
+  font-size: var(--v5-type-font-ui);
+}
+
+@media (max-width: 800px) {
+  .docs-key-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v5-size-space-8);
+  }
 }
 
 .docs-key-caps {
