@@ -77,8 +77,8 @@ export type J3FxRateSlots = Record<never, never>;
 
 export const fxRateMetadata = {
   props: {
-    base: { required: false, type: "string", default: "USD" },
-    quote: { required: false, type: "string", default: "CNY" },
+    base: { required: false, type: "string" },
+    quote: { required: false, type: "string" },
     rate: { required: false, type: "number" },
     bid: { required: false, type: "number" },
     ask: { required: false, type: "number" },

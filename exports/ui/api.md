@@ -2396,8 +2396,8 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `base` | `string` | No | `"USD"` | First currency in the pair. The pair shows only when base and quote are both set. |
-| `quote` | `string` | No | `"CNY"` | Currency used to price one unit of the base. The pair shows only when base and quote are both set. |
+| `base` | `string` | No | — | First currency in the pair. The pair shows only when base and quote are both set. |
+| `quote` | `string` | No | — | Currency used to price one unit of the base. The pair shows only when base and quote are both set. |
 | `rate` | `number` | No | — | Exchange rate between the selected currencies. Without it the card shows “No rate quoted”. |
 | `bid` | `number` | No | — | Current price to sell the base currency. The line shows only when bid and ask are both set. |
 | `ask` | `number` | No | — | Current price to buy the base currency. The line shows only when bid and ask are both set. |

@@ -329,8 +329,10 @@ it("J3Reconcile claims no match that the app did not state (#903)", async () => 
   // A state the kit does not know counts as missing (#919).
   await wrapper.setProps({ state: "settled" as never });
   expect(wrapper.attributes("data-state")).toBe("unmatched");
+  expect(wrapper.classes()).toContain("j3-reconcile--unmatched");
   expect(wrapper.text()).toContain("Unmatched");
   expect(wrapper.find(".j3-reconcile-note").exists()).toBe(false);
+  expect(wrapper.findAll(".j3-reconcile-actions button").map((b) => b.text())).toEqual(["Resolve", "Find match"]);
   await wrapper.setProps({ state: "unmatched" });
   expect(wrapper.get(".j3-reconcile-note").text()).toBe("Reference does not match any open receipt.");
   wrapper.unmount();
