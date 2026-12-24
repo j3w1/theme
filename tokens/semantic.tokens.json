@@ -3040,6 +3040,18 @@
           }
         }
       },
+      "document-page": {
+        "$value": "{color.primitive.ramp.wine-100}",
+        "$description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-084"
+            }
+          }
+        }
+      },
       "busy-ring": {
         "$value": {
           "colorSpace": "srgb",

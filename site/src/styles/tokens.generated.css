@@ -454,6 +454,7 @@
     --color-v5-danger-fill: #9e1d1a;
     --color-v5-danger-fill-border: #ff6f61;
     --color-v5-danger-fill-hover: #b72420;
+    --color-v5-document-page: #0d0707;
     --color-v5-busy-ring: #2a1414;
     --color-v5-sky: #82b4ff;
     --color-v5-gold: #f2c672;
@@ -808,6 +809,7 @@
     --danger-fill: #9e1d1a;
     --danger-fill-border: var(--red-350);
     --danger-fill-hover: #b72420;
+    --document-page: var(--wine-100);
     --busy-ring: #2a1414;
     --sky: var(--sky-200);
     --gold: var(--gold-200);

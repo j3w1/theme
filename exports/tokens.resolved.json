@@ -10817,6 +10817,30 @@
             "decisionIds": []
           }
         },
+        "color.v5.document-page": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-084",
+          "eligibility": {
+            "action": "use",
+            "reason": "Use within the role's documented scope and restrictions.",
+            "decisionIds": []
+          }
+        },
         "color.v5.busy-ring": {
           "type": "color",
           "value": {
@@ -26228,6 +26252,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-083",
+          "eligibility": {
+            "action": "historical-only",
+            "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.document-page": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-084",
           "eligibility": {
             "action": "historical-only",
             "reason": "Historical fidelity only; preserve all documented limitations and deprecations.",
@@ -41721,6 +41769,30 @@
           "status": "approved",
           "deprecated": false,
           "decisionId": "D-083",
+          "eligibility": {
+            "action": "blocked",
+            "reason": "Proposed profile: preview only, not downstream delivery.",
+            "decisionIds": []
+          }
+        },
+        "color.v5.document-page": {
+          "type": "color",
+          "value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.0275,
+              0.0275
+            ],
+            "alpha": 1,
+            "hex": "#0d0707"
+          },
+          "css": "#0d0707",
+          "aliasOf": "color.primitive.ramp.wine-100",
+          "description": "Theme 5.0 colour role document-page aliasing ramp step wine-100: the page sheet in J3DocumentViewer and nothing else, inside a color.v5.line frame; its own role, separate from color.v5.strip (header strips) and color.v5.hover at the same hex, so each can change separately (D-084).",
+          "status": "approved",
+          "deprecated": false,
+          "decisionId": "D-084",
           "eligibility": {
             "action": "blocked",
             "reason": "Proposed profile: preview only, not downstream delivery.",

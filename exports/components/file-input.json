@@ -9,7 +9,7 @@
     "stability": "release",
     "policy": "Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens."
   },
-  "sourceDigest": "sha256-TLV8mt0J5a4+bC7+Sjjhi49hS9BJcfe54i7AKLWo9ig=",
+  "sourceDigest": "sha256-zMQ0wDHunzNaIIx/VJqcl6N/Xjl1BVsN4xMMTylegME=",
   "id": "file-input",
   "family": "forms-advanced",
   "maturity": "stable",

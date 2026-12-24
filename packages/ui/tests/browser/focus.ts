@@ -64,6 +64,7 @@ import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../sr
 import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
+import { J3DocumentViewer } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
 import { J3ImageViewer, J3Lightbox } from "../../src/index";
 import { J3RemoteFrame } from "../../src/index";
@@ -574,6 +575,18 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  // The middle page, so Previous and Next both work; Find is opened below. The long thumbnail labels make the rail
+  // scroll with three pages, one for each listed thumbnail. A second viewer shows Retry.
+  box("J3DocumentViewer", [h(J3DocumentViewer, {
+    docId: "focus-doc",
+    title: "W12.pdf",
+    initialPage: 2,
+    pages: [1, 2, 3].map((page) => ({
+      page, label: `Sheet ${page}: ${"charges, credits and settled amounts, ".repeat(6)}`, header: page === 2 ? "Middle sheet" : `Sheet ${page}`,
+      blocks: [{ title: "Lines", lines: Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`) }],
+    })),
+    comparePages: [{ page: 1, header: "Sheet 1, first draft" }],
+  }), h(J3DocumentViewer, { error: "The file stream stopped." })]),
   // Both bodies are held short so their scroll areas scroll and become tab stops.
   box("J3ImageViewer", [
     h("style", "#focus-rings .j3-image-viewer-strip, #focus-rings .j3-lightbox .j3-dialog-body { height: 80px; }"),
@@ -753,6 +766,22 @@ createApp(() => [
 // Expand the single long J3Code specimen so both expand/collapse (.j3-code-expand) and fullscreen (.j3-code-screen)
 // controls are mounted together on one block without duplicating wrap, copy or viewport stops.
 (target.querySelector('[data-c0="J3Code"] button.j3-code-expand') as HTMLButtonElement | null)?.click();
+
+// Open Find in the document viewer with a query that matches the middle page only, so its field and match buttons
+// are there and the page stays. focus.spec.mjs presses every part and then Escape, and Clear and Escape empty the
+// field, so the query is put back for the next part.
+const documentViewer = target.querySelector('[data-c0="J3DocumentViewer"]');
+const fillDocumentSearch = async () => {
+  await nextTick();
+  const field = documentViewer?.querySelector<HTMLInputElement>(".j3-doc-viewer-search input");
+  if (!field || field.value) return;
+  field.value = "Middle";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+};
+documentViewer?.querySelector<HTMLButtonElement>("button.j3-doc-viewer-find")?.click();
+await fillDocumentSearch();
+documentViewer?.addEventListener("click", fillDocumentSearch);
+documentViewer?.addEventListener("keyup", fillDocumentSearch);
 
 // Open the overflowing table view on the first J3Chart so focus.spec.mjs verifies .j3-plot-table-wrap[tabindex="0"].
 const chartToggle = target.querySelector('[data-c0="J3Chart"] button.j3-plot-toggle') as HTMLButtonElement | null;
