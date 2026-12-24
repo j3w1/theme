@@ -290,6 +290,13 @@ A component's own ring is 1 px solid v5 focus red, or v5 heading where it sits o
 | J3RemoteFrame | The Full screen button (while connected) | J3Button's ring |
 | J3RemoteFrame | The Pause button (while connected) | J3Button's ring |
 | J3RemoteFrame | Connect, Reconnect or Resume on the screen (its frame clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3SheetViewer | The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3SheetViewer | The Copy selection button | J3Button's ring |
+| J3SheetViewer | The Copy sheet button | J3Button's ring |
+| J3SheetViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
+| J3SheetViewer | The Full screen button | J3Button's ring |
+| J3SheetViewer | The grid's scroll viewport (when the sheet overflows) | J3ScrollArea's ring |
+| J3SheetViewer | The sheet tabs' one tab stop (when the workbook has two or more sheets) | 1 px solid v5 focus red, 3 px inside its edge |
 | J3TextViewer | The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3TextViewer | The Find in text input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3TextViewer | The Wrap button | J3Button's ring |

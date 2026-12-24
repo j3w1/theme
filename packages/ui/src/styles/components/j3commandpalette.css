@@ -48,6 +48,11 @@
     animation: none;
   }
 
+  /* A closed specimen has no content, so its frame goes too. */
+  .j3-command-palette.j3-command-palette--inline:empty {
+    display: none;
+  }
+
   .j3-command-palette *,
   .j3-command-palette *::before,
   .j3-command-palette *::after {
@@ -379,10 +384,6 @@
     width: 100%;
     min-width: 0;
     padding: 0;
-  }
-
-  .j3-command-palette .j3-command-palette-scroll:has(> .j3-scroll-area-gutter) > .j3-scroll-area-viewport > .j3-scroll-area-content {
-    padding-inline-end: var(--v5-size-gutter);
   }
 
   .j3-command-palette .j3-command-palette-results {

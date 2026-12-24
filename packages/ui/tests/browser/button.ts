@@ -28,4 +28,14 @@ createApp(() => [
     h(J3Button, { id: "name-text", loading: state.loading }, () => "Save draft"),
     h(J3Button, { id: "name-span", loading: state.loading }, () => h("span", "Save draft")),
   ]),
+  // The app's own aria-disabled, without the disabled prop.
+  h("div", { id: "aria-off", style: "display: grid; gap: 16px; justify-items: start" }, levels.map(level =>
+    h(J3Button, { id: `${level}-aria`, variant: level, icon: "save", "aria-disabled": "true", onClick: count(`${level}-aria`) }, () => "Save changes"))),
+  // Text around a button at its default and one that opts in, for a drag across all four.
+  h("div", { id: "drag", style: "display: grid; gap: 16px; justify-items: start" }, [
+    h("p", { id: "drag-from", style: "margin: 0; color: var(--color-v5-text)" }, "First words"),
+    h(J3Button, null, () => "Plain label"),
+    h(J3Button, { selectable: true }, () => "Chosen label"),
+    h("p", { id: "drag-to", style: "margin: 0; color: var(--color-v5-text)" }, "Last words"),
+  ]),
 ]).use(UI).mount(target);

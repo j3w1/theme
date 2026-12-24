@@ -36,7 +36,8 @@
       },
       "running": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Name of the running command. When set, a moving progress line shows along the bottom edge."
       },
       "selectable": {
         "type": "boolean | \"all\"",

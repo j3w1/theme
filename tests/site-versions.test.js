@@ -41,7 +41,7 @@ async function createSimulatedRelease(releaseDir, version, routes, { base = "/th
   await fs.mkdir(path.join(releaseDir, "assets"), { recursive: true });
   await fs.writeFile(
     path.join(releaseDir, "assets", `theme-${version}.css`),
-    `:root { --release-css: "${version}"; color: var(--color-text-default); }\n`,
+    `:root { --release-css: "${version}"; color: var(--color-v5-text); }\n`,
     "utf8",
   );
   if (releaseTokensCss !== null) {
@@ -1623,7 +1623,7 @@ test("a6.8: CSS @import validates /theme/ mount rules and rewrites on-mount @imp
   // 2. On-mount @import forms must be rewritten to /theme/v/5.0.0/ in pinned copies (and preserved in current)
   const goodDir = path.join(scratch, "good-5.0.0");
   await createSimulatedRelease(goodDir, "5.0.0", [{ path: "/", outputHtml: "index.html", title: "Home" }]);
-  await fs.writeFile(path.join(goodDir, "assets/extra.css"), ".extra { color: var(--color-text-default); }\n", "utf8");
+  await fs.writeFile(path.join(goodDir, "assets/extra.css"), ".extra { color: var(--color-v5-text); }\n", "utf8");
   const cssInput = [
     '@import "/theme/assets/extra.css";',
     "@import '/theme/assets/extra.css' screen;",

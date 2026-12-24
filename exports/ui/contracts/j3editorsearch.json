@@ -53,6 +53,7 @@
       "incomplete": {
         "type": "boolean",
         "required": false,
+        "description": "Say that the search stopped early, so a zero count does not read as no results.",
         "default": false
       },
       "selectable": {

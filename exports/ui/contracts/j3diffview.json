@@ -24,7 +24,8 @@
       },
       "language": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own."
       },
       "split": {
         "type": "boolean",

@@ -108,7 +108,8 @@
       },
       "virtual": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack."
       },
       "height": {
         "type": "number",
@@ -117,11 +118,13 @@
       },
       "rowHeight": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Estimated row height in pixels, used until a row is measured."
       },
       "overscan": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Extra rows rendered above and below the visible ones. The default is 4."
       },
       "selectable": {
         "type": "boolean | \"all\"",
@@ -190,14 +193,16 @@
     "methods": {
       "measure": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Measure the visible area and rows again after a size change."
       },
       "scrollToIndex": {
         "parameters": [
           "index: number",
           "align?: \"start\" | \"center\" | \"end\" | \"nearest\""
         ],
-        "returns": "void"
+        "returns": "void",
+        "description": "Scroll to a displayed row by zero-based index, with an optional alignment."
       }
     },
     "tokens": [
