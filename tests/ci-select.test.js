@@ -105,7 +105,7 @@ for (const [label, paths, ports, extra = {}, event = "pull_request"] of [
   ["regenerated contrast report", ["spec/contrast.json", "exports/contrast.json", "exports/contrast.md", "exports/digests.json"], ["telegram"]],
   ["agent host map", ["ports/codex/host.json"], ["codex", "orca"]],
   ["mixed ports", ["ports/telegram/publish.mjs", "ports/orca/install/J3w1Orca.psm1"], ["orca", "telegram"]],
-  ["overlay token", ["tokens/profiles/extended.tokens.json"], ALL_PORTS],
+  ["token source", ["tokens/semantic.tokens.json"], ALL_PORTS],
   ["resolved tokens", ["exports/tokens.resolved.json"], ALL_PORTS],
   ["shared generator", ["scripts/lib/port-artifacts.mjs"], ALL_PORTS],
   ["shared schema", ["schemas/json/port-mapping.schema.json"], ALL_PORTS],

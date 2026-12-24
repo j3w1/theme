@@ -86,13 +86,14 @@ test("every declared pair passes or carries a waiver, and waivers are decorative
   assert.equal(declared.length, pairs.length);
 });
 
-test("D-046 the scrollbar thumb passes on its track; only its hover is waived, under D-047", async () => {
+test("D-046 the scrollbar thumb passes on its track; only its hover is waived, under D-052", async () => {
+  // The 5.0 track is transparent, so the thumb is measured on the canvas.
   const pairs = await loadDeclaredPairs(await validateTokens());
-  const onTrack = (role) => pairs.find((pair) => pair.fgPath === `color.interaction.scrollbar.${role}` && pair.bgPath === "color.interaction.scrollbar.track");
-  const thumb = onTrack("thumb");
+  const onTrack = (role) => pairs.find((pair) => pair.fgPath === `color.v5.${role}` && pair.bgPath === "color.v5.canvas");
+  const thumb = onTrack("thumb-indicator");
   assert.ok(thumb && thumb.pass && thumb.waiver === null, "scrollbar thumb on track passes without a waiver");
-  const hover = onTrack("thumb-hover");
-  assert.ok(hover && /D-047/.test(hover.waiver ?? ""), "scrollbar thumb hover on track is below the floor only under the D-047 waiver");
+  const hover = onTrack("thumb-expanded");
+  assert.ok(hover && /D-052/.test(hover.waiver ?? ""), "scrollbar thumb hover on track is below the floor only under the D-052 waiver");
 });
 
 test("waiver reasons carry no computed ratios that can become stale", async () => {
@@ -107,8 +108,6 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
   assert.ok(Array.isArray(report.pairs));
   const legacy = legacyPairs(report.pairs);
   assertInventory("pairs", legacy.length, await readInventoryManifest());
-  // The former floor of 1100 pairs in total left at least 158 beside the 942 of 4.x.
-  assert.ok(report.pairs.length - legacy.length >= 158, "expected at least 158 Theme 5.0 pairs");
 
   for (const pair of report.pairs) {
     if (!pair.pass) {
@@ -121,7 +120,7 @@ test("exports/contrast.json passes every non-waived pair and satisfies Theme 5.0
 
   // Theme 5.0 body text >= 7:1 on all five surfaces and status tints, all other v5 pairs pass.
   const v5Pairs = report.pairs.filter((p) => p.fg.startsWith("color.v5."));
-  assert.ok(v5Pairs.length >= 140, `expected >= 140 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
+  assert.ok(v5Pairs.length >= 241, `expected >= 241 Theme 5.0 pairs in exports/contrast.json, got ${v5Pairs.length}`);
   assertV5Pairs(v5Pairs);
   assert.deepEqual(
     v5Pairs.filter(isV5WaivedPair).map((pair) => pair.fg),

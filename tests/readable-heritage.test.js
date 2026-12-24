@@ -1,33 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadTokenExports } from "./helpers/tokens.mjs";
+import { defaultTokens } from "./helpers/tokens.mjs";
 import { hexOf as tokenHex } from "../scripts/lib/color.mjs";
 import { contrastHex as contrast } from "../scripts/lib/contrast.mjs";
-import { HERITAGE_ANSI } from "../schemas/roles.mjs";
 
-/* D-041: the default profile carries semantic ANSI colours and hued syntax;
-   heritage-ansi keeps the historical values exactly. */
+/* The terminal slots (D-089), the syntax colours and the reds of 5.0 stay
+   readable where they are drawn. */
 
-const resolved = await loadTokenExports();
-const hexOf = (profile, path) => {
-  const token = resolved.profiles[profile].tokens[path];
-  assert.ok(token, `${profile}: ${path} exists`);
-  return tokenHex(token);
+const tokens = await defaultTokens();
+const hexOf = (path) => {
+  assert.ok(tokens[path], `${path} exists`);
+  return tokenHex(tokens[path]);
 };
-const HERITAGE_SYNTAX = { keyword: "#f73f35", tag: "#f73f35", property: "#e53935", heading: "#e53935", invalid: "#e53935" };
-
-test("heritage-ansi keeps every terminal slot and the lifted syntax reds at their historical values", () => {
-  for (let i = 0; i < 16; i += 1) assert.equal(hexOf("heritage-ansi", `color.terminal.ansi.${i}`), HERITAGE_ANSI[i], `slot ${i}`);
-  for (const role of ["fg", "cursor"]) assert.equal(hexOf("heritage-ansi", `color.terminal.${role}`), "#ffa2a7", `terminal ${role}`);
-  for (const [role, hex] of Object.entries(HERITAGE_SYNTAX)) assert.equal(hexOf("heritage-ansi", `color.code.syntax.${role}`), hex, role);
-});
 
 test("D-089 terminal slots are exact semantic colours, all readable except background", () => {
   const expected = ["#000000", "#ff6e75", "#7ee3a8", "#f2c672", "#8ac4ff", "#d9a6ff", "#7de0d6", "#f2d6d8", "#bd7178", "#ff999e", "#a4f0c4", "#fae0a2", "#b3d9ff", "#e8c7ff", "#a8efe8", "#f4eeee"];
-  const bg = hexOf("default", "color.terminal.bg");
+  const bg = hexOf("color.terminal.bg");
   assert.equal(bg, "#000000");
   for (const [i, hex] of expected.entries()) {
-    assert.equal(hexOf("default", `color.terminal.ansi.${i}`), hex, `slot ${i}`);
+    assert.equal(hexOf(`color.terminal.ansi.${i}`), hex, `slot ${i}`);
     if (i > 0) assert.ok(contrast(hex, bg) >= 4.5, `slot ${i} reaches the text floor`);
   }
   assert.notEqual(expected[7], expected[15], "white and bright white stay distinct under D-089");
@@ -36,61 +27,61 @@ test("D-089 terminal slots are exact semantic colours, all readable except backg
   }
 });
 
-test("semantic syntax stays readable inside an editor selection", () => {
-  const selection = hexOf("default", "color.code.selection-bg");
-  const code = hexOf("default", "color.code.bg");
-  for (const role of Object.keys(HERITAGE_SYNTAX)) {
-    const hex = hexOf("default", `color.code.syntax.${role}`);
+const SYNTAX = {
+  plain: "#d8bbbe", keyword: "#ff5e73", property: "#ffa2a7", string: "#7ee3a8", function: "#82b4ff", number: "#f2c672",
+  type: "#d9a6ff", punctuation: "#d4868b", operator: "#d4868b", tag: "#f07178",
+};
+
+test("syntax colours stay readable inside an editor selection and on the editor", () => {
+  const selection = hexOf("color.v5.select"), code = hexOf("color.v5.code-surface");
+  for (const role of Object.keys(SYNTAX)) {
+    const hex = hexOf(`color.v5.syntax-${role}`);
     assert.ok(contrast(hex, selection) >= 4.5, `${role} in the selection: ${contrast(hex, selection).toFixed(2)}:1`);
     assert.ok(contrast(hex, code) >= 5.5, `${role} on the editor: ${contrast(hex, code).toFixed(2)}:1`);
   }
 });
 
-test("D-041 comments and types stay readable inside an editor selection", () => {
-  const selection = hexOf("default", "color.code.selection-bg");
-  for (const role of ["comment", "type"]) {
-    const ratio = contrast(hexOf("default", `color.code.syntax.${role}`), selection);
-    assert.ok(ratio >= 4.5, `${role} in the selection: ${ratio.toFixed(2)}:1`);
+test("comments and brackets read on the editor; inside a selection they stay at their recorded limit", () => {
+  // spec/accessibility.md, Limitations. A value that drops, or one that reaches
+  // 4.5:1, has to change that text too.
+  for (const [role, inSelection] of [["comment", "4.11"], ["bracket", "4.38"]]) {
+    const hex = hexOf(`color.v5.syntax-${role}`);
+    assert.ok(contrast(hex, hexOf("color.v5.code-surface")) >= 4.5, `${role} on the editor`);
+    assert.equal(contrast(hex, hexOf("color.v5.select")).toFixed(2), inSelection, `${role} in the selection`);
   }
 });
 
-test("D-027 the ordinary focus ring reaches 3:1 on a selection fill, and the container ring on the primary fill", () => {
+test("syntax colours are exact, deliverable and tell the token kinds apart", () => {
+  for (const [role, hex] of Object.entries(SYNTAX)) {
+    assert.equal(hexOf(`color.v5.syntax-${role}`), hex, role);
+    assert.equal(tokens[`color.v5.syntax-${role}`].eligibility.action, "use", `${role} is deliverable`);
+  }
+  const kinds = ["keyword", "property", "string", "function", "number", "type"].map((role) => SYNTAX[role]);
+  assert.equal(new Set(kinds).size, kinds.length);
+});
+
+test("D-027 the focus ring reaches 3:1 on every fill it is drawn on, and the light ring on the primary and danger fills", () => {
   for (const [ring, fill] of [
-    ["color.interaction.focus.ring", "color.interaction.selection.bg"],
-    ["color.interaction.focus.ring-container", "color.action.primary.bg"],
     ["color.v5.focus", "color.v5.selected"],
+    ["color.v5.focus", "color.v5.select"],
     ["color.v5.focus", "color.v5.selection"],
+    ["color.v5.heading", "color.v5.primary"],
+    ["color.v5.heading", "color.v5.danger-fill"],
   ]) {
-    const ratio = contrast(hexOf("default", ring), hexOf("default", fill));
+    const ratio = contrast(hexOf(ring), hexOf(fill));
     assert.ok(ratio >= 3, `${ring} on ${fill}: ${ratio.toFixed(2)}:1`);
   }
 });
 
-test("D-041 prompt uses true black and rose text, while heritage keeps its original pair", () => {
-  assert.equal(hexOf("default", "color.terminal.prompt-bg"), "#000000");
-  assert.equal(hexOf("default", "color.terminal.prompt-text"), "#ffa2a7");
-  assert.equal(hexOf("heritage-ansi", "color.terminal.prompt-bg"), "#8c1212");
-  assert.equal(hexOf("heritage-ansi", "color.terminal.prompt-text"), "#f4eeee");
-  for (const profile of ["default", "heritage-ansi"]) {
-    const ratio = contrast(hexOf(profile, "color.terminal.prompt-text"), hexOf(profile, "color.terminal.prompt-bg"));
-    assert.ok(ratio >= 4.5, `${profile}: ${ratio.toFixed(2)}:1`);
-  }
+test("D-041 the prompt uses true black and rose text", () => {
+  assert.equal(hexOf("color.terminal.prompt-bg"), "#000000");
+  assert.equal(hexOf("color.terminal.prompt-text"), "#ffa2a7");
+  const ratio = contrast(hexOf("color.terminal.prompt-text"), hexOf("color.terminal.prompt-bg"));
+  assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`);
 });
 
-test("interaction reds retain their identity under D-041", () => {
-  for (const [path, hex] of Object.entries({ "color.text.accent": "#e53935", "color.text.accent-strong": "#f73f35", "color.text.link": "#f73f35", "color.interaction.focus.ring": "#e53935", "color.border.active": "#e53935" })) {
-    assert.equal(hexOf("default", path), hex, path);
-  }
-});
-
-test("D-041 canonical and hued syntax roles agree and remain readable inside a selection", () => {
-  const expected = { string: "#82d9a0", number: "#e5c07b", constant: "#e5c07b", function: "#82b4ff", attribute: "#e5c07b", escape: "#e5c07b", type: "#78d4d4", property: "#78d4d4", operator: "#e99499" };
-  const selection = hexOf("default", "color.code.selection-bg");
-  for (const [role, hex] of Object.entries(expected)) {
-    const token = resolved.profiles.default.tokens[`color.code.hued.${role}`];
-    assert.equal(token.value.hex, hex, role);
-    assert.equal(hexOf("default", `color.code.syntax.${role}`), hex, `${role} uses the same canonical syntax colour`);
-    assert.equal(token.eligibility.action, "use", `${role} is deliverable`);
-    assert.ok(contrast(hex, selection) >= 4.5, `${role} in the selection: ${contrast(hex, selection).toFixed(2)}:1`);
+test("interaction reds retain their identity", () => {
+  for (const [role, hex] of Object.entries({ accent: "#f73f35", link: "#f73f35", focus: "#e53935", active: "#e53935", control: "#c81a1a" })) {
+    assert.equal(hexOf(`color.v5.${role}`), hex, role);
   }
 });

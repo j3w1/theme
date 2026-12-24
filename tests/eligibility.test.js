@@ -4,7 +4,7 @@ import { eligibilityOf, POLICY_TEXT, releaseOf } from "../scripts/lib/eligibilit
 import { loadResolvedProfile, toResolvedExport } from "../scripts/lib/tokens.mjs";
 import { readJson, readText } from "../scripts/lib/fs.mjs";
 const profile = { status: "approved", default: true };
-const token = (status = "observed", more = {}) => ({ path: "color.text.example", chain: [], extensions: { "io.github.j3w1.theme": { status, approval: { decision: "D-007" } } }, ...more });
+const token = (status = "observed", more = {}) => ({ path: "color.v5.example", chain: [], extensions: { "io.github.j3w1.theme": { status, approval: { decision: "D-007" } } }, ...more });
 
 test("eligibility separates profile, role, deprecation and pending dependency policies", () => {
   const evaluate = (p, t) => eligibilityOf(p, t, new Map());
@@ -13,11 +13,10 @@ test("eligibility separates profile, role, deprecation and pending dependency po
   assert.deepEqual(evaluate(profile, token("proposed")).decisionIds, ["D-007"]);
   assert.equal(evaluate(profile, token("proposed")).action, "use-and-report");
   assert.equal(evaluate({ status: "proposed" }, token("approved")).action, "blocked");
-  assert.equal(evaluate({ status: "heritage" }, token("heritage", { deprecated: true })).action, "historical-only");
   assert.equal(evaluate(profile, token("proposed", { deprecated: true })).action, "blocked");
-  assert.equal(evaluate(profile, token("heritage")).action, "blocked");
+  assert.equal(evaluate(profile, token("unlisted")).action, "blocked", "a status the policy does not know is blocked");
   assert.equal(evaluate(profile, token("proposed", { extensions: { "io.github.j3w1.theme": { status: "proposed" } } })).action, "blocked");
-  const dependency = token("proposed", { path: "color.border.control" });
+  const dependency = token("proposed", { path: "color.v5.control" });
   const alias = token("approved", { chain: [dependency.path] });
   assert.equal(eligibilityOf(profile, alias, new Map([[dependency.path, dependency]])).action, "use-and-report");
 });

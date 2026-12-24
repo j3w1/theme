@@ -48,8 +48,8 @@ test("resolved tokens and the css sheet agree, and the sheet exposes roles as cu
   for (const [path, token] of Object.entries(resolved.profiles.default.tokens)) {
     assert.match(css, new RegExp(`--${path.replaceAll(".", "-")}: ${token.css.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")};`), path);
   }
-  assert.match(css, /\[data-profile="heritage-ansi"\] \{[\s\S]*--color-text-subtle: #a3676b;/);
-  assert.match(css, /\[data-profile="extended"\] \{[\s\S]*--color-code-syntax-string: #86a46f;/);
+  assert.deepEqual(Object.keys(resolved.profiles), ["default"]);
+  assert.doesNotMatch(css, /data-profile/, "one profile needs no switch");
 });
 
 test("the compact export stays under 300 lines and names the approved profile only", async () => {

@@ -114,7 +114,7 @@ test("network requests time out with a clear error", { timeout: 10000 }, async (
 
 test("the resolver refuses primitives and blocked tokens", async () => {
   const c = await ctx();
-  assert.throws(() => c.resolver.color("color.primitive.ink.0"), /primitives/);
+  assert.throws(() => c.resolver.color("color.primitive.ramp.wine-0"), /primitives/);
   const blocked = Object.keys(c.tokens).find((id) => !id.startsWith("color.primitive.") && c.tokens[id].eligibility.action === "blocked");
   if (blocked) assert.throws(() => c.resolver.token(blocked), /blocked/);
   assert.throws(() => c.resolver.token("color.not.a.role"), /not in the default profile/);
