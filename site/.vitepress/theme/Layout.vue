@@ -61,20 +61,9 @@ function follow() {
   active.value = atEnd ? items[items.length - 1].id : current;
 }
 
-const activeLink = () => document.querySelector<HTMLElement>('.docs-outline a[data-active="true"]');
-function placeMarker() {
-  const link = activeLink();
-  marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
-}
-
-// The list also changes its height when a label wraps later, for example when the web font arrives.
-let listSize: ResizeObserver | undefined;
 watch([active, () => chrome.value?.routeId], () => nextTick(() => {
-  placeMarker();
-  if (typeof ResizeObserver !== "undefined") listSize ??= new ResizeObserver(placeMarker);
-  listSize?.disconnect();
-  const list = activeLink()?.parentElement;
-  if (list) listSize?.observe(list);
+  const link = document.querySelector<HTMLElement>('.docs-outline a[data-active="true"]');
+  marker.value = link ? { top: link.offsetTop, height: link.offsetHeight } : { top: 0, height: 0 };
 }));
 
 function keepPlace() {
@@ -252,7 +241,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   sizes?.disconnect();
-  listSize?.disconnect();
   if (fitting) cancelAnimationFrame(fitting);
   router.onBeforeRouteChange = undefined;
   router.onAfterRouteChange = undefined;
