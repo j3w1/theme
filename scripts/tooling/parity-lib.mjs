@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { types } from "node:util";
 import { PNG } from "pngjs";
 import { parseAst } from "vite";
+import { hasComparison } from "./parity-capture.mjs";
 import { checkSvgAA, svgCaptures } from "./parity-svg-aa.mjs";
 
 export const decodePng = bytes => PNG.sync.read(bytes);
@@ -53,7 +54,10 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 
 // A132: only the components whose D-082 references were confirmed in runs with this switch use it. It also changes
 // fractional-DPR text, so every other component keeps the browser its pins were recorded with.
-const SKIA_SWITCH_COMPONENTS = new Set(["j3documentgallery", "j3graph"]);
+// A170: the five operations charts take their first pins from runs with the switch.
+const SKIA_SWITCH_COMPONENTS = new Set([
+  "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
+]);
 export const parityBrowserArgs = id => SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : [];
 
 /** A refusal: the tool exits 2 and writes nothing. */
@@ -340,6 +344,9 @@ export async function loadComponent(id, dir = path.join(repoRoot, "packages/ui/t
 
 const plain = value => value !== null && typeof value === "object" && !types.isProxy(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
+/** The parts measured in one state: the component's own, which every state has, and those only this state draws. */
+export const partsOf = (component, state) => ({ ...component.parts, ...state.parts });
+
 export function validateComponent(spec, id, options = {}) {
   const strictAllowances = options?.strictAllowances === true;
   const fail = message => { throw new Refusal(`Parity description ${id}: ${message}`); };
@@ -396,13 +403,28 @@ export function validateComponent(spec, id, options = {}) {
       const clash = Object.keys(state.props).filter(key => Object.hasOwn(spec.kit.copy ?? {}, key));
       if (clash.length) fail(`state ${name} props ${clash.join(", ")} are copied from v1.38 too`);
     }
+    // Parts only this state draws. They add to the shared parts and never replace one.
+    if ("parts" in state) {
+      if (!plain(state.parts) || !Object.values(state.parts).every(part => typeof part === "string" && part)) {
+        fail(`state ${name} parts must map names to selectors`);
+      }
+      const taken = Object.keys(state.parts).filter(part => Object.hasOwn(spec.parts, part) || RESERVED_PARTS.includes(part.toLowerCase()));
+      if (taken.length) fail(`state ${name} parts ${taken.join(", ")} are already listed or reserved; rename them`);
+    }
     // A drive target is a listed part, the same on both sides or { v138, kit }.
     if ("target" in state) {
       const target = state.target;
       const named = typeof target === "string" ? [target] : plain(target) && Object.keys(target).length &&
         Object.keys(target).every(side => ["v138", "kit"].includes(side)) ? Object.values(target) : null;
-      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(spec.parts, part))) {
+      if (!named || !named.every(part => typeof part === "string" && Object.hasOwn(partsOf(spec, state), part))) {
         fail(`state ${name} target must name a listed part, or { v138, kit } parts`);
+      }
+    }
+    // A213: point the mouse at the target's first line, for a link that wraps so its box centre misses the text.
+    if (Object.hasOwn(state, "hoverPoint")) {
+      if (state.hoverPoint !== "first-line") fail(`state ${name} hoverPoint must be "first-line" when specified`);
+      if (!["v138", "kit"].some(side => ["hover", "pressed"].includes(driveOf(state, side)))) {
+        fail(`state ${name} hoverPoint needs a hover or pressed drive`);
       }
     }
     // A55.1: per-specimen scroll-container layer flag (declared boolean only, never heuristic).
@@ -552,9 +574,11 @@ export function validateComponent(spec, id, options = {}) {
     if (entry.state !== undefined && (typeof entry.state !== "string" || (entry.state !== "*" && !Object.hasOwn(spec.states, entry.state)))) {
       fail(`allow entry "${entry.ruling}" names unknown state ${entry.state}`);
     }
+    const named = !entry.state || entry.state === "*" ? Object.values(spec.states) : [spec.states[entry.state]];
     // "::backdrop" is a live sheet's scrim (A168), which is compared by value and is not a measured part.
     const scrim = entry.part === "::backdrop" && Object.values(spec.states).some(state => state?.v138Open);
-    if (entry.part !== undefined && !scrim && (typeof entry.part !== "string" || !Object.hasOwn(spec.parts, entry.part))) {
+    if (entry.part !== undefined && !scrim &&
+        (typeof entry.part !== "string" || !named.some(state => Object.hasOwn(partsOf(spec, state), entry.part)))) {
       fail(`allow entry "${entry.ruling}" names unknown part ${entry.part}`);
     }
     if (strictAllowances) {
@@ -1483,11 +1507,6 @@ function entryPointers(entry) {
   return [...(reaches(true) && atTouchWidth ? ["touch"] : []), ...(reaches(false) ? ["fine"] : [])];
 }
 
-/** A not applicable capture was never taken, so any result on it is false. */
-const hasComparison = c => c.pass === true || c.rasterOnly === true || c.rectsAllowed === true || Boolean(c.notComparable) || Boolean(c.facts) ||
-  Boolean(c.record?.kit) || Boolean(c.record?.v138) || c.differences?.length > 0 || c.rectDeltas?.length > 0 || c.allowed?.length > 0 ||
-  c.shiftAttempts?.length > 0 || Boolean(c.shifted) || Object.entries(c.pixels ?? {}).some(([key, value]) => key !== "changed" || value !== 0);
-
 /**
  * The capture the tool starts from for one state and profile. One with a status is never taken: the browser is not
  * opened for it and judge() reports it apart.
@@ -2001,25 +2020,45 @@ export function evaluateSheetPaint(snapshot, { expectedRect } = {}) {
   if (snapshot?.nestedBackdropsClear !== true) {
     return { eligible: false, reasons: ["a nested top-layer ::backdrop may paint outside the crop"] };
   }
-  const { rect } = snapshot;
+  return paintInsideFractionalBox({ ...snapshot, backdropClear: true }, { expectedRect, placementWhole: true, name: "sheet", edges: ["left", "top", "right"] });
+}
+
+/**
+ * A141's check for a box some of whose edges may be fractional: the measured edges are proved first, then the named
+ * ones are rounded outwards for A141's whole-pixel test of the same box. Nothing may paint outside the real edges.
+ */
+function paintInsideFractionalBox(snapshot, { expectedRect, placementWhole, name, edges }) {
+  const rect = snapshot?.rect;
   if (!finiteRect(rect) || !finiteBox(expectedRect) ||
       [[rect.left, expectedRect.x], [rect.top, expectedRect.y], [rect.right, expectedRect.x + expectedRect.width],
         [rect.bottom, expectedRect.y + expectedRect.height]].some(([a, b]) => Math.abs(a - b) > SCREENSHOT_INT_EPS)) {
-    return { eligible: false, reasons: ["sheet border rect is invalid or drifted between measure and paint inspection"] };
+    return { eligible: false, reasons: [`${name} border rect is invalid or drifted between measure and paint inspection`] };
   }
-  // These edges are proved above; round them outwards for A141's whole-pixel test of the same rect.
-  const whole = { ...rect, left: Math.floor(rect.left), top: Math.floor(rect.top), right: Math.ceil(rect.right) };
-  const result = evaluateZeroMarginPaint({ ...snapshot, backdropClear: true, rect: whole }, {
+  const whole = { ...rect };
+  for (const edge of edges) whole[edge] = ["left", "top"].includes(edge) ? Math.floor(rect[edge]) : Math.ceil(rect[edge]);
+  const result = evaluateZeroMarginPaint({ ...snapshot, rect: whole }, {
     expectedRect: { x: whole.left, y: whole.top, width: whole.right - whole.left, height: whole.bottom - whole.top },
-    placementWhole: true,
+    placementWhole,
   });
   const outside = (snapshot.descendants ?? []).filter(d => d?.paints && finiteRect(d.paintedRect) &&
     (d.paintedRect.left < rect.left - ZERO_MARGIN_EPS || d.paintedRect.right > rect.right + ZERO_MARGIN_EPS ||
-      d.paintedRect.top < rect.top - ZERO_MARGIN_EPS))
-    .map(d => `${d.label} paints outside the sheet's border box`);
+      d.paintedRect.top < rect.top - ZERO_MARGIN_EPS || d.paintedRect.bottom > rect.bottom + ZERO_MARGIN_EPS))
+    .map(d => `${d.label} paints outside the ${name}'s border box`);
   const reasons = [...result.reasons, ...outside];
   return { eligible: reasons.length === 0, reasons };
 }
+
+/** Whether a box's right or bottom edge is between two CSS pixels, so A141's whole-pixel crop cannot take it. */
+export const hasPartEdge = rect => !isExactInteger(rect.x + rect.width) || !isExactInteger(rect.y + rect.height);
+
+/** A237: A141 for an open anchored card, whose right and bottom edges may be fractional. Every other condition stays. */
+export const evaluateCardPaint = (snapshot, { expectedRect, placementWhole } = {}) => finiteBox(expectedRect) && hasPartEdge(expectedRect) ?
+  paintInsideFractionalBox(snapshot, { expectedRect, placementWhole, name: "card", edges: ["right", "bottom"] }) :
+  evaluateZeroMarginPaint(snapshot, { expectedRect, placementWhole });
+
+/** A237: a fractional box is cropped at its edges only if both sides have it to the last decimal. Whole boxes are A141's. */
+export const sameCardBox = (v138, kit) => (!hasPartEdge(v138) && !hasPartEdge(kit)) ||
+  ["x", "y", "width", "height"].every(key => v138[key] === kit[key]);
 
 /** Whether a sheet's top edge is on a whole CSS pixel, as A168's crop takes it. */
 export const hasWholeTop = rect => isExactInteger(rect.y);
@@ -2038,39 +2077,113 @@ export const sheetCropNote = (top, dpr) => !isExactInteger(top) && !Number.isInt
 const opaqueRgb = color => /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color ?? "")?.slice(1).map(Number) ?? null;
 
 /**
- * A210: a sheet with a fractional top, cut from a screenshot that starts at the screen's top. The first row must be the
- * sheet's top border and the row above must not, so the crop can neither take in the page behind nor lose the border.
- * Where the border covers only part of the first row, that row must be exactly its mix with the sheet's fill. The
- * corners are not read: side borders and a fractional x are drawn there.
+ * Proves one edge of a crop in a screenshot: the outermost line kept (a row for top and bottom, a column for right) is
+ * the element's border and the next line out is not, so the crop can neither take in the page behind nor lose the
+ * border. `edge` is the device position the edge is drawn at; a line it only part covers is left out. Where the border
+ * covers only part of the outermost line, that line must be exactly its mix with the element's fill. The corners are
+ * not read: the other borders and their fractions are drawn there. Returns the outermost line.
  */
-export function cropSheetRows(bytes, { top, dpr, border }) {
+function proveBorderLine(png, { side, edge, dpr, border, name, line: lineName }) {
   const color = opaqueRgb(border?.color);
   const width = parseFloat(border?.width);
   if (!color || border.style !== "solid" || !(width > 0)) {
-    throw new Error("Live sheet has no solid opaque top border to check its first cropped row against");
+    throw new Error(`${name} has no solid opaque ${side} border to check its ${lineName} against`);
   }
-  const png = decodePng(bytes);
-  const start = sheetTopRow(top, dpr);
-  const covered = Math.min(1, Math.round(top) * dpr + Math.max(1, width * dpr) - start);
+  const inward = side === "top" ? 1 : -1;
+  const line = side === "top" ? Math.ceil(edge) : Math.floor(edge) - 1;
+  const thick = Math.max(1, width * dpr);
+  const covered = Math.min(1, side === "top" ? edge + thick - line : line + 1 - (edge - thick));
   const fill = opaqueRgb(border.fill);
-  if (covered < 1 && !fill) throw new Error("Live sheet's top border is mixed with a fill that is not opaque");
+  if (covered < 1 && !fill) throw new Error(`${name}'s ${side} border is mixed with a fill that is not opaque`);
   const mixed = covered < 1 ? color.map((value, channel) => value * covered + fill[channel] * (1 - covered)) : color;
   const corner = Math.ceil(dpr) + 1;
-  const rowIs = (y, expected) => {
-    for (let x = corner; x < png.width - corner; x++) {
-      const at = (y * png.width + x) * 4;
+  const column = side === "right";
+  const [lines, length] = column ? [png.width, png.height] : [png.height, png.width];
+  const lineIs = (at, expected, end) => {
+    for (let i = corner; i < end - corner; i++) {
+      const o = (column ? i * png.width + at : at * png.width + i) * 4;
       // The browser writes whole shades, so a mix is one of its two neighbours; a plain border is exact.
-      if (expected.some((value, channel) => ![Math.floor(value), Math.ceil(value)].includes(png.data[at + channel]))) return false;
+      if (expected.some((value, channel) => ![Math.floor(value), Math.ceil(value)].includes(png.data[o + channel]))) return false;
     }
-    return png.width > 2 * corner;
+    return end > 2 * corner;
   };
-  if (start >= png.height || !rowIs(start, mixed)) throw new Error(`Live sheet's first cropped row (device pixel ${start}) is not its top border`);
-  if (start > 0 && (rowIs(start - 1, color) || rowIs(start - 1, mixed))) {
+  return { line, lines, length, lineIs, color, mixed, outer: line - inward };
+}
+
+/**
+ * A210: a sheet with a fractional top, cut from a screenshot that starts at the screen's top. The first row must be the
+ * sheet's top border and the row above must not (proveBorderLine).
+ */
+export function cropSheetRows(bytes, { top, dpr, border }) {
+  const png = decodePng(bytes);
+  const proof = proveBorderLine(png, { side: "top", edge: Math.round(top) * dpr, dpr, border, name: "Live sheet", line: "first cropped row" });
+  const start = proof.line;
+  if (start >= proof.lines || !proof.lineIs(start, proof.mixed, png.width)) {
+    throw new Error(`Live sheet's first cropped row (device pixel ${start}) is not its top border`);
+  }
+  if (start > 0 && [proof.color, proof.mixed].some(expected => proof.lineIs(proof.outer, expected, png.width))) {
     throw new Error(`Live sheet's top border starts above its first cropped row (device pixel ${start})`);
   }
   const out = new PNG({ width: png.width, height: png.height - start });
   png.data.copy(out.data, 0, start * png.width * 4);
   return PNG.sync.write(out);
+}
+
+/** The device positions, from the card's whole-pixel corner, its right and bottom edges are drawn at (as A210's top). */
+const cardEdges = (rect, dpr) => ({
+  right: (Math.round(rect.x + rect.width) - rect.x) * dpr, bottom: (Math.round(rect.y + rect.height) - rect.y) * dpr,
+});
+
+/** A237: what the crop of an anchored card with a fractional edge leaves out, named per capture; null when nothing is. */
+export function cardCropNote(rect, dpr) {
+  if (!hasPartEdge(rect)) return null;
+  const { right, bottom } = cardEdges(rect, dpr);
+  const notes = [
+    ...(isExactInteger(bottom) ? [] : ["1 mixed row below the crop left out"]),
+    ...(isExactInteger(right) ? [] : ["1 mixed column right of the crop left out"]),
+  ];
+  return notes.join("; ") || null;
+}
+
+/**
+ * A237: an anchored card with a fractional right or bottom edge, cut from a screenshot that starts at the card's corner
+ * and reaches past both edges. The last row and column must be the card's own border and the next ones must not.
+ */
+export function cropCardEdges(bytes, { rect, dpr, borders }) {
+  const png = decodePng(bytes);
+  const edges = cardEdges(rect, dpr);
+  const prove = (side, line) => proveBorderLine(png, { side, edge: edges[side], dpr, border: borders?.[side], name: "Card", line });
+  const bottom = prove("bottom", "last cropped row");
+  const right = prove("right", "last cropped column");
+  const size = { bottom: bottom.line + 1, right: right.line + 1 };
+  for (const [side, proof, end, what] of [["bottom", bottom, size.right, "row"], ["right", right, size.bottom, "column"]]) {
+    if (proof.line >= proof.lines || !proof.lineIs(proof.line, proof.mixed, Math.min(end, proof.length))) {
+      throw new Error(`Card's last cropped ${what} (device pixel ${proof.line}) is not its ${side} border`);
+    }
+    if (proof.outer < proof.lines && [proof.color, proof.mixed].some(expected => proof.lineIs(proof.outer, expected, Math.min(end, proof.length)))) {
+      throw new Error(`Card's ${side} border goes on past its last cropped ${what} (device pixel ${proof.line})`);
+    }
+  }
+  const out = new PNG({ width: size.right, height: size.bottom });
+  for (let y = 0; y < size.bottom; y++) png.data.copy(out.data, y * size.right * 4, y * png.width * 4, (y * png.width + size.right) * 4);
+  return PNG.sync.write(out);
+}
+
+/**
+ * A237: where both sides go when the viewport limits the kit's card short of the whole-pixel point the tool wants: per
+ * limited axis the next whole position inside the limit the kit stopped at. Null when nothing was limited, or when
+ * v1.38's card stood outside that limit before the tool moved it: then the kit's own limit differs, and that must fail.
+ */
+export function positionInsideLimit({ wish, got, natural, step }) {
+  const moved = {};
+  for (const axis of ["x", "y"]) {
+    const limit = got[axis];
+    if (Math.abs(limit - wish[axis]) <= 1e-3) continue;
+    const upper = limit < wish[axis];
+    if (upper ? natural[axis] > limit + 1e-3 : natural[axis] < limit - 1e-3) return null;
+    moved[axis] = { wish: wish[axis], limit, position: (upper ? Math.floor(limit / step) : Math.ceil(limit / step)) * step };
+  }
+  return Object.keys(moved).length ? moved : null;
 }
 
 /** A168: the scrim behind both sheets, compared by computed value; a missing value is a difference. */
@@ -2083,9 +2196,9 @@ export function compareBackdrops(v138, kit) {
   });
 }
 
-/** Picks crop margin 0 iff a capture opened a live v138Open popover AND both sides pass A141; otherwise MARGIN (4). */
-export function chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin }) {
-  return openedViaTrigger === true && v138ZeroMargin?.eligible === true && kitZeroMargin?.eligible === true ? 0 : MARGIN;
+/** Picks crop margin 0 iff a capture opened a live v138Open popover, both sides pass A141 and a fractional box is the same (A237); otherwise MARGIN (4). */
+export function chooseCropMargin({ openedViaTrigger, v138ZeroMargin, kitZeroMargin, sameBox = true }) {
+  return sameBox && openedViaTrigger === true && v138ZeroMargin?.eligible === true && kitZeroMargin?.eligible === true ? 0 : MARGIN;
 }
 
 /** Parses a positive non-zero crop size string "WxH" with safe-integer dimensions, or null. */
@@ -3434,6 +3547,19 @@ export function summaryMarkdown({ component, options, states, allStates = Object
     }
     const cut = sheets.filter(c => c.cropNote);
     if (cut.length) lines.push("", ...cut.map(c => `- ${cell(c.state)} ${profileName(c.profile)}: ${cell(c.cropNote)}`));
+  }
+  const cards = captures.filter(c => !c.backdrop && c.cropNote);
+  if (cards.length) {
+    lines.push("", "## Card edges between two device pixels (A237)", "",
+      "The crop ends at the card's last whole device row and column on both sides.", "",
+      ...cards.map(c => `- ${cell(c.state)} ${profileName(c.profile)}: ${cell(c.cropNote)}`));
+  }
+  const clamped = captures.filter(c => c.clamped);
+  if (clamped.length) {
+    lines.push("", "## Cards the viewport limits (A237)", "",
+      "The nearest whole device pixel is outside the card's allowed range, so both sides use the next one inside it.", "",
+      ...clamped.map(c => `- ${cell(c.state)} ${profileName(c.profile)}: ${Object.entries(c.clamped)
+        .map(([axis, { wish, limit, position }]) => `${axis} ${wish} wanted, limit ${limit}, both sides at ${position}`).join("; ")}`));
   }
   if (captures.length > 0 || (rasterSummary.compared && rasterSummary.previousCount > 0)) {
     const idLabel = component.id ?? component.kit.component;

@@ -124,6 +124,7 @@
   }
 
   .j3-doc-card-amount {
+    --j3-money-start-room: 1px;
     padding-top: var(--v5-size-space-2);
   }
 

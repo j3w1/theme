@@ -76,5 +76,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Money](https://j3w1.github.io/theme/components/j3money/)
-- J3BalanceHero
-- J3AmountField
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)

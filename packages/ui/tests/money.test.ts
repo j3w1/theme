@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readUiStyles } from "./helpers/styles";
@@ -1429,6 +1429,15 @@ it("#549: a digit's edge gets 1 px of room only before a unit code or note, and 
   expect(room).toContain("margin-inline-end: -1px;");
   expect(moneyCss).toMatch(/:not\(:last-child, \.j3-money-val--masked\)::after \{[^}]*flex: 0 1 1px;[^}]*min-width: 0;/);
   expect(moneyCss.match(/\n  \.j3-money \{([^}]*)\}/)?.[1]).not.toContain("overflow");
+});
+
+it("#580: room before the first character is off by default and only padded containers turn it on", () => {
+  const css = (name: string) => readFileSync(path.join(pkgRoot, `src/styles/components/${name}.css`), "utf8");
+  const room = css("j3money").match(/\.j3-money > \.j3-money-val:not\(\.j3-money-val--masked\) \{([^}]*)\}/)?.[1] ?? "";
+  expect(room).toContain("margin-inline-start: calc(-1 * var(--j3-money-start-room, 0px));");
+  expect(css("j3money")).not.toMatch(/--j3-money-start-room:/);
+  const users = readdirSync(path.join(pkgRoot, "src/styles/components")).filter(file => /--j3-money-start-room:/.test(css(file.replace(/\.css$/, ""))));
+  expect(users).toEqual(["j3assetrow.css", "j3documentcard.css"]);
 });
 
 it("A125 (#501): J3Money keeps integer and numeric figure unbroken and moves wrap/scroll containment outside digits", () => {

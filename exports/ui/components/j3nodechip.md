@@ -107,5 +107,5 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3Funnel
+- [J3Funnel](https://j3w1.github.io/theme/components/j3funnel/)
 - [J3Graph](https://j3w1.github.io/theme/components/j3graph/)

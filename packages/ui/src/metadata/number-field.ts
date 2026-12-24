@@ -92,9 +92,19 @@ export function numberText(value: number): string {
 const clean = (text: string) => text.replaceAll(",", "").replace("−", "-");
 const decimal = (value: number) => clean(numberText(value));
 
+/** The next number JavaScript can represent above (1) or below (-1) a finite one. */
+function neighbour(value: number, direction: 1 | -1): number {
+  if (!value) return direction * Number.MIN_VALUE;
+  const float = new Float64Array([value]);
+  new BigInt64Array(float.buffer)[0] += BigInt(value > 0 ? direction : -direction);
+  return float[0];
+}
+
 /**
  * Align decimal places before doing any arithmetic. The formatter expands exponent notation
  * and BigInt keeps even a tiny step exact across a large range. Zero steps validates a draft.
+ * A step or the end passes over grid points no number can hold (min 0, step 3 near 1e16) to the next one a number can;
+ * it is undefined when none is left in that direction.
  */
 export function gridPoint(min: number, max: number, step: number, draft: string, steps: number | "end" = 0): number | undefined {
   const raw = clean(draft);
@@ -106,27 +116,59 @@ export function gridPoint(min: number, max: number, step: number, draft: string,
   const last = (high - low) / stride;
   const offset = current - low;
   const remainder = offset % stride;
-  let index = offset / stride;
-  if (steps === "end") index = last;
-  else if (!steps) {
-    if (remainder || current < low || current > high) return;
-  } else {
-    // Integer division truncates toward zero. Count the first grid point crossed as step one.
-    if (remainder > 0n && steps < 0) index++;
-    if (remainder < 0n && steps > 0) index--;
-    index += BigInt(steps);
-  }
-  const point = low + (index < 0n ? 0n : index > last ? last : index) * stride;
-  const result = Number(`${point}e-${places}`);
+  const nearest = (index: bigint) => Number(`${low + index * stride}e-${places}`);
+  // A number's own decimal text can have more places than the grid. The cut only aims the search below.
+  const read = (value: number) => {
+    const [whole, fraction = ""] = decimal(value).split(".");
+    return units([whole, fraction.slice(0, places)]);
+  };
   // Never emit a point the public number model cannot represent and read back.
-  if (units(decimal(result).split(".")) === point) return result;
+  const exact = (index: bigint) => {
+    const result = nearest(index);
+    if (units(decimal(result).split(".")) === low + index * stride) return result;
+  };
+  if (steps !== "end" && !steps) return remainder || current < low || current > high ? undefined : exact(offset / stride);
+
+  // Try the grid points from one index to another. Where numbers lie further apart than the grid, go from number to
+  // number instead of point to point. The limit only ends a search on a grid with hardly any representable points.
+  const seek = (from: bigint, to: bigint, direction: 1 | -1): number | undefined => {
+    const way = BigInt(direction);
+    let index = from;
+    for (let tries = 0; tries < 1000 && way * (to - index) >= 0n; tries++) {
+      const found = exact(index);
+      if (found !== undefined) return found;
+      const point = low + index * stride;
+      let value = nearest(index);
+      if (way * (read(value) - point) <= 0n) value = neighbour(value, direction);
+      if (!Number.isFinite(value)) return;
+      const ahead = read(value) - low;
+      const next = (direction > 0 ? ahead + stride - 1n : ahead) / stride;
+      index = way * (next - index) > 0n ? next : index + way;
+    }
+  };
+  if (steps === "end") return seek(last, 0n, -1);
+  let index = offset / stride;
+  // Integer division truncates toward zero. Count the first grid point crossed as step one.
+  if (remainder > 0n && steps < 0) index++;
+  if (remainder < 0n && steps > 0) index--;
+  index += BigInt(steps);
+  index = index < 0n ? 0n : index > last ? last : index;
+  if (steps < 0) return seek(index, 0n, -1);
+  // Near the end the only representable points left may lie short of a large step.
+  const above = offset < 0n ? 0n : offset / stride + 1n;
+  return seek(index, last, 1) ?? seek(index, above, -1);
 }
 
 /**
  * Regroups a draft of digits as it is typed and keeps the caret next to the same digit (v1.38 numbers.js groupDraft):
  * a backspace just after a comma removes the digit before it. Only the integer part gets commas.
  */
-export function groupDraft(input: HTMLInputElement, before: string | undefined, eraseBack: boolean): string {
+export function groupDraft(
+  input: HTMLInputElement,
+  before: string | undefined,
+  eraseBack: boolean,
+  maxFractionDigits?: number,
+): string {
   const old = input.value;
   let pos = input.selectionStart ?? old.length;
   if (eraseBack && old[pos - 1] && before?.[pos] === ",") {
@@ -137,7 +179,13 @@ export function groupDraft(input: HTMLInputElement, before: string | undefined, 
   if (!/^−?\d*(?:\.\d*)?$/.test(raw)) return input.value;
   const offset = input.value.slice(0, pos).replaceAll(",", "").length;
   const [whole, fraction] = raw.split(".");
-  const text = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (fraction == null ? "" : "." + fraction);
+  const clippedFraction =
+    fraction == null
+      ? null
+      : maxFractionDigits == null
+        ? fraction
+        : fraction.slice(0, maxFractionDigits);
+  const text = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (clippedFraction == null ? "" : "." + clippedFraction);
   input.value = text;
   let i = 0;
   let n = 0;

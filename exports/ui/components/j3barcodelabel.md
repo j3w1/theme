@@ -115,4 +115,4 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- J3RemoteFrame
+- [J3RemoteFrame](https://j3w1.github.io/theme/components/j3remoteframe/)
