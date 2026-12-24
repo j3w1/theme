@@ -184,6 +184,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Reading a thread",
     "examplesTitle": "Empty & loading conversation states",
     "states": [
       "Typing indicator",

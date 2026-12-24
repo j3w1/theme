@@ -10,8 +10,10 @@ const selectable = computed(() => (scope.value === "chrome" ? false : scope.valu
   <J3Stack>
     <J3Segmented v-model="scope" :items="['chrome', 'content', 'IDs']" label="Selection scope" />
     <J3Provider :selectable="selectable">
-      <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
-      <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+      <J3Stack>
+        <J3Text :text="scope === 'IDs' ? 'j3w1-ui-5.0.0.tgz' : 'Inherited child subtree · try selecting this text'" />
+        <J3Cluster><J3Money :amount="124" /><J3LoadingIndicator label="Updating" /></J3Cluster>
+      </J3Stack>
     </J3Provider>
   </J3Stack>
 </template>

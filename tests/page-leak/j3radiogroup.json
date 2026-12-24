@@ -1,0 +1,4 @@
+{
+  "state": "error",
+  "selector": "#states .docs-state-unit:nth-child(2) [data-j3-cmp=\"J3RadioGroup\"]"
+}

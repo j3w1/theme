@@ -93,7 +93,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Describe a live state with both a glyph and a word.",
-    "usage": "Change the state to compare the full mark set. Keep unknown separate from idle and absent.",
+    "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
     "onPhones": "The word and glyph stay together so colour is never the only indicator.",
     "doAndDont": {
       "do": [

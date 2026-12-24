@@ -109,7 +109,7 @@ Time and delivery state stay inside the bubble and sender notes wrap.
 
 ## States
 
-- Incoming (#0d0707)
+- Incoming
 - Sent and read
 - Square (controls)
 

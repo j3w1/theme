@@ -140,6 +140,8 @@
     overflow: hidden;
   }
 
+  .j3-ex-tablist { position: absolute; }
+
   .j3-ex-tab-item {
     display: flex;
     align-items: center;

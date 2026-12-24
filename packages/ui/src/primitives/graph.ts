@@ -517,6 +517,16 @@ function rectPorts(r: GraphRect): [GraphPoint, GraphPoint, GraphPoint, GraphPoin
   ];
 }
 
+/** True when p-q stays more than `reach` px outside the rect, so no check of that reach can hit it. */
+function beyond(p: GraphPoint, q: GraphPoint, r: GraphRect, reach: number): boolean {
+  return (
+    (p[0] < r.x - reach && q[0] < r.x - reach) ||
+    (p[0] > r.x + r.w + reach && q[0] > r.x + r.w + reach) ||
+    (p[1] < r.y - reach && q[1] < r.y - reach) ||
+    (p[1] > r.y + r.h + reach && q[1] > r.y + r.h + reach)
+  );
+}
+
 /** A port can meet its own card perpendicularly. Running lengthwise within `pad` px of any frame border is forbidden. */
 export function nearFrame(p: GraphPoint, q: GraphPoint, c: GraphRect, pad = 12, own = false): boolean {
   const [x, y] = p;
@@ -741,10 +751,12 @@ export function route(
   const ownFrames = customPorts?.unshared ? frames.filter((f) => !outerFrames.includes(f)) : [];
   const blocked = (p: GraphPoint, q: GraphPoint, pad = 12): boolean => {
     if (
-      boxes.some((r) =>
-        r === a || r === b
-          ? crosses(p, q, r) || nearFrame(p, q, r, pad, true)
-          : crosses(p, q, r, pad) || nearFrame(p, q, r, pad, false),
+      boxes.some(
+        (r) =>
+          !beyond(p, q, r, pad + 1) &&
+          (r === a || r === b
+            ? crosses(p, q, r) || nearFrame(p, q, r, pad, true)
+            : crosses(p, q, r, pad) || nearFrame(p, q, r, pad, false)),
       )
     ) {
       return true;
@@ -966,6 +978,16 @@ export function route(
     const yMap = new Map<number, number>(ys.map((v, i) => [v, i]));
     const heap: HeapItem[] = [];
     const best = new Map<string, number>();
+    // The search meets the same step from many paths; its cards, frames and drawn lines are checked once.
+    const checked = new Map<number, 0 | 1 | 2>();
+    const checkStep = (key: number, p: GraphPoint, q: GraphPoint): 0 | 1 | 2 => {
+      let known = checked.get(key);
+      if (known === undefined) {
+        known = blocked(p, q, pad) ? 2 : overlapsUsed(p, q) ? 1 : 0;
+        checked.set(key, known);
+      }
+      return known;
+    };
     const hPush = (item: HeapItem): void => {
       heap.push(item);
       let i = heap.length - 1;
@@ -1036,12 +1058,13 @@ export function route(
         [x, ys[yi - 1]],
         [x, ys[yi + 1]],
       ];
-      for (const [nx, ny] of neighbors) {
+      for (const [side, [nx, ny]] of neighbors.entries()) {
         if (nx === undefined || ny === undefined) continue;
         const q: GraphPoint = [nx, ny];
-        if (blocked(point, q, pad)) continue;
+        const step = checkStep((xi * ys.length + yi) * 4 + side, point, q);
+        if (step === 2) continue;
         const turn: "h" | "v" = nx === x ? "v" : "h";
-        const overlapPen = overlapsUsed(point, q) ? 240 : 0;
+        const overlapPen = step ? 240 : 0;
         if (overlapPen && customPorts?.unshared) continue;
         push(
           q,

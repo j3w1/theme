@@ -29,7 +29,7 @@ const framed = computed<J3DocsPage | undefined>(() => {
   return {
     id: chrome.routeId,
     title: chrome.title,
-    lead: "purpose" in model ? model.purpose : model.description,
+    lead: "purpose" in model ? model.purpose : model.lead,
     tab: chrome.activeTab,
     breadcrumbs: chrome.breadcrumbs,
     outline: chrome.outline,
@@ -43,6 +43,7 @@ const framed = computed<J3DocsPage | undefined>(() => {
   };
 });
 const mainClass = computed(() => {
+  if (docs.value?.model.id === "chat") return "docs-main--gallery docs-main--app";
   if (docs.value && ("groups" in docs.value.model || docs.value.model.id === "components")) return "docs-main--gallery";
   return docs.value?.chrome.routeId === "home" ? "docs-main--home" : undefined;
 });

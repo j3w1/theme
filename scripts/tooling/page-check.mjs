@@ -32,7 +32,7 @@ const MAX_DOCUMENT_CSS_HEIGHT = 16_000;
 
 /* The components that have no packages/ui/tests/parity/<id>.mjs. A new component needs the file, not a line here. */
 export const NO_PARITY_FILE = Object.freeze([
-  "j3cluster", "j3grid", "j3icon", "j3kbd", "j3match", "j3popover", "j3provider", "j3scrollarea", "j3stack", "j3status",
+  "j3cluster", "j3grid", "j3icon", "j3kbd", "j3match", "j3provider", "j3scrollarea", "j3stack", "j3status",
   "j3tooltip", "j3virtuallist",
 ]);
 
@@ -997,7 +997,8 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
   const maxSteps = Math.ceil(scrollInfo.clampedHeight / Math.max(1, tileStepCss)) + 4;
   let stepIdx = 1;
   while (!scrollGap && coveredRowsDevice < expectedTargetExtent() && stepIdx <= maxSteps) {
-    const nextCssTarget = Math.floor(coveredRowsDevice / dpr);
+    // 2 px of overlap: a browser can land 1 px past the place asked for. cropTop cuts the overlap off again.
+    const nextCssTarget = Math.max(0, Math.floor(coveredRowsDevice / dpr) - 2);
     const targetScroll = Math.min(nextCssTarget, maxClampedScrollCss);
     await setInnerScroll(targetScroll, `scroll-tile-${stepIdx}`);
     await settle(page, remaining, withDeadline);
