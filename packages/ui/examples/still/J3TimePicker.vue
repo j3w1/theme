@@ -4,7 +4,7 @@ import Stage from "../parts/Stage.vue";
 </script>
 
 <template>
-  <Stage>
+  <Stage class="docs-stage--beside">
     <J3TimePicker label="End time" model-value="09:30" :minute-step="30" />
   </Stage>
 </template>
