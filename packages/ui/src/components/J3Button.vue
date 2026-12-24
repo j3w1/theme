@@ -4,7 +4,7 @@ import J3Icon from "./J3Icon.vue";
 import { usePress } from "../primitives/interaction";
 import { buttonGroupKey, useButtonRow } from "../primitives/button-row";
 import { useJ3Config, type J3Selectable } from "../config";
-import { buttonDefaults, type J3ButtonProps, type J3ButtonVariant } from "../metadata/button";
+import type { J3ButtonProps, J3ButtonVariant } from "../metadata/button";
 
 export type { J3ButtonProps, J3ButtonVariant } from "../metadata/button";
 
@@ -14,13 +14,15 @@ const ARC = "M6 1.5A4.5 4.5 0 1 1 1.5 6";
 // Omit absent parts without leaving v-if comments in server-rendered markup.
 export default /* @__PURE__ */ defineComponent({
   name: "J3Button",
+  // Literals, not buttonDefaults.x: a bundler keeps those reads, and the object, in imports that never use J3Button.
+  // tests/metadata.test.ts checks that they equal the metadata defaults.
   props: {
-    variant: { type: String as PropType<J3ButtonVariant>, default: buttonDefaults.variant },
-    type: { type: String as PropType<NonNullable<J3ButtonProps["type"]>>, default: buttonDefaults.type },
-    disabled: { type: Boolean, default: buttonDefaults.disabled },
-    loading: { type: Boolean, default: buttonDefaults.loading },
-    icon: { type: String, default: buttonDefaults.icon },
-    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: buttonDefaults.selectable },
+    variant: { type: String as PropType<J3ButtonVariant>, default: "secondary" },
+    type: { type: String as PropType<NonNullable<J3ButtonProps["type"]>>, default: "button" },
+    disabled: { type: Boolean, default: false },
+    loading: { type: Boolean, default: false },
+    icon: { type: String, default: undefined },
+    selectable: { type: [Boolean, String] as PropType<J3Selectable>, default: undefined },
   },
   emits: { click: (event: MouseEvent) => event instanceof Event },
   methods: {

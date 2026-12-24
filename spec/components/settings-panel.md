@@ -17,7 +17,7 @@ variants:
   - id: narrow
     name: Narrow (360px)
     description: The same markup with the root fixed at 360px; the container query collapses the sidebar into a tab strip above the form.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - focus-visible

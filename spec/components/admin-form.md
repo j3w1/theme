@@ -17,7 +17,7 @@ variants:
   - id: review
     name: Review step
     description: The third step; the field grid is replaced by a table of the entered values with a tertiary Edit button per row, and the primary action saves the record.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - invalid
