@@ -5,6 +5,8 @@ import { returnFocus, useOverlay } from "./interaction";
 export const popupAnchorKey: InjectionKey<((trigger: HTMLElement | null) => HTMLElement | null) | null> = Symbol("j3-popup-anchor");
 /** Internal hook (A130) allowing a framed composite owner (such as J3SplitButton) to name its outer placement box apart from the focus-returning trigger opener. */
 export const popupPlacementAnchorKey: InjectionKey<((trigger: HTMLElement | null) => HTMLElement | null) | null> = Symbol("j3-popup-placement-anchor");
+/** Internal hook (#586): a list popup (J3Select, J3Multiselect, J3Menu) puts its own J3ScrollArea straight in the panel, below a filter that stays put. */
+export const popupOwnScrollKey: InjectionKey<boolean> = Symbol("j3-popup-own-scroll");
 
 /*
  * The anchored popup: the placement shared by J3Popover and, later, the pickers and J3HoverCard.
@@ -19,8 +21,8 @@ export const popupPlacementAnchorKey: InjectionKey<((trigger: HTMLElement | null
  *   anchor carries data-j3-join (below or above) so it takes the control border;
  * - a frameless anchor gets the panel 2 px clear;
  * - either way the panel aligns to the anchor's left edge, shifts to stay 6 px inside the visible
- *   viewport, is at least as wide as the anchor and at most 320 px (less those margins), flips above
- *   when below is too short and above has more room, and is never taller than the room on its side;
+ *   viewport, is at least as wide as the anchor and at most 320 px, or 360 px for a picker's option list
+ *   (less those margins), flips above when below is too short and above has more room, and is never taller than the room on its side;
  * - on a coarse pointer it is a bottom sheet instead (data-sheet), with no join. Its dim is a scrim: a transparent
  *   popover child of the panel marked data-j3-scrim, shown just before it, so in the top layer it lies under the
  *   panel and over the whole page. A press on the dim lands on the scrim, not the page: for the scrim's whole life,
