@@ -103,7 +103,7 @@ onBeforeUnmount(() => clearTimeout(timer));
           <div :class="explained('one-voice')" role="list">
             <J3MessageBubble sender="Rosa" time="14:23">The driver can take order <J3Code lang="text" inline text="R22" /> today.</J3MessageBubble>
           </div>
-          <div :class="explained('people-and-agents')">
+          <div :class="['docs-dispatch-code', explained('people-and-agents')]">
             <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 }" />
           </div>
           <div :class="['docs-dispatch-actions', explained('nothing-jumps')]">
@@ -185,6 +185,11 @@ onBeforeUnmount(() => clearTimeout(timer));
 
 .docs-dispatch-state {
   display: inline-flex;
+}
+
+/* v1.38's margin around a code block, kept inside the outline. */
+.docs-dispatch-code {
+  padding-block: 14px;
 }
 
 .docs-dispatch-actions {

@@ -322,6 +322,19 @@ body {
   border: 1px solid var(--color-v5-primary);
 }
 
+/* v1.38's tighter boxes on phones. Touch screens keep the 12 px around the main example. */
+@media (max-width: 580px) {
+  .docs-case--states {
+    padding: var(--v5-size-space-10);
+  }
+}
+
+@media (max-width: 600px) and (not (pointer: coarse)) {
+  .docs-example > div:first-child:not(.j3-example-frame-bar, .j3-example-frame-code) {
+    padding: var(--v5-size-space-8);
+  }
+}
+
 .docs-states-list {
   display: flex;
   flex-wrap: wrap;

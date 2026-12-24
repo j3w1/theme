@@ -23,6 +23,7 @@ const liveProps = computed(() =>
     <section id="example" class="docs-section" tabindex="-1">
       <h2>Example</h2>
       <J3ExampleFrame
+        class="docs-example"
         :playground="model.example.playgroundHref"
         :code="model.example.source"
         :tabs="model.example.tabs"
@@ -74,7 +75,7 @@ const liveProps = computed(() =>
     <section id="states" class="docs-section" tabindex="-1">
       <h2>States</h2>
       <slot name="states">
-        <div v-if="states" class="docs-case"><component :is="states" /></div>
+        <div v-if="states" class="docs-case docs-case--states"><component :is="states" /></div>
         <ul v-else class="docs-states-list">
           <li v-for="state in model.states" :key="state" class="docs-state-item">{{ state }}</li>
         </ul>
