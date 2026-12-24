@@ -77,26 +77,26 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `places` | `readonly J3FileBrowserPlace[]` | No | — | Navigation destinations. |
-| `treeLabel` | `string` | No | — | — |
+| `treeLabel` | `string` | No | — | Heading above the tree in the classic layout. |
 | `footer` | `string` | No | — | Content below the main body. |
 | `explorer` | `boolean` | No | `false` | The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar. |
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
 | `selected` | `string \| number` | No | — | Current selection. |
-| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | — |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
-| `clipboard` | `boolean` | No | `false` | — |
-| `canBack` | `boolean` | No | `true` | — |
-| `canForward` | `boolean` | No | `false` | — |
-| `canUp` | `boolean` | No | — | — |
-| `currentPlace` | `string` | No | — | — |
-| `stack` | `boolean` | No | `true` | — |
+| `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
+| `canBack` | `boolean` | No | `true` | Enable the Explorer Back button. The default is true. |
+| `canForward` | `boolean` | No | `false` | Enable the Explorer Forward button. The default is false. |
+| `canUp` | `boolean` | No | — | Enable Up and Backspace to the parent folder. By default this follows the path length. |
+| `currentPlace` | `string` | No | — | Label or id of the place marked as current in the Explorer navigation pane. |
+| `stack` | `boolean` | No | `true` | Stack the classic tree and detail panes on narrow screens. The default is true. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `scope: { id: string \| number \| undefined }` | — |
+| `detail` | `scope: { id: string \| number \| undefined }` | Detail pane beside the classic tree. Receives the selected id. |
 | `bar` | — | Provide custom bar content. |
 
 | Event | Payload | Description |
@@ -109,7 +109,7 @@ Import from `@j3w1/ui`.
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
-| `close-tab` | `tab: J3FileBrowserTab` | — |
+| `close-tab` | `tab: J3FileBrowserTab` | Emits the Explorer tab whose Close button was pressed. |
 
 ## Tokens
 

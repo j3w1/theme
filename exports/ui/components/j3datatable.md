@@ -117,10 +117,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `pageSize` | `number` | No | — | Rows to load at a time. |
 | `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
-| `virtual` | `boolean` | No | — | — |
+| `virtual` | `boolean` | No | — | Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
-| `rowHeight` | `number` | No | — | — |
-| `overscan` | `number` | No | — | — |
+| `rowHeight` | `number` | No | — | Estimated row height in pixels, used until a row is measured. |
+| `overscan` | `number` | No | — | Extra rows rendered above and below the visible ones. The default is 4. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -139,10 +139,10 @@ Import from `@j3w1/ui`.
 | `bulk` | `selected: J3TableRowKey[]` | Emits the selected row identifiers. |
 | `retry` | — | Emits the request to retry the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `measure` | — | `void` |
-| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `measure` | — | `void` | Measure the visible area and rows again after a size change. |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Scroll to a displayed row by zero-based index, with an optional alignment. |
 
 ## Tokens
 

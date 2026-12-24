@@ -93,10 +93,10 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `index` | `number` | No | `0` | Zero-based position in the collection. |
 | `total` | `number` | No | `0` | Total number of items or units. |
-| `zoomed` | `boolean` | No | `false` | — |
-| `preload` | `readonly string[]` | No | — | — |
+| `zoomed` | `boolean` | No | `false` | Show the image at 200 % of its fitted size. |
+| `preload` | `readonly string[]` | No | — | Addresses of neighbouring images to load while the lightbox is open. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on backdrop presses. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -106,7 +106,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
-| `update:zoomed` | `zoomed: boolean` | — |
+| `update:zoomed` | `zoomed: boolean` | Emits true when the image is zoomed in and false when it returns to fit. |
 | `previous` | — | Fires when the user requests previous. |
 | `next` | — | Fires when the user requests next. |
 
