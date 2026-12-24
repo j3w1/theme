@@ -666,6 +666,70 @@ async function loadPartFontsOnHandle(page, rootHandle, parts, remaining, withDea
   await settle(page, remaining, withDeadline);
 }
 
+/** The breadcrumb's box in CSS px and its level names, or null unless the page has exactly one (A491). Runs in the page. */
+export function readBreadcrumb(selector) {
+  const found = [...document.querySelectorAll(selector)].filter((node) => node.getClientRects().length);
+  if (found.length !== 1) return null;
+  const { x, y, width, height } = found[0].getBoundingClientRect();
+  const levels = [...found[0].querySelectorAll("li")].map((level) => level.textContent.replace(/\s+/g, " ").trim());
+  return { box: [x, y, width, height], levels };
+}
+const V138_BREADCRUMB = ".page-head .crumb";
+const SITE_BREADCRUMB = ".docs-page-head .j3-breadcrumbs";
+
+/** The texts our page shows where v1.38 has a version or a date: a list per place, so a missing or doubled one is seen. */
+export function readReleaseTexts() {
+  const texts = (selector) => [...document.querySelectorAll(selector)].map((node) => node.textContent.replace(/\s+/g, " ").trim());
+  const footer = texts(".docs-footer-meta > span");
+  const dated = (text) => text.startsWith("Last updated");
+  return {
+    "version switch": texts(".docs-version .j3-menu-trigger-label"),
+    "sidebar foot": texts(".docs-side-foot"),
+    "footer version": footer.filter((text) => !dated(text)),
+    "footer date": footer.filter(dated),
+  };
+}
+
+/**
+ * Write our release texts into v1.38's loaded page before anything is measured, and take its own "v1.38" stamp out of the
+ * top bar (A491). Our page is never touched. A place v1.38 does not have on this page is left out; one that it or our page
+ * has more than once, or that only v1.38 has, is an error. Our page may show no date: then v1.38's goes too. Returns what
+ * was written, `null` for a removed text. Runs in the page.
+ */
+export function writeReleaseTexts(ours) {
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  const footer = all(".doc-footer .footer-meta > span");
+  const dated = (node) => node.textContent.startsWith("Last updated");
+  const places = {
+    "version switch": all(".top .vchip > .j3-anchor > .btn"),
+    "sidebar foot": all(".side-foot"),
+    "footer version": footer.filter((node) => !dated(node)),
+    "footer date": footer.filter(dated),
+    "version stamp": all(".top .stamp"),
+  };
+  const written = [];
+  for (const [place, nodes] of Object.entries(places)) {
+    if (!nodes.length) continue;
+    if (nodes.length > 1) throw new Error(`v1.38 has the ${place} ${nodes.length} times`);
+    const texts = ours[place] ?? [];
+    const removed = place === "version stamp" || (place === "footer date" && !texts.length);
+    if (!removed && texts.length !== 1) throw new Error(`The page has the ${place} ${texts.length} times, v1.38 once`);
+    if (removed) {
+      nodes[0].remove();
+    } else {
+      // Only the text changes: the icon beside it stays, and a second piece of text goes.
+      const walker = document.createTreeWalker(nodes[0], NodeFilter.SHOW_TEXT);
+      const pieces = [];
+      while (walker.nextNode()) if (walker.currentNode.data.trim()) pieces.push(walker.currentNode);
+      if (!pieces.length) throw new Error(`v1.38's ${place} has no text`);
+      pieces[0].data = texts[0];
+      for (const piece of pieces.slice(1)) (piece.parentNode === nodes[0] ? piece : piece.parentNode).remove();
+    }
+    written.push({ place, text: removed ? null : texts[0] });
+  }
+  return written;
+}
+
 /**
  * Measure full-page landmarks (main, h1, and every visible section heading across the
  * full document including below-fold sections and guide .special-guide headings, a2.4).
@@ -1568,6 +1632,7 @@ async function captureV138Page(
     reference,
     fonts,
     v138Hash,
+    releaseTexts,
     profile,
     visualClock,
     visualOptions,
@@ -1621,6 +1686,7 @@ async function captureV138Page(
       remaining(),
       "v138-env",
     );
+    const written = await withDeadline(page.evaluate(writeReleaseTexts, releaseTexts), remaining(), "v138-release-texts");
     await prepare(page, profile.scale, remaining, withDeadline);
 
     let extractedInputs = null;
@@ -1630,6 +1696,7 @@ async function captureV138Page(
 
     const steadiness = await steadyPage(page, `main[data-page="${v138Hash}"]`, remaining, withDeadline);
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
+    const breadcrumb = await withDeadline(page.evaluate(readBreadcrumb, V138_BREADCRUMB), remaining(), "v138-breadcrumb");
     const full = await captureFullScrollablePng(page, {
       rootSelector: `main[data-page="${v138Hash}"]`,
       dpr: profile.dpr,
@@ -1640,7 +1707,7 @@ async function captureV138Page(
     });
     requireSteady(full, steadiness);
     requestsClean("v1.38");
-    return { ...measured, ...full, extractedInputs, blocked, fonts: [...served].sort() };
+    return { ...measured, ...full, breadcrumb, written, extractedInputs, blocked, fonts: [...served].sort() };
   } finally {
     await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
   }
@@ -1729,6 +1796,8 @@ async function captureSitePage(
     await drawLateBlocks(page, remaining, withDeadline);
     const steadiness = await steadyPage(page, "main, #main", remaining, withDeadline);
     const measured = await measurePageLandmarks(page, "main, #main", fonts.families, remaining, withDeadline);
+    const breadcrumb = await withDeadline(page.evaluate(readBreadcrumb, SITE_BREADCRUMB), remaining(), "site-breadcrumb");
+    const releaseTexts = await withDeadline(page.evaluate(readReleaseTexts), remaining(), "site-release-texts");
     const full = needFullPng
       ? await captureFullScrollablePng(page, {
           rootSelector: "main, #main",
@@ -1818,7 +1887,7 @@ async function captureSitePage(
     }
 
     requestsClean("Site");
-    return { ...measured, ...full, leak, chromeMode: pageChromeMode, blocked, fonts: [...served].sort() };
+    return { ...measured, ...full, breadcrumb, releaseTexts, leak, chromeMode: pageChromeMode, blocked, fonts: [...served].sort() };
   } finally {
     await closeContextBounded(ctx, { activeContexts, cleanupTimeoutMs, withDeadline, cleanupErrors });
   }
@@ -2409,6 +2478,7 @@ export async function run(argv) {
             reference,
             fonts,
             v138Hash: routeEntry.v138Hash,
+            releaseTexts: siteCap.releaseTexts,
             profile,
             visualClock,
             visualOptions,
@@ -2459,7 +2529,11 @@ export async function run(argv) {
           // A55.1 localization: only enable scrollLayer when explicitly requested AND
           // both sides have a qualifying scroll layer AND zero changed pixels lie outside it (a2.2).
           const scrollLayerRegion = intersectRects(v138Cap.scrollLayerRect, siteCap.scrollLayerRect);
-          const rest = takeOffFrame(v138Cap.png, siteCap.png, frameEntries, profile);
+          const rest = takeOffFrame(v138Cap.png, siteCap.png, frameEntries, profile, {
+            page: routeEntry.id,
+            boxes: { v138: v138Cap.breadcrumb, site: siteCap.breadcrumb },
+          });
+          capture.releaseTexts = v138Cap.written;
           if (rest.checks.length) capture.frame = rest.checks;
           const diff = diffImages(rest.v138, rest.site, {
             PNG,

@@ -447,7 +447,10 @@ test("the release gate reads the docs frame file: a temporary entry waits on its
   const frame = entries.filter(({ component }) => component === "docs-page-frame");
   assert.deepEqual(frame.map(({ entryId }) => entryId).sort(), committed.map(({ id }) => id).sort());
   const markdown = renderPermanentDifferencesMarkdown({ entries: frame, version: "5.0.0" });
-  for (const { id, ruling } of committed) assert.match(markdown, new RegExp(`docs-page-frame/${id}\` \\| Docs page top bar \\| ${ruling} `));
+  for (const { id, ruling } of committed) {
+    const place = id === "breadcrumb" ? "breadcrumb" : "top bar";
+    assert.match(markdown, new RegExp(`docs-page-frame/${id}\` \\| Docs page ${place} \\| ${ruling} `));
+  }
 
   const dir = makeFixtureDir({
     "parity/.keep": "",
