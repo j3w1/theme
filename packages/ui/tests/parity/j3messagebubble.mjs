@@ -2,10 +2,17 @@
 // Inventory C4 row 3 draws Incoming (#070303 via html:3420, Analyst A43.1), Sent and read (own #1a0908 + #6b2a28),
 // and Square (controls: #actions slot with Approve/Hold and held status) in #states.
 // The first bubble of the live example (Usage.vue:77) is the page's only one with reactions (A406).
+// The sender's note and the link preview are in the sample conversation on J3MessageList's page (A417), so the kit
+// side draws them inside the list's own class (inList), which sets a bubble's padding, margins and line.
 const unit = n => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-message`;
+
+// The picture of the link preview in v1.38's sample conversation.
+const PLATE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#141010"/><ellipse cx="100" cy="110" rx="70" ry="28" fill="none" stroke="#f2c672" stroke-width="4"/><ellipse cx="100" cy="106" rx="40" ry="14" fill="none" stroke="#f2c672" stroke-width="3"/></svg>')}`;
 
 const A411 = "Analyst A411 (permanent)";
 const A411_LINE = "A411: the live example around v1.38's sample passes on an 18 px line; its #states samples, like the kit, have 20.8. All boxes are equal.";
+const A435 = "Analyst A411.1, A435 (permanent)";
+const A411_THREAD = "A411: v1.38's conversation passes an 18 px line to the message box; its #states samples, like the kit, have 20.8. All boxes are equal.";
 
 export default {
   id: "j3messagebubble",
@@ -59,8 +66,76 @@ export default {
         reactions: ["✓ 3", "🔥 1"],
       },
     },
+    "sender-note": {
+      inventory: "Incoming, with a note beside the sender",
+      drive: "rest",
+      parts: { note: ":is(.j3-sender, .j3-message-bubble-sender) > small" },
+      v138Hash: "j3messagelist",
+      v138: "#examples .chat-thread.solo .j3-message:has(.j3-sender > small)",
+      kit: "#pm-bubble-sender-note",
+      props: {
+        id: "pm-bubble-sender-note",
+        inList: true,
+        sender: "+51 900 000 123",
+        senderNote: "~ Cliente nuevo",
+        text: "¿Tienen el set de 6 en stock?",
+        time: "18:20",
+      },
+    },
+    "link-preview": {
+      inventory: "Sent, with a link preview: picture, title, text and address",
+      drive: "rest",
+      parts: {
+        text: ":is(.j3-link-card, .j3-message-bubble-link-card) small:not(.j3-link-host, .j3-message-bubble-link-host)",
+        address: ":is(.j3-link-host, .j3-message-bubble-link-host)",
+      },
+      v138Hash: "j3messagelist",
+      v138: "#examples .chat-thread.solo .j3-message:has(.j3-link-card)",
+      kit: "#pm-bubble-link-preview",
+      props: {
+        id: "pm-bubble-link-preview",
+        inList: true,
+        above: {
+          own: true,
+          text: "Sí, 18 cajas listas para el lunes.",
+          time: "09:02",
+          state: "read",
+          quote: { sender: "+51 900 000 123", text: "¿Tienen el set de 6 en stock?" },
+          position: "first",
+        },
+        own: true,
+        text: "Catálogo actualizado:",
+        link: {
+          url: "https://example.com/catalogo",
+          title: "Catálogo de cerámica",
+          description: "Tazas, platos y juegos de mesa · precios en soles",
+          image: PLATE,
+        },
+        time: "09:03",
+        state: "delivered",
+        position: "last",
+      },
+    },
   },
   allow: [
+    ...[1440, 1280, 1024].map((width) => ({
+      id: `a435-sender-note-w${width}-dpr1-5-s2-shift`,
+      ruling: "Analyst A36(a), A54.1, A435 (permanent)",
+      cause: "At DPR 1.5 and text scale 2 v1.38's conversation stands on half a device pixel, so the whole message is drawn one device pixel lower; every box is equal and no pixel differs after that shift.",
+      removalTrigger: "permanent",
+      state: "sender-note",
+      width,
+      dpr: 1.5,
+      scale: 2,
+      touch: false,
+      shift: { dx: 0, dy: 1 },
+    })),
+    { id: "a411-sender-note-root-line-height-s0-8", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-sender-note-root-line-height-s1", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-sender-note-root-line-height-s2", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "sender-note", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
+    { id: "a411-link-preview-root-line-height-s0-8", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
+    { id: "a411-link-preview-root-line-height-s1", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
+    { id: "a411-link-preview-root-line-height-s2", ruling: A435, cause: A411_THREAD, removalTrigger: "permanent", state: "link-preview", scale: 2, part: "root", property: "line-height", v138: "36px", kit: "41.6px" },
     { id: "a411-reactions-root-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "root", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-reactions-line-height-s0-8", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 0.8, part: "reactions", property: "line-height", v138: "14.4px", kit: "16.64px" },
     { id: "a411-reactions-root-line-height-s1", ruling: A411, cause: A411_LINE, removalTrigger: "permanent", state: "reactions", scale: 1, part: "root", property: "line-height", v138: "18px", kit: "20.8px" },
