@@ -140,7 +140,7 @@ Import from `@j3w1/ui`.
 - [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
-- J3DocumentViewer
+- [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
 - J3SheetViewer

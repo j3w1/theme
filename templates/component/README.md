@@ -1,6 +1,6 @@
 # Authoring a component
 
-A component is three files plus, for the ten core components, a browser test.
+A component is three files.
 `spec/components/text-field.*` and `site/src/styles/components/text-field.css`
 are the reference; copy their shape.
 
@@ -9,7 +9,6 @@ are the reference; copy their shape.
 | `spec/components/<id>.md` | Frontmatter (validated by `schemas/component.mjs`) + the seven body sections in order: Purpose, Anatomy, States, Keyboard, Accessibility, Portability, Non-examples |
 | `spec/components/<id>.demo.html` | Static fragment, one block per declared variant, separated by `<!-- @variant <id> -->` lines (the first block is `default`). No `<script>`, no `style=`, no `on*=`, no root-absolute links. Use real semantics and ids; the matrix suffixes ids per cell |
 | `site/src/styles/components/<id>.css` | Reference CSS. Token variables only (`var(--color-…)`, `var(--space-…)`, `--density-*`, `--_local` privates). No hex/rgb/hsl literals; `transparent` and `currentColor` are fine |
-| `tests/browser/components/<id>.spec.js` | Only for the ten core components (`spec/inventory.json` → `tested`) |
 
 ## Rules the validator enforces
 
@@ -70,6 +69,5 @@ already carries it as `"false"`, or on the root; `open` opens `details`/`dialog`
 ## Check
 
 ```
-node scripts/validate.mjs spec     # frontmatter, tokens, states, CSS pairs, contrast
-npm run generate && npm run build && npm run test:dist && npm run test:browser
+nice -n 15 node scripts/generate.mjs   # then push: hosted CI validates and runs the tests
 ```
