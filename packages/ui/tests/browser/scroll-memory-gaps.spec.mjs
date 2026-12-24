@@ -84,6 +84,24 @@ for (const [component, selector] of Object.entries(PANES)) {
     expect(await it.top()).toBe(300);
   });
 
+  test(`${component}: a pane the browser put back at its start as it moved keeps its place`, about(["restore", "close", "reorder"], "a keyed swap, then closed; and a swap, then a new page and Back"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(300);
+    await it.set({ order: ["b", "a"] });
+    await page.waitForTimeout(200);
+    await it.set({ order: ["a", "b"] });
+    await page.waitForTimeout(200);
+    await it.close();
+    await it.open();
+    expect(await it.top()).toBe(300);
+    await it.set({ order: ["b", "a"] });
+    await page.waitForTimeout(200);
+    await it.push();
+    await it.go(-1, "");
+    expect(await it.top()).toBe(300);
+    expect(await it.saved()).toBe(300);
+  });
+
   test(`${component}: a page the reader never scrolled reopens where the pane was shown`, about(["restore", "close", "push"], "pushed with the pane open, closed and opened, then a reload"), async ({ page }) => {
     const it = await open(page);
     await it.scroll(300);

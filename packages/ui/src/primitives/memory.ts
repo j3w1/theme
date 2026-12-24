@@ -226,6 +226,8 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
   };
   // False on a page the app pushed since: the value held is still the page's before it.
   const own = () => !seen?.id || seen.id === entryKey();
+  // The entry's own record is older than what the document kept as the reader left it.
+  let late = false;
   function read() {
     const key = keyOf();
     if (!mounted || !key) {
@@ -233,6 +235,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
       return;
     }
     const { state, id, owner, field } = look(key);
+    late = false;
     const waiting = pending.get(key);
     if (waiting && entryId() === pendingEntry) {
       hasStored.value = true;
@@ -243,6 +246,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     if (cached !== undefined) {
       hasStored.value = true;
       value.value = parse(cached);
+      late = record(state) && Object.hasOwn(state, key) && !copied(state) && JSON.stringify(state[key]) !== JSON.stringify(cached);
       return;
     }
     const fromHistory = record(state) && Object.hasOwn(state, key) && !copied(state)
@@ -278,6 +282,11 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     keep(window, fieldOf(key, from.key), seen?.id === from.key);
     if (navigationType === "push") options.pushed?.();
   };
+  // Back on an entry whose last write never went out: write it now, so a reload finds it too.
+  const traverse = () => {
+    read();
+    if (late && options.pushed) save(value.value);
+  };
   // Without the Navigation API: was is the last entry known, here the one arrived at.
   const leave = (was: string, here?: string) => {
     const key = keyOf();
@@ -293,7 +302,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     mounted = true;
     read();
     window.addEventListener(changed, sync);
-    window.addEventListener("popstate", read);
+    window.addEventListener("popstate", traverse);
     window.addEventListener("pageshow", read);
     if (!options.current) return;
     if (navigationApi()) navigationApi()?.addEventListener("currententrychange", left);
@@ -306,7 +315,7 @@ function useEntry<T>(name: string | (() => string), parse: (value: unknown) => T
     mounted = false;
     window.removeEventListener(changed, sync);
     leavers.delete(leave);
-    window.removeEventListener("popstate", read);
+    window.removeEventListener("popstate", traverse);
     window.removeEventListener("pageshow", read);
     navigationApi()?.removeEventListener("currententrychange", left);
   });
@@ -348,9 +357,12 @@ export function useScrollMemory(
     left: el.scrollLeft === applied.left ? entry.state.value.left : el.scrollLeft,
   });
   // After a push the stored place is still the entry's before it: there only what the pane shows counts.
-  // A pane that is not displayed reads 0 and shows nothing.
+  // A pane that is not displayed reads 0 and shows nothing. The browser puts an element that moves in the document back
+  // at its start without a scroll event, so the start only replaces a place right after the reader's own input.
   const shown = (own: boolean) => {
     if (!element?.isConnected || element.checkVisibility?.() === false) return undefined;
+    const start = !element.scrollTop && !element.scrollLeft;
+    if (own && start && (applied.top || applied.left) && performance.now() - acted >= 100) return undefined;
     return own ? place(element) : { top: element.scrollTop, left: element.scrollLeft };
   };
   let retry = 0;
@@ -359,15 +371,13 @@ export function useScrollMemory(
   let stayed = false;
   let acted = -Infinity;
   // Save what no scroll event will: a scroll in the last frame before the pane closes, and the place a pane shows on
-  // a page the app pushed under it. The browser puts an element that moves in the document back at its start, so the
-  // start only counts right after the reader's own input.
+  // a page the app pushed under it.
   const close = () => {
     const own = entry.own();
     const now = shown(own);
-    if (!element || !now || !(own || stayed)) return;
+    if (!element || !now) return;
     const { scrollTop: top, scrollLeft: left } = element;
-    if (own && top === applied.top && left === applied.left) return;
-    if (top || left || (own && performance.now() - acted < 100)) entry.save(now);
+    if (own ? top !== applied.top || left !== applied.left : stayed && (top || left)) entry.save(now);
   };
   const pushed = () => {
     stayed = false;
