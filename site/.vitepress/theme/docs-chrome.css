@@ -469,7 +469,7 @@ body {
 
 /* The link to the graph page's second view stands directly under the picker. */
 .docs-gallery-second-view {
-  margin-top: -26px;
+  margin-block: -26px calc(-1 * var(--v5-size-space-8));
   font-size: var(--v5-type-font-ui);
   line-height: 18px;
 }
