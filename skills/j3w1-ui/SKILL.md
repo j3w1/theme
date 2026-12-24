@@ -159,5 +159,7 @@ Start with the [theme index](https://raw.githubusercontent.com/j3w1/theme/v4.0.0
 - [j3shortcutsdialog brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3shortcutsdialog.md)
 - [j3messagelist brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagelist.md)
 - [j3messagebubble brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3messagebubble.md)
+- [j3chatrow brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3chatrow.md)
+- [j3composer brief](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/briefs/j3composer.md)
 
 Run `j3w1-ui check` before finishing consumer work.

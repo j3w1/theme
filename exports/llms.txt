@@ -167,6 +167,8 @@ Reuse shipped components, layouts, sidebars and tokens as they are. Extend only 
 - [J3ShortcutsDialog](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3shortcutsdialog.md)
 - [J3MessageList](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3messagelist.md)
 - [J3MessageBubble](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3messagebubble.md)
+- [J3ChatRow](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3chatrow.md)
+- [J3Composer](https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/ui/components/j3composer.md)
 
 ## Data
 

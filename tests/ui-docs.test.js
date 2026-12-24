@@ -105,6 +105,7 @@ const names = [
   "J3ShortcutsDialog",
   // C4 components (C4 coordinator).
   "J3MessageList", "J3MessageBubble",
+  "J3ChatRow", "J3Composer",
 ];
 const requiredTokens = {
   J3Provider: ["--mono", "--selection"], // C0 row 1
@@ -359,6 +360,8 @@ const requiredTokens = {
   // C4 components (C4 coordinator).
   J3MessageList: ["--color-v5-text", "--v5-type-mono", "--v5-type-font-reading", "--v5-size-gutter", "--color-v5-track", "--color-v5-line", "--color-v5-hairline", "--color-v5-rose", "--color-v5-typing-pill", "--color-v5-bright", "--v5-motion-progress-slide", "--color-v5-canvas", "--color-v5-latest-count", "--color-v5-heading", "--color-v5-focus"], // C4 row 2
   J3MessageBubble: ["--color-v5-raised", "--color-v5-line", "--color-v5-message-own", "--color-v5-frame-hover", "--color-v5-danger", "--color-v5-track", "--color-v5-canvas", "--color-v5-media-scrim", "--color-v5-backdrop", "--color-v5-green", "--color-v5-focus", "--v5-type-font-sans", "--v5-type-mono", "--v5-size-bubble", "--v5-size-joined"], // C4 row 3
+  J3ChatRow: ["--color-v5-text", "--color-v5-heading", "--color-v5-rose", "--color-v5-muted", "--color-v5-bright", "--color-v5-accent", "--color-v5-green", "--color-v5-control", "--color-v5-hover", "--color-v5-selected", "--color-v5-track", "--color-v5-line", "--color-v5-typing-pill", "--color-v5-focus", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-sans", "--v5-type-font-reading", "--v5-type-font-caption", "--v5-motion-progress-slide"], // C4 row 1
+  J3Composer: ["--color-v5-text", "--color-v5-heading", "--color-v5-rose", "--color-v5-muted", "--color-v5-green", "--color-v5-violet", "--color-v5-gold", "--color-v5-track", "--color-v5-line", "--color-v5-active", "--color-v5-ghost-hover", "--v5-state-disabled-opacity", "--v5-type-mono", "--v5-type-font-lead", "--v5-type-font-caption", "--v5-motion-regular"], // C4 row 4
 };
 
 function assertTokens(name, tokens) {
@@ -536,6 +539,7 @@ test("the focus table covers every shipped component in it and only them", async
   const c4 = [
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
+    "J3ChatRow", "J3Composer",
   ];
   const c5 = [
     // C5 components (C5 coordinator).

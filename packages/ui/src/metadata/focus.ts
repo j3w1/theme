@@ -683,6 +683,17 @@ export const focusRings = {
     { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
     { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
   ],
+  J3ChatRow: [
+    { part: "The conversation row hit button or link", selector: ".j3-chat-row-hit", ring: { offset: -3 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
+  ],
+  J3Composer: [
+    { part: "The emoji button inside the pill (when emoji is enabled)", selector: "button.j3-composer-emoji", ring: "J3Button" },
+    { part: "The message draft textarea", selector: "textarea.j3-composer-textarea", ring: { frame: ".j3-composer-pill" } },
+    { part: "The attach file button inside the pill (when attach is enabled)", selector: "button.j3-composer-attach", ring: "J3Button" },
+    { part: "The camera button inside the pill (when camera is enabled and draft is empty)", selector: "button.j3-composer-camera", ring: "J3Button" },
+    { part: "The primary record or send button beside the pill", selector: "button.j3-composer-send", ring: { offset: 1 } },
+  ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
 export type J3FocusTableComponent = keyof typeof focusRings;

@@ -102,6 +102,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3ShortcutsDialog",
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
+    "J3ChatRow", "J3Composer",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);

@@ -3306,3 +3306,87 @@ Import from `@j3w1/ui`.
 | `react` | `reaction: J3MessageReaction` |
 | `forward` | — |
 | `quote` | `quote: J3MessageQuote` |
+
+## J3ChatRow
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `query` | `string` | No | — |
+| `name` | `string` | No | — |
+| `title` | `string` | No | — |
+| `avatar` | `string` | No | — |
+| `time` | `string` | No | — |
+| `preview` | `string` | No | — |
+| `detail` | `string` | No | — |
+| `meta` | `string` | No | — |
+| `sender` | `string` | No | — |
+| `media` | `"photo" \| "video" \| "sticker" \| "voice" \| "document" \| "link"` | No | — |
+| `own` | `boolean` | No | `false` |
+| `delivery` | `"sending" \| "sent" \| "delivered" \| "read"` | No | — |
+| `unread` | `boolean` | No | `false` |
+| `count` | `number` | No | — |
+| `muted` | `boolean` | No | `false` |
+| `pinned` | `boolean` | No | `false` |
+| `typing` | `boolean` | No | `false` |
+| `selected` | `boolean` | No | `false` |
+| `active` | `boolean` | No | `false` |
+| `href` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `archived` | `boolean` | No | `false` |
+| `value` | `string \| number` | No | — |
+| `state` | `"online" \| "away" \| "busy" \| "offline" \| "working" \| "review" \| "ok" \| "success" \| "failed" \| "error" \| "waiting" \| "idle" \| "queued" \| "unknown" \| "absent" \| "warning" \| "warn" \| "fail" \| "down" \| "info"` | No | — |
+| `interactive` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `leading` | — |
+| `default` | — |
+| `meta` | — |
+| `trailing` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `select` | — |
+| `activate` | — |
+
+## J3Composer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `modelValue` | `string` | No | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — |
+| `label` | `string` | No | — |
+| `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — |
+| `placeholder` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `loading` | `boolean` | No | `false` |
+| `attach` | `boolean` | No | `true` |
+| `camera` | `boolean` | No | `true` |
+| `emoji` | `boolean` | No | `true` |
+| `voice` | `boolean` | No | `true` |
+| `readonly` | `boolean` | No | `false` |
+| `lang` | `string` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string` |
+| `send` | `value: string` |
+| `attach` | — |
+| `camera` | — |
+| `emoji` | — |
+| `record` | — |
+
+| Method | Parameters | Returns |
+| --- | --- | --- |
+| `focus` | — | `void` |
