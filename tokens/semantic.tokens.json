@@ -1689,7 +1689,7 @@
           "alpha": 1,
           "hex": "#f2d6d8"
         },
-        "$description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7.",
+        "$description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "proposed",

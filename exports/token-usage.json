@@ -22382,7 +22382,7 @@
           "group": "terminal",
           "css": "#f2d6d8",
           "variable": "--color-terminal-fg",
-          "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7.",
+          "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
           "status": "proposed",
           "deprecated": false,
           "eligibility": {
@@ -81636,7 +81636,7 @@
           "group": "terminal",
           "css": "#f2d6d8",
           "variable": "--color-terminal-fg",
-          "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7.",
+          "description": "D-089 terminal text: warm rose (#f2d6d8), the same as ANSI 7 in the default profile.",
           "status": "proposed",
           "deprecated": false,
           "eligibility": {
