@@ -314,6 +314,38 @@ test("A255: a pin may name exactly two v1.38 checksums; everything else stays on
   assert.throws(() => validate({ "w1440-dpr1-s1": { byRunnerClass: { aws: pin() } } }), /must be one checksum here/);
 });
 
+test("A361: each of two v1.38 checksums may have its own changed count, and accepts only that one (#803)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: [1210, 1211], ...extra });
+  const entry = pixels => ({
+    id: "a361-two-counts", ruling: "A361", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest", pixels,
+  });
+  const passes = (v138Sha256, changed) => {
+    const taken = shot("rest", changed, { sha: kit });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], [entry({ "w1440-dpr1-s1": pin() })], ["rest"]).pass;
+  };
+  assert.equal(passes(a, 1210), true);
+  assert.equal(passes(b, 1211), true);
+  assert.equal(passes(a, 1211), false, "the other form's count");
+  assert.equal(passes(b, 1210), false, "the other form's count");
+  assert.equal(passes(c, 1210), false, "a third v1.38 picture");
+  assert.equal(passes(undefined, 1210), false, "no v1.38 checksum");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = pixels => validateComponent({ ...structuredClone(thumbnail), allow: [entry(pixels)] }, "j3thumbnail");
+  validate({ "w1440-dpr1-s1": pin() });
+  const twoCounts = /changed may only be a list of two counts beside a list of two v1\.38 checksums/;
+  assert.throws(() => validate({ "w1440-dpr1-s1": pin({ v138Sha256: a }) }), twoCounts);
+  for (const changed of [[], [1210], [1210, 1211, 1212]]) {
+    assert.throws(() => validate({ "w1440-dpr1-s1": pin({ changed }) }), twoCounts, JSON.stringify(changed));
+  }
+  for (const changed of [[1210, 0], [1210, "1211"], [1210, null]]) {
+    assert.throws(() => validate({ "w1440-dpr1-s1": pin({ changed }) }), /positive whole number/, JSON.stringify(changed));
+  }
+  assert.throws(() => validate({ "w1440-dpr1-s1": { byRunnerClass: { aws: pin({ v138Sha256: a }) } } }), twoCounts);
+});
+
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   const refused = allow => {

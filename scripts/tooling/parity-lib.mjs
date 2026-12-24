@@ -870,7 +870,12 @@ function singlePixelPinProblem(pin, { requireV138Sha = false, allowOrZero = fals
   // The count alone does not pin the kit image (#193 a4.3): kitSha256 is required, changed is an extra pin.
   if (pin.kitSha256 === undefined) return "needs kitSha256";
   if (!/^[0-9a-f]{64}$/.test(pin.kitSha256)) return "kitSha256 must be 64 hex digits";
-  if (pin.changed !== undefined && !(Number.isInteger(pin.changed) && pin.changed > 0)) return "changed must be a positive whole number";
+  const counts = [pin.changed].flat();
+  // A361: the two v1.38 forms may differ from the kit by a different count, so each gets its own.
+  if (Array.isArray(pin.changed) && !(Array.isArray(pin.v138Sha256) && counts.length === 2)) {
+    return "changed may only be a list of two counts beside a list of two v1.38 checksums";
+  }
+  if (pin.changed !== undefined && !counts.every(count => Number.isInteger(count) && count > 0)) return "changed must be a positive whole number";
   if (requireV138Sha && pin.v138Sha256 === undefined) return "needs v138Sha256 (both image shas required on permanent pins)";
   if (Array.isArray(pin.v138Sha256)) {
     const why = allowV138Forms ? v138FormsProblem(pin) : "v138Sha256 must be one checksum here";
@@ -1635,9 +1640,11 @@ function singlePixelPinMatches(pin, capture) {
   const { v138Size, kitSize, v138Sha256, kitSha256, changed, maxChannelDelta } = capture.pixels;
   const noise = pin.maxChannelDelta === undefined ||
     (pin.maxChannelDelta === maxChannelDelta && capture.facts?.valuesEqual === true && capture.facts?.rectsEqual === true);
+  // A361: with two counts, each v1.38 checksum accepts only its own.
+  const count = Array.isArray(pin.changed) ? pin.changed[pin.v138Sha256.indexOf(v138Sha256)] : pin.changed;
   return pin.v138Size === v138Size && pin.kitSize === kitSize &&
     (pin.v138Sha256 === undefined || [pin.v138Sha256].flat().includes(v138Sha256)) &&
-    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || pin.changed === changed) && noise;
+    (pin.kitSha256 === undefined || pin.kitSha256 === kitSha256) && (pin.changed === undefined || count === changed) && noise;
 }
 
 // A pixel entry with profile pins matches only the exact crop sizes, SHA-256s and changed count of that profile. A pin

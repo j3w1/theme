@@ -311,7 +311,8 @@ description is refused otherwise:
   `w1440-dpr1-s1`) to that profile's exact `v138Size` and `kitSize` and the kit crop's `kitSha256`, which every pin
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
-  `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). A pin on
+  `changed` count; either passes, a third fails, and the kit side stays one exact checksum (A255). Beside such a list
+  `changed` may also be a list of two counts in the same order; each checksum then accepts only its own (A361). A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
   checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact
