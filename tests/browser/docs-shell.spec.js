@@ -1212,6 +1212,10 @@ test(
 
     const add = page.getByRole("button", { name: "Add check" });
     await add.click();
+    await add.click();
+    // The last row has none after it, so the row before it takes the focus.
+    await page.getByRole("button", { name: "Remove check 3" }).press("Enter");
+    await expect(page.getByRole("button", { name: "Remove check 2" })).toBeFocused();
     await page.getByRole("button", { name: "Remove check 1" }).press("Enter");
     await expect(page.getByRole("button", { name: "Remove check 2" })).toBeFocused();
     await page.keyboard.press("Enter");
@@ -1232,6 +1236,14 @@ test(
     const selected = queue.getByRole("status").filter({ hasText: /^1 selected item$/ });
     await order.getByRole("checkbox").click();
     await expect(selected).toBeVisible();
+    // The line about the review ends with the next change of the selection.
+    await queue.getByRole("button", { name: "Review selected" }).click();
+    await expect(queue.getByRole("status").filter({ hasText: /^Reviewing R16$/ })).toBeVisible();
+    const other = queue.getByRole("row", { name: /Return labels/ }).getByRole("checkbox");
+    await other.click();
+    await expect(queue.getByRole("status").filter({ hasText: /^2 selected items$/ })).toBeVisible();
+    await other.click();
+    await expect(selected).toBeVisible();
     await queue.getByRole("tab", { name: "Failed" }).click();
     await expect(queue.getByRole("row", { name: /Shelf markers/ })).toHaveCount(0);
     await expect(selected).toBeVisible();
@@ -1246,6 +1258,12 @@ test(
     // The thread's avatar shows the open chat's letters, and speaks its whole name.
     await expect(page.locator(".is-thread").getByRole("img", { name: "Pedidos Arequipa", exact: true }).first()).toHaveText("PA");
     const list = page.getByRole("group", { name: "Chat list", exact: true });
+    // Text typed for one chat does not follow into another.
+    const reply = page.locator(".docs-chat-desktop .is-thread").getByRole("textbox", { name: "Message", exact: true });
+    await reply.fill("hola");
+    await list.getByText("Mei Chen").first().click();
+    await expect(page.getByRole("group", { name: "Mei Chen", exact: true })).toBeVisible();
+    await expect(reply).toHaveValue("");
     await list.getByRole("button", { name: /^Groups/ }).click();
     await expect(list.getByText("Quality checks")).toBeVisible();
     await expect(list.getByText("Mei Chen")).toHaveCount(0);

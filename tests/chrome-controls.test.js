@@ -9,12 +9,12 @@ import { listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 
 const source = (await Promise.all(["site/.vitepress", "packages/ui/src/docs"].map((dir) => listFiles(dir, { filter: (f) => /\.(css|vue|ts|mts)$/.test(f) && !/\/(?:cache|dist)\//.test(f) })))).flat();
 /* Every chrome stylesheet: the .css files and the <style> blocks of the
-   Vue files. */
+   Vue files, and whether the block is scoped. */
 const chrome = [];
 for (const file of source) {
   const text = await readText(file);
-  if (file.endsWith(".css")) chrome.push([file, text]);
-  if (file.endsWith(".vue")) for (const [, css] of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) chrome.push([file, css]);
+  if (file.endsWith(".css")) chrome.push([file, text, false]);
+  if (file.endsWith(".vue")) for (const [, attributes, css] of text.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/g)) chrome.push([file, css, /\bscoped\b/.test(attributes)]);
 }
 
 /* The last compound of a selector targets a button: the element, a class
@@ -126,9 +126,11 @@ test("the guard recognises button selectors", () => {
    reaches into the kit through :deep() or :global(), a .j3- class or a component's data attribute. Free are rules for
    the page's own elements (a .docs- class, an id, or a guard that skips components) and the pure placement of a whole
    component (margin, width, position), and the kit's documented --j3- settings (A475). A class that a template puts on a J3 component names that component's root, and so does "> *". */
-const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?|position|inset(-.+)?|top|right|bottom|left|float|vertical-align)$/;
+const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?)$/;
+// Free on the root of a component only, not on a part inside it.
+const STANDING = /^(position|inset(-.+)?|top|right|bottom|left|float|vertical-align)$/;
 const SETTINGS = new Set(JSON.stringify(await readJson("exports/ui/components.json")).match(/--j3-[\w-]+/g));
-const isFree = (prop) => PLACEMENT.test(prop) || SETTINGS.has(prop);
+const isFree = (prop) => PLACEMENT.test(prop) || STANDING.test(prop) || SETTINGS.has(prop);
 // "position: static" takes the ground from a component that places its own children, so it is named with its value.
 const propsOf = (decls) => decls.map(({ prop, value }) => (prop === "position" && value === "static" ? "position: static" : prop));
 // The second form also takes the page's own .docs-note.
@@ -144,22 +146,24 @@ const compounds = (selector) => {
   }
   return [...parts, selector.slice(start)].map((part) => part.trim()).filter(Boolean);
 };
-/* The docs- classes that a file's templates put on J3 components. */
+/* The classes that a file's templates put on J3 components: the words of class="", the quoted strings of :class="". */
 const kitClasses = (text) => new Set([...text.matchAll(/<J3\w+\b(?:"[^"]*"|[^">])*>/g)]
-  .flatMap(([tag]) => [...tag.matchAll(/\s:?class="([^"]*)"/g)].flatMap(([, value]) => value.match(/docs-[\w-]+/g) ?? [])));
+  .flatMap(([tag]) => [...tag.matchAll(/\s:?class="([^"]*)"/g)].flatMap(([attribute, value]) => (/^\s:/.test(attribute)
+    ? [...value.matchAll(/'([^']*)'/g)].flatMap(([, words]) => words.split(/\s+/)) : value.split(/\s+/)))).filter(Boolean));
+// What :not() and :has() name is not the target itself.
+const bare = (part) => part.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, "");
+const hasRootClass = (part, roots) => [...bare(part).matchAll(/\.([\w-]+)/g)].some(([, name]) => roots.has(name));
 const reachesRoot = (selector, props, { roots = new Set(), scoped = true } = {}) => {
   if (/(?::deep|:global|::v-deep)\(/.test(selector) || props.every(isFree)) return false;
   const parts = compounds(selector);
   const target = parts.at(-1);
   if (GUARD.test(target)) return false;
-  // What :not() and :has() name is not the target itself.
-  const bare = (part) => part.replace(/:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g, "");
-  const onKit = (part) => /\.j3-|\[data-j3-cmp/.test(bare(part)) || [...bare(part).matchAll(/\.([\w-]+)/g)].some(([, name]) => roots.has(name));
+  const onKit = (part) => /\.j3-|\[data-j3-cmp/.test(bare(part)) || hasRootClass(part, roots);
   if (onKit(target) || (parts.length > 1 && target.startsWith("*"))) return true;
   // A stylesheet without scope also reaches the plain elements inside a component.
-  return !scoped && /^[a-z]/.test(target) && parts.slice(0, -1).some(onKit);
+  return !scoped && /^[a-z]/.test(target) && !/\.docs-/.test(bare(target)) && parts.slice(0, -1).some(onKit);
 };
-const reachesKit = (selector, props) => {
+const reachesKit = (selector, props, roots = new Set()) => {
   const deep = selector.match(/(?::deep|:global|::v-deep)\(/);
   let path = selector;
   if (deep) {
@@ -169,10 +173,11 @@ const reachesKit = (selector, props) => {
   } else if (!/\.j3-|\[data-j3-cmp/.test(selector.replace(/:where\(:not\(\[data-j3-cmp\]\)\)/g, "").replace(GUARD, ""))) return false;
   const parts = compounds(path);
   const target = parts.at(-1);
-  if (GUARD.test(target) || PAGE_OWN.test(target)) return false;
+  const root = /\[data-j3-cmp/.test(bare(target)) || hasRootClass(target, roots);
+  if (GUARD.test(target) || (PAGE_OWN.test(target) && !root)) return false;
   // A bare element such as span or label is a part of a component; a component as a whole is named by an attribute or class.
   const whole = (parts.length === 1 && !/^[a-z]/.test(target)) || PAGE_OWN.test(parts.at(-2) ?? "");
-  return !(whole && props.every(isFree));
+  return !(whole && props.every(root ? isFree : (prop) => PLACEMENT.test(prop)));
 };
 const PAGES = "site/.vitepress/theme/pages";
 const KIT_PARTS = {
@@ -233,6 +238,10 @@ const KIT_PARTS = {
   "A475 (html:6656): rose icons beside their names": [
     `${PAGES}/icons.vue: .docs-icon-mark { width: 1em; height: 1em; color: var(--color-v5-rose) }`,
   ],
+  "A371, A475: on a component page the frame of a sample that is a card itself is not drawn a second time (#695)": [
+    `site/.vitepress/theme/docs-chrome.css: .docs-example.docs-example--bare { border: 0 }`,
+    `site/.vitepress/theme/docs-chrome.css: .docs-example--bare > .docs-example-live + div { padding-inline: 0 }`,
+  ],
   "A475 (html:6732-6733): the black and the selected card on Principles": [
     `${PAGES}/principles.vue: .docs-card { border-color: var(--color-v5-line); background: var(--color-v5-canvas) }`,
     `${PAGES}/principles.vue: .docs-card--flat { background: var(--color-v5-selected) }`,
@@ -263,11 +272,11 @@ test("no page style changes a kit part, except the listed ones", async () => {
   const roots = new Map();
   for (const file of source.filter((name) => /^site\/.*\.vue$/.test(name))) roots.set(file, kitClasses(await readText(file)));
   const allRoots = new Set([...roots.values()].flatMap((names) => [...names]));
-  for (const [file, css] of chrome) for (const rule of rulesOf(css)) {
+  for (const [file, css, scoped] of chrome) for (const rule of rulesOf(css)) {
     const decls = rule.nodes.filter((node) => node.type === "decl");
     for (const selector of rule.selectors) {
       const props = propsOf(decls);
-      if (reachesKit(selector.trim(), props) || (file.startsWith("site/") && reachesRoot(selector.trim(), props, { roots: file.endsWith(".vue") ? roots.get(file) : allRoots, scoped: file.endsWith(".vue") }))) found.push(`${file}: ${selector.trim()} { ${decls.map((decl) => `${decl.prop}: ${decl.value}`).join("; ")} }`);
+      if (reachesKit(selector.trim(), props, allRoots) || (file.startsWith("site/") && reachesRoot(selector.trim(), props, { roots: scoped ? roots.get(file) : allRoots, scoped }))) found.push(`${file}: ${selector.trim()} { ${decls.map((decl) => `${decl.prop}: ${decl.value}`).join("; ")} }`);
     }
   }
   assert.deepEqual(found.sort(), Object.values(KIT_PARTS).flat().sort(), "change the component, or list the rule with its ruling");
@@ -289,15 +298,18 @@ test("the kit part guard recognises what reaches into a component", () => {
   ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 
   const roots = kitClasses('<J3Chip v-if="a > b" class="docs-chip x" /><J3Card :class="[\'docs-card\', { \'docs-flat\': flat }]"><p class="docs-own" /></J3Card>');
-  assert.deepEqual([...roots], ["docs-chip", "docs-card", "docs-flat"]);
+  assert.deepEqual([...roots], ["docs-chip", "x", "docs-card", "docs-flat"]);
   for (const [selector, prop, scoped] of [
     [".docs-chip", "color", true], [".x > .docs-chip:not(:hover)", "background", true], [".docs-flat[aria-pressed]", "border", true],
     [".docs-chip", "--j3-no-such-setting", true], [".docs-chip", "--_j3-chip-gap", true], [".docs-chip", propsOf([{ prop: "position", value: "static" }])[0], true],
     [".docs-own > *", "padding", true], [".docs-own.j3-button", "color", true], [".docs-card strong", "color", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), true, selector);
   for (const [selector, prop, scoped] of [
-    [".docs-chip", "margin-top", true], [".docs-chip", "position", true], [".docs-chip", "inset", true], [".docs-chip", "vertical-align", true],
+    [".docs-chip", "margin-top", true], [".docs-card > div.docs-own", "padding", false], [".docs-chip", "position", true], [".docs-chip", "inset", true], [".docs-chip", "vertical-align", true],
     [".docs-chip", "--j3-sidebar-nav-icon-gap", true], [".docs-own", "color", true], [".docs-chip > span", "color", true], [".docs-own:has(.docs-chip)", "gap", true],
     [".docs-card > .docs-own", "color", false], [".docs-own > strong", "color", false],
   ]) assert.equal(reachesRoot(selector, [prop], { roots, scoped }), false, selector);
+  assert.equal(reachesKit(".docs-own :deep(.docs-chip)", ["color"], roots), true);
+  assert.equal(reachesKit(".docs-own :deep(.docs-chip)", ["top"], roots), false);
+  assert.equal(reachesKit(".docs-own :deep(.j3-button-label)", ["top"], roots), true);
 });

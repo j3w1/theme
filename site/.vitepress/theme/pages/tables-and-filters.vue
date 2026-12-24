@@ -53,6 +53,8 @@ async function retry() {
   await nextTick();
   chosenState()?.focus();
 }
+// Another choice ends the wait, so the sample stays on the state that was picked.
+watch(state, (now) => { if (now !== "Loading") clearTimeout(timer); });
 onUnmounted(() => clearTimeout(timer));
 
 const tableCode = `const columns = [{ key: 'label', label: 'Order' }, { key: 'count', label: 'Items', numeric: true }, { key: 'state', label: 'Status' }]
