@@ -26,9 +26,10 @@ export async function expectBusyStatus(page, { selector, word, toggle, boxes }) 
   const status = page.locator(selector);
   await expect(status).toHaveCount(1);
   const first = await status.elementHandle();
+  // In document coordinates: a click may scroll the page.
   const layout = () => page.evaluate(list => list.map(box => {
     const { x, y, width, height } = document.querySelector(box).getBoundingClientRect();
-    return [x, y, width, height];
+    return [x + window.scrollX, y + window.scrollY, width, height];
   }), boxes);
   const before = await layout();
   const reads = async (text, step) => {
