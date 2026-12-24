@@ -2360,6 +2360,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
+| `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2430,6 +2431,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | `"Desk quote"` | Origin of the displayed data. |
 | `ageMinutes` | `number` | No | `3` | Age of the latest quote in minutes. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `pasteLocale` | `string` | No | — | — |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2503,6 +2505,33 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
 | `custom` | — | Fires when the user requests custom. |
+
+## J3PriceChart
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Portfolio value"` | Heading for the content. |
+| `mode` | `"area" \| "candlestick"` | No | `"area"` | Use area for closing values or candlestick for open, high, low and close. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
+| `baseline` | `number` | No | — | Reference level for gains and losses. |
+| `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
+| `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | — | Origin of the displayed data. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `height` | `number` | No | `180` | Height of the visible area in pixels. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:range` | `value: string \| number` | Write the new value to range. |
+| `select` | `point: J3PriceChartSelectPayload` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3Ledger
 
@@ -2732,6 +2761,28 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `zoom` | `src: string` | Emits the image or zoom request. |
 | `error` | — | — |
+
+## J3DocumentViewer
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `docId` | `string` | No | — | Stable id for the page and zoom history. |
+| `title` | `string` | No | `"Document"` | Heading for the content. |
+| `pages` | `readonly J3DocumentViewerPage[]` | No | — | Ordered pages with a heading and selectable text blocks. |
+| `comparePages` | `readonly J3DocumentViewerPage[]` | No | — | Earlier pages shown alongside the current document. |
+| `initialPage` | `number` | No | `1` | Page to show when no position has been saved. |
+| `initialZoom` | `number` | No | `100` | Starting zoom percentage. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `page-change` | `page: number` | Fires when the user requests page change. |
+| `zoom-change` | `zoom: number` | Fires when the user requests zoom change. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## J3ImageViewer
 

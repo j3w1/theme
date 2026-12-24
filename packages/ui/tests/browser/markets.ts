@@ -3,24 +3,31 @@ import UI, {
   J3AssetRow,
   J3FxConverter,
   J3FxRate,
+  J3PriceChart,
   J3Provider,
   J3TimeRange,
   J3Watchlist,
+  usePrivacyMode,
   type J3AssetRowSelectPayload,
+  type J3ChoiceValue,
   type J3FxConvertPayload,
   type J3WatchlistTab,
+  type J3PriceChartSelectPayload,
 } from "../../src/index";
 
 const events = {
   rateRetries: 0,
   converterRetries: 0,
   watchlistRetries: 0,
+  chartRetries: 0,
   converts: [] as J3FxConvertPayload[],
   timeRanges: [] as Array<string | number>,
   customCount: 0,
   assetSelections: [] as J3AssetRowSelectPayload[],
   watchlistSelections: [] as J3AssetRowSelectPayload[],
   watchlistTabs: [] as J3WatchlistTab[],
+  chartSelections: [] as J3PriceChartSelectPayload[],
+  chartRanges: [] as J3ChoiceValue[],
 };
 
 (window as unknown as { marketsEvents?: typeof events }).marketsEvents = events;
@@ -90,6 +97,31 @@ const watchlistItems = [
     sparkline: [8890, 8900, 8915, 8910, 8925, 8940],
     watched: false,
   },
+];
+const chartRange = ref<J3ChoiceValue>("1M");
+
+const { set: setPrivacy } = usePrivacyMode();
+(window as unknown as { setMarketsPrivacy?: (v: boolean) => void }).setMarketsPrivacy = (v: boolean) => {
+  setPrivacy(v);
+};
+
+const chartPoints = [
+  { label: "Nov 15", value: 118200 },
+  { label: "Nov 19", value: 119450 },
+  { label: "Nov 23", value: 117100 },
+  { label: "Nov 27", value: 116400 },
+  { label: "Dec 01", value: 118900 },
+  { label: "Dec 04", value: 121300 },
+  { label: "Dec 07", value: 120600 },
+  { label: "Dec 10", value: 123100 },
+  { label: "Dec 12", value: 124250 },
+  { label: "Dec 14", value: 126480 },
+];
+
+const candlePoints = [
+  { label: "Dec 10", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+  { label: "Dec 11", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+  { label: "Dec 12", open: 7.21, high: 7.28, low: 7.20, close: 7.27 },
 ];
 
 (window as unknown as { bumpFxRate?: (next: number) => void }).bumpFxRate = (next: number) => {
@@ -320,6 +352,75 @@ createApp(() =>
         id: "wl-error",
         error: "Market quotes failed to load.",
         onRetry: () => { events.watchlistRetries += 1; },
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, {
+        id: "pc-live",
+        title: "Treasury net value",
+        currency: "USD",
+        points: chartPoints,
+        baseline: 119000,
+        range: chartRange.value,
+        asOf: "14:02",
+        source: "Desk mark",
+        "onUpdate:range": (v: J3ChoiceValue) => {
+          chartRange.value = v;
+          events.chartRanges.push(v);
+        },
+        onSelect: (pt: J3PriceChartSelectPayload) => { events.chartSelections.push(pt); },
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, {
+        id: "pc-candle",
+        title: "USD / CNY range",
+        mode: "candlestick",
+        currency: "CNY",
+        points: candlePoints,
+        asOf: "14:02",
+        source: "Desk OHLC",
+      }),
+    ]),
+    ...(["area", "candlestick"] as const).map((mode) => h(J3PriceChart, {
+      id: `pc-dates-${mode}`,
+      mode,
+      points: [{ label: "十一月十五日", value: 118200 }, { label: "十二月十四日", value: 126480 }],
+      ranges: [],
+    })),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, {
+        id: "pc-small-moves",
+        title: "USD / CNY small moves",
+        mode: "candlestick",
+        currency: "CNY",
+        points: [
+          { label: "Dec 10", open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+          { label: "Dec 11", open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+        ],
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, {
+        id: "pc-stale",
+        title: "Treasury net value",
+        currency: "USD",
+        points: chartPoints,
+        asOf: "13:15",
+        stale: true,
+      }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, { id: "pc-loading", loading: true }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, { id: "pc-empty", title: "Treasury net value", points: [] }),
+    ]),
+    h("div", { style: "width: 640px; max-width: 100%;" }, [
+      h(J3PriceChart, {
+        id: "pc-error",
+        error: "Series feed unavailable.",
+        onRetry: () => { events.chartRetries += 1; },
       }),
     ]),
   ]),

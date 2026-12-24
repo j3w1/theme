@@ -293,7 +293,7 @@ describe("J3ConfirmDialog (C2-15)", () => {
     for (const states of [["hover"], ["hover", "active"]] as ButtonState[][]) expect(look("danger", states), `${states}`).toEqual(hovered);
     for (const states of [[], ["hover"], ["active"], ["hover", "active"], ["focus-visible"]] as ButtonState[][]) expect(look("busy", states), `busy ${states}`).toEqual(filled);
     // Every other button keeps its own look: a primary confirm, and a danger button in a plain J3Dialog.
-    expect(look("standard").background).toBe("var(--color-action-primary-bg)");
+    expect(look("standard").background).toBe("var(--color-v5-primary)");
     expect(look("plain")).toEqual({ color: v5("danger"), background: v5("canvas"), borderColor: v5("active") });
     expect(look("plain", ["hover"])).toEqual({ color: v5("danger"), background: v5("hover"), borderColor: v5("active") });
   });
