@@ -271,12 +271,16 @@ function firstLeaf(items, id) {
   return undefined;
 }
 
+/** The page's own title. Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes". */
+const shownTitle = (route) => (["components", "app-themes"].includes(route.id) ? "Overview" : route.title);
+
 /**
  * Build J3Breadcrumbs items (ancestors with href + current page as plain label).
  * Home's trail is its own title, as in v1.38.
  */
 export function buildBreadcrumbs(route, detailed) {
   if (!route) return [];
+  const title = shownTitle(route);
   if (route.id === "home") return [{ label: route.title }];
   const byId = new Map(detailed.orderedRoutes.map((entry) => [entry.id, entry]));
   const crumbs = [];
@@ -307,14 +311,14 @@ export function buildBreadcrumbs(route, detailed) {
   // A group links to its own first page, as v1.38's trail() does.
   const group = buildSidebarGroups(detailed).find(({ items }) => firstLeaf(items, route.id));
   const first = group && firstLeaf(group.items);
-  if (group && group.label !== route.title && byId.has(first?.id)) crumbs.push({ label: group.label, href: byId.get(first.id).fullPath });
+  if (group && group.label !== title && byId.has(first?.id)) crumbs.push({ label: group.label, href: byId.get(first.id).fullPath });
   // A nested branch links to its first page, which leaves the branch out of its own trail.
   const branch = group?.items.find((item) => item.items && firstLeaf(item.items, route.id));
   const lead = branch && firstLeaf(branch.items);
   if (branch && lead.id !== route.id) {
     crumbs.push({ label: branch.label, href: byId.get(group.label === "Components" ? "components" : lead.id).fullPath });
   }
-  crumbs.push({ label: route.title });
+  crumbs.push({ label: title });
   return crumbs;
 }
 
@@ -582,8 +586,7 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
   return {
     routeId: route.id,
     kind: route.kind,
-    // Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes".
-    title: ["components", "app-themes"].includes(route.id) ? "Overview" : route.title,
+    title: shownTitle(route),
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),

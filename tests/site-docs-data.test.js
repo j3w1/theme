@@ -9,6 +9,7 @@ import {
   buildApiTableRows,
   buildBreadcrumbs,
   buildComponentMetaDescription,
+  buildPageChromeModel,
   buildPagerNeighbors,
   buildReadingOrder,
   buildSearchItems,
@@ -162,6 +163,9 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   assert.deepEqual(trail("checklist"), ["Foundations", "Checklist"]);
   assert.deepEqual(trail("contrast"), ["Foundations", "Accessibility", "Contrast"]);
   assert.equal(crumbs("contrast")[1].href, detailed.orderedRoutes.find((r) => r.id === "checklist").fullPath);
+  assert.deepEqual(trail("components"), ["Components", "Overview"]);
+  assert.deepEqual(trail("app-themes"), ["App themes", "Overview"]);
+  for (const route of detailed.orderedRoutes) assert.equal(trail(route.id).at(-1), buildPageChromeModel(route, detailed).title, route.id);
   assert.deepEqual(trail("finance-patterns"), ["Components", "Finance", "Finance patterns"]);
 
   const btnPager = buildPagerNeighbors(btn, detailed, order);
