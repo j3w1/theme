@@ -142,10 +142,11 @@ test.describe("cards on links, with touch", () => {
       const own = `${origin}components/j3hovercard/`;
       await page.goto(own, { waitUntil: "networkidle" });
       const sample = page.getByRole("dialog", { name: "Token accent" });
-      for (const section of ["#examples", "#states"]) {
+      for (const section of ["#example", "#examples", "#states"]) {
         await page.locator(section).getByRole("link", { name: "--accent" }).tap();
         await expect(sample, section).toBeVisible();
         await expect(page).toHaveURL(own);
+        await expect.poll(() => sample.evaluate((card) => card.contains(document.activeElement)), section).toBe(true);
         await page.keyboard.press("Escape");
         await expect(sample, section).toHaveCount(0);
       }
