@@ -71,7 +71,7 @@ const CSS_NAMED_COLOURS = new Set([
 
 const BANNED_TEXT_RULES = Object.freeze([
   { rule: "stale-version-4.0.0", pattern: /\bv?4\.0\.0\b/gi, label: "4.0.0 version mention" },
-  { rule: "decision-number", pattern: /\bD-\d{3}\b/g, label: "internal decision number (D-###)" },
+  { rule: "decision-number", pattern: /\bD-\d{3}\b|\bdecisions? \d+\b/gi, label: "internal decision number (D-###)" },
   { rule: "internal-mockup-version", pattern: /\bv1\.\d+\b/gi, label: "internal mockup version (v1.##)" },
   { rule: "internal-work-label", pattern: /\bC\d-\d{2}\b/g, label: "internal work-item label (C#-##)" },
   { rule: "new-badge-marker", pattern: /\[NEW\]/gi, label: "[NEW] badge marker" },
