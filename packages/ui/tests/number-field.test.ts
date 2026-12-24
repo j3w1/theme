@@ -167,8 +167,10 @@ it("J3NumberField alone: role spinbutton with its range, its label, its error, a
   expect(wrapper.get("label").attributes("for")).toBe(id);
   expect(input.attributes()).toMatchObject({
     type: "text", inputmode: "numeric", enterkeyhint: "done", role: "spinbutton", "aria-valuemin": "1", "aria-valuemax": "20",
-    "aria-valuenow": "10", name: "workers", "aria-invalid": "true",
+    "aria-valuenow": "10", "aria-invalid": "true",
   });
+  expect(input.attributes("name")).toBeUndefined();
+  expect(wrapper.get("input[type=hidden]").attributes("name")).toBe("workers");
   expect(input.attributes("aria-valuetext")).toBeUndefined();
   expect(input.attributes("required")).toBeDefined();
   expect(input.attributes("aria-describedby")).toBe(`${id}-error extra`);

@@ -410,7 +410,7 @@ test("J3NumberField native submission blocks invalid drafts until corrected", ve
 }), async ({ page }) => {
   const root = await fixture(page);
   const form = root.locator("form");
-  const input = form.locator("input");
+  const input = form.locator("input.j3-number-field-input");
   await input.fill("11");
   await input.press("Enter");
   await expect(input).toHaveValue("11");
@@ -435,7 +435,7 @@ test("J3NumberField updates native validity before a synchronous submit in the v
   const root = await fixture(page);
   const form = root.locator("form");
   await form.evaluate(el => { el.dataset.submitOnValidity = ""; });
-  const input = form.locator("input");
+  const input = form.locator("input.j3-number-field-input");
   await input.fill("11");
   expect(await form.locator("output").textContent()).toBe("");
   await expect(form.getByRole("alert")).toBeVisible();
@@ -451,7 +451,7 @@ test("J3NumberField submits the stepped value when a key corrects an invalid dra
   const root = await fixture(page);
   const form = root.locator("form");
   await form.evaluate(el => { el.dataset.submitOnValidity = ""; });
-  const input = form.locator("input");
+  const input = form.locator("input.j3-number-field-input");
   await input.fill("11");
   await expect(form.getByRole("alert")).toBeVisible();
   await input.press("ArrowUp");
@@ -466,7 +466,7 @@ test("J3NumberField submits the updated model when parent changes max and modelV
 }), async ({ page }) => {
   const root = await fixture(page);
   const form = root.locator("form");
-  const input = form.locator("input");
+  const input = form.locator("input.j3-number-field-input");
   await root.locator("#form-bind-model").click();
   await expect(input).toHaveValue("2");
   await form.evaluate(el => { el.dataset.submitOnValidity = ""; });
@@ -485,7 +485,7 @@ test("J3NumberField keeps native validity synchronized across onInput, onUpdate:
 }), async ({ page }) => {
   const root = await fixture(page);
   const form = root.locator("form");
-  const input = form.locator("input");
+  const input = form.locator("input.j3-number-field-input");
   await root.locator("#form-bind-model").click();
   await expect(input).toHaveValue("2");
 
