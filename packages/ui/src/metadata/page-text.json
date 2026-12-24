@@ -1217,7 +1217,7 @@
       "name": "J3Code",
       "group": "Developer tools > Code",
       "purpose": "Present a readable, copyable source example in the Ember palette.",
-      "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
+      "usage": "Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.",
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
         "do": [
@@ -5491,8 +5491,7 @@
         "j3terminal",
         "j3logviewer",
         "j3jsonviewer",
-        "j3diagnostics",
-        "components"
+        "j3diagnostics"
       ],
       "change": null,
       "a11y": {

@@ -18407,7 +18407,7 @@ p {
 
 ## Usage
 
-Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
+Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.
 
 ### Do and don't
 
@@ -19766,4 +19766,3 @@ Import from `@j3w1/ui`.
 - [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
-- [Components](https://j3w1.github.io/theme/components/)
