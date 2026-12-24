@@ -4,6 +4,7 @@ import type {
   J3CashFlowPeriod,
   J3LedgerItem,
   J3PnLDay,
+  J3QuickActionItem,
   J3ReconcileRecord,
   J3StatListItem,
 } from "@j3w1/ui";
@@ -137,4 +138,11 @@ export const dailyCandles = [
   { label: "Fri", open: 7.2616, high: 7.2681, low: 7.2523, close: 7.2564 },
   { label: "Mon 8", open: 7.2564, high: 7.2603, low: 7.2482, close: 7.2519 },
   { label: "Tue 9", open: 7.2519, high: 7.2584, low: 7.2498, close: 7.2572 },
+];
+
+/* J3QuickActions draws its own finance icons, such as "add" and "request". */
+export const quickActions: readonly J3QuickActionItem[] = [
+  { id: "add", label: "Add", icon: "add", tone: "in" },
+  { id: "send", label: "Send", icon: "send", tone: "out" },
+  { id: "request", label: "Request", icon: "request", tone: "in" },
 ];
