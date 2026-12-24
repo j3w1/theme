@@ -116,6 +116,46 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     expect([...new Set(colours.slice(start, start + word.length))]).toEqual([`var(--j3-code-${role})`]);
   });
 
+  const cssRoles = async (source: string) => {
+    const { html } = await highlightCode(source, "css");
+    const lines = parseShikiHtmlLines(html, source.split("\n"))!;
+    expect(lines.map((line) => line.map(({ text }) => text).join(""))).toEqual(source.split("\n"));
+    return lines.map((line) => line.flatMap(({ text, color }) => Array.from(text, (char) => ({ char, color }))));
+  };
+
+  it.each([
+    ["one line", "color: red;"],
+    ["several lines", 'font-family: "Hack Nerd Font",\n  monospace;\nline-height: 1.5;'],
+    ["var()", "color: var(--heading);"],
+    ["a comment first", "/* Label */\ncolor: red;"],
+  ])("colours CSS declarations without a rule as inside one: %s (A422)", async (_, source) => {
+    const bare = await cssRoles(source);
+    const inRule = (await cssRoles(`a{\n${source}\n}`)).slice(1, -1);
+    expect(bare).toEqual(inRule);
+    const line = bare.find((chars) => /^[a-z]/.test(chars[0]?.char ?? ""))!;
+    expect(line[0].color).toBe("var(--j3-code-token-property)");
+  });
+
+  it.each([
+    ["a rule", ".batch-count { color: red; }", false],
+    ["@import", '@import "a.css";', false],
+    ["a selector alone", "a::before", false],
+    ["a declaration", "color: red;", true],
+  ])("starts the CSS grammar inside a rule only for bare declarations: %s (A422)", async (_, source, inside) => {
+    let context: string | undefined;
+    await highlightCode(source, "css", {
+      loadShiki: async () => ({
+        createHighlighter: async () => ({
+          codeToHtml: (code, options) => {
+            context = options.grammarContextCode;
+            return `<pre>${code}</pre>`;
+          },
+        }),
+      }),
+    });
+    expect(context).toBe(inside ? "a{" : undefined);
+  });
+
   it("highlights supported languages with Shiki when installed", async () => {
     expect(await isShikiAvailable()).toBe(true);
     const result = await highlightCode("const count: number = 1;", "ts");

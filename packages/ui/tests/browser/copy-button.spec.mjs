@@ -216,3 +216,36 @@ test("Tab, Enter and Space copy the exact text and leave the button focused", ve
     await page.keyboard.press("Tab");
   }
 });
+
+test("beside other controls the copy button takes the row's colours and keeps those of its result", verification({
+  component: "j3copybutton", category: "appearance", variants,
+  states: ["rest", "hover", "focus-visible", "copied", "error"],
+  note: "Chromium: next to a J3Button, in a plain flex box and in a J3Cluster, the icon rests in rose, is bright under the pointer and heading on keyboard focus (v1.38 in-action-row and .j3-copy rules); the check stays green and the cross stays danger; alone the icon keeps heading. Not Firefox or WebKit.",
+}), async ({ page }) => {
+  await fixture(page, "row");
+  const button = id => page.locator(`#${id} button`);
+  for (const id of ["beside", "row-rest"]) {
+    await expect(button(id)).toHaveAttribute("data-j3-in-row", "");
+    await expect(button(id)).toHaveCSS("color", rose);
+    await expect(button(id).locator("svg")).toHaveCSS("color", rose);
+    await button(id).hover();
+    await expect(button(id).locator("svg")).toHaveCSS("color", bright);
+    await page.mouse.move(0, 0);
+    await expect(button(id).locator("svg")).toHaveCSS("color", rose);
+  }
+  await page.locator("section#copies button").first().focus();
+  await page.keyboard.press("Tab");
+  await expect(button("beside")).toBeFocused();
+  await expect(button("beside").locator("svg")).toHaveCSS("color", heading);
+  await expect(button("row-label").locator("svg")).toHaveCSS("color", rose);
+  for (const [id, ink] of [["row-copied", green], ["row-error", danger], ["row-label-copied", green]]) {
+    await expect(button(id)).toHaveAttribute("data-j3-in-row", "");
+    await expect(button(id).locator("svg"), id).toHaveCSS("color", ink);
+    await button(id).hover();
+    await expect(button(id).locator("svg"), `${id} under the pointer`).toHaveCSS("color", ink);
+    await page.mouse.move(0, 0);
+  }
+  await expect(button("row-label-copied").locator(".j3-copy-button-label")).toHaveCSS("color", green);
+  await expect(button("alone")).not.toHaveAttribute("data-j3-in-row");
+  await expect(button("alone").locator("svg")).toHaveCSS("color", heading);
+});

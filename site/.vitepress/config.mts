@@ -1,11 +1,12 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfigWithTheme, type HeadConfig } from "vitepress";
+import type { J3DocsThemeConfig } from "@j3w1/ui/docs/vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
 import { emitFontLicences } from "../lib/font-licences.mjs";
 import { ICON_LINKS } from "../lib/mark.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
-import { buildSearchItems, buildSidebarGroups } from "../lib/docs-data.mjs";
+import { buildSearchItems, buildSidebarGroups, buildVersions } from "../lib/docs-data.mjs";
 import { SITE_BASE, TOP_TABS } from "../lib/routes.mjs";
 import { buildHeadForPage, emitSeoArtifacts } from "../lib/seo.mjs";
 
@@ -15,11 +16,8 @@ interface SiteRouteIndex {
   legacyComponents: Readonly<Record<string, string>>;
 }
 
-interface SiteThemeConfig {
-  tabs: ReadonlyArray<{ label: string; id: string; path: string }>;
+interface SiteThemeConfig extends J3DocsThemeConfig {
   routeIndex: SiteRouteIndex;
-  sidebarGroups: ReturnType<typeof buildSidebarGroups>;
-  searchItems: ReturnType<typeof buildSearchItems>;
 }
 
 const siteDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -45,6 +43,9 @@ export default defineConfigWithTheme<SiteThemeConfig>({
     ...ICON_LINKS.map(({ href, ...link }): [string, Record<string, string>] => ["link", { ...link, href: `${SITE_BASE}${href}` }]),
   ],
   themeConfig: {
+    brand: { name: "j3w1 / theme", icon: "j3w1" },
+    repository: "https://github.com/j3w1/theme",
+    versions: buildVersions(detailed),
     tabs: TOP_TABS,
     routeIndex,
     sidebarGroups: buildSidebarGroups(detailed),
