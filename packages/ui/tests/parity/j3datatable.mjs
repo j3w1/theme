@@ -28,9 +28,8 @@ const rows = [
 ];
 
 // The page's main example (Usage.vue:439) has the inline filter row (A434): a text filter, a select and a column without
-// one. Its table is captured without the toolbar and the pager. v1.38 starts with "tab" typed in, so the empty text
-// filter is reached by pressing its clear button.
-const filterTable = "#example .j3-data-table > .j3-table-wrap";
+// one. v1.38 starts with "tab" typed in, so the empty text filter is reached by pressing its clear button.
+const filterTable = "#example .j3-data-table";
 const filterProps = {
   stack: false,
   label: "Component states",
@@ -65,7 +64,7 @@ export default {
   route: "/components/j3datatable/",
   v138: { hash: "j3datatable" },
   kit: {
-    fixture: "/tests/browser/parity.ts",
+    fixture: "/tests/browser/parity-table.ts",
     component: "J3DataTable",
     props: {
       id: "parity-data-table",
@@ -78,6 +77,7 @@ export default {
   },
   parts: {
     root: ":scope",
+    switchTrack: 'button[role="switch"] > span:first-child',
     table: "table",
     orderHeader: "table thead > tr:first-child > th:first-child",
     firstRow: "table tbody:first-of-type > tr:first-child",
@@ -89,13 +89,12 @@ export default {
       drive: "rest",
       v138,
       kit,
-      parts: { switchTrack: 'button[role="switch"] > span:first-child' },
     },
     "filters-typed": {
       inventory: "Inline filter row, text typed in (A434)",
       drive: "rest",
       v138: filterTable,
-      kit: `${kit} > .j3-table-wrap`,
+      kit,
       parts: { ...FILTER_PARTS, clearFilter: "table thead > tr:nth-child(2) :is(.input-box > .btn, .j3-text-field-clear)" },
       props: { ...filterProps, filters: { id: "tab", group: "" } },
     },
@@ -104,7 +103,7 @@ export default {
       drive: "rest",
       v138: filterTable,
       v138Open: { trigger: "#example .j3-filters .input-box > .btn.icon-only", whenHidden: false },
-      kit: `${kit} > .j3-table-wrap`,
+      kit,
       parts: FILTER_PARTS,
       props: { ...filterProps, filters: { id: "", group: "" } },
     },
