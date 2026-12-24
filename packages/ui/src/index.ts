@@ -16,6 +16,7 @@ import J3Thumbnail from "./components/J3Thumbnail.vue";
 import J3Tooltip from "./components/J3Tooltip.vue";
 import J3Popover from "./components/J3Popover.vue";
 import { vJ3Scroll } from "./scroll";
+import { vJ3Tooltip } from "./tooltip";
 // C1 components: imports (C1 coordinator).
 import J3Field, { type J3FieldControl, type J3FieldProps } from "./components/J3Field.vue";
 import J3Fieldset, { type J3FieldsetProps } from "./components/J3Fieldset.vue";
@@ -707,6 +708,12 @@ export type { J3GridProps } from "./components/J3Grid.vue";
 export type { J3LayoutAlign, J3LayoutJustify } from "./metadata/layout";
 export { DEFAULT_J3_CONFIG, J3_CONFIG_KEY, useJ3Config, useSelectable, vJ3Selectable } from "./config";
 export { vJ3Scroll } from "./scroll";
+export { vJ3Tooltip, type J3TooltipValue } from "./tooltip";
+export {
+  useBreakpoint, useClipboard, useConfirm, useHotkeys, useScrollArea, useToast, useTokens,
+  type J3Clipboard, type J3ClipboardOptions, type J3Confirm, type J3ConfirmOptions, type J3Hotkey, type J3Hotkeys,
+  type J3ScrollPosition, type J3ToastItem, type J3ToastOptions, type J3ToastQueue, type J3Tokens,
+} from "./composables";
 export type { J3Config, J3Motion, J3Selectable, ResolvedJ3Config } from "./config";
 
 export const VERSION = "5.0.0-alpha.0";
@@ -1006,6 +1013,7 @@ export function install(app: App, options?: J3Config): void {
   installAppMarksStore(app);
   app.directive?.("j3-selectable", vJ3Selectable);
   app.directive?.("j3-scroll", vJ3Scroll);
+  app.directive?.("j3-tooltip", vJ3Tooltip);
   if (options) {
     app.provide(J3_CONFIG_KEY, computed(() => resolveConfig(DEFAULT_J3_CONFIG, options)));
     app.provide(selectionKey, computed(() => options.selectable));
@@ -1023,6 +1031,7 @@ declare module "vue" {
   export interface GlobalDirectives {
     vJ3Selectable: typeof vJ3Selectable;
     vJ3Scroll: typeof vJ3Scroll;
+    vJ3Tooltip: typeof vJ3Tooltip;
   }
   export interface GlobalComponents {
     J3Button: typeof J3Button;

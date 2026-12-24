@@ -53,8 +53,9 @@ colour alone. Each component page lists its keyboard and ARIA rows.
 
 **Rule:** The kit uses current Vue patterns: `defineModel` for v-model; generic typed components where the
 value type varies (`J3Select<T>`, `J3DataTable<Row>`); scoped slots; provide/inject for J3Provider;
-composables `useSelectable`, `useJ3Config` and `usePrivacyMode`; directives `v-j3-selectable` and
-`v-j3-scroll`; the browser's top layer for overlays; optional engines loaded on demand; J3ErrorState as an
+composables `useToast`, `useConfirm`, `useClipboard`, `useHotkeys`, `useScrollArea`, `useSelectable`,
+`useBreakpoint`, `useTokens`, `useJ3Config` and `usePrivacyMode`; directives `v-j3-tooltip`,
+`v-j3-selectable` and `v-j3-scroll`; the browser's top layer for overlays; optional engines loaded on demand; J3ErrorState as an
 error boundary (`onErrorCaptured`); `useId` for stable ids; exposed methods through `defineExpose` (such as
 `focus()` and `open()`). Links, tabs, sidebar items and breadcrumbs accept a vue-router `to`, without the kit
 importing vue-router. Docs examples are typed and generic where the component is.
@@ -63,7 +64,7 @@ importing vue-router. Docs examples are typed and generic where the component is
 
 **Do / Don't:** Do type the slot props. Don't require a global event bus.
 
-**Check:** `vue-tsc` in the `check` job, `tests/ui-api.test.js`.
+**Check:** `vue-tsc` in the `check` job, `tests/ui-api.test.js`, `ui/composables.test.ts`.
 
 ## component.selectable
 
@@ -92,11 +93,12 @@ like a kit component but has no marker is a defect.
 ## component.behaviours
 
 **Rule:** Kit behaviours that apps rely on: J3Provider sets `selectable`, motion, locale (which also sets the
-time zone for times) and icons for its subtree. J3ConfirmDialog asks before a destructive action and names it.
+time zone for times) and icons for its subtree. J3ConfirmDialog asks before a destructive action and names it;
+`await confirm({ title, danger })` from `useConfirm` opens it and resolves true or false.
 Long lists render only what is near the view: J3VirtualList for rows of one height; J3MessageList above 200
 messages, with measured heights; J3DataTable above 200 rows without pages, keeping its real table; J3LogViewer
-for its lines. J3Splitter has a keyboard handle. J3ShortcutsDialog lists the shortcuts it is given; the
-viewers open theirs on "?". J3RelativeTime shows "Now", "3 min ago", "4 hr ago", then "Wed 19:02" under six
+for its lines. J3Splitter has a keyboard handle. J3ShortcutsDialog lists the shortcuts it is given: those
+registered with `useHotkeys`, whose list opens on "?", or a viewer's own, which the viewer opens on "?". J3RelativeTime shows "Now", "3 min ago", "4 hr ago", then "Wed 19:02" under six
 days and "Nov 3" after that, and the full short date and time on hover, in the provider's locale and time
 zone. J3InlineEdit saves on Enter and cancels on Escape. J3JsonViewer copies a path or a value. J3LogViewer
 has levels, a filter, follow-tail and virtual scroll. J3Prose renders its slot, or a Markdown string through
@@ -104,8 +106,8 @@ has levels, a filter, follow-tail and virtual scroll. J3Prose renders its slot, 
 
 **Why:** these behaviours are the reason the components exist.
 
-**Do / Don't:** Do use J3ConfirmDialog instead of a hand-made dialog. Don't pass HTML to J3Prose and expect it
+**Do / Don't:** Do use `useConfirm` instead of a hand-made dialog. Don't pass HTML to J3Prose and expect it
 to render.
 
 **Check:** `browser/virtual-list.spec.mjs`, `browser/inline-edit.spec.mjs`, `browser/runtime-tools.spec.mjs`,
-`browser/shortcuts-dialog.spec.mjs`, `ui/markdown.test.ts`.
+`browser/shortcuts-dialog.spec.mjs`, `browser/composables.spec.mjs`, `ui/markdown.test.ts`.
