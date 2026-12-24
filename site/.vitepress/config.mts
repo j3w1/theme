@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfigWithTheme } from "vitepress";
+import { defineConfigWithTheme, type HeadConfig } from "vitepress";
 import { agentFilesTransformHead, emitAgentFiles } from "../lib/agent-files.mjs";
 import { buildRedirectContext, writeRedirectPages } from "../lib/redirects.mjs";
 import { buildSearchItems, buildSidebarGroups } from "../lib/docs-data.mjs";
@@ -58,7 +58,11 @@ export default defineConfigWithTheme<SiteThemeConfig>({
       agentFilesTransformHead(context),
       buildHeadForPage(context),
     ]);
-    return [...agentHead, ...seoHead];
+    // Every page draws its first text in these two faces; loading them with the page keeps the text from jumping.
+    const fontHead: HeadConfig[] = context.assets
+      .filter((file) => /\/HackNerdFont-(?:Regular|Bold)\.[^/]*woff2$/.test(file))
+      .map((href) => ["link", { rel: "preload", as: "font", type: "font/woff2", href, crossorigin: "" }]);
+    return [...fontHead, ...agentHead, ...seoHead];
   },
   async buildEnd(siteConfig) {
     await writeRedirectPages(siteConfig.outDir);

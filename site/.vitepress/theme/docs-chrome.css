@@ -556,3 +556,73 @@ body {
     display: none;
   }
 }
+
+/* Paper (ruling A322): the whole article, dark on white, without the site around it. The screen stays dark only. */
+@media print {
+  html,
+  .docs-app {
+    color-scheme: light;
+    background: Canvas;
+  }
+
+  html,
+  body,
+  .docs-app,
+  .docs-article,
+  .docs-article > [role="region"] {
+    height: auto;
+    overflow: visible;
+  }
+
+  .docs-app,
+  .docs-shell {
+    display: block;
+  }
+
+  .docs-bar,
+  .docs-side,
+  .docs-outline,
+  .docs-contents-menu,
+  .docs-footer {
+    display: none;
+  }
+
+  .docs-main-wrap {
+    padding: 0;
+  }
+
+  .docs-main {
+    max-width: none;
+  }
+
+  .docs-app *,
+  .docs-app *::before,
+  .docs-app *::after {
+    color: CanvasText !important;
+    background-color: transparent !important;
+    transition: none !important;
+  }
+
+  .docs-app svg text {
+    fill: CanvasText !important;
+  }
+
+  .docs-prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+  }
+
+  /* Paper cannot unfold or scroll long code. */
+  .docs-prose pre {
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  .docs-main :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+
+  .docs-prose #related {
+    break-inside: avoid;
+  }
+}

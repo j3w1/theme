@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { createRequire } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { test, expect } from "./evidence-fixture.mjs";
 import { verification } from "./verification.mjs";
@@ -484,7 +486,148 @@ test.describe("without JavaScript", () => {
       await expect(page.locator(".docs-contents-menu")).toBeHidden();
     },
   );
+
+  test(
+    "a guide page and a component page can be read",
+    scope(["default"], "Title, text and tables with JavaScript disabled at 1440 px."),
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      for (const [route, title, text] of [
+        ["introduction/", "Introduction", "#principles"],
+        ["components/j3button/", "J3Button", "#usage"],
+      ]) {
+        await page.goto(`${origin}${route}`);
+        await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
+        await expect(page.locator(".docs-lead")).toBeVisible();
+        await expect(page.locator(`${text} h2`)).toBeVisible();
+        const table = page.locator(".docs-prose table").first();
+        await table.scrollIntoViewIfNeeded();
+        await expect(table).toBeVisible();
+        for (const cell of await table.locator("tbody tr").first().locator("th, td").all()) await expect(cell).toBeVisible();
+      }
+    },
+  );
 });
+
+/** The focused element: which part of the frame it is in, its name, and whether it draws a solid 1 px ring. */
+const focused = (page) =>
+  page.evaluate(() => {
+    const el = document.activeElement;
+    const { outlineStyle, outlineWidth } = getComputedStyle(el);
+    const part = [".docs-search", ".docs-settings-toggle", ".docs-side", ".docs-outline", ".docs-nav-toggle", ".docs-contents-menu"]
+      .find((selector) => el.closest(selector));
+    return { part, name: (el.getAttribute("aria-label") ?? el.textContent).trim(), ring: `${outlineStyle} ${outlineWidth}` };
+  });
+/** Presses Tab until the focus is in `part`, on `name` when given; every stop on the way must show its ring. */
+const tabTo = async (page, part, name) => {
+  for (let presses = 0; presses < 60; presses += 1) {
+    await page.keyboard.press("Tab");
+    const stop = await focused(page);
+    expect(stop.ring, `${stop.part ?? "page"}: ${stop.name}`).toBe("solid 1px");
+    if (stop.part === part && (!name || stop.name === name)) return;
+  }
+  throw new Error(`60 Tab presses did not reach ${name ?? part}`);
+};
+
+test(
+  "the keyboard alone reaches and works the skip link, search, Settings, sidebar and Contents",
+  scope(["focus-visible"], "Tab from the top of a guide page at 1440 px, with the ring checked at each stop. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    await page.keyboard.press("Tab");
+    expect(await focused(page)).toMatchObject({ name: "Skip to content", ring: "solid 1px" });
+
+    await tabTo(page, ".docs-search");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("dialog[open]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(page.locator(".docs-search button")).toBeFocused();
+
+    await tabTo(page, ".docs-settings-toggle");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("switch", { name: "Motion" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("switch", { name: "Motion" })).toBeHidden();
+    await expect(page.locator(".docs-settings-toggle")).toBeFocused();
+
+    await tabTo(page, ".docs-side", "Introduction");
+    await page.keyboard.press("Enter");
+    await arrived(page, /introduction\/$/, "Introduction");
+
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main")).toBeFocused();
+    await tabTo(page, ".docs-outline", "Made for people and agents");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/principles\/#people-and-agents$/);
+  },
+);
+
+test(
+  "on a phone the keyboard opens the drawer, which takes the focus and gives it back",
+  scope(["focus-visible", "expanded"], "Drawer and Contents menu by keyboard at 412 px. No screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    await tabTo(page, ".docs-nav-toggle");
+    await page.keyboard.press("Enter");
+    const drawer = page.locator("dialog[open]");
+    await expect(drawer).toBeVisible();
+    await expect.poll(() => drawer.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+    await expect(page.locator(".docs-nav-toggle")).toBeFocused();
+
+    await tabTo(page, ".docs-contents-menu");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem").first()).toBeFocused();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/principles\/#[a-z-]+$/);
+  },
+);
+
+test(
+  "a long page prints in full, dark on white, without the frame around it",
+  verification({
+    component: "page",
+    category: "print",
+    states: ["default"],
+    variants: ["docs-shell"],
+    note: "The J3Link page as an A4 PDF, read back sheet by sheet with PDF.js.",
+  }),
+  async ({ page }) => {
+    await page.goto(`${origin}components/j3link/`, { waitUntil: "networkidle" });
+    await page.emulateMedia({ media: "print" });
+    for (const part of [".docs-bar", ".docs-side", ".docs-outline"]) await expect(page.locator(part)).toBeHidden();
+    const colours = await page.locator(".docs-main").evaluate((main) => {
+      const shown = [...main.querySelectorAll("*")].filter((el) => el.checkVisibility() && el.textContent.trim());
+      return [...new Set(shown.map((el) => getComputedStyle(el).color))];
+    });
+    expect(colours).toEqual(["rgb(0, 0, 0)"]);
+    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+
+    const fromKit = createRequire(path.join(repoRoot, "packages/ui/package.json"));
+    const { getDocument } = await import(pathToFileURL(fromKit.resolve("pdfjs-dist/legacy/build/pdf.mjs")).href);
+    const pdf = await getDocument({ data: new Uint8Array(await page.pdf({ format: "A4" })) }).promise;
+    const sheets = [];
+    for (let number = 1; number <= pdf.numPages; number += 1) {
+      const { items } = await (await pdf.getPage(number)).getTextContent();
+      sheets.push(items.map((item) => item.str).join("").replace(/\s+/g, ""));
+    }
+    await pdf.destroy();
+    expect(sheets.length).toBeGreaterThan(1);
+    expect(sheets[0]).toContain("J3Link");
+    expect(sheets.at(-1)).toContain("Related");
+    const all = sheets.join("");
+    for (const heading of ["Usage", "States", "Accessibility", "API"]) expect(all).toContain(heading);
+    expect(all).toContain("(https://github.com/j3w1/theme/releases)");
+    expect(all).not.toContain("Reportanissue");
+  },
+);
 
 test(
   "phones browse the docs in a drawer and jump through the Contents menu",
