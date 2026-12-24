@@ -222,6 +222,10 @@ createApp({
         ...[["wide", "480px", "ltr"], ["narrow", "280px", "ltr"], ["tight", "200px", "ltr"], ["rtl", "480px", "rtl"]].map(([column, width, dir]) =>
           h("div", { style: `width: ${width}; max-width: 100%`, dir }, [40, 160, 320].flatMap((size) => ["sending", "sent"].map((state) =>
             h(J3MessageBubble, { id: `mb-${column}-${size}-${state}`, images: [pictures[size]], alt: "Label", own: true, state: state as "sending" | "sent", time: "09:17" }))))),
+        h("div", { style: "width: 200px; max-width: 100%" }, [
+          h(J3MessageBubble, { id: "mb-tight-failed", images: [pictures[160]], alt: "Label", own: true, state: "failed", time: "09:17", error: "Offline" }),
+          h(J3MessageBubble, { id: "mb-tight-edited", images: [pictures[160]], alt: "Label", own: true, state: "edited", time: "09:17" }),
+        ]),
         h("div", { style: "width: 480px; max-width: 100%" }, [true, false].map((own) =>
           h(J3MessageBubble, { id: own ? "mb-forward-own" : "mb-forward-other", images: [smallPicture], alt: "Label", own, forward: true, state: "sent", time: "09:17" }))),
       ]);

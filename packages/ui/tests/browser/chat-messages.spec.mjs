@@ -81,14 +81,48 @@ async function expectSteadyPictures(page, root) {
   }
 }
 
+// Only "Sending" may drop its word (A414): a failed or edited picture shows every word, and Retry, at every text size.
+async function expectWholeWords(root, page) {
+  for (const scale of [80, 100, 115, 130, 200]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
+    for (const [id, words] of [["mb-tight-failed", ["09:17", "Failed"]], ["mb-tight-edited", ["edited", "09:17"]]]) {
+      const shown = await root.locator(`#${id} .j3-message-bubble-card`).evaluate((card) => {
+        const box = card.getBoundingClientRect();
+        const walk = document.createTreeWalker(card.querySelector(".j3-message-bubble-meta"), NodeFilter.SHOW_TEXT);
+        const seen = [];
+        while (walk.nextNode()) {
+          const word = walk.currentNode.data.trim();
+          if (!word) continue;
+          const range = document.createRange();
+          range.selectNodeContents(walk.currentNode);
+          const { left, right, top, bottom, width } = range.getBoundingClientRect();
+          if (width > 0 && left >= box.left && right <= box.right && top >= box.top && bottom <= box.bottom) seen.push(word);
+        }
+        return seen;
+      });
+      expect(shown, `${id}, ${scale}% text`).toEqual(words);
+    }
+    const retry = root.locator("#mb-tight-failed").getByRole("button", { name: "Retry", exact: true });
+    await expect(retry, `Retry, ${scale}% text`).toBeVisible();
+    const cut = await retry.evaluate((el) => {
+      const column = el.closest("#mb-tight-failed").parentElement.getBoundingClientRect();
+      const { left, right } = el.getBoundingClientRect();
+      return left < column.left - 0.5 || right > column.right + 0.5;
+    });
+    expect(cut, `Retry inside its column, ${scale}% text`).toBe(false);
+  }
+}
+
 test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
   component: "j3messagebubble",
   category: "rendering",
-  states: ["sending", "sent"],
+  states: ["sending", "sent", "failed", "edited"],
   variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "forward", "text-80", "text-100", "text-115", "text-130", "text-200"],
   note: "Chromium layout check (A374): a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
 }), async ({ page }) => {
-  await expectSteadyPictures(page, await fixture(page));
+  const root = await fixture(page);
+  await expectSteadyPictures(page, root);
+  await expectWholeWords(root, page);
 });
 
 test("J3MessageBubble keeps the time and loading mark of a message being sent clear of its text", verification({
@@ -486,10 +520,12 @@ test.describe("J3MessageBubble on a touch device", () => {
 
   test("J3MessageBubble with only a picture keeps its size while it is sent", verification({
     component: "j3messagebubble", category: "rendering",
-    states: ["sending", "sent"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
+    states: ["sending", "sent", "failed", "edited"], variants: ["own", "media-only", "picture-40", "picture-160", "picture-320", "narrow-column", "tight-column", "rtl", "forward", "coarse-pointer", "text-80", "text-100", "text-115", "text-130", "text-200"],
     note: "Chromium mobile emulation (A374): at 412 px a bubble with one 40, 160 or 320 px picture has the same width and height while sending as once sent, at all five text sizes, also in a 280 px and a 200 px column and right to left; the forward button stands beside the bubble.",
   }), async ({ page }) => {
-    await expectSteadyPictures(page, await fixture(page));
+    const root = await fixture(page);
+    await expectSteadyPictures(page, root);
+    await expectWholeWords(root, page);
   });
 
   test("tapped J3MessageBubble controls keep no hover look", verification({
