@@ -158,6 +158,9 @@ test("copy: one press must be announced exactly once by a focusable button", ver
   // A busy page speaks late and the message does not stay.
   const late = page_(`<span class="j3-copy-button"><button onclick="const e=document.querySelector('.j3-live-status');setTimeout(()=>{e.textContent='Copied';setTimeout(()=>{e.textContent=''},100)},1500)">Copy</button></span><div class="j3-live-status" role="status"></div>`);
   expect(await act(page, late, "copy")).toMatchObject({ faults: [], ran: true });
+  // The kit drops the message when the page scrolls during the copy, so the check's own way to the button must be over.
+  const far = page_(`<div style="height:3000px"></div><span class="j3-copy-button"><button onclick="let moved=false;addEventListener('scroll',()=>{moved=true},{capture:true,once:true});setTimeout(()=>{if(!moved)document.querySelector('.j3-live-status').textContent='Copied'},100)">Copy</button></span><div class="j3-live-status" role="status"></div>`);
+  expect(await act(page, far, "copy")).toMatchObject({ faults: [], ran: true });
   expect((await act(page, copy(2), "copy")).faults.join()).toMatch(/announced by 2/);
   expect((await act(page, copy(0), "copy")).faults.join()).toMatch(/announced by 0/);
   expect((await act(page, copy(1, 'tabindex="-1"'), "copy")).faults.join()).toMatch(/not focusable/);

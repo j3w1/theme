@@ -506,7 +506,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
               const past = ({ left: l, right: r }) => Math.max(r - maxX, minX - l);
               const over = past(run.rect) > 1 ? past(wordEdges(run.node)) : 0;
               if (over > 1) {
-                clippedOverflow.push({ tag: box.tagName.toLowerCase(), overflowPx: Number(over.toFixed(1)) });
+                clippedOverflow.push({ tag: box.tagName.toLowerCase(), box: String(box.getAttribute("class") ?? "").slice(0, 60), overflowPx: Number(over.toFixed(1)) });
                 break;
               }
             }
@@ -605,7 +605,7 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const px = parseFloat(s.fontSize);
           const rgb = parseRgb(s.color);
           const hex = rgb && (rgb.unparsed ?? toHex(rgb));
-          if (px < 12 || px > 18) proseFaults.push({ kind: "size", px });
+          if (px < 12 || px > 18) proseFaults.push({ kind: "size", px, p: `${p.parentElement.tagName.toLowerCase()}.${p.parentElement.className} > p.${p.className}`.slice(0, 90) });
           if (!bodySet.has(hex)) proseFaults.push({ kind: "ink", hex });
         }
         metrics.proseFaults = proseFaults.length;
@@ -833,14 +833,20 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
           notExercised.push({ check: "scroll-all", detail: `${end.name}: no room to test the hand-off at its end` });
           continue;
         }
-        await wheel(end, 0, end.dir * 200);
-        const handedOn = await until(({ i: index, from }) => {
+        const handsOn = () => until(({ i: index, from }) => {
           let top = document.scrollingElement.scrollTop;
           for (let box = document.querySelector(`[data-rc-scroll="${index}"]`).parentElement; box && box !== document.body; box = box.parentElement) {
             if (/auto|scroll/.test(getComputedStyle(box).overflowY)) top += box.scrollTop;
           }
           return Math.abs(top - from) >= 20;
         }, { i, from: end.outerTop });
+        await wheel(end, 0, end.dir * 200);
+        // The browser keeps a running wheel movement on the box it began in. After that second without one, a new movement starts.
+        let handedOn = await handsOn();
+        if (!handedOn) {
+          await wheel(end, 0, end.dir * 200);
+          handedOn = await handsOn();
+        }
         if (!handedOn) fault("scroll-all", `${end.name}: traps the wheel at its end`);
       }
     }
@@ -934,6 +940,9 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
       exercised.add("copy");
       const unfocusable = await run(() => [...document.querySelectorAll(".j3-copy-button button:enabled")].filter((b) => b.tabIndex < 0).length);
       if (unfocusable) fault("copy", `${unfocusable} enabled copy buttons are not focusable`);
+      // A scroll during the copy drops its message, as in v1.38, so the button is brought into view first.
+      await withDeadline(button.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {}), remaining(), "copy-into-view");
+      await run(() => new Promise((done) => setTimeout(done, 200)));
       // Every region that says it, whenever that is: a busy page speaks late, and a message may not stay.
       await run(() => {
         const said = (window.rcSaid = new Set());
