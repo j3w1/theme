@@ -156,19 +156,21 @@ describe("J3Provider on a served page", () => {
     const host = document.createElement("div");
     host.innerHTML = await renderToString(createSSRApp(() => h(J3Provider, served, () => h("p", "Text"))));
     const root = host.querySelector(".j3-provider")!;
-    const observer = new MutationObserver(() => {});
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((seen) => records.push(...seen));
     observer.observe(root, { attributes: true });
     const app = createSSRApp(() => h(J3Provider, props.value, () => h("p", "Text")));
     app.mount(host);
     await nextTick();
-    const written = () => observer.takeRecords().map((record) => record.attributeName).filter((name) => name !== "data-window-inactive");
+    records.push(...observer.takeRecords());
+    const written = records.map((record) => record.attributeName).filter((name) => name !== "data-window-inactive");
     expect(host.querySelector(".j3-provider")).toBe(root);
     return { app, props, root, written };
   }
 
   it("does not write an unchanged lang again, which would restyle the whole page, and still follows a new one (#941)", async () => {
     const { app, props, root, written } = await takeOver({ locale: "es", motion: "reduce" });
-    expect(written()).toEqual([]);
+    expect(written).toEqual([]);
     expect(root.getAttribute("lang")).toBe("es");
 
     props.value = { locale: "en", motion: "auto", selectable: false };
@@ -181,6 +183,7 @@ describe("J3Provider on a served page", () => {
 
   it("corrects what the server rendered differently and keeps a lang the app sets itself", async () => {
     const changed = await takeOver({ locale: "en", motion: "reduce" }, { locale: "es", selectable: false });
+    expect(changed.written).toContain("lang");
     expect(changed.root.getAttribute("lang")).toBe("es");
     expect(changed.root.hasAttribute("data-j3-motion")).toBe(false);
     expect(changed.root.getAttribute("data-j3-selectable")).toBe("false");
