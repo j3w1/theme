@@ -70,7 +70,7 @@
 			<key>name</key>
 			<string>Constant</string>
 			<key>scope</key>
-			<string>constant.language, constant.other, support.constant, variable.other.constant</string>
+			<string>constant.language, constant.other</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -127,7 +127,7 @@
 			<key>name</key>
 			<string>Variable</string>
 			<key>scope</key>
-			<string>variable, variable.parameter, variable.other</string>
+			<string>variable, variable.parameter, variable.other, variable.other.constant, support.constant</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -149,7 +149,7 @@
 			<key>name</key>
 			<string>Property</string>
 			<key>scope</key>
-			<string>variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, entity.name.tag.yaml</string>
+			<string>variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -160,11 +160,22 @@
 			<key>name</key>
 			<string>Tag</string>
 			<key>scope</key>
-			<string>entity.name.tag, punctuation.definition.tag</string>
+			<string>entity.name.tag, entity.name.tag.yaml</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
 				<string>#f07178</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>name</key>
+			<string>TagBracket</string>
+			<key>scope</key>
+			<string>punctuation.definition.tag</string>
+			<key>settings</key>
+			<dict>
+				<key>foreground</key>
+				<string>#f73f35</string>
 			</dict>
 		</dict>
 		<dict>

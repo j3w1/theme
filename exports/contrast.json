@@ -13383,9 +13383,9 @@
       "min": 4.5,
       "fg": "color.terminal.ansi.15",
       "bg": "color.terminal.bg",
-      "fgHex": "#f4eeee",
+      "fgHex": "#ffa2a7",
       "bgHex": "#000000",
-      "ratio": 18.31,
+      "ratio": 10.98,
       "pass": true,
       "waiver": null
     },

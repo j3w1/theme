@@ -959,7 +959,7 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | slot 12 | — | text | `color.terminal.ansi.12` #a4caff | `color.terminal.bg` #000000 | 12.47 | 4.5 | pass |
 | slot 13 | — | text | `color.terminal.ansi.13` #dec0f4 | `color.terminal.bg` #000000 | 12.95 | 4.5 | pass |
 | slot 14 | — | text | `color.terminal.ansi.14` #a0e7e7 | `color.terminal.bg` #000000 | 15.08 | 4.5 | pass |
-| slot 15 | — | text | `color.terminal.ansi.15` #f4eeee | `color.terminal.bg` #000000 | 18.31 | 4.5 | pass |
+| slot 15 | — | text | `color.terminal.ansi.15` #ffa2a7 | `color.terminal.bg` #000000 | 10.98 | 4.5 | pass |
 | slot 0 (1.00:1; it is the background) | — | text | `color.terminal.ansi.0` #000000 | `color.terminal.bg` #000000 | 1.00 | 4.5 | waived: heritage slot; slot 0 is the terminal background and is never a foreground on it |
 | text-field default text | default | text | `color.text.default` #e99499 | `color.surface.input` #000000 | 9.16 | 4.5 | pass |
 | text-field default border | default | ui | `color.border.control` #c81a1a | `color.surface.input` #000000 | 3.62 | 3 | pass |

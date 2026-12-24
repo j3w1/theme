@@ -1,5 +1,5 @@
 j3w1/theme implementation brief — terminal
-theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-Vbtd9RTGtXAZgt0K2zF6VR/lQFhGwzMgqkA/rbwHjC8=
+theme: j3w1-theme 4.0.0  profile: default  sourceDigest: sha256-ETdr7c9M1cJ/ZQATxuZjkhNR7CHCO8QKwAM7UbQ9uPM=
 pin: https://raw.githubusercontent.com/j3w1/theme/v4.0.0/exports/components/terminal.json
 spec: spec/components/terminal.md  site: https://j3w1.github.io/theme/reference/#c-terminal
 maturity: stable  priority: R1
@@ -41,7 +41,7 @@ Tokens (resolved):
   slot.ansi-12        #a4caff  ({color.terminal.ansi.12})  use
   slot.ansi-13        #dec0f4  ({color.terminal.ansi.13})  use
   slot.ansi-14        #a0e7e7  ({color.terminal.ansi.14})  use
-  slot.ansi-15        #f4eeee  ({color.terminal.ansi.15})  use-and-report (D-089)
+  slot.ansi-15        #ffa2a7  ({color.terminal.ansi.15})  use
 
 States: default, focus-visible, selected, busy, current
   default: text on {color.terminal.bg}; cursor hollow, 1px {color.terminal.cursor} outline; no ring [the hollow cursor]

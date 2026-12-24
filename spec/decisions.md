@@ -86,7 +86,6 @@ ordered by topic.
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
-| D-089 | ANSI 15 is the near-white `#f4eeee` | proposed | 2026-12-24 | — |
 
 ### Typography and density
 
@@ -1710,11 +1709,3 @@ The list names each capture (component, state, profile), its SVG child elements,
 **Why.** Rule 7 of the 5.0 plan: "One density: compact. `data-density="comfortable"` is removed". The approved v1.38 (decision 236) says "never reintroduce data-density="comfortable"" (`design/docs-site-v1.38.html:23940`). Analyst A266 found the mode still in the package and asked for its removal before the release. Supersedes D-009 and D-038 in part.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266).
-
-## D-089 ANSI 15 is the near-white `#f4eeee`
-
-**Decision.** `color.terminal.ansi.15` is `#f4eeee`, the heading near-white, in the default profile. ANSI 7 stays `#ffa2a7` and the other fourteen slots do not change. Rules: `code.diff-terminal`, `platform.terminals`.
-
-**Why.** D-041 gave ANSI 7 and 15 the same rose, so a program that prints bright white cannot be told apart from one that prints white. The 5.0 plan sets bright white to the heading colour. Rejected: a new near-white token, because the heading primitive already has the value. Supersedes D-041 in part, for slot 15 only.
-
-**Status.** proposed · 2026-12-24 · waiting for j3w1's approval or the Analyst's record of it.

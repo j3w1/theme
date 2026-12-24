@@ -384,7 +384,7 @@
     --color-terminal-ansi-12: #a4caff;
     --color-terminal-ansi-13: #dec0f4;
     --color-terminal-ansi-14: #a0e7e7;
-    --color-terminal-ansi-15: #f4eeee;
+    --color-terminal-ansi-15: #ffa2a7;
     --color-chart-series-1: #ffa2a7;
     --color-chart-series-2: #f73f35;
     --color-chart-series-3: #bd787d;
@@ -1067,6 +1067,7 @@
     --color-terminal-ansi-12: #9ab3c9;
     --color-terminal-ansi-13: #d4868b;
     --color-terminal-ansi-14: #ffa2a7;
+    --color-terminal-ansi-15: #f4eeee;
     --color-chart-series-2: #86a46f;
     --color-chart-series-3: #c9973f;
     --color-chart-series-4: #7e9ebb;

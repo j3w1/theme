@@ -41,6 +41,9 @@
     "color.v5.syntax-tag": [
       "Tag.foreground"
     ],
+    "color.v5.syntax-bracket": [
+      "TagBracket.foreground"
+    ],
     "color.v5.syntax-plain": [
       "Variable.foreground",
       "globals.foreground"
@@ -546,7 +549,6 @@
     "color.v5.structure": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.subtle": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.surface": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
-    "color.v5.syntax-bracket": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.taobao": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.telegram": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",
     "color.v5.text": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release.",

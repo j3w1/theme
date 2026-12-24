@@ -55,7 +55,7 @@
     },
     {
       "name": "Constant",
-      "scope": "constant.language, constant.other, support.constant, variable.other.constant",
+      "scope": "constant.language, constant.other",
       "foreground": "color.v5.syntax-number"
     },
     {
@@ -81,7 +81,7 @@
     },
     {
       "name": "Variable",
-      "scope": "variable, variable.parameter, variable.other",
+      "scope": "variable, variable.parameter, variable.other, variable.other.constant, support.constant",
       "foreground": "color.v5.syntax-plain"
     },
     {
@@ -91,13 +91,18 @@
     },
     {
       "name": "Property",
-      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, entity.name.tag.yaml",
+      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key",
       "foreground": "color.v5.syntax-property"
     },
     {
       "name": "Tag",
-      "scope": "entity.name.tag, punctuation.definition.tag",
+      "scope": "entity.name.tag, entity.name.tag.yaml",
       "foreground": "color.v5.syntax-tag"
+    },
+    {
+      "name": "TagBracket",
+      "scope": "punctuation.definition.tag",
+      "foreground": "color.v5.syntax-bracket"
     },
     {
       "name": "Attribute",
