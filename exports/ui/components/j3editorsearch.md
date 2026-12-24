@@ -11,7 +11,7 @@ Move between matches without replacing the current document.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3EditorSearch, type J3EditorSearchMode } from "@j3w1/ui";
+import { J3EditorSearch, J3Stack, J3Text, type J3EditorSearchMode } from "@j3w1/ui";
 
 const query = ref("radius");
 const replacement = ref("border-radius");
@@ -26,18 +26,32 @@ function step(delta: number): void {
 </script>
 
 <template>
-  <J3EditorSearch
-    v-model="query"
-    v-model:replace-text="replacement"
-    v-model:replace-open="replaceOpen"
-    :count="query ? count : 0"
-    :index="index"
-    :modes="modes"
-    @options="modes = $event"
-    @next="step(1)"
-    @previous="step(-1)"
-    @close="query = ''"
-  />
+  <J3Stack>
+    <J3Text kind="strong" text="Find" />
+    <J3EditorSearch
+      v-model="query"
+      :count="query ? count : 0"
+      :index="index"
+      :modes="modes"
+      @options="modes = $event"
+      @next="step(1)"
+      @previous="step(-1)"
+      @close="query = ''"
+    />
+    <J3Text kind="strong" text="Replace" />
+    <J3EditorSearch
+      v-model="query"
+      v-model:replace-text="replacement"
+      v-model:replace-open="replaceOpen"
+      :count="query ? count : 0"
+      :index="index"
+      :modes="modes"
+      @options="modes = $event"
+      @next="step(1)"
+      @previous="step(-1)"
+      @close="query = ''"
+    />
+  </J3Stack>
 </template>
 ```
 

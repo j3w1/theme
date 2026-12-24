@@ -17,7 +17,7 @@ const code = '<J3Status state="ok" label="Delivered" />';
 </script>
 
 <template>
-  <J3ExampleFrame :code="code" playground="#usage">
+  <J3ExampleFrame :code="code" playground="#main">
     <J3Status state="ok" label="Delivered" />
   </J3ExampleFrame>
 </template>
