@@ -72,6 +72,22 @@ test(
 );
 
 test(
+  "the outline marker follows a label that wraps to two lines after the page has loaded",
+  scope(["default"], "The first entry's text made longer by the test, at 1440 px. A late web font has the same effect."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const heights = () => page.locator(".docs-outline").evaluate((outline) =>
+      [".j3-docs-outline-marker", 'a[data-active="true"]'].map((part) => Math.round(outline.querySelector(part).getBoundingClientRect().height)));
+    const [marker, link] = await heights();
+    expect(marker).toBe(link);
+    await page.locator('.docs-outline a[data-active="true"]').evaluate((el) => { el.textContent = "A label that needs two lines here"; });
+    expect((await heights())[1]).toBeGreaterThan(link);
+    await expect.poll(async () => { const [now, wanted] = await heights(); return now - wanted; }).toBe(0);
+  },
+);
+
+test(
   "a new page opens at its top and Back returns to the same place, also after a section link",
   scope(["default"], "Pager link then browser Back from an address with a #section, at 1440 px."),
   async ({ page }) => {
