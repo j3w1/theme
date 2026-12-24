@@ -161,6 +161,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3ConfirmDialog",
+      "id": "j3confirmdialog",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3CopyButton",
       "id": "j3copybutton",
       "import": "@j3w1/ui"
@@ -741,6 +746,11 @@
       "import": "@j3w1/ui"
     },
     {
+      "name": "J3Watchlist",
+      "id": "j3watchlist",
+      "import": "@j3w1/ui"
+    },
+    {
       "name": "J3Wizard",
       "id": "j3wizard",
       "import": "@j3w1/ui"
@@ -886,6 +896,7 @@
       "#ae1914",
       "#b06f73",
       "#b23a32",
+      "#b72420",
       "#bd787d",
       "#c7a0e8",
       "#c81a1a",
@@ -916,6 +927,7 @@
       "#ff4000",
       "#ff4a3d",
       "#ff5e73",
+      "#ff6f61",
       "#ff8a96",
       "#ff9095",
       "#ff9d99",
@@ -1344,6 +1356,9 @@
       "--color-v5-code-surface",
       "--color-v5-control",
       "--color-v5-danger",
+      "--color-v5-danger-fill",
+      "--color-v5-danger-fill-border",
+      "--color-v5-danger-fill-hover",
       "--color-v5-data-rule",
       "--color-v5-device-bezel",
       "--color-v5-diff-add",
@@ -1469,6 +1484,9 @@
       "--color-v5-zebra",
       "--control",
       "--danger",
+      "--danger-fill",
+      "--danger-fill-border",
+      "--danger-fill-hover",
       "--data-rule",
       "--device-bezel",
       "--diff-add",
@@ -2060,6 +2078,7 @@
     "j3-composer-send--mic",
     "j3-composer-state",
     "j3-composer-textarea",
+    "j3-confirm-dialog",
     "j3-copy-button",
     "j3-copy-button--copied",
     "j3-copy-button--error",
@@ -2067,7 +2086,6 @@
     "j3-copy-button--icon",
     "j3-copy-button--result",
     "j3-copy-button-label",
-    "j3-copy-button-live",
     "j3-currency-coin",
     "j3-currency-coin--pair",
     "j3-currency-coin-mark",
@@ -2598,6 +2616,7 @@
     "j3-list-row",
     "j3-list-row--active",
     "j3-list-row--unread",
+    "j3-live-status",
     "j3-loading-indicator",
     "j3-loading-indicator--lg",
     "j3-loading-indicator--sm",
@@ -3280,6 +3299,7 @@
     "j3-text-field-error",
     "j3-text-field-input",
     "j3-text-field-label",
+    "j3-text-field-status",
     "j3-text-viewer",
     "j3-text-viewer--empty",
     "j3-text-viewer--error",
@@ -3413,6 +3433,15 @@
     "j3-wait-state-details-toggle",
     "j3-wait-state-message",
     "j3-wait-state-title",
+    "j3-watchlist",
+    "j3-watchlist-bar",
+    "j3-watchlist-fresh",
+    "j3-watchlist-fresh--stale",
+    "j3-watchlist-rows",
+    "j3-watchlist-summary",
+    "j3-watchlist-tile",
+    "j3-watchlist-tile-label",
+    "j3-watchlist-tile-val",
     "j3-wizard",
     "j3-wizard-actions",
     "j3-wizard-body",
