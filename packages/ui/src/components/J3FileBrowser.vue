@@ -103,6 +103,11 @@ const colWidths = ref<number[]>([...DEFAULT_COL_WIDTHS]);
 const explorerEl = ref<HTMLElement | null>(null);
 const tabsEl = ref<HTMLElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
+/** The box that scrolls the rows takes focus, and a grid may hold nothing focusable without a role: it is the row group. */
+function nameRowgroup(area: unknown): void {
+  const root = (area as { $el?: Element } | null)?.$el;
+  root?.querySelector(".j3-scroll-area-viewport")?.setAttribute("role", "rowgroup");
+}
 const commandsEl = ref<HTMLElement | null>(null);
 const listWidth = ref(640);
 const explorerWidth = ref(800);
@@ -684,8 +689,7 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
   activeTabId.value = target.id;
   activeTabRef = target.tab;
   emit("tab", target.tab);
-  const tablist = (event.currentTarget as HTMLElement | null)?.closest('[role="tablist"]');
-  const tabs = tablist?.querySelectorAll<HTMLElement>('[role="tab"]');
+  const tabs = tabsEl.value?.querySelectorAll<HTMLElement>('[role="tab"]');
   tabs?.[next]?.focus();
 }
 
@@ -1049,10 +1053,10 @@ const NAV_BUTTONS = [
     <div
       ref="tabsEl"
       class="j3-ex-tabs"
-      role="tablist"
-      aria-label="Windows"
       :style="tabColumnsStyle"
     >
+      <!-- The Close and New tab buttons sit between the tabs, and a tablist may only own tabs. -->
+      <span class="j3-ex-tablist" role="tablist" aria-label="Windows" :aria-owns="tabEntries.map((entry) => entry.domId).join(' ') || undefined" />
       <div
         v-for="(entry, i) in tabEntries"
         :key="entry.id"
@@ -1314,8 +1318,8 @@ const NAV_BUTTONS = [
           </div>
         </div>
 
-        <J3ScrollArea class="j3-ex-rows" :selectable="resolvedSelectable">
-          <div role="rowgroup" class="j3-ex-rowgroup">
+        <J3ScrollArea :ref="nameRowgroup" class="j3-ex-rows" :selectable="resolvedSelectable">
+          <div class="j3-ex-rowgroup">
             <div v-if="!rowsList.length" role="row" aria-rowindex="2">
               <div role="gridcell" aria-colindex="1" :aria-colspan="visibleColCount">
                 <J3EmptyState title="Folder is empty" :selectable="resolvedSelectable" />

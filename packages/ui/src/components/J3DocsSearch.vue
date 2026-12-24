@@ -189,7 +189,7 @@ function onSelect(item: J3CommandPaletteItem): void {
       @click="setOpen(true)"
     >
       <span class="j3-docs-search-label">Search</span>
-      <J3Kbd variant="quiet" class="j3-docs-search-kbd">Ctrl K</J3Kbd>
+      <J3Kbd variant="quiet" class="j3-docs-search-kbd" aria-hidden="true">Ctrl K</J3Kbd>
     </J3Button>
     <J3CommandPalette
       :open="isOpen"

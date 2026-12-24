@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "../../../../tests/browser/evidence-fixture.mjs";
 import { verification } from "../../../../tests/browser/verification.mjs";
 
@@ -217,4 +218,25 @@ test("C6-03 docs-nav components have zero horizontal overflow at 1440 px and 412
   } finally {
     await ssrContext.close();
   }
+});
+
+test("J3DocsSearch: the trigger's name holds its visible label, and reduced motion also reaches pseudo-elements", verification({
+  component: "j3docssearch", category: "axe", states: ["rest"], variants: ["default", "reduced-motion"],
+  note: "axe-core label-content-name-mismatch; computed transition of ::before and ::after inside J3Provider.",
+}), async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await fixture(page);
+  const scan = await new AxeBuilder({ page }).include("#dn-search").withRules(["label-content-name-mismatch"]).analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
+  expect(scan.passes.map((v) => v.id)).toEqual(["label-content-name-mismatch"]);
+  const longest = await page.locator(".j3-provider").first().evaluate((el) => {
+    const probe = el.appendChild(document.createElement("i"));
+    const css = document.head.appendChild(document.createElement("style"));
+    css.textContent = ".rm-probe::before, .rm-probe::after { content: ''; transition: opacity 200ms; }";
+    probe.className = "rm-probe";
+    const out = ["::before", "::after"].map((pseudo) => parseFloat(getComputedStyle(probe, pseudo).transitionDuration));
+    probe.remove(); css.remove();
+    return Math.max(...out);
+  });
+  expect(longest).toBeLessThanOrEqual(0.0001);
 });
