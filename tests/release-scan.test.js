@@ -198,7 +198,8 @@ test("the release job names its tag, so its scan is strict and cannot be skipped
   assert.ok(verify >= 0, "the release job verifies the pack with --tag");
   assert.equal(steps[verify].if, undefined);
   assert.equal(steps[verify]["continue-on-error"], undefined);
-  assert.ok(verify < steps.findIndex((s) => s.run?.includes("npm publish")), "it runs before the publish");
+  const create = steps.findIndex((s) => s.run?.includes("gh release create"));
+  assert.ok(create >= 0 && verify < create, "it runs before the GitHub release, and so before npm");
 });
 
 test("only a named tag makes the scan a release check, also in the release job's dry run", () => {

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse as parseYaml } from "yaml";
-import { plan, verifyGate } from "../scripts/ci/select.mjs";
+import { npmRefusal, plan, verifyGate } from "../scripts/ci/select.mjs";
 
 const source = readFileSync(".github/workflows/ci.yml", "utf8");
 const workflow = parseYaml(source);
@@ -105,8 +106,11 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   assert.ok(release.needs.includes("release-gate"), "release depends on release-gate");
   assert.match(release.if, /github\.event_name == 'push'/);
   assert.match(release.if, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
-  assert.equal(release.environment, "npm", "release must run in the npm GitHub environment");
-  assert.deepEqual(release.permissions, { contents: "write", "id-token": "write", issues: "read" });
+  assert.equal(release.environment, undefined, "the GitHub release must not wait for the npm environment");
+  assert.deepEqual(release.permissions, { contents: "write", issues: "read" });
+  const { npm } = workflow.jobs;
+  assert.equal(npm.environment, "npm", "npm must run in the npm GitHub environment");
+  assert.deepEqual(npm.permissions, { contents: "read", "id-token": "write" });
 
   const installStep = release.steps.find((s) => s.run === "pnpm install --frozen-lockfile --ignore-scripts");
   assert.ok(installStep, "release installs frozen lockfile with --ignore-scripts");
@@ -121,15 +125,15 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   );
   const verifyStep = release.steps.find((s) => s.run?.includes("scripts/ci/release-dry-run.mjs"));
   assert.ok(verifyStep, "release verifies the single pack, digest, and notices before publishing");
-  const publishStepIndex = release.steps.findIndex((s) => s.run?.includes("npm publish"));
-  const publishStep = release.steps[publishStepIndex];
-  assert.ok(publishStep, "release publishes the verified tarball to npm");
-  assert.ok(allowancesStepIndex < publishStepIndex, "parity allowances gate must run before npm publish");
-  assert.match(publishStep.run, /--provenance/, "release publishes with npm provenance");
-  assert.match(publishStep.run, /--access public/, "release publishes publicly");
+  const publishStep = npm.steps.at(-1);
+  assert.match(publishStep.run, /npm publish/, "npm publishes the verified tarball");
+  assert.ok(!release.steps.some((s) => /npm publish "/.test(s.run ?? "")), "release itself never publishes to npm");
+  assert.match(publishStep.run, /--provenance/, "npm publishes with npm provenance");
+  assert.match(publishStep.run, /--access public/, "npm publishes publicly");
 
   const createStep = release.steps.find((s) => s.run?.includes("gh release create"));
   assert.ok(createStep, "release creates a GitHub release");
+  assert.ok(allowancesStepIndex < release.steps.indexOf(createStep), "parity allowances gate must run before the GitHub release, and so before npm");
   assert.doesNotMatch(createStep.run, /--draft/, "CI must not create draft releases");
 
   const dryRunJob = workflow.jobs["release-dry-run"];
@@ -148,16 +152,64 @@ test("release runs only on v* tag pushes after proof and gate pass, with no draf
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (name === "release") continue;
     assert.notEqual(job.permissions?.contents, "write", `${name} must not grant contents: write`);
+    if (name === "npm") continue; // Trusted publishing.
     if (name === "deploy") continue; // GitHub Pages takes a deployment only with an id token.
     assert.notEqual(job.permissions?.["id-token"], "write", `${name} must not grant id-token: write`);
   }
+});
+
+test("npm publishes only the GitHub release's own file, on a tag, and never holds up the release or the site", () => {
+  const { npm, release, deploy, select } = workflow.jobs;
+  assert.deepEqual(npm.needs, ["release", "release-gate"]);
+  assert.equal(
+    npm.if,
+    "${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && vars.NPM_PUBLISH == 'enabled' && vars.NPM_PUBLISH_DRY_RUN != 'true' && needs.release-gate.result == 'success' && ((github.event_name == 'push' && needs.release.result == 'success') || (github.event_name == 'workflow_dispatch' && inputs.npm)) }}",
+  );
+  assert.ok(![...release.needs, ...deploy.needs].includes("npm"));
+
+  const runs = npm.steps.map((s) => s.run ?? "");
+  const take = runs.findIndex((run) => run.startsWith('gh release download "${GITHUB_REF_NAME}"'));
+  const verify = runs.indexOf('node scripts/ci/release-dry-run.mjs --tag "${GITHUB_REF_NAME}"');
+  assert.ok(take >= 0 && take < verify && verify < runs.length - 1, "take the released file, verify it, publish it");
+  assert.ok(!npm.steps.some((s) => s.uses?.startsWith("actions/download-artifact@")), "never this run's own pack");
+  assert.ok(npm.steps.every((s) => s.if === undefined && s["continue-on-error"] === undefined));
+
+  const open = release.steps.at(-1);
+  assert.equal(open.if, "${{ vars.NPM_PUBLISH_DRY_RUN != 'true' && vars.NPM_PUBLISH != 'enabled' }}");
+  assert.match(open.run, /::warning title=Not on npm::/);
+  assert.match(open.run, /GITHUB_STEP_SUMMARY/);
+  assert.match(open.run, /gh workflow run ci\.yml --ref \$\{GITHUB_REF_NAME\} -f npm=true/);
+  const create = release.steps.find((s) => s.run?.includes("gh release create")).run;
+  assert.match(create, /docs\/release-notes\/\$\{GITHUB_REF_NAME\}\.md/);
+  assert.match(create, /--notes-file \.cache\/release-notes\.md/);
+
+  const request = select.steps.find((s) => s.run === "node scripts/ci/select.mjs --npm-request");
+  assert.equal(request.env.NPM_REQUESTED, "${{ inputs.npm }}");
+});
+
+test("a request for npm fails when it could only be skipped", () => {
+  const ready = { requested: true, ref: "refs/tags/v5.0.0", publish: true, dryRun: false };
+  assert.equal(npmRefusal(ready), null);
+  assert.equal(npmRefusal({ requested: false, ref: "refs/heads/v5" }), null);
+  assert.match(npmRefusal({ ...ready, ref: "refs/heads/v5" }), /needs a release tag/);
+  assert.match(npmRefusal({ ...ready, ref: "refs/tags/5.0.0" }), /needs a release tag/);
+  assert.match(npmRefusal({ ...ready, publish: false }), /NPM_PUBLISH is not 'enabled'/);
+  assert.match(npmRefusal({ ...ready, dryRun: true }), /DRY_RUN/);
+  const request = (env) => spawnSync(process.execPath, ["scripts/ci/select.mjs", "--npm-request"], { encoding: "utf8", env: { ...process.env, ...env } });
+  assert.equal(request({ NPM_REQUESTED: "", GITHUB_REF: "refs/heads/v5" }).status, 0);
+  const refused = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/heads/v5", NPM_PUBLISH: "enabled" });
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /needs a release tag/);
+  const dry = request({ NPM_REQUESTED: "true", GITHUB_REF: "refs/tags/v5.0.0", NPM_PUBLISH: "enabled", NPM_PUBLISH_DRY_RUN: "True" });
+  assert.notEqual(dry.status, 0, "GitHub reads 'True' as 'true' and would skip the job");
+  assert.match(dry.stderr, /NPM_PUBLISH_DRY_RUN is 'true'/);
 });
 
 test("ci.yml uses pnpm throughout and has no remaining npm ci or deleted site/smoke commands", () => {
   assert.doesNotMatch(source, /\bnpm ci\b/);
   assert.doesNotMatch(source, /\btest:smoke\b/);
   assert.doesNotMatch(source, /\btest:dist\b/);
-  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "release", "telegram"]) {
+  for (const name of ["check", "pack", "clean-install-proof", "ui-browser", "windows-port", "windows-lockscreen", "windows-install", "windows-native", "dependabot-refresh", "release", "npm", "telegram"]) {
     const job = workflow.jobs[name];
     assert.ok(job.steps.some((s) => s.uses?.startsWith("pnpm/action-setup@")), `${name} sets up pnpm`);
     assert.ok(job.steps.some((s) => s.run?.startsWith("pnpm install --frozen-lockfile")), `${name} installs with frozen pnpm lockfile`);
@@ -184,7 +236,9 @@ test("the workflow routes each optional job through select and reports one uncon
   assert.deepEqual(workflow.on, {
     push: { branches: ["main", "v5"], tags: ["v*"] },
     pull_request: null,
-    workflow_dispatch: null,
+    workflow_dispatch: {
+      inputs: { npm: { description: "Publish the release of this tag to npm (run it on the tag)", type: "boolean", default: false } },
+    },
   });
   assert.equal(workflow.concurrency["cancel-in-progress"], "${{ github.event_name == 'pull_request' }}");
   assert.match(workflow.concurrency.group, /github.event_name == 'pull_request' && github.ref .*github.run_id, github.run_attempt/);
