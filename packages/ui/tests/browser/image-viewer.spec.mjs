@@ -320,6 +320,11 @@ test("J3ImageViewer and J3Lightbox respond to touch, reduced motion and forced c
     expect(await css(page.locator("#gallery .j3-image-viewer-image"), "transition-property")).toEqual(["none"]);
     expect(await css(page.locator("#gallery .j3-image-viewer-nav--next"), "transition-property")).toEqual(["none"]);
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest(".j3-image-viewer-stage")).length)).toBe(0);
+    // The minimap's frame and picture move at once with the image, not one frame later.
+    await tool(page, "Zoom in").click();
+    const parts = page.locator("#gallery .j3-image-viewer-map > *");
+    await expect(parts).toHaveCount(2);
+    for (const part of await parts.all()) expect(await css(part, "transition-property")).toEqual(["none"]);
   };
   await withPage(browser, { reducedMotion: "reduce" }, still);
   await withPage(browser, {}, still, "?motion=reduce");

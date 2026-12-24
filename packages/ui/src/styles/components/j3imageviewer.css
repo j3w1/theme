@@ -289,12 +289,16 @@
     .j3-image-viewer .j3-image-viewer-zoom { box-sizing: border-box; flex: 0 0 calc(7ch + 8px); }
   }
 
+  /* The provider's reduced-motion rule (base.css) shortens every transition to 0.01 ms, which still shows the old value
+     for one frame. The minimap moves in the same frame as the picture, so its parts have none, as the picture has. */
   @media (prefers-reduced-motion: reduce) {
     .j3-image-viewer .j3-image-viewer-stage > *,
+    .j3-image-viewer .j3-image-viewer-map > *,
     .j3-image-viewer .j3-image-viewer-nav.j3-button { transition: none !important; }
   }
 
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-image-viewer .j3-image-viewer-stage > *,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-image-viewer .j3-image-viewer-map > *,
   :where(.j3-provider[data-j3-motion="reduce"]) .j3-image-viewer .j3-image-viewer-nav.j3-button { transition: none !important; }
 
   /* Forced colours drop fills, so a pressed tool or thumbnail gets a system frame. */
