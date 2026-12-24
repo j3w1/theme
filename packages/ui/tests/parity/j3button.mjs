@@ -466,5 +466,46 @@ export default {
         "w412-dpr1.25-s2": { v138Size: "208x40", kitSize: "208x40", v138Sha256: "f536602763666a260292673baaec7c8964f214040200005bd8f1e69737751ed5", kitSha256: "9f549276476285c183db4d18c8b1fb713b3283bd1d8fd31a51fe5761c1d0322e", changed: 880, maxChannelDelta: 42 },
       },
     },
+    // Raster only at a fractional DPR, byte-identical in three hosted runs on two runner classes (A175 step 4, A67(b)).
+    {
+      id: "a175-busy-icon-only-fractional-raster-s1-15",
+      ruling: "Analyst A175 / A67(b)",
+      cause: "A175: raster only at fractional DPR; cause not established",
+      removalTrigger: "permanent",
+      state: "busy-icon-only",
+      pixels: {
+        "w412-dpr1.25-s1.15": { v138Size: "50x50", kitSize: "50x50", v138Sha256: "a004fce8303a199a7e62bdaf29d3d567cd545dba77f27b503fadcb9d589c29ab", kitSha256: "0694cf2661250b76c609f746ffa5a0fc08d7ecc2f54f7b24bc969b0e1f4ef54b", changed: 44, maxChannelDelta: 30 },
+      },
+    },
+    {
+      id: "a175-busy-icon-only-hover-fractional-raster-s1-15",
+      ruling: "Analyst A175 / A67(b)",
+      cause: "A175: raster only at fractional DPR; cause not established",
+      removalTrigger: "permanent",
+      state: "busy-icon-only-hover",
+      pixels: {
+        "w412-dpr1.25-s1.15": { v138Size: "50x50", kitSize: "50x50", v138Sha256: "dad4c7c56d4710fd5849cc30fb7e6e2254b3c29326073a1fd2938186bbaf9720", kitSha256: "1cff56ff5242ac859aafb3f3e5db6b767dbe0e204b55e9b0a9851e4cbf30edd2", changed: 44, maxChannelDelta: 28 },
+      },
+    },
+    {
+      id: "a175-busy-icon-only-focus-fractional-raster-s1-15",
+      ruling: "Analyst A175 / A67(b)",
+      cause: "A175: raster only at fractional DPR; cause not established",
+      removalTrigger: "permanent",
+      state: "busy-icon-only-focus",
+      pixels: {
+        "w412-dpr1.25-s1.15": { v138Size: "50x50", kitSize: "50x50", v138Sha256: "91b85bfeaa633bdaffef18665a66c558dda5bc2a39ecdcb434428e898411e692", kitSha256: "a1a0927556af1c3acd0954b3d44e2ca5d526e5b368e33ea243eae358a626db46", changed: 226, maxChannelDelta: 30 },
+      },
+    },
+    {
+      id: "a175-busy-icon-only-pressed-fractional-raster-s1-15",
+      ruling: "Analyst A175 / A67(b)",
+      cause: "A175: raster only at fractional DPR; cause not established",
+      removalTrigger: "permanent",
+      state: "busy-icon-only-pressed",
+      pixels: {
+        "w412-dpr1.25-s1.15": { v138Size: "50x50", kitSize: "50x50", v138Sha256: "dad4c7c56d4710fd5849cc30fb7e6e2254b3c29326073a1fd2938186bbaf9720", kitSha256: "1cff56ff5242ac859aafb3f3e5db6b767dbe0e204b55e9b0a9851e4cbf30edd2", changed: 44, maxChannelDelta: 28 },
+      },
+    },
   ],
 };
