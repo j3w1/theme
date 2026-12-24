@@ -2712,31 +2712,6 @@
       "surface": "extended-content",
       "reason": "color.v5.zebra: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
     },
-    "density.comfortable.control-height": {
-      "state": "mapped",
-      "surface": "commands",
-      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
-    },
-    "density.comfortable.control-padding-x": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.control-padding-x: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.gap": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.gap: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.icon": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.icon: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
-    "density.comfortable.row-height": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "density.comfortable.row-height: preserve user sizes, zoom and native layout/target, motion or focus geometry; the reference metric is not imposed on the host."
-    },
     "density.compact.control-height": {
       "state": "inherited",
       "surface": "host-behavior",
@@ -3028,9 +3003,9 @@
       "reason": "space.24: native spacing retained except the explicitly mapped compact prompt padding."
     },
     "space.32": {
-      "state": "inherited",
-      "surface": "host-behavior",
-      "reason": "space.32: native spacing retained except the explicitly mapped compact prompt padding."
+      "state": "mapped",
+      "surface": "commands",
+      "reason": "Mapped only at the native keys in mapping.json; source-audited in Obsidian 1.13.4 and 1.13.7, not imported."
     },
     "space.4": {
       "state": "mapped",

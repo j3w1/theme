@@ -58,13 +58,30 @@ void nextTick(async () => {
     if (!panel.hasAttribute("data-sheet")) {
       // The tool gives every element a 0.01 ms transition, so a moved panel would still report its old place.
       panel.style.transition = "none";
-      // The panel follows its trigger a frame after a resize, and the tool sets the text scale once this is ready. So
-      // look again on every frame; an aligned list is left alone.
+      // The tool sets the text scale once this is ready, which moves and resizes the field. A list already at input.at
+      // can still be placed against the field's old box, and the field shows in the crop margin. So on every frame the
+      // list first follows the field as it is now, and only then is it measured.
+      const follow = () => window.dispatchEvent(new Event("resize"));
+      // Chromium can keep pixels it rastered while the field was on its way, at another fraction of a pixel. Once the
+      // list is in place, the field and list are laid out afresh, within one frame, so both are drawn where they rest.
+      let moved = true;
+      const redraw = () => {
+        const { display } = holder.style;
+        holder.style.display = "none";
+        void holder.offsetHeight;
+        holder.style.display = display;
+      };
       const align = () => {
+        follow();
         const now = panel.getBoundingClientRect();
         if (Math.abs(now.x - input.at.x) > 1e-3 || Math.abs(now.y - input.at.y) > 1e-3) {
           place(Number(holder.dataset.x) + input.at.x - now.x, Number(holder.dataset.y) + input.at.y - now.y);
-          window.dispatchEvent(new Event("resize"));
+          follow();
+          moved = true;
+        } else if (moved) {
+          moved = false;
+          redraw();
+          follow();
         }
         requestAnimationFrame(align);
       };

@@ -97,6 +97,9 @@ None of these jobs contributes to the gate.
 
 ## Local inspection
 
+Checks run on GitHub, never on the shared development host; see `AGENTS.md`,
+The check loop. The commands in this section are for another computer.
+
 ```sh
 node scripts/ci/select.mjs --event pull_request --base origin/v5 --head HEAD
 ```
@@ -116,19 +119,16 @@ passes fail. The file partition test compares full coverage to the root glob.
 
 `pnpm run test:all` remains the defined whole-suite command in `package.json`
 for the active Linux suites, while hosted CI (PR selection and
-`workflow_dispatch`) runs those suites as separate jobs (do not run `test:all`
-or parallel Playwright suites locally; see `AGENTS.md`). The four native runner
-jobs require `windows-latest`. Local unit runs can skip platform-specific tests
+`workflow_dispatch`) runs those suites as separate jobs. The four native runner
+jobs require `windows-latest`. Unit runs outside CI can skip platform-specific tests
 or tests requiring PowerShell. Check the reported skip counts.
 
 ## Visual harness self-test
 
-`node --test tests/ci-visual.test.js` exercises the exact RGBA and geometry
+`tests/ci-visual.test.js` exercises the exact RGBA and geometry
 comparison in [visual.mjs](../scripts/ci/visual.mjs). The synthetic Playwright
-fixtures run hosted in `ui-browser`; to debug a single failing spec locally,
-run `nice -n 10 pnpm --filter @j3w1/ui exec playwright test visual.spec.mjs --workers=1`
-with the same Playwright Chromium installed by `ui-browser`. This exercises
-only the harness. Activate each ported check with its batch.
+fixtures run hosted in `ui-browser`. They exercise only the harness. Activate
+each ported check with its batch.
 
 The desktop and narrow projects each render a reference and an independent
 matching specimen. Deliberate one-pixel changes, shifted boxes, missing
@@ -148,6 +148,10 @@ version together when upgrading Playwright.
 
 ## v1.38 parity tool
 
+On the shared development host, run parity only through the hosted
+`.github/workflows/parity.yml`. The commands below are for CI or another
+computer.
+
 `pnpm run ui:parity --v138 <docs-site-v1.38.html> --out <directory> --component <id>` compares one component
 with the pinned v1.38 docs page, which it refuses unless the file's SHA-256 is
 `84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10`. The repository does not hold that page;
@@ -161,7 +165,8 @@ For `j3graph`, `j3documentgallery` and the five operations charts (`j3heatmap`, 
 `j3milestonetrack`, `j3uptimebar`) only, the parity browser uses `--disable-skia-runtime-opts` for both pages: the
 first two because their D-082 references were confirmed in runs that used it, the charts because their pins come from
 such runs (A170). Every other component runs without it: the switch also changes
-text pixels at DPR 1.25 and 1.5, which would break their pins. The arguments are recorded in
+text pixels at DPR 1.25 and 1.5, which would break their pins. Only `j3textviewer` uses `--disable-partial-raster`,
+also for both pages, because partial repaint drew its search icon in two forms (A256). The arguments are recorded in
 `environment.browserArgs`. SVG edges can still vary within a single browser process.
 
 D-082 applies only to entries in `packages/ui/tests/parity/d082/captures.json`, keyed by component,
@@ -241,7 +246,8 @@ A description may also use these options; without them a run is the same as befo
   unchanged, and `summary.md` lists the captures that used it. It is coverage, never a tolerance;
 - `kit.width: "container"`: the kit holder takes, per capture, the measured width of the v1.38 specimen's parent
   content box, as one `minmax(0, 1fr)` grid column whose item stretches. By A15 the container width is page layout,
-  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field);
+  so the kit takes the same width. Use it only for a component that stretches to its container in v1.38 (a field),
+  or one whose text wraps at its container's width (a radio group's help line);
   one that the States card sets to `justify-self: start` (a button, a kbd, a thumbnail) keeps the default holder, and
   under `container` it fails rather than pass. The specimen's own width is never given to the kit, because the kit's
   width would then be compared with v1.38's own. `values.json` records both v1.38 widths (`v138.widths`) and the
@@ -254,14 +260,17 @@ A description may also use these options; without them a run is the same as befo
 
 `input` is not a part name: each side's input facts are recorded under it.
 
-Every run also does three things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
+Every run also does four things on its own. The kit fixture reads reduced motion (`prefers-reduced-motion: reduce`,
 the `visual.mjs` environment) with near-zero transitions (0.01 ms, no delay), so a capture never catches a
 mid-transition frame; `kit.holder` records both. The v1.38 specimen is moved to the nearest point that is a whole number of device pixels and that layout holds
 exactly, in steps of 1 CSS px at DPR 1, 4 at 1.25, 2 at 1.5 and 0.5 at 2 (so a move can reach 2 CSS px), by a
 relative offset on its nearest ancestor that is already `position: relative` (the States card is), which moves only
 paint, and the kit root is placed at the same point inside a scroller preserving `v1.38`'s `scrollWidth` and
 `scrollHeight` even when `scrollTop`/`scrollLeft` are 0 (A59b), so both crops share the same composited scroll layer
-and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. And by ruling B6 each
+and sub-pixel phase; `v138.placement` records the shift, or why the capture kept its fractional point. After the drive and before measuring,
+both sides move the visual viewport back over the layout viewport (#597), because a touch focus can scroll only the
+visual one and the crop would miss by that offset; `visualOffset` records an offset that was cleared, and one that
+stays fails the capture. And by ruling B6 each
 capture records `facts` in `values.json` and `summary.json`: whether the computed values are equal, whether every
 listed part's rect is equal (`rectDifferences` names the others), and `maxChannelDelta`, the largest per-channel
 colour delta (0 to 255) over the changed pixels, where a pixel only one crop holds counts 255. Value comparison skips

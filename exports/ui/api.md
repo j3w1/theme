@@ -778,6 +778,53 @@ Import from `@j3w1/ui`.
 | `select` | `option: J3SplitButtonOption` | Emits the chosen entry. |
 | `update:open` | `open: boolean` | Write the new value to open. |
 
+## J3IconButton
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | Yes | — | Visible or accessible name of the control. |
+| `icon` | `string` | No | — | Registered icon name. |
+| `variant` | `"primary" \| "secondary" \| "tertiary" \| "danger"` | No | `"tertiary"` | Choose a visual treatment. |
+| `type` | `"button" \| "submit" \| "reset"` | No | `"button"` | — |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | Inherited (fallback `true`) | Inherit selection or choose true, false or all. |
+
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `focus` | — | `void` | Focus the underlying control. |
+
+## J3Link
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `href` | `string` | No | — | Destination opened on activation. |
+| `to` | `J3RouteLocation` | No | — | Destination of the action. |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `external` | `boolean` | No | `false` | Open the destination in a new tab. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Main content supplied by the caller. |
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `click` | `event: MouseEvent` | Fires when the user requests click. |
+
 ## J3VirtualList
 
 Import from `@j3w1/ui`.
@@ -870,6 +917,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `open` | `boolean` | No | — | Parent value for open. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `icon` | `string` | No | — | Registered icon name. |
 | `count` | `string \| number` | No | — | Number of associated items. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

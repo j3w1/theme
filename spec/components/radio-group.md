@@ -17,7 +17,7 @@ variants:
   - id: horizontal
     name: Horizontal
     description: Options in a row that wraps; for two or three short labels.
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover

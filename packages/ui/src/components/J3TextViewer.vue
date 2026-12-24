@@ -3,7 +3,7 @@ import { computed, onActivated, onBeforeUnmount, onMounted, onUpdated, provide, 
 import { useSelectable } from "../config";
 import { numberText } from "../metadata/number-field";
 import {
-  TEXT_VIEWER, estimateLineHeight, findHits, foldLines, stepTextSize, textLines, textViewerDefaults,
+  TEXT_VIEWER, TEXT_VIEWER_SHORTCUTS, estimateLineHeight, findHits, foldLines, stepTextSize, textLines, textViewerDefaults,
   type J3TextViewerEvents, type J3TextViewerProps, type J3TextViewerSlots,
 } from "../metadata/text-viewer";
 import { buildRowOffsets, computeMessageWindow, findFirstRowEndingAfter } from "../primitives/messages";
@@ -18,6 +18,7 @@ import J3Icon from "./J3Icon.vue";
 import J3Match from "./J3Match.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3SearchField from "./J3SearchField.vue";
+import J3ShortcutsDialog from "./J3ShortcutsDialog.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 
 export type { J3TextViewerEvents, J3TextViewerProps, J3TextViewerSlots } from "../metadata/text-viewer";
@@ -49,16 +50,20 @@ const card = useTemplateRef<InstanceType<typeof J3Card>>("card");
 const root = computed<HTMLElement | null>(() => card.value?.$el ?? null);
 const fullscreen = ref(false);
 useViewerFullscreen(fullscreen, root, () => { fullscreen.value = false; });
+const help = ref(false);
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
   if ((event.target as Element).matches("input, textarea")) return;
   const key = event.key.toLowerCase();
+  // The sheet sits inside the viewer, so its keys arrive here too: only ? acts, and closes it.
+  if (help.value && key !== "?") return;
   if (key === "+" || key === "=") size.value = stepTextSize(size.value, 1);
   else if (key === "-") size.value = stepTextSize(size.value, -1);
-  else if (key !== "w" && key !== "f") return;
+  else if (key !== "w" && key !== "f" && key !== "?") return;
   else if (!event.repeat) {
-    if (key === "w") wrapped.value = !wrapped.value;
+    if (key === "?") help.value = !help.value;
+    else if (key === "w") wrapped.value = !wrapped.value;
     else fullscreen.value = !fullscreen.value;
   }
   event.preventDefault();
@@ -125,10 +130,11 @@ function readScroll(): void {
   top.value = view.scrollTop;
   atEnd = view.scrollTop + view.clientHeight >= view.scrollHeight - 1;
 }
-// The other states have no text and no Exit button: leaving the text leaves full screen, and it opens at its start again.
+// The other states have no text, Exit button or sheet: leaving the text closes both, and it opens at its start again.
 watch(reading, (next) => {
   if (next) return;
   fullscreen.value = false;
+  help.value = false;
   top.value = 0;
   atEnd = false;
 });
@@ -241,6 +247,7 @@ onBeforeUnmount(() => { observer?.disconnect(); cancelAnimationFrame(frame); });
         <J3Button class="j3-text-viewer-wrap" variant="tertiary" :aria-pressed="wrapped" aria-keyshortcuts="W" @click="wrapped = !wrapped">Wrap</J3Button>
         <J3Button class="j3-text-viewer-numbers" variant="tertiary" @click="numbered = !numbered">{{ numbered ? "Lines" : "No lines" }}</J3Button>
         <J3CopyButton label="Copy text" :text="content" />
+        <J3Button class="j3-text-viewer-help" variant="tertiary" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-keyshortcuts="?" @click="help = true">?</J3Button>
         <J3Button class="j3-text-viewer-screen" variant="tertiary" :aria-pressed="fullscreen" aria-keyshortcuts="F" @click="fullscreen = !fullscreen">{{ fullscreen ? "Exit" : "Full screen" }}</J3Button>
       </div>
     </header>
@@ -271,5 +278,6 @@ onBeforeUnmount(() => { observer?.disconnect(); cancelAnimationFrame(frame); });
         </div>
       </div>
     </J3ScrollArea>
+    <J3ShortcutsDialog v-model:open="help" :items="TEXT_VIEWER_SHORTCUTS" :selectable="selectable" />
   </J3Card>
 </template>

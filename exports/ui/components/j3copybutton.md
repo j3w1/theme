@@ -119,8 +119,8 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3Button](https://j3w1.github.io/theme/components/j3button/)
-- J3IconButton
+- [J3IconButton](https://j3w1.github.io/theme/components/j3iconbutton/)
 - [J3SplitButton](https://j3w1.github.io/theme/components/j3splitbutton/)
 - [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
 - [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
-- J3Link
+- [J3Link](https://j3w1.github.io/theme/components/j3link/)

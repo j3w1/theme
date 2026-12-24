@@ -554,7 +554,7 @@
       "name": "Movement symbols include incoming, outgoing, credit, refund and transfer."
     },
     "J3IconButton": {
-      "#icon": "Registered icon name."
+      "#icon": null
     },
     "J3ImageViewer": {
       "items": "Images with a local source, title and alternative text.",
@@ -577,10 +577,8 @@
       "grouped": "Group related entries together."
     },
     "J3Link": {
-      "download": "Provide a nonempty file name to save the linked content.",
       "external": "Open the destination in a new tab.",
       "href": "Destination opened on activation.",
-      "icon": "Optional leading icon. The gap to the label is one quarter of the text size.",
       "to": "Destination of the action."
     },
     "J3List": {

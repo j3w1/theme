@@ -22,7 +22,7 @@ variants:
     name: Number with stepper
   - id: affix
     name: With prefix and suffix
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - hover
@@ -82,7 +82,7 @@ anatomy:
   - part: label
     description: Always above the control; carries the required mark.
   - part: root
-    description: The control box, 1px border.control on surface.input, height from the density mode.
+    description: The control box, 1px border.control on surface.input, height from the compact density.
   - part: prefix / suffix
     description: Optional affixes inside the box, separated by a divider, in text.muted.
   - part: input

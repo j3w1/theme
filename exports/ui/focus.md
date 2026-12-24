@@ -63,6 +63,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3ColorField | The swatches group's one tab stop: the selected swatch, else the first | 1 px solid v5 focus red, 3 px inside its edge |
 | J3SplitButton | The main action button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3SplitButton | The menu trigger button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3IconButton | The button, a J3Button with no label | J3Button's ring |
+| J3Link | The link (a disabled link has no destination and takes no focus) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Text | none | no focusable element of its own |
 | J3RelativeTime | The time (tabindex 0) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3SkipLink | The link, shown while it has focus | 1 px solid v5 focus red, 2 px outside its edge |
@@ -237,6 +239,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3TextViewer | The Wrap button | J3Button's ring |
 | J3TextViewer | The Lines button | J3Button's ring |
 | J3TextViewer | The Copy text button | J3Button's ring |
+| J3TextViewer | The ? button, which opens the shortcuts sheet | J3Button's ring |
 | J3TextViewer | The Full screen button (Exit in full screen) | J3Button's ring |
 | J3TextViewer | The text's scroll viewport (when the text overflows) | J3ScrollArea's ring |
 | J3Code | The active header tab (when tabs are provided) | 1 px solid v5 focus red, 3 px inside its edge |
