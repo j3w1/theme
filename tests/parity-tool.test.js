@@ -3854,20 +3854,22 @@ test("A32.4 geometry copied into a capture is not a reference overflow result", 
   assert.equal(judge([capture("rest", []), c], [], ["rest"]).pass, false);
 });
 
-test("A132/A170: only j3graph, j3documentgallery and the five operations charts launch with --disable-skia-runtime-opts, for both v1.38 and kit (#512, #251)", () => {
+test("A132/A170/A236/A251: only the listed components launch with --disable-skia-runtime-opts and --disable-partial-raster, for both v1.38 and kit (#512, #251)", () => {
   const flag = "--disable-skia-runtime-opts";
   const flagged = [
-    "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
+    "j3chatrow", "j3composer", "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack",
+    "j3uptimebar",
   ];
-  for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
+  const fullRaster = ["j3chatrow", "j3composer"];
+  for (const id of flagged) {
+    assert.deepEqual(parityLib.parityBrowserArgs(id), fullRaster.includes(id) ? [flag, "--disable-partial-raster"] : [flag], id);
+  }
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
-    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && id !== "j3textviewer");
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && !["j3sheetviewer", "j3textviewer"].includes(id));
   assert.deepEqual(parityLib.parityBrowserArgs("j3textviewer"), ["--disable-partial-raster"], "A256");
+  assert.deepEqual(parityLib.parityBrowserArgs("j3sheetviewer"), ["--disable-partial-raster"], "A264");
   for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
-  // A264: the sheet viewer draws without partial repaint instead.
-  const fullRaster = ["j3sheetviewer"];
-  for (const id of fullRaster) assert.ok(others.includes(id), id);
-  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), fullRaster.includes(id) ? ["--disable-partial-raster"] : [], id);
+  for (const id of others) assert.deepEqual(parityLib.parityBrowserArgs(id), [], id);
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
   assert.match(src, /const browserArgs = parityBrowserArgs\(component\.id\);/, "parity.mjs must choose the arguments by component");
   assert.match(

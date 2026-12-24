@@ -54,7 +54,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3WorkspaceSwitcher",
     "J3Disclosure", "J3Tree",
     "J3Menu",
-    "J3Dialog", "J3Drawer",
+    "J3Dialog", "J3Drawer", "J3ConfirmDialog",
     // C3 components (C3 coordinator).
     "J3Badge", "J3Chip", "J3Avatar",
     "J3Skeleton", "J3LoadingIndicator", "J3Progress", "J3RouteProgress",
@@ -103,6 +103,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3ShortcutsDialog",
     // C4 components (C4 coordinator).
     "J3MessageList", "J3MessageBubble",
+    "J3ChatRow", "J3Composer",
   ];
   const twinPaths = names.map((name) => `exports/ui/components/${name.toLowerCase()}.md`);
   const briefPaths = names.map((name) => `exports/ui/briefs/${name.toLowerCase()}.md`);

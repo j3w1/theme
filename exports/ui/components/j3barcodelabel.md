@@ -37,9 +37,18 @@ import { J3BarcodeLabel, J3Cluster } from "@j3w1/ui";
 
 Use any CODE128 text that fits the label. Pass pattern to restrict the code format. The printer uses the fixed exporter geometry and label fonts.
 
+### Do and don't
+
+- Do: Use the exporter’s print dimensions.
+- Don't: Avoid scaling a rendered label.
+
 ### On phones
 
 The preview scales to the column while print dimensions remain unchanged.
+
+### Anatomy
+
+1. A canvas at print resolution holds the whole white label: website top-left, destination top-right, CODE128 bars at 17.5%–46.5% height, the black code band and the uppercase Spanish name; the carton mark has the first two code characters, the code band, three caption lines and the Chinese category.
 
 ## States
 
@@ -64,37 +73,37 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `kind` | `"barcode" \| "mark"` | No | `"barcode"` |
-| `code` | `string` | No | `"NP00012345"` |
-| `pattern` | `string \| RegExp` | No | — |
-| `name` | `string` | No | — |
-| `category` | `string` | No | — |
-| `website` | `string` | No | `"northpier.example"` |
-| `destination` | `string` | No | `"LIM, PE"` |
-| `symbology` | `"CODE128"` | No | `"CODE128"` |
-| `widthMm` | `number` | No | — |
-| `heightMm` | `number` | No | — |
-| `textScale` | `number` | No | `1` |
-| `language` | `"zh" \| "es" \| "en"` | No | `"zh"` |
-| `dpi` | `number` | No | `300` |
-| `logo` | `string \| Blob \| ImageBitmap` | No | — |
-| `label` | `string` | No | — |
-| `displayWidth` | `number` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
-| `src` | `string` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `kind` | `"barcode" \| "mark"` | No | `"barcode"` | barcode (product label, 40 × 20 mm) or mark (carton mark, 148.5 × 105 mm). Sets the default size and layout. |
+| `code` | `string` | No | `"NP00012345"` | Nonempty CODE128 text. Case, punctuation and spaces are preserved. |
+| `pattern` | `string \| RegExp` | No | — | Optional application rule. Pass a full-match pattern string or a regular expression. |
+| `name` | `string` | No | — | Spanish product name on the barcode label; printed in capitals and wrapped to two lines. |
+| `category` | `string` | No | — | Chinese category on the carton mark. |
+| `website` | `string` | No | `"northpier.example"` | Top-left line of the barcode label. |
+| `destination` | `string` | No | `"LIM, PE"` | Top-right line of the barcode label. |
+| `symbology` | `"CODE128"` | No | `"CODE128"` | CODE128 only (carton label layout encoder). |
+| `widthMm` | `number` | No | — | Physical width; defaults to the kind’s preset. |
+| `heightMm` | `number` | No | — | Physical height; defaults to the kind’s preset. |
+| `textScale` | `number` | No | `1` | Multiplies every text size, as the exporter’s setting does. |
+| `language` | `"zh" \| "es" \| "en"` | No | `"zh"` | Caption language on the carton mark: zh, es or en. |
+| `dpi` | `number` | No | `300` | Print resolution of the canvas and SVG pixel grid. |
+| `logo` | `string \| Blob \| ImageBitmap` | No | — | Logo as a data: URL (data:image/…), a Blob or File of an image type, or an ImageBitmap. Never a URL: the label never fetches, so any other value shows an error. Cropped to its artwork bounds for the carton label layout; toSVG() embeds it, so the SVG is self-contained. |
+| `label` | `string` | No | — | Accessible name of the label image. |
+| `displayWidth` | `number` | No | — | On-screen width in CSS px; print size is unaffected. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
+| `src` | `string` | No | — | Earlier 5.0 API: show a supplied print image instead of drawing. |
 
-| Event | Payload |
-| --- | --- |
-| `error` | `message: string` |
-| `render` | `result: J3BarcodeRenderResult` |
-
-| Method | Parameters | Returns |
+| Event | Payload | Description |
 | --- | --- | --- |
-| `render` | — | `Promise<void>` |
-| `toBlob` | — | `Promise<Blob \| null>` |
-| `toSVG` | — | `string` |
+| `error` | `message: string` | Emitted with the exporter’s message when the label cannot be drawn. |
+| `render` | `result: J3BarcodeRenderResult` | Emitted after each draw with { width, height, geometry, model }. |
+
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `render` | — | `Promise<void>` | Redraw now, e.g. after a font loads. |
+| `toBlob` | — | `Promise<Blob \| null>` | Resolve a PNG blob at print resolution. |
+| `toSVG` | — | `string` | Return the print-ready SVG string for this label (physical size in mm). |
 
 ## Tokens
 
@@ -115,4 +124,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3RemoteFrame](https://j3w1.github.io/theme/components/j3remoteframe/)
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- J3DocumentViewer
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)

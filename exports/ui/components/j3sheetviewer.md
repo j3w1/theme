@@ -49,9 +49,18 @@ function onSelect(selection: J3SheetSelection): void {
 
 Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet. Press ? for keyboard shortcuts.
 
+### Do and don't
+
+- Do: Drag to select a range. Shift extends it. Hold Control or Command to add more ranges. Copy the selection into a spreadsheet.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 Tap a cell or hold to reveal range handles. Drag a handle to extend the selection.
+
+### Anatomy
+
+The formula bar names the selected cell. Row numbers and the first column stay visible while scrolling.
 
 ## States
 
@@ -81,18 +90,18 @@ Shows one sheet of a workbook as a read-only table with role grid, named by the 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `title` | `string` | No | `"Workbook"` |
-| `sheets` | `readonly J3Sheet[]` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | No | `"Workbook"` | Heading for the content. |
+| `sheets` | `readonly J3Sheet[]` | No | — | Named sheets containing column labels and rows of values. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `selection: J3SheetSelection` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `selection: J3SheetSelection` | Returns the sheet name, active cell, raw value and selected ranges. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -126,6 +135,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
+- [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
+- [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
+- [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
 - J3DocumentViewer
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

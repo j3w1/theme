@@ -54,6 +54,7 @@
   { "id": "j3menu", "group": "Navigation > Commands", "route": "/components/j3menu/" },
   { "id": "j3dialog", "group": "Overlays > Dialogs", "route": "/components/j3dialog/" },
   { "id": "j3drawer", "group": "Overlays > Dialogs", "route": "/components/j3drawer/" },
+  { "id": "j3confirmdialog", "group": "Overlays > Dialogs", "route": "/components/j3confirmdialog/" },
   { "id": "j3badge", "group": "Data display > Labels and status", "route": "/components/j3badge/" },
   { "id": "j3chip", "group": "Data display > Labels and status", "route": "/components/j3chip/" },
   { "id": "j3avatar", "group": "Data display > Labels and status", "route": "/components/j3avatar/" },
@@ -146,5 +147,7 @@
   { "id": "j3hovercard", "group": "Overlays > Floating", "route": "/components/j3hovercard/" },
   { "id": "j3shortcutsdialog", "group": "Overlays > Dialogs", "route": "/components/j3shortcutsdialog/" },
   { "id": "j3messagelist", "group": "Messaging > Conversations", "route": "/components/j3messagelist/" },
-  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" }
+  { "id": "j3messagebubble", "group": "Messaging > Conversations", "route": "/components/j3messagebubble/" },
+  { "id": "j3chatrow", "group": "Messaging > Conversations", "route": "/components/j3chatrow/" },
+  { "id": "j3composer", "group": "Messaging > Conversations", "route": "/components/j3composer/" }
 ]

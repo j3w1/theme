@@ -13,25 +13,29 @@
     "props": {
       "items": {
         "type": "readonly J3DiagnosticItem[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "item": {
         "props": [
           "scope: { item: J3DiagnosticItem; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: J3DiagnosticItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       }
     },
     "methods": {},
@@ -77,17 +81,34 @@
         "Don’t colour-code diagnostics without glyphs or wrap rows into multi-line paragraphs."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Severity** pairs a symbol with a label.",
+        "**Location** links a finding to its source."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Filterable Problems panel in editor footer",
     "states": [
       "Error row",
       "Warning row",
       "Clean (0 problems)"
     ],
     "related": [
+      "j3code",
+      "j3codeeditor",
+      "j3editorsearch",
+      "j3diffview",
       "j3terminal",
       "j3logviewer",
-      "j3jsonviewer"
+      "j3jsonviewer",
+      "j3settingspanel"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "Each diagnostic row is a native button inside a role listitem wrapper in document order. Tab moves between rows and Enter or Space emits select with the row's diagnostic item. A clean list (0 problems) adds no tab stop.",
     "accessibility": "Renders a section on v5 canvas in a 1 px v5 line frame (up to 420 px) with a Problems header showing exact error and warning counts. Each listitem wraps a native button (preserving button role and severity in its accessible name) using a 16 px / 1fr / bounded location grid with a hidden severity glyph (× in money-out, ! in gold, i in sky), a message in v5 rose that turns heading on keyboard focus (with bold gold warning prefix on warnings), and a wrapping tabular-nums file:line[:column] location in v5 subtle. When items is empty, renders a polite status region (role status, aria-live polite) with a money-in ✓ glyph and \"0 problems\". Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3diagnostics/",

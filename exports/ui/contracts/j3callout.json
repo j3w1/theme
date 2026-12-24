@@ -18,20 +18,24 @@
       },
       "title": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Optional heading."
       },
       "text": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message body."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       }
     },
     "events": {},
@@ -56,19 +60,37 @@
     "usage": "Use a warning when readers can prevent a problem. Give them the next step.",
     "onPhones": "The glyph and title precede a wrapping message in the reading column.",
     "doAndDont": {
-      "do": [],
-      "dont": []
+      "do": [
+        "Use a warning when readers can prevent a problem. Give them the next step."
+      ],
+      "dont": [
+        "Avoid duplicating the page heading or presenting an unavailable destination."
+      ]
     },
+    "anatomy": {
+      "parts": [],
+      "note": "A status glyph and short title introduce the message."
+    },
+    "examplesTitle": "In context",
     "states": [
       "Tip",
       "Error"
     ],
     "related": [
+      "j3docslayout",
+      "j3docsoutline",
+      "j3docssearch",
+      "j3versionswitch",
+      "j3pager",
       "j3pageactions",
       "j3exampleframe",
       "j3apitable"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The layout adds no tab stop. Its children keep their own keyboard behavior and source order.",
     "accessibility": "Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Renders a J3Prose callout block (8 12 px padding, 4 px grid gap) tinted at 8 % tone over v5 canvas with a 30 % tone border, v5 rose body copy, and a bold inline-flex title pairing a 14 px J3Icon glyph with the tone label or custom title (note: sky/note, tip: green/idea, warning: gold/warning, danger and error: danger/close). Unknown kinds fall back safely to note; the default slot replaces the plain text prop. Selection follows the provider, defaults to on for content, and scopes overrides to descendants.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3callout/",

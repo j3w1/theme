@@ -97,6 +97,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Dialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Drawer | The close button (when open) | J3Button's ring |
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ConfirmDialog | The close button (when open) | J3Button's ring |
+| J3ConfirmDialog | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
+| J3ConfirmDialog | The safe action (when open) | J3Button's ring |
+| J3ConfirmDialog | The danger confirm button (when open) | J3Button's ring |
 | J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3HoverCard | The close button (on the phone sheet, when open) | J3Button's ring |
@@ -336,3 +340,10 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3MessageList | The Load earlier button (when hasMore is set) | J3Button's ring |
 | J3MessageList | A message selection checkbox (when selection is enabled) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3MessageList | The jump-to-latest button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3ChatRow | The conversation row hit button or link | 1 px solid v5 focus red, 3 px inside its edge |
+| J3ChatRow | The mobile actions toggle (coarse pointer, when actions slot is set) | J3Button's ring |
+| J3Composer | The emoji button inside the pill (when emoji is enabled) | J3Button's ring |
+| J3Composer | The message draft textarea | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3Composer | The attach file button inside the pill (when attach is enabled) | J3Button's ring |
+| J3Composer | The camera button inside the pill (when camera is enabled and draft is empty) | J3Button's ring |
+| J3Composer | The primary record or send button beside the pill | 1 px solid v5 focus red, 1 px outside its edge |

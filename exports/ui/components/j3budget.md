@@ -28,9 +28,18 @@ import { J3Budget } from "@j3w1/ui";
 
 Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red.
 
+### Do and don't
+
+- Do: Pass pacePct to mark expected spend-to-date on the bar. Colours stay within green, gold and theme red.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 The ring and spending bar stack when space is tight.
+
+### Anatomy
+
+The ring shows the share spent. The marker on the bar compares spending with the expected pace.
 
 ## States
 
@@ -55,17 +64,17 @@ It adds no focusable element of its own, so it draws no focus ring.
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | `"Monthly logistics budget"` |
-| `spent` | `number` | No | `0` |
-| `limit` | `number` | No | `1000` |
-| `currency` | `string` | No | `"USD"` |
-| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` |
-| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` |
-| `pacePct` | `number` | No | — |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | `"Monthly logistics budget"` | Visible or accessible name of the control. |
+| `spent` | `number` | No | `0` | Amount already used. |
+| `limit` | `number` | No | `1000` | Maximum allowed amount. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `variant` | `"bar" \| "ring" \| "both"` | No | `"both"` | Choose a visual treatment. |
+| `period` | `string` | No | `"Dec 2026 · day 14 of 31"` | Reporting interval. |
+| `pacePct` | `number` | No | — | Expected usage by this point in the period. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
 
@@ -99,4 +108,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
-- [J3PnLCalendar](https://j3w1.github.io/theme/components/j3pnlcalendar/)
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
+- [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
+- [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
+- [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)

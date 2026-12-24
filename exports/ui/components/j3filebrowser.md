@@ -42,6 +42,12 @@ Arrow keys expand folders. The parent decides what to show for the selected id. 
 
 Folders and pins sit in separate groups. Long names wrap instead of losing the extension.
 
+### Anatomy
+
+1. **Address bar** tracks the current folder.
+2. **Commands** act on the selection.
+3. **Details view** shows sortable file metadata.
+
 ## States
 
 - Selected row
@@ -65,45 +71,45 @@ Supports two layouts: classic tree-and-detail view inside J3Splitter (30 % initi
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3TreeItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `expanded` | `readonly (string \| number)[]` | No | — |
-| `places` | `readonly J3FileBrowserPlace[]` | No | — |
-| `treeLabel` | `string` | No | — |
-| `footer` | `string` | No | — |
-| `explorer` | `boolean` | No | `false` |
-| `tabs` | `readonly J3FileBrowserTab[]` | No | — |
-| `path` | `readonly J3FileBrowserPathSegment[]` | No | — |
-| `rows` | `readonly J3FileBrowserRow[]` | No | — |
-| `selected` | `string \| number` | No | — |
-| `pinned` | `readonly J3FileBrowserPlace[]` | No | — |
-| `total` | `number` | No | — |
-| `clipboard` | `boolean` | No | `false` |
-| `canBack` | `boolean` | No | `true` |
-| `canForward` | `boolean` | No | `false` |
-| `canUp` | `boolean` | No | — |
-| `currentPlace` | `string` | No | — |
-| `stack` | `boolean` | No | `true` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3TreeItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
+| `places` | `readonly J3FileBrowserPlace[]` | No | — | Navigation destinations. |
+| `treeLabel` | `string` | No | — | — |
+| `footer` | `string` | No | — | Content below the main body. |
+| `explorer` | `boolean` | No | `false` | The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar. |
+| `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
+| `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
+| `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
+| `selected` | `string \| number` | No | — | Current selection. |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | — |
+| `total` | `number` | No | — | Total number of items or units. |
+| `clipboard` | `boolean` | No | `false` | — |
+| `canBack` | `boolean` | No | `true` | — |
+| `canForward` | `boolean` | No | `false` | — |
+| `canUp` | `boolean` | No | — | — |
+| `currentPlace` | `string` | No | — | — |
+| `stack` | `boolean` | No | `true` | — |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `detail` | `scope: { id: string \| number \| undefined }` |
-| `bar` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `detail` | `scope: { id: string \| number \| undefined }` | — |
+| `bar` | — | Provide custom bar content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `update:expanded` | `keys: Array<string \| number>` |
-| `open` | `item: J3TreeItem \| J3FileBrowserRow` |
-| `place` | `place: J3FileBrowserPlace` |
-| `update:selected` | `id: string \| number` |
-| `command` | `name: string` |
-| `navigate` | `target: J3FileBrowserPathSegment` |
-| `tab` | `tab: J3FileBrowserTab` |
-| `close-tab` | `tab: J3FileBrowserTab` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `update:expanded` | `keys: Array<string \| number>` | Write the new value to expanded. |
+| `open` | `item: J3TreeItem \| J3FileBrowserRow` | Fires when the user requests open. |
+| `place` | `place: J3FileBrowserPlace` | Fires when the user requests place. |
+| `update:selected` | `id: string \| number` | Write the new value to selected. |
+| `command` | `name: string` | Fires when the user requests command. |
+| `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
+| `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
+| `close-tab` | `tab: J3FileBrowserTab` | — |
 
 ## Tokens
 
@@ -141,3 +147,8 @@ Import from `@j3w1/ui`.
 - [J3DocumentGallery](https://j3w1.github.io/theme/components/j3documentgallery/)
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- J3DocumentViewer
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)

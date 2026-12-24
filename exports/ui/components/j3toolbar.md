@@ -41,6 +41,11 @@ Use arrows to move between tools and Enter to activate. Each tool gets a full-wi
 
 Commands wrap or scroll in their own strip so the page keeps its width.
 
+### Anatomy
+
+1. **Groups** keep related tools together.
+2. **Inset** dividers separate unfilled neighbours.
+
 ## States
 
 - Default
@@ -62,22 +67,22 @@ Renders role="toolbar" (named by label or aria-label / aria-labelledby) framing 
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `items` | `readonly J3ToolbarItem[]` | No | — |
-| `modelValue` | `string \| number` | No | — |
-| `disabled` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `items` | `readonly J3ToolbarItem[]` | No | — | Ordered entries to display. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
+| `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3ToolbarItem; active: boolean }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3ToolbarItem; active: boolean }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `update:modelValue` | `value: string \| number` |
-| `select` | `item: J3ToolbarItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:modelValue` | `value: string \| number` | Write the new value to modelValue. |
+| `select` | `item: J3ToolbarItem` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -108,6 +113,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
+- [J3SidebarNav](https://j3w1.github.io/theme/components/j3sidebarnav/)
+- [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
 - [J3Tabs](https://j3w1.github.io/theme/components/j3tabs/)
 - [J3Breadcrumbs](https://j3w1.github.io/theme/components/j3breadcrumbs/)
 - [J3Pagination](https://j3w1.github.io/theme/components/j3pagination/)
+- [J3Disclosure](https://j3w1.github.io/theme/components/j3disclosure/)

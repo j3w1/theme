@@ -59,9 +59,18 @@ const items: readonly J3DocumentGalleryItem[] = [
 
 Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
 
+### Do and don't
+
+- Do: Arrow keys move across cards, Space toggles selection and Enter opens the focused document. Virtual windowing keeps 500+ cards responsive inside J3ScrollArea.
+- Don't: Avoid hiding essential information behind a hover action.
+
 ### On phones
 
 The virtual grid uses fewer columns. Selection actions wrap as whole controls.
+
+### Anatomy
+
+Filters narrow the collection. Selecting records reveals bulk actions above the grid.
 
 ## States
 
@@ -94,24 +103,24 @@ Wraps a toolbar (J3SearchField with live match count, Type and Status J3Select f
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3DocumentGalleryItem[]` | No | — |
-| `selected` | `readonly string[]` | No | — |
-| `view` | `"grid" \| "list"` | No | `"grid"` |
-| `height` | `number` | No | `420` |
-| `label` | `string` | No | `"Document gallery"` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3DocumentGalleryItem[]` | No | — | Documents with stable unique ids. |
+| `selected` | `readonly string[]` | No | — | Ids of selected records. |
+| `view` | `"grid" \| "list"` | No | `"grid"` | Choose grid or list. |
+| `height` | `number` | No | `420` | Height of the visible area in pixels. |
+| `label` | `string` | No | `"Document gallery"` | Visible or accessible name of the control. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:selected` | `ids: string[]` |
-| `update:view` | `view: J3DocumentCardView` |
-| `open` | `item: J3DocumentGalleryItem` |
-| `bulk` | `payload: J3DocumentGalleryBulkPayload` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:selected` | `ids: string[]` | Write the new value to selected. |
+| `update:view` | `view: J3DocumentCardView` | Write the new value to view. |
+| `open` | `item: J3DocumentGalleryItem` | Fires when the user requests open. |
+| `bulk` | `payload: J3DocumentGalleryBulkPayload` | Emits an action and selected ids. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -132,3 +141,8 @@ Import from `@j3w1/ui`.
 - [J3FileBrowser](https://j3w1.github.io/theme/components/j3filebrowser/)
 - [J3DocumentCard](https://j3w1.github.io/theme/components/j3documentcard/)
 - [J3Thumbnail](https://j3w1.github.io/theme/components/j3thumbnail/)
+- J3DocumentViewer
+- [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
+- [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)
+- [J3TextViewer](https://j3w1.github.io/theme/components/j3textviewer/)
