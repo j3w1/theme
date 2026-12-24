@@ -64,7 +64,8 @@ const SKIA_SWITCH_COMPONENTS = new Set([
 ]);
 // Partial repaint moved round edges and icons of the chat pair between runs (A251, A253), as it did
 // short lines at J3SheetViewer's frozen cells (A264), and drew the search icon of J3TextViewer in two forms (A256).
-const FULL_RASTER_COMPONENTS = new Set(["j3chatrow", "j3composer", "j3sheetviewer", "j3textviewer"]);
+// J3Chart draws its donut ring in full too (A478).
+const FULL_RASTER_COMPONENTS = new Set(["j3chart", "j3chatrow", "j3composer", "j3sheetviewer", "j3textviewer"]);
 export const parityBrowserArgs = id => [
   ...(SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : []),
   ...(FULL_RASTER_COMPONENTS.has(id) ? ["--disable-partial-raster"] : []),

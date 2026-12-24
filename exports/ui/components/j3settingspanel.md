@@ -169,4 +169,3 @@ Import from `@j3w1/ui`.
 - [J3LogViewer](https://j3w1.github.io/theme/components/j3logviewer/)
 - [J3JsonViewer](https://j3w1.github.io/theme/components/j3jsonviewer/)
 - [J3Diagnostics](https://j3w1.github.io/theme/components/j3diagnostics/)
-- [Components](https://j3w1.github.io/theme/components/)

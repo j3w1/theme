@@ -82,7 +82,7 @@ watch(file, show);
       <p><MarkedText :text="section.paragraphs[0]" /></p>
       <ul class="docs-files">
         <li v-for="bullet in section.bullets" :key="bullet">
-          <a :href="withBase(`/${bullet.split('`')[1]}`)"><code>/{{ bullet.split("`")[1] }}</code></a>{{ bullet.split("`")[2] }}
+          <a class="j3-prose-link" :href="withBase(`/${bullet.split('`')[1]}`)"><code><span class="j3-prose-ink">/{{ bullet.split("`")[1] }}</span></code></a>{{ bullet.split("`")[2] }}
         </li>
       </ul>
       <J3Tabs v-model="file" label="Agent file" :items="['llms.txt', 'llms-full.txt', 'components.json']" />

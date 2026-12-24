@@ -154,8 +154,7 @@
       "j3terminal",
       "j3logviewer",
       "j3jsonviewer",
-      "j3diagnostics",
-      "components"
+      "j3diagnostics"
     ],
     "change": null,
     "a11y": {
