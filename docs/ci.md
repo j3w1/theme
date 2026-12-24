@@ -362,8 +362,9 @@ description is refused otherwise:
   failing if zero comparable captures remain). A state may name another v1.38 page with
   `v138Hash` when only that page draws it (A308). A state may also declare `v138Open: { trigger, selector?, whenHidden? }`
   so `parity.mjs` clicks/taps the live v1.38 trigger and captures its live popover when the static specimen is hidden.
-  With `pointer: "touch"` in `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a
-  click, both dispatched in the page, instead of a mouse click, which would follow a trigger that is a link. Touch
+  After the click a rest state waits until v1.38's briefly shown scrollbars are gone (A447). With `pointer: "touch"` in
+  `v138Open` (A182), fine-pointer profiles open it with a finger-type `pointerdown` and a click, both dispatched in the
+  page, instead of a mouse click, which would follow a trigger that is a link. Touch
   profiles still tap. The kit side then gets a window `resize` before it is first measured and again when the tool
   moves its holder, with its unfinished animations finished around each, so a `position: fixed` anchored card places
   itself again. Without the key nothing changes.

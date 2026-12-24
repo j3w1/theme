@@ -582,6 +582,8 @@ async function captureV138(browser, { origin, reference, fonts, component, state
           // Clear focus/hover left by clicking the live trigger so rest captures match the kit's blurred rest state.
           await page.evaluate(() => { document.activeElement?.blur?.(); });
           if (!profile.touch) await page.mouse.move(0, 0);
+          // A click also shows v1.38's scrollbars for a second (its ScrollArea timer); rest starts once they are gone (A447).
+          await page.waitForFunction(selector => !document.querySelector(selector)?.querySelector(".gutter.shown"), v138Selector, { timeout: 5_000 });
           await settle(page);
         }
       }

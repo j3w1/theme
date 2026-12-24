@@ -50,7 +50,7 @@
     color: var(--color-v5-text);
   }
 
-  /* Touch only, as in v1.38 (html:5351): with a mouse the count shares the line with the first button. */
+  /* Touch only, as in v1.38 (html:5355-5356): with a mouse the count shares the line with the first button. */
   @media (pointer: coarse) {
     @container (max-width: 390px) {
       .j3-data-table .j3-data-table-bulk-count {
