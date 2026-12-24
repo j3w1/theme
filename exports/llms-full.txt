@@ -491,7 +491,7 @@ const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
 </script>
 
 <template>
-  <!-- J3Icon draws in currentColor; the element that holds it supplies the role. -->
+  <!-- J3Icon draws in currentColor, so it takes the text colour of the element that holds it. -->
   <J3Cluster>
     <J3Cluster v-for="name in names" :key="name"><J3Icon :name="name" :size="18" /><J3Text :text="name" /></J3Cluster>
   </J3Cluster>
@@ -4031,6 +4031,7 @@ Keep a common command one click away and place its alternatives in a menu.
 import { ref } from "vue";
 import { J3Cluster, J3SplitButton } from "@j3w1/ui";
 
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const message = ref("");
 </script>
 
@@ -4182,6 +4183,7 @@ import { ref } from "vue";
 import { J3Cluster, J3IconButton } from "@j3w1/ui";
 
 // Each icon action needs a label, which names it for assistive technology. The pin is a toggle through aria-pressed.
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const message = ref("");
 const pinned = ref(false);
 </script>
@@ -4736,6 +4738,8 @@ Provide an extra hint for a control whose name already makes sense.
 ```vue
 <script setup lang="ts">
 import { J3Button, J3Tooltip } from "@j3w1/ui";
+
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 </script>
 
 <template>
@@ -6210,6 +6214,7 @@ Offer commands from a trigger that has a clear action name.
 import { ref } from "vue";
 import { J3Cluster, J3Menu, type J3MenuEntry, type J3MenuItem } from "@j3w1/ui";
 
+// The layers icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const items: J3MenuEntry[] = [
   { label: "New file", value: "new", icon: "plus", keys: ["N"] },
   { label: "Duplicate", value: "duplicate", icon: "copy", keys: ["D"] },
@@ -10789,7 +10794,7 @@ const rows = [
 </script>
 
 <template>
-  <J3Table label="Order totals" :columns="columns" :rows="rows" />
+  <J3Table label="Component inventory" :columns="columns" :rows="rows" />
 </template>
 ```
 

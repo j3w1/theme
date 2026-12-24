@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { J3Cluster, J3IconButton } from "@j3w1/ui";
 
 // Each icon action needs a label, which names it for assistive technology. The pin is a toggle through aria-pressed.
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 const message = ref("");
 const pinned = ref(false);
 </script>

@@ -28,7 +28,7 @@ const rows = [
 </script>
 
 <template>
-  <J3Table label="Order totals" :columns="columns" :rows="rows" />
+  <J3Table label="Component inventory" :columns="columns" :rows="rows" />
 </template>
 ```
 
