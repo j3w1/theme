@@ -135,7 +135,7 @@ test("A61.1 CLI gate: fails while a trigger issue is open and passes once closed
     assert.equal(closedJson.openTriggers.length, 0);
 
     const md = readFileSync(outMd, "utf8");
-    assert.match(md, /5\.0\.0-alpha\.0/);
+    assert.match(md, /`@j3w1\/ui` `5\.0\.0` /);
     assert.doesNotMatch(md, /\b4\.0\.0\b/);
     assert.match(md, /a42-outflow-contrast/);
     assert.match(md, /4\.5:1 contrast floor/);
