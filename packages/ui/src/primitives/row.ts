@@ -115,19 +115,22 @@ export function useRowActions(): J3RowActionsController {
   return { phone, expanded, onTouchstart, onTouchend, onTouchcancel, toggle, collapse };
 }
 
-function hasActivateProp(vnode: VNode | null | undefined): boolean {
-  const handler = vnode?.props?.onActivate;
-  return Array.isArray(handler) ? handler.length > 0 : typeof handler === "function";
+function hasListener(vnode: VNode | null | undefined, prop: string): boolean {
+  return [prop, `${prop}Once`].some((key) => {
+    const handler = vnode?.props?.[key];
+    return Array.isArray(handler) ? handler.length > 0 : typeof handler === "function";
+  });
 }
 
 /**
- * Reactively tracks whether an `activate` listener is bound on the current component instance,
+ * Reactively tracks whether a listener (`activate` unless `prop` names another, as "onEvidence"; `.once` counts) is
+ * bound on the current component instance,
  * including transitions between `undefined` and a function under a stable prop key set where
  * Vue's `shouldUpdateComponent` skips re-rendering and only reassigns `instance.vnode`.
  */
-export function useHasActivateListener(): Ref<boolean> {
+export function useHasActivateListener(prop = "onActivate"): Ref<boolean> {
   const instance = getCurrentInstance();
-  const active = ref(hasActivateProp(instance?.vnode));
+  const active = ref(hasListener(instance?.vnode, prop));
   if (instance) {
     let current = instance.vnode;
     Object.defineProperty(instance, "vnode", {
@@ -136,7 +139,7 @@ export function useHasActivateListener(): Ref<boolean> {
       get: () => current,
       set(next: VNode) {
         current = next;
-        active.value = hasActivateProp(next);
+        active.value = hasListener(next, prop);
       },
     });
   }
