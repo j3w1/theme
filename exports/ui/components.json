@@ -100,8 +100,8 @@
       "group": "Layout > Page",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-surface-canvas",
-        "--color-text-default",
+        "--color-v5-canvas",
+        "--color-v5-text",
         "--heading",
         "--mono",
         "--selection",
@@ -559,8 +559,7 @@
       "import": "@j3w1/ui",
       "tokens": [
         "--color-v5-rose",
-        "--density-icon",
-        "--icon-stroke"
+        "--density-icon"
       ],
       "docsUrl": "https://j3w1.github.io/theme/components/j3icon/",
       "markdownUrl": "https://j3w1.github.io/theme/components/j3icon.md"
@@ -859,7 +858,6 @@
       "group": "Actions > Buttons",
       "import": "@j3w1/ui",
       "tokens": [
-        "--color-action-primary-bg",
         "--color-v5-active",
         "--color-v5-bright",
         "--color-v5-canvas",

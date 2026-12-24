@@ -25,8 +25,8 @@
   :where(.j3-provider) {
     --_j3-selection: var(--selection);
     color-scheme: dark;
-    color: var(--color-text-default);
-    background-color: var(--color-surface-canvas);
+    color: var(--color-v5-text);
+    background-color: var(--color-v5-canvas);
     font-family: var(--mono);
     font-size: var(--v5-type-font-panel);
     /* v1.38's body line height, 1.384615rem on its 13 px root kept as that product (A25): 18 px on its 13 px text at

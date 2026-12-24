@@ -72,7 +72,6 @@ Import from `@j3w1/ui`.
 
 - `--color-v5-rose`
 - `--density-icon`
-- `--icon-stroke`
 
 ## Related
 
