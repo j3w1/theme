@@ -73,7 +73,8 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
     if (port.format === "chatgpt-appearance") {
       const built = JSON.parse(text);
       const tokens = resolved.profiles[port.profile].tokens;
-      const value = (role) => tokens[role].value.hex?.toLowerCase() ?? `${tokens[role].value.value} px`;
+      const px = ({ value: size, unit }) => `${unit === "rem" ? size * 16 : size} px`; // 5.0 type sizes are rem
+      const value = (role) => tokens[role].value.hex?.toLowerCase() ?? px(tokens[role].value);
       const roleOf = (setting) => Object.entries(entry.mapping.mappings).filter(([, keys]) => keys.some((k) => k === setting || k.startsWith(`${setting} (`))).map(([role]) => role);
       for (const preset of built.presets) {
         for (const row of preset.settings.filter((r) => r.source !== "calibration")) {
@@ -150,12 +151,12 @@ for (const entry of ports.filter(({ port }) => !["obsidian-theme", "orca-theme",
 
 test("roles a format cannot carry stay unmapped with a reason", () => {
   const byId = Object.fromEntries(ports.map((entry) => [entry.port.id, entry.mapping]));
-  for (const role of ["color.terminal.selection-bg", "color.terminal.selection-text", "color.border.divider"]) assert.ok(byId.warp.unmapped[role], role);
+  for (const role of ["color.terminal.selection-bg", "color.terminal.selection-text", "color.v5.line"]) assert.ok(byId.warp.unmapped[role], role);
   for (const role of ["font.line-height.terminal", "font.letter-spacing.terminal", "color.surface.terminal"]) assert.ok(byId.orca.unmapped[role], role);
   assert.ok(byId.ghostty.unmapped["font.family.mono"]);
   for (const role of ["color.code.syntax.keyword", "color.text.link", "color.terminal.ansi.1"]) assert.ok(byId["claude-code"].unmapped[role], role);
   for (const role of ["color.terminal.ansi.1", "color.diff.added.gutter"]) assert.ok(byId.codex.unmapped[role], role);
-  assert.match(byId.codex.unmapped["color.code.bg"], /globals\.background/, "a carried global names its key");
+  assert.match(byId.codex.unmapped["color.v5.canvas"], /globals\.background/, "a carried global names its key");
 });
 
 test("mapping.json and host.json agree key for key, and a disagreement fails generation", async () => {

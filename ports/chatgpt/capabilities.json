@@ -45,7 +45,7 @@
     },
     "geometry": {
       "state": "unsupported",
-      "reason": "ChatGPT keeps its own rounded corners and focus ring; j3w1's zero radius and dashed focus ring cannot be set."
+      "reason": "ChatGPT keeps its own rounded corners and focus ring; j3w1's zero radius and solid 1px focus ring cannot be set."
     }
   },
   "roles": {
@@ -595,9 +595,9 @@
       "reason": "Focus, hover, pressed and selection colours are derived by ChatGPT from the accent and contrast; only the accent is set."
     },
     "color.interaction.focus.ring": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by Accent, theme.accent."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.interaction.focus.ring-container": {
       "state": "unsupported",
@@ -1640,9 +1640,9 @@
       "reason": "ChatGPT exposes only the diff added, diff removed and skill colours; other status and diff roles have no setting."
     },
     "color.status.danger.text": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by theme.semanticColors.diffRemoved."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.status.danger.tint": {
       "state": "unsupported",
@@ -1715,9 +1715,9 @@
       "reason": "ChatGPT exposes only the diff added, diff removed and skill colours; other status and diff roles have no setting."
     },
     "color.status.success.text": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by theme.semanticColors.diffAdded."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.status.success.tint": {
       "state": "unsupported",
@@ -1760,9 +1760,9 @@
       "reason": "ChatGPT has one background; raised, overlay and inset surfaces follow its own derivation from it."
     },
     "color.surface.canvas": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by Background, theme.surface."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.surface.chrome": {
       "state": "unsupported",
@@ -1930,29 +1930,29 @@
       "reason": "Code colours come from the chosen code theme, not from separate settings."
     },
     "color.text.accent": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by theme.semanticColors.skill."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.text.accent-strong": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.bright": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by Foreground (j3w1 Signature), theme.ink (j3w1 Signature)."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.text.default": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by Foreground (j3w1 Reading), theme.ink (j3w1 Reading)."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "color.text.disabled": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.heading": {
       "state": "unsupported",
@@ -1967,47 +1967,47 @@
     "color.text.inverse": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.link": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.link-hover": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.link-underline": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.muted": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-action": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-danger": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-light": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.on-selection": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.peer-name": {
       "state": "out-of-scope",
@@ -2017,17 +2017,17 @@
     "color.text.placeholder": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.prose": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.text.subtle": {
       "state": "unsupported",
       "surface": "text-ladder",
-      "reason": "ChatGPT has one global foreground; the presets use text.bright or text.default and the rest of the text ladder has no setting."
+      "reason": "ChatGPT has one global foreground; the presets use color.v5.bright or color.v5.text and the rest of the text ladder has no setting."
     },
     "color.v5.1688-brand": {
       "state": "unsupported",
@@ -2040,9 +2040,9 @@
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.active": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by theme.semanticColors.skill."
     },
     "color.v5.alipay": {
       "state": "unsupported",
@@ -2055,9 +2055,9 @@
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.bright": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by Foreground (j3w1 Signature), theme.ink (j3w1 Signature)."
     },
     "color.v5.callout-warning": {
       "state": "unsupported",
@@ -2065,9 +2065,9 @@
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.canvas": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by Background, theme.surface."
     },
     "color.v5.cap": {
       "state": "unsupported",
@@ -2150,9 +2150,9 @@
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.focus": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by Accent, theme.accent."
     },
     "color.v5.frame-hover": {
       "state": "unsupported",
@@ -2185,9 +2185,9 @@
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.green": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by theme.semanticColors.diffAdded."
     },
     "color.v5.green-line": {
       "state": "unsupported",
@@ -2430,9 +2430,9 @@
       "reason": "color.v5.aliwangwang: ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.diff-remove-text": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "color.v5.diff-remove-text: ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by theme.semanticColors.diffRemoved."
     },
     "color.v5.diff-word-add": {
       "state": "unsupported",
@@ -2518,6 +2518,21 @@
       "state": "unsupported",
       "surface": "interface-colours",
       "reason": "color.v5.danger-fill-hover: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.diff-word-add-shared": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.diff-word-add-shared: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.diff-word-remove-shared": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.diff-word-remove-shared: ChatGPT has no setting for this accepted 5.0 colour role."
+    },
+    "color.v5.message-own-app": {
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "color.v5.message-own-app: ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.document-page": {
       "state": "unsupported",
@@ -2670,9 +2685,9 @@
       "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
     },
     "color.v5.text": {
-      "state": "unsupported",
-      "surface": "interface-colours",
-      "reason": "ChatGPT has no setting for this accepted 5.0 colour role."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by Foreground (j3w1 Reading), theme.ink (j3w1 Reading)."
     },
     "color.v5.thumb-expanded": {
       "state": "unsupported",
@@ -2875,9 +2890,9 @@
       "reason": "ChatGPT has only a UI size and a code size."
     },
     "font.size.code": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by Code font size."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "font.size.display": {
       "state": "unsupported",
@@ -2900,9 +2915,9 @@
       "reason": "ChatGPT has only a UI size and a code size."
     },
     "font.size.reading": {
-      "state": "mapped",
-      "surface": "appearance-settings",
-      "reason": "Set by UI font size."
+      "state": "unsupported",
+      "surface": "interface-colours",
+      "reason": "Not used: this port takes 5.0 roles only (#746)."
     },
     "font.size.terminal": {
       "state": "unsupported",
@@ -3355,14 +3370,14 @@
       "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
     },
     "v5.type.font-panel": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by Code font size."
     },
     "v5.type.font-reading": {
-      "state": "out-of-scope",
-      "surface": "outside-chatgpt",
-      "reason": "Not an appearance setting ChatGPT exposes (5.0 sizing, typography, motion, or state)."
+      "state": "mapped",
+      "surface": "appearance-settings",
+      "reason": "Set by UI font size."
     },
     "v5.type.font-sans": {
       "state": "out-of-scope",
