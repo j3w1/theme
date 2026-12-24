@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { withBase } from "vitepress";
-import { J3Button, J3Callout, J3Cluster, J3Icon, J3Status } from "@j3w1/ui";
+import { J3Button, J3Cluster, J3Icon, J3Status } from "@j3w1/ui";
+import { J3Callout } from "@j3w1/ui/docs";
 import type { DocPageModel, DocPageTable } from "../types";
 import DocPageTemplate from "../components/DocPageTemplate.vue";
 import DocTable from "../components/DocTable.vue";
