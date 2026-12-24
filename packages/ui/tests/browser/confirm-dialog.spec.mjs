@@ -191,7 +191,7 @@ test("J3ConfirmDialog keeps a long message, stacked buttons and Close usable at 
   category: "reflow",
   states: ["danger", "long-message"],
   variants: ["live-modal", "narrow-412", "phone-412-touch", "text-scale-2"],
-  note: "Chromium live modal at 412 px with a 32 px root, with a mouse and with touch: title, Close and both stacked buttons stay unclipped inside the frame, the stacked footer keeps its space above and below (A262), the long body scrolls to its end, and Close closes the dialog.",
+  note: "Chromium live modal at 412 px with a 32 px root, with a mouse and with touch: title, Close and both stacked buttons stay inside the frame with no label cut off sideways, the stacked footer keeps its space above and below (A262), the long body scrolls to its end, and Close closes the dialog.",
 }), async ({ browser }) => {
   for (const touch of [false, true]) {
     const context = await browser.newContext({ hasTouch: touch, isMobile: touch, viewport: { width: 412, height: 740 } });
