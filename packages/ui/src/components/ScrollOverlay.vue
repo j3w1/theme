@@ -31,7 +31,9 @@ const holds = (s: CSSStyleDeclaration) => {
 
 // Layout snaps to 1/64 px and a style value keeps three decimals, so each
 // offset is kept here and written half a unit up, which floors to the exact unit.
-const offset = { top: 0, left: 0 };
+// The width comes from both side offsets, so the host shrinks with its containing block
+// and a width from before a resize never widens the page.
+const offset = { top: 0, left: 0, right: 0 };
 const unit = (value: number) => Math.round(value * 64) / 64;
 const px = (value: number) => value + 1 / 128 + "px";
 
@@ -46,8 +48,8 @@ function restore() {
   const fixed = getComputedStyle(el).position === "fixed";
   if ((host.style.position === "fixed") !== fixed) {
     host.style.position = fixed ? "fixed" : "";
-    offset.top = offset.left = 0;
-    host.style.top = host.style.left = "0px";
+    offset.top = offset.left = offset.right = 0;
+    host.style.top = host.style.left = host.style.right = "0px";
   }
 }
 
@@ -60,12 +62,12 @@ function measure(skipSame = false): (() => void) | undefined {
   const style = getComputedStyle(el);
   const at = el.getBoundingClientRect();
   const from = host.getBoundingClientRect();
-  const now = [at.top, at.left, at.width, at.height, from.top, from.left, style.overflowX, style.overflowY, style.position].join(" ");
+  const now = [at.top, at.left, at.width, at.height, from.top, from.left, from.right, style.overflowX, style.overflowY, style.position].join(" ");
   if (skipSame && now === seen) return;
   const x = scrolling.test(style.overflowX);
   const y = scrolling.test(style.overflowY);
   const [top, right, bottom, left] = ["top", "right", "bottom", "left"].map((side) => parseFloat(style.getPropertyValue(`border-${side}-width`)) || 0);
-  const shift = { top: unit(at.top + top - from.top), left: unit(at.left + left - from.left) };
+  const shift = { top: unit(at.top + top - from.top), left: unit(at.left + left - from.left), right: unit(from.right - (at.right - right)) };
   const box = { top: at.top + top, right: at.right - right, bottom: at.bottom - bottom, left: at.left + left };
   // Ancestors between the element and the host's containing block clip the element but not
   // the host, so clip the host to them; anything further up clips both already. An absolute
@@ -99,11 +101,15 @@ function measure(skipSame = false): (() => void) | undefined {
     el.classList.toggle("j3-scroll", x || y);
     offset.top += shift.top;
     offset.left += shift.left;
+    // Squeezed to nothing, the host no longer shows where its right offset ends: open it wide, then read again.
+    const squeezed = from.width === 0 && box.right > box.left;
+    offset.right = squeezed ? -10000 : offset.right + shift.right;
     host.style.top = px(offset.top);
     host.style.left = px(offset.left);
-    host.style.width = px(unit(box.right - box.left));
+    host.style.right = squeezed ? "-10000px" : px(offset.right);
     host.style.height = px(unit(box.bottom - box.top));
     host.style.clipPath = inset.some((n) => n > 0) ? `inset(${inset.map((n) => n + "px").join(" ")})` : "";
+    if (squeezed) measure()?.();
   };
 }
 
