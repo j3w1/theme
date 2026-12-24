@@ -50,6 +50,11 @@ figcaption {
   white-space: nowrap;
 }
 
+/* Room under the picture, as in v1.38. */
+figure:first-child figcaption {
+  margin-top: var(--v5-size-space-4);
+}
+
 @media (max-width: 800px) {
   figcaption {
     white-space: normal;
