@@ -364,7 +364,7 @@
     },
     "color.code.syntax.comment": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
@@ -379,12 +379,12 @@
     },
     "color.code.syntax.escape": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.function": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.heading": {
@@ -399,27 +399,27 @@
     },
     "color.code.syntax.keyword": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.number": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.operator": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.property": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.punctuation": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.string": {
@@ -429,7 +429,7 @@
     },
     "color.code.syntax.tag": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.type": {
@@ -439,7 +439,7 @@
     },
     "color.code.syntax.variable": {
       "state": "out-of-scope",
-      "surface": "extended-content",
+      "surface": "markdown",
       "reason": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.whitespace": {
@@ -2570,7 +2570,7 @@
     "color.v5.syntax-bracket": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.v5.syntax-bracket: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "reason": "Obsidian has one --code-punctuation key for all punctuation; color.v5.syntax-punctuation owns it."
     },
     "color.v5.syntax-comment": {
       "state": "mapped",
@@ -2625,7 +2625,7 @@
     "color.v5.syntax-type": {
       "state": "out-of-scope",
       "surface": "extended-content",
-      "reason": "color.v5.syntax-type: accepted 5.0 role not mapped in the 4.0 Obsidian theme prior to release."
+      "reason": "Obsidian has no separate code variable for types."
     },
     "color.v5.taobao": {
       "state": "out-of-scope",

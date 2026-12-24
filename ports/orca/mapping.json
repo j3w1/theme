@@ -179,6 +179,9 @@
     "color.v5.syntax-punctuation": [
       "app.tokenColors.punctuation.foreground"
     ],
+    "color.v5.syntax-bracket": [
+      "app.tokenColors.bracket.foreground"
+    ],
     "color.text.heading": [
       "app.tokenColors.heading.foreground"
     ],
@@ -741,7 +744,6 @@
     "color.v5.structure": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.subtle": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.surface": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
-    "color.v5.syntax-bracket": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.taobao": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.telegram": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",
     "color.v5.text": "Accepted 5.0 colour role not mapped to an Orca port key prior to release.",

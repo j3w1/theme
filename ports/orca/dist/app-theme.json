@@ -97,7 +97,10 @@
     },
     {
       "name": "string",
-      "scope": "string",
+      "scope": [
+        "string",
+        "punctuation.definition.string"
+      ],
       "settings": {
         "foreground": "#7ee3a8"
       }
@@ -142,7 +145,12 @@
     },
     {
       "name": "property",
-      "scope": "variable.other.property",
+      "scope": [
+        "variable.other.property",
+        "meta.object-literal.key",
+        "support.type.property-name",
+        "punctuation.support.type.property-name"
+      ],
       "settings": {
         "foreground": "#ffa2a7"
       }
@@ -173,6 +181,22 @@
       "scope": "punctuation",
       "settings": {
         "foreground": "#d4868b"
+      }
+    },
+    {
+      "name": "bracket",
+      "scope": [
+        "meta.brace",
+        "punctuation.definition.block",
+        "punctuation.definition.parameters",
+        "punctuation.definition.arguments",
+        "punctuation.definition.dictionary",
+        "punctuation.definition.array",
+        "punctuation.section",
+        "punctuation.definition.tag"
+      ],
+      "settings": {
+        "foreground": "#f73f35"
       }
     },
     {

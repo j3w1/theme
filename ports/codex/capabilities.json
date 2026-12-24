@@ -271,22 +271,22 @@
     },
     "color.code.hued.attribute": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.constant": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.escape": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.function": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.number": {
@@ -296,7 +296,7 @@
     },
     "color.code.hued.operator": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.property": {
@@ -311,7 +311,7 @@
     },
     "color.code.hued.type": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.indent-guide": {
@@ -356,7 +356,7 @@
     },
     "color.code.syntax.comment": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
@@ -391,7 +391,7 @@
     },
     "color.code.syntax.keyword": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.number": {
@@ -411,7 +411,7 @@
     },
     "color.code.syntax.punctuation": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.string": {
@@ -421,7 +421,7 @@
     },
     "color.code.syntax.tag": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.type": {
@@ -431,7 +431,7 @@
     },
     "color.code.syntax.variable": {
       "state": "out-of-scope",
-      "surface": "outside-codex",
+      "surface": "theme-scopes",
       "reason": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.whitespace": {
@@ -2562,7 +2562,7 @@
     "color.v5.syntax-bracket": {
       "state": "mapped",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's TagBracket.foreground setting."
+      "reason": "Written to the theme's Bracket.foreground setting."
     },
     "color.v5.syntax-comment": {
       "state": "mapped",

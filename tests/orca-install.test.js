@@ -485,6 +485,10 @@ test("a missing font stops with the exact fix; -SkipFontCheck proceeds", { skip 
   assert.match(skipped.stdout, /WARNING: The terminal font 'Hack Nerd Font' was not found/);
   const long = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "Hack Nerd Font (TrueType)" });
   ok(long, "the family name without a style also counts");
+  const mono = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "Hack Nerd Font Mono Regular (TrueType)" });
+  assert.notEqual(mono.status, 0, "the Mono family is another family");
+  const bold = apply(await makeTree(t), [], { J3W1_KIT_TEST_FONTS: "Hack Nerd Font BoldItalic (TrueType)" });
+  ok(bold, "a style name after the family counts");
 });
 
 test("restore returns every touched key and the Ghostty file to their pre-kit state", { skip }, async (t) => {

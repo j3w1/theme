@@ -96,6 +96,10 @@ test("every profile token is classified exactly once and native keys have a sing
   const primitive = structuredClone(mapping);
   primitive.mappings["color.primitive.ink.0"] = ["--background-primary"];
   assert.throws(() => obsidianArtifacts({ ...args, mapping: primitive }), /semantic role/);
+  const unknownV5 = structuredClone(mapping); unknownV5.mappings["color.v5.not-a-role"] = ["--background-primary"];
+  assert.throws(() => obsidianArtifacts({ ...args, mapping: unknownV5 }), /role absent from profile/);
+  const notSemantic = structuredClone(mapping); notSemantic.mappings["color.not-a-role"] = ["--background-primary"];
+  assert.throws(() => obsidianArtifacts({ ...args, mapping: notSemantic }), /semantic role/);
   const unknown = structuredClone(mapping); unknown.mappings["color.text.default"].push("--not-an-obsidian-hook");
   assert.throws(() => obsidianArtifacts({ ...args, mapping: unknown }), /Unknown Obsidian/);
   const missing = structuredClone(mapping); delete missing.mappings["color.text.default"];

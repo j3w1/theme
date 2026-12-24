@@ -42,7 +42,7 @@
       "Tag.foreground"
     ],
     "color.v5.syntax-bracket": [
-      "TagBracket.foreground"
+      "Bracket.foreground"
     ],
     "color.v5.syntax-plain": [
       "Variable.foreground",

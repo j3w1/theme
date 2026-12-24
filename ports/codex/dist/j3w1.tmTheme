@@ -48,7 +48,7 @@
 			<key>name</key>
 			<string>String</string>
 			<key>scope</key>
-			<string>string, string.quoted, markup.raw.inline, markup.inline.raw</string>
+			<string>string, string.quoted, punctuation.definition.string, markup.raw.inline, markup.inline.raw</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -149,7 +149,7 @@
 			<key>name</key>
 			<string>Property</string>
 			<key>scope</key>
-			<string>variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key</string>
+			<string>variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, support.type.property-name, punctuation.support.type.property-name</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -169,9 +169,9 @@
 		</dict>
 		<dict>
 			<key>name</key>
-			<string>TagBracket</string>
+			<string>Bracket</string>
 			<key>scope</key>
-			<string>punctuation.definition.tag</string>
+			<string>meta.brace, punctuation.definition.block, punctuation.definition.parameters, punctuation.definition.arguments, punctuation.definition.dictionary, punctuation.definition.array, punctuation.section, punctuation.definition.tag</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>
@@ -206,7 +206,7 @@
 			<key>name</key>
 			<string>Punctuation</string>
 			<key>scope</key>
-			<string>punctuation, meta.brace</string>
+			<string>punctuation</string>
 			<key>settings</key>
 			<dict>
 				<key>foreground</key>

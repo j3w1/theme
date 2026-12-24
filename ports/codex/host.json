@@ -45,7 +45,7 @@
     },
     {
       "name": "String",
-      "scope": "string, string.quoted, markup.raw.inline, markup.inline.raw",
+      "scope": "string, string.quoted, punctuation.definition.string, markup.raw.inline, markup.inline.raw",
       "foreground": "color.v5.syntax-string"
     },
     {
@@ -91,7 +91,7 @@
     },
     {
       "name": "Property",
-      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key",
+      "scope": "variable.other.property, variable.other.member, support.variable.property, meta.object-literal.key, support.type.property-name, punctuation.support.type.property-name",
       "foreground": "color.v5.syntax-property"
     },
     {
@@ -100,8 +100,8 @@
       "foreground": "color.v5.syntax-tag"
     },
     {
-      "name": "TagBracket",
-      "scope": "punctuation.definition.tag",
+      "name": "Bracket",
+      "scope": "meta.brace, punctuation.definition.block, punctuation.definition.parameters, punctuation.definition.arguments, punctuation.definition.dictionary, punctuation.definition.array, punctuation.section, punctuation.definition.tag",
       "foreground": "color.v5.syntax-bracket"
     },
     {
@@ -117,7 +117,7 @@
     },
     {
       "name": "Punctuation",
-      "scope": "punctuation, meta.brace",
+      "scope": "punctuation",
       "foreground": "color.v5.syntax-punctuation"
     },
     {
