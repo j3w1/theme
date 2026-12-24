@@ -674,15 +674,16 @@ it("classifies 1600 px as not compared yet, excludes nothing else (#782), and ne
       { state: "standard", profile: { width: 1440, touch: false, dpr: 1, scale: 1 }, differences: [], pixels: { changed: 0 }, unexpected: [], allowed: [], rasterOnly: false, pass: true, status: "pass" },
       { state: "markdown", profile: { width: 412, touch: false, dpr: 1.25, scale: 1.3 }, differences: [], pixels: { changed: 1615 }, unexpected: [], allowed: [], rasterOnly: true, pass: true, status: "raster-only" },
     ];
-    writeFileSync(path.join(repDir, "parity-report.json"), JSON.stringify({
+    const writeReport = (pass: boolean) => writeFileSync(path.join(repDir, "parity-report.json"), JSON.stringify({
       schemaVersion: 1,
-      ok: false,
+      ok: pass,
       scales: ["1", "1.3", "2"],
-      components: [{ component: "j3prose", exitCode: 1, pass: false, summaryPath: "j3prose/summary.json" }],
+      components: [{ component: "j3prose", exitCode: pass ? 0 : 1, pass, summaryPath: "j3prose/summary.json" }],
     }));
+    writeReport(true);
     writeFileSync(path.join(repDir, "j3prose/summary.json"), JSON.stringify({
       component: "j3prose",
-      pass: false,
+      pass: true,
       problems: [],
       captures: baseCaptures,
     }));
@@ -697,6 +698,7 @@ it("classifies 1600 px as not compared yet, excludes nothing else (#782), and ne
     expect(okResult.runnerProblems).toEqual([]);
 
     // A comparable failure must never be hidden by the exclusions manifest.
+    writeReport(false);
     writeFileSync(path.join(repDir, "j3prose/summary.json"), JSON.stringify({
       component: "j3prose",
       pass: false,
