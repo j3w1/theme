@@ -47,8 +47,16 @@
     font-weight: 700;
     color: var(--color-v5-subtle);
   }
+  /* The gaps and the padding of a day head and a row leave space on both sides of their amounts, so neither edge digit is cut
+     (issue 587, Analyst A223). */
+  .j3-ledger .j3-ledger-day-head,
+  .j3-ledger .j3-ledger-end {
+    --j3-money-start-room: 1px;
+    --j3-money-end-room: 1px;
+  }
   .j3-ledger .j3-ledger-day-totals {
     display: inline-flex;
+    min-width: 0;
     align-items: baseline;
     flex-wrap: wrap;
     gap: var(--v5-size-space-8);

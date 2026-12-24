@@ -88,6 +88,7 @@ ordered by topic.
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
 | D-084 | color.v5.document-page | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A195) |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
+| D-089 | The 5.0 terminal palette | accepted | 2026-12-24 | owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa) |
 
 ### Typography and density
 
@@ -185,7 +186,7 @@ and menus use black fills,
 with semantic green reserved for meaningful code/status rather than shell prompt
 branding. Host-default chrome is a port coverage gap, not approved styling.
 It does not claim visual acceptance, a release,
-publication or merge.
+publication or merge. Superseded in part by D-089 (terminal slots, text and cursor).
 
 ## D-000 Responsibility split
 
@@ -825,6 +826,8 @@ under 3:1.
 **Status.** proposed · 2026-09-06. Clarified by D-015 (declared component ring
 mappings on fills). Since D-027 a selected row (`#531310`, 3.38:1) takes the
 ordinary ring.
+Superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-014 Automatic inline literal color previews
 
@@ -866,6 +869,8 @@ affected workbench configurations unresolved.
 
 **Status.** proposed · 2026-09-07. The owner directed application on 2026-09-07;
 formal status remains owner-managed.
+Its focus-ring mappings are superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-024 Distinguish links from body text and headings
 
@@ -920,6 +925,8 @@ names it once for every consumer and port. Rejected: keeping it written out;
 
 **Status.** accepted · 2026-10-15 · owner, choosing a new role and then the
 name `focus.ring-contrast` for all twelve uses. Builds on D-006 (proposed).
+Superseded for 5.0 by D-050 (owner: j3w1, 5.0 production plan
+decisions 236 and 237, and decision 184 for the 1px width).
 
 ## D-042 Hover helpers follow the pointer; long ones scroll and pin
 
@@ -1196,6 +1203,8 @@ confirmed the plan with "use your recommendations and set plan ready".
 On 2026-12-14 he also specified "Focus ring width -> 1px" (decision 184).
 
 **Status.** accepted · 2026-12-17 · owner (j3w1, 5.0 production plan decisions 236 and 237).
+Note (2026-12-24): J3Button draws the 1px solid ring now (`j3button.css`); the
+sentence about its dashed ring describes the state on 2026-12-17.
 
 ## D-051 Theme 5.0 icon colour and stroke tokens
 
@@ -1502,8 +1511,8 @@ renders as different glyph pixels. Keeping v1.38's own rem product removes the
 gap for every text component at once.
 
 **Amendment, `v5.type.font-lead` (#551).** This one size is `0.874999rem`
-instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat and
-J3Disclosure, which write the size themselves, use the same value. Reason: at
+instead of the product `1.076923rem * 0.8125` (0.8749999375rem). J3Stat,
+J3Disclosure and J3Budget, which write the size themselves, use the same value. Reason: at
 text scale 0.8 both v1.38 and the product compute 11.2 px, but the product
 lands on the other side of a rounding step and Chromium draws the money digits
 slightly differently. At `0.874999rem` they match v1.38 in every measured
@@ -1738,6 +1747,14 @@ The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill
 **Why.** v1.38 turned a pasted 1.234,56 into 1.23 without a word, and J3FxConverter still read 1.234 as 1.23. A153 refused other formats until the caller could name them. A fallback to the provider's locale would silently change what 1.234 means. Indian grouping (12,34,567.89) is not supported.
 
 **Status.** accepted · 2026-12-24 · owner (j3w1, card oq-f09bd87cbfb6eae17a904743, "Build before 5.0", Analyst A288).
+
+## D-089 The 5.0 terminal palette
+
+**Decision.** The default profile takes the sixteen terminal colours of the approved v1.38 Terminal page: 0 `#000000`, 1 `#ff6e75`, 2 `#7ee3a8`, 3 `#f2c672`, 4 `#8ac4ff`, 5 `#d9a6ff`, 6 `#7de0d6`, 7 `#f2d6d8`, 8 `#bd7178`, 9 `#ff999e`, 10 `#a4f0c4`, 11 `#fae0a2`, 12 `#b3d9ff`, 13 `#e8c7ff`, 14 `#a8efe8`, 15 `#f4eeee`. Terminal text (`color.terminal.fg`) is ANSI 7, the cursor is `#e53935`, and the selection stays `#420f0c`. The prompt colours and `heritage-ansi` do not change; the proposed `extended` profile takes the new text and cursor and keeps its own slots. These values are for terminal ports: `J3Terminal` keeps its own text role, `color.v5.terminal-text` (D-069). Rules: `code.diff-terminal`, `platform.terminals`.
+
+**Why.** Terminals kept the 4.0 colours while the `color.v5` roles took the 5.0 ones, and ANSI 7 and 15 were the same rose, so bright white could not be told apart from white. Rejected: changing slot 15 alone, which leaves the other slots on the old colours. D-041 records that ordinary white text was too intense, and the new text colour is lighter than today's rose, so it needed its own approval.
+
+**Status.** accepted · 2026-12-24 · owner (j3w1, Telegram card oq-3d242b7dfedff5e94e8fa7aa, verified update 250261710: "Yes, use the new set"). Supersedes D-041 in part: terminal slots, text and cursor.
 
 ## D-090 The lit keycap takes v1.38's whole look
 

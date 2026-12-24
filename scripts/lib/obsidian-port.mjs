@@ -600,7 +600,7 @@ export const obsidianCss = ({ manifest, port, mapping, resolved }) => {
   if (port.profile !== "default") throw new Error("Obsidian v1 requires the default profile");
   const types = keyTypes(), values = new Map();
   for (const [role, keys] of Object.entries(mapping.mappings)) {
-    if (!REQUIRED_ROLES.includes(role)) throw new Error(`Obsidian requires a semantic role: ${role}`);
+    if (!REQUIRED_ROLES.includes(role) && !/^(?:color\.v5|v5\.type)\./.test(role)) throw new Error(`Obsidian requires a semantic role: ${role}`);
     const token = resolved.get(role);
     if (!token) throw new Error(`Obsidian role absent from profile: ${role}`);
     for (const key of keys) {

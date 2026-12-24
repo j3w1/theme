@@ -1181,6 +1181,201 @@
       "bg": "color.v5.selected"
     },
     {
+      "label": "v5 diff line comment on diff-add",
+      "fg": "color.v5.subtle",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line bracket on diff-add",
+      "fg": "color.v5.ember",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-keyword on diff-add",
+      "fg": "color.v5.syntax-keyword",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-property on diff-add",
+      "fg": "color.v5.syntax-property",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-string on diff-add",
+      "fg": "color.v5.syntax-string",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-function on diff-add",
+      "fg": "color.v5.syntax-function",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-number on diff-add",
+      "fg": "color.v5.syntax-number",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-type on diff-add",
+      "fg": "color.v5.syntax-type",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-punctuation on diff-add",
+      "fg": "color.v5.syntax-punctuation",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-operator on diff-add",
+      "fg": "color.v5.syntax-operator",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-tag on diff-add",
+      "fg": "color.v5.syntax-tag",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line syntax-plain on diff-add",
+      "fg": "color.v5.syntax-plain",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line code link on diff-add",
+      "fg": "color.v5.sky",
+      "bg": "color.v5.diff-add"
+    },
+    {
+      "label": "v5 diff line comment on diff-remove",
+      "fg": "color.v5.subtle",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line bracket on diff-remove",
+      "fg": "color.v5.ember",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-keyword on diff-remove",
+      "fg": "color.v5.syntax-keyword",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-property on diff-remove",
+      "fg": "color.v5.syntax-property",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-string on diff-remove",
+      "fg": "color.v5.syntax-string",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-function on diff-remove",
+      "fg": "color.v5.syntax-function",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-number on diff-remove",
+      "fg": "color.v5.syntax-number",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-type on diff-remove",
+      "fg": "color.v5.syntax-type",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-punctuation on diff-remove",
+      "fg": "color.v5.syntax-punctuation",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-operator on diff-remove",
+      "fg": "color.v5.syntax-operator",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-tag on diff-remove",
+      "fg": "color.v5.syntax-tag",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line syntax-plain on diff-remove",
+      "fg": "color.v5.syntax-plain",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line code link on diff-remove",
+      "fg": "color.v5.sky",
+      "bg": "color.v5.diff-remove"
+    },
+    {
+      "label": "v5 diff line comment on diff-change",
+      "fg": "color.v5.subtle",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line bracket on diff-change",
+      "fg": "color.v5.ember",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-keyword on diff-change",
+      "fg": "color.v5.syntax-keyword",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-property on diff-change",
+      "fg": "color.v5.syntax-property",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-string on diff-change",
+      "fg": "color.v5.syntax-string",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-function on diff-change",
+      "fg": "color.v5.syntax-function",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-number on diff-change",
+      "fg": "color.v5.syntax-number",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-type on diff-change",
+      "fg": "color.v5.syntax-type",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-punctuation on diff-change",
+      "fg": "color.v5.syntax-punctuation",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-operator on diff-change",
+      "fg": "color.v5.syntax-operator",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-tag on diff-change",
+      "fg": "color.v5.syntax-tag",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line syntax-plain on diff-change",
+      "fg": "color.v5.syntax-plain",
+      "bg": "color.v5.diff-change"
+    },
+    {
+      "label": "v5 diff line code link on diff-change",
+      "fg": "color.v5.sky",
+      "bg": "color.v5.diff-change"
+    },
+    {
       "label": "v5 text on green-tint",
       "fg": "color.v5.text",
       "bg": "color.v5.green-tint",

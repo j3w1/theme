@@ -270,49 +270,49 @@
       "reason": "Codex reads scope foregrounds and two diff backgrounds from a tmTheme; nothing in it takes this role."
     },
     "color.code.hued.attribute": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Attribute.foreground setting."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.constant": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Constant.foreground setting."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.escape": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Escape.foreground setting."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.function": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Function.foreground setting."
+      "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.number": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Number.foreground setting."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.operator": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Operator.foreground setting."
+      "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.property": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Property.foreground setting."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.string": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's String.foreground setting."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.hued.type": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Type.foreground setting."
+      "reason": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.indent-guide": {
       "state": "unsupported",
@@ -352,32 +352,32 @@
     "color.code.syntax.attribute": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.attribute carries this scope."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.comment": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Comment.foreground setting."
+      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.constant carries this scope."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.deprecated": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Deprecated.foreground setting."
+      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.escape": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.escape carries this scope."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.function": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.function carries this scope."
+      "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.heading": {
       "state": "mapped",
@@ -390,49 +390,49 @@
       "reason": "Written to the theme's Invalid.foreground setting."
     },
     "color.code.syntax.keyword": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Keyword.foreground setting."
+      "reason": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.number": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.number carries this scope."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.operator": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.operator carries this scope."
+      "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.property": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.property carries this scope."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.punctuation": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Punctuation.foreground setting."
+      "reason": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.string": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.string carries this scope."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.tag": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Tag.foreground setting."
+      "reason": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.type": {
       "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "The Codex theme opts in to the hued roles (D-030): color.code.hued.type carries this scope."
+      "reason": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.variable": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "theme-scopes",
-      "reason": "Written to the theme's Variable.foreground and globals.foreground settings."
+      "reason": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.whitespace": {
       "state": "unsupported",
@@ -2575,64 +2575,64 @@
       "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
     },
     "color.v5.syntax-bracket": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Bracket.foreground setting."
     },
     "color.v5.syntax-comment": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Comment.foreground, Deprecated.foreground settings."
     },
     "color.v5.syntax-function": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Function.foreground setting."
     },
     "color.v5.syntax-keyword": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Keyword.foreground setting."
     },
     "color.v5.syntax-number": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Constant.foreground, Number.foreground settings."
     },
     "color.v5.syntax-operator": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Operator.foreground setting."
     },
     "color.v5.syntax-plain": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Variable.foreground, globals.foreground settings."
     },
     "color.v5.syntax-property": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Attribute.foreground, Property.foreground settings."
     },
     "color.v5.syntax-punctuation": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Punctuation.foreground setting."
     },
     "color.v5.syntax-string": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Escape.foreground, String.foreground settings."
     },
     "color.v5.syntax-tag": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Tag.foreground setting."
     },
     "color.v5.syntax-type": {
-      "state": "out-of-scope",
-      "surface": "outside-codex",
-      "reason": "Accepted 5.0 colour role; a Codex tmTheme maps approved syntax roles until release."
+      "state": "mapped",
+      "surface": "theme-scopes",
+      "reason": "Written to the theme's Type.foreground setting."
     },
     "color.v5.taobao": {
       "state": "out-of-scope",

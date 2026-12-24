@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-h8u/pIsAt+suxC2HkNhrvEcqaLNv+31/dJl7VHLYkMU=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-5ePJo5Ba6WL4aGE7frbxflhIgYrQIAs2ltmmr5ogScw=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -224,28 +224,28 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | Role | CSS variable | Default value | Status | Eligibility |
 | --- | --- | --- | --- | --- |
 | `color.terminal.bg` | `--color-terminal-bg` | `#000000` | approved | use |
-| `color.terminal.fg` | `--color-terminal-fg` | `#ffa2a7` | approved | use |
-| `color.terminal.cursor` | `--color-terminal-cursor` | `#ffa2a7` | approved | use |
+| `color.terminal.fg` | `--color-terminal-fg` | `#f2d6d8` | approved | use |
+| `color.terminal.cursor` | `--color-terminal-cursor` | `#e53935` | approved | use |
 | `color.terminal.selection-bg` | `--color-terminal-selection-bg` | `#420f0c` | observed | use |
 | `color.terminal.selection-text` | `--color-terminal-selection-text` | `#f4eeee` | observed | use |
 | `color.terminal.prompt-bg` | `--color-terminal-prompt-bg` | `#000000` | approved | use |
 | `color.terminal.prompt-text` | `--color-terminal-prompt-text` | `#ffa2a7` | approved | use |
 | `color.terminal.ansi.0` | `--color-terminal-ansi-0` | `#000000` | approved | use |
-| `color.terminal.ansi.1` | `--color-terminal-ansi-1` | `#f07178` | approved | use |
-| `color.terminal.ansi.2` | `--color-terminal-ansi-2` | `#82d9a0` | approved | use |
-| `color.terminal.ansi.3` | `--color-terminal-ansi-3` | `#e5c07b` | approved | use |
-| `color.terminal.ansi.4` | `--color-terminal-ansi-4` | `#82b4ff` | approved | use |
-| `color.terminal.ansi.5` | `--color-terminal-ansi-5` | `#c7a0e8` | approved | use |
-| `color.terminal.ansi.6` | `--color-terminal-ansi-6` | `#78d4d4` | approved | use |
-| `color.terminal.ansi.7` | `--color-terminal-ansi-7` | `#ffa2a7` | approved | use |
-| `color.terminal.ansi.8` | `--color-terminal-ansi-8` | `#bd787d` | approved | use |
-| `color.terminal.ansi.9` | `--color-terminal-ansi-9` | `#ff9095` | approved | use |
-| `color.terminal.ansi.10` | `--color-terminal-ansi-10` | `#a2edb8` | approved | use |
-| `color.terminal.ansi.11` | `--color-terminal-ansi-11` | `#f2d49b` | approved | use |
-| `color.terminal.ansi.12` | `--color-terminal-ansi-12` | `#a4caff` | approved | use |
-| `color.terminal.ansi.13` | `--color-terminal-ansi-13` | `#dec0f4` | approved | use |
-| `color.terminal.ansi.14` | `--color-terminal-ansi-14` | `#a0e7e7` | approved | use |
-| `color.terminal.ansi.15` | `--color-terminal-ansi-15` | `#ffa2a7` | approved | use |
+| `color.terminal.ansi.1` | `--color-terminal-ansi-1` | `#ff6e75` | approved | use |
+| `color.terminal.ansi.2` | `--color-terminal-ansi-2` | `#7ee3a8` | approved | use |
+| `color.terminal.ansi.3` | `--color-terminal-ansi-3` | `#f2c672` | approved | use |
+| `color.terminal.ansi.4` | `--color-terminal-ansi-4` | `#8ac4ff` | approved | use |
+| `color.terminal.ansi.5` | `--color-terminal-ansi-5` | `#d9a6ff` | approved | use |
+| `color.terminal.ansi.6` | `--color-terminal-ansi-6` | `#7de0d6` | approved | use |
+| `color.terminal.ansi.7` | `--color-terminal-ansi-7` | `#f2d6d8` | approved | use |
+| `color.terminal.ansi.8` | `--color-terminal-ansi-8` | `#bd7178` | approved | use |
+| `color.terminal.ansi.9` | `--color-terminal-ansi-9` | `#ff999e` | approved | use |
+| `color.terminal.ansi.10` | `--color-terminal-ansi-10` | `#a4f0c4` | approved | use |
+| `color.terminal.ansi.11` | `--color-terminal-ansi-11` | `#fae0a2` | approved | use |
+| `color.terminal.ansi.12` | `--color-terminal-ansi-12` | `#b3d9ff` | approved | use |
+| `color.terminal.ansi.13` | `--color-terminal-ansi-13` | `#e8c7ff` | approved | use |
+| `color.terminal.ansi.14` | `--color-terminal-ansi-14` | `#a8efe8` | approved | use |
+| `color.terminal.ansi.15` | `--color-terminal-ansi-15` | `#f4eeee` | approved | use |
 
 ## color.chart
 
