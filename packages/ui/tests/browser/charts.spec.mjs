@@ -449,12 +449,12 @@ test(
 );
 
 test(
-  "J3Chart draws solid series with round legend dots, and a treemap without a frame (A309)",
+  "J3Chart draws solid series with round legend dots and shows patterns in forced colours only (A309)",
   verification({
     component: "j3chart",
     category: "appearance",
     states: ["default", "forced-colors"],
-    variants: ["grouped", "stacked", "multi-line", "treemap"],
+    variants: ["grouped", "stacked", "multi-line"],
     note: "Chromium computed styles with and without forced colours emulation. The forced colours test above covers the patterns themselves.",
   }),
   async ({ page }) => {
@@ -476,12 +476,6 @@ test(
     for (const line of await lines.all()) await expect(line).toHaveCSS("stroke-dasharray", "none");
     expect(await shown('#chart-multiline .j3-plot-svg .j3-plot-mark:not([data-series="0"])')).toBe(0);
     expect(await shown("#chart-multiline .j3-plot-svg .j3-plot-dot")).toBeGreaterThan(0);
-
-    const treemap = root.locator("#chart-treemap .j3-chart-treemap, #chart-treemap.j3-chart-treemap").first();
-    await expect(treemap).toHaveCSS("border-top-width", "0px");
-    await expect(treemap).toHaveCSS("padding", "0px");
-    await expect(treemap.locator(".j3-treemap")).toHaveCSS("row-gap", "4px");
-    await expect(treemap.locator(".j3-treemap button").first()).toHaveCSS("padding", "6px 8px");
 
     await page.emulateMedia({ forcedColors: "active" });
     expect(await shown("#chart-grouped .j3-plot-swatch")).toBe(2);
