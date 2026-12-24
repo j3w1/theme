@@ -34,4 +34,8 @@ const note = ref("");
 .track {
   width: min(100%, 290px);
 }
+
+.track :deep(small) {
+  display: none;
+}
 </style>

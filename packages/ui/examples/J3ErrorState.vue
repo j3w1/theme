@@ -11,7 +11,7 @@ onMounted(() => opened.value?.querySelector<HTMLButtonElement>("button[aria-expa
 </script>
 
 <template>
-  <J3Stack :gap="14" style="width: 100%; max-width: 580px">
+  <J3Stack :gap="16" style="width: 100%; max-width: 580px">
     <J3ErrorState
       title="Could not load release list"
       message="The package registry did not answer within 10 s."
