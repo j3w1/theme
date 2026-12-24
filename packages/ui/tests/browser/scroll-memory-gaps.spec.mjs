@@ -145,38 +145,98 @@ for (const [component, selector] of Object.entries(PANES)) {
     expect(await it.top()).toBe(300);
   });
 
-  test(`${component}: without the Navigation API, Forward finds the place of a page that was not scrolled`, about(["restore", "traversal", "no-navigation-api"], "window.navigation removed; the pane closes in the app's own popstate listener, as with a route that resolves at once"), async ({ page }) => {
-    const it = await open(page, { legacy: true });
+  test(`${component}: a pane that closes as the reader goes Back leaves the page arrived at alone`, about(["restore", "close", "traversal"], "closed in a popstate listener that runs before the pane's own, and in one that runs after it with a scroll no event told yet"), async ({ page }) => {
+    await page.addInitScript(() => window.addEventListener("popstate", () => {
+      if (window.closing === "before") window.shortPane.mounted = false;
+      if (window.closing === "after") window.paneElement.scrollTop = 150;
+    }));
+    const it = await open(page);
     await it.scroll(300);
-    await it.push();
-    await page.evaluate(() => window.addEventListener("popstate", () => { window.shortPane.mounted = false; }, { once: true }));
-    await it.go(-1, "");
-    await expect(it.pane).toHaveCount(0);
-    await it.open();
-    expect(await it.top()).toBe(300);
-    await it.scroll(80);
-    await it.go(1, "#next");
-    expect(await it.top()).toBe(300);
-    await it.go(-1, "");
-    expect(await it.top()).toBe(80);
+    for (const closing of ["before", "after"]) {
+      await it.push();
+      await page.waitForTimeout(100);
+      await it.scroll(100);
+      await it.pane.evaluate((el, closing) => {
+        Object.assign(window, { paneElement: el, closing });
+        // Added after the pane mounted, so it runs after the pane's own listener.
+        window.addEventListener("popstate", () => { if (closing === "after") window.shortPane.mounted = false; }, { once: true });
+      }, closing);
+      await it.go(-1, "");
+      await expect(it.pane).toHaveCount(0);
+      expect(await it.saved(), closing).toBe(300);
+      await page.evaluate(() => { window.closing = ""; });
+      await it.open();
+      expect(await it.top(), closing).toBe(300);
+    }
   });
 
-  test(`${component}: without the Navigation API, two pages with one address and state keep their own places`, about(["restore", "traversal", "no-navigation-api"], "window.navigation removed; pushState(null) at the same address, each page scrolled"), async ({ page }) => {
-    const it = await open(page, { legacy: true });
-    await it.scroll(300);
-    await page.evaluate(() => {
-      history.pushState(null, "");
-      window.wentTo = 0;
-      window.addEventListener("popstate", () => { window.wentTo += 1; });
+  test(`${component}: a place that waited as the reader left is written when they return`, about(["restore", "rate-limit", "traversal", "reload"], "the write budget spent, a first place on a new page, Back, the pane closed, Forward, the pane opened, a reload"), async ({ page }) => {
+    const it = await open(page);
+    // One scroll a frame spends the budget, and a clock that stands still never refills it: the place on the next page has to wait.
+    await it.pane.evaluate(async (el) => {
+      const now = performance.now();
+      performance.now = () => now;
+      const frame = () => new Promise(requestAnimationFrame);
+      for (let top = 1; top <= 60; top += 1) {
+        el.scrollTop = top;
+        await frame();
+      }
+      history.pushState({}, "", "#next");
+      el.scrollTop = 90;
+      await frame();
+      await frame();
     });
+    expect(await it.saved()).not.toBe(90);
+    await it.go(-1, "");
+    await it.close();
+    await it.go(1, "#next");
+    expect(await it.saved()).not.toBe(90);
+    await it.open();
+    expect(await it.top()).toBe(90);
+    await page.evaluate(() => { delete performance.now; });
+    await expect.poll(it.saved, { timeout: 15000 }).toBe(90);
+    await it.reload();
+    expect(await it.top()).toBe(90);
+  });
+
+  test(`${component}: a pane whose content shrank as it closed keeps its place`, about(["restore", "close", "short"], "less content, then closed later in the same frame: the browser moved the pane, not the reader"), async ({ page }) => {
+    const it = await open(page);
+    await it.scroll(300);
+    const end = await it.pane.evaluate(async (el) => {
+      window.shortPane.rows = 12;
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+      const top = el.scrollTop;
+      window.shortPane.mounted = false;
+      return top;
+    });
+    expect(end).toBeGreaterThan(0);
+    expect(end).toBeLessThan(300);
+    await expect(it.pane).toHaveCount(0);
+    await it.set({ rows: 60 });
+    await it.open();
+    expect(await it.top()).toBe(300);
+  });
+
+  test(`${component}: without the Navigation API, no page takes the place of another`, about(["restore", "traversal", "no-navigation-api"], "window.navigation removed: Back over two pages to one never scrolled, and pages of which one copied the other's state"), async ({ page }) => {
+    const it = await open(page, { legacy: true });
+    await it.push("#b");
     await it.scroll(100);
-    const go = async (delta, n) => {
-      await page.evaluate(delta => history.go(delta), delta);
-      await expect.poll(() => page.evaluate(() => window.wentTo)).toBe(n);
-      await page.waitForTimeout(200);
-      return it.top();
-    };
-    expect([await go(-1, 1), await go(1, 2), await go(-1, 3)]).toEqual([300, 100, 300]);
+    await it.push("#c");
+    await it.go(-1, "#b");
+    await it.go(-1, "");
+    expect(await it.top()).toBe(0);
+    await it.scroll(300);
+    await page.evaluate(() => history.pushState({ ...history.state }, "", "#copy"));
+    await it.scroll(100);
+    await it.push("#d");
+    await it.scroll(200);
+    await it.go(-1, "#copy");
+    await it.go(1, "#d");
+    await it.go(-1, "#copy");
+    expect(await it.top()).toBe(100);
+    await it.go(-1, "");
+    expect(await it.top()).toBe(300);
+    expect(await it.saved()).toBe(300);
   });
 
   if (component !== "j3scrollarea") continue;
