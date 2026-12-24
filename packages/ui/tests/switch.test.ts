@@ -1,12 +1,15 @@
 import { readUiStyles } from "./helpers/styles";
 import { mount } from "@vue/test-utils";
 import { renderToString } from "@vue/server-renderer";
-import { createSSRApp, h, nextTick, ref, vShow, withDirectives } from "vue";
+import { createSSRApp, h, KeepAlive, nextTick, reactive, ref, vShow, withDirectives } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import UI, { J3Field, J3Fieldset, J3Provider, J3Switch } from "../src/index";
+import UI, { J3CopyButton, J3Field, J3Fieldset, J3Provider, J3Switch } from "../src/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
+  // Every mounted switch brings its app's status; the next test starts without them (#236).
+  document.querySelectorAll(".j3-live-status").forEach(status => { status.remove(); });
   vi.restoreAllMocks();
 });
 
@@ -184,4 +187,88 @@ it("reads each density hook with the shipped value as its fallback and stays nam
   const button = mount(J3Switch, { props: { label: "Auto-save" } }).get("button");
   expect(button.get(".j3-switch-label").text()).toBe("Auto-save");
   expect(button.get(".j3-switch-label").attributes("aria-hidden")).toBeUndefined();
+});
+
+// The app's shared busy status (#236, A265). Two frames of 16 ms pass before a text.
+const statuses = () => [...document.querySelectorAll(".j3-live-status")].map(status => status.textContent);
+const frames = () => vi.advanceTimersByTimeAsync(40);
+
+it("says Saving in one status that is there before loading, and empties it only when the text is its own (#236)", async () => {
+  vi.useFakeTimers();
+  const busy = reactive({ a: false, b: false, unnamed: false });
+  const wrapper = mount(() => [
+    h(J3Switch, { label: "Mail", loading: busy.a }),
+    h(J3Switch, { label: "Chat", loading: busy.b }),
+    h(J3Switch, { "aria-label": "Sync", loading: busy.unnamed }),
+  ], { attachTo: document.body });
+  const status = document.querySelector(".j3-live-status")!;
+  expect(status.getAttribute("role")).toBe("status");
+  expect(statuses()).toEqual([""]);
+  busy.a = true;
+  await frames();
+  expect(statuses()).toEqual(["Saving: Mail"]);
+  busy.b = true;
+  await frames();
+  expect(statuses()).toEqual(["Saving: Chat"]);
+  // The first to end leaves the other's text alone.
+  busy.a = false;
+  await frames();
+  expect(statuses()).toEqual(["Saving: Chat"]);
+  busy.b = false;
+  await nextTick();
+  expect(statuses()).toEqual([""]);
+  busy.unnamed = true;
+  await frames();
+  expect(statuses()).toEqual(["Saving"]);
+  expect(document.querySelector(".j3-live-status")).toBe(status);
+  wrapper.unmount();
+  expect(statuses()).toEqual([]);
+});
+
+it("draws the status first and fills it later when it mounts loading, and stays silent once it ended or left (#236)", async () => {
+  vi.useFakeTimers();
+  const state = reactive({ loading: true, shown: true });
+  const wrapper = mount(() => [
+    h(J3Switch, { label: "Quiet" }),
+    h(KeepAlive, null, () => (state.shown ? h(J3Switch, { label: "Mail", loading: state.loading }) : null)),
+  ], { attachTo: document.body });
+  expect(statuses()).toEqual([""]);
+  await vi.advanceTimersByTimeAsync(16);
+  expect(statuses()).toEqual([""]);
+  await vi.advanceTimersByTimeAsync(16);
+  expect(statuses()).toEqual(["Saving: Mail"]);
+  state.shown = false;
+  await nextTick();
+  expect(statuses()).toEqual([""]);
+  state.shown = true;
+  await frames();
+  expect(statuses()).toEqual(["Saving: Mail"]);
+  state.loading = false;
+  await nextTick();
+  expect(statuses()).toEqual([""]);
+  // One that ends before its text was due never speaks.
+  state.loading = true;
+  await nextTick();
+  state.loading = false;
+  await frames();
+  expect(statuses()).toEqual([""]);
+  wrapper.unmount();
+});
+
+it("shares the status with a copy button and does not wipe its message (#236)", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+  const loading = ref(true);
+  const wrapper = mount(() => [h(J3Switch, { label: "Mail", loading: loading.value }), h(J3CopyButton, { text: "x" })], { attachTo: document.body });
+  await frames();
+  expect(statuses()).toEqual(["Saving: Mail"]);
+  await wrapper.get(".j3-copy-button button, button.j3-copy-button").trigger("click");
+  await frames();
+  expect(statuses()).toEqual(["Copied"]);
+  loading.value = false;
+  await frames();
+  expect(statuses()).toEqual(["Copied"]);
+  wrapper.unmount();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(statuses()).toEqual([]);
 });

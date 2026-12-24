@@ -84,6 +84,8 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--v5-size-space-12);
+    /* Text, no stacked buttons: v1.38's footer without J3Dialog's space above and below (A277). */
+    padding-block: 0;
   }
 
   .j3-lightbox .j3-lightbox-caption { min-width: 0; overflow-wrap: anywhere; }

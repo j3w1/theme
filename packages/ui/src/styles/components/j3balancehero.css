@@ -77,6 +77,8 @@
   }
 
   .j3-balance-hero > .j3-balance-hero-approx {
+    /* The gap after the "≈" leaves space before the amount, so its first character is not cut (Analyst A230). */
+    --j3-money-start-room: 1px;
     display: flex;
     align-items: baseline;
     gap: var(--v5-size-space-4);

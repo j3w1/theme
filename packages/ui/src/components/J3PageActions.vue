@@ -121,7 +121,7 @@ function onCopy(copied: string): void {
       :target="safeEdit.external ? '_blank' : undefined"
       :rel="safeEdit.external ? 'noopener noreferrer' : undefined"
     >
-      <J3Icon name="edit" :size="11.5" />
+      <J3Icon name="edit" :size="11.49" />
       <span class="j3-page-actions-external-label">Edit on GitHub<span
         v-if="safeEdit.external"
         class="j3-page-actions-link-out"
@@ -136,7 +136,7 @@ function onCopy(copied: string): void {
       :target="safePlayground.external ? '_blank' : undefined"
       :rel="safePlayground.external ? 'noopener noreferrer' : undefined"
     >
-      <J3Icon name="play" :size="11.5" />
+      <J3Icon name="play" :size="11.49" />
       <span v-if="safePlayground.external" class="j3-page-actions-external-label">{{ playgroundLabel }}<span
         class="j3-page-actions-link-out"
         aria-hidden="true"
