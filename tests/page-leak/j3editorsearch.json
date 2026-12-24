@@ -1,4 +1,4 @@
 {
   "state": "matches",
-  "selector": ".docs-example-live [data-j3-cmp=\"J3EditorSearch\"]"
+  "selector": ".docs-example-live strong:first-child + [data-j3-cmp=\"J3EditorSearch\"]"
 }

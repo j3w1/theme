@@ -2,7 +2,6 @@
 import { ref } from "vue";
 import { J3SettingsPanel, J3Switch } from "@j3w1/ui";
 import StateGrid from "../parts/StateGrid.vue";
-import Stage from "../parts/Stage.vue";
 
 const updates = ref(true);
 </script>
@@ -20,19 +19,10 @@ const updates = ref(true);
     <div class="docs-state-unit">
       <small>Dirty (unsaved)</small>
       <div class="docs-state-render">
-        <Stage>
-          <J3SettingsPanel class="panel" title="Notifications" :unsaved="2">
-            <J3Switch v-model="updates" label="Updates" />
-          </J3SettingsPanel>
-        </Stage>
+        <J3SettingsPanel title="Notifications" :unsaved="2">
+          <J3Switch v-model="updates" label="Updates" />
+        </J3SettingsPanel>
       </div>
     </div>
   </StateGrid>
 </template>
-
-<style scoped>
-/* The stage hugs its content; the panel fills it like the one beside it. */
-.panel {
-  width: 100%;
-}
-</style>
