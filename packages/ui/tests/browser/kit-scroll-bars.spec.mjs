@@ -115,6 +115,50 @@ test("the JSON viewer shows the bar on keyboard focus and scrolls to its Copy bu
   expect(await root.locator("#json-short .j3-json-viewer").evaluate(el => getComputedStyle(el).paddingBottom)).toBe("8px");
 });
 
+test("an amount wider than its place scrolls under a thin browser bar in the bar's colour", verification({
+  component: "j3money", category: "keyboard", states: ["overflow", "forced-colors"], variants: ["native-bar"],
+  note: "Chromium: no kit bar is added; wheel and arrow keys scroll the amount; the line is no taller than with the default bar; forced colours bring the default bar back.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const view = root.locator("#money .j3-money-val");
+  await view.scrollIntoViewIfNeeded();
+  expect(await view.evaluate(el => el.scrollWidth - el.clientWidth)).toBeGreaterThan(20);
+  await expect(root.locator("#money .j3-scroll-overlay")).toHaveCount(0);
+  const bar = () => view.evaluate(el => { const s = getComputedStyle(el); return [s.scrollbarWidth, s.scrollbarColor]; });
+  const [width, color] = await bar();
+  expect(width).toBe("thin");
+  expect(color).toBe(await view.evaluate(el => {
+    const probe = el.ownerDocument.createElement("i");
+    probe.style.scrollbarColor = "var(--color-v5-thumb-indicator) transparent";
+    el.parentElement.append(probe);
+    const value = getComputedStyle(probe).scrollbarColor;
+    probe.remove();
+    return value;
+  }));
+  const [thin, normal] = await view.evaluate(el => {
+    const height = () => el.getBoundingClientRect().height;
+    const now = height();
+    el.style.scrollbarWidth = "auto";
+    const before = height();
+    el.style.scrollbarWidth = "";
+    return [now, before];
+  });
+  expect(thin).toBeLessThanOrEqual(normal);
+  const left = () => view.evaluate(el => el.scrollLeft);
+  const box = await rect(view);
+  await page.mouse.move(box.x + 20, box.y + 6);
+  await page.mouse.wheel(30, 0);
+  await expect.poll(left).toBeGreaterThan(0);
+  await view.evaluate(el => { el.scrollLeft = 0; });
+  await root.locator("#json-short button").last().focus();
+  await page.keyboard.press("Tab");
+  await expect(view).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(left).toBeGreaterThan(0);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await bar()).toEqual(["auto", "auto"]);
+});
+
 test.describe("touch", () => {
   test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 

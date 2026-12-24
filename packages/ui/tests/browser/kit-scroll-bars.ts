@@ -1,5 +1,5 @@
 import { createApp, h, ref } from "vue";
-import UI, { J3Button, J3ButtonGroup, J3Chart, J3JsonViewer } from "../../src/index";
+import UI, { J3Button, J3ButtonGroup, J3Chart, J3JsonViewer, J3Money } from "../../src/index";
 
 declare global {
   interface Window { kitPresses: string[] }
@@ -20,6 +20,7 @@ createApp(() => [
   group("group-short", ["Yes", "No"]),
   json("json-long", { order: { note: "A long literal that does not fit into this narrow viewer at all" }, count: 2 }, 240),
   json("json-short", { a: { b: 1 }, c: { d: 2 } }, 400),
+  h("div", { id: "money", style: "width: 60px; margin: 24px" }, [h(J3Money, { amount: 1234567.89, currency: "USD" })]),
   h("div", { id: "chart", style: "width: 220px; margin: 24px" }, [
     h(J3Chart, { label: "Orders", type: "bar", height: 130, items: Array.from({ length: 24 }, (_, i) => ({ label: `UnbrokenWarehouseName${i + 1}`, value: 1000000 + i })) }),
   ]),
