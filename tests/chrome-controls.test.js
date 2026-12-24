@@ -127,7 +127,8 @@ test("the guard recognises button selectors", () => {
    the page's own elements (a .docs- class, an id, or a guard that skips components) and the pure placement of a whole
    component. */
 const PLACEMENT = /^(margin(-.+)?|(min-|max-)?(width|inline-size)|grid-(area|row|column)(-.+)?|(justify|align|place)-self|order|flex(-.+)?)$/;
-const GUARD = /:where\(:not\(\[data-j3-cmp\]\)\)$/;
+// The second form also takes the page's own .docs-note.
+const GUARD = /:(?:where\(:not\(\[data-j3-cmp\]\)\)|is\(:not\(\[data-j3-cmp\], button\), \.docs-note\))$/;
 const PAGE_OWN = /^(\.docs-|#)/;
 const compounds = (selector) => {
   const parts = [];
@@ -205,9 +206,11 @@ test("the kit part guard recognises what reaches into a component", () => {
     [".x :deep(button)", "color"], [".x > :deep(small)", "line-height"], [".x :deep([data-j3-cmp=\"J3Stat\"] strong)", "width"],
     [".docs-x .j3-button", "color"], [".x :deep([data-j3-cmp=\"J3Panel\"])", "padding-bottom"], [".docs-section > :deep(p)", "margin-top\ncolor"],
     [".x :deep(label)", "margin-bottom"], [".x > :last-child > :deep(span:first-child)", "margin-bottom"],
+    [".docs-x > :is(:not([data-j3-cmp], button), .j3-callout)", "color"],
   ]) assert.equal(reachesKit(selector, prop.split("\n")), true, selector);
   for (const [selector, prop] of [
     [".x > :deep(small:where(:not([data-j3-cmp])))", "line-height"], [".x :deep(.docs-section)", "gap"], [".x :deep(#a)", "position"],
     [".x > :deep([data-j3-cmp=\"J3Panel\"])", "margin-top"], [".x > :deep([role=\"radiogroup\"])", "margin-block"], [".x :deep(#a > *)", "min-width"], [".docs-section > p", "color"],
+    [".docs-x > * + :is(:not([data-j3-cmp], button), .docs-note)", "margin-block-start"],
   ]) assert.equal(reachesKit(selector, [prop]), false, selector);
 });
