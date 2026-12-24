@@ -234,6 +234,7 @@
     min-width: 0;
     max-width: 100%;
     font-size: max(calc(0.923077rem * 0.8125), 1em);
+    line-height: var(--v5-type-leading-ui);
   }
 
   .j3-graph-legend small {

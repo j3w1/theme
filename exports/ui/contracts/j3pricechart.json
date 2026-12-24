@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "package": {
+    "name": "@j3w1/ui",
+    "version": "5.0.0-alpha.0"
+  },
+  "version": "5.0.0-alpha.0",
+  "component": {
+    "id": "j3pricechart",
+    "name": "J3PriceChart",
+    "import": "@j3w1/ui",
+    "group": "Finance > Markets",
+    "props": {
+      "title": {
+        "type": "string",
+        "required": false,
+        "description": "Heading for the content.",
+        "default": "Portfolio value"
+      },
+      "mode": {
+        "type": "\"area\" | \"candlestick\"",
+        "required": false,
+        "description": "Use area for closing values or candlestick for open, high, low and close.",
+        "default": "area"
+      },
+      "currency": {
+        "type": "string",
+        "required": false,
+        "description": "Currency code used for monetary values.",
+        "default": "USD"
+      },
+      "points": {
+        "type": "readonly J3PriceChartPoint[]",
+        "required": false,
+        "description": "Time-ordered prices or OHLC records."
+      },
+      "baseline": {
+        "type": "number",
+        "required": false,
+        "description": "Reference level for gains and losses."
+      },
+      "range": {
+        "type": "string | number",
+        "required": false,
+        "description": "Selected period for the displayed series.",
+        "default": "1M"
+      },
+      "ranges": {
+        "type": "readonly J3SegmentedItem[]",
+        "required": false,
+        "description": "Available time windows."
+      },
+      "asOf": {
+        "type": "string",
+        "required": false,
+        "description": "Time of the latest update.",
+        "default": "14:02"
+      },
+      "source": {
+        "type": "string",
+        "required": false,
+        "description": "Origin of the displayed data."
+      },
+      "stale": {
+        "type": "boolean",
+        "required": false,
+        "description": "Warn that the data may be out of date.",
+        "default": false
+      },
+      "height": {
+        "type": "number",
+        "required": false,
+        "description": "Height of the visible area in pixels.",
+        "default": 180
+      },
+      "loading": {
+        "type": "boolean",
+        "required": false,
+        "description": "Show a loading state until content is available.",
+        "default": false
+      },
+      "error": {
+        "type": "string",
+        "required": false,
+        "description": "Display the supplied error message."
+      },
+      "selectable": {
+        "type": "boolean | \"all\"",
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
+      }
+    },
+    "slots": {},
+    "events": {
+      "update:range": {
+        "payload": [
+          "value: string | number"
+        ],
+        "description": "Write the new value to range."
+      },
+      "select": {
+        "payload": [
+          "point: J3PriceChartSelectPayload"
+        ],
+        "description": "Emits the chosen entry."
+      },
+      "retry": {
+        "payload": [],
+        "description": "Emits the request to retry the operation."
+      }
+    },
+    "methods": {},
+    "tokens": [
+      "--color-v5-canvas",
+      "--color-v5-control",
+      "--color-v5-data-rule",
+      "--color-v5-edge",
+      "--color-v5-focus",
+      "--color-v5-gold",
+      "--color-v5-hairline",
+      "--color-v5-heading",
+      "--color-v5-line",
+      "--color-v5-money-in",
+      "--color-v5-money-label",
+      "--color-v5-money-out",
+      "--color-v5-rose",
+      "--color-v5-structure",
+      "--color-v5-subtle",
+      "--color-v5-text",
+      "--color-v5-track",
+      "--v5-size-gap",
+      "--v5-size-hair",
+      "--v5-size-space-10",
+      "--v5-size-space-12",
+      "--v5-size-space-16",
+      "--v5-size-space-2",
+      "--v5-size-space-20",
+      "--v5-size-space-4",
+      "--v5-size-space-6",
+      "--v5-size-space-8",
+      "--v5-type-font-caption",
+      "--v5-type-font-panel",
+      "--v5-type-font-ui",
+      "--v5-type-mono"
+    ],
+    "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
+    "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
+    "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
+    "doAndDont": {
+      "do": [
+        "Compare against the opening level. Use candlestick mode to expose the full trading range."
+      ],
+      "dont": [
+        "Avoid using colour as the only indication of a change."
+      ]
+    },
+    "anatomy": {
+      "parts": [],
+      "note": "The first price anchors the colour split. The crosshair connects the selected date to its price."
+    },
+    "examplesTitle": "In context",
+    "states": [
+      "Live · green/red split",
+      "Stale",
+      "Loading",
+      "Empty",
+      "Error"
+    ],
+    "related": [
+      "j3money",
+      "j3currencycoin",
+      "j3balancehero",
+      "j3amountfield",
+      "j3quickactions",
+      "j3fxrate",
+      "j3fxconverter",
+      "j3assetrow"
+    ],
+    "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "← →",
+          "Inspect the previous or next price."
+        ],
+        [
+          "Home End",
+          "Jump to the first or last price."
+        ]
+      ],
+      "notes": [
+        "The chart label includes the price and currency. The current value also appears above the plot."
+      ]
+    },
+    "keyboard": "Tab moves through the View as table / View as chart J3Button toggle (1 px focus ring offset 2 px outward), the interactive price chart slider (role slider; ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End scrub observations with a 1 px focus ring offset 2 px outward; in candlestick mode Enter or Space emits select for the focused candle), and the embedded J3TimeRange radio group in area mode (1 px inset focus ring). Pressing Escape during a pointer drag cancels the scrub and restores the prior index. In the error state, the J3ErrorState Retry button is reachable by Tab.",
+    "accessibility": "Framed portfolio and market price chart card on v5 canvas with a 1 px v5 control border, container-type inline-size, and zero blue series tokens (decision 314). Supports area mode (green color.v5.money-in above the dashed color.v5.structure baseline and red color.v5.money-out below it, soft area fade, right-side tabular axis ticks over color.v5.data-rule gridlines, hover and pointer-drag crosshair with live J3Money header and change pill, plus embedded J3TimeRange) and candlestick mode (OHLC range candles with Higher close / Lower close legend, interactive slider, and tooltip). The chart reserves at least a third of its width for the series. It shortens price labels or omits labels that cannot fit. View as table shows a semantic HTML table without those abbreviations. Candlestick prices display four decimal places. Area prices display up to 15 decimal places. Respects usePrivacyMode masking across the live J3Money header, change pill, axis ticks, slider aria-valuetext, candlestick canvas, and table values. Uses O(n) range calculation, skips sparse holes and non-finite points, resets hover and drag state when the title, points array, mode, range or currency changes. Change the title to identify a new instrument when reusing the same points array. It renders the centred finance empty state when fewer than two finite points are present, delegates loading to J3Skeleton with aria-busy, and delegates error to J3ErrorState forwarding retry. Selection follows the provider and defaults to on for content.",
+    "docsUrl": "https://j3w1.github.io/theme/components/j3pricechart/",
+    "markdownUrl": "https://j3w1.github.io/theme/components/j3pricechart.md"
+  }
+}

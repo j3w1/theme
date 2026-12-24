@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 151,
+    "shippedComponents": 152,
     "pages": 41,
     "total": 194
   },
@@ -4909,7 +4909,7 @@
       "group": "Finance > Markets",
       "purpose": "Track portfolio values or inspect exchange rates with open, high, low and close candles.",
       "usage": "Compare against the opening level. Use candlestick mode to expose the full trading range.",
-      "onPhones": "Tap the curve or candle to inspect a date. The table preserves quote precision.",
+      "onPhones": "Tap the curve or candle to inspect a date. On narrow plots, prices may be abbreviated and some dates may be omitted. Choose View as table for candlestick prices to four decimal places and area prices with up to 15 decimal places.",
       "doAndDont": {
         "do": [
           "Compare against the opening level. Use candlestick mode to expose the full trading range."
@@ -4956,9 +4956,9 @@
           "The chart label includes the price and currency. The current value also appears above the plot."
         ]
       },
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3pricechart/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3pricechart.md"
     },
     {
       "id": "j3progress",

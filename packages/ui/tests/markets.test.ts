@@ -11,6 +11,7 @@ import {
   J3AssetRow,
   J3FxConverter,
   J3FxRate,
+  J3PriceChart,
   J3Provider,
   J3TimeRange,
   J3Watchlist,
@@ -904,6 +905,7 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/components/J3TimeRange.vue",
       "src/components/J3AssetRow.vue",
       "src/components/J3Watchlist.vue",
+      "src/components/J3PriceChart.vue",
     ]) {
       const src = readFileSync(path.join(pkgRoot, rel), "utf8");
       if (rel === "src/components/J3Watchlist.vue") {
@@ -921,6 +923,7 @@ describe("C3-15 & C3-16 static source invariants", () => {
       "src/styles/components/j3timerange.css",
       "src/styles/components/j3assetrow.css",
       "src/styles/components/j3watchlist.css",
+      "src/styles/components/j3pricechart.css",
     ]) {
       const css = readFileSync(path.join(pkgRoot, rel), "utf8");
       expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
@@ -1382,5 +1385,530 @@ describe("J3Watchlist", () => {
       const css = readFileSync(path.join(pkgRoot, "src/styles/components", file), "utf8");
       expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
     }
+  });
+});
+
+describe("J3PriceChart", () => {
+  afterEach(() => {
+    usePrivacyMode().set(false);
+  });
+
+  const samplePoints = [
+    { label: "Nov 15", value: 118200 },
+    { label: "Nov 19", value: 119450 },
+    { label: "Nov 23", value: 117100 },
+    { label: "Dec 14", value: 126480 },
+  ];
+
+  function pointer(slider: Element, type: string, x: number) {
+    slider.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x }));
+  }
+
+  it("hits the drawn candle centres and commits the release position without a final move", async () => {
+    const points = [...samplePoints, ...samplePoints, ...samplePoints.slice(0, 2)];
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    const slider = wrapper.get('[role="slider"]').element;
+    vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 0, 480, 180));
+    const centres = wrapper.findAll(".j3-price-chart-wick").map((wick) => 20 + Number(wick.attributes("x1")));
+    pointer(slider, "pointermove", centres[0]);
+    await nextTick();
+    expect.soft(slider.getAttribute("aria-valuenow")).toBe("1");
+    pointer(slider, "pointerdown", centres[0]);
+    pointer(slider, "pointerup", centres[0]);
+    pointer(slider, "pointerdown", centres[0]);
+    pointer(slider, "pointerup", centres[3]);
+    expect(wrapper.emitted("select")).toEqual([[points[0]], [points[3]]]);
+    wrapper.unmount();
+  });
+
+  it("keeps a tapped candle shown after the finger lifts, and clears a mouse reading on leave", async () => {
+    const points = [...samplePoints, ...samplePoints];
+    const wrapper = mount(J3PriceChart, { attachTo: document.body, props: { mode: "candlestick", points } });
+    try {
+      const slider = wrapper.get<HTMLElement>('[role="slider"]').element;
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 0, 480, 180));
+      const x = 20 + Number(wrapper.findAll(".j3-price-chart-wick")[4]!.attributes("x1"));
+      const fire = (type: string, pointerType: string) =>
+        slider.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x, pointerType }));
+      fire("pointerdown", "touch");
+      fire("pointerup", "touch");
+      fire("pointerleave", "touch");
+      slider.focus();
+      await nextTick();
+      expect(slider.getAttribute("aria-valuenow")).toBe("5");
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(true);
+      slider.blur();
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(false);
+      fire("pointermove", "mouse");
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(true);
+      fire("pointerleave", "mouse");
+      await nextTick();
+      expect(wrapper.find(".j3-price-chart-tip").exists()).toBe(false);
+    } finally { wrapper.unmount(); }
+  });
+
+  it("allows pinch-zoom on both plots for touch", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const coarse = css.slice(css.indexOf("@media (pointer: coarse)"));
+    expect(coarse).toMatch(/\.j3-price-chart-body,\s*\.j3-price-chart \.j3-price-chart-canvas \{\s*touch-action: pan-y pinch-zoom;/);
+  });
+
+  it.each(["area", "candlestick"] as const)("fits %s price ticks after the rendered font doubles", async (mode) => {
+    const advance = 13.245;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.tagName.toLowerCase() === "text") {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, advance * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+    try {
+      const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints, ranges: [] } });
+      await nextTick();
+      const viewBox = wrapper.get('[role="slider"] svg').attributes("viewBox");
+      if (!viewBox) throw new Error("Missing chart viewBox");
+      const width = Number(viewBox.split(" ")[2]);
+      const ticks = wrapper.findAll("svg g > text");
+      expect(ticks).toHaveLength(3);
+      for (const tick of ticks) {
+        const x = Number(tick.attributes("x"));
+        const available = mode === "area" ? width - x : x;
+        expect(available).toBeGreaterThanOrEqual(tick.text().length * advance);
+      }
+      wrapper.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps area dates apart as the plot crosses the two-label threshold at double text size", async () => {
+    const advance = 13.245;
+    let resize!: (width: number) => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-canvas")) {
+          resize = (width) => this.deliver([{ target, contentRect: new DOMRect(0, 0, width, 180) }]);
+        } else if (target.matches("text")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, advance * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: [samplePoints[0], samplePoints[3]], ranges: [] } });
+    try {
+      await nextTick();
+      const dates = () => wrapper.findAll(".j3-price-chart-svg > text");
+      for (const width of [275, 313, 314, 520, 275]) {
+        resize(width);
+        await nextTick();
+        const labels = dates();
+        expect(labels.map((label) => label.text())).toEqual(width < 314 ? ["Dec 14"] : ["Nov 15", "Dec 14"]);
+        if (labels.length === 2) {
+          const [first, last] = labels;
+          const gap = Number(last.attributes("x")) - Number(first.attributes("x"));
+          expect(gap).toBeGreaterThanOrEqual((first.text().length + last.text().length) * advance + 4);
+        }
+      }
+      await wrapper.setProps({ points: [samplePoints[0], { label: "December 14", value: 126480 }] });
+      expect(dates().map((label) => label.text())).toEqual(["Nov 15"]);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  function observePlot(width: number) {
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-slider")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, width, 180) }]);
+        } else if (target.matches("text")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, 13.245 * target.textContent!.length, 26) }]);
+        }
+      }
+      disconnect() {}
+    });
+  }
+
+  it("keeps large candle prices inside the 128px plot at double text size and preserves exact values", async () => {
+    observePlot(128);
+    const points = [samplePoints[0], samplePoints[3]];
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    try {
+      await nextTick();
+      const slider = wrapper.get('[role="slider"]');
+      const svg = slider.get("svg");
+      expect(svg.attributes("viewBox")).toBe("0 0 160 180");
+      const ticks = svg.findAll("g > text");
+      expect(new Set(ticks.map((tick) => tick.text())).size).toBe(3);
+      expect(ticks.map((tick) => tick.text())).toEqual(["118.2K", "122.3K", "126.5K"]);
+      for (const tick of ticks) {
+        expect.soft(Number(tick.attributes("x")) - tick.text().length * 13.245).toBeGreaterThanOrEqual(0);
+      }
+      const grid = svg.get(".j3-price-chart-candle-grid");
+      expect(Number(grid.attributes("x2")) - Number(grid.attributes("x1"))).toBeGreaterThanOrEqual(160 / 3);
+      vi.spyOn(slider.element, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 128, 144));
+      for (const wick of svg.findAll(".j3-price-chart-wick")) {
+        const x = Number(wick.attributes("x1")) * 128 / 160;
+        pointer(slider.element, "pointerdown", x);
+        pointer(slider.element, "pointerup", x);
+      }
+      expect(wrapper.emitted("select")).toEqual(points.map((point) => [point]));
+      await nextTick();
+      expect(slider.attributes("aria-valuetext")).toContain("126,480.0000");
+      await wrapper.get(".j3-price-chart-toggle").trigger("click");
+      expect(wrapper.get("table").text()).toContain("126,480.0000");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("tries the next measured candle date when a long session label cannot fit at 340px", async () => {
+    observePlot(340);
+    const points = [
+      { label: "15 November 2026, New York trading session (USD / CNY)", value: 118200 },
+      samplePoints[3],
+    ];
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? 22 : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points } });
+    try {
+      await nextTick();
+      const dates = () => wrapper.findAll("svg > text").map((tick) => tick.text());
+      expect(dates()).toEqual(["Dec 14"]);
+      await wrapper.setProps({ points: [
+        { label: "十一月十五日纽约外汇交易市场收盘价格", value: 118200 },
+        { label: "十二月十四日", value: 124250 },
+        points[0],
+      ] });
+      expect(dates()).toEqual(["十二月十四日"]);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("uses SVG glyph advances for area dates and prices when text scales at a fixed 275px", async () => {
+    let scale = 1;
+    let resizeText!: () => void;
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(private deliver: (entries: Partial<ResizeObserverEntry>[]) => void) {}
+      observe(target: Element) {
+        if (target.matches(".j3-price-chart-canvas")) {
+          this.deliver([{ target, contentRect: new DOMRect(0, 0, 275, 180) }]);
+        } else if (target.matches("text")) {
+          resizeText = () => this.deliver([{ target, contentRect: new DOMRect(0, 0, 55 * scale, 13 * scale) }]);
+          resizeText();
+        }
+      }
+      disconnect() {}
+    });
+    vi.spyOn(SVGTextElement.prototype, "getComputedTextLength").mockImplementation(function (this: SVGTextElement) {
+      return this.textContent!.length * 6.6225 * scale;
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      for (scale of [1, 2, 0.8]) {
+        resizeText();
+        await nextTick();
+        const dates = wrapper.findAll("svg > text").map((tick) => tick.text());
+        expect(dates).toEqual(scale === 2 ? ["Dec 14"] : ["Nov 15", "Dec 14"]);
+        for (const tick of wrapper.findAll("svg g > text")) {
+          expect(275 - Number(tick.attributes("x"))).toBeGreaterThanOrEqual((tick.element as SVGTextElement).getComputedTextLength());
+        }
+      }
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reserves tabular digit cells when a fallback font has narrow decimal and grouping marks", async () => {
+    observePlot(275);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      const width = /[a-z]/i.test(text) ? 66 : text.length * 12.25 - (text.match(/[.,]/g)?.length ?? 0) * 6;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, width, 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      expect(wrapper.findAll("svg > text").map((tick) => tick.text())).toEqual(["Dec 14"]);
+      expect(wrapper.get("svg g > text").text()).toBe("126,480.00");
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("separates the lowest candle price from a wide localized date on compact plots", async () => {
+    observePlot(128);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? 22 : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points: [
+      { label: "十一月十五日", value: 118200 },
+      { label: "十二月十四日", value: 126480 },
+    ] } });
+    try {
+      await nextTick();
+      const priceBottom = Number(wrapper.get("svg g > text").attributes("y")) + 6;
+      const dateTop = Number(wrapper.get("svg > text").attributes("y")) - 20;
+      expect(priceBottom).toBeLessThan(dateTop);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["area", "candlestick"] as const)("remeasures %s dates when only the fallback font changes", async (mode) => {
+    observePlot(mode === "area" ? 340 : 400);
+    let advance = 13.245;
+    const points = [{ label: "十一月十五日", value: 118200 }, { label: "十二月十四日", value: 126480 }];
+    const fonts = new EventTarget();
+    const previousFonts = Object.getOwnPropertyDescriptor(document, "fonts");
+    Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      const text = this.textContent!;
+      return new DOMRect(0, Number(this.getAttribute("y")) - 20, text.length * (/月/.test(text) ? advance : 13.245), 26);
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode, points, ranges: [] } });
+    try {
+      await nextTick();
+      const labels = () => wrapper.findAll('[role="slider"] svg > text').map((el) => el.text());
+      expect(labels()).toEqual(points.map((point) => point.label));
+      advance = 22;
+      fonts.dispatchEvent(new Event("loadingdone"));
+      await nextTick();
+      expect(labels()).toEqual([points[mode === "area" ? 1 : 0].label]);
+      await wrapper.setProps({ points: points.map((point) => ({ ...point, label: point.label.repeat(4) })) });
+      expect(labels()).toEqual([]);
+    } finally {
+      wrapper.unmount();
+      if (previousFonts) Object.defineProperty(document, "fonts", previousFonts);
+      else Reflect.deleteProperty(document, "fonts");
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["area", "candlestick"] as const)("keeps %s coordinates finite with SVGRect metrics lacking bottom", async (mode) => {
+    observePlot(520);
+    vi.spyOn(SVGGraphicsElement.prototype, "getBBox").mockImplementation(function (this: SVGGraphicsElement) {
+      return { x: 0, y: Number(this.getAttribute("y")) - 19, width: 80, height: 26 } as DOMRect;
+    });
+    const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints, ranges: [] } });
+    try {
+      await nextTick();
+      expect(wrapper.get('[role="slider"] svg').html()).not.toMatch(/NaN|Infinity/);
+      expect(Number(wrapper.get('[role="slider"] svg > text').attributes("y"))).toBe(173);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("resets inspection when a new instrument title reuses the same feed buffer", async () => {
+    const points = ref([3.71, 3.72, 3.73]);
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", title: "USD / PEN", points: points.value } });
+    const slider = wrapper.get('[role="slider"]');
+    await slider.trigger("keydown", { key: "End" });
+    expect(slider.attributes("aria-valuenow")).toBe("3");
+    points.value.splice(0, 3, 7.21, 7.24, 7.27);
+    await wrapper.setProps({ title: "USD / CNY" });
+    expect(slider.attributes("aria-valuenow")).toBe("1");
+    expect(slider.attributes("aria-valuetext")).toContain("7.2100");
+    wrapper.unmount();
+  });
+
+  it.each(["area", "candlestick"] as const)("detaches the old %s drag when loading replaces the plot", async (mode) => {
+    const wrapper = mount(J3PriceChart, { props: { mode, points: samplePoints } });
+    try {
+      const old = wrapper.get('[role="slider"]').element;
+      vi.spyOn(old, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 180));
+      pointer(old, "pointerdown", 0);
+      await wrapper.setProps({ loading: true });
+      await wrapper.setProps({ loading: false });
+      const slider = wrapper.get('[role="slider"]').element;
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 180));
+      pointer(slider, "pointermove", 475);
+      await nextTick();
+      expect.soft(slider.getAttribute("aria-valuenow")).toBe("4");
+      const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+      window.dispatchEvent(escape);
+      expect(escape.defaultPrevented).toBe(false);
+      pointer(slider, "pointerdown", 0);
+      pointer(slider, "pointerup", 0);
+      await nextTick();
+      expect(slider.getAttribute("aria-valuenow")).toBe("1");
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it("paints a visible hollow interior on a one-pixel lower close in forced colours", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const style = document.createElement("style");
+    // Happy DOM supports forced colours but does not apply cascade layers.
+    style.textContent = css.slice(css.indexOf("@media (forced-colors"), css.lastIndexOf("}"));
+    const device = (window as unknown as import("happy-dom").Window).happyDOM.settings.device;
+    const previous = device.forcedColors;
+    device.forcedColors = "active";
+    document.head.append(style);
+    const wrapper = mount(J3PriceChart, { attachTo: document.body, props: { mode: "candlestick", points: [
+      { open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+      { open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+    ] } });
+    try {
+      const down = wrapper.get(".j3-price-chart-candle--out").element;
+      const up = wrapper.get(".j3-price-chart-candle--in").element;
+      expect([down, up].map((rect) => rect.getAttribute("height"))).toEqual(["1", "1"]);
+      const lower = getComputedStyle(down);
+      expect(lower.getPropertyValue("fill")).not.toBe(getComputedStyle(up).getPropertyValue("fill"));
+      expect(lower.getPropertyValue("paint-order")).toMatch(/^stroke/);
+      expect(parseFloat(lower.getPropertyValue("stroke-width")) / 2).toBeGreaterThanOrEqual(1);
+      expect(lower.getPropertyValue("shape-rendering")).toBe("crispEdges");
+    } finally {
+      wrapper.unmount();
+      style.remove();
+      device.forcedColors = previous;
+    }
+  });
+
+  it("reserves a rendered pixel inside the lower close at a 128px plot width", async () => {
+    observePlot(128);
+    const wrapper = mount(J3PriceChart, { props: { mode: "candlestick", points: [
+      { open: 7.2412, close: 7.2411, low: 7.19, high: 7.25 },
+      { open: 7.2411, close: 7.2412, low: 7.20, high: 7.26 },
+    ] } });
+    try {
+      await nextTick();
+      const width = Number(wrapper.get(".j3-price-chart-candle-svg").attributes("viewBox")!.split(" ")[2]);
+      const height = Number(wrapper.get(".j3-price-chart-candle--out").attributes("height"));
+      expect(height * 128 / width).toBeGreaterThanOrEqual(1);
+    } finally {
+      wrapper.unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("outlines lower closes in forced colours on the chart and the matching legend mark", () => {
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    const forced = css.split("@media (forced-colors: active)")[1];
+    expect(forced).toMatch(/\.j3-price-chart-candle--out\s*\{[^}]*fill: Canvas;[^}]*stroke: CanvasText;/);
+    expect(forced).toMatch(/\.j3-price-chart-key-dot--out\s*\{[^}]*border: [^;]*solid CanvasText;/);
+  });
+
+  it("renders area chart with baseline split, keyboard scrubbing, table toggle, range event, and privacy masking", async () => {
+    const wrapper = mount(J3PriceChart, {
+      props: {
+        title: "Treasury net value",
+        currency: "USD",
+        points: samplePoints,
+        baseline: 119000,
+        asOf: "14:02",
+        source: "Desk mark",
+      },
+    });
+    expect(wrapper.attributes("data-j3-cmp")).toBe("J3PriceChart");
+    expect(wrapper.find(".j3-price-chart-title").text()).toBe("Treasury net value");
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Dec 14");
+
+    const slider = wrapper.find('.j3-price-chart-canvas[role="slider"]');
+    await slider.trigger("keydown", { key: "Home" });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Nov 15");
+    expect(wrapper.emitted("select")).toEqual([[{ label: "Nov 15", value: 118200 }]]);
+
+    await slider.trigger("keydown", { key: "ArrowRight" });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Nov 19");
+
+    // Changing points resets transient hover state back to latest point
+    await wrapper.setProps({
+      points: [
+        { label: "Jan 01", value: 100 },
+        { label: "Jan 02", value: 120 },
+      ],
+    });
+    expect(wrapper.find(".j3-price-chart-hover-time").text()).toBe("Jan 02");
+
+    // Table toggle + privacy mode
+    await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+    expect(wrapper.find("table.j3-price-chart-table").exists()).toBe(true);
+    usePrivacyMode().set(true);
+    await nextTick();
+    expect(wrapper.findAll("table.j3-price-chart-table tbody td.j3-price-chart-num").map((c) => c.text())).toEqual(["••••", "••••"]);
+    await wrapper.find("button.j3-price-chart-toggle").trigger("click");
+    expect(wrapper.find(".j3-price-chart-axis-txt").text()).toBe("••••");
+    expect(wrapper.find(".j3-change-pill").exists()).toBe(false);
+
+    // Range selection emits update:range
+    const rangeButtons = wrapper.findAll('.j3-time-range button[role="radio"]');
+    await rangeButtons.find((b) => b.text() === "1Y")!.trigger("click");
+    expect(wrapper.emitted("update:range")).toEqual([["1Y"]]);
+  });
+
+  it("supports candlestick mode, loading, empty/single-point, error delegation, sparse/extreme arrays, and O(n) huge series", async () => {
+    const candles = mount(J3PriceChart, {
+      props: {
+        title: "USD / CNY",
+        mode: "candlestick",
+        currency: "CNY",
+        points: [
+          { label: "D1", open: 7.21, high: 7.25, low: 7.19, close: 7.24 },
+          { label: "D2", open: 7.24, high: 7.26, low: 7.20, close: 7.21 },
+        ],
+      },
+    });
+    expect(candles.findAll(".j3-price-chart-candle")).toHaveLength(2);
+    const cSlider = candles.find('.j3-price-chart-slider[role="slider"]');
+    await cSlider.trigger("focus");
+    await cSlider.trigger("keydown", { key: "Enter" });
+    expect(candles.emitted("select")).toHaveLength(1);
+
+    // Loading, empty (< 2 finite points), and error states
+    expect(mount(J3PriceChart, { props: { loading: true } }).attributes("aria-busy")).toBe("true");
+    expect(mount(J3PriceChart, { props: { points: [{ label: "Only", value: 10 }] } }).find(".j3-fin-empty-title").text()).toBe("No price history");
+    const errored = mount(J3PriceChart, { props: { error: "Series feed unavailable." } });
+    expect(errored.find('[data-j3-cmp="J3ErrorState"]').exists()).toBe(true);
+    await errored.find("button.j3-error-state-retry").trigger("click");
+    expect(errored.emitted("retry")).toEqual([[]]);
+
+    // Extreme values & sparse holes + O(n) 150k point series (never stack overflows Math.max(...arr))
+    const extreme = mount(J3PriceChart, {
+      props: { points: [-1e308, Number.NaN, 1e308] },
+    });
+    expect(extreme.html()).not.toMatch(/NaN|Infinity/);
+
+    const huge = new Array<number>(150_000);
+    for (let i = 0; i < huge.length; i++) huge[i] = 100 + (i % 50);
+    const hugeWrapper = mount(J3PriceChart, { props: { points: huge, ranges: [] } });
+    expect(hugeWrapper.find(".j3-price-chart-line").exists()).toBe(true);
+    expect(hugeWrapper.find(".j3-time-range").exists()).toBe(false);
+    hugeWrapper.unmount();
+  });
+
+  it("renders SSR cleanly for J3PriceChart and keeps the stylesheet free of blue tokens (star 314)", async () => {
+    const app = createSSRApp({
+      render: () =>
+        h(J3Provider, null, () => [
+          h(J3PriceChart, { title: "Portfolio", points: samplePoints, baseline: 119000 }),
+        ]),
+    });
+    const html = await renderToString(app);
+    expect(html).toContain('data-j3-cmp="J3PriceChart"');
+    expect(html).not.toMatch(/NaN|Infinity/);
+
+    const css = readFileSync(path.join(pkgRoot, "src/styles/components/j3pricechart.css"), "utf8");
+    expect(css).not.toMatch(/--color-v5-sky|--color-status-info/i);
   });
 });
