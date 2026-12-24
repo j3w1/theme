@@ -587,7 +587,8 @@
       "name": "Name the value submits under in a form.",
       "origin": "Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip.",
       "v-model:editing": "Control edit mode from the parent. Left unset, the component keeps its own state.",
-      "autocomplete": "Autofill hint for the browser, such as username or off."
+      "autocomplete": "Autofill hint for the browser, such as username or off.",
+      "@update:editing": "Write the new value to editing."
     },
     "J3JsonViewer": {
       "copyable": "Allow the reader to copy values.",

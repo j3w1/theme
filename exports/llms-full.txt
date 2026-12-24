@@ -3388,7 +3388,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `value: string` | Write the new value to modelValue. |
-| `update:editing` | `editing: boolean` | — |
+| `update:editing` | `editing: boolean` | Write the new value to editing. |
 | `save` | `value: string` | Fires when the user requests save. |
 | `cancel` | — | Fires when the user requests cancel. |
 

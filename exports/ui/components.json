@@ -3605,7 +3605,8 @@
         "update:editing": {
           "payload": [
             "editing: boolean"
-          ]
+          ],
+          "description": "Write the new value to editing."
         },
         "save": {
           "payload": [
