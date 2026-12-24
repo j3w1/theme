@@ -680,10 +680,11 @@ export function resolvePairedImages({ permanentEntries, evidenceDir, imagesOutDi
       matchedV138 = match[1].v138Sha256;
       matchedKit = match[1].kitSha256;
     } else {
-      if (actualV138 !== rep.v138Sha256) {
-        evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.v138Sha256}, got ${actualV138})`);
+      if (![rep.v138Sha256].flat().includes(actualV138)) {
+        evidenceErrors.push(`${entry.id}: v1.38 PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${[rep.v138Sha256].flat().join(" or ")}, got ${actualV138})`);
         continue;
       }
+      matchedV138 = actualV138;
       if (actualKit !== rep.kitSha256) {
         evidenceErrors.push(`${entry.id}: kit PNG SHA-256 mismatch at ${rep.state}/${rep.profile} (expected ${rep.kitSha256}, got ${actualKit})`);
         continue;
@@ -737,7 +738,7 @@ function formatPairedColumn(entry, imagesByEntryId) {
       });
       return `\`${r.state}/${r.profile}\` · ${parts.join(" / ")}`;
     }
-    return `\`${r.state}/${r.profile}\` · v1.38 \`${r.v138Sha256}\` · kit \`${r.kitSha256}\``;
+    return `\`${r.state}/${r.profile}\` · v1.38 ${[r.v138Sha256].flat().map(form => `\`${form}\``).join(" or ")} · kit \`${r.kitSha256}\``;
   }
   if (entry.kind === "value" && entry.detail) {
     return `value pin (\`${entry.detail.part}.${entry.detail.property}\`: \`${entry.detail.v138}\` -> \`${entry.detail.kit}\`)`;

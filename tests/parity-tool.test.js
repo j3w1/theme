@@ -281,6 +281,68 @@ test("a pixel allowance pins the crop sizes and the kit crop's SHA-256 or change
   assert.equal(judge([shot("rest", 0, { width: 1280 })], byCount, ["rest"]).pass, true);
 });
 
+test("A255: a pin may name exactly two v1.38 checksums; everything else stays one exact value (#261)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: 775, ...extra });
+  const entry = extra => [{
+    id: "a255-two-forms", ruling: "A255", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent",
+    state: "rest", pixels: { "w1440-dpr1-s1": pin(extra) },
+  }];
+  const passes = (v138Sha256, { changed = 775, sha = kit } = {}) => {
+    const taken = shot("rest", changed, { sha });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry(), ["rest"]).pass;
+  };
+  assert.equal(passes(a), true);
+  assert.equal(passes(b), true);
+  assert.equal(passes(c), false, "a third v1.38 picture");
+  assert.equal(passes(undefined), false, "no v1.38 checksum");
+  assert.equal(passes(a, { sha: c }), false, "another kit picture");
+  assert.equal(passes(a, { changed: 776 }), false, "another changed count");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = pixels => validateComponent({ ...structuredClone(thumbnail), allow: [{ ...entry()[0], pixels }] }, "j3thumbnail");
+  validate({ "w1440-dpr1-s1": pin() });
+  for (const forms of [[], [a], [a, a], [a, b, c]]) {
+    assert.throws(() => validate({ "w1440-dpr1-s1": pin({ v138Sha256: forms }) }), /exactly two different checksums/, JSON.stringify(forms));
+  }
+  assert.throws(() => validate({ "w1440-dpr1-s1": pin({ v138Sha256: [a, "abc"] }) }), /v138Sha256 must be 64 hex digits/);
+  assert.throws(() => validate({ "w1440-dpr1-s1": pin({ kitSha256: [kit, c] }) }), /kitSha256 must be 64 hex digits/);
+  const uncounted = pin();
+  delete uncounted.changed;
+  assert.throws(() => validate({ "w1440-dpr1-s1": uncounted }), /needs the exact changed count/);
+  assert.throws(() => validate({ "w1440-dpr1-s1": { byRunnerClass: { aws: pin() } } }), /must be one checksum here/);
+});
+
+test("A264: a two-form pin may hold two counts, and each v1.38 checksum takes only its own (#293)", async () => {
+  const [a, b, c, kit] = ["a", "b", "c", "f"].map(digit => digit.repeat(64));
+  const pin = extra => ({ v138Size: "168x128", kitSize: "80x62", v138Sha256: [a, b], kitSha256: kit, changed: [775, 777], ...extra });
+  const entry = pixels => [{
+    id: "a264-two-counts", ruling: "A264", cause: "v1.38's own picture has two forms.", removalTrigger: "permanent", state: "rest", pixels,
+  }];
+  const passes = (v138Sha256, changed, sha = kit) => {
+    const taken = shot("rest", changed, { sha });
+    taken.pixels.v138Sha256 = v138Sha256;
+    return judge([taken], entry({ "w1440-dpr1-s1": pin() }), ["rest"]).pass;
+  };
+  assert.equal(passes(a, 775), true);
+  assert.equal(passes(b, 777), true);
+  assert.equal(passes(a, 777), false, "the other form's count");
+  assert.equal(passes(b, 775), false, "the other form's count");
+  assert.equal(passes(a, 776), false, "a third count");
+  for (const changed of [775, 777]) assert.equal(passes(c, changed), false, "a third v1.38 picture");
+  assert.equal(passes(a, 775, c), false, "another kit picture");
+
+  const thumbnail = await loadComponent("j3thumbnail");
+  const validate = extra => validateComponent({ ...structuredClone(thumbnail), allow: entry({ "w1440-dpr1-s1": pin(extra) }) }, "j3thumbnail");
+  validate();
+  for (const changed of [[], [775], [775, 775], [775, 776, 777]]) {
+    assert.throws(() => validate({ changed }), /exactly two different counts/, JSON.stringify(changed));
+  }
+  for (const changed of [[775, 0], [775, "777"], [775, 1.5]]) assert.throws(() => validate({ changed }), /positive whole number/);
+  assert.throws(() => validate({ v138Sha256: a }), /changed list needs a v138Sha256 list/);
+});
+
 test("a description whose allowance does not pin exact values is refused (#193 a2.2)", async () => {
   const thumbnail = await loadComponent("j3thumbnail");
   const refused = allow => {
