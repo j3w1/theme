@@ -129,7 +129,7 @@ export default {
     {
       id: "a122-allocation-trough-pixels-s0-8",
       ruling: "Analyst A122(3)",
-      cause: "Only the trough differs: the approved trough colour. All values and rects are equal.",
+      cause: "Only the trough differs: the approved trough colour. All rects are equal, and the trough's background-color is the only value that differs.",
       removalTrigger: "permanent",
       state: "populated",
       pixels: {

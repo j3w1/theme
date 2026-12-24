@@ -511,7 +511,12 @@ test("#587: the room J3Ledger, J3Reconcile and J3StatList give their amounts mov
         const sides = [round(num.left - val.left), round(val.right - num.right)];
         return room.dir === "ltr" ? sides : sides.reverse();
       });
-    return { name: room.dataset.name, edges,
+    // The start of J3Reconcile's two main amounts, which always show their code.
+    const starts = [...room.querySelectorAll(".j3-reconcile-amt .j3-money")].map(el => {
+      const val = el.querySelector(".j3-money-val").getBoundingClientRect(), num = el.querySelector(".j3-money-num").getBoundingClientRect();
+      return round(room.dir === "ltr" ? num.left - val.left : val.right - num.right);
+    });
+    return { name: room.dataset.name, edges, starts,
       scroll: [room, ...room.querySelectorAll("*")].filter(el => /auto|scroll/.test(getComputedStyle(el).overflow)).map(el => el.matches(".j3-money-val")
         ? el.scrollWidth > el.clientWidth : [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight]),
       boxes: [...room.querySelectorAll("*")].filter(el => !el.closest("svg") && !el.matches(".j3-money-val, .j3-money-sr")).map(el => {
@@ -535,14 +540,20 @@ test("#587: the room J3Ledger, J3Reconcile and J3StatList give their amounts mov
     const on = await read(), onStops = await stops();
     await load(text, true);
     const off = await read(), offStops = await stops();
-    for (const [name, room] of [["ledger", [1, 1]], ["reconcile", [1, 1]], ["statlist", [1, 1]]]) {
+    // Stacked cards (viewport 720 px and narrower) keep the end of Diff cut: nothing guarantees a free pixel there.
+    const diff = [1, page.viewportSize().width > 720 ? 1 : 0];
+    for (const [name, room] of [["ledger", [1, 1]], ["reconcile", diff], ["statlist", [1, 1]]]) {
       const wide = item => item.name.startsWith(`${name} `) && item.name.endsWith("700px");
       const seen = on.filter(wide).flatMap(item => item.edges), without = off.filter(wide).flatMap(item => item.edges);
       expect(seen.length, `${name} amounts measured`).toBeGreaterThan(1);
       expect(seen, name).toEqual(seen.map(() => room));
       expect(without, name).toEqual(without.map(() => [0, 0]));
     }
-    expect(on.map(({ edges, ...rest }) => rest)).toEqual(off.map(({ edges, ...rest }) => rest));
+    const starts = items => items.filter(item => item.name.startsWith("reconcile ")).map(item => item.starts);
+    expect(starts(on)).toEqual(Array(8).fill([1, 1]));
+    expect(starts(off)).toEqual(Array(8).fill([0, 0]));
+    const still = items => items.map(({ name, scroll, boxes }) => ({ name, scroll, boxes }));
+    expect(still(on)).toEqual(still(off));
     expect(offStops.length, "tab stops reached").toBeGreaterThan(8);
     expect(onStops).toEqual(offStops);
   }

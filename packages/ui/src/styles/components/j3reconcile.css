@@ -119,7 +119,7 @@
   }
   .j3-reconcile .j3-reconcile-diff {
     /* The gap after "Diff" and the grid's gap leave space on both sides of the amount, so neither edge digit is cut (issue 587,
-       Analyst A223). A stacked card may have no space after it: see the 550 px container rule. */
+       Analyst A223). A stacked card may have no space after it: see the 720 px and 550 px rules. */
     --j3-money-start-room: 1px;
     --j3-money-end-room: 1px;
     font-size: var(--v5-type-font-caption);
@@ -194,6 +194,9 @@
   @media (max-width: 720px) {
     .j3-reconcile .j3-reconcile-grid {
       grid-template-columns: 1fr;
+    }
+    .j3-reconcile .j3-reconcile-diff {
+      --j3-money-end-room: 0px;
     }
     .j3-reconcile .j3-reconcile-bridge {
       flex-direction: row;

@@ -316,8 +316,8 @@ const tallPixelPins = [
   },
   {
     id: "a125-whole-number-negative-selected-w1024-s2",
-    ruling: "Analyst A125 / A127 / A44 / A16",
-    cause: "At width 1024 and scale 2 v1.38 breaks the amount inside the number (S/41,28 then 0 on the next line); the kit keeps S/41,280.00 on one line, because an integer never splits (A125). v1.38's value cell is one line taller, so the figure and the change pill sit at a different height in the centred cell. The pill also grows with its label (A44) and the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145.",
+    ruling: "Analyst A125 / A127 / A44 / A16 / A242",
+    cause: "At width 1024 and scale 2 v1.38 breaks the amount inside the number (S/41,28 then 0 on the next line); the kit keeps S/41,280.00 on one line, because an integer never splits (A125). v1.38's value cell is one line taller, so the figure and the change pill sit at a different height in the centred cell. The pill also grows with its label (A44) and the fixed 32 px coin differs from v1.38's 64 px coin (A16). The row's own values and rects are equal. Measured in hosted run 50952529145; zoom 1.25 and 1.5 in runs 51464345734 and 51471473787 (A242).",
     removalTrigger: "permanent",
     state: "negative-selected",
     pixels: {

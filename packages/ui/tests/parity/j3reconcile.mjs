@@ -614,14 +614,6 @@ export default {
           "changed": 254,
           "maxChannelDelta": 5
         },
-        "w412-dpr1.25-s0.8": {
-          "v138Size": "490x361",
-          "kitSize": "490x361",
-          "v138Sha256": "60cd36760e1104b148f60e4bd6509eb0b6abc534cb714f30a3b0423e845502e4",
-          "kitSha256": "7b0dff157d53b4a6ea697d9d28f4c4fc13243a041ec69884dd504d4168c64b0e",
-          "changed": 89,
-          "maxChannelDelta": 5
-        },
         "w412-dpr1.25-s1": {
           "v138Size": "490x424",
           "kitSize": "490x424",
@@ -892,6 +884,23 @@ export default {
           "v138Sha256": "6055ad276d577a4b815a681b807874a93c1b94357c79573fdf047e2afbac69ca",
           "kitSha256": "ce1a233b0e692ba917de5416b1e07d8846872e532cac9aa56f9f888f9d2d89dc",
           "changed": 959,
+          "maxChannelDelta": 5
+        }
+      }
+    },
+    {
+      "id": "a246-awaiting-crop-pixel-s0-8",
+      "ruling": "Analyst A42 / D-048; A246(3); A54.2: same bytes in hosted runs 51514820595 and 51514820582",
+      "cause": "A42 decimals colour: 88 px, step at most 5. A169(1)/A15: one pixel in the crop margin's last column, outside the component; not traced: 1 px.",
+      "removalTrigger": "permanent",
+      "state": "awaiting",
+      "pixels": {
+        "w412-dpr1.25-s0.8": {
+          "v138Size": "490x361",
+          "kitSize": "490x361",
+          "v138Sha256": "60cd36760e1104b148f60e4bd6509eb0b6abc534cb714f30a3b0423e845502e4",
+          "kitSha256": "7b0dff157d53b4a6ea697d9d28f4c4fc13243a041ec69884dd504d4168c64b0e",
+          "changed": 89,
           "maxChannelDelta": 5
         }
       }
@@ -3477,14 +3486,6 @@ export default {
           "changed": 442,
           "maxChannelDelta": 5
         },
-        "w1024-dpr1.25-s0.8": {
-          "v138Size": "935x221",
-          "kitSize": "935x221",
-          "v138Sha256": "704ded7e8a06e7c2a033045145202d4ed8231bb880e2d8b8d78d753845b40e0f",
-          "kitSha256": "7a8e600675b3af2946ceb49a32d607f1775f2a30180a28a1e0744e96c7590355",
-          "changed": 153,
-          "maxChannelDelta": 12
-        },
         "w1024-dpr1.25-s1": {
           "v138Size": "935x254",
           "kitSize": "935x254",
@@ -3636,14 +3637,6 @@ export default {
           "kitSha256": "6d7436d1429c62c2da032bef000e0c791295e0c72634999770a20fa8f4fec7cb",
           "changed": 442,
           "maxChannelDelta": 5
-        },
-        "w412-dpr1.25-s0.8": {
-          "v138Size": "490x448",
-          "kitSize": "490x448",
-          "v138Sha256": "30cf638c1384636e1438612bd07d16a879cf490a5f30bf4eb1a0520183a24c4b",
-          "kitSha256": "378af1a335f0516b0baacb19e2956c15e5b9ed502f1fecacd5074a72c70ced25",
-          "changed": 153,
-          "maxChannelDelta": 9
         },
         "w412-dpr1.25-s1": {
           "v138Size": "490x498",
@@ -3916,6 +3909,31 @@ export default {
           "kitSha256": "548152d2250b8dde92e1103c405038f0c93fa33505fa1f75ed7f58040198bf66",
           "changed": 1562,
           "maxChannelDelta": 5
+        }
+      }
+    },
+    {
+      "id": "a246-partial-crop-pixel-s0-8",
+      "ruling": "Analyst A42 / D-048; A246(3); A54.2: same bytes in hosted runs 51514820595 and 51514820582",
+      "cause": "A42 decimals colour: 152 px, step at most 5. A169(1)/A15: one pixel in the crop margin's last column, outside the component; not traced: 1 px.",
+      "removalTrigger": "permanent",
+      "state": "partial",
+      "pixels": {
+        "w1024-dpr1.25-s0.8": {
+          "v138Size": "935x221",
+          "kitSize": "935x221",
+          "v138Sha256": "704ded7e8a06e7c2a033045145202d4ed8231bb880e2d8b8d78d753845b40e0f",
+          "kitSha256": "7a8e600675b3af2946ceb49a32d607f1775f2a30180a28a1e0744e96c7590355",
+          "changed": 153,
+          "maxChannelDelta": 12
+        },
+        "w412-dpr1.25-s0.8": {
+          "v138Size": "490x448",
+          "kitSize": "490x448",
+          "v138Sha256": "30cf638c1384636e1438612bd07d16a879cf490a5f30bf4eb1a0520183a24c4b",
+          "kitSha256": "378af1a335f0516b0baacb19e2956c15e5b9ed502f1fecacd5074a72c70ced25",
+          "changed": 153,
+          "maxChannelDelta": 9
         }
       }
     },
@@ -4212,14 +4230,6 @@ export default {
           "v138Sha256": "c4eff08bc8bcd4418c053b801aef43812690dedef4631b4d1580f93dc43fcdbb",
           "kitSha256": "55429f6a5dc3ca892d65c36d866448165278b6325ae9d1ebb2ac5135536f1c1d",
           "changed": 108,
-          "maxChannelDelta": 5
-        },
-        "w1024-dpr1.25-s0.8": {
-          "v138Size": "935x221",
-          "kitSize": "935x221",
-          "v138Sha256": "24accf00a77098132dfee64c2c20a6ecc739cb7d0dd244dd75c17d46c6403fe9",
-          "kitSha256": "5d9cdf586dba19655c236499de7a98cba2ef0a2ecf33687a7ab1f540ccd081d3",
-          "changed": 89,
           "maxChannelDelta": 5
         },
         "w1024-dpr1.25-s1": {
@@ -4609,9 +4619,26 @@ export default {
       }
     },
     {
+      "id": "a246-unmatched-crop-pixel-s0-8",
+      "ruling": "Analyst A42 / D-048; A246(3); A54.2: same bytes in hosted runs 51514820595 and 51514820582",
+      "cause": "A42 decimals colour: 88 px, step at most 5. A169(1)/A15: one pixel in the crop margin's last column, outside the component; not traced: 1 px.",
+      "removalTrigger": "permanent",
+      "state": "unmatched",
+      "pixels": {
+        "w1024-dpr1.25-s0.8": {
+          "v138Size": "935x221",
+          "kitSize": "935x221",
+          "v138Sha256": "24accf00a77098132dfee64c2c20a6ecc739cb7d0dd244dd75c17d46c6403fe9",
+          "kitSha256": "5d9cdf586dba19655c236499de7a98cba2ef0a2ecf33687a7ab1f540ccd081d3",
+          "changed": 89,
+          "maxChannelDelta": 5
+        }
+      }
+    },
+    {
       "id": "a335-unmatched-w412-dpr1-25-s0-8",
-      "ruling": "Analyst A335; A42 / D-048; A54.2: same bytes in hosted runs 51514820595 and 51514820582",
-      "cause": "A42 decimals colour: 88 px, step at most 5; plus 1 px in the crop's last column (A48). A335: J3Money's scroll box (#504) cuts the last device pixel column of the Diff amount at text 0.8; the stacked card has no guaranteed free pixel after it (A223): 7 px, largest step 27.",
+      "ruling": "Analyst A335; A246(3); A42 / D-048; A54.2: same bytes in hosted runs 51514820595 and 51514820582",
+      "cause": "A42 decimals colour: 88 px, step at most 5. A169(1)/A15: one pixel in the crop margin's last column, outside the component; not traced: 1 px. A335: J3Money's scroll box (#504) cuts the last device pixel column of the Diff amount at text 0.8; the stacked card has no guaranteed free pixel after it (A223): 7 px, largest step 27.",
       "removalTrigger": "permanent",
       "state": "unmatched",
       "pixels": {
