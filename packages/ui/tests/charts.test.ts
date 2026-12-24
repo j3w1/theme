@@ -4181,4 +4181,29 @@ describe("J3Chart (C3-05)", () => {
     expect(circles[1]!.attributes("fill")).toBe("var(--color-v5-bright)");
     line.unmount();
   });
+
+  it("A410: ends the last axis label of a line chart under its last point", () => {
+    // A last name longer than about 46 characters is left out here (the labels thin out), so 40 is a long one that is drawn.
+    for (const last of ["Sun", "Warehouse cluster north-east, late shift"]) {
+      const chart = mount(J3Chart, {
+        props: {
+          items: [{ label: "Fri", value: 8 }, { label: "Sat", value: 13 }, { label: last, value: 12 }],
+          type: "line",
+          axis: true,
+          label: "Weekly orders",
+        },
+      });
+      const svg = chart.find("svg.j3-point");
+      const width = Number(svg.attributes("viewBox")!.split(/\s+/)[2]);
+      const points = svg.findAll("circle").map((el) => Number(el.attributes("cx")));
+      // The labels under the axis; the ticks beside it end left of the first point.
+      const end = svg.findAll('text[text-anchor="end"]').filter((el) => Number(el.attributes("x")) > points[0]!);
+      expect(points).toHaveLength(3);
+      expect(end.map((el) => el.text())).toEqual([last]);
+      expect(Number(end[0]!.attributes("x"))).toBeCloseTo(width, 6);
+      expect(Number(end[0]!.attributes("x"))).toBeCloseTo(points.at(-1)!, 6);
+      expect(width - estimateTextEmWidth(last) * 11).toBeGreaterThanOrEqual(points[0]!);
+      chart.unmount();
+    }
+  });
 });

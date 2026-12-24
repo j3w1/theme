@@ -37,6 +37,9 @@ run whole root test files in parallel jobs. Each selected shard needs both
 
 ## Selection and gate
 
+Pushes to `v5` and pull requests from a batch branch named `theme5/batch-<number>` always run
+everything, and `release-gate` refuses a narrower selection for them. Name a batch branch that way.
+
 Pull requests compare the merge base with the PR head. Pushes compare the
 before and after commits directly. Both sides of renames and deleted paths
 count. The selector takes the union over all paths. Docs and UI changes
@@ -44,7 +47,9 @@ stay on core. Port files select their owner, with Orca also selected for
 Claude Code and Codex host maps. Dedicated generators follow their ports.
 Shared setup, host-install code, tokens, shared generators and CI controls
 select every port. Changes to the contrast source or report select Telegram
-because its suite checks the report for peer-name contrast. See the [input table](ci-measurements.md#selection-inputs)
+because its suite checks the report for peer-name contrast. Kit-only and
+docs-site inputs stay on core only when no port suite reads them; a test in
+`tests/ci-select.test.js` follows those suites' imports to prove it. See the [input table](ci-measurements.md#selection-inputs)
 for schema, tooling and test edges.
 
 Generated documentation in `exports/token-tables/` and `exports/ui/` stays
@@ -321,10 +326,11 @@ description is refused otherwise:
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
   `changed` count; either passes and a third fails (A255). Where the count belongs to the form, `changed` is a list of
-  two different counts in the same order (A264). The kit side stays one exact checksum, with one exception: under Analyst
-  ruling A386, a permanent pin with one `v138Sha256` may name a list of exactly two different `kitSha256` checksums, with
-  `changed` a list of two counts in the same order, each checksum only with its own count. It is not allowed beside two
-  v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own ruling. A pin on
+  two different counts in the same order (A264). The kit side stays one exact checksum, with two exceptions: `orZero`
+  below (A291), and Analyst ruling A386: a permanent pin with one `v138Sha256` may name a list of exactly two different
+  `kitSha256` checksums, with `changed` a list of two counts in the same order, each checksum only with its own count.
+  It is not allowed beside two v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own
+  ruling. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
   checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact

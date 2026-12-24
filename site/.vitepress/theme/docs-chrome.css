@@ -1,328 +1,24 @@
-/* Theme 5.0 docs chrome styles (D2-09).
-   Styles site chrome and page layout regions only; never targets any
-   @j3w1/ui component class, never uses literal colour values, and never
+/* Styles of this site's own page templates; the page frame's are in packages/ui/src/docs/vitepress.css.
+   Never targets any @j3w1/ui component class, never uses literal colour values, and never
    overrides :root font-size. */
 
-html {
-  background: var(--color-v5-canvas);
+/* Home: v1.38 keeps 12 px above the breadcrumb. Its mark, 51 x 56 px, starts level with the title and has the title and
+   lead beside it; on touch screens the lead goes below it. */
+.docs-main--home {
+  padding-top: var(--v5-size-space-12);
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  color: var(--color-v5-text);
-  font-family: var(--v5-type-mono);
-}
-
-.docs-app {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100dvh;
-  min-height: 0;
-  /* Only the columns scroll. Hidden labels placed outside them must not make the window scroll too. */
-  position: relative;
-  overflow: clip;
-  background: var(--color-v5-canvas);
-}
-
-/* Top bar: one 40 px row with a line below it only. */
-.docs-bar {
-  --j3-app-bar-border-width: 0 0 var(--v5-size-hair);
-  --j3-app-bar-padding-x: var(--v5-size-space-12);
-  --j3-docs-search-key-padding-x: var(--v5-size-space-4);
-  --j3-docs-search-height: var(--v5-size-control-height);
-  --j3-docs-search-icon-color: var(--color-v5-bright);
-  min-height: 40px;
-}
-
-.docs-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--v5-size-space-4);
-  font-size: var(--v5-type-font-reading);
-  font-weight: 700;
-  color: var(--color-v5-rose);
-  text-decoration: none;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-.docs-brand:is(:hover, :focus-visible) {
-  color: var(--color-v5-heading);
-}
-
-.docs-brand:focus-visible {
-  outline: 1px solid var(--color-v5-focus);
-  outline-offset: var(--v5-size-space-2);
-}
-
-.docs-brand-mark {
-  display: block;
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-
-/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
 .docs-hero-mark {
   display: block;
   float: inline-start;
+  margin-top: var(--v5-size-space-6);
   margin-inline-end: var(--v5-size-space-16);
 }
 
-.docs-search {
-  /* J3Button colours a label in a row v5 text; v1.38's is bright here. */
-  --j3-button-secondary-row-color: var(--color-v5-bright);
-  width: 200px;
-  max-width: 28vw;
-  margin-inline-start: var(--v5-size-space-8);
-}
-
-/* The tabs fill the bar's 39 px above its line. The current tab has a line across its width and a shorter mark over it. */
-.docs-tabs {
-  display: flex;
-  height: 39px;
-  margin-block: -3px;
-  margin-inline-start: var(--v5-size-space-12);
-  min-width: 0;
-}
-
-.docs-tabs > a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--v5-size-space-10);
-  border-bottom: 2px solid transparent;
-  color: var(--color-v5-rose);
-  font-size: calc(0.923077rem * 0.8125);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.docs-tabs > a:is(:hover, [aria-current="page"]) {
-  color: var(--color-v5-heading);
-}
-
-.docs-tabs > a[aria-current="page"] {
-  border-color: var(--color-v5-accent);
-  font-weight: 700;
-}
-
-.docs-tabs > a[aria-current="page"]::after {
-  position: absolute;
-  right: var(--v5-size-space-10);
-  bottom: -1px;
-  left: var(--v5-size-space-10);
-  height: 2px;
-  background: var(--color-v5-active);
-  content: "";
-}
-
-.docs-tabs > a:focus-visible {
-  outline: 1px solid var(--color-v5-focus);
-  outline-offset: -1px;
-}
-
-/* A page change moves the focus here for the next Tab stop; the title is not a control, so it draws no ring. */
-.docs-app h1:focus {
-  outline: none;
-}
-
-.docs-github-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--v5-size-control-height);
-  height: var(--v5-size-control-height);
-  color: var(--color-v5-rose);
-  text-decoration: none;
-  flex: none;
-}
-
-/* v1.38 draws the 12.25 px mark inside a 14 px box, so it starts between two pixels. */
-.docs-github-link svg {
-  box-sizing: border-box;
-  padding: 0.875px;
-}
-
-.docs-github-link:hover {
-  color: var(--color-v5-heading);
-}
-
-.docs-github-link:focus-visible {
-  outline: 1px solid var(--color-v5-focus);
-  outline-offset: var(--v5-size-space-2);
-}
-
-.docs-settings-toggle {
-  width: var(--v5-size-control-height);
-  height: var(--v5-size-control-height);
-}
-
-/* The button shares the bar with other controls, so the kit draws its label rose; v1.38's icon here is brighter. */
-.docs-settings-toggle svg {
-  color: var(--color-v5-heading);
-}
-
-.docs-settings-body {
-  display: grid;
-  gap: var(--v5-size-space-8);
-  padding: var(--v5-size-space-8);
-  min-width: 180px;
-}
-
-.docs-settings-body small {
-  color: var(--color-v5-rose);
-  font-size: var(--v5-type-font-caption);
-}
-
-.docs-side-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--v5-size-space-8);
-  height: 28px;
-  line-height: 18px;
-  padding: 0 var(--v5-size-space-12);
-  border-top: 1px solid var(--color-v5-line);
-  font-size: var(--v5-type-font-caption);
-  color: var(--color-v5-rose);
-}
-
-/* Three columns, each scrolling on its own: 240, up to 760 of reading width, 200. */
-.docs-shell {
-  grid-template-columns: 240px minmax(0, 1fr) 200px;
-  grid-template-rows: minmax(0, 1fr);
-  align-items: stretch;
-  gap: 0;
-  min-height: 0;
-}
-
-.docs-side {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 100%;
-  min-height: 0;
-  border-right: 1px solid var(--color-v5-line);
-}
-
-.docs-article,
-.docs-outline {
-  height: 100%;
-  min-height: 0;
-}
-
-.docs-outline {
-  border-left: 1px solid var(--color-v5-line);
-}
-
-.docs-rail-link {
-  position: relative;
-  gap: var(--v5-size-link-icon-gap);
-  padding-inline-start: var(--v5-size-space-8);
-  line-height: 18px;
-}
-
-/* The same arrow the kit draws after a link that opens in a new tab. */
-.docs-link-out {
-  flex-shrink: 0;
-  width: 1em;
-  height: 1em;
-  translate: 0 -0.06em;
-  background-color: currentColor;
-  pointer-events: none;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
-}
-
-@media (forced-colors: active) {
-  .docs-link-out {
-    background-color: LinkText;
-    forced-color-adjust: none;
-  }
-}
-
-.docs-link-note {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Holds the hidden labels inside each scrolling column; outside it they would stretch the window. */
-.docs-side-nav,
-.docs-main-wrap {
-  position: relative;
-}
-
-.docs-main-wrap {
-  /* 12 px on the right in all. J3ScrollArea keeps them itself while it draws its bar and is that much narrower then
-     (A336), so this adds only what is missing from the column: the window less both side columns. */
-  padding: var(--v5-size-space-20) max(0px, calc(100% - 100vw + 440px + var(--v5-size-space-12))) 48px 32px;
-}
-
-.docs-main {
-  font-size: calc(0.923077rem * 0.8125);
-  line-height: 1.5;
-  max-width: 760px;
-  margin: 0 auto;
-  min-width: 0;
-}
-
-.docs-main--alone {
-  max-width: none;
-  width: 100%;
-  overflow: auto;
-  padding: var(--v5-size-space-20) max(var(--v5-size-space-16), calc((100% - 760px) / 2)) 48px;
-}
-
-/* Sections take the full article width; only reading text keeps its measure. */
-.docs-prose {
-  max-width: none;
-}
-
-/* Page header region. */
-/* The container name lets J3PageActions fold its extra actions into a menu when the column is narrow. */
-.docs-page-head {
-  container: page-actions / inline-size;
-  --j3-page-actions-font-size: var(--v5-type-font-ui);
-  margin: 0 0 32px;
-}
-
-/* Touch screens have no room for the picker; the sidebar's foot names the version. */
 @media (pointer: coarse) {
-  .docs-version {
-    display: none;
+  .docs-main--home .docs-lead {
+    clear: both;
   }
-}
-
-.docs-page-head h1 {
-  margin: var(--v5-size-space-6) 0 0;
-  font-size: var(--v5-type-font-h1);
-  line-height: var(--v5-type-leading-heading);
-  color: var(--color-v5-heading);
-  font-weight: 700;
-}
-
-.docs-lead {
-  font-size: var(--v5-type-font-lead);
-  line-height: var(--v5-type-leading-reading);
-  margin: var(--v5-size-space-4) 0 var(--v5-size-space-10);
-  color: var(--color-v5-rose);
-  max-width: var(--v5-type-measure);
-}
-
-.docs-contents-menu {
-  display: none;
-  margin-top: var(--v5-size-space-10);
-}
-
-/* v1.38 draws this button's label rose while it is closed. */
-.docs-contents-menu button[aria-haspopup]:not(:hover, :focus-visible, [aria-expanded="true"]) {
-  color: var(--color-v5-rose);
 }
 
 /* Page body sections. */
@@ -346,7 +42,7 @@ body {
 
 .docs-section > :is(p, ul),
 .docs-phone-note > p {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
 }
 
 .docs-section > h2 {
@@ -391,7 +87,7 @@ body {
 .docs-anatomy-list {
   display: grid;
   gap: var(--v5-size-space-6);
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin: 0;
   padding-inline-start: var(--v5-size-space-24);
 }
@@ -546,8 +242,10 @@ body {
 }
 
 /* Example gallery pages. */
-.docs-main--gallery {
-  max-width: 960px;
+@media screen {
+  .docs-main--gallery {
+    max-width: 960px;
+  }
 }
 
 /* v1.38 sets its gallery pages closer than its guides: 16 px under the page head and 26 px above each heading. */
@@ -666,40 +364,6 @@ body {
   line-height: 18px;
 }
 
-/* The second view of the graph page takes the whole window width. */
-.docs-shell.docs-shell--wide {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* Without the empty column the article takes the one full-height row. */
-.docs-shell--wide > aside,
-.docs-shell--wide .docs-outline {
-  display: none;
-}
-
-.docs-shell--wide .docs-main {
-  max-width: 1420px;
-}
-
-@media screen {
-  .docs-shell--wide .docs-main-wrap {
-    padding-inline-end: max(0px, calc(100% - 100vw + var(--v5-size-space-12)));
-  }
-}
-
-/* With a mouse a page too short to scroll keeps v1.38's whole margin; Layout.vue decides which page is. */
-@media screen and (pointer: fine) {
-  .docs-main-wrap.docs-main-wrap--short {
-    padding-inline-end: 32px;
-  }
-}
-
-@media screen and (pointer: fine) and (max-width: 840px) {
-  .docs-main-wrap.docs-main-wrap--short {
-    padding-inline-end: var(--v5-size-space-16);
-  }
-}
-
 @media (max-width: 580px) {
   .docs-gallery-live:not(.docs-gallery-live--scene) {
     padding: var(--v5-size-space-10);
@@ -710,221 +374,7 @@ body {
   }
 }
 
-/* Footer with J3Pager and metadata strip. */
-.docs-footer {
-  display: block;
-  border-top: 1px solid var(--color-v5-line);
-  margin-top: 32px;
-  padding-top: var(--v5-size-space-12);
-  line-height: 18px;
-}
-
-.docs-footer-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--v5-size-space-12);
-  margin-top: var(--v5-size-space-12);
-  font-size: var(--v5-type-font-caption);
-  color: var(--color-v5-subtle);
-}
-
-.docs-footer-top {
-  margin-left: auto;
-}
-
-/* 404 recovery panel. */
-.docs-not-found {
-  display: grid;
-  gap: var(--v5-size-space-12);
-  padding: var(--v5-size-space-16);
-  border: 1px solid var(--color-v5-line);
-  background: var(--color-v5-canvas);
-}
-
-.docs-not-found-copy {
-  margin: 0;
-  color: var(--color-v5-muted);
-}
-
-.docs-not-found-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--v5-size-space-12);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.docs-not-found-nav a {
-  color: var(--color-v5-bright);
-  text-decoration: underline;
-  text-decoration-color: var(--color-v5-control);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.docs-not-found-nav a:hover {
-  color: var(--color-v5-heading);
-  text-decoration-color: var(--color-v5-active);
-}
-
-.docs-nav-toggle {
-  display: none;
-}
-
-.docs-nav-toggle svg {
-  color: var(--color-v5-bright);
-}
-
-/* Below 1200 px the outline folds into the Contents menu; below 841 px the sidebar moves to a drawer. */
-@media (max-width: 1199px) {
-  .docs-shell {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-
-  .docs-main-wrap {
-    padding-inline-end: max(0px, calc(100% - 100vw + 240px + var(--v5-size-space-12)));
-  }
-
-  .docs-outline {
-    display: none;
-  }
-
-  .docs-contents-menu {
-    display: inline-flex;
-  }
-
-  /* Only the search glyph fits beside the tabs; its button keeps its name and shortcut. */
-  .docs-search {
-    --j3-docs-search-padding-x: var(--v5-size-space-6);
-    width: 30px;
-  }
-}
-
-@media (max-width: 840px) {
-  .docs-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .docs-side,
-  .docs-tabs {
-    display: none;
-  }
-
-  .docs-nav-toggle {
-    display: inline-flex;
-  }
-
-  /* v1.38's phone order: menu, name, version, settings, GitHub, search. */
-  .docs-bar {
-    --j3-app-bar-padding-x: var(--v5-size-space-8);
-  }
-
-  .docs-search {
-    --j3-docs-search-padding-x: 7px;
-    order: 1;
-    width: 32px;
-    margin-inline-start: var(--v5-size-space-4);
-  }
-
-  .docs-github-link {
-    order: 1;
-  }
-
-  .docs-main-wrap {
-    padding: var(--v5-size-space-16) max(0px, calc(100% - 100vw + var(--v5-size-space-12))) var(--v5-size-space-16) var(--v5-size-space-16);
-  }
-}
-
-/* Without JavaScript the Contents menu cannot open. */
-@media (scripting: none) {
-  .docs-contents-menu {
-    display: none;
-  }
-}
-
-/* Without JavaScript the drawer cannot open, so the sidebar stays on the page above the article. */
-@media (max-width: 840px) and (scripting: none) {
-  .docs-shell {
-    grid-template-rows: 40% minmax(0, 1fr);
-  }
-
-  .docs-side {
-    display: grid;
-    border-right: 0;
-    border-bottom: 1px solid var(--color-v5-line);
-  }
-
-  .docs-nav-toggle {
-    display: none;
-  }
-}
-
-/* Paper (ruling A322): the whole article, dark on white, without the site around it. The screen stays dark only. */
 @media print {
-  html,
-  .docs-app {
-    color-scheme: light;
-    background: Canvas;
-  }
-
-  html,
-  body,
-  .docs-app,
-  .docs-article,
-  .docs-article > [role="region"] {
-    height: auto;
-    overflow: visible;
-  }
-
-  .docs-app,
-  .docs-shell {
-    display: block;
-  }
-
-  .docs-bar,
-  .docs-side,
-  .docs-outline,
-  .docs-contents-menu,
-  .docs-footer {
-    display: none;
-  }
-
-  .docs-main-wrap {
-    padding: 0;
-  }
-
-  .docs-main {
-    max-width: none;
-  }
-
-  .docs-app *,
-  .docs-app *::before,
-  .docs-app *::after {
-    color: CanvasText !important;
-    background-color: transparent !important;
-    transition: none !important;
-  }
-
-  .docs-app svg text {
-    fill: CanvasText !important;
-  }
-
-  .docs-prose a[href^="http"]::after {
-    content: " (" attr(href) ")";
-  }
-
-  /* Paper cannot unfold or scroll long code. */
-  .docs-prose pre {
-    max-height: none;
-    overflow: visible;
-    white-space: pre-wrap;
-  }
-
-  .docs-main :is(h1, h2, h3) {
-    break-after: avoid;
-  }
-
   .docs-prose #related {
     break-inside: avoid;
   }
