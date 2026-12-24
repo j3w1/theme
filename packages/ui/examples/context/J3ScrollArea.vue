@@ -8,7 +8,7 @@ import { J3Cluster, J3ListRow, J3ScrollArea } from "@j3w1/ui";
   </J3ScrollArea>
   <div class="memory-demo">
     <h3>Scroll memory</h3>
-    <p>Scroll both areas, open <a href="../j3table/">J3Table</a>, then press Back or reload: each area and the page return to where you left them. Positions live in the history entry only (no web storage).</p>
+    <p>Scroll both areas, open <a href="../j3table/">J3Table</a>, then press Back or reload: both return to where you left them. Positions live in the history entry only (no web storage).</p>
     <J3Cluster align="start">
       <J3ScrollArea label="Remembered queue" scroll-key="scroll-memory-queue" class="remembered-queue">
         <J3ListRow v-for="k in 30" :key="k" :title="`Batch ${k}`" meta="Awaiting review" />
