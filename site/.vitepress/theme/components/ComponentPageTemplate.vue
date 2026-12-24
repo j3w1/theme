@@ -23,7 +23,7 @@ const summary = computed(() => {
 const OWN_BOX = new Set([
   "J3AllocationSplit", "J3BalanceHero", "J3Budget", "J3CashFlow", "J3Diagnostics", "J3DocumentCard",
   "J3DocumentGallery", "J3DocumentViewer", "J3FxConverter", "J3FxRate", "J3ImageViewer", "J3JsonViewer", "J3Ledger",
-  "J3PnLCalendar", "J3PriceChart", "J3SettingsPanel", "J3SheetViewer", "J3StatList", "J3TextViewer", "J3Watchlist",
+  "J3PnLCalendar", "J3PriceChart", "J3SheetViewer", "J3StatList", "J3TextViewer", "J3Watchlist",
 ]);
 
 const liveProps = computed(() =>
