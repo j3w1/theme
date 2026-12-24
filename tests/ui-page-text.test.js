@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { exists, listFiles, readJson, readText } from "../scripts/lib/fs.mjs";
 import {
+  docPageLead,
   buildPagesExport,
   getComponentPageText,
   getDocPageText,
@@ -71,7 +72,7 @@ test("page-text.json and exports/ui/pages.json cover all 153 components and 59 d
       assert.ok(twin.includes(src.usage), `Site twin ${route.markdownPath} missing usage`);
     } else {
       const src = getDocPageText(pageText, route.id);
-      assert.ok(twin.includes(src.description), `Site twin ${route.markdownPath} missing description`);
+      assert.ok(twin.includes(docPageLead(src)), `Site twin ${route.markdownPath} missing lead`);
       const firstPara = src.sections[0]?.paragraphs[0];
       if (firstPara) assert.ok(twin.includes(firstPara), `Site twin ${route.markdownPath} missing section text`);
       for (const { columns, rows } of src.sections.flatMap((section) => section.tables ?? [])) {
@@ -87,7 +88,7 @@ test("the Components overview counts the shipped components and carries every in
   const pageText = await loadPageText();
   const { components } = await readJson("exports/ui/components.json");
   const section = (id) => pageText.pages.components.sections.find((entry) => entry.id === id);
-  assert.match(section("component-reference").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
+  assert.match(section("all-apis").paragraphs[0], new RegExp(`^Search all ${components.length} Vue components\\.`));
   const { rows } = section("interaction-rules").tables[0];
   assert.deepEqual(rows.map(([name]) => name), ["Selection", "Disabled", "Focus", "Busy", "Scroll", "Motion", "Shape", "Print"]);
   const route = { id: "components", kind: "components-index", title: "Components", sections: pageText.pages.components.sections };

@@ -1006,12 +1006,11 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
     cwd: repoRoot,
     encoding: "utf8",
   });
-  assert.equal(first.status, 0, first.stderr || first.stdout);
   const second = spawnSync(process.execPath, [scriptPath, "--budgets", "--dist", distDir, "--json"], {
     cwd: repoRoot,
     encoding: "utf8",
   });
-  assert.equal(second.status, 0, second.stderr);
+  assert.ok(first.stdout, first.stderr);
   assert.equal(first.stdout, second.stdout, "site-speed --budgets --json must be byte-deterministic");
   assert.doesNotMatch(first.stdout, /\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/, "must not embed timestamps");
   assert.doesNotMatch(first.stdout, /\b[0-9a-f]{40}\b/i, "must not embed commit hashes");
@@ -1020,7 +1019,37 @@ test("scripts/site-speed.mjs --budgets --json verifies built dist budgets determ
   for (const size of parsed.sizes) {
     t.diagnostic(`${size.metric}: ${size.bytes}B, change ${size.change ?? "unknown"}B, limit ${size.budget ?? "none"}`);
   }
+  /* What each part of a page over the HTML limit adds, so the next decision rests on numbers. */
+  for (const { route, outputHtml, htmlGzipBytes } of parsed.measured.routes) {
+    if (htmlGzipBytes <= parsed.budgets.gzipBytes.html) continue;
+    const html = await fs.readFile(path.join(distDir, outputHtml), "utf8");
+    const parts = [];
+    const visit = (node) => {
+      const at = node.sourceCodeLocation;
+      const id = node.attrs?.find(({ name }) => name === "id")?.value;
+      if (at && (["head", "header", "nav", "aside", "footer"].includes(node.tagName) || (node.tagName === "section" && id))) {
+        const rest = html.slice(0, at.startOffset) + html.slice(at.endOffset);
+        parts.push(`${node.tagName}${id ? `#${id}` : ""} ${htmlGzipBytes - zlib.gzipSync(rest, { level: 9 }).length}`);
+        return;
+      }
+      for (const child of node.childNodes ?? []) visit(child);
+    };
+    const page = parse(html, { sourceCodeLocationInfo: true });
+    visit(page);
+    // The icons are spread over the parts above, so they are counted together as well.
+    const icons = [];
+    const collect = (node) => {
+      if (node.tagName === "svg" && node.sourceCodeLocation) icons.push(node.sourceCodeLocation);
+      else for (const child of node.childNodes ?? []) collect(child);
+    };
+    collect(page);
+    const plain = icons.reduceRight((text, at) => text.slice(0, at.startOffset) + text.slice(at.endOffset), html);
+    parts.push(`all ${icons.length} icons ${htmlGzipBytes - zlib.gzipSync(plain, { level: 9 }).length}`);
+    t.diagnostic(`${route}: ${htmlGzipBytes} B of HTML; without a part it loses, in B: ${parts.join(", ")}`);
+  }
   assert.equal(parsed.ok, true, `budget violations: ${JSON.stringify(parsed.violations)}`);
+  // After the sizes above, so a page over its limit still reports them.
+  assert.deepEqual([first.status, second.status], [0, 0], first.stderr || second.stderr);
   assert.deepEqual(parsed.sampledRoutes, EXPECTED_SAMPLED_ROUTES);
   assert.deepEqual(parsed.fieldINP, { status: "not_measured", value: null });
   assert.equal(parsed.measured.routes.length, EXPECTED_SAMPLED_ROUTES.length);

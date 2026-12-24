@@ -137,6 +137,8 @@ export interface DocPageModel {
   id: string;
   title: string;
   description: string;
+  /** The sentence under the title. */
+  lead: string;
   sections: DocPageSection[];
   related: DocsLink[];
 }

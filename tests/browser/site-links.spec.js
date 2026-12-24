@@ -75,7 +75,7 @@ test("legacy 4.x component slugs redirect to landed v5 components or fall back t
   // Non-v5 retired 4.x slug falls back cleanly to /components/
   await page.goto("components/i3-window-frame/?q=1");
   await expect(page).toHaveURL(/\/theme\/components\/\?q=1$/);
-  await expect(page.locator("main#main h1")).toHaveText("Components");
+  await expect(page.locator("main#main h1")).toHaveText("Overview");
 });
 
 test("client-side legacy hash translation rewrites same-page v1.38 aliases, preserves query, and focuses the target", { annotation }, async ({ page }, info) => {

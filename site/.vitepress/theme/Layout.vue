@@ -193,7 +193,39 @@ const trimIcon = (link: unknown) => {
   svg.setAttribute("preserveAspectRatio", "xMaxYMid meet");
 };
 
+// With a mouse, v1.38 keeps a wider margin beside a page too short to scroll. That margin can itself make the page long
+// enough to scroll, so it stays only if the page still fits with it.
+const short = ref(false);
+const wrap = useTemplateRef<HTMLDivElement>("wrap");
+let sizes: ResizeObserver | undefined;
+let fitting = 0;
+async function fit() {
+  fitting = 0;
+  const view = article.value?.view;
+  if (!view) return;
+  const scrolls = () => view.scrollHeight - view.clientHeight > 1;
+  if (short.value !== scrolls()) return;
+  if (short.value) {
+    short.value = false;
+    return;
+  }
+  short.value = true;
+  await nextTick();
+  if (scrolls()) short.value = false;
+}
+function refit() {
+  fitting ||= requestAnimationFrame(() => void fit());
+}
+watch([wrap, () => article.value?.view], (seen) => {
+  sizes?.disconnect();
+  for (const el of seen) if (el) sizes?.observe(el);
+});
+
 onMounted(() => {
+  if (typeof ResizeObserver !== "undefined") {
+    sizes = new ResizeObserver(refit);
+    for (const el of [wrap.value, article.value?.view]) if (el) sizes.observe(el);
+  }
   translateLegacyHash();
   window.addEventListener("hashchange", translateLegacyHash);
   shown = entryKey();
@@ -205,6 +237,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  sizes?.disconnect();
+  if (fitting) cancelAnimationFrame(fitting);
   router.onBeforeRouteChange = undefined;
   router.onAfterRouteChange = undefined;
   if (typeof window !== "undefined") {
@@ -260,7 +294,7 @@ watch(
       <template #actions>
         <J3VersionSwitch v-if="chrome" class="docs-version" :options="chrome.versions" :label="chrome.versions[0].id" />
         <a class="docs-github-link" href="https://github.com/j3w1/theme" aria-label="GitHub">
-          <J3PlatformMark platform="github" :size="12.25" />
+          <J3PlatformMark platform="github" :size="14" />
         </a>
         <J3Popover label="Settings">
           <template #trigger="{ toggle, open }">
@@ -272,7 +306,7 @@ watch(
               @click="toggle"
             >
               <template #icon>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M10 2h4l.6 2.7 2.1 1.2 2.7-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.7-.8-2.1 1.2L14 22h-4l-.6-2.7-2.1-1.2-2.7.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.7.8 2.1-1.2Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z" />
                 </svg>
               </template>
@@ -314,13 +348,13 @@ watch(
         </div>
       </template>
       <J3ScrollArea ref="article" class="docs-article" label="Documentation" :restore="false">
-        <div class="docs-main-wrap">
-          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model || docs.model.id === 'components' }]" :data-route="page.relativePath">
+        <div ref="wrap" :class="['docs-main-wrap', { 'docs-main-wrap--short': short }]">
+          <main id="main" :class="['docs-main', { 'docs-main--gallery': 'groups' in docs.model || ['components', 'chat'].includes(docs.model.id), 'docs-main--app': docs.model.id === 'chat' }]" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
               <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />
               <h1 tabindex="-1">{{ chrome.title }}</h1>
-              <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.description }}</p>
+              <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.lead }}</p>
               <J3PageActions
                 :key="chrome.routeId"
                 :text="docs.markdown"

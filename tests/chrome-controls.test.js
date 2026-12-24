@@ -19,7 +19,7 @@ for (const file of source) {
 
 /* The last compound of a selector targets a button: the element, a class
    named like one (.button-*, .btn, .copy-button), a button input type, or
-   the file input's button. :is() and :where() arguments count; :not() and
+   the file input's button. :is(), :where() and Vue's :deep() arguments count; :not() and
    :has() arguments do not. */
 const BUTTON_CLASS = /^(btn(-[\w-]+)?|button(-[\w-]+)?|[\w-]+-button)$/;
 const splitTop = (list) => {
@@ -44,7 +44,7 @@ const lastCompound = (selector) => {
 const targetsButton = (selector) => {
   let hit = false;
   const compound = lastCompound(selector.trim())
-    .replace(/:(is|where|matches)\(((?:[^()]|\([^()]*\))*)\)/g, (_, __, inner) => { if (splitTop(inner).some(targetsButton)) hit = true; return ""; })
+    .replace(/:(is|where|matches|deep)\(((?:[^()]|\([^()]*\))*)\)/g, (_, __, inner) => { if (splitTop(inner).some(targetsButton)) hit = true; return ""; })
     .replace(/:(not|has)\((?:[^()]|\([^()]*\))*\)/g, "");
   if (/^button(?![\w-])/i.test(compound)) hit = true;
   for (const [, name] of compound.matchAll(/\.([\w-]+)/g)) if (BUTTON_CLASS.test(name)) hit = true;
@@ -54,6 +54,15 @@ const targetsButton = (selector) => {
 };
 
 const LOOK = /^(background|border|padding)(-|$)/;
+/* Ruling A382 (2): the chat screens show the kit's icon buttons in the shapes and resting colour of a chat app. */
+const CHAT = "site/.vitepress/theme/components/ChatLayout.vue";
+const CHAT_LOOKS = [
+  `${CHAT}: .docs-chat-place > :deep(button) { border-radius: 50% }`,
+  `${CHAT}: .docs-chat-place.is-open > :deep(button:not(:hover, :active)) { background: var(--color-v5-track) }`,
+  `${CHAT}: .docs-chat-search :deep(button) { border-radius: 0 16px 16px 0 }`,
+  `${CHAT}: .docs-chat-new > :deep(button) { border: 0 }`,
+  `${CHAT}: .docs-chat-new > :deep(button) { border-radius: 16px }`,
+];
 const rulesOf = (css) => {
   const rules = [];
   postcss.parse(css).walkRules((rule) => {
@@ -71,7 +80,7 @@ test("no chrome stylesheet declares a button look", () => {
       for (const decl of rule.nodes.filter((node) => node.type === "decl" && LOOK.test(node.prop))) problems.push(`${file}: ${selector.trim()} { ${decl.prop}: ${decl.value} }`);
     }
   }
-  assert.deepEqual(problems, [], "button looks belong to the @j3w1/ui components");
+  assert.deepEqual(problems, CHAT_LOOKS, "button looks belong to the @j3w1/ui components");
 });
 
 test("retired reference control classes and layout have no source users", async () => {
@@ -109,6 +118,6 @@ test("chrome stylesheets take spacing and font sizes from the v5 tokens", async 
 });
 
 test("the guard recognises button selectors", () => {
-  for (const selector of ["button", ".btn", ".btn-quiet:hover", ".copy-button", ".x :is(input, button)", "[type=submit]", "input::file-selector-button", ".button-secondary"]) assert.ok(targetsButton(selector), selector);
-  for (const selector of [".button-group .label", "a", ".site-actions", "button .icon", ".toolbar"]) assert.equal(targetsButton(selector), false, selector);
+  for (const selector of ["button", ".btn", ".btn-quiet:hover", ".copy-button", ".x :is(input, button)", "[type=submit]", "input::file-selector-button", ".button-secondary", ".x :deep(button)", ".x > :deep(button:not(:hover, :active))"]) assert.ok(targetsButton(selector), selector);
+  for (const selector of [".button-group .label", "a", ".site-actions", "button .icon", ".toolbar", ".x > :deep(button:not(:hover, :active) .icon)"]) assert.equal(targetsButton(selector), false, selector);
 });

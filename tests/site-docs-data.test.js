@@ -183,8 +183,8 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
     assert.equal(data.pages[entry.id].related.gallery, shown.get(entry.title).fullPath, entry.id);
   }
 
-  const index = data.pages.components.sections.at(-1);
-  assert.equal(index.title, "Live specimens");
+  const index = data.pages.components.sections.find((section) => section.title === "Live specimens");
+  assert.ok(index, "the overview links the gallery pages");
   assert.deepEqual(index.links.map(({ label, href }) => [label, href]), galleries.map((r) => [r.title, r.fullPath]));
   assert.ok(index.links.every((link) => link.icon));
 });

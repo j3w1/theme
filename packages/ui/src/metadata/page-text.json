@@ -976,7 +976,8 @@
           "Label series directly and leave the plot frameless."
         ],
         "dont": [
-          "Avoid blue series and decorative borders."
+          "Avoid blue series and decorative borders.",
+          "Avoid a compact chart for several series unless the text next to it names them."
         ]
       },
       "anatomy": {
@@ -1609,7 +1610,7 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
-          "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
+          "Give every row a unique, stable ID. Without one, a row is known by its object: replace the object and its tick and unsaved edit are gone.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
@@ -2057,7 +2058,7 @@
         ],
         "notes": []
       },
-      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset)."
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset)."
     },
     "j3documentcard": {
       "id": "j3documentcard",
@@ -7314,6 +7315,7 @@
       "id": "app-chatgpt",
       "title": "ChatGPT",
       "description": "ChatGPT desktop dark theme presets, imported through Settings > Appearance or entered by hand.",
+      "lead": "Review the ChatGPT theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7366,6 +7368,7 @@
       "id": "app-claude-code",
       "title": "Claude Code",
       "description": "Claude Code custom terminal palette for tool output and diffs.",
+      "lead": "Review the Claude Code theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7418,6 +7421,7 @@
       "id": "app-codex",
       "title": "Codex",
       "description": "Codex CLI tmTheme palette for streamed output and code blocks.",
+      "lead": "Review the Codex theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7470,6 +7474,7 @@
       "id": "app-ghostty",
       "title": "Ghostty",
       "description": "Ghostty terminal palette, cursor and selection colours.",
+      "lead": "Review the Ghostty theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7522,6 +7527,7 @@
       "id": "app-obsidian",
       "title": "Obsidian",
       "description": "Obsidian theme stylesheet for notes, reading mode and fenced code.",
+      "lead": "Review the Obsidian theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7575,6 +7581,7 @@
       "id": "app-orca",
       "title": "Orca",
       "description": "Orca app, editor and terminal theme from the canonical palette.",
+      "lead": "Review the Orca theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7627,6 +7634,7 @@
       "id": "app-telegram",
       "title": "Telegram",
       "description": "Telegram Android and Desktop themes built from the canonical palette.",
+      "lead": "Review the Telegram theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7678,13 +7686,13 @@
     "app-themes": {
       "id": "app-themes",
       "title": "App themes",
-      "description": "Preview nine app themes built from the same palette and font roles.",
+      "description": "Preview nine app profiles built from the same palette and font roles.",
       "sections": [
         {
           "id": "all-apps",
           "title": "Nine apps, one palette",
           "paragraphs": [
-            "Each theme maps the tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
+            "Each profile maps the theme tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
           ],
           "bullets": [],
           "tables": [
@@ -7697,7 +7705,7 @@
               "rows": [
                 [
                   "Windows",
-                  "Windows desktop, cursors and terminal"
+                  "Windows desktop and terminal"
                 ],
                 [
                   "Telegram",
@@ -7713,7 +7721,7 @@
                 ],
                 [
                   "Ghostty",
-                  "Terminal colours for macOS and Linux"
+                  "Terminal colours"
                 ],
                 [
                   "Warp",
@@ -7721,11 +7729,11 @@
                 ],
                 [
                   "Claude Code",
-                  "Custom theme for the command line"
+                  "Command line theme"
                 ],
                 [
                   "Codex",
-                  "Syntax theme for the command line"
+                  "Syntax theme for code and diffs"
                 ],
                 [
                   "ChatGPT",
@@ -7737,7 +7745,7 @@
         },
         {
           "id": "install-any",
-          "title": "Use an app theme",
+          "title": "Use an app profile",
           "paragraphs": [
             "The setup takes several names at once, separated by commas."
           ],
@@ -7754,6 +7762,7 @@
       "id": "app-warp",
       "title": "Warp",
       "description": "Warp terminal theme YAML (also compatible with Orca Import from YAML).",
+      "lead": "Review the Warp theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -7805,6 +7814,7 @@
       "id": "app-windows",
       "title": "Windows",
       "description": "Windows 11 native, Windhawk and Windows Terminal colour scheme.",
+      "lead": "Review the Windows theme mapping before applying it in the host app.",
       "sections": [
         {
           "id": "install",
@@ -8006,14 +8016,57 @@
       "id": "chat",
       "title": "Chat",
       "description": "Compose bilingual message threads with stable chronology and retry recovery.",
+      "lead": "Use Inter for messages and Hack for names, times and code.",
       "sections": [
         {
-          "id": "conversation-flow",
-          "title": "Conversation flow",
-          "paragraphs": [
-            "The conversation owns chronology and delivery state. The composer emits the draft. Retry the same message so its id and position stay stable.",
-            "Use Inter for messages and Hack for names, times and code."
-          ],
+          "id": "messages",
+          "title": "Messages",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "rules",
+          "title": "Type by role",
+          "paragraphs": [],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Type by role",
+              "columns": [
+                "Content",
+                "Family"
+              ],
+              "rows": [
+                [
+                  "Message, quote and preview",
+                  "Inter"
+                ],
+                [
+                  "Names, times and controls",
+                  "Hack Nerd Font"
+                ],
+                [
+                  "Code and identifiers",
+                  "Hack Nerd Font"
+                ],
+                [
+                  "收货地址",
+                  "System Chinese"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "desktop-layout",
+          "title": "Desktop layout",
+          "paragraphs": [],
+          "bullets": []
+        },
+        {
+          "id": "phone-layout",
+          "title": "Phone layout",
+          "paragraphs": [],
           "bullets": []
         }
       ],
@@ -8346,7 +8399,7 @@
     "components": {
       "id": "components",
       "title": "Components",
-      "description": "Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "{n} Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
@@ -8644,7 +8697,7 @@
           "bullets": []
         },
         {
-          "id": "component-reference",
+          "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
             "Search all {n} Vue components. The props, defaults, events and slots come from the components in this version."
@@ -8915,14 +8968,29 @@
       "id": "dashboards",
       "title": "Dashboards",
       "description": "Keep unrelated metrics readable while individual panels update or retry.",
+      "lead": "Trace costs and shipments, then inspect service health and move a task through the release board.",
       "sections": [
         {
-          "id": "panel-isolation",
-          "title": "Panel isolation",
+          "id": "trade",
+          "title": "Trade operations",
           "paragraphs": [
-            "Only the affected panel changes state. Keep the last successful total visible while an update is pending. Retry refreshes this simulated panel.",
-            "Trace costs and shipments, then inspect service health and move a task through the release board.",
             "Follow an order from quote to delivery. Compare receivables with the cash bridge and inspect how freight and duty change landed cost."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "shipping",
+          "title": "Shipping",
+          "paragraphs": [
+            "Check the vessel ETA against the original plan. The container schedule shows where loading overlaps inspection."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "developer",
+          "title": "Developer workboard",
+          "paragraphs": [
+            "Locate a failed check, compare request times and inspect deploy activity. Move a review task before pulling another task into a full stage."
           ],
           "bullets": []
         }
@@ -8936,7 +9004,8 @@
     "editor-chrome": {
       "id": "editor-chrome",
       "title": "Editor chrome",
-      "description": "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output.",
+      "description": "Filename headers, inline find controls and read-only code alignment.",
+      "lead": "Keep the filename, search actions and code aligned. Compare editable text with its highlighted output.",
       "sections": [
         {
           "id": "chrome-sample",
@@ -8961,7 +9030,8 @@
     "editor-colour-scheme": {
       "id": "editor-colour-scheme",
       "title": "Ember colour scheme",
-      "description": "Use the Ember palette to distinguish syntax without competing with a red error state.",
+      "description": "Syntax colour roles that stay distinct from red error states.",
+      "lead": "Use the Ember palette to distinguish syntax without competing with a red error state.",
       "sections": [
         {
           "id": "candidates",
@@ -9069,7 +9139,8 @@
     "editor-diff": {
       "id": "editor-diff",
       "title": "Diff",
-      "description": "Read a patch by its line sign and marker as well as its tint.",
+      "description": "Line signs, markers and subtle tints for readable keyboard patch review.",
+      "lead": "Read a patch by its line sign and marker as well as its tint.",
       "sections": [
         {
           "id": "side-by-side",
@@ -9095,7 +9166,8 @@
     "editor-exports": {
       "id": "editor-exports",
       "title": "Editor exports",
-      "description": "Inspect the mapping between theme colours and editor roles before preparing a port.",
+      "description": "Token role mappings shared with terminal and editor app themes.",
+      "lead": "Inspect the mapping between theme colours and editor roles before preparing a port.",
       "sections": [
         {
           "id": "targets",
@@ -9177,7 +9249,8 @@
     "editor-syntax": {
       "id": "editor-syntax",
       "title": "Syntax samples",
-      "description": "Compare the same order calculation across twelve languages on a single black canvas.",
+      "description": "Highlighted code samples across supported languages on true black.",
+      "lead": "Compare the same order calculation across twelve languages on a single black canvas.",
       "sections": [
         {
           "id": "typescript",
@@ -9321,7 +9394,8 @@
     "editor-terminal": {
       "id": "editor-terminal",
       "title": "Terminal",
-      "description": "Use the prompt and severity words to guide attention through a recorded session.",
+      "description": "Prompt markers, selectable output and severity emphasis in terminal transcripts.",
+      "lead": "Use the prompt and severity words to guide attention through a recorded session.",
       "sections": [
         {
           "id": "ansi-16",
@@ -9409,14 +9483,37 @@
       "id": "finance-patterns",
       "title": "Finance patterns",
       "description": "Balance heroes, privacy masking, watchlists, ledgers, budgets and P&L calendars.",
+      "lead": "Compose balance heroes, session privacy mode, watchlists, price charts, day-grouped ledgers, budgets and P&L calendars in the dark j3w1 style.",
       "sections": [
         {
-          "id": "finance-composition",
-          "title": "Finance composition",
+          "id": "balance-and-privacy",
+          "title": "Balance hero, quick actions & session privacy",
           "paragraphs": [
-            "Every amount uses tabular numerals, comma grouping and money-in/out colours with zero blue in charts. Toggling the privacy eye masks every amount for the session.",
-            "Compose balance heroes, session privacy mode, watchlists, price charts, day-grouped ledgers, budgets and P&L calendars in the dark j3w1 style.",
             "Use a sign for a movement such as −$318.50. Use one arrow for the change over time. The eye hides account values for this session."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "markets-and-curves",
+          "title": "Price chart, time range & watchlist",
+          "paragraphs": [
+            "Move along the curve to see the price at each date. The starting value separates gains from losses."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "ledger-and-reconciliation",
+          "title": "Day-grouped ledger & reconciliation",
+          "paragraphs": [
+            "Check the daily net, then compare a wire with its receipt to trace the difference."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "planning-and-scores",
+          "title": "Budget, cash flow, P&L calendar & score",
+          "paragraphs": [
+            "Compare spending with the monthly limit. Select a period or day to inspect its figures."
           ],
           "bullets": []
         }
@@ -9478,19 +9575,47 @@
       "id": "forms",
       "title": "Forms",
       "description": "Validate fields, handle failed submissions and recover without losing edits.",
+      "lead": "Validate fields, handle a failed save and retry without losing edits.",
       "sections": [
         {
-          "id": "validation-and-recovery",
-          "title": "Validation and recovery",
+          "id": "field-layout",
+          "title": "Release settings",
           "paragraphs": [
-            "Validate fields, handle a failed save and retry without losing edits.",
-            "Keep a draft intact when a save fails. Check the tag and worker count, then retry the same request.",
-            "Enter a release tag and worker count. Keep both fields intact through validation and retry."
+            "Keep a draft intact when a save fails. Check the tag and worker count, then retry the same request."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "what-to-keep-on-failure",
+          "title": "What to keep on failure",
+          "paragraphs": [
+            "Hold the tag and worker count in the form. Reject an invalid draft before making the request. Keep the submit button in place while saving and block a second submission.",
+            "Focus Retry after a network error. Once the save succeeds, announce the saved values and move focus to the confirmation."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "repeating-fields",
+          "title": "Repeating fields",
+          "paragraphs": [
+            "Give every row a stable id. Removing a middle row should leave its neighbours’ values intact."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "settings-forms",
+          "title": "Admin and settings forms",
+          "paragraphs": [
+            "Use a settings panel when each row has its own control. Keep the label and help together and let the value determine its width."
           ],
           "bullets": []
         }
       ],
-      "related": []
+      "related": [
+        "j3textfield",
+        "j3numberfield",
+        "j3button"
+      ]
     },
     "gallery-actions": {
       "id": "gallery-actions",
@@ -10678,6 +10803,7 @@
       "id": "install",
       "title": "Installation",
       "description": "Install @j3w1/ui, import styles once and render your first component.",
+      "lead": "Install @j3w1/ui, import the styles once and use your first component.",
       "sections": [
         {
           "id": "requirements",
@@ -10957,6 +11083,7 @@
       "id": "playground",
       "title": "Playground",
       "description": "Try the props of any component and copy the Vue code.",
+      "lead": "Try the props of any component and copy the Vue it generates.",
       "sections": [
         {
           "id": "component",
@@ -11315,14 +11442,21 @@
       "id": "tables-and-filters",
       "title": "Tables and filters",
       "description": "Filter rows, preserve selection across pages and recover from empty queries.",
+      "lead": "Find a shipment, select its rows and keep the selection while changing the filter.",
       "sections": [
         {
-          "id": "filtering-and-selection",
-          "title": "Filtering and selection",
+          "id": "sorting-and-filtering",
+          "title": "Sorting, filter bar and row selection",
           "paragraphs": [
-            "Treat sorting as a view change. Preserve ids across pages, show the selected count before a bulk action and let the reader clear a failed filter.",
-            "Find a shipment, select its rows and keep the selection while changing the filter.",
             "Filter a shipment list and click Items to reverse the order. Checked record ids survive a sort or filter."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "empty-and-loading",
+          "title": "Empty, loading, skeleton and error states",
+          "paragraphs": [
+            "Clear a filter to recover an empty table. Retry a failed request without clearing the selection. Both outcomes here are simulated."
           ],
           "bullets": []
         }

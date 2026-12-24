@@ -2314,7 +2314,7 @@
       "events": {},
       "methods": {},
       "keyboard": "Tab and Shift+Tab visit independent buttons in source order, skipping disabled members. Enter and Space activate the focused button. Busy members stay in the sequence and ignore activation. Arrow keys do not move focus. The keyboard ring sits 3 px inside each member and clears on a mouse press. It is v5 focus red, and v5 heading on a primary button and on a pressed primary or danger toggle.",
-      "accessibility": "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Labelled group members take 16 px icons; larger slot content is not sized by the group and grows on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
+      "accessibility": "Name the group with label or aria-labelledby. Place J3Button and J3ToggleButton children in the default slot. Each member keeps its own accessible name and state. The group draws one 1 px structure frame around a single row of 22 px text buttons. A long row scrolls horizontally within its frame, under the kit scrollbar. A label wider than the available space ends in an ellipsis and wraps in full on keyboard focus. Labelled group members take 16 px icons; larger slot content is not sized by the group and grows on keyboard focus. Toggle labels reserve their bold width and pressed primary toggles keep the primary fill. A 1 px gradient separates unfilled neighbours. Disabled labels fade to 38% while joins stay visible. A loading button keeps its width, shows a 12 px arc and sets aria-busy and aria-disabled. Announce progress in a nearby status region. Group selection follows the provider and defaults to off.",
       "purpose": "Keep related actions together while each retains its own focus stop.",
       "usage": "Use one primary action per group. Choose a toolbar for arrow-key navigation between tools.",
       "onPhones": "Keep related commands together and swipe a long group to reach the rest.",
@@ -2379,6 +2379,7 @@
         "--mono",
         "--v5-motion-motion-regular",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-state-disabled-opacity",
         "--v5-type-font-panel"
@@ -3101,7 +3102,7 @@
         }
       },
       "keyboard": "Tab reaches the input; the − and + buttons sit outside the tab order, and a disabled field is skipped. Up and Down Arrow move one step, with Shift ten; Page Up and Page Down move ten steps; Home goes to min and End to the highest step within max. Steps start at min and may be fractional. If a JavaScript number cannot represent the exact last step, End and Increase reach the highest step it can represent. On a range where it can represent almost none of the steps, End can leave the value unchanged. From an off-grid model, the first step reaches the next grid point in the requested direction. Only values on the grid within the bounds emit update:modelValue. While the editable field has focus, each vertical wheel event takes one step up or down and prevents scrolling. Horizontal scrolling, including sideways motion with slight vertical drift and Shift+wheel, passes through. Ctrl+wheel, pinch and the wheel without focus also pass through. Typing edits a local draft with comma grouping. An invalid draft blocks native form submission and keeps its text. Enter or leaving the field shows the range message. Read-only takes focus and blocks edits and stepping.",
-      "accessibility": "The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows \"Enter min to max\" (with \"in steps of\" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look is v1.38's final computed cascade measured in Chromium (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.",
+      "accessibility": "The text input uses inputmode numeric (decimal for a fractional min or step) and role spinbutton, with aria-valuemin, aria-valuemax and aria-valuenow, and aria-valuetext set to the draft while it is not a valid value. Inside a J3Field the field's label names it through its for and the id the field gives (useId, so server and client renders match), the field's help or error line describes it, and the field's invalid, required and disabled reach it; the number field then draws no label of its own. Alone, label names it; without a label, an aria-label or aria-labelledby attribute, development builds warn. The buttons are named Decrease and Increase with the input's label, aria-label or aria-labelledby references, and are disabled at their limit and while the field is read-only or disabled. A draft out of range or off a step shows \"Enter min to max\" (with \"in steps of\" when step differs from 1) under the box in v5 danger with the × hidden, announced (role alert), added to aria-describedby, with aria-invalid; error shows its own message the same way. When draft validity changes, the input updates its native validity before emitting the validity event. Holding a button repeats after 400 ms every 80 ms. The look (field.look, field.number): a grid as wide as its parts with 4 px between the label and the box, the label in v5 muted at 12 / 18 px; one 24 px row, a 1 px v5 edge frame on the v5 canvas holding a 24 x 22 px − cell, the value and a 24 x 22 px + cell with no divider; the value centred in v5 heading at 11.5 px in tabular figures, as wide as the longest allowed value plus 8 px either side; the 18 px glyphs in v5 text, the v5 hover fill under the pointer and the v5 select fill while pressed. At a limit a button fades to v5.state.disabled-opacity with its glyph at 80 %. Hover and any focus inside the box, keyboard or pointer, turn the frame v5 active and draw no outline; a mouse press on a button focuses it without a ring. Invalid keeps the frame v5 active. Disabled draws the v5 disabled-border frame on no fill at v5.state.disabled-opacity with the not-allowed cursor, and hover changes nothing. Prefix and suffix sit outside the numeric value, 8 px either side. Reversed bounds show a configuration error, disable stepping and omit spinbutton range semantics. In forced colours the focused input frame uses Highlight. Selection follows the provider and defaults to on for content; the value stays selectable.",
       "purpose": "Choose a number field for an exact count with useful limits. Keep invalid input visible so the reader can correct it.",
       "usage": "Set inclusive min, max, and step bounds so the input width reflects the expected range. Keep invalid drafts visible so the reader can correct them.",
       "onPhones": "The numeric keyboard supports direct entry alongside the two step controls.",
@@ -9561,7 +9562,7 @@
       "onPhones": "Use stacked rows to compare fields within one record. The table view supports horizontal scrolling.",
       "doAndDont": {
         "do": [
-          "Give every row a unique, stable ID. Without one, a tick or an unsaved edit can land on a different row when the rows change.",
+          "Give every row a unique, stable ID. Without one, a row is known by its object: replace the object and its tick and unsaved edit are gone.",
           "Keep every candidate row in columnSet when filtering outside the table."
         ],
         "dont": [
@@ -9850,8 +9851,8 @@
         }
       },
       "methods": {},
-      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
-      "accessibility": "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), non-colour SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series, and matching inline SVG legend swatches surviving forced colours (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked and multi-line charts—whenever series exceed the unique base pattern or marker pool), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
+      "keyboard": "Tab reaches the View as table toggle button (a tertiary J3Button) and the interactive chart surface (role slider; a donut exposes role slider only when at least one drawable slice has a nonzero arc), or horizontal bar rows, treemap tiles, and enabled donut legend buttons (slices with zero rendered arc are disabled and skipped) on those variants; when the accessible data table overflows, its scroll region shows the kit scrollbar, takes tabindex 0 and draws a 1 px solid v5 focus ring 2 px inside its edge. ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home and End step across plotted marks (or drawable donut slices), announcing each reading in the polite aria-live output; Enter and Space emit select for the active mark and Escape cancels an active drag or cursor. On keyboard focus the core chart and interactive donut SVG surfaces draw a 1 px solid v5 focus ring 2 px inside their edge, special-plot slider surfaces draw it 2 px outside, and hbar/treemap items draw it 1 px inside (Highlight under forced colours), never after a mouse press.",
+      "accessibility": "Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), solid bars and lines with round 8 px legend dots (hatching and dashes mark a forecast), and under forced colours SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series and matching legend swatches (adding direct numeric series badges on plotted marks and legend entries—plus a compact visible series key on compact grouped, stacked, combo and multi-line charts—whenever two series have the same colour), tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.",
       "purpose": "Compare quantities, track trends and explain changes in a total.",
       "usage": "Use arrows to inspect marks. Choose View as table for the source values.",
       "onPhones": "Tap a mark to inspect it. Switch to the table for exact values.",
@@ -9860,7 +9861,8 @@
           "Label series directly and leave the plot frameless."
         ],
         "dont": [
-          "Avoid blue series and decorative borders."
+          "Avoid blue series and decorative borders.",
+          "Avoid a compact chart for several series unless the text next to it names them."
         ]
       },
       "anatomy": {
@@ -9939,6 +9941,7 @@
         "--font-weight-regular",
         "--radius-none",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",
@@ -10357,6 +10360,7 @@
         "--font-weight-bold",
         "--font-weight-regular",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",
@@ -10488,6 +10492,7 @@
         "--font-weight-bold",
         "--font-weight-regular",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",
@@ -11090,6 +11095,7 @@
         "--font-weight-bold",
         "--font-weight-regular",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",
@@ -11219,6 +11225,7 @@
         "--font-weight-bold",
         "--font-weight-regular",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",
@@ -11576,6 +11583,7 @@
         "--font-weight-bold",
         "--font-weight-regular",
         "--v5-size-control-height",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",
@@ -13912,6 +13920,7 @@
         "--color-v5-money-out",
         "--color-v5-surface",
         "--color-v5-text",
+        "--color-v5-thumb-indicator",
         "--j3-money-end-room",
         "--j3-money-out-dec-mix",
         "--j3-money-start-room",
@@ -19365,7 +19374,7 @@
         ],
         "notes": []
       },
-      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
+      "stylingHooks": "A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), `--j3-docs-search-padding-x`, its side padding (the kit's control padding when unset), `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset), and `--j3-docs-search-icon-color`, the colour of its icon (the kit's icon colour when unset).",
       "id": "j3docssearch",
       "group": "Docs kit > Navigation",
       "import": "@j3w1/ui/docs",
@@ -19374,6 +19383,7 @@
         "--j3-docs-search-height",
         "--j3-docs-search-icon-color",
         "--j3-docs-search-key-padding-x",
+        "--j3-docs-search-padding-x",
         "--v5-size-control-icon-gap",
         "--v5-size-control-padding"
       ],
@@ -21078,7 +21088,7 @@
       },
       "methods": {},
       "keyboard": "Roving tabindex keeps the tree as one tab stop on the active treeitem row (plus the visible Copy $ or Copy path button when copyable is true). ArrowDown and ArrowUp move between visible tree rows; Home and End jump to the first and last rows; ArrowRight expands a collapsed branch or moves to its first child; ArrowLeft collapses an expanded branch or moves to its parent; Enter and Space select the row and toggle branches.",
-      "accessibility": "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable for long literals) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
+      "accessibility": "Exposes role tree named by label (default \"JSON\") with role treeitem rows carrying aria-level, aria-posinset, aria-setsize, aria-selected, aria-expanded on collapsible branches, and an owned role group linking each expanded branch to its direct children (pure closing-brace lines are aria-hidden). Renders on v5 canvas in a 1 px v5 line frame (up to 480 px, horizontally scrollable under the kit scrollbar for long literals; on touch each branch arrow has a 24 px target) with 12 / 19 px mono text (D-061 rem products), 22 px minimum row height, 16 px indentation per level and syntax roles for properties, strings, numbers, brackets, operators and sky boolean/null keywords. Circular references render safely as \"[Circular]\". Copy $ stays available on the root (expanded or collapsed) and Copy path appears on the selected nested row. Selection follows the provider and defaults to on for content.",
       "purpose": "Inspect a nested record and copy an exact property path or value.",
       "usage": "Use disclosure controls to expand each branch. Selecting a property emits its path and raw value.",
       "onPhones": "Tap a disclosure control to open a branch. The copy action stays visible.",
@@ -21135,6 +21145,7 @@
         "--color-v5-syntax-string",
         "--color-v5-text",
         "--v5-size-gap",
+        "--v5-size-gutter",
         "--v5-size-hair",
         "--v5-size-space-12",
         "--v5-size-space-16",

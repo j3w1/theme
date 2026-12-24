@@ -9,7 +9,10 @@ test("each VitePress page receives only its own chrome, template model and Markd
   for (const { params, content } of entries) {
     const { docs } = routes.transformPageData({ params });
     assert.equal(docs.model.id, docs.chrome.routeId);
-    assert.equal(docs.chrome.title, params.title);
+    // A399: only the two overviews show another title than their browser tab.
+    const tab = { "components/index": "Components", "app-themes/index": "App themes" }[params.route];
+    if (tab) assert.deepEqual([docs.chrome.title, params.title], ["Overview", tab]);
+    else assert.equal(docs.chrome.title, params.title);
     assert.ok(content.endsWith(docs.markdown));
     assert.ok(docs.markdown.length > 0);
     if (docs.model.accessibility) {

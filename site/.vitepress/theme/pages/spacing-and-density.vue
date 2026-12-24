@@ -19,7 +19,8 @@ const term = ref("");
       <div class="docs-steps">
         <div v-for="step in STEPS" :key="step">
           <code>--v5-size-space-{{ step }}</code><small>{{ step }} px</small>
-          <i :style="{ width: `calc(var(--v5-size-space-${step}) * 12)` }" />
+          <!-- Twelve times the step. Where that does not fit, all bars shrink together and keep their proportions (A403). -->
+          <i :style="{ width: `min(calc(var(--v5-size-space-${step}) * 12), ${step} / 24 * 100%)` }" />
         </div>
       </div>
     </template>
@@ -53,7 +54,8 @@ const term = ref("");
 
 .docs-steps > div {
   display: grid;
-  grid-template-columns: max(96px, 12ch) 56px minmax(0, 1fr);
+  /* Room for the longest name, --v5-size-space-24, so it never runs into the size beside it. */
+  grid-template-columns: 20ch 56px minmax(0, 1fr);
   align-items: center;
   column-gap: var(--v5-size-space-8);
   min-height: 24px;
@@ -80,7 +82,7 @@ const term = ref("");
 }
 
 .docs-reach-note.docs-reach-note {
-  line-height: 16px;
+  line-height: 1rem;
 }
 
 .docs-touch {

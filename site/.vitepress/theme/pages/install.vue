@@ -44,14 +44,15 @@ function save() {
 </template>`;
 
 // The package imports "vue" by name, so a page without a bundler maps that name to a file.
-const single = `<link rel="stylesheet" href="https://unpkg.com/@j3w1/ui@5/dist/styles.css">
+const dist = "https://unpkg.com/@j3w1/ui@5/dist";
+const single = `<link rel="stylesheet" href="${dist}/styles.css">
 <script type="importmap">
 { "imports": { "vue": "https://unpkg.com/vue@3.5/dist/vue.esm-browser.prod.js" } }
 </${"script"}>
 <div id="app"></div>
 <script type="module">
 import { createApp, ref, h } from "vue";
-import J3w1UI, { J3Button } from "https://unpkg.com/@j3w1/ui@5/dist/index.js";
+import J3w1UI, { J3Button } from "${dist}/index.js";
 
 createApp({
   setup() {

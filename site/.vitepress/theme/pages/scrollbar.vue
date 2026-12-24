@@ -202,7 +202,7 @@ h3 > small {
 
 .docs-held-gutter > i {
   position: absolute;
-  top: 16px;
+  top: var(--v5-size-space-16);
   left: 50%;
   width: var(--v5-size-indicator);
   height: 44px;
@@ -246,7 +246,7 @@ h3 > small {
   display: flex;
   align-items: center;
   gap: var(--v5-size-space-8);
-  padding: 6px 12px;
+  padding: var(--v5-size-space-6) var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
   border-top: 0;
   color: var(--color-v5-muted);

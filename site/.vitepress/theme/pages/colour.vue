@@ -29,19 +29,13 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
 <template>
   <DocPageTemplate :model="model" related="none" reading>
     <template #body-ramps="{ section }">
-      <div class="docs-ramps">
+      <div class="docs-ramps" role="radiogroup" :aria-label="section.title">
         <div v-for="[hue, use] in section.tables[0].rows" :key="hue" class="docs-ramp">
           <span>{{ hue }}</span>
           <div>
-            <button
-              v-for="step in colour.ramps[hue]"
-              :key="step.name"
-              type="button"
-              :style="{ background: `var(--${step.name})` }"
-              :aria-label="step.name"
-              :aria-pressed="picked === step.name"
-              @click="picked = step.name"
-            />
+            <label v-for="step in colour.ramps[hue]" :key="step.name" :style="{ background: `var(--${step.name})` }">
+              <input v-model="picked" type="radio" name="docs-ramp-step" :value="step.name" :aria-label="step.name">
+            </label>
           </div>
           <small>{{ use }}</small>
         </div>
@@ -60,7 +54,7 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
           :key="token"
           :style="{ background: `var(--color-v5-${token})` }"
         >
-          <span>{{ name }}</span><small>{{ colour.hex[token] }}</small>
+          <strong>{{ name }}</strong><small>{{ colour.hex[token] }}</small>
         </div>
       </div>
     </template>
@@ -131,6 +125,10 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
   font-size: var(--v5-type-font-ui);
 }
 
+.docs-ramps small {
+  line-height: 1.5;
+}
+
 .docs-ramp > span {
   text-transform: capitalize;
 }
@@ -140,33 +138,42 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
   gap: var(--v5-size-space-2);
 }
 
-.docs-ramp button {
+/* One step is always picked, so the steps are radio inputs that lie unseen over their colour. */
+.docs-ramp label {
   position: relative;
   flex: 1;
   height: 28px;
   min-width: 0;
-  padding: 0;
-  border: 0;
   border-radius: 2px;
+}
+
+.docs-ramp input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
 
 /* A faint edge, so the darkest steps still show on black. */
-.docs-ramp button::after {
+.docs-ramp label::after {
   content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--color-v5-line);
   opacity: 0.28;
 }
 
-.docs-ramp button:is(:hover, [aria-pressed="true"])::after {
+.docs-ramp label:is(:hover, :has(:checked))::after {
   box-shadow: inset 0 0 0 1px var(--color-v5-heading);
   opacity: 1;
 }
 
-.docs-ramp button:focus-visible {
+.docs-ramp label:has(:focus-visible) {
   outline: 1px solid var(--color-v5-focus);
   outline-offset: 2px;
 }
@@ -244,11 +251,11 @@ const withContrast = ({ label, columns, rows }: DocPageTable) => ({
 }
 
 @media (forced-colors: active) {
-  .docs-ramp button {
+  .docs-ramp label {
     forced-color-adjust: none;
   }
 
-  .docs-ramp button[aria-pressed="true"] {
+  .docs-ramp label:has(:checked) {
     outline: 2px solid Highlight;
   }
 }

@@ -99,7 +99,7 @@ const tab = ref("Queue");
 }
 
 .docs-theme-sample.is-framed {
-  padding: 12px;
+  padding: var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
 }
 </style>

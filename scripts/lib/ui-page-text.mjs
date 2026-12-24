@@ -98,7 +98,10 @@ export const docPageTextSchema = (zod = z) =>
   zod.object({
     id: zod.string().regex(/^[a-z0-9-]+$/),
     title: zod.string().min(1),
+    // What search engines and lists of pages show.
     description: zod.string().min(1),
+    // The sentence under the page's title, where it is not the description.
+    lead: zod.string().min(1).optional(),
     sections: zod.array(docPageSectionSchema(zod)).min(1),
     related: zod.array(zod.string().regex(/^[a-z0-9-]+$/)),
   }).strict();
@@ -161,6 +164,7 @@ export function validatePageText(raw) {
   }
   for (const [key, page] of Object.entries(parsed.pages)) {
     if (page.id !== key) throw new Error(`page-text.json page key ${key} mismatches id ${page.id}`);
+    if (page.lead === page.description) throw new Error(`page-text.json page ${key} repeats its description as its lead`);
     for (const { id, tables = [] } of page.sections) {
       for (const { label, columns, rows } of tables) {
         if (rows.some((row) => row.length !== columns.length)) {
@@ -258,6 +262,9 @@ export function getDocPageText(pageText, id) {
   }
   return pageText.pages[key];
 }
+
+/** The sentence a page shows under its title. */
+export const docPageLead = (doc) => doc.lead ?? doc.description;
 
 export function routePathForId(id) {
   if (id === "home") return "/";
@@ -419,7 +426,7 @@ export function renderRouteMarkdown(route, { pageText, portEntries = [], gallery
   const lines = [
     `# ${doc.title}`,
     "",
-    escapeVitePressProse(doc.description),
+    escapeVitePressProse(docPageLead(doc)),
     "",
   ];
 

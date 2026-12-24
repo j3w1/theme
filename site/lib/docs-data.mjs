@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import {
+  docPageLead,
   A11Y_FALLBACK_NOTE,
   componentForGallerySection,
   formatComponentMetaDescription,
@@ -514,6 +515,7 @@ export function buildDocPageModel(route, { pageText, portEntries = [], galleryEn
     id: route.id,
     title: doc.title,
     description: doc.description,
+    lead: docPageLead(doc),
     sections,
     related,
   };
@@ -555,7 +557,8 @@ export function buildPageChromeModel(route, detailed, readingOrder = buildReadin
   return {
     routeId: route.id,
     kind: route.kind,
-    title: route.title,
+    // Both overviews are named as in v1.38 (A399); the browser tab and search keep "Components" and "App themes".
+    title: ["components", "app-themes"].includes(route.id) ? "Overview" : route.title,
     description: route.description,
     activeTab: route.tab,
     breadcrumbs: buildBreadcrumbs(route, detailed),
