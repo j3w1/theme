@@ -224,10 +224,13 @@ watch(
           v-if="chrome"
           class="docs-nav-toggle"
           variant="tertiary"
-          icon="menu"
           aria-label="Open navigation"
           @click="browse = true"
-        />
+        >
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+          </template>
+        </J3Button>
         <a class="docs-brand" :href="withBase('/')">
           <J3Icon name="j3w1" :size="16" class="docs-brand-mark" />
           j3w1 / theme
@@ -355,8 +358,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new" target="_blank" rel="noopener noreferrer"><J3Icon name="warning" :size="12" />Report an issue<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
           </template>
         </J3DocsOutline>
       </template>
