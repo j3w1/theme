@@ -905,6 +905,11 @@ test(
     });
     expect(room.left).toBeCloseTo(12, 1);
     expect(room.right).toBeCloseTo(12, 1);
+
+    // The sample's own text setting (13 px on 18 px), not the article's.
+    const sample = page.locator("#example .docs-example-live");
+    await expect(sample).toHaveCSS("font-size", "13px");
+    await expect(sample).toHaveCSS("line-height", "18px");
   },
 );
 

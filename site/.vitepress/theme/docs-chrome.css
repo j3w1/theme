@@ -459,6 +459,12 @@ body {
   }
 }
 
+/* v1.38's text size and line height for the main example, as in the galleries: not the article's looser lines. */
+.docs-example > :is(.docs-example-live, .docs-stage) {
+  font-size: var(--v5-type-font-panel);
+  line-height: 18px;
+}
+
 @media (max-width: 600px) and (not (pointer: coarse)) {
   div.docs-example-live {
     padding: var(--v5-size-space-8);
