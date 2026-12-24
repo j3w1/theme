@@ -6,7 +6,7 @@ const details = "GET /releases/v5.0.0 → 504 Gateway Timeout\nhost: registry.ex
 const message = ref("");
 const opened = useTemplateRef<HTMLElement>("opened");
 
-// The second card starts with its details open, to show both views side by side.
+// The second card starts with its details open, to show both views.
 onMounted(() => opened.value?.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click());
 </script>
 

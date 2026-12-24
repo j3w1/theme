@@ -622,11 +622,16 @@ for (const hasTouch of [false, true]) {
     test.use({ hasTouch, viewport: { width: 1000, height: 900 } });
 
     test("Browse ends the row from 480 px of the field's own width (A298, A300)", verification({
-      component: "j3fileinput", category: "structure", states: ["idle", "disabled", "focus-visible", "truncated"],
+      component: "j3fileinput", category: "structure", states: ["idle", "disabled"],
       variants: ["default", "compact", hasTouch ? "touch" : "mouse"],
       note: "Chromium layout boxes at 448, 479, 479.5, 480 and 520 px, and in a flex row and an inline grid.",
     }), async ({ page }) => {
       await page.goto("/tests/browser/harness.html");
+      // A width change inside the observer's own delivery reports "ResizeObserver loop" on window.
+      await page.evaluate(() => {
+        window.widthErrors = [];
+        addEventListener("error", event => window.widthErrors.push(event.message));
+      });
       await page.evaluate(() => import("/tests/browser/file-input.ts").then(module => module.mountWidths()));
       const area = name => page.locator(`[data-case="${name}"]`);
       const resize = (name, width) => area(name).evaluate((el, width) => { el.style.width = `${width}px`; }, width);
@@ -681,6 +686,8 @@ for (const hasTouch of [false, true]) {
       // The default cap never reaches the wide form.
       expect(await area("capped").locator(".j3-file-input").evaluate(el => el.getBoundingClientRect().width)).toBe(448);
       expect(await layout("capped")).toMatchObject(narrow);
+
+      expect(await page.evaluate(() => window.widthErrors)).toEqual([]);
 
       // A parent that shrinks to its content still gets the content's width: icon, gap, text, padding and border.
       for (const name of ["flex", "inline-grid"]) {

@@ -29,9 +29,9 @@ const single = ref<J3FileInputFile[]>([]);
       <strong style="color: var(--color-v5-text); font-size: 0.75rem">Multiple files</strong>
       <J3Switch v-model="dragging" label="Drag preview" />
     </J3Cluster>
-    <J3FileInput v-model="uploads" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple style="max-width: none" />
+    <J3FileInput v-model="uploads" aria-label="Multiple files" :dragging="dragging" accept=".png,.svg,.json,.tgz" :max-bytes="10485760" :max-files="5" multiple style="max-width: none" />
     <J3Text kind="h4">Single file</J3Text>
-    <J3FileInput v-model="single" accept=".png,.svg" :max-bytes="10485760" style="max-width: none" />
+    <J3FileInput v-model="single" aria-label="Single file" accept=".png,.svg" :max-bytes="10485760" style="max-width: none" />
   </J3Stack>
 </template>
 ```
