@@ -239,7 +239,7 @@
       "title": "Optional heading."
     },
     "J3Card": {
-      "href": "Destination opened on activation."
+      "href": "Destination opened on activation. A refused address, such as javascript:, leaves a plain card without a link."
     },
     "J3CashFlow": {
       "periods": "Time intervals and their amounts."

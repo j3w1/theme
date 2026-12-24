@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useSelectable } from "../config";
 import { cardDefaults, type J3CardProps, type J3SurfaceSlots } from "../metadata/surface";
+import { safeUrl } from "../primitives/url";
 import J3PageHeader from "./J3PageHeader.vue";
 import J3Skeleton from "./J3Skeleton.vue";
 
@@ -9,15 +11,17 @@ export type { J3CardProps } from "../metadata/surface";
 const props = withDefaults(defineProps<J3CardProps>(), cardDefaults);
 const slots = defineSlots<J3SurfaceSlots>();
 const selectable = useSelectable("content", () => props.selectable);
+// The kit's link rule: a refused address draws the plain section.
+const link = computed(() => safeUrl(props.href));
 </script>
 
 <template>
   <component
-    :is="href ? 'a' : 'section'"
-    :class="['j3-card', { 'j3-card--compact': compact, 'j3-card--link': href }]"
+    :is="link ? 'a' : 'section'"
+    :class="['j3-card', { 'j3-card--compact': compact, 'j3-card--link': link }]"
     data-j3-cmp="J3Card"
     :data-j3-selectable="String(selectable)"
-    :href="href || undefined"
+    :href="link || undefined"
     :aria-busy="loading ? 'true' : undefined"
   >
     <slot name="header">

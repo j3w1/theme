@@ -223,3 +223,24 @@ it("forwards count from J3Panel and J3Card to J3PageHeader (J3Badge), drawing no
     countOnly.unmount();
   }
 });
+
+it("keeps a card with a refused address a plain section and passes an accepted one on (#904)", async () => {
+  const wrapper = mount(J3Card, { props: { href: "#shipments" }, slots: parts });
+  for (const href of ["javascript:alert(1)", " JavaScript:alert(1)", "java\nscript:alert(1)", "data:text/html,x", "vbscript:x", "file:///etc/hosts", "//evil.example/x", "https:"]) {
+    await wrapper.setProps({ href });
+    expect(wrapper.element.tagName, href).toBe("SECTION");
+    expect(wrapper.attributes("href"), href).toBeUndefined();
+    expect(wrapper.classes(), href).toEqual(["j3-card"]);
+    expect(wrapper.get("footer").text(), href).toBe("Review");
+  }
+  for (const href of ["https://example.com/a?b=1#c", "mailto:ops@example.com", "#main", "?page=2", "/shipments", "./next", "../up", "docs/a.md"]) {
+    await wrapper.setProps({ href });
+    expect(wrapper.element.tagName, href).toBe("A");
+    expect(wrapper.attributes("href"), href).toBe(href);
+    expect(wrapper.classes(), href).toEqual(["j3-card", "j3-card--link"]);
+    // The card stays in this tab, also for another site.
+    expect(wrapper.attributes("target"), href).toBeUndefined();
+    expect(wrapper.attributes("rel"), href).toBeUndefined();
+  }
+  wrapper.unmount();
+});
