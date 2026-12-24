@@ -7370,10 +7370,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "ChatGPT preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7423,10 +7421,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Claude Code preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7476,10 +7472,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Codex preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7529,10 +7523,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Ghostty preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7583,10 +7575,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Obsidian preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7636,10 +7626,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Orca preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7689,10 +7677,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Telegram preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7814,10 +7800,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Warp preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
@@ -7867,10 +7851,8 @@
         },
         {
           "id": "preview",
-          "title": "Preview",
-          "paragraphs": [
-            "A sample in the theme's colours, drawn with the kit."
-          ],
+          "title": "Windows preview · simulated",
+          "paragraphs": [],
           "bullets": []
         },
         {
