@@ -68,7 +68,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
-| `compact` | `boolean` | No | `false` | — |
+| `compact` | `boolean` | No | `false` | Add the class j3-page--compact for your own styles. The page looks the same without them. |
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

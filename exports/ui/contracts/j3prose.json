@@ -13,7 +13,8 @@
     "props": {
       "markdown": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Markdown text to render. Left unset, the default slot is shown."
       },
       "copyable": {
         "type": "boolean",

@@ -80,14 +80,14 @@ Import from `@j3w1/ui`.
 | `hint` | `string` | No | — | Help text below the control. |
 | `dragging` | `boolean` | No | `false` | Show the active drop area. |
 | `multiple` | `boolean` | No | `false` | Allow more than one selection. |
-| `progress` | `readonly number[]` | No | — | Current completion value. |
-| `compact` | `boolean` | No | `false` | — |
+| `progress` | `readonly number[]` | No | — | Upload progress of each file in percent, in the order of the files. |
+| `compact` | `boolean` | No | `false` | Show one Choose file button with the file name beside it, without the drop area and the file list. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `files: J3FileInputFile[]` | Write the new value to modelValue. |
-| `reject` | `file: File` | — |
+| `reject` | `file: File` | Emits each file that was refused. |
 | `remove` | `file: J3FileInputFile` | Fires when the user requests remove. |
 
 ## Tokens

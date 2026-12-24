@@ -46,6 +46,7 @@
       "loading": {
         "type": "boolean",
         "required": false,
+        "description": "Set it while the confirmed action runs. The dialog cannot be closed, cancelled or confirmed again.",
         "default": false
       },
       "width": {
@@ -57,6 +58,7 @@
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the dialog open on Escape and on a press outside it. Cancel and Close still work.",
         "default": false
       },
       "selectable": {
@@ -90,11 +92,13 @@
     "methods": {
       "open": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Ask the parent to open the dialog through v-model:open."
       },
       "close": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Ask the parent to close the dialog through v-model:open. Ignored while loading."
       }
     },
     "tokens": [

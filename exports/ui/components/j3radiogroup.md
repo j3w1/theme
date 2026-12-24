@@ -90,7 +90,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChoiceItem[]` | No | — | Ordered entries to display. |
 | `options` | `readonly J3ChoiceItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `legend` | `string` | No | — | — |
+| `legend` | `string` | No | — | Visible name of the group. It takes the place of label. |
 | `hint` | `string` | No | — | One line of guidance below the options. Error replaces it. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `orientation` | `"vertical" \| "horizontal"` | No | `"vertical"` | Vertical by default. Choose horizontal for a few short options. |

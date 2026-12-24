@@ -74,8 +74,8 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
-| `count` | `number` | No | — | — |
-| `max` | `number` | No | — | — |
+| `count` | `number` | No | — | Current length of the value. It shows beside the label as count / max when max is set. |
+| `max` | `number` | No | — | Highest allowed length. It turns the counter on, and the counter turns red above it. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

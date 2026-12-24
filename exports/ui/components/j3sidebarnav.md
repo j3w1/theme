@@ -86,7 +86,7 @@ Import from `@j3w1/ui`.
 | `groups` | `J3SidebarNavGroup[]` | No | — | Sections with id, label, optional icon, open, count and nested items. A caption row has only caption. Groups replace items. |
 | `label` | `string` | No | `"Pages"` | Visible or accessible name of the control. |
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
-| `scrollKey` | `string` | No | — | — |
+| `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

@@ -30,6 +30,7 @@
       "type": {
         "type": "\"button\" | \"submit\" | \"reset\"",
         "required": false,
+        "description": "Use submit or reset inside a form. The default is button.",
         "default": "button"
       },
       "disabled": {
@@ -54,7 +55,8 @@
     },
     "slots": {
       "icon": {
-        "props": []
+        "props": [],
+        "description": "Draw your own symbol. It replaces the icon prop."
       }
     },
     "events": {

@@ -20,6 +20,7 @@
       "pressed": {
         "type": "boolean",
         "required": false,
+        "description": "Show the key held down, with a lit legend.",
         "default": false
       },
       "selectable": {

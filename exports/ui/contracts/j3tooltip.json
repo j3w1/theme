@@ -18,11 +18,13 @@
       },
       "shortcut": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Key that triggers the control. It shows as a key cap after the text."
       },
       "open": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the tooltip shown, for example to change its text to Copied.",
         "default": false
       },
       "selectable": {
@@ -33,7 +35,8 @@
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "The control that the tooltip describes."
       }
     },
     "events": {},

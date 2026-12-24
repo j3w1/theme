@@ -88,7 +88,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | — |
+| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | Replace the default trigger button with your own control. |
 | `item` | `scope: { item: J3MenuItem; disabled: boolean }` | Provide custom item content. |
 
 | Event | Payload | Description |

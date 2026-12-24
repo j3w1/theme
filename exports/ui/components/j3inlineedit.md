@@ -72,16 +72,16 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
-| `origin` | `string` | No | — | — |
+| `origin` | `string` | No | — | Where the value comes from. It shows as a chip beside the value, with the full text in a tooltip. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
 | `maxLength` | `number` | No | — | Maximum length of the entered text. |
 | `lang` | `string` | No | — | Language of the supplied content. |
 | `error` | `string` | No | — | Display the supplied error message. |
-| `editing` | `boolean` | No | — | — |
-| `name` | `string` | No | — | — |
-| `autocomplete` | `string` | No | — | — |
+| `editing` | `boolean` | No | — | Control edit mode from the parent. Left unset, the component keeps its own state. |
+| `name` | `string` | No | — | Name the value submits under in a form. |
+| `autocomplete` | `string` | No | — | Autofill hint for the browser, such as username or off. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

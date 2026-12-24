@@ -13,7 +13,8 @@
     "props": {
       "time": {
         "type": "string | number | Date",
-        "required": true
+        "required": true,
+        "description": "The moment to show, as a date, a timestamp or a date string."
       },
       "selectable": {
         "type": "boolean | \"all\"",

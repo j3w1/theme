@@ -78,24 +78,24 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `side` | `"right" \| "left"` | No | `"right"` | Edge the panel opens from. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
-| `busy` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The drawer cannot be closed until it ends. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
-| `header-actions` | `scope: { close: () => void }` | — |
+| `header-actions` | `scope: { close: () => void }` | Add actions to the header, before the Close button. |
 | `footer` | `scope: { close: () => void }` | Content below the main body. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `open` | — | `void` |
-| `close` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `open` | — | `void` | Ask the parent to open the drawer through v-model:open. |
+| `close` | — | `void` | Ask the parent to close the drawer through v-model:open. Ignored while busy. |
 
 ## Tokens
 

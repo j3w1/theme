@@ -67,7 +67,7 @@ Import from `@j3w1/ui`.
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `scrollKey` | `string` | No | — | — |
+| `scrollKey` | `string` | No | — | Remember the scroll position for each history entry under this key. Without a key, nothing is kept. It needs a height. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

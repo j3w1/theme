@@ -85,7 +85,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `markdown` | `string` | No | — | — |
+| `markdown` | `string` | No | — | Markdown text to render. Left unset, the default slot is shown. |
 | `copyable` | `boolean` | No | `true` | Set false to disable copying inline values. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` | HTML element used for the outer container. |

@@ -33,7 +33,8 @@
       },
       "legend": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible name of the group. It takes the place of label."
       },
       "hint": {
         "type": "string",

@@ -24,6 +24,7 @@
       "brand": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a brand mark in its own colours. Without it, most marks take the text colour.",
         "default": false
       },
       "selectable": {

@@ -37,11 +37,13 @@
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the drawer open on Escape, on a press outside it and on a swipe. The Close button still works.",
         "default": false
       },
       "busy": {
         "type": "boolean",
         "required": false,
+        "description": "Set it while an action runs. The drawer cannot be closed until it ends.",
         "default": false
       },
       "selectable": {
@@ -58,7 +60,8 @@
       "header-actions": {
         "props": [
           "scope: { close: () => void }"
-        ]
+        ],
+        "description": "Add actions to the header, before the Close button."
       },
       "footer": {
         "props": [
@@ -78,11 +81,13 @@
     "methods": {
       "open": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Ask the parent to open the drawer through v-model:open."
       },
       "close": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Ask the parent to close the drawer through v-model:open. Ignored while busy."
       }
     },
     "tokens": [
