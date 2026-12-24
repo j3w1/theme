@@ -42,6 +42,9 @@ test("J3MessageBubble keeps the time and loading mark of a message being sent cl
 }), async ({ page }) => {
   const root = await fixture(page);
   const heightOf = (id) => root.locator(`#${id} .j3-message-bubble-card`).evaluate((el) => el.getBoundingClientRect().height);
+  for (const id of ["mb-media-sending", "mb-media-sent"]) {
+    await expect.poll(() => root.locator(`#${id} img`).evaluate((img) => img.complete && img.naturalWidth)).toBe(320);
+  }
   for (const scale of [80, 100, 115, 130, 200]) {
     await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, scale);
     expect(Math.abs(await heightOf("mb-media-sending") - await heightOf("mb-media-sent")), `picture-only height at ${scale}%`).toBeLessThanOrEqual(0.1);
