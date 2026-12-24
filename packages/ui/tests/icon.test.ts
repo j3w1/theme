@@ -186,8 +186,9 @@ it("draws every icon name written in the kit's components, examples, demos and p
   // icon="…", icon: "…" and J3Icon's name, also inside JSON strings.
   const literal = /(?<![\w:.-])(?:"icon"|'icon'|icon)\s*[:=]\s*\\?["']([^"'\\]+)|<J3Icon\b[^>]*?\sname=\\?["']([^"'\\]+)|h\(J3Icon,\s*\{[^}]*?\bname:\s*["']([^"']+)/g;
   const files = globSync(["packages/ui/src/**/*.{vue,ts,json}", "packages/ui/examples/**/*.vue", "spec/components/*.html"], { cwd: root })
-    // J3QuickActions draws its own finance icons ("add", "request"), not J3Icon's.
-    .filter(file => !file.endsWith("balance-hero.ts"));
+    // J3QuickActions draws its own finance icons ("add", "request"), not J3Icon's. In api-notes.json "icon" is a prop's
+    // name and its value the sentence that describes it.
+    .filter(file => !/\/(?:balance-hero\.ts|api-notes\.json)$/.test(file));
   const used = files.flatMap(file => [...readFileSync(path.join(root, file), "utf8").matchAll(literal)]
     .map(match => ({ file, name: (match[1] ?? match[2] ?? match[3])! })));
   expect(used.length).toBeGreaterThan(50);
