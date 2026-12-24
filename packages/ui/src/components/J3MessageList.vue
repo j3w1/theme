@@ -24,6 +24,7 @@ import {
   type J3MessagePosition,
 } from "../metadata/chat-messages";
 import { useMessageAnchorMemory, type MessageScrollAnchor } from "../primitives/memory";
+import { numberText } from "../primitives/number";
 import { useAreaKey } from "../primitives/scroll-keys";
 import {
   MESSAGE_DAY_ESTIMATE,
@@ -1729,7 +1730,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
           <path d="M4.5 6.2L8 9.8l3.5-3.6" />
         </svg>
       </button>
-      <span v-if="(unreadCount ?? 0) > 0" class="j3-message-list-latest-count" aria-hidden="true">{{ unreadCount }}</span>
+      <span v-if="(unreadCount ?? 0) > 0" class="j3-message-list-latest-count" aria-hidden="true">{{ numberText(unreadCount) }}</span>
     </div>
   </div>
 </template>

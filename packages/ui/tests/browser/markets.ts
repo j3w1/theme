@@ -295,7 +295,7 @@ createApp(() =>
     ]),
     h(J3Provider, { motion: "reduce" }, () =>
       h("div", { style: "width: 380px; max-width: 100%;" }, [
-        h(J3FxRate, { id: "fx-reduced", rate: liveRate.value, asOf: "14:02", source: "Interbank mid", ageMinutes: 2 }),
+        h(J3FxRate, { id: "fx-reduced", base: "USD", quote: "CNY", rate: liveRate.value, asOf: "14:02", source: "Interbank mid", ageMinutes: 2 }),
       ]),
     ),
     h("div", { style: "width: 380px; max-width: 100%;" }, [
