@@ -4,6 +4,7 @@ import { useSelectable } from "../config";
 import {
   normalizeCurrency,
   reconcileDiff,
+  knownReconcileState,
   reconcileNote,
   resolveReconcileState,
   type J3ReconcileEvents,
@@ -45,8 +46,9 @@ const isPrivacyMasked = computed(() => {
   return Boolean(sessionPrivacy.value);
 });
 
-// A missing state reads as Unmatched, but the default note about receipts needs the app to say so.
-const shownState = computed(() => props.state ?? "unmatched");
+// A missing or unknown state reads as Unmatched, but the default note about receipts needs the app to say so.
+const givenState = computed(() => knownReconcileState(props.state));
+const shownState = computed(() => givenState.value ?? "unmatched");
 const cfg = computed(() => resolveReconcileState(shownState.value));
 const leftCurrency = computed(() => normalizeCurrency(props.left?.currency));
 const rightCurrency = computed(() => normalizeCurrency(props.right?.currency));
@@ -55,7 +57,7 @@ const resolvedNote = computed(() => {
   if (isPrivacyMasked.value && props.note) {
     return "Details hidden in privacy mode.";
   }
-  return props.state || props.note ? reconcileNote(props.state, props.note) : "";
+  return givenState.value || props.note ? reconcileNote(givenState.value, props.note) : "";
 });
 const showFooter = computed(() => Boolean(props.note) || shownState.value !== "matched");
 const stateAttr = computed<Record<string, string>>(() => ({ "data-state": shownState.value }));
