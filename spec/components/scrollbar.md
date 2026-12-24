@@ -20,7 +20,6 @@ variants:
     description: Bounded scroll region overflowing on both axes, showing vertical, horizontal and corner styling.
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - hover

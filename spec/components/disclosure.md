@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - expanded
@@ -35,7 +34,6 @@ tokens:
   dependency.role-color-border-disabled: color.border.disabled
   dependency.role-color-interaction-disabled-bg: color.interaction.disabled.bg
   dependency.role-color-text-disabled: color.text.disabled
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none
@@ -69,7 +67,7 @@ keyboard:
   - key: Enter / Space
     action: Toggle native details.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Reveal supporting content with native details and summary. Essential

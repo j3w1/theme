@@ -18,7 +18,7 @@ variants:
     name: Indeterminate
   - id: with-label
     name: With detail line
-sizes: [compact, comfortable]
+sizes: [compact]
 states:
   - default
   - busy

@@ -38,7 +38,7 @@ defineSlots<Record<never, never>>();
 
 const attrs = useAttrs();
 const selectable = useSelectable("content", () => props.selectable);
-const outerField = useField();
+const outerField = useField({ share: true });
 const fieldsetDisabled = useFieldsetDisabled();
 
 const isDisabled = vueComputed(

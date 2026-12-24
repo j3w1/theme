@@ -168,6 +168,17 @@ export const focusRings = {
     { part: "The main action button", selector: "button.j3-split-button-main", ring: { offset: -1 } },
     { part: "The menu trigger button", selector: "button.j3-split-button-trigger", ring: { offset: -1 } },
   ],
+  // J3IconButton is a J3Button and draws its ring (v1.38: 2 px out on the tertiary and secondary specimens, by a real
+  // Tab). Inside a table, menu or button row v1.38 insets a .btn ring 3 px (html:3454) and inside a toolbar row 1 px
+  // (html:3596), measured -3 px on J3DataTable's filter-clear button; its toolbars and menus hold no icon button. Those
+  // insets belong to the containers, which come later. J3Link: 2 px out (html:1007), by a real Tab on the standalone
+  // and the prose link.
+  J3IconButton: [
+    { part: "The button, a J3Button with no label", selector: "button.j3-icon-button", ring: "J3Button" },
+  ],
+  J3Link: [
+    { part: "The link (a disabled link has no destination and takes no focus)", selector: "a.j3-link[href]", ring: { offset: 2 } },
+  ],
   // C2 components (C2 coordinator).
   J3Text: [],
   J3RelativeTime: [
@@ -241,6 +252,10 @@ export const focusRings = {
       selector: '.j3-app-bar-row[data-fit^="fallback"] .j3-app-bar-stamp-fallback .j3-button',
       ring: "J3Button",
     },
+  ],
+  // v1.38 html:1454 on the select field it is built from; the open list's options draw J3Select's own ring.
+  J3WorkspaceSwitcher: [
+    { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
   ],
   // v1.38 html:4677/4703 (.j3-fold-btn:focus-visible, outline-offset -1px !important), measured on J3Disclosure under Tab.
   J3Disclosure: [
@@ -511,12 +526,20 @@ export const focusRings = {
     { part: "The folder tree's one tab stop: the focused or first enabled tree item", selector: 'button.j3-tree-option[tabindex="0"]', ring: { offset: -3 } },
     { part: "The pane splitter handle (classic mode)", selector: ".j3-splitter-handle", ring: { offset: 2 } },
   ],
+  J3RemoteFrame: [
+    { part: "The Send keys button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Send keys"]', ring: "J3Button" },
+    { part: "The Rotate button (phone, while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Rotate"]', ring: "J3Button" },
+    { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
+    { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
+    { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
+  ],
   J3TextViewer: [
     { part: "The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen)", selector: 'section.j3-text-viewer[tabindex="0"]', ring: { offset: 2 } },
     { part: "The Find in text input", selector: ".j3-text-viewer-actions .j3-text-field-input", ring: { frame: ".j3-text-field-box" } },
     { part: "The Wrap button", selector: "button.j3-text-viewer-wrap", ring: "J3Button" },
     { part: "The Lines button", selector: "button.j3-text-viewer-numbers", ring: "J3Button" },
     { part: "The Copy text button", selector: ".j3-text-viewer-actions > .j3-copy-button > button.j3-button", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-text-viewer-help", ring: "J3Button" },
     { part: "The Full screen button (Exit in full screen)", selector: "button.j3-text-viewer-screen", ring: "J3Button" },
     { part: "The text's scroll viewport (when the text overflows)", selector: ".j3-text-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
