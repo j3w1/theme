@@ -59,6 +59,10 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
     "provider-setup": anchorFor.siteSection("provide-inject"),
     "using-components": anchorFor.siteSection("connect-a-field"),
   }),
+  "/use-with-agents/": Object.freeze({
+    "agent-prompt": anchorFor.siteSection("prompt"),
+    "machine-readable-files": anchorFor.siteSection("agent-files"),
+  }),
   "/type/": Object.freeze({
     scale: anchorFor.siteSection("reading"),
     "type-scale": anchorFor.siteSection("reading"),
@@ -125,7 +129,7 @@ export const PAGE_SECTION_ALIASES = Object.freeze({
 });
 
 export const HISTORICAL_TOC_TARGETS = Object.freeze({
-  "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` }),
+  "for-agents": Object.freeze({ path: "/use-with-agents/", hash: `#${anchorFor.siteSection("prompt")}` }),
   "stress-and-non-examples": Object.freeze({ path: "/checklist/", hash: `#${anchorFor.siteSection("gates")}` }),
   references: Object.freeze({ path: "/introduction/", hash: `#${anchorFor.siteSection("principles")}` }),
   "contrast-report": Object.freeze({ path: "/contrast/", hash: `#${anchorFor.siteSection("pairs")}` }),
@@ -178,10 +182,10 @@ export const DOC_SECTION_TARGETS = Object.freeze({
     keyboard: { path: "/checklist/", hash: `#${anchorFor.siteSection("gates")}` },
   }),
   consume: Object.freeze({
-    "the-short-prompt": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-prompt")}` },
+    "the-short-prompt": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("prompt")}` },
     "official-web-implementations": { path: "/install/", hash: `#${anchorFor.siteSection("install-the-package")}` },
-    "1-read-the-manifest": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("machine-readable-files")}` },
-    "theme-lock-json": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("machine-readable-files")}` },
+    "1-read-the-manifest": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-files")}` },
+    "theme-lock-json": { path: "/use-with-agents/", hash: `#${anchorFor.siteSection("agent-files")}` },
   }),
 });
 

@@ -219,7 +219,7 @@ test("page map reuses D2-02 legacy-hash tables for section aliases and reverse h
   assert.deepEqual(resolveRouteForV138Hash("#for-agents", pageMap, { routeIndex }), {
     route: pageMap.byId["use-with-agents"],
     path: "/use-with-agents/",
-    hash: "#agent-prompt",
+    hash: "#prompt",
     source: "legacy-hash",
   });
 

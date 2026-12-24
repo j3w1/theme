@@ -61,8 +61,8 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
     <section id="live-specimens" class="docs-section" tabindex="-1">
       <h2>{{ section("live-specimens")?.title }}</h2>
       <p v-for="paragraph in section('live-specimens')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
-      <div class="docs-icon-links">
-        <a v-for="link in section('live-specimens')?.links" :key="link.id" :href="link.href">
+      <div class="docs-specimens">
+        <a v-for="link in section('live-specimens')?.links" :key="link.id" class="docs-specimen" :href="link.href">
           <J3Icon v-if="link.icon" :name="link.icon" />{{ link.label }}<J3Icon name="arrow" />
         </a>
       </div>
@@ -158,5 +158,38 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 
 .docs-overview-extra {
   justify-self: start;
+  font-size: var(--v5-type-font-panel);
+}
+
+.docs-specimens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0 var(--v5-size-space-24);
+}
+
+.docs-specimen {
+  display: flex;
+  align-items: center;
+  gap: var(--v5-size-link-icon-gap);
+  padding: 7px var(--v5-size-space-4);
+  border-bottom: 1px solid var(--color-v5-line);
+  color: var(--color-v5-link);
+  font-size: 12px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.docs-specimen > svg {
+  width: 1em;
+  height: 1em;
+}
+
+.docs-specimen:hover {
+  color: var(--color-v5-heading);
+}
+
+.docs-specimen:focus-visible {
+  outline: 1px solid var(--color-v5-focus);
+  outline-offset: -1px;
 }
 </style>

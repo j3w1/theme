@@ -11044,28 +11044,88 @@
     "use-with-agents": {
       "id": "use-with-agents",
       "title": "Use with agents",
-      "description": "Give coding agents the pinned package contract, Markdown twins and reuse rules.",
+      "description": "Give an agent the exact package version, component name and expected behaviour before it writes a screen.",
       "sections": [
         {
-          "id": "agent-prompt",
-          "title": "Copy-ready prompt",
+          "id": "entry-points",
+          "title": "Entry points",
           "paragraphs": [
-            "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit.",
-            "Give an agent the exact bundle version, component name and expected behaviour before it writes a screen.",
-            "Paste this into a coding agent before it writes a screen. It names the version, the install, the rules and where to read."
+            "Start from the file that answers the question. Each one is generated from the kit."
+          ],
+          "bullets": [],
+          "tables": [
+            {
+              "label": "Entry points",
+              "columns": [
+                "Entry point",
+                "What to read"
+              ],
+              "rows": [
+                [
+                  "`components.json`",
+                  "Props, slots, events, methods and tokens of every component."
+                ],
+                [
+                  "`<page>.md`",
+                  "One page as Markdown: when to use a component, its states, accessibility and API."
+                ],
+                [
+                  "`tokens.css`",
+                  "Colour, size, type and motion values, from `@j3w1/ui/tokens.css`."
+                ],
+                [
+                  "`j3w1-ui init`",
+                  "Set up an app: the pinned package, the stylesheet import and the AGENTS.md rules."
+                ],
+                [
+                  "`j3w1-ui check`",
+                  "Find native controls, colours outside the palette and copied kit styles."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "must-keep",
+          "title": "What an agent must keep",
+          "paragraphs": [
+            "Read the generated contract for the chosen component. Use its documented model and events. Reproduce the empty, loading and failure paths in addition to a successful submit."
           ],
           "bullets": []
         },
         {
-          "id": "machine-readable-files",
-          "title": "Machine-readable files",
+          "id": "agents-md-rule",
+          "title": "The AGENTS.md rule",
           "paragraphs": [
-            "Every page has a Markdown twin at the same path plus.md (use View as Markdown in any page head). Preview the page index, complete text and component contracts below."
+            "Use the pinned j3w1 theme. Read the component contract before adding props. Test keyboard and narrow layouts. Keep draft values on errors."
+          ],
+          "bullets": []
+        },
+        {
+          "id": "prompt",
+          "title": "Copy-ready prompt",
+          "paragraphs": [
+            "Paste this into a coding agent before it writes a screen. It names the install, the rules and where to read."
           ],
           "bullets": [
-            "/llms.txt · page list in sidebar order",
-            "/llms-full.txt · every page's Markdown in one file",
-            "/components.json · props, events, slots, tokens, status"
+            "Build this screen with the j3w1 theme.",
+            "Use Vue 3.5 and @j3w1/ui. Import @j3w1/ui/styles.css once.",
+            "Use the dark palette, Hack for controls and Inter for people’s messages.",
+            "Use J3Prose for reading, J3Code for blocks and J3Table for structured values.",
+            "Read the contract in components.json and the matching component page before adding props.",
+            "Test keyboard navigation, reduced motion and the layout at 360 px."
+          ]
+        },
+        {
+          "id": "agent-files",
+          "title": "Agent files",
+          "paragraphs": [
+            "Every page has a Markdown twin at the same path plus `.md` (use View as Markdown in any page head). Preview the page index and the complete text below."
+          ],
+          "bullets": [
+            "`llms.txt` · page list in sidebar order",
+            "`llms-full.txt` · every page's Markdown in one file",
+            "`components.json` · props, events, slots, methods and tokens"
           ]
         }
       ],

@@ -67,12 +67,12 @@ const css = (rows: readonly (readonly string[])[]) =>
         @scroll.capture="measure"
       >
         <div v-for="n in direction === 'Vertical' ? 32 : 4" :key="n" class="docs-log-row">
-          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" />{{ steps[(n - 1) % steps.length] }}
+          <small>{{ String(n).padStart(2, "0") }}</small><J3Icon name="check" :size="16" />{{ steps[(n - 1) % steps.length] }}
           <span v-if="direction === 'Horizontal'"> · {{ steps.join(" → ") }} · Completed</span>
         </div>
       </J3ScrollArea>
       <div class="docs-log-position">
-        <J3Icon name="scroll" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
+        <J3Icon name="scroll" :size="16" /> {{ position }} px · Focus the log and use the arrow keys, or drag the thumb.
       </div>
       <h3>2. Horizontal strip ({{ section.tables[0].rows[1][1] }})</h3>
       <J3ScrollArea horizontal label="Long command" class="docs-strip">

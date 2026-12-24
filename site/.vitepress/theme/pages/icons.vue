@@ -96,7 +96,7 @@ const tags = (icon: IconEntry) => {
 .docs-icon-set {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
-  gap: var(--v5-size-space-8) 14px;
+  gap: var(--v5-size-space-8) var(--v5-size-space-16);
 }
 
 .docs-icon-set > div {
