@@ -556,7 +556,7 @@ describe("graph primitives: rectilinear routing and coordinate guards", () => {
       expect(edge.path).toBe("M270 144 L270 414 Q270 422 278 422 L500 422");
     });
 
-    const frame = (id: string, x: number, y: number, w: number, h: number) => ({ group: { id, label: "" }, x, y, w, h });
+    const frame = (id: string, x: number, y: number, w: number, h: number) => ({ group: { id, label: "" }, id, x, y, w, h });
 
     it("does not run along the frame of one of its own cards (A392)", () => {
       const [edge] = computeGraphEdges(link, [...walls, card("b", 500, 400, 300, 44)], [frame("own", 270, 200, 560, 280)]);
