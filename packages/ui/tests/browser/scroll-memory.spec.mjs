@@ -240,3 +240,29 @@ test("a duplicate scrollKey warns, and the later area takes the key once the fir
   await scroll(root, "twin-later", 80);
   await expect.poll(() => stored(page, "twin")).toBe(80);
 });
+
+for (const [component, pane, key] of [["j3scrollarea", "#nav > .j3-scroll-area-viewport", "nav"], ["j3panel", "#panel .j3-panel-body", "panel"]]) {
+  test(`${component}: a scroll write keeps the app's own Navigation API state, also through a reload`, verification({
+    component, category: "structure",
+    states: ["restore"], variants: ["scroll-key", "app-state"],
+    note: "Chromium, real history and reloads (#452, A199): the app's entry state is unchanged after a saved scroll, after a reload, and when the scroll and the reload fall in one task. Firefox and WebKit not run.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const app = () => page.evaluate(() => navigation.currentEntry.getState());
+    const at = () => root.locator(pane).evaluate(el => el.scrollTop);
+    await page.evaluate(() => navigation.updateCurrentEntry({ state: { app: "n" } }));
+    await root.locator(pane).evaluate(el => { el.scrollTop = 300; });
+    await expect.poll(() => stored(page, key)).toBe(300);
+    expect(await app()).toEqual({ app: "n" });
+    await reload(page);
+    await expect.poll(at).toBe(300);
+    expect(await app()).toEqual({ app: "n" });
+    await Promise.all([page.waitForEvent("load"), root.locator(pane).evaluate(el => {
+      for (let top = 301; top <= 400; top++) { el.scrollTop = top; el.dispatchEvent(new Event("scroll")); }
+      location.reload();
+    })]);
+    await load(page);
+    await expect.poll(at).toBe(400);
+    expect(await app()).toEqual({ app: "n" });
+  });
+}

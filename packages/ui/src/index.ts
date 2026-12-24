@@ -79,6 +79,7 @@ import J3PageHeader from "./components/J3PageHeader.vue";
 import J3CommandPalette from "./components/J3CommandPalette.vue";
 import J3Tabs from "./components/J3Tabs.vue";
 import J3AppBar from "./components/J3AppBar.vue";
+import WorkspaceSwitcher from "./components/J3WorkspaceSwitcher.vue";
 import J3Disclosure from "./components/J3Disclosure.vue";
 import J3Tree from "./components/J3Tree.vue";
 import J3Menu from "./components/J3Menu.vue";
@@ -151,6 +152,7 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
+import J3RemoteFrame from "./components/J3RemoteFrame.vue";
 import J3TextViewer from "./components/J3TextViewer.vue";
 // C6 components: imports (C5/C6 coordinator).
 import J3Code from "./components/J3Code.vue";
@@ -250,6 +252,15 @@ export type { J3TabsEvents, J3TabsItem, J3TabsOption, J3TabsProps, J3TabsSlots }
 export { J3AppBar };
 export { J3_APP_BAR_VERSION_KEY } from "./metadata/app-bar";
 export type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "./components/J3AppBar.vue";
+// Generic, as J3Select: the runtime options stay visible to catalogue readers.
+export const J3WorkspaceSwitcher = WorkspaceSwitcher as typeof WorkspaceSwitcher & Pick<import("vue").ComponentOptions, "props" | "emits">;
+export type {
+  J3WorkspaceSwitcherEvents,
+  J3WorkspaceSwitcherItem,
+  J3WorkspaceSwitcherProps,
+  J3WorkspaceSwitcherSlots,
+  J3WorkspaceSwitcherValue,
+} from "./metadata/workspace-switcher";
 export { J3Disclosure };
 export type { J3DisclosureEvents, J3DisclosureProps, J3DisclosureSlots, J3DisclosureVariant } from "./components/J3Disclosure.vue";
 export { J3Tree };
@@ -567,6 +578,15 @@ export type {
   J3FileBrowserTab,
   J3FileBrowserTimeUnit,
 } from "./components/J3FileBrowser.vue";
+export { J3RemoteFrame };
+export type {
+  J3RemoteFrameDevice,
+  J3RemoteFrameEvents,
+  J3RemoteFrameProps,
+  J3RemoteFrameQuality,
+  J3RemoteFrameSlots,
+  J3RemoteFrameState,
+} from "./components/J3RemoteFrame.vue";
 export { J3TextViewer };
 export type { J3TextViewerEvents, J3TextViewerProps, J3TextViewerSlots } from "./components/J3TextViewer.vue";
 // C6 components: one export statement each, with its types (C5/C6 coordinator).
@@ -737,6 +757,7 @@ export const components: {
   readonly J3CommandPalette: typeof J3CommandPalette;
   readonly J3Tabs: typeof J3Tabs;
   readonly J3AppBar: typeof J3AppBar;
+  readonly J3WorkspaceSwitcher: typeof J3WorkspaceSwitcher;
   readonly J3Disclosure: typeof J3Disclosure;
   readonly J3Tree: typeof J3Tree;
   readonly J3Menu: typeof J3Menu;
@@ -807,6 +828,7 @@ export const components: {
   readonly J3DocumentCard: typeof J3DocumentCard;
   readonly J3DocumentGallery: typeof J3DocumentGallery;
   readonly J3FileBrowser: typeof J3FileBrowser;
+  readonly J3RemoteFrame: typeof J3RemoteFrame;
   readonly J3TextViewer: typeof J3TextViewer;
   // C6 components (C5/C6 coordinator).
   readonly J3Code: typeof J3Code;
@@ -875,6 +897,7 @@ export const components: {
   J3CommandPalette,
   J3Tabs,
   J3AppBar,
+  J3WorkspaceSwitcher,
   J3Disclosure,
   J3Tree,
   J3Menu,
@@ -945,6 +968,7 @@ export const components: {
   J3DocumentCard,
   J3DocumentGallery,
   J3FileBrowser,
+  J3RemoteFrame,
   J3TextViewer,
   // C6 components (C5/C6 coordinator).
   J3Code,
@@ -1038,6 +1062,7 @@ declare module "vue" {
     J3CommandPalette: typeof J3CommandPalette;
     J3Tabs: typeof J3Tabs;
     J3AppBar: typeof J3AppBar;
+    J3WorkspaceSwitcher: typeof J3WorkspaceSwitcher;
     J3Disclosure: typeof J3Disclosure;
     J3Tree: typeof J3Tree;
     J3Menu: typeof J3Menu;
@@ -1108,6 +1133,7 @@ declare module "vue" {
     J3DocumentCard: typeof J3DocumentCard;
     J3DocumentGallery: typeof J3DocumentGallery;
     J3FileBrowser: typeof J3FileBrowser;
+    J3RemoteFrame: typeof J3RemoteFrame;
     J3TextViewer: typeof J3TextViewer;
     // C6 components (C5/C6 coordinator).
     J3Code: typeof J3Code;

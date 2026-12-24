@@ -1031,6 +1031,27 @@ Import from `@j3w1/ui`.
 | `agents` | — |
 | `route` | — |
 
+## J3WorkspaceSwitcher
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `items` | `readonly J3WorkspaceSwitcherItem[]` | No | — |
+| `modelValue` | `string \| number` | No | — |
+| `label` | `string` | No | — |
+| `disabled` | `boolean` | No | `false` |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `option` | `scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string \| number) => VNodeChild }` |
+
+| Event | Payload |
+| --- | --- |
+| `update:modelValue` | `value: string \| number` |
+| `select` | `item: J3SelectItem` |
+
 ## J3Disclosure
 
 Import from `@j3w1/ui`.
@@ -2472,6 +2493,38 @@ Import from `@j3w1/ui`.
 | `navigate` | `target: J3FileBrowserPathSegment` |
 | `tab` | `tab: J3FileBrowserTab` |
 | `close-tab` | `tab: J3FileBrowserTab` |
+
+## J3RemoteFrame
+
+Import from `@j3w1/ui`.
+
+| Prop | Type | Required | Default |
+| --- | --- | --- | --- |
+| `state` | `"connected" \| "connecting" \| "lost" \| "paused" \| "disconnected"` | No | `"disconnected"` |
+| `label` | `string` | No | — |
+| `device` | `"phone" \| "desktop" \| "none"` | No | `"none"` |
+| `src` | `string` | No | — |
+| `quality` | `"good" \| "fair" \| "poor"` | No | — |
+| `latency` | `number` | No | — |
+| `resolution` | `string` | No | — |
+| `step` | `string` | No | — |
+| `reason` | `string` | No | — |
+| `status` | `string \| readonly string[]` | No | — |
+| `selectable` | `boolean \| "all"` | No | — |
+
+| Slot | Props |
+| --- | --- |
+| `default` | — |
+| `actions` | — |
+
+| Event | Payload |
+| --- | --- |
+| `connect` | — |
+| `reconnect` | — |
+| `pause` | — |
+| `fullscreen` | — |
+| `rotate` | — |
+| `keyboard` | — |
 
 ## J3TextViewer
 

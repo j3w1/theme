@@ -21,6 +21,14 @@ if (scenario === "reduce") {
     .use(J3w1UI, { motion: "reduce" }).mount(target);
 } else if (scenario === "field") {
   createApp(() => h(J3Provider, null, () => h(J3CopyButton, { value: "pnpm test" }))).mount(target);
+} else if (scenario === "last") {
+  // #403: the app's only copy button leaves as soon as it has copied.
+  const shown = ref(true);
+  createApp(() => shown.value ? h(J3CopyButton, { text: "once", onCopy: () => { shown.value = false; } }) : h("p", "Done")).mount(target);
+} else if (scenario === "siblings") {
+  // #403: the second modal opens beside the first one, not inside it.
+  createApp(() => ["first", "second"].map(id => h("dialog", { id }, [h(J3CopyButton, { text: id }), h("button", "Other")]))).mount(target);
+  for (const id of ["first", "second"]) (document.getElementById(id) as HTMLDialogElement).showModal();
 } else if (scenario === "dialog" || scenario === "popover") {
   const mounted = ref(true);
   const overlay = (id: string, dialog: boolean, children: ReturnType<typeof h>[]) =>
