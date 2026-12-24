@@ -294,8 +294,7 @@ const inspectZeroMarginPaint = (page, selector) => page.evaluate(collectZeroMarg
 
 /**
  * The crop is measured in the layout viewport, so an offset of the visual one is cleared first, on both sides (#597).
- * Returns the cleared offset for values.json, or null when there was none. Before the mouse moves it is cleared too:
- * clearing scrolls the page, and a pointer that is already there can lose the hover it had (#677).
+ * Returns the cleared offset for values.json, or null when there was none.
  */
 async function clearVisualViewport(page) {
   const was = await page.evaluate(resetVisualViewport, null);
@@ -579,7 +578,6 @@ async function captureV138(browser, { origin, reference, fonts, component, state
     }, { selector: v138Selector, parts: partsOf(component, state), copy: component.kit.copy ?? {} });
     const how = driveOf(state, "v138");
     const target = targetOf(state, "v138");
-    if (how === "hover" || how === "pressed") await clearVisualViewport(page);
     const hoverPoint = await drive(page, v138Selector, how, partsOf(component, state)[target], state.hoverPoint);
     // Keyboard focus may scroll the page; bring the specimen back to the middle without moving focus. The scroll moves
     // in whole steps of the placement's step, so a whole-pixel specimen stays whole.
@@ -774,7 +772,6 @@ async function captureKit(browser, {
     await settle(page);
     const how = driveOf(state, "kit");
     const target = targetOf(state, "kit");
-    if (how === "hover" || how === "pressed") await clearVisualViewport(page);
     const hoverPoint = await drive(page, state.kit, how, partsOf(component, state)[target], state.hoverPoint);
     const visualOffset = await clearVisualViewport(page);
     const result = await measure(page, state.kit, partsOf(component, state), fonts.families, target);
