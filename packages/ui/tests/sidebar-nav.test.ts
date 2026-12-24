@@ -148,7 +148,7 @@ it("draws the arrow and says that an item opens a new tab, only on external link
       const order = [...rows[0]!.element.children].map((el) => el.classList[0] ?? el.tagName);
       expect(order).toEqual([
         "item" in slots ? "B" : "j3-sidebar-nav-label", "j3-sidebar-nav-out", "j3-sidebar-nav-sr",
-        ...("groups" in props && !("item" in slots) ? ["j3-sidebar-nav-meta"] : []),
+        ...("item" in slots ? [] : ["groups" in props ? "j3-sidebar-nav-meta" : "j3-sidebar-nav-count"]),
       ]);
       wrapper.unmount();
     }

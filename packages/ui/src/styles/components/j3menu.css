@@ -24,7 +24,7 @@
     .j3-menu .j3-menu-trigger.j3-button--secondary:not(:disabled):not([aria-expanded="true"]):not(:hover):not(:focus-visible) { color: var(--j3-button-secondary-row-color, var(--color-v5-text)); }
   }
   @media not (hover: hover) {
-    .j3-menu .j3-menu-trigger.j3-button--secondary:not(:disabled):not([aria-expanded="true"]):not(:focus-visible) { color: var(--j3-button-secondary-row-color, var(--color-v5-text)); }
+    .j3-menu:not(.j3-version-switch) .j3-menu-trigger.j3-button--secondary:not(:disabled):not([aria-expanded="true"]):not(:focus-visible) { color: var(--j3-button-secondary-row-color, var(--color-v5-text)); }
   }
   .j3-menu .j3-menu-trigger-label {
     min-width: 0;

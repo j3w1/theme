@@ -476,10 +476,11 @@ export function validateComponent(spec, id, options = {}) {
       }
       if (Object.hasOwn(state, "pointer")) fail(`state ${name} has one fine-pointer capture (at), so it takes no pointer limit`);
     }
-    // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
+    // #683: the v1.38 page of this state, when it is not the component's own.
     if (Object.hasOwn(state, "v138Hash") && !(typeof state.v138Hash === "string" && /^[a-z0-9-]+$/.test(state.v138Hash))) {
       fail(`state ${name} v138Hash must name a v1.38 page`);
     }
+    // A133 (#451): optional click-the-trigger-then-capture-live-popover step on v1.38 (descriptor-snapshotted, a1.3).
     if (Object.hasOwn(state, "v138Open")) {
       const openDesc = Object.getOwnPropertyDescriptor(state, "v138Open");
       if (!openDesc || !("value" in openDesc) || !openDesc.enumerable) {
