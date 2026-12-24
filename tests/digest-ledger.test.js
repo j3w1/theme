@@ -28,6 +28,7 @@ const scratchRepo = async (t) => {
     generate: (options = {}) => digestsGenerator.run({ manifest, check: false, ...options }),
     stale: async (options = {}) => (await digestsGenerator.run({ manifest, check: true, ...options })).changed,
     touch: (file) => writeFileSync(at(file), `${readFileSync(at(file), "utf8")}\n`),
+    exported: async () => (await listFiles("exports", { filter: (file) => file !== DIGESTS })).sort(),
     listed: () => Object.keys(JSON.parse(readFileSync(at(DIGESTS), "utf8")).files),
     remove: (file) => rmSync(at(file)),
   };
@@ -45,10 +46,12 @@ test("the drift check fails on a stale short ledger and on a stale full ledger",
   assert.deepEqual(await repo.stale(), [DIGESTS], "stale short ledger");
 
   await repo.generate({ release: true });
-  assert.ok(repo.listed().length > 500);
+  const everyExport = await repo.exported();
+  assert.ok(everyExport.length > 400);
+  assert.deepEqual(repo.listed().sort(), everyExport);
   assert.deepEqual(await repo.stale(), [], "an exact full ledger passes the ordinary check");
   await repo.generate();
-  assert.ok(repo.listed().length > 500, "generate keeps an exact full ledger");
+  assert.deepEqual(repo.listed().sort(), everyExport, "generate keeps an exact full ledger");
   repo.touch(COMPACT);
   assert.deepEqual(await repo.stale(), [DIGESTS], "stale full ledger");
   await repo.generate();

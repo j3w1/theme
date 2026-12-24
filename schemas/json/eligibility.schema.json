@@ -7,8 +7,7 @@
       "enum": [
         "use",
         "use-and-report",
-        "blocked",
-        "historical-only"
+        "blocked"
       ]
     },
     "reason": {

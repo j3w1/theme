@@ -76,6 +76,11 @@
     transition: none;
   }
 
+  /* A closed specimen has no content, so its frame goes too. */
+  .j3-dialog.j3-dialog--inline:empty {
+    display: none;
+  }
+
   .j3-dialog.j3-dialog--inline.j3-dialog--md {
     width: min(100%, 560px);
   }

@@ -36,6 +36,12 @@ const flushAsync = async () => {
 };
 
 describe("J3EditorSearch", () => {
+  it("labels a phone keyboard's Enter key search in Find and done in Replace", async () => {
+    const wrapper = mount(J3EditorSearch, { props: { modelValue: "radius", count: 2, index: 0 } });
+    await wrapper.get("button.j3-editor-search-toggle").trigger("click");
+    expect(wrapper.findAll("input").map(input => input.attributes("enterkeyhint"))).toEqual(["search", "done"]);
+  });
+
   it("renders Matches found and Zero matches inventory states with live count, mode toggles and disabled controls", async () => {
     const found = mount(J3EditorSearch, {
       props: { modelValue: "radius", count: 12, index: 2, modes: ["Aa"] },

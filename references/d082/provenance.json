@@ -144,38 +144,6 @@
     "notProofOf": "Browser support or a successful parity comparison."
   },
   {
-    "file": "j3graph_default_w412-dpr1-s2.png",
-    "kind": "live-capture",
-    "application": "Chromium",
-    "applicationVersion": "160.0.8195.19",
-    "os": "Linux",
-    "profile": "w412-dpr1-s2",
-    "sourceRevision": "sha256:84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10",
-    "capturedOn": "2026-12-22",
-    "receivedOn": "2026-12-22",
-    "width": 370,
-    "height": 731,
-    "redactions": [],
-    "caption": "j3graph/default/w412-dpr1-s2 from docs-site-v1.38.html. Component crop only. Reference run 50802116977. v1.38 SHA-256 24145df62471d0c666da1864c2ffb3c650dcbbfafeec2ca02e6a2c23bde03ce0. Kit SHA-256 bd2e975ea87ac27641600fb5922e2f1f60586533a2e3090e0d0041b92cab785a. Measured runs 50770055080, 50773437808, 50797133056, 50802116977, 50802122802, 50802128337, 50802134052.",
-    "notProofOf": "Browser support or a successful parity comparison."
-  },
-  {
-    "file": "j3graph_edge-hot_w412-dpr1-s2.png",
-    "kind": "live-capture",
-    "application": "Chromium",
-    "applicationVersion": "160.0.8195.19",
-    "os": "Linux",
-    "profile": "w412-dpr1-s2",
-    "sourceRevision": "sha256:84219155f71cec216df92aa094a9cbcc12388e34c9db8add71e6c23786dbdb10",
-    "capturedOn": "2026-12-22",
-    "receivedOn": "2026-12-22",
-    "width": 370,
-    "height": 731,
-    "redactions": [],
-    "caption": "j3graph/edge-hot/w412-dpr1-s2 from docs-site-v1.38.html. Component crop only. Reference run 50802116977. v1.38 SHA-256 e2756e65dc0b6368d476465ffa4a325732ce3bfb0d814f27ff38263c321d3d58. Kit SHA-256 5a60175ea5544f8037b3dd14776b0c16391c1826391eee3a93f38b861b37f08f. Measured runs 50770055080, 50773437808, 50797133056, 50802116977, 50802122802, 50802128337, 50802134052.",
-    "notProofOf": "Browser support or a successful parity comparison."
-  },
-  {
     "file": "j3documentgallery_list-view_w1440-dpr1-s1.png",
     "kind": "live-capture",
     "application": "Chromium",
@@ -236,7 +204,7 @@
     "width": 164,
     "height": 32,
     "redactions": [],
-    "caption": "j3splitbutton/primary-focus-main/w412-dpr1-s2 from docs-site-v1.38.html. Component crop only. Reference run 50850055956. v1.38 SHA-256 bd6e558ac4f94dfd2f314e6649d4b7f819aeba10e9c94cdd50c37128bffbb1d8. Kit SHA-256 b2288501ac1d50afeca740cb8f8b053e1083ace7add4e4de4e02eff1f43cf13b. Measured runs 50850055956, 50850063068, 50850071180.",
+    "caption": "j3splitbutton/primary-focus-main/w412-dpr1-s2 from docs-site-v1.38.html. Component crop only. Reference run 51519519034. v1.38 SHA-256 bd6e558ac4f94dfd2f314e6649d4b7f819aeba10e9c94cdd50c37128bffbb1d8. Kit SHA-256 5e87e5687bb4eafef21a33038801d5f1af69913d69d7c09468add9c7ad0233a2. Measured runs 50850055956, 50850063068, 50850071180, 51519519034, 51526803612.",
     "notProofOf": "Browser support or a successful parity comparison."
   }
 ]

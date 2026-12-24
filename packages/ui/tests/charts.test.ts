@@ -1679,7 +1679,7 @@ describe("J3Chart (C3-05)", () => {
   });
 
   it("A309: knows every pair of chart colours that have the same value", () => {
-    const css = readFileSync(path.resolve(__dirname, "../../../site/src/styles/tokens.generated.css"), "utf8");
+    const css = readFileSync(path.resolve(__dirname, "../../../exports/tokens.css"), "utf8");
     const names = [...new Set([...Object.values(CHART_COLOR_ROLES), ...CHART_SERIES_PALETTE, ...PLOT_SERIES_PALETTE, ...["in", "out", "bill"].map((money) => moneyFill({ money })!)])];
     const value = (name: string) => {
       const hex = css.match(new RegExp(`${name.slice(4, -1)}:\\s*(#[0-9a-f]+);`))?.[1];

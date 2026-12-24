@@ -74,14 +74,16 @@
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Extra header content between the label and the tabs or actions."
       }
     },
     "events": {
       "copy": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Emits the copied text when an inline value or the code block is copied."
       },
       "error": {
         "payload": [

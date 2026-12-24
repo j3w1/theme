@@ -19,6 +19,7 @@
       "type": {
         "type": "string",
         "required": false,
+        "description": "Document type shown in the corner badge, such as PDF, XLSX or PNG.",
         "default": "PDF"
       },
       "title": {

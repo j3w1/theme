@@ -461,7 +461,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["hex literal in CSS", "bad.css", ".x { color: #e53935; }\n"],
     ["named colour rebeccapurple in CSS", "bad-named.css", ".x { color: rebeccapurple; }\n"],
     ["oklch() literal in CSS", "bad-oklch.css", ".x { background: oklch(62% 0.1 34); }\n"],
-    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-surface-canvas) 80%, white); }\n"],
+    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-v5-canvas) 80%, white); }\n"],
     ["named colour inside Vue <style>", "Bad.vue", "<template><div /></template>\n<style>.x { color: rebeccapurple; }</style>\n"],
   ]) {
     const { scratch, copyDir } = await copyDist(t);
@@ -594,7 +594,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
       path.join(fakeThemeDir, "good.css"),
-      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-v5-text); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
