@@ -4,6 +4,8 @@
 // exact hosted pins from run 50760192177 cover the 180 s1.15/s1.3/s2 markerLabel captures below (maxChannelDelta 255;
 // omitted from JSON pin objects because parity-lib maxChannelDelta is B6 equal-values only).
 // The fifth state is the live sample in #example: the only wide row v1.38 draws (Analyst A309, #754).
+// Its line height comes from v1.38's sample box (A323.1), so it has one entry per part and text size.
+// At 412 px that row stacks like the four cards, so its three large text sizes have A123 entries too (A342).
 // J3Gauge against the pinned v1.38 docs page, for scripts/tooling/parity.mjs (docs/ci.md).
 // Inventory C3 row 24 draws four states in #states via state-names.js:139-142:
 //   1. Under pace (48%, marker 70 "Limit")
@@ -100,6 +102,126 @@ export default {
     },
   },
   allow: [
+    {
+      "id": "a323-wide-row-s0p8-root-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 0.8,
+      "part": "root",
+      "property": "line-height",
+      "v138": "14.4px",
+      "kit": "15.36px"
+    },
+    {
+      "id": "a323-wide-row-s0p8-track-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 0.8,
+      "part": "track",
+      "property": "line-height",
+      "v138": "14.4px",
+      "kit": "15.36px"
+    },
+    {
+      "id": "a323-wide-row-s1-root-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1,
+      "part": "root",
+      "property": "line-height",
+      "v138": "18px",
+      "kit": "19.2px"
+    },
+    {
+      "id": "a323-wide-row-s1-track-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1,
+      "part": "track",
+      "property": "line-height",
+      "v138": "18px",
+      "kit": "19.2px"
+    },
+    {
+      "id": "a323-wide-row-s1p15-root-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.15,
+      "part": "root",
+      "property": "line-height",
+      "v138": "20.7px",
+      "kit": "22.08px"
+    },
+    {
+      "id": "a323-wide-row-s1p15-track-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.15,
+      "part": "track",
+      "property": "line-height",
+      "v138": "20.7px",
+      "kit": "22.08px"
+    },
+    {
+      "id": "a323-wide-row-s1p3-root-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.3,
+      "part": "root",
+      "property": "line-height",
+      "v138": "23.4px",
+      "kit": "24.96px"
+    },
+    {
+      "id": "a323-wide-row-s1p3-track-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.3,
+      "part": "track",
+      "property": "line-height",
+      "v138": "23.4px",
+      "kit": "24.96px"
+    },
+    {
+      "id": "a323-wide-row-s2-root-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 2,
+      "part": "root",
+      "property": "line-height",
+      "v138": "36px",
+      "kit": "38.4px"
+    },
+    {
+      "id": "a323-wide-row-s2-track-line-height",
+      "ruling": "Analyst A323.1 (#754, class A131(a) / A313): permanent, wide-row state only. v1.38's sample box sets the line height, not the gauge",
+      "cause": "v1.38's live sample box (.usage-spec) passes its 18 px line height down to the gauge; the kit keeps the 19.2 px it also has in the States cards. No text is drawn with it (0 changed pixels, run 51511792280).",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 2,
+      "part": "track",
+      "property": "line-height",
+      "v138": "36px",
+      "kit": "38.4px"
+    },
     {
       "id": "a123-ahead-of-pace-s1p15-w1440-root-height",
       "ruling": "Analyst A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): v1.38 fixed padding-bottom: 20px clips and overhangs J3Gauge markerLabel at scales 1.15, 1.3, and 2; kit wraps at word boundaries and reserves continuous vertical clearance (s0.8 and s1 stay 0 px; maxChannelDelta 255 recorded in ruling text, omitted from JSON pin objects because parity-lib maxChannelDelta is B6 equal-values only)",
@@ -1950,6 +2072,243 @@ export default {
           "kitSize": "740x236",
           "v138Sha256": "c6271934bdb115167465d55959caf498e3a5bd52e52e1c60e351f0ce766cadd8",
           "kitSha256": "d0be6428a53780600c0395861e09543fabe8015953325bc822338223907b6a58",
+          "changed": 20720
+        }
+      }
+    },
+    {
+      "id": "a123-wide-row-s1p15-w412-root-height",
+      "ruling": "Analyst A342, A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): at 412 px v1.38's live sample stacks like the narrow cards, and its fixed padding-bottom: 20px clips J3Gauge markerLabel at scales 1.15, 1.3, and 2; the kit reserves the room. Values from hosted run 51511792280",
+      "cause": "A123: v1.38 clips the marker label at larger text; kit wraps and clears (1.4.4, frame rule)",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.15,
+      "width": 412,
+      "part": "root",
+      "property": "height",
+      "v138": 98.0625,
+      "kit": 100.15625
+    },
+    {
+      "id": "a123-wide-row-s1p15-w412-pixels",
+      "ruling": "Analyst A342, A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): at 412 px v1.38's live sample stacks like the narrow cards, and its fixed padding-bottom: 20px clips J3Gauge markerLabel at scales 1.15, 1.3, and 2; the kit reserves the room. Values from hosted run 51511792280",
+      "cause": "A123: v1.38 clips the marker label at larger text; kit wraps and clears (1.4.4, frame rule)",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.15,
+      "pixels": {
+        "w412-dpr1-s1.15": {
+          "v138Size": "374x106",
+          "kitSize": "374x108",
+          "v138Sha256": "3c54c50e31072e193f9c8be3cca932de2d03e09001c1a0ad25adf6787400dbbe",
+          "kitSha256": "e2c6d16feced9f2ea90a22b621f797e6d56c9736606952c87d1cf3b12047a71f",
+          "changed": 748
+        },
+        "w412-dpr1.25-s1.15": {
+          "v138Size": "468x133",
+          "kitSize": "468x135",
+          "v138Sha256": "deaae3d21d338754c383c99824ad58c6d22ee1c130fa82e404aa0f0eed317f33",
+          "kitSha256": "870722ea6c2f421b7f2bd2525953bb66e1abf649b0afa43c81f209cfdbc8516e",
+          "changed": 936
+        },
+        "w412-dpr1.5-s1.15": {
+          "v138Size": "561x159",
+          "kitSize": "561x162",
+          "v138Sha256": "4398110755b73677daccd33a886e4f50b5167ff4338d2de3f5e5c3a6888e9270",
+          "kitSha256": "3ddb42e7217a946f7222a8ab2e11764070aa7d50b611be6deb4e3d51b5114faf",
+          "changed": 1683
+        },
+        "w412-dpr2-s1.15": {
+          "v138Size": "748x212",
+          "kitSize": "748x216",
+          "v138Sha256": "b343f60abdf26d45d9f733140e5f549bf227f4ce575256c63211b9a361015a13",
+          "kitSha256": "0053f75e9dc1ca7fd79b553acec332ade394bad4e7c5ce07dca4ab64aed519e4",
+          "changed": 2992
+        },
+        "w412-touch-dpr1-s1.15": {
+          "v138Size": "370x106",
+          "kitSize": "370x108",
+          "v138Sha256": "0cdb0dec60a1d937fe7d2caf7c85377ff97a760beb186bc01264164be51da658",
+          "kitSha256": "c1a10a5c082f35c6589cb1dfe397a3c91d3984293747ccdc68e5ee27ef0fe6a3",
+          "changed": 740
+        },
+        "w412-touch-dpr1.25-s1.15": {
+          "v138Size": "463x133",
+          "kitSize": "463x135",
+          "v138Sha256": "9df426c0e6e48ed9a0ad4813155393134852a2f795e999146f4c94c5d7c8d016",
+          "kitSha256": "5760055189776953eba7601ec9e84df64041bf7e9db4bd5ec37b533c29e81b32",
+          "changed": 926
+        },
+        "w412-touch-dpr1.5-s1.15": {
+          "v138Size": "555x159",
+          "kitSize": "555x162",
+          "v138Sha256": "e6ef1daf9bff3034ff7082e77906326a5f4d67f95d224be362145ac119dd0e94",
+          "kitSha256": "86b2ab92beb03f5220e1d2be24bfc564e286fcf15665d42815f03025901ed133",
+          "changed": 1665
+        },
+        "w412-touch-dpr2-s1.15": {
+          "v138Size": "740x212",
+          "kitSize": "740x216",
+          "v138Sha256": "f9fc560b439e126d9151f0023645036f901eb4438bfa0bdbe04421adcebb5234",
+          "kitSha256": "ff41fb9b56dea07dd139be1d4a52e0bc008ec5e5dfd7cde7c7f71b7e98cadd8c",
+          "changed": 2960
+        }
+      }
+    },
+    {
+      "id": "a123-wide-row-s1p3-w412-root-height",
+      "ruling": "Analyst A342, A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): at 412 px v1.38's live sample stacks like the narrow cards, and its fixed padding-bottom: 20px clips J3Gauge markerLabel at scales 1.15, 1.3, and 2; the kit reserves the room. Values from hosted run 51511792280",
+      "cause": "A123: v1.38 clips the marker label at larger text; kit wraps and clears (1.4.4, frame rule)",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.3,
+      "width": 412,
+      "part": "root",
+      "property": "height",
+      "v138": 105.09375,
+      "kit": 109.296875
+    },
+    {
+      "id": "a123-wide-row-s1p3-w412-pixels",
+      "ruling": "Analyst A342, A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): at 412 px v1.38's live sample stacks like the narrow cards, and its fixed padding-bottom: 20px clips J3Gauge markerLabel at scales 1.15, 1.3, and 2; the kit reserves the room. Values from hosted run 51511792280",
+      "cause": "A123: v1.38 clips the marker label at larger text; kit wraps and clears (1.4.4, frame rule)",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 1.3,
+      "pixels": {
+        "w412-dpr1-s1.3": {
+          "v138Size": "374x113",
+          "kitSize": "374x117",
+          "v138Sha256": "3bb6c6f4f61723cff90be3b7f8b8582a1db38abbac3d6fb22d1852e25f9a5e56",
+          "kitSha256": "48ee2f8765a4ee8a972dede01c03f453c95caeedf3e8cc817deb4496237ab80e",
+          "changed": 1496
+        },
+        "w412-dpr1.25-s1.3": {
+          "v138Size": "468x141",
+          "kitSize": "468x146",
+          "v138Sha256": "d64c537f38b59c4389a7b9f21b2ca7086d960834e9224332a31383452072e2eb",
+          "kitSha256": "771504c853c646cfcbf199b6d28954ba79e3cd9231d9b71a36d477b5eb8195f8",
+          "changed": 2340
+        },
+        "w412-dpr1.5-s1.3": {
+          "v138Size": "561x170",
+          "kitSize": "561x176",
+          "v138Sha256": "f8b49de9030a4500ebf47b3e5e3265bf58d0185a936f5d879492c2e2e6873730",
+          "kitSha256": "a6ef4c73b6fd4d36455147eaa5fcee9acd7f1719e8f054786af18256f8d793f5",
+          "changed": 3366
+        },
+        "w412-dpr2-s1.3": {
+          "v138Size": "748x226",
+          "kitSize": "748x234",
+          "v138Sha256": "45452511043a428643f6fa2575eb14ab39c32de59da7286be040da866fd56119",
+          "kitSha256": "7f71f7601b89be18e7aaa56d63e5b620e6c6ea025cecefc3910532edadf712e1",
+          "changed": 5984
+        },
+        "w412-touch-dpr1-s1.3": {
+          "v138Size": "370x113",
+          "kitSize": "370x117",
+          "v138Sha256": "45932c34d42f9bb038fc3796b34ea1dac1200f703c9e41c518f5e3b3c6236d55",
+          "kitSha256": "0616b60c1a951c171c462cfd64a5b99cb013612cb7bcc0c17b1d511a52b21c7b",
+          "changed": 1480
+        },
+        "w412-touch-dpr1.25-s1.3": {
+          "v138Size": "463x141",
+          "kitSize": "463x146",
+          "v138Sha256": "9903e63c1b1a4f09ae59a2b9c36c0e2d4e752fba4080e875b94902d7fb704729",
+          "kitSha256": "023c52dc69da77a76fd24e448c796af57d12eca14d2abf07e27f2eb2f579f232",
+          "changed": 2315
+        },
+        "w412-touch-dpr1.5-s1.3": {
+          "v138Size": "555x170",
+          "kitSize": "555x176",
+          "v138Sha256": "4438357057b1fbe4236f011ed6b00d40a6a0611e00c360c0d8f146009346cf3b",
+          "kitSha256": "4da795b8e3f05dd379a105a39e9a538e864494d35776faf46c7330c7eb0b047e",
+          "changed": 3330
+        },
+        "w412-touch-dpr2-s1.3": {
+          "v138Size": "740x226",
+          "kitSize": "740x234",
+          "v138Sha256": "bfdcdd318d8991491997d2c665fec803d8b3ba107922eaeefe9f8bd521d18e93",
+          "kitSha256": "610ee4c134fcd0d1b271f3be365026f497b1527652b3d1fa6b21786401b7310f",
+          "changed": 5920
+        }
+      }
+    },
+    {
+      "id": "a123-wide-row-s2-w412-root-height",
+      "ruling": "Analyst A342, A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): at 412 px v1.38's live sample stacks like the narrow cards, and its fixed padding-bottom: 20px clips J3Gauge markerLabel at scales 1.15, 1.3, and 2; the kit reserves the room. Values from hosted run 51511792280",
+      "cause": "A123: v1.38 clips the marker label at larger text; kit wraps and clears (1.4.4, frame rule)",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 2,
+      "width": 412,
+      "part": "root",
+      "property": "height",
+      "v138": 170,
+      "kit": 184
+    },
+    {
+      "id": "a123-wide-row-s2-w412-pixels",
+      "ruling": "Analyst A342, A123 (permanent, A87(2) / WCAG 1.4.4 / frame rule): at 412 px v1.38's live sample stacks like the narrow cards, and its fixed padding-bottom: 20px clips J3Gauge markerLabel at scales 1.15, 1.3, and 2; the kit reserves the room. Values from hosted run 51511792280",
+      "cause": "A123: v1.38 clips the marker label at larger text; kit wraps and clears (1.4.4, frame rule)",
+      "removalTrigger": "permanent",
+      "state": "wide-row",
+      "scale": 2,
+      "pixels": {
+        "w412-dpr1-s2": {
+          "v138Size": "374x178",
+          "kitSize": "374x192",
+          "v138Sha256": "3a287e3ff5dd34eff48cdaa49d864ae6356e7aa82ddba2e74487d93c55daba53",
+          "kitSha256": "cb9ada4d033b3764f8f73b9d623d1e29ca520090813701fdc9393e2825e0e9da",
+          "changed": 5236
+        },
+        "w412-dpr1.25-s2": {
+          "v138Size": "468x223",
+          "kitSize": "468x240",
+          "v138Sha256": "7697ff69a39cab535cd6ba22d74b79dd07e9d338ed034225b5a86258539c974e",
+          "kitSha256": "132c2c493556e028bc3268afbead44b6dbd1a7f7aa2d76f6dc47c368379e8cf2",
+          "changed": 7956
+        },
+        "w412-dpr1.5-s2": {
+          "v138Size": "561x267",
+          "kitSize": "561x288",
+          "v138Sha256": "5d4a6d1ff2c2ba327b02ef25a296d55329ec7541c73b539eed376486e7df98f5",
+          "kitSha256": "72c508a4b129f5570afd4911c59e2569cbdcd72b118c4be1fb2b2fad91cf1dc2",
+          "changed": 11781
+        },
+        "w412-dpr2-s2": {
+          "v138Size": "748x356",
+          "kitSize": "748x384",
+          "v138Sha256": "70bc166919796af23f75fb2efa90f7c7bdcce1983341f788b06ba94ea662641b",
+          "kitSha256": "fdb54bf8e91056cb5107944cfb62e674861f61b5c1f512382682d66577a4ab20",
+          "changed": 20944
+        },
+        "w412-touch-dpr1-s2": {
+          "v138Size": "370x178",
+          "kitSize": "370x192",
+          "v138Sha256": "8766aa9c51e3375f6d8cfbc1d43338abf1bc6b802bfc99f09b0e0845b9c00c56",
+          "kitSha256": "1286be67aabdf0483e5b9206314160e804fb63f05641558664dc49578e53e3bf",
+          "changed": 5180
+        },
+        "w412-touch-dpr1.25-s2": {
+          "v138Size": "463x223",
+          "kitSize": "463x240",
+          "v138Sha256": "82a6dd157df368a4d1b856b27c8589b496a6144d5e9954717dbd0e40a1d4acee",
+          "kitSha256": "4e013b48e37d321df85594f1c442f0e8cfff5fd598cc60437f9c4868a3050a77",
+          "changed": 7871
+        },
+        "w412-touch-dpr1.5-s2": {
+          "v138Size": "555x267",
+          "kitSize": "555x288",
+          "v138Sha256": "adcd696d815d0c01591e66ddd98d63b72c019c7071d640a22dd7b80822c5fe1b",
+          "kitSha256": "669e72a7e145091a91f6e5fc294f3f9e4cc4043ee273dcf5fe5c94076c937349",
+          "changed": 11655
+        },
+        "w412-touch-dpr2-s2": {
+          "v138Size": "740x356",
+          "kitSize": "740x384",
+          "v138Sha256": "eb6ef5a91f8aa6cdff9da349f6f504c5c9893b9d60e7974dc05c3ed6183711fe",
+          "kitSha256": "22d1d498df42078c773079bc548012722fee59462485e6410ed68952370eda79",
           "changed": 20720
         }
       }
