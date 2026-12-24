@@ -969,9 +969,9 @@ describe("J3CodeEditor", () => {
     vi.useFakeTimers();
     vi.stubGlobal("Worker", SlowWorker);
     try {
-      const search = () => {
+      const search = (source = "a 日 b", query = "日+") => {
         const onResult = vi.fn();
-        runEditorRegexAsync("a 日 b", "日+", [".*"], { onResult });
+        runEditorRegexAsync(source, query, [".*"], { onResult });
         return { onResult, worker: SlowWorker.last };
       };
       const slow = search();
@@ -991,6 +991,14 @@ describe("J3CodeEditor", () => {
       vi.advanceTimersByTime(1);
       expect(hanging.onResult.mock.calls).toEqual([[{ matches: [], incomplete: true }]]);
       expect(hanging.worker.terminated).toBe(true);
+
+      // A worker that never starts ends after 5 s with the same fallback as one that cannot start.
+      const never = search("apple pie", "app.e");
+      vi.advanceTimersByTime(4999);
+      expect(never.onResult).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(never.onResult.mock.calls).toEqual([[{ matches: [[0, 5]], incomplete: false }]]);
+      expect(never.worker.terminated).toBe(true);
     } finally {
       vi.unstubAllGlobals();
       vi.useRealTimers();

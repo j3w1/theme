@@ -193,6 +193,8 @@ const DEFAULT_MAX_STEPS = 500_000;
 const MAX_NATIVE_MATCHES = 100_000;
 const MAX_NATIVE_MS = 25;
 const DEFAULT_WORKER_DEADLINE_MS = 50;
+// A worker that has not started by then counts as one that cannot start.
+const WORKER_START_MS = 5000;
 
 type AnchorKind = "^" | "$" | "b" | "B";
 
@@ -1334,6 +1336,7 @@ export function runEditorRegexAsync(
   }
 
   let settled = false;
+  let started = false;
   let worker: Worker | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -1370,7 +1373,9 @@ export function runEditorRegexAsync(
   worker.onmessage = (event: MessageEvent<Partial<EditorSearchResult> & { started?: true }>) => {
     const data = event.data;
     if (data?.started) {
-      if (settled || timer !== null) return;
+      if (settled || started) return;
+      started = true;
+      if (timer !== null) clearTimeout(timer);
       timer = setTimeout(() => {
         finish({ matches: [], incomplete: true });
       }, deadlineMs);
@@ -1383,6 +1388,10 @@ export function runEditorRegexAsync(
   worker.onerror = () => {
     finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
   };
+
+  timer = setTimeout(() => {
+    finish(fallbackBoundedRegex(source, query, !matchCase, wholeWord, maxSteps, deadlineMs, maxMatches));
+  }, WORKER_START_MS);
 
   try {
     worker.postMessage({ source, effective, flags, maxMatches, maxSteps, deadlineMs });
