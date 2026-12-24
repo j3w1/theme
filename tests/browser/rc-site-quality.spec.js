@@ -151,6 +151,15 @@ test("states: a component that opens on a press is found after pressing an examp
   expect((await act(page, opener(""), "states", "j3dialog")).faults.join()).toMatch(/showed j3dialog/);
 });
 
+test("overflow: a graph is measured after its map has been fitted, and one that stays cut off still fails", verification({
+  component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["overflow"], note: "J3Graph-shaped plane that moves 500 ms after the page opened.",
+}), async ({ page }) => {
+  const late = (to) => page_(`<div style="width:300px;height:80px;overflow:hidden;border:1px solid #741b18"><div class="j3-graph-plane" style="transform:translate(0px, 0px) scale(1)"><span style="position:absolute;left:260px;white-space:nowrap">Late card</span></div></div>
+    <script>setTimeout(()=>{document.querySelector(".j3-graph-plane").style.transform="translate(${to}px, 0px) scale(1)"},500)</script>`);
+  expect((await core(page, late(-200), "overflow")).faults).toEqual([]);
+  expect((await core(page, late(20), "overflow")).faults.join()).toMatch(/overflows framed/);
+});
+
 test("copy: one press must be announced exactly once by a focusable button", verification({
   component: "rc-site-quality", category: "structure", states: ["pass", "fail"], variants: ["copy"], note: "J3CopyButton-shaped live region.",
 }), async ({ page }) => {

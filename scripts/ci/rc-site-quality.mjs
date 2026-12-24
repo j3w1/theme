@@ -186,6 +186,13 @@ const COMPARED_FAULTS = Object.freeze(["white-mass", "body-colour", "prose", "ov
 export const OPENS_ON_PRESS = Object.freeze(["j3commandpalette", "j3routeprogress", "j3dialog", "j3confirmdialog", "j3drawer", "j3shortcutsdialog", "j3lightbox"]);
 
 export async function runCoreSuiteProbes(page, route, applicableChecks, { themeVersion, paletteHexes, remaining }) {
+  // A graph draws its cards at their given places first and fits the map a step later. One that needs no fit keeps this
+  // first transform, so the wait has a limit.
+  await withDeadline(
+    page.waitForFunction(() => [...document.querySelectorAll(".j3-graph-plane")].every((el) => el.style.transform !== "translate(0px, 0px) scale(1)"), null, { timeout: 3000, polling: 50 }).catch(() => {}),
+    remaining(),
+    `graph-fit(${route.id})`,
+  );
   const checkList = applicableChecks.map((c) => c.id);
   return withDeadline(
     page.evaluate(({ routeId, checks, expectedVersion, approvedHexes, bodyInks, headingInk, linkInk, opensOnPress }) => {
