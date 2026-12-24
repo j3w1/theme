@@ -57,8 +57,7 @@
         "description": "Emits the image or zoom request."
       },
       "error": {
-        "payload": [],
-        "description": "Emits the error returned by the operation."
+        "payload": []
       }
     },
     "methods": {},

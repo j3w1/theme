@@ -1296,3 +1296,8 @@ it("resets every density hook it sets for a popover or dialog opened from the ro
   expect(set).toHaveLength(17);
   expect(reset).toEqual(set);
 });
+
+it("reads the frame width hook with the shipped 1 px frame as its fallback (#375)", () => {
+  const bar = readUiStyles().match(/\n  \.j3-app-bar \{([^}]*)\}/)?.[1] ?? "";
+  expect(bar).toContain("border-width: var(--j3-app-bar-border-width, var(--v5-size-hair));");
+});

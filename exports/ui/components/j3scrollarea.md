@@ -62,8 +62,8 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `horizontal` | `boolean` | No | `false` | Scroll along the horizontal axis. |
 | `both` | `boolean` | No | `false` | Allow scrolling on both axes. |
-| `restore` | `boolean` | No | `true` | On by default. the position is kept in the history entry, so Back, Forward and reload return it. No web storage. Set :restore="false" to opt out. |
-| `scrollKey` | `string` | No | — | Names the area in scroll memory when its label is not unique on the page. |
+| `restore` | `boolean` | No | `true` | — |
+| `scrollKey` | `string` | No | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
