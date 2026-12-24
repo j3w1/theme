@@ -22,6 +22,7 @@ const selected = ref("default");
   <J3List
     :items="profiles"
     sortable
+    style="max-width: 340px"
     @update:items="(next) => { profiles = next as ProfileItem[]; }"
   >
     <template #item="{ item }">

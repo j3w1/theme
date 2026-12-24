@@ -11,25 +11,24 @@ Choose one option from a named list.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Select, type J3SelectOption } from "@j3w1/ui";
+import { J3Select } from "@j3w1/ui";
 
-const supplier = ref(1);
-const open = ref(false);
-const options: J3SelectOption<number>[] = [
-  { label: "Lin", value: 1 },
-  { label: "Chen", value: 2, disabled: true },
-  { label: "Yu", value: 3 },
-];
+const workspace = ref("1: terminal");
 </script>
 
 <template>
-  <J3Select v-model="supplier" v-model:open="open" label="Supplier" :options="options" searchable />
+  <!-- Without a visible label, aria-label names the control. It replaces the whole name, so it holds the choice too. -->
+  <J3Select v-model="workspace" :aria-label="`Workspace ${workspace}`" :options="['1: terminal', '2: editor', '3: browser']" searchable />
 </template>
 ```
 
 ## Usage
 
-Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape. Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.
+Down opens the list. Navigate with the arrows, commit with Enter and close without changing the selection with Escape.
+
+### Styling hooks
+
+Density hooks for a parent short of room, each with its default when unset: `--j3-select-trigger-min-width` (112px, or 0 on the ghost variant), `--j3-select-trigger-max-width` (100%), `--j3-select-content-gap` (v5 space-8) and `--j3-select-value-max-width` (none) narrow the trigger, and the value ends in an ellipsis. `--j3-select-label-position` (static), `--j3-select-label-clip-path` (none), `--j3-select-label-width` (auto), `--j3-select-label-height` (auto) and `--j3-select-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 1px, 1px and hidden; the trigger keeps it in its name. J3AppBar sets them as it narrows, and J3Multiselect shares them. The root carries `data-j3-labelled` while it draws its own label, so a parent can make room for it.
 
 ### Do and don't
 
@@ -138,7 +137,3 @@ Import from `@j3w1/ui`.
 - [J3InlineEdit](https://j3w1.github.io/theme/components/j3inlineedit/)
 - [J3Checkbox](https://j3w1.github.io/theme/components/j3checkbox/)
 - [J3RadioGroup](https://j3w1.github.io/theme/components/j3radiogroup/)
-
-## Change note
-
-Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.

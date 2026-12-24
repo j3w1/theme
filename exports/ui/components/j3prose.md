@@ -12,20 +12,32 @@ Render reading text in the j3w1 document style: guides, notes, changelogs and Ma
 <script setup lang="ts">
 import { J3Prose } from "@j3w1/ui";
 
-const notes = `## Packing notes
-
-Every carton gets **one label** and *one mark*. Read [the label guide](#usage) or the [1688 seller page](https://www.1688.com/).
-
-- Print at \`40 × 20 mm\`
-- Check the code band
-
-> [!warning] Before you print
-> Load the 40 mm roll.`;
+const notes = [
+  "## Packing notes",
+  "",
+  "Every carton gets **one label** and *one mark*. Read [the label guide](#main) or the [1688 seller page](https://www.1688.com/).",
+  "",
+  "- Print at `40 × 20 mm`",
+  "- Check the code band",
+  "",
+  "> Labels print 1:1; never scale them.",
+  "",
+  "```shell",
+  "pnpm add @j3w1/ui",
+  "```",
+  "",
+  "| Size | Use |",
+  "| --- | --- |",
+  "| 40 × 20 | Product |",
+  "| 100 × 70 | Carton |",
+  "",
+  "> [!warning] Before you print",
+  "> Load the 40 mm roll.",
+].join("\n");
 </script>
 
 <template>
   <J3Prose :markdown="notes" />
-  <J3Prose compact as="section"><p>Review the latest draft before sending it to your supplier.</p></J3Prose>
 </template>
 ```
 
@@ -73,7 +85,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `markdown` | `string` | No | — | — |
+| `markdown` | `string` | No | — | Markdown text to render. Left unset, the default slot is shown. |
 | `copyable` | `boolean` | No | `true` | Set false to disable copying inline values. |
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `as` | `"article" \| "section" \| "div" \| "aside" \| "main"` | No | `"article"` | HTML element used for the outer container. |

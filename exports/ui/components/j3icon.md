@@ -10,16 +10,16 @@ Use a familiar symbol at a consistent optical size.
 
 ```vue
 <script setup lang="ts">
-import { J3Icon } from "@j3w1/ui";
+import { J3Cluster, J3Icon, J3Text } from "@j3w1/ui";
+
+const names = ["incoming", "outgoing", "credit", "refund", "transfer"];
 </script>
 
 <template>
-  <!-- J3Icon draws in currentColor; the element that holds it supplies the role. -->
-  <p style="color: var(--color-v5-icon)"><J3Icon name="incoming" /> Incoming</p>
-  <p style="color: var(--color-v5-muted)"><J3Icon name="outgoing" /> Outgoing</p>
-  <p style="color: var(--color-v5-active)"><J3Icon name="transfer" :size="18" /> Transfer</p>
-  <p style="color: var(--color-v5-heading)"><J3Icon name="exchange" brand /> Exchange</p>
-  <p><J3Icon name="j3w1" :size="24" /> j3w1</p>
+  <!-- J3Icon draws in currentColor, so it takes the text colour of the element that holds it. -->
+  <J3Cluster>
+    <J3Cluster v-for="name in names" :key="name"><J3Icon :name="name" :size="18" /><J3Text :text="name" /></J3Cluster>
+  </J3Cluster>
 </template>
 ```
 
@@ -65,7 +65,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `name` | `string` | Yes | — | Movement symbols include incoming, outgoing, credit, refund and transfer. |
 | `size` | `number` | No | — | Size variant or display dimension. |
-| `brand` | `boolean` | No | `false` | — |
+| `brand` | `boolean` | No | `false` | Draw a brand mark in its own colours. Without it, most marks take the text colour. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens

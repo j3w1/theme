@@ -10,18 +10,12 @@ Frame a complete view with a single primary title.
 
 ```vue
 <script setup lang="ts">
-import { J3Button, J3Page, J3Status } from "@j3w1/ui";
+import { J3Page, J3Status } from "@j3w1/ui";
 </script>
 
 <template>
   <J3Page title="Batch review" description="5 orders awaiting sign-off">
-    <template #actions>
-      <J3Button>Export</J3Button>
-    </template>
     <J3Status state="review" label="Review in progress" />
-    <template #footer>
-      <J3Button variant="primary">Sign off</J3Button>
-    </template>
   </J3Page>
 </template>
 ```
@@ -68,7 +62,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Heading for the content. |
 | `description` | `string` | No | — | Explanation below the heading. |
 | `count` | `string \| number` | No | — | Number of associated items. |
-| `compact` | `boolean` | No | `false` | — |
+| `compact` | `boolean` | No | `false` | Add the class j3-page--compact for your own styles. The page looks the same without them. |
 | `height` | `number \| string` | No | — | Height of the visible area in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

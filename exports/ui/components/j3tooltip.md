@@ -10,25 +10,15 @@ Provide an extra hint for a control whose name already makes sense.
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
 import { J3Button, J3Tooltip } from "@j3w1/ui";
 
-const copied = ref(false);
-function copy() {
-  copied.value = true;
-  setTimeout(() => (copied.value = false), 1500);
-}
+// The refresh icon is in the full icon set, which draws in an app that installs the kit: app.use(J3w1UI).
 </script>
 
 <template>
-  <p>
-    <J3Tooltip text="Reload keeps the current layout" shortcut="R">
-      <J3Button>Reload</J3Button>
-    </J3Tooltip>
-    <J3Tooltip :text="copied ? 'Copied' : 'Copy the SHA-256 digest'" :open="copied">
-      <J3Button @click="copy">Copy digest</J3Button>
-    </J3Tooltip>
-  </p>
+  <J3Tooltip text="Reload keeps the current layout (R)">
+    <J3Button icon="refresh">Reload</J3Button>
+  </J3Tooltip>
 </template>
 ```
 
@@ -74,13 +64,13 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `text` | `string` | No | — | Text to display. |
-| `shortcut` | `string` | No | — | — |
-| `open` | `boolean` | No | `false` | — |
+| `shortcut` | `string` | No | — | Key that triggers the control. It shows as a key cap after the text. |
+| `open` | `boolean` | No | `false` | Keep the tooltip shown, for example to change its text to Copied. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | The control that the tooltip describes. |
 
 ## Tokens
 

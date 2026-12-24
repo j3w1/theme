@@ -13,22 +13,16 @@ Apply a binary setting as soon as it changes.
 import { ref } from "vue";
 import { J3Cluster, J3Switch } from "@j3w1/ui";
 
-// Settings that persist at once: the switch is busy until the save answers, and ignores presses meanwhile.
-const strict = ref(true);
-const verbose = ref(false);
-const saving = ref(false);
-async function save(value: boolean): Promise<void> {
-  saving.value = true;
-  await new Promise(done => setTimeout(done, 600));
-  verbose.value = value;
-  saving.value = false;
-}
+const wrap = ref(false);
+const autoSave = ref(true);
 </script>
 
 <template>
-  <J3Cluster>
-    <J3Switch v-model="strict" label="Strict dark-only check" />
-    <J3Switch :model-value="verbose" :loading="saving" label="Verbose token log" @update:model-value="save" />
+  <J3Cluster :gap="16">
+    <J3Switch v-model="wrap" label="Wrap long lines" />
+    <J3Switch v-model="autoSave" label="Auto-save" />
+    <!-- loading: a saved setting still on its way. The switch ignores presses until it is done. -->
+    <J3Switch :model-value="true" loading label="Syncing" />
     <J3Switch :model-value="true" disabled label="Locked" />
   </J3Cluster>
 </template>
@@ -36,7 +30,11 @@ async function save(value: boolean): Promise<void> {
 
 ## Usage
 
-Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it. Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.
+Keep the name stable and let the checked state communicate whether the setting is on. Space toggles it.
+
+### Styling hooks
+
+Density hooks for a parent short of room, each with its default when unset: `--j3-switch-min-width` (0) and `--j3-switch-justify-content` (start) size and centre the switch. `--j3-switch-label-position` (static), `--j3-switch-label-clip-path` (none), `--j3-switch-label-width` (auto), `--j3-switch-label-height` (auto) and `--j3-switch-label-overflow` (visible) hide the label from sight when set together to absolute, inset(50%), 0, 1px and hidden; it still names the switch. J3AppBar sets them at its dense step.
 
 ### Do and don't
 

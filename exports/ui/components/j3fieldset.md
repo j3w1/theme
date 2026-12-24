@@ -11,22 +11,18 @@ Group related inputs under one shared legend.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Field, J3Fieldset } from "@j3w1/ui";
+import { J3Checkbox, J3Fieldset, J3TextField } from "@j3w1/ui";
 
-const locked = ref(false);
 const tag = ref("v5.0.0");
+const verified = ref(false);
 </script>
 
 <template>
-  <!-- Disabling the fieldset disables every control inside and tells each J3Field. -->
-  <J3Fieldset legend="Release target" :disabled="locked">
-    <J3Field label="Tag" hint="Pushed with the release.">
-      <template #default="{ id, describedBy, disabled }">
-        <input :id="id" v-model="tag" :aria-describedby="describedBy" :disabled="disabled" />
-      </template>
-    </J3Field>
+  <!-- Setting disabled on the fieldset disables every control inside it. -->
+  <J3Fieldset legend="Release target">
+    <J3TextField v-model="tag" label="Tag" />
+    <J3Checkbox v-model="verified" label="Verified" />
   </J3Fieldset>
-  <J3Button @click="locked = !locked">{{ locked ? "Unlock" : "Lock" }} the release</J3Button>
 </template>
 ```
 
@@ -71,7 +67,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `legend` | `string` | Yes | — | — |
+| `legend` | `string` | Yes | — | Text that names the group of fields. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

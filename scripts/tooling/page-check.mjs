@@ -25,7 +25,16 @@ const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const V138_PAGE = "/__parity/v138/index.html";
 const V138_FONTS = "/__parity/v138/dist/theme-5.0.0-v1.38/fonts/";
 const KIT_FONTS = "/__parity/fonts/";
-const MAX_FULL_PAGE_CSS_HEIGHT = 16_000;
+// A page in its own scroller is captured one screen at a time, so only memory limits it: v1.38's Components overview is
+// 23,237 px high at 412. A scrolling document is one browser screenshot, which stops near 16,384 px.
+const MAX_FULL_PAGE_CSS_HEIGHT = 32_000;
+const MAX_DOCUMENT_CSS_HEIGHT = 16_000;
+
+/* The components that have no packages/ui/tests/parity/<id>.mjs. A new component needs the file, not a line here. */
+export const NO_PARITY_FILE = Object.freeze([
+  "j3cluster", "j3grid", "j3icon", "j3kbd", "j3match", "j3popover", "j3provider", "j3scrollarea", "j3stack", "j3status",
+  "j3tooltip", "j3virtuallist",
+]);
 
 const PROPERTIES = [
   "padding-top", "padding-right", "padding-bottom", "padding-left",
@@ -533,13 +542,52 @@ async function settle(page, remaining, withDeadline) {
   );
 }
 
+/**
+ * Wait until a page's height has stayed the same for a whole second. v1.38's Vue page loads a sample 650 ms after it
+ * opens and then gets shorter, which left the capture heading for a scroll position that no longer existed. A page
+ * that still changes after five seconds is captured but reported as not covered.
+ */
+export async function waitForSteadyHeight(readHeight, { quietMs = 1000, limitMs = 5000, stepMs = 100, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {}) {
+  let height = await readHeight();
+  let quiet = 0;
+  for (let waited = 0; waited < limitMs && quiet < quietMs; waited += stepMs) {
+    await sleep(stepMs);
+    const next = await readHeight();
+    quiet = next === height ? quiet + stepMs : 0;
+    height = next;
+  }
+  return { height, steady: quiet >= quietMs };
+}
+
+const steadyPage = (page, rootSelector, remaining, withDeadline) =>
+  waitForSteadyHeight(() =>
+    withDeadline(
+      page.evaluate((selector) => {
+        const heights = [];
+        for (let node = document.querySelector(selector); node; node = node.parentElement) heights.push(node.scrollHeight);
+        return heights.join();
+      }, rootSelector),
+      remaining(),
+      "read-page-height",
+    ),
+  );
+
+/* A capture of a page that never settled may miss rows, so it does not count as covered. */
+export function requireSteady(capture, { steady }) {
+  if (capture && !steady) {
+    capture.belowFoldCovered = false;
+    capture.coverageError ??= "The page height still changed after five seconds";
+  }
+  return capture;
+}
+
 async function prepare(page, scale, remaining, withDeadline) {
   const faces = await withDeadline(
     page.evaluate(async (textScale) => {
       const loaded = await document.fonts.load('400 16px "Hack Nerd Font"');
       await document.fonts.ready;
       if (loaded.length !== 1 || loaded[0].status !== "loaded") {
-        throw new Error("Hack Nerd Font did not load from fonts.css");
+        throw new Error(`Hack Nerd Font 400 must load from exactly one face, found ${loaded.length} (${loaded.map((f) => f.status).join(", ")})`);
       }
       const failed = [...document.fonts].filter((face) => face.status === "error");
       if (failed.length) throw new Error(`Font faces failed: ${failed.map((f) => f.family).join(", ")}`);
@@ -654,7 +702,8 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
         for (const heading of root.querySelectorAll(headingSelector)) {
           if (seenNodes.has(heading)) continue;
           seenNodes.add(heading);
-          if (!isVisibleHeading(heading)) continue;
+          // A heading inside a gallery sample belongs to the component, not to the page.
+          if (heading.closest(".spec-live, .docs-gallery-live") || !isVisibleHeading(heading)) continue;
 
           const explicitHeadingId = heading.id && !/^section-\d+$/.test(heading.id) ? heading.id : "";
           const parent = heading.parentElement;
@@ -664,13 +713,15 @@ async function measurePageLandmarks(page, rootSelector, families, remaining, wit
           const explicitParentId =
             parentIsSection && parent.id && !/^section-\d+$/.test(parent.id) ? parent.id : "";
           const textSlug = slugify(heading.textContent);
-          const baseKey =
+          // v1.38 writes a component's name into some ids (sample-J3Page); the site's ids are lower case.
+          const baseKey = (
             explicitHeadingId ||
             explicitParentId ||
             textSlug ||
             heading.id ||
             (parentIsSection ? parent.id : "") ||
-            `section-${idx}`;
+            `section-${idx}`
+          ).toLowerCase();
 
           let stableKey = baseKey;
           if (usedKeys.has(stableKey)) {
@@ -797,9 +848,9 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
   }
 
   // Document-level scrolling: Playwright's fullPage screenshot captures exact full content;
-  // if truncated above MAX_FULL_PAGE_CSS_HEIGHT, report coverage failure cleanly (a2.3).
+  // if truncated above MAX_DOCUMENT_CSS_HEIGHT, report coverage failure cleanly (a2.3).
   if (scrollInfo.isDocument) {
-    if (scrollInfo.truncated) {
+    if (scrollInfo.scrollHeight > MAX_DOCUMENT_CSS_HEIGHT) {
       const png = await withDeadline(
         page.screenshot({ animations: "disabled", caret: "hide", scale: "device" }),
         remaining(),
@@ -810,7 +861,7 @@ export async function captureFullScrollablePng(page, { rootSelector, dpr, remain
         fullHeight: scrollInfo.scrollHeight,
         tilesCaptured: 1,
         belowFoldCovered: false,
-        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_FULL_PAGE_CSS_HEIGHT}px`,
+        coverageError: `Document scrollHeight ${scrollInfo.scrollHeight}px exceeds capture limit ${MAX_DOCUMENT_CSS_HEIGHT}px`,
         truncated: true,
         scrollLayerRect: null,
       };
@@ -1323,11 +1374,20 @@ export function diffImages(v138Png, sitePng, { PNG, scrollLayerRegion = null }) 
   };
 }
 
+/** The first v1.38 value a fixture needs and did not get. An enabled control has no `disabled` attribute, so null is its value. */
+export function missingCopyInput(copySpec, copy) {
+  for (const [name, { attribute, text }] of Object.entries(copySpec ?? {})) {
+    if ((copy[name] ?? null) !== null || (!text && attribute === "disabled")) continue;
+    return `kit.copy.${name} produced null (${text ? "textContent" : `attribute ${attribute}`})`;
+  }
+  return null;
+}
+
 /**
  * Extract and strictly validate kit.copy and kit.width values from a loaded v1.38 page (a2.6).
  */
 async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline) {
-  return withDeadline(
+  const extracted = await withDeadline(
     page.evaluate(
       ({ selector, parts, copySpec, wantWidth, hash }) => {
         const root = document.querySelector(selector);
@@ -1360,14 +1420,6 @@ async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining,
             };
           }
           const val = (text ? node.textContent : node.getAttribute(attribute)) ?? null;
-          if (val === null) {
-            return {
-              ok: false,
-              error: `kit.copy.${name} produced null (${text ? "textContent" : `attribute ${attribute}`}) on #${hash}`,
-              copy: {},
-              containerWidth: null,
-            };
-          }
           copy[name] = val;
         }
         let containerWidth = null;
@@ -1411,6 +1463,8 @@ async function extractV138InputsFromPage(page, extractSpec, v138Hash, remaining,
     remaining(),
     "v138-extract-inputs",
   );
+  const missing = extracted.ok ? missingCopyInput(extractSpec.copySpec, extracted.copy) : null;
+  return missing ? { ...extracted, ok: false, error: `${missing} on #${v138Hash}` } : extracted;
 }
 
 /**
@@ -1551,6 +1605,7 @@ async function captureV138Page(
       extractedInputs = await extractV138InputsFromPage(page, extractSpec, v138Hash, remaining, withDeadline);
     }
 
+    const steadiness = await steadyPage(page, `main[data-page="${v138Hash}"]`, remaining, withDeadline);
     const measured = await measurePageLandmarks(page, `main[data-page="${v138Hash}"]`, fonts.families, remaining, withDeadline);
     const full = await captureFullScrollablePng(page, {
       rootSelector: `main[data-page="${v138Hash}"]`,
@@ -1560,6 +1615,7 @@ async function captureV138Page(
       stitchVerticalPngs,
       PNG,
     });
+    requireSteady(full, steadiness);
     requestsClean("v1.38");
     return { ...measured, ...full, extractedInputs, blocked, fonts: [...served].sort() };
   } finally {
@@ -1605,10 +1661,11 @@ async function captureSitePage(
     await withDeadline(
       ctx.route("**/*", (route) => {
         const url = new URL(route.request().url());
-        if (url.origin === origin && url.pathname.startsWith(KIT_FONTS)) {
-          return serveFont(fonts, route, url.pathname.slice(KIT_FONTS.length), served, blocked);
+        // The site ships its own fonts, so nothing is added here: a page without them must fail.
+        if (url.origin === origin) {
+          if (url.pathname.endsWith(".woff2")) served.add(url.pathname.split("/").at(-1));
+          return route.continue();
         }
-        if (url.origin === origin) return route.continue();
         if (!url.href.startsWith("data:")) blocked.push(url.href);
         return route.abort();
       }),
@@ -1621,7 +1678,6 @@ async function captureSitePage(
     if (!response || response.status() >= 400) {
       throw new Error(`Site route ${fullPath} returned HTTP ${response ? response.status() : "no response"}`);
     }
-    await withDeadline(page.addStyleTag({ url: `${KIT_FONTS}fonts.css` }), remaining(), "site-fonts-css");
     await withDeadline(page.addStyleTag({ content: KIT_MOTION_CSS_INLINE }), remaining(), "site-motion-css");
     await withDeadline(
       assertVisualEnvironment(page, { ...visualOptions, deviceScaleFactor: profile.dpr }),
@@ -1647,6 +1703,7 @@ async function captureSitePage(
       "detect-chrome",
     );
 
+    const steadiness = await steadyPage(page, "main, #main", remaining, withDeadline);
     const measured = await measurePageLandmarks(page, "main, #main", fonts.families, remaining, withDeadline);
     const full = needFullPng
       ? await captureFullScrollablePng(page, {
@@ -1666,6 +1723,7 @@ async function captureSitePage(
           truncated: false,
           scrollLayerRect: null,
         };
+    if (needFullPng) requireSteady(full, steadiness);
 
     // A61 leak specimen: resolve EXACTLY ONE visible state-specific specimen inside <main>,
     // scroll into view before driving, and measure THAT EXACT element (a2.5).
@@ -1878,6 +1936,8 @@ export async function run(argv) {
     parsePageCheckArgs,
     runCleanupAll,
     stitchVerticalPngs,
+    takeOffFrame,
+    validateFrameList,
     validatePageAllowList,
     withDeadline,
   } = pageCheckMod;
@@ -2040,7 +2100,17 @@ export async function run(argv) {
 
   const runPageCompare = options.mode === "page" || options.mode === "both";
   const componentId = options.component ?? (routeEntry.kind === "component" ? routeEntry.id : null);
-  const runLeakCheck = options.mode === "leak" || (options.mode === "both" && Boolean(componentId));
+  // These components have no parity description, so nothing to compare their values with: the page is still compared,
+  // and the leak check is reported as not run. Asking for the leak check itself, or for a component by name, still
+  // refuses, and so does any other component whose file is missing.
+  const leakNotRun =
+    options.mode === "both" &&
+    Boolean(componentId) &&
+    !options.component &&
+    NO_PARITY_FILE.includes(componentId)
+      ? `packages/ui/tests/parity/${componentId}.mjs does not exist`
+      : null;
+  const runLeakCheck = options.mode === "leak" || (options.mode === "both" && Boolean(componentId) && !leakNotRun);
 
   if (options.mode === "leak" && !componentId) {
     throw fileRefusal(`--mode leak on non-component route ${routeEntry.path} requires --component <j3id>`);
@@ -2150,23 +2220,30 @@ export async function run(argv) {
     }
   }
 
+  const readList = (flag, file) => {
+    const resolved = path.resolve(file);
+    const display = displayPath(resolved);
+    let text;
+    try {
+      text = readFileSync(resolved, "utf8");
+    } catch (error) {
+      throw fileRefusal(`Cannot read ${flag} ${display}: ${error.message}`, display, 1);
+    }
+    try {
+      return { list: JSON.parse(text), file: display };
+    } catch (error) {
+      throw fileRefusal(`Cannot parse ${flag} ${display}: ${error.message}`, display, jsonErrorLine(text, error));
+    }
+  };
   let allowEntries = [];
   if (options.allow) {
-    const resolvedAllow = path.resolve(options.allow);
-    const allowDisplay = displayPath(resolvedAllow);
-    let allowText;
-    try {
-      allowText = readFileSync(resolvedAllow, "utf8");
-    } catch (error) {
-      throw fileRefusal(`Cannot read --allow ${allowDisplay}: ${error.message}`, allowDisplay, 1);
-    }
-    let allowRaw;
-    try {
-      allowRaw = JSON.parse(allowText);
-    } catch (error) {
-      throw fileRefusal(`Cannot parse --allow ${allowDisplay}: ${error.message}`, allowDisplay, jsonErrorLine(allowText, error));
-    }
-    allowEntries = validatePageAllowList(allowRaw, { file: allowDisplay }).entries;
+    const { list, file } = readList("--allow", options.allow);
+    allowEntries = validatePageAllowList(list, { file }).entries;
+  }
+  let frameEntries = [];
+  if (options.frame) {
+    const { list, file } = readList("--frame", options.frame);
+    frameEntries = validateFrameList(list, { file });
   }
 
   const previous = options.previous ? loadPreviousPageSummary(options.previous) : null;
@@ -2358,7 +2435,9 @@ export async function run(argv) {
           // A55.1 localization: only enable scrollLayer when explicitly requested AND
           // both sides have a qualifying scroll layer AND zero changed pixels lie outside it (a2.2).
           const scrollLayerRegion = intersectRects(v138Cap.scrollLayerRect, siteCap.scrollLayerRect);
-          const diff = diffImages(v138Cap.png, siteCap.png, {
+          const rest = takeOffFrame(v138Cap.png, siteCap.png, frameEntries, profile);
+          if (rest.checks.length) capture.frame = rest.checks;
+          const diff = diffImages(rest.v138, rest.site, {
             PNG,
             scrollLayerRegion,
           });
@@ -2377,8 +2456,8 @@ export async function run(argv) {
             maxChannelDelta: diff.maxChannelDelta,
             v138Size: diff.v138Size,
             kitSize: diff.kitSize,
-            v138Sha256: sha(v138Cap.png),
-            kitSha256: sha(siteCap.png),
+            v138Sha256: rest.v138Sha256,
+            kitSha256: rest.kitSha256,
             changedInsideScrollLayer: diff.changedInsideScrollLayer,
             changedOutsideScrollLayer: diff.changedOutsideScrollLayer,
           };
@@ -2681,6 +2760,7 @@ export async function run(argv) {
     captures: strippedCaptures,
     pageCompare: pageCompare ? { ...pageCompare, captures: strippedCaptures } : null,
     leakCheck: leakCheckResult,
+    ...(leakNotRun ? { leakNotRun } : {}),
     diagnostics,
   };
 

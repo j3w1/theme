@@ -25,6 +25,7 @@
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Block the Next and Finish button. Back still works.",
         "default": false
       },
       "busy": {
@@ -36,16 +37,19 @@
       "backLabel": {
         "type": "string",
         "required": false,
+        "description": "Text of the Back button.",
         "default": "Back"
       },
       "nextLabel": {
         "type": "string",
         "required": false,
+        "description": "Text of the Next button.",
         "default": "Next"
       },
       "finishLabel": {
         "type": "string",
         "required": false,
+        "description": "Text of the forward button on the last step.",
         "default": "Finish"
       },
       "selectable": {

@@ -1,4 +1,5 @@
-/* J3Pager: previous/next reading-order navigation links (v1.38 docs-kit). */
+/* J3Pager: previous/next reading-order navigation links (v1.38 docs-kit). The label takes the line height of the text
+   around it, as in v1.38: 1.6 in an article, 18 px in a page footer. */
 @layer j3.components {
   .j3-pager {
     display: grid;
@@ -7,7 +8,6 @@
     min-width: 0;
     max-width: 100%;
     font-family: var(--v5-type-mono);
-    line-height: var(--v5-type-leading-reading);
   }
 
   .j3-pager .j3-pager-link {
@@ -18,7 +18,6 @@
     border-radius: 0;
     color: var(--color-v5-text);
     font-size: var(--v5-type-font-panel);
-    line-height: var(--v5-type-leading-reading);
     text-decoration: none;
     min-width: 0;
     overflow-wrap: anywhere;

@@ -6,6 +6,7 @@ import { parse as parseYaml } from "yaml";
 import { parseCliArgs, scanRelease } from "../scripts/ci/release-dry-run.mjs";
 import { checkBuilt, checkSources, loadRetired, MAX_PACKAGE_BYTES, publishedName, retiredIn, scanArea, validateRetired } from "../scripts/lib/release-scan.mjs";
 import { withScratch } from "./helpers/scratch.mjs";
+import { defaultTokens } from "./helpers/tokens.mjs";
 
 const list = {
   colours: { "#0c0909": "old canvas", "#ff7a66": "old coral" },
@@ -26,6 +27,29 @@ test("the committed list is valid and every retired colour is found in its own s
   assert.deepEqual(validateRetired(real), []);
   assert.equal(Object.keys(real.colours).length, 40);
   for (const c of Object.keys(real.colours)) assert.deepEqual([...retiredIn("a.css", Buffer.from(`a{color:${c}}`), real)], [c]);
+});
+
+test("the committed list finds the 4.x names and none of the names 5.0 ships", async () => {
+  const real = await loadRetired();
+  const names = (text) => [...retiredIn("a.css", Buffer.from(text), real)];
+  for (const name of ["--color-text-default", "--color-surface-canvas", "--color-primitive-ansi-4", "--color-interaction-focus-ring", "--space-32", "--font-size-code", "--focus-ring", "--z-dialog", "color.text.default", "color.primitive.ink.0", "font.size.code", "icon.stroke"]) {
+    assert.equal(names(`x: ${name};`).length, 1, name);
+  }
+  const live = Object.keys(await defaultTokens());
+  assert.deepEqual(names(live.join("\n")), [], "a live token path is on the list");
+  const css = (await fs.readFile("exports/tokens.css", "utf8")).match(/--[\w-]+(?=:)/g);
+  assert.ok(css.length >= 330);
+  assert.deepEqual(names(css.join("\n")), [], "a live custom property is on the list");
+});
+
+test("no committed exception has an end; two colours stay for the app themes and the decision log keeps its text", async () => {
+  const { exceptions } = await loadRetired();
+  assert.deepEqual(exceptions.filter((e) => e.until), []);
+  const kept = ["#3d0c0a", "#a3676b"]; // color.v5.message-own-app (D-093) and color.v5.peer-name-app (D-094)
+  for (const e of exceptions) {
+    if (e.file === "exports/theme.full.md") continue; // carries spec/decisions.md
+    assert.ok(e.values.every((v) => kept.includes(v)), `${e.file}: ${e.values}`);
+  }
 });
 
 test("a retired colour is found in every format the release writes", () => {
@@ -111,6 +135,29 @@ test("a built tree fails on a planted colour, name, file, stale exception or pri
   await assert.rejects(run(clean, [{ area: "package", file: "dist/index.js", values: ["#ff7a66"], reason: "test" }]), /match nothing any more[^]*dist\/index\.js #ff7a66/);
   await assert.rejects(run({ ...clean, "dist/a.js": `// ghp_${"a".repeat(24)}` }), /Private material[^]*dist\/a\.js: matches credential pattern/);
   await assert.rejects(run({}), /no files in the built package/);
+});
+
+test("the built site may hold only fonts that are byte for byte a listed one, and point only to them", async () => {
+  const font = await fs.readFile("fonts/hack-nerd-font/woff2/HackNerdFont-Regular.woff2");
+  const changed = Buffer.from(font);
+  changed[changed.length - 1] ^= 1;
+  // Built from pieces: the repository scan reads this file too.
+  const css = (url) => `${"@" + "font-face"}{font-family:"Hack Nerd Font";src:url(${url}) format("woff2")}`;
+  const run = (area, files) => withScratch("j3w1-release-scan-", async (root) => {
+    await put(root, files);
+    return checkBuilt(area, root, list);
+  });
+  const name = "assets/HackNerdFont-Regular.BfghRi27.woff2";
+  const own = "/theme/assets/HackNerdFont-Regular.BfghRi27.woff2";
+  assert.deepEqual(await run("site", { [name]: font, "assets/style.CE6FF04B.css": css(own) }), { scanned: 2 });
+  assert.deepEqual(await run("site", { [name]: font, "assets/style.CE6FF04B.css": css("./HackNerdFont-Regular.BfghRi27.woff2") }), { scanned: 2 });
+  await assert.rejects(run("site", { [name]: changed }), /font binary by extension/);
+  await assert.rejects(run("site", { "assets/readme.txt": changed }), /font binary by magic bytes/);
+  for (const url of ["/theme/assets/Other.woff2", "/other/assets/HackNerdFont-Regular.BfghRi27.woff2", `/\t/example.com${own}`, "https://example.com/assets/HackNerdFont-Regular.BfghRi27.woff2", `//example.com${own}`]) {
+    await assert.rejects(run("site", { [name]: font, "assets/style.CE6FF04B.css": css(url) }), /font-face src/, url);
+  }
+  await assert.rejects(run("site", { [name]: changed, "assets/style.CE6FF04B.css": css(own) }), /font-face src/);
+  await assert.rejects(run("package", { "dist/HackNerdFont-Regular.woff2": font }), /font binary by extension/);
 });
 
 test("exports and ports are reported on a normal run and fail a release, as does an exception with an end", async () => {

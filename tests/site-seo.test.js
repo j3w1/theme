@@ -1184,7 +1184,7 @@ test("the j3w1 mark is every icon of the built site, and each page links the fil
     "icon-512.png": "512x512",
     "apple-touch-icon.png": "180x180",
   };
-  for (const page of ["index.html", "components/j3badge/index.html"]) {
+  for (const page of ["index.html", "components/j3badge/index.html", "404.html"]) {
     assert.deepEqual(Object.fromEntries(await linked(page)), Object.fromEntries(Object.entries(files).map(([name, sizes]) => [`/theme/${name}`, sizes])), page);
   }
 
@@ -1205,6 +1205,11 @@ test("the j3w1 mark is every icon of the built site, and each page links the fil
   const read = (name) => fs.readFile(path.join(distDir, name));
   for (const size of [32, 192, 512]) check(await read(`icon-${size}.png`), size, false);
   check(await read("apple-touch-icon.png"), 180, true);
+  const large = PNG.sync.read(await read("icon-512.png"));
+  const pixel = (x, y) => [...large.data.subarray((y * 512 + x) * 4, (y * 512 + x) * 4 + 4)];
+  assert.deepEqual(pixel(154, 31), [0xe5, 0x39, 0x35, 255], "the j's dot is red");
+  assert.equal(pixel(180, 30)[3], 0, "the j's dot is hollow");
+  assert.deepEqual(pixel(449, 419), [0x98, 0x04, 0x0e, 255], "the letters are dark red");
   const ico = await read("favicon.ico");
   assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)], [0, 1, 7]);
   [16, 24, 32, 48, 64, 128, 256].forEach((size, i) => {

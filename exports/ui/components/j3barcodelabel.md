@@ -10,26 +10,17 @@ Print a product barcode or carton mark with the carton label layout.
 
 ```vue
 <script setup lang="ts">
-import { J3BarcodeLabel, J3Cluster } from "@j3w1/ui";
+import { J3BarcodeLabel } from "@j3w1/ui";
 </script>
 
 <template>
-  <J3Cluster :gap="16" align="start">
-    <J3BarcodeLabel
-      kind="barcode"
-      code="NP00012345A"
-      name="Taza de cerámica roja 350 ml"
-      category="陶瓷杯"
-      language="zh"
-    />
-    <J3BarcodeLabel
-      kind="mark"
-      code="NP00012345"
-      name="Taza de cerámica roja 350 ml"
-      category="陶瓷杯"
-      language="es"
-    />
-  </J3Cluster>
+  <J3BarcodeLabel
+    kind="barcode"
+    code="NP00012345A"
+    name="Taza de cerámica roja 350 ml"
+    category="陶瓷杯"
+    language="zh"
+  />
 </template>
 ```
 
@@ -105,6 +96,19 @@ Import from `@j3w1/ui`.
 | `toBlob` | — | `Promise<Blob \| null>` | Resolve a PNG blob at print resolution. |
 | `toSVG` | — | `string` | Return the print-ready SVG string for this label (physical size in mm). |
 
+### Print and export
+
+| Name | Contract |
+| --- | --- |
+| owns | Drawing only. The component never fetches, stores, counts prints or exports files. The parent owns the data, code history, print count and export. A src image is an ordinary image that the browser loads. |
+| print size | barcode: 40 × 20 mm. mark: 148.5 × 105 mm, A6 landscape. widthMm and heightMm override both. |
+| resolution | dpi, 300 by default. The canvas is widthMm × dpi / 25.4 px wide: 472 × 236 px for barcode and 1,754 × 1,240 px for mark. |
+| SVG output | toSVG() returns one SVG string per label, with its size in mm and its viewBox in print pixels. It draws the same bars, text and logo as the canvas. The logo is embedded, so the file needs nothing else. |
+| PNG output | toBlob() resolves a PNG at print resolution with its dpi written in the file, so print dialogs size the label correctly. It resolves null when no label is drawn, and rejects a dpi outside 1 to 1,200. |
+| @media print | The canvas prints at exactly widthMm × heightMm, without its caption. |
+| errors | Invalid input shows its message and emits it with @error. Nothing is drawn. |
+| symbology | CODE128 only. Any other value shows an error. |
+
 ## Tokens
 
 - `--color-v5-danger`
@@ -131,4 +135,4 @@ Import from `@j3w1/ui`.
 - [J3DocumentViewer](https://j3w1.github.io/theme/components/j3documentviewer/)
 - [J3ImageViewer](https://j3w1.github.io/theme/components/j3imageviewer/)
 - [J3Lightbox](https://j3w1.github.io/theme/components/j3lightbox/)
-- J3SheetViewer
+- [J3SheetViewer](https://j3w1.github.io/theme/components/j3sheetviewer/)

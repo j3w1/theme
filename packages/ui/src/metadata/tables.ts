@@ -145,7 +145,7 @@ export const tableMetadata = {
 
 export interface J3DataTableProps extends Omit<J3TableProps, "selected"> {
   /** Property holding each row's unique ID (reads `"id"` when omitted). Row windowing needs it to be set explicitly.
-   * Without an ID, a tick or an unsaved edit can land on a different row when the rows change. */
+   * A row without an ID is known by its object, so a new object is a new row, without the old tick or unsaved edit. */
   rowKey?: string;
   /** Controlled active sort state (`v-model:sort`). */
   sort?: J3TableSort;
@@ -361,6 +361,8 @@ export interface J3TableRowWindow {
 export interface J3DataTableBridge {
   rows: readonly J3TableRow[];
   rowKeys: readonly J3TableRowKey[];
+  /** Follows a row without an ID when it moves; never handed to a different row. */
+  renderKeys: readonly PropertyKey[];
   windowFor(rows: readonly J3TableRow[]): J3TableRowWindow | undefined;
 }
 
@@ -450,20 +452,6 @@ export function resolveTableMoneyKind(column: J3TableColumn, row: J3TableRow): J
   const obj = tableColumnObject(column);
   const colKind = typeof obj?.money === "string" ? obj.money : undefined;
   return (direction || moneyKind || rowKind || colKind) as J3MoneyKind | undefined;
-}
-
-/** Builds visible page numbers and ellipsis gaps matching v1.38 navigation.js:334. */
-export function paginationTokens(current: number, pages: number): Array<number | "…"> {
-  const nums = [...new Set([1, Math.max(2, current - 1), current, current + 1, pages])]
-    .filter((n) => n >= 1 && n <= pages)
-    .sort((a, b) => a - b);
-  const out: Array<number | "…"> = [];
-  for (let i = 0; i < nums.length; i += 1) {
-    const n = nums[i]!;
-    if (i > 0 && n - nums[i - 1]! > 1) out.push("…");
-    out.push(n);
-  }
-  return out;
 }
 
 export interface DataTableWindowInput {

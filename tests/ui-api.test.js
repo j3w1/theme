@@ -9,7 +9,7 @@ import { repoRoot } from "../scripts/lib/fs.mjs";
 test("UI API tables and catalogue regenerate together and report drift without writing", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "theme-ui-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
+  for (const file of ["schemas/ui-contract.mjs", "scripts/lib/ui-rules.mjs", "scripts/lib/ui-page-text.mjs", "scripts/lib/anchors.mjs", "scripts/lib/fs.mjs", "scripts/lib/ui-metadata.mjs", "packages/ui/src/metadata", "packages/ui/src/styles", "packages/ui/examples"]) {
     await cp(join(repoRoot, file), join(root, file), { recursive: true });
   }
   await symlink(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
@@ -84,6 +84,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3ImageViewer",
     "J3Lightbox",
     "J3RemoteFrame",
+    "J3SheetViewer",
     "J3TextViewer",
     // C6 components (C5/C6 coordinator).
     "J3Code", "J3DiffView", "J3Terminal",

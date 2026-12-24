@@ -11,27 +11,13 @@ Choose a 24-hour time, duration, or quiet-hours range with day chips.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Stack, J3TimePicker } from "@j3w1/ui";
+import { J3TimePicker } from "@j3w1/ui";
 
 const startTime = ref("09:30");
-const breakDuration = ref("1 h");
-const quietStart = ref("22:00");
-const quietEnd = ref("07:00");
-const quietDays = ref([1, 2, 3, 4, 5]);
 </script>
 
 <template>
-  <J3Stack :gap="16">
-    <J3TimePicker v-model="startTime" label="Start time" :minute-step="30" />
-    <J3TimePicker v-model="breakDuration" mode="duration" label="Break reminder" />
-    <J3TimePicker
-      v-model:start="quietStart"
-      v-model:end="quietEnd"
-      v-model:days="quietDays"
-      mode="range"
-      label="Quiet hours"
-    />
-  </J3Stack>
+  <J3TimePicker v-model="startTime" label="Start time" :minute-step="30" />
 </template>
 ```
 
@@ -79,12 +65,12 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `mode` | `"time" \| "duration" \| "range"` | No | `"time"` | Select the interaction or display mode. |
-| `use24h` | `boolean` | No | `true` | — |
+| `use24h` | `boolean` | No | `true` | Show times on the 24-hour clock. Set it to false for AM and PM. |
 | `minuteStep` | `number` | No | `30` | Interval between times in minutes. |
 | `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — | Selectable choices in display order. |
 | `start` | `string` | No | `"22:00"` | Parent value for start. |
 | `end` | `string` | No | `"07:00"` | Parent value for end. |
-| `days` | `readonly number[]` | No | — | — |
+| `days` | `readonly number[]` | No | — | Chosen weekdays in range mode, from 0 for Sunday to 6 for Saturday. |
 | `showDays` | `boolean` | No | `true` | Include weekday controls. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |

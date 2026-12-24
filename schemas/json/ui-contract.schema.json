@@ -357,6 +357,66 @@
           ],
           "additionalProperties": false
         },
+        "usageNote": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "paragraphs": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "title",
+            "paragraphs"
+          ],
+          "additionalProperties": false
+        },
+        "stylingHooks": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apiContract": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rows": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                ],
+                "items": false,
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "required": [
+            "title",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
         "keyboard": {
           "type": "string",
           "minLength": 1

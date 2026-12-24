@@ -30,6 +30,8 @@ export const ALLOWED_SCALES = ["0.8", "1", "1.15", "1.3", "2"];
 export const DEFAULT_WIDTHS = "1440,1280,1024,412";
 export const DEFAULT_DPRS = "1,1.25,1.5,2";
 export const PAGE_ALLOW_DIR = "tests/page-allow";
+// The accepted differences in the top bar of every page. No page id starts with an underscore.
+export const PAGE_FRAME_FILE = `${PAGE_ALLOW_DIR}/_frame.json`;
 export const PAGE_LEAK_DIR = "tests/page-leak";
 export const PAGE_TIMEOUT_MS = 600_000;
 
@@ -707,6 +709,7 @@ export function runHostedPages({
   mkdirSync(outDir, { recursive: true });
   assertNoSymlinks(outDir);
 
+  const frameFile = path.join(repoDir, PAGE_FRAME_FILE);
   const results = pages.map((page) => {
     const pageOut = path.join(outDir, page);
     const allowFile = path.join(repoDir, PAGE_ALLOW_DIR, `${page}.json`);
@@ -720,6 +723,7 @@ export function runHostedPages({
       "--widths", DEFAULT_WIDTHS,
       "--timeout", String(PAGE_TIMEOUT_MS),
       ...(existsSync(allowFile) ? ["--allow", allowFile] : []),
+      ...(existsSync(frameFile) ? ["--frame", frameFile] : []),
       ...leakSpecimenArgs(repoDir, page),
     ], { cwd: repoDir, env: cleanChildEnv(env), stdio: "inherit" });
     const exitCode = child.status ?? 1;

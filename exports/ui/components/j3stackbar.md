@@ -10,7 +10,7 @@ Compare parts against one known total in a narrow space.
 
 ```vue
 <script setup lang="ts">
-import { J3Stack, J3StackBar, type J3StackBarItem } from "@j3w1/ui";
+import { J3StackBar, type J3StackBarItem } from "@j3w1/ui";
 
 const capacity: J3StackBarItem[] = [
   { label: "Photos", value: 48 },
@@ -21,10 +21,7 @@ const capacity: J3StackBarItem[] = [
 </script>
 
 <template>
-  <J3Stack>
-    <J3StackBar label="Capacity" :items="capacity" :max="100" />
-    <J3StackBar label="Capacity" :items="[]" empty="No allocation yet" />
-  </J3Stack>
+  <J3StackBar label="Disk allocation" :items="capacity" :max="100" style="max-width: 480px" />
 </template>
 ```
 

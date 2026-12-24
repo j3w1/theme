@@ -52,8 +52,9 @@ rows (circle mark, name/code, sparkline, value over change); change pills; time-
 with area fade, end dot, crosshair and a colour split at the start price or a given baseline; a key-value stat
 list; circular quick actions; transactions grouped by day with day totals; watchlist tabs; a P&L calendar heat
 map; a budget bar and ring; a score gauge; "as of" freshness on market values; sticky bottom actions on
-phones. J3AmountField takes pasted amounts in the kit's number format; a negative one becomes 0, and anything
-else keeps the old amount and shows "Use digits like 1,234.56". A total never adds different currencies: with
+phones. J3AmountField and J3FxConverter take pasted amounts in the kit's number format, and in the format
+named by `pasteLocale`; anything else, or a text with two readings, keeps the old amount and shows an example
+of the right format. In J3AmountField a negative one becomes 0. A total never adds different currencies: with
 a mixed list it shows "—", read as "Mixed currencies", and J3Ledger shows one total per currency. Examples use
 invented data only.
 

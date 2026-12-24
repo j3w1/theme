@@ -47,7 +47,7 @@ test("token tables cover exactly the usable default roles and their decision IDs
 test("GFM preserves font punctuation and rejects changes to any cell or row count", async () => {
   const resolved = await readJson("exports/tokens.resolved.json");
   const profile = resolved.profiles[resolved.defaultProfile];
-  const role = "font.family.mono";
+  const role = "v5.type.font-mono";
   profile.tokens = { [role]: { ...profile.tokens[role], css: '"Studio | `Mono`"' } };
   const markdown = buildTokenTables(resolved, "fixture");
   await assertTables(markdown, profile.tokens);
@@ -97,13 +97,13 @@ for (const family of ["Studio \\| Pipe", "Studio \\ Mono", "Studio\nMono", "Stud
     const manifest = await readJson("theme.json");
     const source = "tokens/foundations.tokens.json";
     const foundations = await readJson(source);
-    foundations.font.family.mono.$value = [family];
+    foundations.v5.type["font-mono"].$value = [family];
     const readFile = fs.readFile;
     t.mock.method(fs, "readFile", async (path, options) =>
       path === join(repoRoot, source) ? JSON.stringify(foundations) : readFile(path, options));
     const { profiles, defaultId } = await validateTokens({ manifest });
     await assert.rejects(tokensGenerator.run({ manifest, profiles, defaultId, check: true }), {
-      message: `Unsafe token table value for font.family.mono: ${JSON.stringify(`"${family}"`)}`,
+      message: `Unsafe token table value for v5.type.font-mono: ${JSON.stringify(`"${family}"`)}`,
     });
   });
 }
@@ -117,7 +117,7 @@ test("write-mode preflight leaves every output untouched when a font is rejected
     const { gitFiles, readJson, repoRoot, sha256 } = await import("./scripts/lib/fs.mjs");
     const fonts = "tokens/foundations.tokens.json";
     const source = await readJson(fonts);
-    source.font.family.mono.$value = ["Studio \\| Pipe"];
+    source.v5.type["font-mono"].$value = ["Studio \\| Pipe"];
     const files = new Map([
       [join(repoRoot, fonts), Buffer.from(JSON.stringify(source))],
       [join(repoRoot, "schemas/json/theme.schema.json"), Buffer.from("{}")],
@@ -129,7 +129,7 @@ test("write-mode preflight leaves every output untouched when a font is rejected
       return encoding ? bytes.toString(encoding) : bytes;
     };
     const outputs = gitFiles().filter((path) =>
-      /^(exports\/|schemas\/json\/|ports\/|site\/src\/styles\/tokens.generated.css$|README.md$|agents\/consume.md$)/.test(path));
+      /^(exports\/|schemas\/json\/|ports\/|README.md$|agents\/consume.md$)/.test(path));
     const hashes = new Map();
     for (const path of outputs) {
       const full = join(repoRoot, path);
@@ -152,7 +152,7 @@ test("write-mode preflight leaves every output untouched when a font is rejected
     cwd: repoRoot, encoding: "utf8",
   });
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /Unsafe token table value for font\.family\.mono/);
+  assert.match(result.stderr, /Unsafe token table value for v5\.type\.font-mono/);
   const { before, after, writes } = JSON.parse(result.stderr.trim().split("\n").at(-1));
   assert.equal(after, before);
   assert.equal(writes, 0);

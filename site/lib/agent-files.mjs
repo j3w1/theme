@@ -259,7 +259,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
   const d1ComponentsDir = inputs.d1ComponentsDir ? path.resolve(String(inputs.d1ComponentsDir)) : D1_COMPONENTS_DIR;
   const d1ComponentsJson = inputs.d1ComponentsJson ? path.resolve(String(inputs.d1ComponentsJson)) : D1_COMPONENTS_JSON;
   const details = await buildDetailedRoutes(inputs);
-  const { version, packageName, siteBase, siteUrl, pageText, shippedIds, portEntries, orderedRoutes } = details;
+  const { version, packageName, siteBase, siteUrl, pageText, shippedIds, portEntries, galleryEntries, orderedRoutes } = details;
   const rawComponentsJson = inputs.componentsExport
     ? stableJson(inputs.componentsExport)
     : await fs.readFile(d1ComponentsJson, "utf8");
@@ -294,7 +294,7 @@ export async function generateAgentFiles(inputs = {}, options = {}) {
       }
       body = normalizeD1ComponentMarkdown(rawComponentDoc, version);
     } else {
-      const rawPageMarkdown = renderRouteMarkdown(route, { pageText, portEntries, shippedIds });
+      const rawPageMarkdown = renderRouteMarkdown(route, { pageText, portEntries, galleryEntries, shippedIds });
       body = normalizePlaceholderTwinMarkdown(rawPageMarkdown, {
         siteUrl,
         packageName,

@@ -146,8 +146,9 @@ test("redirect table covers all /reference/*, legacy sections, ports, and 4.x co
   const routeTable = await buildRouteTable();
   const canonicalPaths = new Set(routeTable.routes.map((r) => r.path));
   const canonicalOutputs = new Set(routeTable.routes.map((r) => r.outputHtml));
-  const legacySlugs = await listLegacyComponentSlugs();
+  const legacySlugs = listLegacyComponentSlugs();
   assert.equal(HISTORICAL_4X_SLUGS.length, 68, "pinned historical 4.x component inventory must have 68 slugs");
+  assert.deepEqual([...legacySlugs].sort(), [...HISTORICAL_4X_SLUGS].sort(), "the pinned list is the only source of 4.x slugs");
   for (const slug of HISTORICAL_4X_SLUGS) {
     assert.ok(legacySlugs.includes(slug), `missing historical 4.x component slug: ${slug}`);
   }
@@ -188,7 +189,7 @@ test("redirect table covers all /reference/*, legacy sections, ports, and 4.x co
     assert.equal(entry.to, `/app-themes/${port}/`);
   }
 
-  // All 4.x component slugs in spec/components/*.md are covered
+  // Every 4.x component slug is covered
   for (const slug of legacySlugs) {
     const from = `/components/${slug}/`;
     if (canonicalPaths.has(from)) continue;
@@ -331,6 +332,11 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     samePage: false,
     targetId: "usage",
   });
+  // v1.38's gallery pages, and the second view of the graph page.
+  assert.equal(resolveLegacyHash("/theme/", "#gallery-trade-operations", "", routeIndex)?.url, "/theme/gallery-trade-operations/");
+  assert.equal(resolveLegacyHash("/theme/", "#gallery-graph-crown", "", routeIndex)?.url, "/theme/gallery-graph/#crown");
+  assert.equal(resolveLegacyHash("/theme/", "#gallery-unknown", "", routeIndex), null);
+
   assert.deepEqual(resolveLegacyHash("/theme/", "#c-button--anatomy", "", routeIndex), {
     path: "/components/j3button/",
     fullPath: "/theme/components/j3button/",
@@ -446,6 +452,8 @@ test("resolveLegacyHash translates 4.x hub anchors and v1.38 aliases, preserves 
     ["/theme/components/j3button/", "#button-states", "", "/theme/components/j3button/#states", "states"],
     ["/theme/install/", "#add-the-package", "?pm=pnpm", "/theme/install/?pm=pnpm#install-the-package", "install-the-package"],
     ["/theme/install/", "#without-vue", "", "/theme/install/#install-the-package", "install-the-package"],
+    ["/theme/introduction/", "#principles-at-a-glance", "?x=1", "/theme/introduction/?x=1#principles", "principles"],
+    ["/theme/principles/", "#design-principles", "", "/theme/principles/#black-first", "black-first"],
     ["/theme/type/", "#scale", "", "/theme/type/#type-scale", "type-scale"],
     ["/theme/type/", "#numbers", "", "/theme/type/#numerals", "numerals"],
     ["/theme/components/", "#tools", "?from=bookmark", "/theme/components/?from=bookmark#cat-developer-tools", "cat-developer-tools"],
@@ -968,7 +976,7 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
     ["#fx-overflow", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
     ["#for-agents", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
     ["#stress-and-non-examples", "?q=1", "/theme/checklist/?q=1#visual-and-motion"],
-    ["#references", "?q=1", "/theme/introduction/?q=1#principles-at-a-glance"],
+    ["#references", "?q=1", "/theme/introduction/?q=1#principles"],
     ["#d-consume--the-short-prompt", "?q=1", "/theme/use-with-agents/?q=1#agent-prompt"],
     ["#d-figma-bridge", "?q=1", "/theme/tokens/?q=1#token-groups"],
     ["#d-figma-bridge--supported-mapping", "?q=1", "/theme/tokens/?q=1#token-groups"],

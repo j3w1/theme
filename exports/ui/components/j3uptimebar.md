@@ -12,10 +12,11 @@ Scan recent service checks for interruptions.
 <script setup lang="ts">
 import { J3UptimeBar, type J3UptimeBarItem } from "@j3w1/ui";
 
+const degraded = [11, 13, 25];
 const checks: J3UptimeBarItem[] = Array.from({ length: 36 }, (_, index) => ({
-  label: `Check #${index + 1}`,
-  state: index === 14 ? "down" : index === 15 || index === 28 ? "degraded" : "up",
-  value: index === 14 ? 0 : index === 15 ? 410 : 120 + (index % 5) * 14,
+  label: `Check ${index + 1}`,
+  state: index === 12 ? "down" : degraded.includes(index) ? "degraded" : "up",
+  value: index === 12 ? 0 : 65 + ((index * 43) % 38),
 }));
 </script>
 
@@ -98,6 +99,7 @@ Import from `@j3w1/ui`.
 - `--font-weight-bold`
 - `--font-weight-regular`
 - `--v5-size-control-height`
+- `--v5-size-gutter`
 - `--v5-size-hair`
 - `--v5-size-space-12`
 - `--v5-size-space-16`

@@ -14,28 +14,24 @@ import { ref } from "vue";
 import { J3Button, J3CommandPalette, type J3CommandPaletteItem } from "@j3w1/ui";
 
 const visible = ref(false);
-const lastSelected = ref("");
-
-const commands: J3CommandPaletteItem[] = [
-  { label: "Colour roles", group: "Foundations", icon: "arrow", details: "Tokens › Colour", shortcut: ["G", "C"] },
-  { label: "Scrollbar spec", group: "Foundations", icon: "arrow", details: "Tokens › Scroll", shortcut: ["G", "S"] },
-  { label: "Copy link", group: "Actions", icon: "copy", shortcut: ["Ctrl", "C"] },
+const picked = ref("");
+const orders: J3CommandPaletteItem[] = [
+  { value: "R14", label: "Red labels" },
+  { value: "R15", label: "Packing slips" },
+  { value: "R16", label: "Shelf markers" },
+  { value: "R17", label: "Return labels" },
+  { value: "R18", label: "Receipt rolls" },
 ];
 
-function runCommand(item: J3CommandPaletteItem): void {
-  lastSelected.value = typeof item === "object" ? (item.label ?? "") : String(item);
+function open(item: J3CommandPaletteItem): void {
+  picked.value = typeof item === "object" ? String(item.label) : String(item);
 }
 </script>
 
 <template>
-  <J3Button @click="visible = true">Open commands</J3Button>
-  <J3CommandPalette
-    v-model:open="visible"
-    title="Commands"
-    :items="commands"
-    @select="runCommand"
-  />
-  <span v-if="lastSelected">Selected: {{ lastSelected }}</span>
+  <J3Button @click="visible = true">Open preview</J3Button>
+  <J3CommandPalette v-model:open="visible" title="Open an order" :items="orders" @select="open" />
+  <small v-if="picked" role="status">{{ picked }}</small>
 </template>
 ```
 
@@ -87,7 +83,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `open` | `boolean` | No | `false` | Parent value for open. |
 | `title` | `string` | No | — | Heading for the content. |
-| `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and optional shortcut. |
+| `items` | `readonly J3CommandPaletteItem[]` | No | — | Commands with a label or title, details, group, icon, tags and an optional shortcut: a list of up to four key names, such as ["Ctrl", "C"]. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
