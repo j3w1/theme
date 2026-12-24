@@ -40,7 +40,9 @@
   margin: 0;
 }
 
-.docs-section > :is(p, ul),
+/* A list has the whole column and its items the reading width, so the indent takes nothing from them. */
+.docs-section > p,
+.docs-section > ul > li,
 .docs-phone-note > p {
   max-width: var(--measure);
 }
