@@ -970,6 +970,20 @@ export function wholePixelShift({ x, y }, dpr) {
 }
 
 /**
+ * The v1.38 specimen's placement after keyboard focus (A175). Focus may scroll the page and move a specimen off the
+ * whole device pixel it was placed on, so it is placed again. One that was whole and cannot be made whole again fails:
+ * its picture would differ from the kit's by sub-pixel position only. One that never was keeps its recorded reason.
+ */
+export function placementAfterFocus(placement, again) {
+  if (placement.whole && !again.whole) {
+    throw new Error(`v1.38 specimen left the whole device pixel after focus and could not be placed again: ${again.from.x}, ${again.from.y} (${again.reason})`);
+  }
+  if (!again.shifted) return placement.whole ? { ...placement, to: again.to } : placement;
+  const { reason: _solved, ...placed } = placement;
+  return { ...placed, to: again.to, whole: again.whole, afterFocus: { from: again.from, shifted: again.shifted } };
+}
+
+/**
  * Ruling B6's facts for one capture, asserted and recorded by the tool on every run: whether the computed values are
  * equal, whether every listed part's rect is equal, and the largest per-channel colour delta over the changed pixels.
  */
