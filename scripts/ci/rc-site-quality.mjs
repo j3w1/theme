@@ -298,8 +298,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           "[aria-current]:not([aria-current=false]), [aria-selected=true], [aria-checked=true], [aria-pressed=true]",
         ].join(", ");
         // The one name per row, while its row also holds text that is not light.
-        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name, .j3-file-input-text strong, .j3-file-input-row .j3-file-input-name, .j3-milestone-track-stop > strong, .j3-ledger-title, .j3-reconcile-title, .j3-message-bubble-file > strong";
-        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, .j3-file-input-drop, .j3-file-input-row, .j3-milestone-track-row, .j3-ledger-row, .j3-reconcile-side, .j3-message-bubble, tr, li";
+        const NAME = ".j3-wizard-body strong, .j3-chat-row-name, .j3-list-row strong, .j3-ex-cell-name, .j3-alert-title, .j3-banner-title, .j3-toast-title, .j3-error-state-title, .j3-lightbox-name, .j3-remote-frame-title, .j3-doc-card-title, .j3-asset-name, .j3-file-input-text strong, .j3-file-input-row .j3-file-input-name, .j3-milestone-track-stop > strong, .j3-ledger-title, .j3-reconcile-title, .j3-message-bubble-file > strong, .docs-theme-card > strong";
+        const NAME_ROW = ".j3-wizard-step, .j3-chat-row, .j3-data-row, .j3-list-row, .j3-alert, .j3-banner, .j3-toast, .j3-error-state, .j3-lightbox-caption, .j3-remote-frame, .j3-doc-card, .j3-asset-row, .j3-file-input-drop, .j3-file-input-row, .j3-milestone-track-row, .j3-ledger-row, .j3-reconcile-side, .j3-message-bubble, .docs-theme-card, tr, li";
         const channels = (el) => (getComputedStyle(el).color.match(/^rgba?\(([^)]+)\)$/)?.[1] ?? "").split(",").map(Number);
         const lightInk = (el, opacity = 1) => {
           const [r, g, b, a = 1] = channels(el).map((n, k) => (k < 3 ? n * opacity : n));
@@ -461,7 +461,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           const rgb = parseRgb(getComputedStyle(el).color);
           if (!rgb) continue;
           const hex = rgb.unparsed ?? toHex(rgb);
-          const heading = Boolean(el.closest("h1, h2, h3, h4, h5, h6"));
+          // A shown document's letterhead is the title it draws for itself (A480).
+          const heading = Boolean(el.closest("h1, h2, h3, h4, h5, h6, .j3-doc-viewer-sheet-head > strong"));
           // As in the mockup check, a state colour must sit on the text element itself; a wrapper never exempts prose.
           const state = !el.matches(BLOCK) && el.matches("[role=alert], [role=status], [data-state], .j3-status, .j3-status *");
           const long = ownText.length > 40 && !isField && !heading && !state && !el.closest(SYNTAX);
@@ -812,7 +813,7 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
             const owns = (at) => document.elementFromPoint(x, at)?.closest("[data-rc-scroll]") === el;
             const spots = [Math.min(height / 2, 40), height / 2, height - 12].map((d) => top + d);
             const y = spots.find(owns) ?? spots[0];
-            return { x, y, max, name: `${String(el.className || el.tagName).slice(0, 40)} in ${el.closest("[data-j3-cmp]:not([data-j3-cmp=J3ScrollArea])")?.dataset.j3Cmp ?? "the page"}`, own: owns(y), dir, outerTop: up };
+            return { x, y, max, name: `${String(el.className || el.tagName).slice(0, 40)} in ${el.closest("[data-j3-cmp]:not([data-j3-cmp=J3ScrollArea])")?.dataset.j3Cmp ?? "the page"} (${el.getAttribute("aria-label") ?? "no name"}, ${max} px)`, own: owns(y), dir, outerTop: up };
           }, { i, axis, atEnd });
         const at = await start(false);
         if (!at) continue;
