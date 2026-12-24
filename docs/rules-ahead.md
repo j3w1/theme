@@ -28,7 +28,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | docs.speed-seo | the web fonts on the site | #375 |
 | shell.sidebar-tree, text.keycaps | the count pill in a flat sidebar, and the full lit key | #683 (own kit PR) |
 | chart.style | the treemap without a frame, and series without hatches or dashes outside forced colours | #755 (PR #758) |
-| focus.ring | the light ring wherever a ring is drawn inside a primary or danger fill. It is still red and hard to see (2.52 or less): filled halves of J3SplitButton, and a primary button or a pressed danger J3ToggleButton inside J3ButtonGroup, J3Table or J3DataTable | #766 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
 | doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the contents of the `documents` subpath, which is an empty placeholder | #291, #293 |
