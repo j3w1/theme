@@ -7678,13 +7678,13 @@
     "app-themes": {
       "id": "app-themes",
       "title": "App themes",
-      "description": "Preview nine app themes built from the same palette and font roles.",
+      "description": "Preview nine app profiles built from the same palette and font roles.",
       "sections": [
         {
           "id": "all-apps",
           "title": "Nine apps, one palette",
           "paragraphs": [
-            "Each theme maps the tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
+            "Each profile maps the theme tokens to an app. Use Hack for the interface and Inter for messages where the app supports custom fonts."
           ],
           "bullets": [],
           "tables": [
@@ -7697,7 +7697,7 @@
               "rows": [
                 [
                   "Windows",
-                  "Windows desktop, cursors and terminal"
+                  "Windows desktop and terminal"
                 ],
                 [
                   "Telegram",
@@ -7713,7 +7713,7 @@
                 ],
                 [
                   "Ghostty",
-                  "Terminal colours for macOS and Linux"
+                  "Terminal colours"
                 ],
                 [
                   "Warp",
@@ -7721,11 +7721,11 @@
                 ],
                 [
                   "Claude Code",
-                  "Custom theme for the command line"
+                  "Command line theme"
                 ],
                 [
                   "Codex",
-                  "Syntax theme for the command line"
+                  "Syntax theme for code and diffs"
                 ],
                 [
                   "ChatGPT",
@@ -7737,7 +7737,7 @@
         },
         {
           "id": "install-any",
-          "title": "Use an app theme",
+          "title": "Use an app profile",
           "paragraphs": [
             "The setup takes several names at once, separated by commas."
           ],
@@ -8388,7 +8388,7 @@
     "components": {
       "id": "components",
       "title": "Components",
-      "description": "Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
+      "description": "{n} Vue components in nine general groups and five kits. Pick a card to open its page; every page has the same seven sections.",
       "sections": [
         {
           "id": "overview",
@@ -8686,7 +8686,7 @@
           "bullets": []
         },
         {
-          "id": "component-reference",
+          "id": "all-apis",
           "title": "Component reference",
           "paragraphs": [
             "Search all {n} Vue components. The props, defaults, events and slots come from the components in this version."

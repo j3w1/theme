@@ -61,7 +61,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
             </a>
           </div>
         </template>
-        <a v-if="group.name === 'Finance' && !query" class="docs-overview-extra" :href="withBase('/finance-patterns/')">Finance patterns</a>
+        <p v-if="group.name === 'Finance' && !query"><a class="docs-overview-extra" :href="withBase('/finance-patterns/')">Finance patterns</a></p>
       </section>
     </template>
 
@@ -75,10 +75,10 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
       </div>
     </section>
 
-    <section id="component-reference" class="docs-section" tabindex="-1">
-      <h2>{{ section("component-reference")?.title }}</h2>
-      <p v-for="paragraph in section('component-reference')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
-      <ComponentReference :names="names" :interfaces="data.interfaces" />
+    <section id="all-apis" class="docs-section" tabindex="-1">
+      <h2>{{ section("all-apis")?.title }}</h2>
+      <p v-for="paragraph in section('all-apis')?.paragraphs" :key="paragraph">{{ paragraph }}</p>
+      <ComponentReference :names="names" :first="data.first" :interfaces="data.interfaces" />
     </section>
 
     <section id="theme-tokens" class="docs-section" tabindex="-1">
@@ -127,21 +127,21 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-caption,
 .docs-overview-kits {
   color: var(--color-v5-subtle);
-  font: 700 0.625rem / 14px var(--v5-type-mono);
+  font: 700 0.625rem / 0.875rem var(--v5-type-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .docs-overview-caption {
-  margin: 4px 0 -8px;
+  margin: var(--v5-size-space-4) 0 calc(-1 * var(--v5-size-space-8));
 }
 
 .docs-overview-kits {
-  margin: 28px 0 6px;
-  padding: 12px 0 4px;
+  margin: 28px 0 var(--v5-size-space-6);
+  padding: var(--v5-size-space-12) 0 var(--v5-size-space-4);
   border-top: 1px solid var(--color-v5-track);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: 1rem;
   letter-spacing: 0.08em;
 }
 
@@ -157,7 +157,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   align-content: start;
   gap: var(--v5-size-space-4);
   min-height: 56px;
-  padding: 8px 12px;
+  padding: var(--v5-size-space-8) var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
   color: var(--color-v5-rose);
   text-decoration: none;
@@ -166,7 +166,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-grid strong {
   font-size: 0.75rem;
   font-weight: 400;
-  line-height: 24px;
+  line-height: 1.5rem;
 }
 
 .docs-overview-card > span {
@@ -189,24 +189,31 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 }
 
 .docs-overview-extra {
-  justify-self: start;
-  font-size: var(--v5-type-font-panel);
+  font-size: var(--v5-type-font-ui);
+}
+
+/* v1.38 sets the reference closer to the block above it. */
+#all-apis {
+  margin-top: -5px;
 }
 
 .docs-overview-tokens-pick {
   justify-self: start;
 }
 
+/* The names take the width they need, and each value starts beside them. */
 .docs-overview-tokens {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(12ch, 1fr);
   font-size: var(--v5-type-font-ui);
 }
 
 .docs-overview-tokens > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--v5-size-space-12);
-  padding: 7px 12px;
+  min-height: 44px;
 }
 
 .docs-overview-tokens > div:nth-of-type(odd):not(.is-head) {
@@ -214,11 +221,16 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 }
 
 .docs-overview-tokens > .is-head {
-  padding-block: 6px;
+  min-height: 0;
   border-bottom: 1px solid var(--color-v5-structure);
   color: var(--color-v5-subtle);
   font-size: var(--v5-type-font-caption);
-  line-height: 16px;
+  line-height: 1rem;
+}
+
+.docs-overview-tokens > div > span {
+  min-width: 0;
+  padding: var(--v5-size-space-6) var(--v5-size-space-12);
 }
 
 /* The hairline between the two headings, down to the header line, as in every kit table. */
@@ -229,7 +241,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
 .docs-overview-tokens > .is-head > :last-child::before {
   content: "";
   position: absolute;
-  inset: calc(25% - 3px) auto -6px calc(var(--v5-size-space-12) / -2);
+  inset: 25% auto 0 0;
   width: 1px;
   background: var(--color-v5-header-separator);
 }
@@ -238,8 +250,11 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   display: flex;
   align-items: center;
   gap: var(--v5-size-space-8);
-  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.docs-overview-tokens [role="cell"]:first-child {
+  padding-inline-start: 0;
 }
 
 .docs-overview-tokens code {
@@ -290,7 +305,7 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
   padding: 7px var(--v5-size-space-4);
   border-bottom: 1px solid var(--color-v5-line);
   color: var(--color-v5-link);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
   text-decoration: none;
 }

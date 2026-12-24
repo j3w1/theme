@@ -110,7 +110,7 @@ const DOC_PAGES = Object.freeze([
       section("overview", "Overview"),
       ...COMPONENT_TREE.map((cat) => ({ id: cat.slug, title: cat.name })),
       section("live-specimens", "Live specimens"),
-      section("component-reference", "Component reference"),
+      section("all-apis", "Component reference"),
       section("theme-tokens", "Theme tokens"),
       section("interaction-rules", "Interaction rules"),
     ],
@@ -128,7 +128,7 @@ const DOC_PAGES = Object.freeze([
   { id: "editor-diff", kind: "doc", path: "/editor-diff/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("diff-markers", "Diff markers")] },
   { id: "editor-terminal", kind: "doc", path: "/editor-terminal/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("terminal-output", "Terminal output")] },
   { id: "editor-exports", kind: "doc", path: "/editor-exports/", group: "Patterns", subgroup: "Editor and terminal", tab: "Docs", sections: [section("role-mapping", "Role mapping")] },
-  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("all-apps", "Nine apps, one palette"), section("install-any", "Use an app theme")] },
+  { id: "app-themes", kind: "app-themes-index", path: "/app-themes/", group: "App themes", subgroup: null, tab: "App themes", sections: [section("all-apps", "Nine apps, one palette"), section("install-any", "Use an app profile")] },
   { id: "changelog", kind: "doc", path: "/changelog/", group: "Resources", subgroup: null, tab: "Docs", sections: [section("releases", "5.0.0 · Vue components")] },
   { id: "playground", kind: "doc", path: "/playground/", group: "Playground", subgroup: null, tab: "Playground", sections: [section("component", "Component"), section("props", "Props")] },
 ]);

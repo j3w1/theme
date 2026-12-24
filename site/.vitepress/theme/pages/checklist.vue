@@ -59,7 +59,7 @@ function mark(name: string, checked: boolean) {
   }
 
   .docs-checks p {
-    padding-inline-start: 24px;
+    padding-inline-start: var(--v5-size-space-24);
   }
 }
 </style>

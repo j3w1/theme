@@ -74,7 +74,7 @@ const workers = ref(4);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--v5-size-space-12);
-  padding-bottom: 8px;
+  padding-bottom: var(--v5-size-space-8);
 }
 
 .docs-home-head > p {
@@ -92,7 +92,7 @@ const workers = ref(4);
   display: inline-flex;
   align-items: center;
   height: 24px;
-  padding: 0 8px;
+  padding: 0 var(--v5-size-space-8);
   border: 1px solid var(--color-v5-control);
   color: var(--color-v5-bright);
   font-size: var(--v5-type-font-ui);
@@ -136,12 +136,14 @@ const workers = ref(4);
   align-content: start;
   gap: var(--v5-size-space-4);
   min-width: 0;
-  padding: 10px;
+  padding: var(--v5-size-space-10);
   border: 1px solid var(--color-v5-line);
 }
 
 .docs-home-starts a {
   justify-self: start;
+  /* The kit pads a link for its reach. The title stays one line high. */
+  margin-block: -0.2em;
   font-weight: 700;
 }
 </style>

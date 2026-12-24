@@ -463,6 +463,30 @@
       "file": "assets/style.css",
       "reason": "D-093 and D-094 keep both colours as 5.0 roles for the app themes; this file lists every token",
       "values": ["#3d0c0a", "#a3676b"]
+    },
+    {
+      "area": "site",
+      "file": "assets/chunks/components.data.js",
+      "reason": "D-093 and D-094 keep both colours as 5.0 roles for the app themes; this file lists every token",
+      "values": ["#3d0c0a", "#a3676b"]
+    },
+    {
+      "area": "site",
+      "file": "assets/chunks/tokens.js",
+      "reason": "D-093 and D-094 keep both colours as 5.0 roles for the app themes; this file lists every token",
+      "values": ["#3d0c0a", "#a3676b"]
+    },
+    {
+      "area": "site",
+      "file": "components/index.html",
+      "reason": "D-093 and D-094 keep both colours as 5.0 roles for the app themes; this file lists every token",
+      "values": ["#3d0c0a", "#a3676b"]
+    },
+    {
+      "area": "site",
+      "file": "tokens/index.html",
+      "reason": "D-093 and D-094 keep both colours as 5.0 roles for the app themes; this file lists every token",
+      "values": ["#3d0c0a", "#a3676b"]
     }
   ]
 }

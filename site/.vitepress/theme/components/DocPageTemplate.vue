@@ -77,7 +77,7 @@ withDefaults(defineProps<{
 
 .docs-page-body > .docs-next-links {
   margin-block: 18px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 </style>

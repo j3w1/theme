@@ -3,7 +3,7 @@
 import { defineLoader } from "vitepress";
 import { readJson } from "../../../../scripts/lib/fs.mjs";
 import { loadPageText } from "../../../../scripts/lib/ui-page-text.mjs";
-import { buildInterface } from "../../../lib/api-rows.mjs";
+import { buildApiTableRows, buildInterface } from "../../../lib/api-rows.mjs";
 import { COMPONENT_TREE } from "../../../lib/routes.mjs";
 import type { ComponentPageModel } from "../types";
 import tokenLoader, { type Token } from "./tokens.data";
@@ -19,6 +19,8 @@ export interface ComponentGroup {
 export interface OverviewData {
   tree: ComponentGroup[];
   tokens: Pick<Token, "name" | "value" | "group" | "ratio">[];
+  /** The API table the page starts with. Another component's table is read when it is chosen. */
+  first: { name: string; rows: ComponentPageModel["api"]["rows"] };
   /** The second API table of the components that have one. */
   interfaces: Record<string, ComponentPageModel["api"]["contract"]>;
 }
@@ -44,6 +46,7 @@ export default defineLoader({
     }));
     const interfaces = Object.fromEntries((Object.values(components) as { name: string; apiContract?: Parameters<typeof buildInterface>[0] }[])
       .flatMap(({ name, apiContract }) => (apiContract ? [[name, buildInterface(apiContract)]] : [])));
-    return { tree, interfaces, tokens: bundle.map(({ name, value, group, ratio }) => ({ name, value, group, ratio })) };
+    const { component: first } = await readJson("exports/ui/contracts/j3button.json");
+    return { tree, interfaces, first: { name: first.name, rows: buildApiTableRows(first) as OverviewData["first"]["rows"] }, tokens: bundle.map(({ name, value, group, ratio }) => ({ name, value, group, ratio })) };
   },
 });

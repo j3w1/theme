@@ -22,7 +22,7 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
           <span :class="['docs-theme-card-picture', `is-${pictureOf(link.id)}`]" aria-hidden="true">
             <span class="docs-theme-card-bar"><i /><i /><i /><span>{{ link.label }}</span></span>
             <template v-if="pictureOf(link.id) === 'terminal'">
-              <span><b>$</b> pnpm build</span><span class="is-ok">✓ built the bundle</span><span class="is-warn">! one preview out of date</span><span><b>$</b> <u /></span>
+              <span><b>$</b> pnpm build</span><span class="is-ok">✓ built 153 components</span><span class="is-warn">! one preview out of date</span><span><b>$</b> <u /></span>
             </template>
             <template v-else-if="pictureOf(link.id) === 'chat'">
               <span lang="zh-CN">请确认标签数量</span><span class="is-own">18 labels, sending now ✓✓</span><span lang="zh-CN">谢谢</span>
@@ -58,9 +58,9 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 .docs-theme-card {
   display: grid;
   align-content: start;
-  gap: 2px;
+  gap: var(--v5-size-space-4);
   min-width: 0;
-  padding: 8px;
+  padding: var(--v5-size-space-8);
   border: 1px solid var(--color-v5-line);
   color: var(--color-v5-rose);
   text-decoration: none;
@@ -78,39 +78,43 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 .docs-theme-card strong {
   color: var(--color-v5-heading);
   font-size: 0.75rem;
+  line-height: var(--v5-type-leading-ui);
 }
 
 .docs-theme-card small {
   font-size: var(--v5-type-font-caption);
+  line-height: var(--v5-type-leading-ui);
 }
 
 .docs-theme-card-picture {
   display: block;
   height: 104px;
-  margin-bottom: 4px;
+  margin-bottom: var(--v5-size-space-4);
   overflow: hidden;
   border: 1px solid var(--color-v5-line);
   background: var(--color-v5-canvas);
   color: var(--color-v5-text);
-  font-size: 0.625rem;
-  line-height: 15px;
+  font-size: var(--v5-type-font-reading);
+  line-height: var(--v5-type-leading-reading);
 }
 
 .docs-theme-card-picture > span:not(.docs-theme-card-bar) {
   display: block;
-  padding-inline: 8px;
+  padding-inline: var(--v5-size-space-8);
   white-space: nowrap;
 }
 
 .docs-theme-card-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--v5-size-space-4);
   height: 16px;
-  margin-bottom: 4px;
-  padding-inline: 6px;
+  margin-bottom: var(--v5-size-space-4);
+  padding-inline: var(--v5-size-space-6);
   border-bottom: 1px solid var(--color-v5-line);
   color: var(--color-v5-rose);
+  font-size: 0.625rem;
+  line-height: 15px;
 }
 
 .docs-theme-card-bar > i {
@@ -118,6 +122,10 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
   height: 5px;
   border-radius: 50%;
   background: var(--color-v5-line);
+}
+
+.docs-theme-card-bar > span {
+  margin-inline-start: var(--v5-size-space-4);
 }
 
 .docs-theme-card-bar > i:first-child {
@@ -157,15 +165,13 @@ const pictureOf = (id: string) => PICTURES[id] ?? "terminal";
 .docs-theme-card-picture.is-chat > span:not(.docs-theme-card-bar) {
   width: max-content;
   max-width: 80%;
-  margin: 3px 8px;
-  padding: 1px 6px;
+  padding: 1px var(--v5-size-space-6);
   border: 1px solid var(--color-v5-line);
   border-radius: 6px;
   font-family: var(--v5-type-font-sans);
 }
 
 .docs-theme-card-picture.is-chat > .is-own {
-  margin-inline-start: auto;
   border-color: var(--color-v5-frame-hover);
   background: var(--color-v5-message-own);
 }
