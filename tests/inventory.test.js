@@ -28,20 +28,26 @@ for (const kind of ["pairs", "anchors"]) {
   });
 }
 
+test("the 4.x baseline is fixed", () => {
+  assert.deepEqual(manifest.baseline, { pairs: 942, anchors: 1100 });
+});
+
 test("new 5.0 pairs cannot hide a dropped 4.x pair", () => {
   assert.equal(legacyPairs([{ fg: "color.v5.ink" }, { fg: "color.text.default" }]).length, 1);
 });
 
 test("a manifest entry needs a deleted file, a reason, whole counts and no duplicate", () => {
-  for (const bad of [
-    { ...gone, file: "package.json" },
-    { ...gone, file: "" },
-    { ...gone, reason: " " },
-    { ...gone, pairs: -1 },
-    { ...gone, anchors: 0.5 },
+  for (const [change, message] of [
+    [{ file: "spec/contrast.json" }, /still exists/],
+    [{ file: "" }, /needs a plain spec\/ path/],
+    [{ file: "./spec/components/deleted-example.md" }, /needs a plain spec\/ path/],
+    [{ file: "spec/../spec/components/deleted-example.md" }, /needs a plain spec\/ path/],
+    [{ reason: " " }, /needs a reason/],
+    [{ pairs: -1 }, /needs a whole number of pairs/],
+    [{ anchors: 0.5 }, /needs a whole number of anchors/],
   ]) {
-    assert.throws(() => assertInventory("pairs", counts.pairs - 1, withEntry(bad)), /inventory-deletions\.json/, JSON.stringify(bad));
+    assert.throws(() => assertInventory("pairs", counts.pairs - 1, withEntry({ ...gone, ...change })), message, JSON.stringify(change));
   }
   const twice = { ...manifest, deletions: [...manifest.deletions, gone, gone] };
-  assert.throws(() => assertInventory("pairs", counts.pairs - 2, twice), /inventory-deletions\.json/);
+  assert.throws(() => assertInventory("pairs", counts.pairs - 2, twice), /listed twice/);
 });

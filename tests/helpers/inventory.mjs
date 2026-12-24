@@ -10,14 +10,15 @@ export const readInventoryManifest = () => readJson(MANIFEST);
 export const legacyPairs = (pairs) => pairs.filter((pair) => !pair.fg.startsWith("color.v5."));
 
 // The 4.x inventory shrinks only through the manifest: the PR that deletes a
-// 4.x file adds { file, pairs, anchors, reason } there. The baseline never changes.
+// 4.x file adds { file, pairs, anchors, reason } there. A planned change that
+// deletes no file edits the baseline there and in tests/inventory.test.js.
 export function assertInventory(kind, count, { baseline, deletions }) {
   const files = new Set();
   let deleted = 0;
   for (const entry of deletions) {
     const { file, reason } = entry;
     const name = `${MANIFEST}: ${JSON.stringify(entry)}`;
-    assert.ok(typeof file === "string" && file.trim(), `${name} needs a file`);
+    assert.ok(typeof file === "string" && file.startsWith("spec/") && path.posix.normalize(file) === file, `${name} needs a plain spec/ path`);
     assert.ok(!existsSync(path.join(repoRoot, file)), `${name} names a file that still exists`);
     assert.ok(!files.has(file), `${name} is listed twice`);
     assert.ok(typeof reason === "string" && reason.trim(), `${name} needs a reason`);
@@ -28,5 +29,8 @@ export function assertInventory(kind, count, { baseline, deletions }) {
     deleted += entry[kind];
   }
   const expected = baseline[kind] - deleted;
-  assert.equal(count, expected, `expected ${expected} 4.x ${kind}, got ${count}; record planned deletions in ${MANIFEST}`);
+  const hint = count < expected
+    ? "restore them, or record the deleted file as { file, pairs, anchors, reason }"
+    : "an entry counts too many, or the change added some";
+  assert.equal(count, expected, `expected ${expected} 4.x ${kind}, got ${count}: ${hint} (${MANIFEST})`);
 }
