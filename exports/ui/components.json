@@ -6168,6 +6168,19 @@
         "j3shortcutsdialog"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Tab",
+            "Stay inside the overlay. Shift reverses the order."
+          ],
+          [
+            "Escape",
+            "Dismiss and restore the trigger."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3confirmdialog",
       "group": "Overlays > Dialogs",
       "import": "@j3w1/ui",
@@ -11013,6 +11026,19 @@
         "j3assetrow"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "← →",
+            "Choose a market tab."
+          ],
+          [
+            "Enter Space",
+            "Inspect a tracked asset."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3watchlist",
       "group": "Finance > Markets",
       "import": "@j3w1/ui",
@@ -16852,6 +16878,10 @@
         "j3composer"
       ],
       "change": null,
+      "a11y": {
+        "keys": [],
+        "notes": []
+      },
       "id": "j3chatrow",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
@@ -17015,6 +17045,19 @@
         "j3messagebubble"
       ],
       "change": null,
+      "a11y": {
+        "keys": [
+          [
+            "Enter",
+            "Send a nonempty reply."
+          ],
+          [
+            "Shift Enter",
+            "Insert a new line."
+          ]
+        ],
+        "notes": []
+      },
       "id": "j3composer",
       "group": "Messaging > Conversations",
       "import": "@j3w1/ui",
