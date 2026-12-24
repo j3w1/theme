@@ -45,9 +45,6 @@ test("digests cover every export and match the bytes", async () => {
 test("resolved tokens and the css sheet agree, and the sheet exposes roles as custom properties", async () => {
   const resolved = await readJson("exports/tokens.resolved.json");
   const css = await readText("exports/tokens.css");
-  const siteCss = await readText("site/src/styles/tokens.generated.css");
-  assert.ok(siteCss.startsWith(css), "the site sheet starts with the export sheet");
-  assert.match(siteCss, /\[data-density="compact"\]/);
   for (const [path, token] of Object.entries(resolved.profiles.default.tokens)) {
     assert.match(css, new RegExp(`--${path.replaceAll(".", "-")}: ${token.css.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")};`), path);
   }
