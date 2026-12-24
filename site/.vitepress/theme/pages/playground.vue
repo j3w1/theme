@@ -46,6 +46,8 @@ function clear() {
 }
 function reset() {
   clear();
+  all.value = false;
+  format.value = "Template";
   revision.value += 1;
 }
 
@@ -102,7 +104,7 @@ onBeforeUnmount(clear);
       <div v-else-if="shown" class="docs-play">
         <div class="docs-play-bar">
           <span><strong>{{ shown.name }}</strong> · interactive props playground</span>
-          <J3Button :disabled="!changed.length" @click="reset">Reset</J3Button>
+          <J3Button @click="reset">Reset</J3Button>
         </div>
         <div :key="`${shown.name}-${revision}`" class="docs-play-view">
           <component :is="example" v-bind="examplePropsFor(shown.name)" />
@@ -161,6 +163,12 @@ onBeforeUnmount(clear);
   gap: var(--v5-size-space-12);
 }
 
+/* The link's line is as tall as the field beside it. */
+.docs-play-pick > .docs-arrow-links {
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+}
+
 .docs-play {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -182,7 +190,7 @@ onBeforeUnmount(clear);
   align-items: center;
   justify-content: space-between;
   gap: var(--v5-size-space-8);
-  min-height: 32px;
+  min-height: 31px;
   padding: 3px var(--v5-size-space-8);
   font-size: var(--v5-type-font-caption);
 }
@@ -192,7 +200,7 @@ onBeforeUnmount(clear);
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: var(--v5-size-space-12);
-  min-height: 94px;
+  min-height: 95px;
   padding: var(--v5-size-space-12);
   background: var(--color-v5-canvas);
 }
