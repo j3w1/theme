@@ -6,6 +6,7 @@ import type { DocPageModel } from "../types";
 import { matchesAll, searchWords } from "../search";
 import { data } from "./components.data";
 import ComponentReference from "../components/ComponentReference.vue";
+import LateBlock from "../components/LateBlock.vue";
 
 /* Every component in the order of the sidebar, with a filter, then the example galleries, any
    component's API, the kit's tokens and the rules every component follows. */
@@ -56,8 +57,8 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
           <div class="docs-overview-caption">{{ subgroup.name }}</div>
           <div class="docs-overview-grid">
             <a v-for="component in subgroup.components" :key="component.name" class="docs-overview-card" :href="withBase(component.path)">
-              <strong><J3Match :text="component.name" :query="query" /></strong>
-              <span><J3Match :text="component.purpose" :query="query" /></span>
+              <strong><J3Match v-if="query" :text="component.name" :query="query" /><template v-else>{{ component.name }}</template></strong>
+              <span><J3Match v-if="query" :text="component.purpose" :query="query" /><template v-else>{{ component.purpose }}</template></span>
             </a>
           </div>
         </template>
@@ -84,13 +85,15 @@ const section = (id: string) => model.sections.find((entry) => entry.id === id);
     <section id="theme-tokens" class="docs-section" tabindex="-1">
       <h2>{{ section("theme-tokens")?.title }}</h2>
       <J3Segmented v-model="tokenGroup" class="docs-overview-tokens-pick" label="Token group" :items="TOKEN_GROUPS" />
-      <div role="table" :aria-label="`Theme tokens: ${tokenGroup}`" class="docs-overview-tokens">
-        <div role="row" class="is-head"><span role="columnheader">Token</span><span role="columnheader">Value</span></div>
-        <div v-for="token in tokens" :key="token.name" role="row">
-          <span role="cell"><i v-if="token.ratio" :style="{ background: `var(${token.name})` }" /><code>{{ token.name }}</code></span>
-          <span role="cell">{{ token.value }}</span>
+      <LateBlock :height="29 + 44 * tokens.length" text="Every token and its value is in the" label="Token reference" :href="withBase('/tokens/')">
+        <div role="table" :aria-label="`Theme tokens: ${tokenGroup}`" class="docs-overview-tokens">
+          <div role="row" class="is-head"><span role="columnheader">Token</span><span role="columnheader">Value</span></div>
+          <div v-for="token in tokens" :key="token.name" role="row">
+            <span role="cell"><i v-if="token.ratio" :style="{ background: `var(${token.name})` }" /><code>{{ token.name }}</code></span>
+            <span role="cell">{{ token.value }}</span>
+          </div>
         </div>
-      </div>
+      </LateBlock>
     </section>
 
     <section id="interaction-rules" class="docs-section" tabindex="-1">
