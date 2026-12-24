@@ -262,7 +262,7 @@ export default {
       v138: '#example .usage-spec[data-example="J3MilestoneTrack"] > .j3-plot',
       kit,
       props: { label: "Container route", items: STOPS },
-      parts: { date: ":is(.milestone-row > span:last-child, .j3-milestone-track-dates) > strong" },
+      parts: { date: ":is(.milestone-row:first-child > span:last-child, .j3-milestone-track-row:first-child > .j3-milestone-track-dates) > strong" },
     },
     loading: {
       inventory: "Loading",
