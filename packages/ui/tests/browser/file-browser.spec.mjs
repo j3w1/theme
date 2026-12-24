@@ -136,8 +136,6 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   if ((page.viewportSize()?.width ?? 0) >= 720) {
     const sep0 = explorer.locator('[role="separator"].j3-ex-resize').first();
     const sort0 = explorer.locator(".j3-ex-sort").first();
-    // Column headings start 8 px in (html:2485).
-    await expect(sort0).toHaveCSS("padding-left", "8px");
     const sepBox = await sep0.boundingBox();
     const sortBox = await sort0.boundingBox();
     expect(sepBox).not.toBeNull();
@@ -195,6 +193,21 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   await expect(narrow.locator(".j3-ex-head > :nth-child(1)")).toHaveAttribute("aria-colindex", "1");
   await expect(narrow.locator(".j3-ex-head > :nth-child(2)")).toHaveAttribute("aria-colindex", "2");
   await expect(narrow.locator(".j3-ex-head > :nth-child(4)")).toHaveAttribute("aria-colindex", "3");
+  // Every heading starts 8 px in (html:2485), and at normal text the date's label and arrow are whole and clear of Size (A507).
+  await expect(explorer.locator(".j3-ex-sort").first()).toHaveCSS("padding-left", "8px");
+  const heading = await narrow.locator(".j3-ex-head > :nth-child(2) .j3-ex-sort").evaluate((sort) => {
+    const label = sort.querySelector(".j3-ex-ellipsis");
+    const size = sort.closest(".j3-ex-head").querySelector(":scope > :nth-child(4) .j3-ex-ellipsis").getBoundingClientRect();
+    const [box, text, arrow] = [sort, label, sort.querySelector(".j3-ex-sort-mark")].map((el) => el.getBoundingClientRect());
+    return {
+      start: text.x - box.x, gap: arrow.x - text.right, arrow: arrow.width, whole: label.scrollWidth <= label.clientWidth,
+      overflow: getComputedStyle(sort).overflowX, beforeSize: size.x - arrow.right,
+    };
+  });
+  expect(heading.start).toBeCloseTo(8, 1);
+  expect(heading.gap).toBeCloseTo(4, 1);
+  expect(heading).toMatchObject({ arrow: 10, whole: true, overflow: "visible" });
+  expect(heading.beforeSize).toBeGreaterThan(0);
   // Date sort button and ellipsis label stay clipped inside the Date column without overlapping Size, including at 200% text scale.
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   const dateHeaderBox = await narrow.locator(".j3-ex-head > :nth-child(2)").boundingBox();

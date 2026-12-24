@@ -715,9 +715,18 @@
     .j3-ex-head {
       padding-inline: var(--v5-size-space-4) var(--v5-size-space-8);
     }
+  }
 
+  /* Where the date and size columns have their full width (the three tracks and the head's 12 px), "Date modified" and
+     its arrow run 2 px into the free space before "Size", as in v1.38 (A507). With larger text the columns shrink and
+     the heading is cut instead, so two headings never meet. */
+  @container (min-width: calc(108px + 186rem / 13 * 0.8125)) and (max-width: 480px) {
     .j3-ex-sort {
-      padding-inline: var(--v5-size-space-4);
+      overflow: visible;
+    }
+
+    .j3-ex-sort > .j3-ex-ellipsis {
+      flex: none;
     }
   }
 
