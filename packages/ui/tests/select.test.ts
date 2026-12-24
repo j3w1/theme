@@ -296,7 +296,8 @@ it("scrolls its own rows, while a popover inside an option keeps its scroll area
   await wrapper.get("button").trigger("click");
   const nested = wrapper.get("[role=option] .j3-popover-panel").element;
   expect([...nested.children].filter(el => el.matches(".j3-scroll-area"))).toHaveLength(1);
-  const list = wrapper.get(".j3-select-popup > .j3-popover-panel").element;
+  // The first match is the select's own panel; the test renderer puts a transition stub around it.
+  const list = wrapper.get(".j3-select-popup .j3-popover-panel").element;
   expect([...list.children].filter(el => el.matches(".j3-scroll-area"))).toHaveLength(1);
   expect(wrapper.get("[role=listbox]").element.closest(".j3-scroll-area")?.parentElement).toBe(list);
   wrapper.unmount();
