@@ -8006,6 +8006,7 @@
       "id": "chat",
       "title": "Chat",
       "description": "Compose bilingual message threads with stable chronology and retry recovery.",
+      "lead": "Use Inter for messages and Hack for names, times and code.",
       "sections": [
         {
           "id": "messages",
@@ -8957,6 +8958,7 @@
       "id": "dashboards",
       "title": "Dashboards",
       "description": "Keep unrelated metrics readable while individual panels update or retry.",
+      "lead": "Trace costs and shipments, then inspect service health and move a task through the release board.",
       "sections": [
         {
           "id": "trade",
@@ -9122,6 +9124,7 @@
       "id": "finance-patterns",
       "title": "Finance patterns",
       "description": "Balance heroes, privacy masking, watchlists, ledgers, budgets and P&L calendars.",
+      "lead": "Compose balance heroes, session privacy mode, watchlists, price charts, day-grouped ledgers, budgets and P&L calendars in the dark j3w1 style.",
       "sections": [
         {
           "id": "balance-and-privacy",
@@ -9213,6 +9216,7 @@
       "id": "forms",
       "title": "Forms",
       "description": "Validate fields, handle failed submissions and recover without losing edits.",
+      "lead": "Validate fields, handle a failed save and retry without losing edits.",
       "sections": [
         {
           "id": "field-layout",
@@ -11077,6 +11081,7 @@
       "id": "tables-and-filters",
       "title": "Tables and filters",
       "description": "Filter rows, preserve selection across pages and recover from empty queries.",
+      "lead": "Find a shipment, select its rows and keep the selection while changing the filter.",
       "sections": [
         {
           "id": "sorting-and-filtering",

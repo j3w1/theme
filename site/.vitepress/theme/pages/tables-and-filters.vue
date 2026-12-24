@@ -71,8 +71,8 @@ const matching = computed(() => orderRows.filter(r => (filter.value === 'All' ||
         @bulk="reviewing = `Reviewing ${$event.join(', ')}`"
       >
         <template #cell="{ column, value }">
-          <J3Status v-if="column.key === 'state'" :state="value as J3StatusState"><J3Match :value="String(value)" :query="query" /></J3Status>
-          <J3Match v-else :value="String(value)" :query="query" />
+          <J3Status v-if="column.key === 'state'" :state="value as J3StatusState"><J3Match :text="String(value)" :query="query" /></J3Status>
+          <J3Match v-else :text="String(value)" :query="query" />
         </template>
       </J3DataTable>
       <J3Text role="status" :text="status" />

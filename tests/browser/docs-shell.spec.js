@@ -1007,12 +1007,14 @@ test(
 
 test(
   "the tables page keeps checked rows through a filter, and the chat page filters its list",
-  scope(["pattern-tables", "pattern-chat"], "Selected count after filtering, and the pressed chat filter with an empty search."),
+  scope(["pattern-tables", "pattern-chat"], "The text of one full order row, the selected count after filtering, and the pressed chat filter with an empty search."),
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}tables-and-filters/`, { waitUntil: "networkidle" });
     const queue = page.locator("#sorting-and-filtering");
-    await queue.getByRole("row", { name: /Shelf markers/ }).getByRole("checkbox").click();
+    const order = queue.getByRole("row", { name: /Shelf markers/ });
+    for (const text of ["Shelf markers", "42", "ok"]) await expect(order.getByText(text, { exact: true })).toBeVisible();
+    await order.getByRole("checkbox").click();
     await expect(queue.getByText("1 selected item", { exact: true })).toBeVisible();
     await queue.getByRole("tab", { name: "Failed" }).click();
     await expect(queue.getByRole("row", { name: /Shelf markers/ })).toHaveCount(0);

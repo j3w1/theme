@@ -247,6 +247,7 @@ function send(text: string) {
 .docs-chat-head > h3 {
   flex: 1;
   margin: 0;
+  font-size: var(--v5-type-font-h4);
 }
 
 .is-thread > .docs-chat-head {
@@ -294,6 +295,10 @@ function send(text: string) {
 .docs-chat-search :deep(input) {
   padding-inline: 0 var(--v5-size-space-12);
   font-size: var(--v5-type-font-panel);
+}
+
+.docs-chat-search :deep(input)::placeholder {
+  color: var(--color-v5-muted);
 }
 
 .docs-chat-search :deep(button) {

@@ -218,7 +218,7 @@ const error = ref('')
 
 .docs-recipe {
   position: relative;
-  font-size: var(--v5-type-font-ui);
+  font-size: 0.75rem;
   line-height: 18px;
   border: 1px solid var(--color-v5-line);
 }
