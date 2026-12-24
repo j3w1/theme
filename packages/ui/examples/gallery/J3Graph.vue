@@ -30,6 +30,10 @@ import AgentLayout from "./AgentLayout.vue";
 </template>
 
 <style scoped>
+h3 {
+  margin: 0;
+}
+
 p {
   max-width: 78ch;
   margin: 10px 0;
