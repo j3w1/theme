@@ -22,6 +22,11 @@ const withPage = async (browser, options, run, query) => {
 };
 const css = (locator, ...names) => locator.evaluate((el, list) => list.map((name) => getComputedStyle(el).getPropertyValue(name)), names);
 const tool = (page, name) => page.locator("#gallery .j3-image-viewer-tools").getByRole("button", { name, exact: true });
+/** The fill once the button's own colour transition has ended; before that it still reads as the old one. */
+const settledFill = (button) => button.evaluate(async (el) => {
+  await Promise.all(el.getAnimations().map((animation) => animation.finished));
+  return getComputedStyle(el).backgroundColor;
+});
 const zoomValue = (page) => page.locator("#gallery .j3-image-viewer-zoom");
 /** Where an element sits inside the frame around it, read at one moment, so a page still scrolling does not count. */
 const inside = (locator, frame) => locator.evaluate((el, selector) => {
@@ -90,7 +95,7 @@ test("J3ImageViewer draws the v1.38 gallery on v5 roles, with hover and keyboard
   await zoomIn.focus();
   await page.keyboard.down("Space");
   expect(await zoomIn.evaluate((el) => el.matches(":active"))).toBe(true);
-  await expect(zoomIn).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(await settledFill(zoomIn)).toBe("rgba(0, 0, 0, 0)");
   await page.keyboard.up("Space");
   await expect(zoomValue(page)).toHaveText("150%");
 });
@@ -252,8 +257,8 @@ test("J3ImageViewer opens its shortcuts sheet in the page and in full screen", v
 
 test("J3Lightbox is a modal: focus, arrows, zoom, Escape and its round steps", verification({
   component: "j3lightbox", category: "keyboard",
-  states: ["fit", "zoomed", "hover", "disabled", "focus-visible"], variants: ["modal", "inline"],
-  note: "Chromium: focus enters the view and returns to the opener, arrows and zoom keys work, the steps hover, and the inline specimens show the fit and 200 % views.",
+  states: ["fit", "zoomed", "hover", "pressed", "disabled", "focus-visible"], variants: ["modal", "inline"],
+  note: "Chromium: focus enters the view and returns to the opener, arrows and zoom keys work, the steps hover and keep their fill under a held Space, and the inline specimens show the fit and 200 % views.",
 }), async ({ page }) => {
   await load(page);
   const opener = page.locator("#open-lightbox");
@@ -277,7 +282,7 @@ test("J3Lightbox is a modal: focus, arrows, zoom, Escape and its round steps", v
   await next.focus();
   await page.keyboard.down("Space");
   expect(await next.evaluate((el) => el.matches(":active"))).toBe(true);
-  await expect(next).toHaveCSS("background-color", V5.canvas);
+  expect(await settledFill(next)).toBe(V5.canvas);
   await view.focus();
   await page.keyboard.up("Space");
   await expect(caption).toHaveText(/2 \/ 3 · Fit$/);
