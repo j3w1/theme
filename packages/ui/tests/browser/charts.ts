@@ -325,6 +325,17 @@ createApp(() =>
         unit: "%",
         onSelect: record("donut-compact"),
       }),
+      h(J3Chart, {
+        id: "chart-donut-long",
+        label: "Long legend",
+        type: "donut",
+        items: [
+          { label: "Orders from returning customers in the northern region", value: 48 },
+          { label: "New", value: 1234567 },
+          { label: "None", value: 0 },
+        ],
+        unit: " orders",
+      }),
       h(J3Provider, { motion: "reduce" }, () => [
         h(J3Chart, {
           id: "chart-reduced-motion",

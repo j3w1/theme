@@ -1869,7 +1869,7 @@ export default /* @__PURE__ */ defineComponent({
                     },
                     () => [
                       h("i", { class: "j3-chart-dot", style: { background: paintSeries(v, i) }, "aria-hidden": "true" }),
-                      itemLabel(v),
+                      h("span", { class: "j3-donut-key-name" }, itemLabel(v)),
                       h("strong", fv === null ? "—" : withUnit(fv, unit)),
                     ],
                   );

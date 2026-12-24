@@ -1436,6 +1436,17 @@ export function plotAxes(
   const safeHeight = sanitizeSvgDimension(height, 184, 44);
   const safeFont = Number.isFinite(fontPx) && fontPx > 0 ? Math.max(11, fontPx) : 11;
   const charW = safeFont * AXIS_CHAR_WIDTH_RATIO;
+  // At 11 px a tick's normal character takes 7 px, as in v1.38, so the plot starts at 10 + 7 per character.
+  const tickCharEm = safeFont < 11.01 ? 7 / safeFont : AXIS_CHAR_WIDTH_RATIO;
+  const tickWidth = (text: string): number => {
+    let em = 0;
+    for (const ch of text) {
+      const w = codePointEmWidth(ch.codePointAt(0)!);
+      em += w === AXIS_CHAR_WIDTH_RATIO ? tickCharEm : w;
+    }
+    // A rounding error such as 14.000001 must not take another pixel.
+    return Math.ceil(em * safeFont - 0.001);
+  };
   const ascent = Math.ceil(safeFont * AXIS_ASCENT_RATIO);
   const descent = Math.ceil(safeFont * AXIS_DESCENT_RATIO);
   const tickLineH = ascent + descent + 2;
@@ -1466,16 +1477,15 @@ export function plotAxes(
   visibleTs.push(1);
 
   const tickLabels = new Map<number, string>();
-  let maxTickEm = 0;
+  let maxTickWidth = 0;
   for (let i = 0; i < visibleTs.length; i++) {
     const t = visibleTs[i]!;
     const txt = formatScaledTick(domainLerp(low, high, t), scale, digits, maxTickChars);
     tickLabels.set(t, txt);
-    const tickEm = estimateTextEmWidth(txt);
-    if (tickEm > maxTickEm) maxTickEm = tickEm;
+    maxTickWidth = Math.max(maxTickWidth, tickWidth(txt));
   }
 
-  const rawLeft = tickGap + Math.ceil(maxTickEm * safeFont) + 2;
+  const rawLeft = tickGap + maxTickWidth + 2;
   const left = Math.min(maxLeft, rawLeft);
   const step = (right - left) / Math.max(1, labels.length);
   const x = (i: number) => left + step * (i + 0.5);
@@ -1486,7 +1496,7 @@ export function plotAxes(
     const value = domainLerp(low, high, t);
     const yy = y(value);
     const label = tickLabels.get(t);
-    const tickFits = label !== undefined && Math.ceil(estimateTextEmWidth(label) * safeFont) + 1 <= left - tickGap;
+    const tickFits = label !== undefined && tickWidth(label) + 1 <= left - tickGap;
     if (tickFits) {
       const tx = left - tickGap;
       const ty = tickBaseline(t);
