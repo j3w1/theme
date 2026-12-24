@@ -1392,10 +1392,10 @@ Import from `@j3w1/ui`.
 | `note` | `string` | No | — | Supporting note shown with the value. |
 | `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
 | `masked` | `boolean` | No | — | Hide the value while preserving its width. |
-| `tint` | `boolean` | No | `false` | — |
-| `disabled` | `boolean` | No | `false` | — |
+| `tint` | `boolean` | No | `false` | Add side padding for a tinted table cell. |
+| `disabled` | `boolean` | No | `false` | Dim the amount and stop its change flash. |
 | `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
-| `flash` | `boolean` | No | `false` | — |
+| `flash` | `boolean` | No | `false` | Accepted for compatibility and has no effect. Amount changes flash on their own. |
 | `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -1451,7 +1451,7 @@ Import from `@j3w1/ui`.
 | `details` | `string` | No | — | Additional context or error details. |
 | `retry` | `boolean` | No | `false` | Offer another attempt after an error. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
-| `boundary` | `boolean` | No | `false` | — |
+| `boundary` | `boolean` | No | `false` | Render the default slot and show the error state only after something inside it throws. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
@@ -1464,9 +1464,9 @@ Import from `@j3w1/ui`.
 | `retry` | — | Emits the request to retry the operation. |
 | `error` | `err: unknown` | Emits the error returned by the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `reset` | — | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `reset` | — | `void` | Clear the caught error and render the default slot again. |
 
 ## J3WaitState
 
@@ -1549,9 +1549,9 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3TimelineItem[]` | No | — | Ordered entries to display. |
 | `current` | `string \| number` | No | — | Identifier of the current step. |
-| `day` | `boolean` | No | `false` | — |
-| `progress` | `boolean` | No | `false` | — |
-| `stepper` | `boolean` | No | `false` | — |
+| `day` | `boolean` | No | `false` | Draw a 24-hour lane for each item from its start and end hours. |
+| `progress` | `boolean` | No | `false` | Mark items as done, current or pending. |
+| `stepper` | `boolean` | No | `false` | Lay the steps out in a compact horizontal row with connecting lines. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -1648,7 +1648,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `close` | — | — |
+| `close` | — | Fires when Dismiss is pressed or the duration ends. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## J3Chart
@@ -1664,10 +1664,10 @@ Import from `@j3w1/ui`.
 | `forecastFrom` | `number` | No | — | First point drawn as a forecast. |
 | `unit` | `string` | No | — | Unit printed beside the value. |
 | `height` | `number` | No | — | Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets. |
-| `compact` | `boolean` | No | `false` | — |
+| `compact` | `boolean` | No | `false` | Draw a small inline chart without the header, table toggle, frame or axis row. |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
-| `values` | `"all" \| "none"` | No | — | — |
+| `values` | `"all" \| "none"` | No | — | Set all to label every bar or none to hide the labels. Omitted, short bar charts are labelled. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
@@ -1675,9 +1675,9 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -1735,10 +1735,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when the row is pressed. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## J3ActivityRow
 
@@ -1768,10 +1768,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when the row is pressed. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## J3Sparkline
 
@@ -1782,7 +1782,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
-| `color` | `J3ChartColorRole` | No | — | — |
+| `color` | `J3ChartColorRole` | No | — | Theme colour role of the line. Other CSS colours are ignored. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -1959,7 +1959,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
 | `header` | `scope: { column: J3TableColumn }` | Provide custom header content. |
-| `filters` | — | — |
+| `filters` | — | Extra header rows below the column names. |
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
 | `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
 | `empty` | — | Message shown when there are no records. |
@@ -1992,10 +1992,10 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `pageSize` | `number` | No | — | Rows to load at a time. |
 | `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
-| `virtual` | `boolean` | No | — | — |
+| `virtual` | `boolean` | No | — | Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs a read-only table with rowKey and unique IDs. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
-| `rowHeight` | `number` | No | — | — |
-| `overscan` | `number` | No | — | — |
+| `rowHeight` | `number` | No | — | Estimated row height in pixels, used until a row is measured. |
+| `overscan` | `number` | No | — | Extra rows rendered above and below the visible ones. The default is 4. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2014,10 +2014,10 @@ Import from `@j3w1/ui`.
 | `bulk` | `selected: J3TableRowKey[]` | Emits the selected row identifiers. |
 | `retry` | — | Emits the request to retry the operation. |
 
-| Method | Parameters | Returns |
-| --- | --- | --- |
-| `measure` | — | `void` |
-| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` |
+| Method | Parameters | Returns | Description |
+| --- | --- | --- | --- |
+| `measure` | — | `void` | Measure the visible area and rows again after a size change. |
+| `scrollToIndex` | `index: number, align?: "start" \| "center" \| "end" \| "nearest"` | `void` | Scroll to a displayed row by zero-based index, with an optional alignment. |
 
 ## J3FilterBar
 
@@ -2122,9 +2122,9 @@ Import from `@j3w1/ui`.
 | `meta` | `props: J3NodeChipSlotProps` | Supporting information for the entry. |
 | `counts` | `props: J3NodeChipSlotProps` | Summary counts below the title. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when the chip is pressed. |
 
 ## J3FxRate
 
@@ -2144,7 +2144,7 @@ Import from `@j3w1/ui`.
 | `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | — |
+| `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `decimals` | `number` | No | `4` | Number of decimal places shown in the rate. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2161,7 +2161,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
 | `from` | `string` | No | `"USD"` | Parent value for from. |
-| `to` | `string` | No | `"CNY"` | — |
+| `to` | `string` | No | `"CNY"` | Target currency code. The default is CNY. |
 | `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
 | `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
 | `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
@@ -2301,7 +2301,7 @@ Import from `@j3w1/ui`.
 | `asOf` | `string` | No | — | Time of the most recent update. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | — |
+| `empty` | `boolean` | No | `false` | Show the “No balance yet” block instead of the amount. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2434,10 +2434,10 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `platform` | `string` | No | — | — |
+| `platform` | `string` | No | — | Platform key of a built-in or registered mark. It takes priority over name. |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
-| `brand` | `boolean` | No | `true` | — |
+| `brand` | `boolean` | No | `true` | Use the real brand colours. Set false for one theme colour. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## J3BarcodeLabel
@@ -2506,7 +2506,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `id` | `string` | No | — | Stable identifier for this record. |
-| `type` | `string` | No | `"PDF"` | — |
+| `type` | `string` | No | `"PDF"` | Document type shown in the corner badge, such as PDF, XLSX or PNG. |
 | `title` | `string` | No | `"Document"` | Display name for the record. |
 | `parties` | `string` | No | — | Names associated with the document. |
 | `date` | `string` | No | — | Date shown with the record. |
@@ -2540,26 +2540,26 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `expanded` | `readonly (string \| number)[]` | No | — | Parent value for expanded. |
 | `places` | `readonly J3FileBrowserPlace[]` | No | — | Navigation destinations. |
-| `treeLabel` | `string` | No | — | — |
+| `treeLabel` | `string` | No | — | Heading above the tree in the classic layout. |
 | `footer` | `string` | No | — | Content below the main body. |
 | `explorer` | `boolean` | No | `false` | The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar. |
 | `tabs` | `readonly J3FileBrowserTab[]` | No | — | Destinations shown in the tab strip. |
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
 | `selected` | `string \| number` | No | — | Current selection. |
-| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | — |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pinned folders listed in the Explorer navigation pane. |
 | `total` | `number` | No | — | Total number of items or units. |
-| `clipboard` | `boolean` | No | `false` | — |
-| `canBack` | `boolean` | No | `true` | — |
-| `canForward` | `boolean` | No | `false` | — |
-| `canUp` | `boolean` | No | — | — |
-| `currentPlace` | `string` | No | — | — |
-| `stack` | `boolean` | No | `true` | — |
+| `clipboard` | `boolean` | No | `false` | Enable the Explorer Paste command. |
+| `canBack` | `boolean` | No | `true` | Enable the Explorer Back button. The default is true. |
+| `canForward` | `boolean` | No | `false` | Enable the Explorer Forward button. The default is false. |
+| `canUp` | `boolean` | No | — | Enable Up and Backspace to the parent folder. By default this follows the path length. |
+| `currentPlace` | `string` | No | — | Label or id of the place marked as current in the Explorer navigation pane. |
+| `stack` | `boolean` | No | `true` | Stack the classic tree and detail panes on narrow screens. The default is true. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `scope: { id: string \| number \| undefined }` | — |
+| `detail` | `scope: { id: string \| number \| undefined }` | Detail pane beside the classic tree. Receives the selected id. |
 | `bar` | — | Provide custom bar content. |
 
 | Event | Payload | Description |
@@ -2572,7 +2572,7 @@ Import from `@j3w1/ui`.
 | `command` | `name: string` | Fires when the user requests command. |
 | `navigate` | `target: J3FileBrowserPathSegment` | Fires when the user requests navigate. |
 | `tab` | `tab: J3FileBrowserTab` | Fires when the user requests tab. |
-| `close-tab` | `tab: J3FileBrowserTab` | — |
+| `close-tab` | `tab: J3FileBrowserTab` | Emits the Explorer tab whose Close button was pressed. |
 
 ## J3ImageViewer
 
@@ -2603,10 +2603,10 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `index` | `number` | No | `0` | Zero-based position in the collection. |
 | `total` | `number` | No | `0` | Total number of items or units. |
-| `zoomed` | `boolean` | No | `false` | — |
-| `preload` | `readonly string[]` | No | — | — |
+| `zoomed` | `boolean` | No | `false` | Show the image at 200 % of its fitted size. |
+| `preload` | `readonly string[]` | No | — | Addresses of neighbouring images to load while the lightbox is open. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on presses outside the image. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2616,7 +2616,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:open` | `open: boolean` | Write the new value to open. |
-| `update:zoomed` | `zoomed: boolean` | — |
+| `update:zoomed` | `zoomed: boolean` | Emits true when the image is zoomed in and false when it returns to fit. |
 | `previous` | — | Fires when the user requests previous. |
 | `next` | — | Fires when the user requests next. |
 
@@ -2633,7 +2633,7 @@ Import from `@j3w1/ui`.
 | `quality` | `"good" \| "fair" \| "poor"` | No | — | Connection quality shown in the toolbar. |
 | `latency` | `number` | No | — | Round-trip time in milliseconds. |
 | `resolution` | `string` | No | — | Dimensions of the displayed screen. |
-| `step` | `string` | No | — | — |
+| `step` | `string` | No | — | Text shown while connecting. The default is “Opening the session”. |
 | `reason` | `string` | No | — | Explanation for the current state. |
 | `status` | `string \| readonly string[]` | No | — | The device’s own status line inside the screen, [start, end] (e.g. ['16:18', 'Fold 7 · MQ']). Kept clear of the rounded corners and the notch; the start stays whole and the end ends in an ellipsis on a narrow screen. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2688,13 +2688,13 @@ Import from `@j3w1/ui`.
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `default` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `default` | — | Extra header content between the label and the tabs or actions. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `copy` | `value: string` | — |
+| `copy` | `value: string` | Emits the copied text when an inline value or the code block is copied. |
 | `error` | `error: unknown` | Emits the error returned by the operation. |
 
 ## J3DiffView
@@ -2705,7 +2705,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `lines` | `readonly J3DiffLine[]` | No | — | Lines to display. |
 | `label` | `string` | No | `"Difference"` | Visible or accessible name of the control. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the lines stay plain. A line can set its own. |
 | `split` | `boolean` | No | `false` | Show separate before and after columns with numbered rows. Narrow layouts stack the panes. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2723,7 +2723,7 @@ Import from `@j3w1/ui`.
 | `label` | `string` | No | `"Terminal"` | Visible or accessible name of the control. |
 | `height` | `number` | No | `240` | Height of the visible area in pixels. |
 | `cursor` | `boolean` | No | `false` | Show the insertion point at the prompt. |
-| `running` | `string` | No | — | — |
+| `running` | `string` | No | — | Name of the running command. When set, a moving progress line shows along the bottom edge. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2737,12 +2737,12 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `language` | `string` | No | — | — |
+| `language` | `string` | No | — | Syntax grammar, loaded when needed. Omitted, the text stays plain. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `rows` | `number` | No | `8` | Rows of content to show. |
-| `markers` | `J3CodeEditorMarkers` | No | — | — |
+| `markers` | `J3CodeEditorMarkers` | No | — | Gutter marks and underlines by line number, starting at 1: error, warning or info. |
 | `activeLine` | `number` | No | — | Line to highlight in the editor. |
 | `wrap` | `boolean` | No | `false` | Continue long lines on the next row. Off by default: lines stay whole and scroll sideways. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2773,7 +2773,7 @@ Import from `@j3w1/ui`.
 | `replaceOpen` | `boolean` | No | `false` | Parent value for replaceOpen. |
 | `modes` | `readonly J3EditorSearchMode[]` | No | — | Active search options. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
-| `incomplete` | `boolean` | No | `false` | — |
+| `incomplete` | `boolean` | No | `false` | Say that the search stopped early, so a zero count does not read as no results. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |
@@ -2855,7 +2855,7 @@ Import from `@j3w1/ui`.
 | `sections` | `readonly J3SettingsSection[]` | No | — | Groups of settings and their controls. |
 | `activeSection` | `string` | No | — | Parent value for activeSection. |
 | `footerLink` | `J3SettingsFooterLink` | No | — | Destination placed below the navigation. |
-| `unsaved` | `number` | No | — | — |
+| `unsaved` | `number` | No | — | Number of changes waiting for Save. Above 0 a bar offers Reset and Save, and the browser warns before leaving. Omit it when changes apply at once. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -2869,7 +2869,7 @@ Import from `@j3w1/ui`.
 | `change` | `change: J3SettingsChange` | Fires when the user requests change. |
 | `action` | `row: J3SettingsAction` | Fires when the user requests action. |
 | `save` | — | Fires when the user requests save. |
-| `reset` | — | — |
+| `reset` | — | Fires when the user presses Reset. Discard the unsaved changes. |
 
 ## J3ExampleFrame
 
@@ -2879,12 +2879,12 @@ Import from `@j3w1/ui/docs`.
 | --- | --- | --- | --- | --- |
 | `playground` | `string` | No | — | Local route to the interactive example. |
 | `code` | `string` | No | — | Plain Vue source. |
-| `lang` | `string` | No | `"vue"` | — |
-| `tabs` | `readonly J3CodeTab[]` | No | — | — |
+| `lang` | `string` | No | `"vue"` | Grammar of the source block. The default is vue. |
+| `tabs` | `readonly J3CodeTab[]` | No | — | Source sections, such as Script and Template, each with a label and text. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `lineNumbers` | `boolean` | No | `false` | Show line numbers beside the content. |
-| `highlights` | `readonly number[]` | No | — | — |
-| `copyable` | `boolean` | No | `true` | — |
+| `highlights` | `readonly number[]` | No | — | Line numbers to highlight in the source, starting at 1. |
+| `copyable` | `boolean` | No | `true` | Set false to remove the copy button from the source. |
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `expanded` | `boolean` | No | `false` | Show the code initially. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2954,7 +2954,7 @@ Import from `@j3w1/ui/docs`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `toggle` | `markdown: boolean` | Fires when the user requests toggle. |
-| `copy` | `text: string` | — |
+| `copy` | `text: string` | Emits the page text after it is copied as Markdown. |
 
 ## J3DocsLayout
 
@@ -2962,7 +2962,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `wide` | `boolean` | No | `false` | — |
+| `wide` | `boolean` | No | `false` | Add the j3-docs-layout--wide class for the page’s own wide styles. The layout itself does not change. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -3028,7 +3028,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | — |
+| `kind` | `"note" \| "tip" \| "warning" \| "danger" \| "error"` | No | `"note"` | Choose note, tip, warning, danger or error. It sets the tone, the default glyph and the default title. |
 | `title` | `string` | No | — | Optional heading. |
 | `text` | `string` | No | — | Message body. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -3252,7 +3252,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | — |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Replace the built-in bubble of each message. Receives message and position. |
 | `empty` | — | Message shown when there are no records. |
 
 | Event | Payload | Description |
@@ -3281,7 +3281,7 @@ Import from `@j3w1/ui`.
 | `state` | `"sending" \| "sent" \| "delivered" \| "read" \| "edited" \| "deleted" \| "held" \| "failed" \| "unclear" \| "marked" \| "draft" \| "stopped"` | No | — | Current interaction or workflow state. |
 | `image` | `string` | No | — | Source of the displayed image. |
 | `images` | `readonly string[]` | No | — | Image sources in display order. |
-| `media` | `readonly string[]` | No | — | — |
+| `media` | `readonly string[]` | No | — | Another name for images, read when images is empty. |
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `translation` | `string` | No | — | Translated message below the original. |
 | `lang` | `string` | No | — | Language of the supplied content. |
@@ -3291,7 +3291,7 @@ Import from `@j3w1/ui`.
 | `quote` | `J3MessageQuote` | No | — | Earlier message shown above the reply. |
 | `reactions` | `readonly J3MessageReaction[]` | No | — | Reactions attached to the message. |
 | `file` | `string` | No | — | Attached file name or record. |
-| `size` | `string` | No | — | — |
+| `size` | `string` | No | — | File size shown beside the attached file, as text. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `link` | `J3MessageLink` | No | — | Destination or preview attached to this item. |
 | `forward` | `boolean` | No | `false` | Allow forwarding the message. |
@@ -3365,7 +3365,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `modelModifiers` | `{ trim?: boolean }` | No | — | — |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | Holds the v-model trim modifier. Every edit is sent at once, so lazy has no effect. |
 | `label` | `string` | No | — | Accessible name of the reply field. |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
 | `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |

@@ -70,10 +70,10 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `platform` | `string` | No | — | — |
+| `platform` | `string` | No | — | Platform key of a built-in or registered mark. It takes priority over name. |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
-| `brand` | `boolean` | No | `true` | — |
+| `brand` | `boolean` | No | `true` | Use the real brand colours. Set false for one theme colour. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens

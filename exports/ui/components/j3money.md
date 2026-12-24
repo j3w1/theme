@@ -85,10 +85,10 @@ Import from `@j3w1/ui`.
 | `note` | `string` | No | — | Supporting note shown with the value. |
 | `code` | `boolean` | No | `false` | Show the currency code beside the amount. |
 | `masked` | `boolean` | No | — | Hide the value while preserving its width. |
-| `tint` | `boolean` | No | `false` | — |
-| `disabled` | `boolean` | No | `false` | — |
+| `tint` | `boolean` | No | `false` | Add side padding for a tinted table cell. |
+| `disabled` | `boolean` | No | `false` | Dim the amount and stop its change flash. |
 | `signed` | `boolean` | No | `false` | Compatibility flag. Movements always show a sign before the symbol. |
-| `flash` | `boolean` | No | `false` | — |
+| `flash` | `boolean` | No | `false` | Accepted for compatibility and has no effect. Amount changes flash on their own. |
 | `change` | `J3MoneyChange` | No | — | A signed change amount or percentage, displayed as unsigned figures with one arrow. |
 | `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

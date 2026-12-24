@@ -88,7 +88,8 @@
         "description": "Provide custom header content."
       },
       "filters": {
-        "props": []
+        "props": [],
+        "description": "Extra header rows below the column names."
       },
       "cell": {
         "props": [

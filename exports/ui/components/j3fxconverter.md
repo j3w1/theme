@@ -79,7 +79,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `amount` | `number` | No | `10000` | Numeric amount in the selected currency. |
 | `from` | `string` | No | `"USD"` | Parent value for from. |
-| `to` | `string` | No | `"CNY"` | — |
+| `to` | `string` | No | `"CNY"` | Target currency code. The default is CNY. |
 | `rates` | `Readonly<Record<string, number>>` | No | — | Exchange rates indexed by currency pair. |
 | `feePct` | `number` | No | `0.25` | Fee charged as a percentage of the source amount. |
 | `asOf` | `string` | No | `"14:02"` | Time of the latest update. |

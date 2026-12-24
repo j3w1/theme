@@ -91,10 +91,10 @@ Import from `@j3w1/ui`.
 | `trailing` | — | Provide custom trailing content. |
 | `actions` | — | Provide custom actions content. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | — |
-| `activate` | `event: MouseEvent` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | — | Fires when the row is pressed. A disabled row does not fire. |
+| `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
 

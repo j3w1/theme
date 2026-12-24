@@ -80,7 +80,7 @@ Import from `@j3w1/ui/docs`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `toggle` | `markdown: boolean` | Fires when the user requests toggle. |
-| `copy` | `text: string` | — |
+| `copy` | `text: string` | Emits the page text after it is copied as Markdown. |
 
 ## Tokens
 

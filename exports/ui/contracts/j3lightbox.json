@@ -47,11 +47,13 @@
       "zoomed": {
         "type": "boolean",
         "required": false,
+        "description": "Show the image at 200 % of its fitted size.",
         "default": false
       },
       "preload": {
         "type": "readonly string[]",
-        "required": false
+        "required": false,
+        "description": "Addresses of neighbouring images to load while the lightbox is open."
       },
       "width": {
         "type": "\"sm\" | \"md\" | \"lg\"",
@@ -62,6 +64,7 @@
       "persistent": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the lightbox open on Escape and on presses outside the image.",
         "default": false
       },
       "selectable": {
@@ -86,7 +89,8 @@
       "update:zoomed": {
         "payload": [
           "zoomed: boolean"
-        ]
+        ],
+        "description": "Emits true when the image is zoomed in and false when it returns to fit."
       },
       "previous": {
         "payload": [],

@@ -26,6 +26,7 @@
       "to": {
         "type": "string",
         "required": false,
+        "description": "Target currency code. The default is CNY.",
         "default": "CNY"
       },
       "rates": {
