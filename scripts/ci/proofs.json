@@ -48,7 +48,7 @@
       ],
       "condition": "push to refs/tags/v* after pack, clean-install-proof, and release-gate succeed",
       "gatesRelease": false,
-      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
+      "command": "node scripts/ci/release-dry-run.mjs --tag <tag>, node scripts/generate.mjs --check --release --only=digests, pnpm run ui:parity:allowances --no-write, npm publish <tarball> --provenance --access public (idempotent), gh release create <tag> <tarball> .cache/packages/release.json --verify-tag --generate-notes"
     },
     "telegram-gate": {
       "events": [

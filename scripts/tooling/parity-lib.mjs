@@ -58,8 +58,9 @@ export const KIT_MOTION_CSS = "@media (prefers-reduced-motion: reduce) { #parity
 const SKIA_SWITCH_COMPONENTS = new Set([
   "j3documentgallery", "j3funnel", "j3gantt", "j3graph", "j3heatmap", "j3milestonetrack", "j3uptimebar",
 ]);
-// A264: partial repaint moved short lines at the sheet's frozen cells between runs.
-const FULL_RASTER_COMPONENTS = new Set(["j3sheetviewer"]);
+// A256: partial repaint drew the search icon of J3TextViewer in two forms.
+// A264: it moved short lines at J3SheetViewer's frozen cells between runs.
+const FULL_RASTER_COMPONENTS = new Set(["j3sheetviewer", "j3textviewer"]);
 export const parityBrowserArgs = id => [
   ...(SKIA_SWITCH_COMPONENTS.has(id) ? ["--disable-skia-runtime-opts"] : []),
   ...(FULL_RASTER_COMPONENTS.has(id) ? ["--disable-partial-raster"] : []),
@@ -1670,6 +1671,26 @@ const MAX_POINTER_HEIGHT = 4000;
 export function viewportOf(profile, state = {}) {
   const taller = profile.touch ? undefined : state.viewportHeight?.[profile.scale];
   return { width: profile.width, height: taller ?? (profile.touch ? TOUCH_HEIGHT : POINTER_HEIGHT) };
+}
+
+/**
+ * Moves the visual viewport back over the layout viewport, and returns the offset it had (#597). getBoundingClientRect
+ * and so the crop use the layout viewport, while a touch page may have scrolled only the visual one: a specimen moved to
+ * a whole pixel can make v1.38's page a few px taller than the screen, and scrollIntoView then scrolls that rest.
+ * window.scrollTo to the current position does not clear it; scrolling the root into view does. The layout scroll
+ * position is kept, and an offset that stays is an error, because the crop would show the wrong place. Runs in the page.
+ */
+export function resetVisualViewport(_, win = globalThis) {
+  const view = win.visualViewport;
+  const was = { top: view.offsetTop, left: view.offsetLeft };
+  if (was.top === 0 && was.left === 0) return was;
+  const { scrollX, scrollY } = win;
+  win.document.documentElement.scrollIntoView({ block: "start", inline: "start", behavior: "instant" });
+  if (win.scrollX !== scrollX || win.scrollY !== scrollY) win.scrollTo(scrollX, scrollY);
+  if (view.offsetTop !== 0 || view.offsetLeft !== 0) {
+    throw new Error(`The visual viewport stays ${view.offsetLeft}, ${view.offsetTop} CSS px off the layout viewport`);
+  }
+  return was;
 }
 
 /** Computes the capture clip box with margin, separating viewport overflow (A32.4) from positioning errors. */

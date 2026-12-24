@@ -15,7 +15,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - current
@@ -63,7 +62,7 @@ keyboard:
   - key: Tab / Shift+Tab
     action: Reach event links and actions. The sequence is not focusable.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Read events as an ordered list with explicit time and status text. The

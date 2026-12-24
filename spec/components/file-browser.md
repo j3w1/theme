@@ -16,7 +16,6 @@ variants:
     name: Default
 sizes:
   - compact
-  - comfortable
 states:
   - default
   - selected
@@ -42,7 +41,6 @@ tokens:
   dependency.role-border-width-emphasis: border.width.emphasis
   dependency.role-color-border-divider: color.border.divider
   dependency.role-color-border-selected-indicator: color.border.selected-indicator
-  dependency.role-density-comfortable-control-height: density.comfortable.control-height
   dependency.role-density-compact-control-height: density.compact.control-height
   dependency.role-focus-offset: focus.offset
   dependency.role-radius-none: radius.none
@@ -87,7 +85,7 @@ keyboard:
   - key: Enter / Space
     action: Request opening the chosen file through an event.
 responsive: Wrap labels and actions without changing source order. Use logical
-  spacing in RTL. Preserve native target sizes at both densities; only bounded
+  spacing in RTL. Preserve native target sizes at compact density; only bounded
   data regions may scroll horizontally.
 portability:
   web: Compose hierarchical location navigation with a filterable file table.

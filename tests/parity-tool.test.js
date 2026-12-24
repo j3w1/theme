@@ -3843,7 +3843,8 @@ test("A132/A170: only j3graph, j3documentgallery and the five operations charts 
   ];
   for (const id of flagged) assert.deepEqual(parityLib.parityBrowserArgs(id), [flag], id);
   const others = readdirSync(path.join(parityLib.repoRoot, "packages/ui/tests/parity"))
-    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id));
+    .filter(name => name.endsWith(".mjs")).map(name => name.slice(0, -4)).filter(id => !flagged.includes(id) && id !== "j3textviewer");
+  assert.deepEqual(parityLib.parityBrowserArgs("j3textviewer"), ["--disable-partial-raster"], "A256");
   for (const id of ["j3prose", "j3splitbutton", "j3nodechip"]) assert.ok(others.includes(id), id);
   // A264: the sheet viewer draws without partial repaint instead.
   const fullRaster = ["j3sheetviewer"];
@@ -3940,4 +3941,46 @@ test("A245: v138Remeasure sizes v1.38's thumb from the final table width, and on
   const src = readFileSync(path.join(parityLib.repoRoot, "scripts/tooling/parity.mjs"), "utf8");
   assert.match(src, /if \(state\.v138Remeasure\) \{\s*const scrollThumbs = await page\.\$eval\(v138Selector, remeasureScrollAreas,/);
   assert.equal(src.match(/remeasureScrollAreas/g).length, 2, "defined once and used once, on v1.38's side only");
+});
+
+test("a visual viewport offset is cleared before a capture is measured, and one that stays is an error (#597)", () => {
+  const { resetVisualViewport } = parityLib;
+  const page = ({ top = 0, left = 0, scrollY = 0, stuck = false }) => {
+    const calls = [];
+    const win = {
+      scrollX: 0, scrollY, visualViewport: { offsetTop: top, offsetLeft: left },
+      scrollTo(x, y) { calls.push("scrollTo"); win.scrollX = x; win.scrollY = y; },
+      document: { documentElement: { scrollIntoView() {
+        calls.push("root");
+        win.scrollY = 0;
+        if (!stuck) Object.assign(win.visualViewport, { offsetTop: 0, offsetLeft: 0 });
+      } } },
+    };
+    return { win, calls };
+  };
+  const still = page({ scrollY: 40 });
+  assert.deepEqual(resetVisualViewport(null, still.win), { top: 0, left: 0 });
+  assert.deepEqual(still.calls, [], "a page without an offset is not touched");
+  const moved = page({ top: 3, scrollY: 40 });
+  assert.deepEqual(resetVisualViewport(null, moved.win), { top: 3, left: 0 });
+  assert.equal(moved.win.visualViewport.offsetTop, 0);
+  assert.equal(moved.win.scrollY, 40, "the layout scroll position is kept");
+  assert.deepEqual(resetVisualViewport(null, page({ left: 2 }).win), { top: 0, left: 2 });
+  assert.throws(() => resetVisualViewport(null, page({ top: 3, stuck: true }).win), /visual viewport stays 0, 3 CSS px/);
+});
+
+test("both sides clear the visual viewport offset after the drive and before measuring (#597)", () => {
+  const source = readFileSync(new URL("../scripts/tooling/parity.mjs", import.meta.url), "utf8");
+  for (const [from, drive, measure] of [
+    // v1.38's centring after focus scrolls again, so the offset is cleared after it.
+    ["async function captureV138", 'if (how === "focus") { await centre();', "const result = await measure("],
+    ["async function captureKit", "await drive(page, state.kit, how", "const result = await measure("],
+  ]) {
+    const body = source.slice(source.indexOf(from));
+    const driven = body.indexOf(drive);
+    const measured = body.indexOf(measure, driven);
+    assert.ok(driven > 0 && measured > driven, from);
+    assert.match(body.slice(driven, measured), /const visualOffset = await clearVisualViewport\(page\)/, from);
+    assert.match(body.slice(measured, body.indexOf("\nasync function", measured)), /visualOffset \? \{ visualOffset \}/, `${from} records the offset`);
+  }
 });

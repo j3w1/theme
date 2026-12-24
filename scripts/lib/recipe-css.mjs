@@ -57,20 +57,17 @@ export const recipeTokenCss = (styles, resolved, profile) => {
   const density = [];
   for (const variable of [...used].sort()) {
     if (defined.has(variable)) continue;
-    /* A mode-qualified density variable such as --density-comfortable-row-height
-       names a role in its own right, and a component may pin to it deliberately
-       — a table row stays comfortable whatever the page density. Resolve any
-       variable that is a real role before falling back to the per-mode
-       expansion, which is only for the unqualified --density-<key> aliases. */
+    /* A mode-qualified density variable such as --density-compact-row-height
+       names a role in its own right. Resolve any variable that is a real role
+       before falling back to the compact expansion, which is only for the
+       unqualified --density-<key> aliases. */
     if (byVariable.has(variable)) {
       const path = byVariable.get(variable);
       roles.add(path); add(path);
     } else if (variable.startsWith("--density-")) {
-      for (const mode of ["compact", "comfortable"]) {
-        const path = `density.${mode}.${variable.slice("--density-".length)}`;
-        roles.add(path); add(path);
-        density.push({ mode, variable, path });
-      }
+      const path = `density.compact.${variable.slice("--density-".length)}`;
+      roles.add(path); add(path);
+      density.push({ variable, path });
     } else {
       const path = byVariable.get(variable);
       if (!path) throw new Error(`Missing recipe CSS dependency: ${variable}`);
@@ -80,6 +77,6 @@ export const recipeTokenCss = (styles, resolved, profile) => {
   const eligibility = Object.fromEntries([...roles].sort().map((p) => [p, eligibilityOf(profile, resolved.get(p), resolved)]));
   for (const [role, policy] of Object.entries(eligibility)) if (!["use", "use-and-report"].includes(policy.action)) throw new Error(`Recipe role ${role}: ${policy.action}: ${policy.reason}`);
   const lines = [`${RECIPE_SCOPE} {`, ...[...paths].sort().map((p) => `  ${cssVar(p)}: ${toCss(resolved.get(p).type, resolved.get(p).resolved)};`), "}"];
-  for (const mode of ["compact", "comfortable"]) lines.push(mode === "compact" ? `${RECIPE_SCOPE}, ${RECIPE_SCOPE}[data-density="compact"] {` : `${RECIPE_SCOPE}[data-density="${mode}"] {`, ...density.filter((d) => d.mode === mode).map((d) => `  ${d.variable}: var(${cssVar(d.path)});`), "}");
+  lines.push(`${RECIPE_SCOPE}, ${RECIPE_SCOPE}[data-density="compact"] {`, ...density.map((d) => `  ${d.variable}: var(${cssVar(d.path)});`), "}");
   return { css: `${lines.join("\n")}\n`, paths: [...paths].sort(), roles: [...roles].sort(), eligibility };
 };

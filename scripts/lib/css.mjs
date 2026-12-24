@@ -156,15 +156,12 @@ export const buildCss = ({ profiles, defaultId }) => {
 /* Density and profile attribute hooks the site relies on. */
 export const buildDensityCss = (resolved) => {
   const lines = ["@layer j3.tokens {"];
-  for (const mode of ["compact", "comfortable"]) {
-    // compact is the default density: it also applies where no data-density is set (D-038).
-    lines.push(mode === "compact" ? `  :root, [data-density="compact"] {` : `  [data-density="${mode}"] {`);
-    for (const key of ["control-height", "row-height", "control-padding-x", "icon", "gap"]) {
-      const token = resolved.get(`density.${mode}.${key}`);
-      lines.push(`    --density-${key}: ${toCss(token.type, token.resolved)};`);
-    }
-    lines.push("  }");
+  // Compact is the only density; any other data-density value changes nothing.
+  lines.push(`  :root, [data-density="compact"] {`);
+  for (const key of ["control-height", "row-height", "control-padding-x", "icon", "gap"]) {
+    const token = resolved.get(`density.compact.${key}`);
+    lines.push(`    --density-${key}: ${toCss(token.type, token.resolved)};`);
   }
-  lines.push("}");
+  lines.push("  }", "}");
   return `${lines.join("\n")}\n`;
 };
