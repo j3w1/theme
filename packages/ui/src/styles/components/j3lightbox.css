@@ -68,6 +68,9 @@
     color: var(--color-v5-rose);
   }
 
+  /* v1.38 keeps the round fill under a touch or a held Space (html:1768); J3IconButton's press would clear it. */
+  .j3-lightbox .j3-lightbox-step.j3-button:active:not(:disabled) { background-color: var(--color-v5-canvas); }
+
   .j3-lightbox .j3-lightbox-step--previous.j3-button { grid-column: 1; }
   .j3-lightbox .j3-lightbox-step--next.j3-button { grid-column: 3; }
 
@@ -84,6 +87,8 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: var(--v5-size-space-12);
+    /* Text, no stacked buttons: v1.38's footer without J3Dialog's space above and below (A277). */
+    padding-block: 0;
   }
 
   .j3-lightbox .j3-lightbox-caption { min-width: 0; overflow-wrap: anywhere; }

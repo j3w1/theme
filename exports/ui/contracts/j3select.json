@@ -13,78 +13,94 @@
     "props": {
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "options": {
         "type": "readonly J3SelectItem[]",
-        "required": false
+        "required": false,
+        "description": "Selectable choices in display order."
       },
       "modelValue": {
         "type": "string | number | object",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "searchable": {
         "type": "boolean",
         "required": false,
+        "description": "Allow filtering the available choices.",
         "default": false
       },
       "icon": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Registered icon name."
       },
       "variant": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Choose a visual treatment."
       },
       "open": {
         "type": "boolean",
-        "required": false
+        "required": false,
+        "description": "Parent value for open."
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "trigger": {
         "props": [
           "scope: { open: boolean; toggle: () => void }"
-        ]
+        ],
+        "description": "Provide custom trigger content."
       },
       "option": {
         "props": [
           "scope: { option: J3SelectItem; selected: boolean; query: string; highlight: (value: string | number) => VNodeChild }"
-        ]
+        ],
+        "description": "Provide custom option content."
       }
     },
     "events": {
       "update:modelValue": {
         "payload": [
           "value: string | number | object"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "select": {
         "payload": [
           "option: J3SelectItem"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:open": {
         "payload": [
           "open: boolean"
-        ]
+        ],
+        "description": "Write the new value to open."
       }
     },
     "methods": {},
@@ -130,20 +146,51 @@
         "Use J3Select searchable with scoped swatch slots."
       ],
       "dont": [
-        "Never emit a native HTML `<select>` (OS blue popup breaks theme)."
+        "Never emit a native HTML <select> (OS blue popup breaks theme)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Trigger** displays the selected value and an inset chevron.",
+        "**List** opens flush with the trigger and marks the current row with a check.",
+        "**Search** filters the options when `searchable` is enabled."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Searchable (merged combobox), swatches & async loading",
     "states": [
       "Default",
       "Invalid",
       "Disabled (38%)"
     ],
     "related": [
+      "j3textfield",
+      "j3textarea",
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3inlineedit",
       "j3checkbox",
-      "j3radiogroup",
-      "j3switch"
+      "j3radiogroup"
     ],
     "change": "Added listbox type-ahead so keyboard users can move to an option by typing its prefix without selecting it. In searchable lists, printable keys edit the filter.",
+    "a11y": {
+      "keys": [
+        [
+          "↓ ↑",
+          "Move through enabled options."
+        ],
+        [
+          "Enter",
+          "Select the current option."
+        ],
+        [
+          "Escape",
+          "Close and return to the trigger."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "Tab reaches the trigger. Up, Down, Enter or Space opens the list. Arrow keys wrap through enabled options. Home and End jump to the first and last. In a list without search, type-ahead moves focus by prefix without choosing. Repeat an initial to cycle through matches. Enter chooses the focused option. In a list without search, Space also chooses it. In a searchable list, printable keys, Space included, move from a focused option to the filter and edit it. Down moves from the filter to the first enabled match. Enter chooses the focused option or the first enabled match from the filter. With no enabled match, Enter in the filter leaves the form unsubmitted. Choosing or pressing Escape returns focus to the trigger. In the filter of the phone sheet, Escape clears typed text first, and with the filter empty it closes the list.",
     "accessibility": "Use label or place the select in a J3Field. The trigger names the current choice and exposes aria-expanded and aria-controls for the open listbox or empty status. One enabled option takes Tab focus. Every option has a 16 px leading slot. The chosen option has aria-selected and a check. Only divider entries separate groups. Options can be strings, numbers or objects. For objects, supply a unique value, id or key and a label, title or name. You can omit the key when the display text is a valid model value. The model receives the key before select emits the original item. Bind v-model:open to control the popup. A custom trigger gets open and toggle and must provide its own accessible name and expanded state. The option slot gets option, selected, query and highlight. Hover brightens the trigger border and leaves the fill unchanged. The default trigger has a 2 px outside focus offset and options draw the ring 1 px inside. Disabled controls fade to 38%, or in forced colours use GrayText without fading. Errors appear below the trigger and describe it. On phones the popover opens a bottom sheet with search for five or more options. Set searchable to show the filter for any list. The trigger and rows stay 24 px tall.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3select/",

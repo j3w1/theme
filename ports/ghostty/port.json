@@ -4,7 +4,7 @@
   "displayName": "Ghostty theme",
   "status": "experimental",
   "themeVersion": "4.0.0",
-  "tokenDigest": "sha256-fMuw+sXfQJLkVwVRwze++yBNt9sRFyAGbpbBrmr6GbA=",
+  "tokenDigest": "sha256-nVKcCNGPoi4aHNIsHS0RQZ3kTLcabONEPkbJ53wvXnU=",
   "profile": "default",
   "format": "ghostty-config",
   "targetVersions": [

@@ -13,50 +13,60 @@
     "props": {
       "items": {
         "type": "readonly unknown[]",
-        "required": false
+        "required": false,
+        "description": "Ordered entries to display."
       },
       "empty": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Message shown when there are no records."
       },
       "sortable": {
         "type": "boolean",
         "required": false,
+        "description": "Show reorder handles. Drag or use the arrow keys to move a row.",
         "default": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {
       "default": {
-        "props": []
+        "props": [],
+        "description": "Main content supplied by the caller."
       },
       "item": {
         "props": [
           "scope: { item: unknown; index: number }"
-        ]
+        ],
+        "description": "Provide custom item content."
       },
       "empty": {
-        "props": []
+        "props": [],
+        "description": "Message shown when there are no records."
       }
     },
     "events": {
       "select": {
         "payload": [
           "item: unknown"
-        ]
+        ],
+        "description": "Emits the chosen entry."
       },
       "update:items": {
         "payload": [
           "items: unknown[]"
-        ]
+        ],
+        "description": "Write the new value to items."
       },
       "reorder": {
         "payload": [
           "payload: { from: number; to: number; items: unknown[] }"
-        ]
+        ],
+        "description": "Emits the original index, target index and ordered items."
       }
     },
     "methods": {},
@@ -85,17 +95,43 @@
         "Don’t apply row hover highlights to static read-only lists."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Rows** keep one primary value per item.",
+        "**Empty state** replaces the list when there are no matches."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Static info list vs loading skeleton & empty",
     "states": [
       "Clickable hover (#0d0707 lift)",
       "Current / selected",
       "Disabled (38%)"
     ],
     "related": [
+      "j3badge",
+      "j3chip",
+      "j3status",
+      "j3avatar",
+      "j3stat",
+      "j3statlist",
       "j3listrow",
-      "j3activityrow",
-      "j3virtuallist"
+      "j3activityrow"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "↑ ↓",
+          "Move an item using its reorder handle."
+        ],
+        [
+          "Escape",
+          "Cancel a drag."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "A non-sortable list adds no tab stop of its own; interactive rows provide their own tab stops. When sortable is true, each item begins with a tertiary J3Button reorder grip (tab stop drawing J3Button's 1 px solid v5 focus ring 2 px outside its edge): ArrowUp and ArrowDown move the item immediately (clamped to bounds, preserving focus on the moved item's grip across keyed items and in-place mutations), Space or Enter grabs and drops an item while ArrowUp and ArrowDown move the highlighted drop target and Escape (or blur) cancels without emitting, Escape also cancels an active pointer drag, and polite aria-live status announcements report grab, move, drop and cancel actions.",
     "accessibility": "Renders a short vertical collection of rows (skipping sparse array holes cleanly), delegating its default empty state to J3EmptyState (title from empty prop or \"No items\", replaceable via the empty slot). When neither default nor item slot is provided, each item renders as a J3ListRow keyed by id, key, or index and emits select on activation. Rows inside J3List take 26 px min-height, 4 / 8 px padding (12 px end padding inside a J3ScrollArea with a gutter), 12 / 18 px mono text (D-061 rem product), no resting row dividers, v5 hover lift on clickable rows, bold v5 heading text and v5 bright leading icons on active rows, and 38 % opacity with a 1 px v5 disabled border, not-allowed cursor, and no hover lift on disabled rows (A31). Sortable rows highlight the drop target with v5 selected fill (Highlight/HighlightText with matching grip and focus-ring contrast under forced colours) and cancel an active pointer drag cleanly—releasing pointer capture—if items mutate externally mid-drag. Selection follows the provider (forwarded to default rows and empty state) and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3list/",

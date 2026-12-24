@@ -45,9 +45,18 @@ const items: readonly J3WatchlistItem[] = [
 
 Always show the freshness note beside the tabs so readers know when quotes updated.
 
+### Do and don't
+
+- Do: Always show the freshness note beside the tabs so readers know when quotes updated.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 Swipe the market tabs to change filters without compressing asset values.
+
+### Anatomy
+
+Market summaries sit above the filter tabs. Each row pairs an asset with its balance and change.
 
 ## States
 
@@ -73,23 +82,23 @@ Framed market watchlist card on v5 canvas with a 1 px v5 control border and cont
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3WatchlistItem[]` | No | — |
-| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — |
-| `tab` | `string` | No | `"Watchlist"` |
-| `asOf` | `string` | No | `"14:02"` |
-| `source` | `string` | No | `"Delayed 10 min"` |
-| `stale` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `error` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3WatchlistItem[]` | No | — | Ordered entries to display. |
+| `summary` | `readonly J3WatchlistSummaryTile[]` | No | — | Summary displayed before the details. |
+| `tab` | `string` | No | `"Watchlist"` | Parent value for tab. |
+| `asOf` | `string` | No | `"14:02"` | Time of the latest update. |
+| `source` | `string` | No | `"Delayed 10 min"` | Origin of the displayed data. |
+| `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `error` | `string` | No | — | Display the supplied error message. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `update:tab` | `value: J3WatchlistTab` |
-| `select` | `payload: J3AssetRowSelectPayload` |
-| `retry` | — |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `update:tab` | `value: J3WatchlistTab` | Write the new value to tab. |
+| `select` | `payload: J3AssetRowSelectPayload` | Emits the chosen entry. |
+| `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -114,6 +123,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
 - [J3AssetRow](https://j3w1.github.io/theme/components/j3assetrow/)
