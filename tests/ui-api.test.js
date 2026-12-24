@@ -70,7 +70,7 @@ test("UI API tables and catalogue regenerate together and report drift without w
     "J3Heatmap", "J3Funnel", "J3Gantt", "J3MilestoneTrack", "J3UptimeBar",
     "J3Table", "J3DataTable", "J3FilterBar",
     "J3Graph", "J3NodeChip",
-    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3TimeRange", "J3PriceChart",
+    "J3FxRate", "J3FxConverter", "J3AssetRow", "J3Watchlist", "J3TimeRange", "J3PriceChart",
     "J3Ledger", "J3Reconcile",
     "J3BalanceHero", "J3AmountField", "J3QuickActions",
     "J3AllocationSplit", "J3CashFlow", "J3Budget", "J3PnLCalendar",

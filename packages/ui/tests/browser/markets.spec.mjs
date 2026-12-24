@@ -281,6 +281,10 @@ test(
     await expect(page.locator('#ssr-time-range button[role="radio"][aria-checked="true"]')).toHaveText("3M");
 
     expect(ssrHtml).toContain("J3AssetRow");
+    expect(ssrHtml).toContain("J3Watchlist");
+
+    await page.locator('#ssr-watchlist button[role="tab"]', { hasText: "All" }).click();
+    await expect(page.locator("#ssr-watchlist .j3-asset-row")).toHaveCount(2);
     expect(ssrHtml).toContain("J3PriceChart");
 
     await expect(page.locator("#ssr-price-chart .j3-price-chart-svg > text")).toHaveText(["Nov 15", "Dec 14"]);
@@ -290,13 +294,13 @@ test(
 );
 
 test(
-  "J3AssetRow matches v1.38 cascade, badge sizes under text scaling, and forced-colors legibility",
+  "J3AssetRow and J3Watchlist match v1.38 cascade, badge sizes under text scaling, filtering, and forced-colors legibility",
   verification({
     component: "j3assetrow",
     category: "appearance",
-    states: ["live", "selected", "loading", "forced-colors"],
+    states: ["live", "selected", "stale", "loading", "empty", "error", "forced-colors"],
     variants: ["initials"],
-    note: "Chromium computed style, interaction, forced-colors, and badge size checks for J3AssetRow: the coin stays 32 px and the initials badge follows text scaling. Pixel parity runs via hosted parity workflow.",
+    note: "Chromium computed style, interaction, forced-colors, and badge size checks for J3AssetRow and J3Watchlist: the coin stays 32 px and the initials badge follows text scaling. Pixel parity runs via hosted parity workflow.",
   }),
   async ({ page }) => {
     const root = await fixture(page);
@@ -330,32 +334,50 @@ test(
     await expect(arInitials.locator(".j3-asset-initials")).toHaveCSS("font-size", "22px");
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 
-    // Forced-colors: active legibility on selected J3AssetRow
+    // J3Watchlist: tabs filter and sort items, stale warning is gold, retry delegates to J3ErrorState
+    const wlLive = root.locator("#wl-live");
+    await expect(wlLive).toHaveCSS("border-top-color", V5.control);
+    await expect(wlLive.locator(".j3-asset-row")).toHaveCount(3);
+    await wlLive.locator('button[role="tab"]', { hasText: "Losers" }).click();
+    await expect(wlLive.locator(".j3-asset-row")).toHaveCount(2);
+    await expect(wlLive.locator(".j3-asset-name").first()).toHaveText("Euro Escrows");
+    await wlLive.locator('button[role="tab"]', { hasText: "Gainers" }).click();
+    await expect(wlLive.locator(".j3-asset-name").first()).toHaveText("US Dollar Reserve");
+    await wlLive.locator(".j3-asset-row").first().click();
+    expect(await page.evaluate(() => window.marketsEvents.watchlistSelections)).toHaveLength(1);
+    await expect(root.locator("#wl-stale .j3-watchlist-fresh")).toHaveCSS("color", V5.gold);
+    await root.locator("#wl-error button.j3-error-state-retry").click();
+
+    expect(await page.evaluate(() => window.marketsEvents.watchlistRetries)).toBe(1);
+
+    // Forced-colors: active legibility on selected J3AssetRow and J3Watchlist
     await page.emulateMedia({ forcedColors: "active" });
     const sys = await page.evaluate(() => {
       const probe = document.createElement("div");
+      probe.style.color = "CanvasText";
       probe.style.backgroundColor = "Highlight";
       probe.style.borderColor = "HighlightText";
       document.body.appendChild(probe);
       const s = getComputedStyle(probe);
-      const out = { highlight: s.backgroundColor, highlightText: s.borderTopColor };
+      const out = { canvasText: s.color, highlight: s.backgroundColor, highlightText: s.borderTopColor };
       probe.remove();
       return out;
     });
     await expect(arSelected).toHaveCSS("background-color", sys.highlight);
     await expect(arSelected.locator(".j3-asset-name")).toHaveCSS("color", sys.highlightText);
+    await expect(wlLive).toHaveCSS("border-top-color", sys.canvasText);
     await page.emulateMedia({ forcedColors: "none" });
   },
 );
 
 test(
-  "J3AssetRow has zero horizontal overflow at 1440 px and 412 px (100% and 200% text scale)",
+  "J3AssetRow and J3Watchlist have zero horizontal overflow at 1440 px and 412 px (100% and 200% text scale)",
   verification({
-    component: "j3assetrow",
+    component: "j3watchlist",
     category: "rendering",
-    states: ["live", "scale-200"],
+    states: ["live", "stale", "scale-200"],
     variants: ["default"],
-    note: "Chromium viewport reflow audit for J3AssetRow at 1440 px and 412 px across 100 % and 200 % text scale confirming zero document horizontal overflow.",
+    note: "Chromium viewport reflow audit for J3AssetRow and J3Watchlist at 1440 px and 412 px across 100 % and 200 % text scale confirming zero document horizontal overflow and zero card-level clipping.",
   }),
   async ({ page }) => {
     for (const [width, scale] of [
@@ -372,8 +394,10 @@ test(
       const metrics = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
+        wlOverflow: (document.querySelector("#wl-live")?.scrollWidth ?? 0) - (document.querySelector("#wl-live")?.clientWidth ?? 0),
       }));
       expect(metrics.scrollWidth, `doc overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(metrics.clientWidth);
+      expect(metrics.wlOverflow, `watchlist overflow at ${width}px s=${scale}`).toBeLessThanOrEqual(1);
     }
   },
 );

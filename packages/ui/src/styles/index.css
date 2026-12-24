@@ -104,6 +104,7 @@
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
 @import "./components/j3assetrow.css";
+@import "./components/j3watchlist.css";
 @import "./components/j3pricechart.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";

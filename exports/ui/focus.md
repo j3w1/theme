@@ -194,6 +194,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FxConverter | The primary convert or refresh button | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TimeRange | The group's one tab stop: the chosen period, else the first enabled period | 1 px solid v5 focus red, 1 px inside its edge |
 | J3AssetRow | The interactive asset row button | 1 px solid v5 focus red, 2 px outside its edge |
+| J3Watchlist | The active market filter tab stop | 1 px solid v5 focus red, 3 px inside its edge |
+| J3Watchlist | Each interactive tracked asset row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3PriceChart | The interactive price chart slider (area canvas or candlestick plot) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3PriceChart | The time-range group's one tab stop (area mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3PriceChart | The View as table toggle button | J3Button's ring |

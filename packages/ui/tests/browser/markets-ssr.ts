@@ -7,10 +7,13 @@ import UI, {
   J3PriceChart,
   J3Provider,
   J3TimeRange,
+  J3Watchlist,
+  type J3WatchlistTab,
 } from "../../src/index";
 
 function buildApp() {
   const period = ref<string | number>("1M");
+  const wlTab = ref<J3WatchlistTab>("Watchlist");
   const pcRange = ref<string | number>("1M");
   return createSSRApp({
     setup() {
@@ -47,6 +50,16 @@ function buildApp() {
             currency: "USD",
             changePct: 1.84,
             sparkline: [81200, 82100, 84240.5],
+          }),
+          h(J3Watchlist, {
+            id: "ssr-watchlist",
+            tab: wlTab.value,
+            summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+            items: [
+              { code: "USD", name: "US Dollar Reserve", amount: 84240.5, currency: "USD", changePct: 1.84, watched: true },
+              { code: "EUR", name: "Euro Escrows", amount: 14600, currency: "EUR", changePct: -0.92, watched: false },
+            ],
+            "onUpdate:tab": (v: J3WatchlistTab) => { wlTab.value = v; },
           }),
           h(J3PriceChart, {
             id: "ssr-price-chart",
