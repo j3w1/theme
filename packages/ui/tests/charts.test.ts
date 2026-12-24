@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
@@ -7,11 +9,13 @@ import UI, {
   J3Provider,
   type J3ChartItem,
 } from "../src/index";
-import { CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
+import { CHART_COLOR_ROLES, CHART_SERIES_PALETTE, PLOT_SERIES_PALETTE } from "../src/metadata/charts";
+import { moneyFill } from "../src/primitives/money";
 import {
   axisLabelBox,
   badgeBoxHeight,
   badgeBoxWidth,
+  colorsRepeat,
   computeCoreExtents,
   estimateTextEmWidth,
   formatCssFlexGrow,
@@ -1629,6 +1633,60 @@ describe("J3Chart (C3-05)", () => {
     expect(keyPairs).toEqual(plotPairs);
     expect(new Set(keyPairs).size).toBe(6);
     multi.unmount();
+  });
+
+  it("A309: numbers series in palette colours only from the first repeat, and gives each a round legend dot", () => {
+    const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
+      const row = Array.from({ length: count }, (_, s) => 10 + s * 4);
+      const w = mount(J3Chart, {
+        props: { items: [{ label: "Jan", bars: row }, { label: "Feb", bars: row }], type, series: row.map((_, s) => `S${s + 1}`), label: type },
+      });
+      const dots = w.findAll<HTMLElement>(".j3-plot-key .j3-plot-key-dot").map((dot) => dot.element.style.backgroundColor);
+      const seen = { dots: dots.length, colours: new Set(dots).size, numbers: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    // Grouped bars take the six chart colours, stacked bars and lines the five plot colours.
+    expect(chart("grouped", 6)).toEqual({ dots: 6, colours: 6, numbers: 0, badges: false });
+    expect(chart("grouped", 7)).toEqual({ dots: 7, colours: 6, numbers: 7, badges: true });
+    for (const type of ["stacked", "multi-line"] as const) {
+      expect(chart(type, 5)).toEqual({ dots: 5, colours: 5, numbers: 0, badges: false });
+      expect(chart(type, 6)).toEqual({ dots: 6, colours: 5, numbers: 6, badges: true });
+    }
+  });
+
+  it("A309: numbers series that share a colour below the palette size", () => {
+    const numbers = (props: Record<string, unknown>) => {
+      const w = mount(J3Chart, { props: { label: "Shared colours", ...props } as never });
+      const seen = { key: w.findAll(".j3-plot-key .j3-plot-series-index").length, badges: w.findAll("text.j3-plot-series-badge").length > 0 };
+      w.unmount();
+      return seen;
+    };
+    const items = [{ label: "Jan", bars: [20, 14] }, { label: "Feb", bars: [24, 12] }];
+    const income = [{ label: "Salary", money: "in" }, { label: "Freelance", money: "in" }];
+    const numbered = { key: 2, badges: true };
+    const plain = { key: 0, badges: false };
+    for (const type of ["grouped", "stacked", "multi-line", "combo"]) {
+      expect(numbers({ type, items, series: income }), type).toEqual(numbered);
+      expect(numbers({ type, items, series: ["Built", "Reviewed"] }), type).toEqual(plain);
+    }
+    // The own colour of the first series is the palette colour of the second.
+    expect(numbers({ type: "grouped", items, series: [{ label: "Built", color: "gold" }, "Reviewed"] })).toEqual(numbered);
+    // Two roles with the same value: money in and green.
+    expect(numbers({ type: "stacked", items, series: [{ label: "A", color: "green" }, { label: "B", money: "in" }] })).toEqual(numbered);
+    // The money of an item paints its whole group alike.
+    expect(numbers({ type: "grouped", items: [{ ...items[0], money: "out" }, items[1]], series: ["Built", "Reviewed"] })).toEqual(numbered);
+  });
+
+  it("A309: knows every pair of chart colours that have the same value", () => {
+    const css = readFileSync(path.resolve(__dirname, "../../../exports/tokens.css"), "utf8");
+    const names = [...new Set([...Object.values(CHART_COLOR_ROLES), ...CHART_SERIES_PALETTE, ...PLOT_SERIES_PALETTE, ...["in", "out", "bill"].map((money) => moneyFill({ money })!)])];
+    const value = (name: string) => {
+      const hex = css.match(new RegExp(`${name.slice(4, -1)}:\\s*(#[0-9a-f]+);`))?.[1];
+      expect(hex, name).toBeTruthy();
+      return hex;
+    };
+    for (const a of names) for (const b of names) expect(colorsRepeat([a, b]), `${a} and ${b}`).toBe(value(a) === value(b));
   });
 
   it("a6.9: normalizes treemap weights so [MAX_VALUE, MAX_VALUE, MAX_VALUE] yields finite flex-grow styles", () => {
