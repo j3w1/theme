@@ -141,6 +141,41 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   await expect(input).toHaveValue("1.01");
   expect(await page.evaluate(() => window.getEditableAmount())).toBe(1.01);
 
+  // Dragging real text onto the field runs the same check as a paste (#617).
+  await page.evaluate(() => {
+    const source = document.createElement("div");
+    source.id = "af-drag-source";
+    source.draggable = true;
+    source.textContent = "drag";
+    source.style.cssText = "position: fixed; top: 0; left: 0; z-index: 9999; padding: 8px;";
+    source.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", source.dataset.amount));
+    document.body.append(source);
+  });
+  const dragText = async text => {
+    await page.evaluate(value => { document.querySelector("#af-drag-source").dataset.amount = value; }, text);
+    await page.locator("#af-drag-source").dragTo(input);
+  };
+  await dragText("1.234,56");
+  await expect(input).toHaveValue("1.01");
+  await expect(editRoot.getByRole("alert")).toContainText("Use digits like 1,234.56");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(1.01);
+  await dragText("$1,234.56");
+  await expect(input).toHaveValue("1,234.56");
+  await expect(editRoot.getByRole("alert")).toHaveCount(0);
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(1234.56);
+  await page.evaluate(() => document.querySelector("#af-drag-source").remove());
+
+  // Undoing back to a lone point sets 0 (#617). Moving the caret keeps the point and the digit separate undo steps.
+  await input.fill("");
+  await input.press(".");
+  await input.press("ArrowLeft");
+  await input.press("ArrowRight");
+  await input.press("5");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(0.5);
+  await input.press("ControlOrMeta+z");
+  await expect(input).toHaveValue(".");
+  expect(await page.evaluate(() => window.getEditableAmount())).toBe(0);
+
   // Clicking a quick chip sets the value and activates aria-pressed styling.
   const chip10k = editRoot.locator("button.j3-amount-field-chip").nth(1);
   await chip10k.click();
@@ -182,6 +217,34 @@ test("J3AmountField renders all four inventory states, groups live digits, clean
   const fixedRoot = root.locator('#af-fixed-wrap > [data-j3-cmp="J3AmountField"]');
   await expect(fixedRoot.locator(".j3-amount-field-sym")).toHaveText("S/");
   await expect(fixedRoot.locator('[data-j3-cmp="J3CurrencyCoin"]')).toBeVisible();
+});
+
+test("J3AmountField draws a disabled field in GrayText at full opacity in forced colours", verification({
+  component: "j3amountfield",
+  category: "appearance",
+  states: ["disabled"],
+  variants: ["forced-colors"],
+  note: "Chromium forcedColors: active emulation: the disabled field and its currency select are at full opacity, and the label, symbol, amount, currency and both borders are the system GrayText, as J3Select draws its own disabled trigger. No Windows High Contrast run.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  const gray = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "color: GrayText; forced-color-adjust: none";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  const field = root.locator('#af-disabled-wrap > [data-j3-cmp="J3AmountField"]');
+  const trigger = field.locator(".j3-select-trigger");
+  await expect.soft(field).toHaveCSS("opacity", "1");
+  await expect.soft(trigger).toHaveCSS("opacity", "1");
+  await expect.soft(trigger).toHaveCSS("border-top-color", gray);
+  await expect.soft(trigger.locator(".j3-select-value")).toHaveCSS("color", gray);
+  await expect.soft(field.locator(".j3-amount-field-box")).toHaveCSS("border-top-color", gray);
+  for (const part of ["label", "sym", "input"]) {
+    await expect.soft(field.locator(`.j3-amount-field-${part}`), part).toHaveCSS("color", gray);
+  }
 });
 
 test("J3QuickActions renders circular icons, emits select via click and keyboard, respects disabled, and sticks at 412 px", verification({

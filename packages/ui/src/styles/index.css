@@ -40,6 +40,8 @@
 @import "./components/j3datepicker.css";
 @import "./components/j3colorfield.css";
 @import "./components/j3splitbutton.css";
+@import "./components/j3iconbutton.css";
+@import "./components/j3link.css";
 /* C2 components, navigation, layout, text and overlays (C2 coordinator): each in its own @layer j3.components block. */
 @import "./components/j3text.css";
 @import "./components/j3relativetime.css";
@@ -102,6 +104,7 @@
 @import "./components/j3fxconverter.css";
 @import "./components/j3timerange.css";
 @import "./components/j3assetrow.css";
+@import "./components/j3watchlist.css";
 @import "./components/j3ledger.css";
 @import "./components/j3reconcile.css";
 @import "./components/j3balancehero.css";
@@ -122,6 +125,8 @@
 @import "./components/j3documentcard.css";
 @import "./components/j3documentgallery.css";
 @import "./components/j3filebrowser.css";
+@import "./components/j3imageviewer.css";
+@import "./components/j3lightbox.css";
 @import "./components/j3remoteframe.css";
 @import "./components/j3textviewer.css";
 /* C6 components (C5/C6 coordinator): each in its own @layer j3.components block. */

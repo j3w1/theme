@@ -52,7 +52,8 @@ test("decorative icons inherit their container colour, density, stroke and expli
   await expect(icons.nth(4)).toHaveClass(/j3-icon-brand/);
   await expect(icons.first()).toHaveCSS("width", "12px");
   await root.evaluate(el => el.dataset.density = "comfortable");
-  await expect(icons.first()).toHaveCSS("width", "16px");
+  // The mode is removed: the attribute changes nothing.
+  await expect(icons.first()).toHaveCSS("width", "12px");
   await expect(icons.nth(2)).toHaveCSS("width", "18px");
   const image = icons.last().locator("img");
   await image.evaluate(el => el.decode());

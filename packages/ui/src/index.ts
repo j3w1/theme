@@ -63,6 +63,8 @@ import J3SplitButton, {
   type J3SplitButtonSlots,
   type J3SplitButtonVariant,
 } from "./components/J3SplitButton.vue";
+import J3IconButton, { type J3IconButtonProps } from "./components/J3IconButton.vue";
+import J3Link, { type J3LinkProps } from "./components/J3Link.vue";
 // C2 components: imports (C2 coordinator).
 import J3Text from "./components/J3Text.vue";
 import J3RelativeTime from "./components/J3RelativeTime.vue";
@@ -134,6 +136,7 @@ import J3FxRate from "./components/J3FxRate.vue";
 import J3FxConverter from "./components/J3FxConverter.vue";
 import J3TimeRange from "./components/J3TimeRange.vue";
 import J3AssetRow from "./components/J3AssetRow.vue";
+import J3Watchlist from "./components/J3Watchlist.vue";
 import J3Ledger from "./components/J3Ledger.vue";
 import J3Reconcile from "./components/J3Reconcile.vue";
 import J3BalanceHero from "./components/J3BalanceHero.vue";
@@ -151,6 +154,8 @@ import { J3BarcodeError } from "./primitives/barcode";
 import J3DocumentCard from "./components/J3DocumentCard.vue";
 import J3DocumentGallery from "./components/J3DocumentGallery.vue";
 import J3FileBrowser from "./components/J3FileBrowser.vue";
+import J3ImageViewer from "./components/J3ImageViewer.vue";
+import J3Lightbox from "./components/J3Lightbox.vue";
 import J3RemoteFrame from "./components/J3RemoteFrame.vue";
 import J3TextViewer from "./components/J3TextViewer.vue";
 // C6 components: imports (C5/C6 coordinator).
@@ -219,6 +224,8 @@ export {
   type J3SplitButtonSlots,
   type J3SplitButtonVariant,
 };
+export { J3IconButton, type J3IconButtonProps };
+export { J3Link, type J3LinkProps };
 // C2 components: one export statement each, with its types (C2 coordinator).
 export { J3Text };
 export type { J3TextKind, J3TextProps, J3TextTone } from "./components/J3Text.vue";
@@ -502,6 +509,15 @@ export type {
   J3AssetRowSelectPayload,
   J3AssetRowSlots,
 } from "./components/J3AssetRow.vue";
+export { J3Watchlist };
+export type {
+  J3WatchlistEvents,
+  J3WatchlistItem,
+  J3WatchlistProps,
+  J3WatchlistSlots,
+  J3WatchlistSummaryTile,
+  J3WatchlistTab,
+} from "./components/J3Watchlist.vue";
 export { J3Ledger };
 export type { J3LedgerEvents, J3LedgerItem, J3LedgerProps, J3LedgerStatus } from "./components/J3Ledger.vue";
 export { J3Reconcile };
@@ -568,6 +584,15 @@ export type {
   J3FileBrowserTab,
   J3FileBrowserTimeUnit,
 } from "./components/J3FileBrowser.vue";
+export { J3ImageViewer };
+export type {
+  J3ImageViewerEvents,
+  J3ImageViewerItem,
+  J3ImageViewerProps,
+  J3ImageViewerSlots,
+} from "./components/J3ImageViewer.vue";
+export { J3Lightbox };
+export type { J3LightboxEvents, J3LightboxProps, J3LightboxSlots } from "./components/J3Lightbox.vue";
 export { J3RemoteFrame };
 export type {
   J3RemoteFrameDevice,
@@ -734,6 +759,8 @@ export const components: {
   readonly J3DatePicker: typeof J3DatePicker;
   readonly J3ColorField: typeof J3ColorField;
   readonly J3SplitButton: typeof J3SplitButton;
+  readonly J3IconButton: typeof J3IconButton;
+  readonly J3Link: typeof J3Link;
   // C2 components (C2 coordinator).
   readonly J3Text: typeof J3Text;
   readonly J3RelativeTime: typeof J3RelativeTime;
@@ -802,6 +829,7 @@ export const components: {
   readonly J3FxConverter: typeof J3FxConverter;
   readonly J3TimeRange: typeof J3TimeRange;
   readonly J3AssetRow: typeof J3AssetRow;
+  readonly J3Watchlist: typeof J3Watchlist;
   readonly J3Ledger: typeof J3Ledger;
   readonly J3Reconcile: typeof J3Reconcile;
   readonly J3BalanceHero: typeof J3BalanceHero;
@@ -817,6 +845,8 @@ export const components: {
   readonly J3DocumentCard: typeof J3DocumentCard;
   readonly J3DocumentGallery: typeof J3DocumentGallery;
   readonly J3FileBrowser: typeof J3FileBrowser;
+  readonly J3ImageViewer: typeof J3ImageViewer;
+  readonly J3Lightbox: typeof J3Lightbox;
   readonly J3RemoteFrame: typeof J3RemoteFrame;
   readonly J3TextViewer: typeof J3TextViewer;
   // C6 components (C5/C6 coordinator).
@@ -873,6 +903,8 @@ export const components: {
   J3DatePicker,
   J3ColorField,
   J3SplitButton,
+  J3IconButton,
+  J3Link,
   // C2 components (C2 coordinator).
   J3Text,
   J3RelativeTime,
@@ -941,6 +973,7 @@ export const components: {
   J3FxConverter,
   J3TimeRange,
   J3AssetRow,
+  J3Watchlist,
   J3Ledger,
   J3Reconcile,
   J3BalanceHero,
@@ -956,6 +989,8 @@ export const components: {
   J3DocumentCard,
   J3DocumentGallery,
   J3FileBrowser,
+  J3ImageViewer,
+  J3Lightbox,
   J3RemoteFrame,
   J3TextViewer,
   // C6 components (C5/C6 coordinator).
@@ -1037,6 +1072,8 @@ declare module "vue" {
     J3DatePicker: typeof J3DatePicker;
     J3ColorField: typeof J3ColorField;
     J3SplitButton: typeof J3SplitButton;
+    J3IconButton: typeof J3IconButton;
+    J3Link: typeof J3Link;
     // C2 components (C2 coordinator).
     J3Text: typeof J3Text;
     J3RelativeTime: typeof J3RelativeTime;
@@ -1105,6 +1142,7 @@ declare module "vue" {
     J3FxConverter: typeof J3FxConverter;
     J3TimeRange: typeof J3TimeRange;
     J3AssetRow: typeof J3AssetRow;
+    J3Watchlist: typeof J3Watchlist;
     J3Ledger: typeof J3Ledger;
     J3Reconcile: typeof J3Reconcile;
     J3BalanceHero: typeof J3BalanceHero;
@@ -1120,6 +1158,8 @@ declare module "vue" {
     J3DocumentCard: typeof J3DocumentCard;
     J3DocumentGallery: typeof J3DocumentGallery;
     J3FileBrowser: typeof J3FileBrowser;
+    J3ImageViewer: typeof J3ImageViewer;
+    J3Lightbox: typeof J3Lightbox;
     J3RemoteFrame: typeof J3RemoteFrame;
     J3TextViewer: typeof J3TextViewer;
     // C6 components (C5/C6 coordinator).

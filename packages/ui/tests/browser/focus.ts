@@ -1,4 +1,4 @@
-import { createApp, h, nextTick, ref } from "vue";
+import { createApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -22,6 +22,8 @@ import { J3InlineEdit, J3TagInput } from "../../src/index";
 import { J3DatePicker } from "../../src/index";
 import { J3ColorField } from "../../src/index";
 import { J3SplitButton } from "../../src/index";
+import { J3IconButton } from "../../src/index";
+import { J3Link } from "../../src/index";
 // C2 components: one import statement each (C2 coordinator).
 import { J3RelativeTime, J3Text } from "../../src/index";
 import { J3Breadcrumbs, J3SkipLink } from "../../src/index";
@@ -54,7 +56,7 @@ import { J3Gauge, J3Latency, J3StackBar } from "../../src/index";
 import { J3Funnel, J3Gantt, J3Heatmap, J3MilestoneTrack, J3UptimeBar } from "../../src/index";
 import { J3DataTable, J3FilterBar, J3Table } from "../../src/index";
 import { J3Graph, J3NodeChip } from "../../src/index";
-import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange } from "../../src/index";
+import { J3AssetRow, J3FxConverter, J3FxRate, J3TimeRange, J3Watchlist } from "../../src/index";
 import { J3Ledger, J3Reconcile } from "../../src/index";
 import { J3AmountField, J3BalanceHero, J3QuickActions } from "../../src/index";
 import { J3AllocationSplit, J3Budget, J3CashFlow, J3PnLCalendar } from "../../src/index";
@@ -63,6 +65,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3ImageViewer, J3Lightbox } from "../../src/index";
 import { J3RemoteFrame } from "../../src/index";
 import { J3TextViewer } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
@@ -105,6 +108,11 @@ const drawerOpen = ref(false);
 (window as unknown as { __setFocusDrawerOpen?: (value: boolean) => void }).__setFocusDrawerOpen = (value) => {
   drawerOpen.value = value;
 };
+// C5 components (C5 coordinator): the lightbox shown inline, as the docs show it.
+const LightboxSpecimen = defineComponent(() => {
+  provide("j3-specimen", true);
+  return () => h(J3Lightbox, { open: true, title: "Parcel preview", alt: "Parcel outline", src: image, index: 1, total: 3 });
+});
 const shortcutsOpen = ref(false);
 (window as unknown as { __setFocusShortcutsOpen?: (value: boolean) => void }).__setFocusShortcutsOpen = (value) => {
   shortcutsOpen.value = value;
@@ -166,6 +174,9 @@ createApp(() => [
   // Controlled off-swatch hex keeps swatch 0 unchecked on mouse click so mouse-ring absence is verified cleanly.
   box("J3ColorField", h(J3ColorField, { label: "Accent", modelValue: "#123456", "onUpdate:modelValue": () => undefined })),
   box("J3SplitButton", h(J3SplitButton, { label: "Sync now", options: ["From a date", "Full history"] })),
+  // Each a tab stop of its own; the disabled link is not.
+  box("J3IconButton", h(J3IconButton, { label: "Refresh", icon: "reset" })),
+  box("J3Link", [h(J3Link, { href: "#focus-rings", label: "Tokens reference" }), h(J3Link, { href: "#focus-rings", label: "Archived", disabled: true, style: "margin-left: 16px" })]),
   // C2 components (C2 coordinator).
   box("J3Text", h(J3Text, { text: "Packed in Lyon" })),
   box("J3RelativeTime", h(J3RelativeTime, { time: Date.now() - 180000 })),
@@ -420,6 +431,20 @@ createApp(() => [
     changePct: 1.84,
     sparkline: [81200, 82100, 81950, 83100, 83800, 84240.5],
   })),
+  box("J3Watchlist", h(J3Watchlist, {
+    summary: [{ label: "USD / CNY", value: "7.2485", changePct: 0.42 }],
+    items: [
+      {
+        code: "USD",
+        name: "US Dollar Reserve",
+        subtitle: "Alderstone Operating · USD",
+        amount: 84240.5,
+        currency: "USD",
+        changePct: 1.84,
+        watched: true,
+      },
+    ],
+  })),
   box("J3Ledger", h(J3Ledger, {
     height: 76,
     items: [
@@ -538,6 +563,15 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  // Both bodies are held short so their scroll areas scroll and become tab stops.
+  box("J3ImageViewer", [
+    h("style", "#focus-rings .j3-image-viewer-strip, #focus-rings .j3-lightbox .j3-dialog-body { height: 80px; }"),
+    h(J3ImageViewer, {
+      modelValue: 1,
+      items: ["Front", "Side", "Back"].map(title => ({ title, src: image, meta: { Format: "SVG" } })),
+    }),
+  ]),
+  box("J3Lightbox", h(LightboxSpecimen)),
   box("J3RemoteFrame", [
     h(J3RemoteFrame, { state: "connected", label: "Pixel 8", device: "phone" }),
     h(J3RemoteFrame, { state: "disconnected", label: "Office PC", device: "desktop" }),

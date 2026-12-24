@@ -109,6 +109,7 @@ Import from `@j3w1/ui`.
 - `--color-v5-on-press`
 - `--color-v5-primary`
 - `--color-v5-primary-hover`
+- `--color-v5-rose`
 - `--color-v5-select`
 - `--color-v5-selected`
 - `--color-v5-structure`
@@ -134,6 +135,7 @@ Import from `@j3w1/ui`.
 - `--v5-size-control-icon-gap`
 - `--v5-size-control-padding`
 - `--v5-size-hair`
+- `--v5-size-space-10`
 - `--v5-size-space-4`
 - `--v5-size-space-6`
 - `--v5-size-space-8`

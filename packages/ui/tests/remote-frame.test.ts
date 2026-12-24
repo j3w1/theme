@@ -130,6 +130,53 @@ describe("J3RemoteFrame behaviour", () => {
     outside.remove();
   });
 
+  it.each([["lost", "Reconnect"], ["disconnected", "Connect"], ["connected", "Send keys"]] as const)("picks focus up again when connecting ends in %s", async (state, action) => {
+    const wrapper = mount(J3RemoteFrame, { props: { state: "lost", label: "Pixel 8" } as J3RemoteFrameProps, attachTo: document.body, global: { plugins: [UI] } });
+    const named = (name: string) => wrapper.findAll("button").find((button) => (button.attributes("aria-label") ?? button.text()) === name)!.element;
+    named("Reconnect").focus();
+    await wrapper.setProps({ state: "connecting" });
+    await nextTick();
+    expect(document.activeElement).toBe(document.body);
+    await wrapper.setProps({ state });
+    await nextTick();
+    expect(document.activeElement).toBe(named(action));
+    wrapper.unmount();
+  });
+
+  it("moves focus from Resume to the first toolbar button", async () => {
+    const wrapper = mount(J3RemoteFrame, { props: { state: "paused", label: "Pixel 8" } as J3RemoteFrameProps, attachTo: document.body, global: { plugins: [UI] } });
+    wrapper.find("button").element.focus();
+    await wrapper.setProps({ state: "connected" });
+    await nextTick();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Send keys");
+    wrapper.unmount();
+  });
+
+  it("does not take focus when connecting ends after the user went elsewhere, even if they left that control again", async () => {
+    const outside = document.body.appendChild(document.createElement("button"));
+    const wrapper = mount(J3RemoteFrame, { props: { state: "lost", label: "Pixel 8" } as J3RemoteFrameProps, attachTo: document.body, global: { plugins: [UI] } });
+    for (const leave of [false, true]) {
+      wrapper.find("button").element.focus();
+      await wrapper.setProps({ state: "connecting" });
+      await nextTick();
+      outside.focus();
+      if (leave) outside.blur();
+      await wrapper.setProps({ state: "lost" });
+      await nextTick();
+      expect(document.activeElement).toBe(leave ? document.body : outside);
+    }
+    wrapper.unmount();
+    outside.remove();
+  });
+
+  it("does not take focus it never had when connecting ends", async () => {
+    const wrapper = mount(J3RemoteFrame, { props: { state: "connecting", label: "Pixel 8" } as J3RemoteFrameProps, attachTo: document.body, global: { plugins: [UI] } });
+    await wrapper.setProps({ state: "connected" });
+    await nextTick();
+    expect(document.activeElement).toBe(document.body);
+    wrapper.unmount();
+  });
+
   it.each(["open", "closed"] as const)("hands focus over inside an %s shadow root and never takes back focus the app moved out of it (a1.1)", async (mode) => {
     const outside = document.body.appendChild(document.createElement("button"));
     const host = document.body.appendChild(document.createElement("div"));

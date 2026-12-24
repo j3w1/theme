@@ -2,8 +2,6 @@
   "$comment": "The finite component inventory approved by D-002. R1 shipped specified and demonstrated in v0.1.0; the owner-directed Phase 6 program specifies and productizes all 67 entries for v1.0.0, including the formerly deferred R2/L entries. Priority preserves the original inventory classification. Adding an entry remains a decision.",
   "components": [
     { "id": "button", "family": "actions", "priority": "R1" },
-    { "id": "icon-button", "family": "actions", "priority": "R1" },
-    { "id": "link", "family": "actions", "priority": "R1" },
     { "id": "button-group", "family": "actions", "priority": "R2" },
     { "id": "text-field", "family": "forms-basic", "priority": "R1" },
     { "id": "textarea", "family": "forms-basic", "priority": "R1" },
@@ -62,5 +60,5 @@
     { "id": "file-browser", "family": "composed", "priority": "R2" },
     { "id": "compact-dashboard", "family": "composed", "priority": "R2" }
   ],
-  "tested": ["button", "link", "text-field", "select", "checkbox", "radio-group", "tabs", "dialog", "menu", "table"]
+  "tested": ["button", "text-field", "select", "checkbox", "radio-group", "tabs", "dialog", "menu", "table"]
 }

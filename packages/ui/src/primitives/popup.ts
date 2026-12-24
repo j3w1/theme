@@ -47,6 +47,8 @@ type Target = Readonly<Ref<HTMLElement | null | undefined>>;
 /** Space kept between the panel and each edge of the visible viewport. */
 export const POPUP_MARGIN = 6;
 export const POPUP_MAX_WIDTH = 320;
+/** A picker's option list may grow further before its rows end in an ellipsis (v1.38, A207). */
+export const PICKER_MAX_WIDTH = 360;
 /** A frameless trigger's panel opens this far clear of it. */
 export const POPUP_CLEAR = 2;
 /** A framed trigger's panel overlaps its border by this much, so the two share one line. */
@@ -58,9 +60,9 @@ export type PopupSide = "below" | "above";
 export interface PopupPlacement { side: PopupSide; joined: boolean; left: number; top: number; maxHeight: number }
 
 /** The horizontal margin, and the narrowest and widest the panel may be against this anchor. */
-export function popupWidth(anchor: Pick<PopupRect, "width">, view: PopupView): { margin: number; min: number; max: number } {
+export function popupWidth(anchor: Pick<PopupRect, "width">, view: PopupView, limit = POPUP_MAX_WIDTH): { margin: number; min: number; max: number } {
   const margin = Math.max(0, Math.min(POPUP_MARGIN, (view.width - anchor.width) / 2));
-  return { margin, min: anchor.width, max: Math.max(anchor.width, Math.min(POPUP_MAX_WIDTH, view.width - 2 * margin)) };
+  return { margin, min: anchor.width, max: Math.max(anchor.width, Math.min(limit, view.width - 2 * margin)) };
 }
 
 /**
@@ -127,7 +129,7 @@ function hold(scrim: HTMLElement, id: number) {
   const doc = scrim.ownerDocument;
   const types = ["pointerdown", "pointerup", "pointercancel", "click", "dblclick"];
   let up = false;
-  let clicked = false;
+  let clicked: EventTarget | null = null;
   // Once another pointer has gone down after this one lifted, an event with no pointerId (an older browser's click)
   // may be that pointer's, so it passes.
   let other = false;
@@ -144,15 +146,16 @@ function hold(scrim: HTMLElement, id: number) {
       else if (up) other = true;
       return;
     }
-    // A dblclick has no pointerId: it is this press's only right after this press's click.
-    if (event.type === "dblclick" ? !clicked : pointer === undefined ? other : pointer !== id) return;
+    // A dblclick has no pointerId: it is this press's only right after this press's click and on that click's own
+    // target, so another pointer's double-click in the same frame keeps its dblclick.
+    if (event.type === "dblclick" ? !clicked || event.composedPath()[0] !== clicked : pointer === undefined ? other : pointer !== id) return;
     if (!scrim.isConnected) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
     if (event.type === "pointercancel") release();
     else if (event.type === "click") {
-      clicked = true;
+      clicked = event.composedPath()[0];
       clearTimeout(timer);
       timer = setTimeout(release);
     } else if (event.type === "pointerup" && !up) {
@@ -251,8 +254,10 @@ export function usePopup(open: Readonly<Ref<boolean>>, trigger: Target, panel: T
     }
     el.style.removeProperty("bottom");
     const r = head.getBoundingClientRect();
-    const width = popupWidth(r, view);
-    el.style.minWidth = width.min + "px";
+    const picker = el.matches(".j3-select-popup > .j3-popover-panel");
+    const width = popupWidth(r, view, picker ? PICKER_MAX_WIDTH : POPUP_MAX_WIDTH);
+    // A picker may name a natural width in its styles. It widens the list, but never past the limit.
+    el.style.minWidth = picker ? `max(${width.min}px, min(var(--_j3-natural-width, 0px), ${width.max}px))` : width.min + "px";
     el.style.maxWidth = width.max + "px";
     const box = el.getBoundingClientRect();
     const place = popupPlace(r, { width: box.width, height: natural(el, box.height) }, view, framed);

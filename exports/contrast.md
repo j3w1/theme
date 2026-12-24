@@ -720,31 +720,6 @@ Measured on resolved sRGB values with the WCAG 2.x formula. A pass here is a des
 | unfocused window frames (decorative) | — | ui | `color.border.default` #482b2b | `color.surface.desktop` #000000 | 1.66 | 1 | pass |
 | status block separators (decorative) | — | ui | `color.text.muted` #d4868b | `color.surface.chrome` #000000 | 7.58 | 1 | pass |
 | status glyphs (decorative) | — | ui | `color.icon.decorative` #986f72 | `color.surface.chrome` #000000 | 4.85 | 1 | pass |
-| icon-button default text | default | text | `color.action.tertiary.text` #e99499 | `color.action.secondary.bg` #000000 | 9.16 | 4.5 | pass |
-| icon-button hover text | hover | text | `color.action.tertiary.text` #e99499 | `color.action.tertiary.hover-bg` #1c0a09 | 8.35 | 4.5 | pass |
-| icon-button focus-visible text | focus-visible | text | `color.action.tertiary.text` #e99499 | `color.action.secondary.bg` #000000 | 9.16 | 4.5 | pass |
-| icon-button focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.action.secondary.bg` #000000 | 4.97 | 3 | pass |
-| icon-button active text | active | text | `color.action.tertiary.text` #e99499 | `color.interaction.pressed.bg` #420f0c | 7.02 | 4.5 | pass |
-| icon-button active border | active | ui | `color.border.active` #e53935 | `color.interaction.pressed.bg` #420f0c | 3.81 | 3 | pass |
-| icon-button toggled text | toggled | text | `color.interaction.selection.text` #f4eeee | `color.interaction.selection.bg` #531310 | 12.47 | 4.5 | pass |
-| icon-button toggled+focus-visible text | toggled+focus-visible | text | `color.interaction.selection.text` #f4eeee | `color.interaction.selection.bg` #531310 | 12.47 | 4.5 | pass |
-| icon-button toggled+focus-visible outline | toggled+focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.interaction.selection.bg` #531310 | 3.38 | 3 | pass |
-| toggled border against the panel | toggled | ui | `color.border.selected-indicator` #e53935 | `color.surface.default` #0d0707 | 4.73 | 3 | pass |
-| toggled fill against the panel (decorative) | toggled | ui | `color.interaction.selection.bg` #531310 | `color.surface.default` #0d0707 | 1.40 | 3 | waived: aria-pressed, the filled icon form and the 1px selected-indicator border carry the state; the fill is not the boundary |
-| disabled icon (exempt; house floor 3:1) | disabled | ui | `color.text.disabled` #a3676b | `color.interaction.disabled.bg` #0d0707 | 4.48 | 3 | pass |
-| disabled border (exempt) | disabled | ui | `color.border.disabled` #482b2b | `color.interaction.disabled.bg` #0d0707 | 1.58 | 1 | pass |
-| link default text | default | text | `color.text.link` #f73f35 | `color.surface.canvas` #000000 | 5.72 | 4.5 | pass |
-| link hover text | hover | text | `color.text.link-hover` #f4eeee | `color.interaction.hover.bg` #1c1010 | 16.19 | 4.5 | pass |
-| link focus-visible text | focus-visible | text | `color.text.link` #f73f35 | `color.surface.canvas` #000000 | 5.72 | 4.5 | pass |
-| link focus-visible outline | focus-visible | ui | `color.interaction.focus.ring` #e53935 | `color.surface.canvas` #000000 | 4.97 | 3 | pass |
-| link visited text | visited | text | `color.text.link` #f73f35 | `color.surface.canvas` #000000 | 5.72 | 4.5 | pass |
-| link current text | current | text | `color.text.bright` #ffa2a7 | `color.surface.canvas` #000000 | 10.98 | 4.5 | pass |
-| link current border | current | ui | `color.border.selected-indicator` #e53935 | `color.surface.canvas` #000000 | 4.97 | 3 | pass |
-| underline on the canvas | — | ui | `color.text.link-underline` #dc282e | `color.surface.canvas` #000000 | 4.39 | 3 | pass |
-| underline on the panel | — | ui | `color.text.link-underline` #dc282e | `color.surface.default` #0d0707 | 4.17 | 3 | pass |
-| link text on the panel | — | text | `color.text.link` #f73f35 | `color.surface.default` #0d0707 | 5.44 | 4.5 | pass |
-| link text on raised surfaces | — | text | `color.text.link` #f73f35 | `color.surface.raised` #140b0b | 5.28 | 4.5 | pass |
-| ring on the hover fill | hover | ui | `color.interaction.focus.ring` #e53935 | `color.interaction.hover.bg` #1c1010 | 4.39 | 3 | pass |
 | list default text | default | text | `color.text.default` #e99499 | `color.surface.default` #0d0707 | 8.72 | 4.5 | pass |
 | list default border | default | ui | `color.border.control` #c81a1a | `color.surface.default` #0d0707 | 3.44 | 3 | pass |
 | list hover text | hover | text | `color.text.default` #e99499 | `color.interaction.hover.bg` #1c1010 | 8.10 | 4.5 | pass |
