@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* Takes the README's screenshots from the built docs site and checks their SHA-256 hashes (#320, #566).
-   Usage, on a hosted runner after `pnpm run site:build`:
+   Usage, on a hosted runner after `pnpm --filter @j3w1/ui build` and `pnpm run site:build`:
      node tests/browser/serve-dist.mjs 4186 &
-     node scripts/readme/capture.mjs --url http://localhost:4186/theme   # capture PNGs & write manifest
+     node scripts/readme/capture.mjs --url http://localhost:4186/theme --source "docs site <version>"   # capture PNGs & write manifest
      node scripts/readme/capture.mjs --check                       # verify committed PNGs match manifest
 */
 
