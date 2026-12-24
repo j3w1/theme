@@ -3,17 +3,16 @@
 ## platform.app-themes
 
 **Rule:** The repo ships app themes for ChatGPT, Claude Code, Codex, Ghostty, Obsidian, Orca, Telegram, Warp
-and Windows. Each maps the same tokens and syntax roles, sets Hack Nerd Font, and carries a `tokenDigest`
-(sha256 of `exports/tokens.resolved.json`) written by the generate step, never by hand; a stale digest fails
-its check. On pull requests a port's checks run when its own folder changes, and every affected port's run
-when the tokens or the shared generator, schema or tooling change; release tags run all nine. Ports are
-regenerated before their digests are checked.
+and Windows. Each maps the token roles its app can show, sets Hack Nerd Font where the theme sets a font, and
+carries a `tokenDigest` (sha256 of `exports/tokens.resolved.json`) written by the generate step, never by
+hand; a stale digest fails its check. On pull requests the checks of the affected app themes run; release tags
+and manual runs run all nine. Ports are regenerated before their digests are checked.
 
 **Why:** apps stay in step with the tokens without hand edits.
 
 **Do / Don't:** Do regenerate digests with the tokens. Don't edit a digest by hand.
 
-**Check:** `tests/token-digest.test.js`, `tests/port-artifacts.test.js`.
+**Check:** `tests/token-digest.test.js`, `tests/port-artifacts.test.js`, `tests/ci-select.test.js`.
 
 ## platform.exports
 
@@ -23,20 +22,21 @@ regenerated before their digests are checked.
 
 **Why:** consumers and ports read these files by name.
 
-**Do / Don't:** Do generate them from the tokens. Don't rename a field.
+**Do / Don't:** Do generate them; never edit one by hand. Don't rename a field.
 
 **Check:** `pnpm run check`, `tests/exports.test.js`.
 
 ## platform.terminals
 
-**Rule:** Terminal and editor themes use the code colour roles, the 16 ANSI slots toned to the palette, bright
-white #f4eeee and the j3w1 selection colours. Terminal and desktop apps keep their own scrollbars.
+**Rule:** Editor themes use the code colour roles. Terminal themes use the 16 ANSI slots toned to the palette,
+with bright white #f4eeee, and #420f0c selection with #f4eeee text where the app allows it. Terminals keep
+their own scrollbars.
 
 **Why:** one scheme across every app a person uses.
 
 **Do / Don't:** Do map ANSI 15 to #f4eeee. Don't reuse ANSI 7 for it.
 
-**Check:** `tests/port-contrast.test.js`.
+**Check:** `tests/port-contrast.test.js` for contrast; review.
 
 ## platform.release-scan
 
@@ -48,7 +48,7 @@ re-imports its theme), the release notes state it for the owner.
 
 **Do / Don't:** Do scan the built output, not only the source. Don't release with a hit.
 
-**Check:** `pnpm run check`, `tests/private-material.test.js`, release review.
+**Check:** release review; `tests/private-material.test.js` covers private files.
 
 ## platform.consumer-site
 

@@ -2,13 +2,14 @@
 
 ## icon.set
 
-**Rule:** One kit icon set: 14 px in a 24-unit box with a 1.8 stroke; icon drawings may be round (radius 0 is
-for boxes only). Kit components bring the icons they use; every other name comes with `app.use(J3w1UI)`. A
-name that draws nothing warns once in development builds. Domain icons cover carton, container, shipping,
-customs, warehouse, supplier, store, invoice, QR, barcode, yuan, sol, exchange and credit card, plus
-operations, sourcing platform and trade workflows; search tags in English, Spanish and Chinese. The Peruvian
-sol symbol is "S/" (uppercase S plus a slash) everywhere. Icon cards show one preview (a brand swatch only
-when it differs) and the usage as one code line with one copy.
+**Rule:** One kit icon set: 12 px by default and 14 px in many controls, line drawings in the text colour
+(#f4eeee in a standalone button); icon drawings may be round (radius 0 is for boxes only). Kit components
+bring the icons they use; every other name comes with `app.use(J3w1UI)`. A name that draws nothing warns once
+in development builds. Domain icons cover carton, shipping, customs, warehouse, supplier, store, invoice, QR,
+yuan, sol, exchange and credit card, plus operations, sourcing platform and trade workflows (container and
+barcode are drawn as marks); search tags in English, Spanish and Chinese. The Peruvian sol symbol is "S/"
+(uppercase S plus a slash) everywhere. Icon cards show one preview (a brand swatch only when it differs) and
+the usage as one code line with one copy.
 
 **Why:** one set, searchable in the languages its users type.
 
@@ -19,15 +20,15 @@ when it differs) and the usage as one code line with one copy.
 ## icon.brand
 
 **Rule:** Platform, payment and store marks (1688, WeChat, WhatsApp, Taobao, Tmall, Alipay, AliWangwang,
-Facebook, Instagram, TikTok/Douyin, Xiaohongshu, Pinduoduo, JD, Telegram, Yape, Plin, Visa, Mastercard,
-American Express, PayPal, Google Play, App Store, Android, iOS, Windows, GitHub and the rest of the payment
-set) are drawn as close to the real logo as possible, letters outlined to paths, and ship as drawn. With
-"Brand colour" on they use their real colours (only on the mark); off, they use the single theme colour,
-except black-and-white marks (TikTok, Apple, X, GitHub), which are white. AliWangwang is its classic blue
-#1675cb. GitHub is the Octocat mark, distinct from the merge icon. The hover preview and swatch follow the
-same mode. J3PlatformMark draws them; an app adds its own marks with `registerMarks`. A brand name without a
-registered mark shows a neutral grid glyph. The artwork register in the repo records each mark's source,
-version and licence and keeps the Android robot's attribution.
+Facebook, Instagram, TikTok, Xiaohongshu, Pinduoduo, JD, Telegram, Yape, Plin, Visa, Mastercard, American
+Express, PayPal, Google Play, App Store, Android, iOS, Windows, GitHub and the rest of the payment set) follow
+the real logo, some as simplified outlines, letters outlined to paths, and ship as drawn. With "Brand colour"
+on they use their brand colours (only on the mark; Tmall uses the theme red); off, they use the single theme
+colour, except the black-and-white marks (such as TikTok, Apple, X and GitHub), which are white. AliWangwang
+is its classic blue #1675cb. GitHub is the cat mark, distinct from the merge icon. The hover preview and
+swatch follow the same mode. J3PlatformMark draws them; an app adds its own marks with `registerMarks`. A
+brand name without a registered mark shows a neutral grid glyph. The artwork register in the repo records each
+mark's source, version and licence and keeps the Android robot's attribution.
 
 **Why:** people recognise a service by its real mark.
 

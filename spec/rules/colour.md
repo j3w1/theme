@@ -2,39 +2,42 @@
 
 ## colour.hues
 
-**Rule:** Only the j3w1 hues exist: black/wine, red, rose, and the status hues green, gold, violet and sky.
-"More tones" means more steps of these hues, each within ±8° of its anchor. One ramp per hue with fixed
-anchors #000, #e53935, #c81a1a, #e99499, #f4eeee; every role token aliases a ramp step; token names stay
-stable.
+**Rule:** The 5.0 roles use only the j3w1 hues: black/wine, red, rose, and the status hues green, gold, violet
+and sky. "More tones" means more steps of these hues; a new step stays within 8° of its hue. Black, red and
+rose are anchored at #000, #e53935, #c81a1a, #e99499 and #f4eeee. A role usually takes a ramp step where one
+fits; a role with a value of its own is recorded in `spec/decisions.md`. Token names stay stable. Brand marks,
+graph identities and the terminal's ANSI slots have their own rules (`colour.identity-exceptions`,
+`platform.terminals`).
 
 **Why:** a small palette is the theme's identity.
 
 **Do / Don't:** Do add a ramp step when a new tone is needed. Don't add a hue.
 
-**Check:** `tests/tokens.test.js`, `tests/hex-literals.test.js`.
+**Check:** review; `tests/css-prefix.test.js` keeps literal colours out of component styles.
 
 ## colour.no-orange
 
 **Rule:** No text, link, label, underline or interface glyph is ever orange, peach, coral or salmon (hue
-5°–50°), in any state. Red-family text is true red or rose only (hue ≥ 340° or ≤ 4°). #ff6f61 is never text.
-Gold (#f2c672, #d8aa4d, #e5c07b) is a j3w1 colour used only for warnings, syntax numbers, search highlight and
-gold statuses. An orange brand colour appears only on that brand's own mark.
+5°–50°), in any state; the j3w1 golds are the one exception. Red-family text is true red or rose only (hue ≥
+340°, or about 4° at most). #ff6f61 is never text. Gold (#f2c672, #e5c07b) marks warnings, waiting and
+in-between states, code constants and one chart series; it is not a general text colour. An orange brand
+colour appears only on that brand's own mark.
 
 **Why:** orange text broke the theme's look every time it appeared.
 
 **Do / Don't:** Do use #f07178 for danger text. Don't use #ff6f61 or any coral for words or glyphs.
 
-**Check:** review; `tests/hex-literals.test.js` keeps literals out of components.
+**Check:** review; `tests/css-prefix.test.js` keeps literal colours out of component styles.
 
 ## colour.charts-no-blue
 
-**Rule:** Charts and data visualisation use no blue (hue 190°–250°); series are warm. The working/info status
-keeps light blue #8ac4ff, always beside its glyph.
+**Rule:** Charts and data visualisation use no blue (hue 190°–250°); series use the kit's red, rose, gold,
+green and violet. Light blue stays for information and work in progress, never for a series.
 
 **Why:** blue series pull the eye away from the red identity.
 
-**Do / Don't:** Do use the series colours in their order: accent, gold, green, rose, violet. Don't add a blue
-series.
+**Do / Don't:** Do take the series colours from the kit's palette for that chart, in its order. Don't add a
+blue series.
 
 **Check:** `ui/charts.test.ts`, review.
 
@@ -53,14 +56,15 @@ its glyph, gold only for warnings and questions).
 
 ## colour.surfaces
 
-**Rule:** Canvas is #000. Wine steps: #070303 raised, code surface and other people's chat bubbles; #0d0707
-hover, the current row, header strips and zebra rows; #140808 the lift on unselected segments, pressed rows,
-the selected chat row and highlighted code lines; #420f0c selected and "on" fills; #1a0908 own chat bubble and
-active panel; #241414 progress and meter tracks. Behind overlays: black at 65 % for dialogs, drawers and phone
-sheets, black at 55 % over media, black at 78 % over a disconnected remote screen. Each meaning has its own
-colour role, also where two roles share a value. Layout chrome (top bars, sidebars, drawers, page and gallery
-chrome) is pure black; tints only mark selection, hover, semantic surfaces and card depth. Separation order:
-space first, then a surface step, then a line only where structure needs it.
+**Rule:** Canvas is #000. Wine steps: #070303 raised surfaces, J3Code blocks and other people's chat bubbles;
+#0d0707 hover, header strips and zebra rows; #140808 the lift on unselected segments and on keyboard-focused
+options in selects and menus, the selected chat row and highlighted code lines; #420f0c selected segments and
+most toggles that are on; #7d1310 checked boxes and switches; #1a0908 own chat bubbles; #241414 progress and
+meter tracks. Other selected rows use a dark fill, most of them with light bold text. Behind overlays: black
+at 65 % for every modal layer, black at 55 % on the "+N" media tile, black at 78 % under the message on a
+remote screen. A colour role names a meaning, so two roles may share a value. Layout chrome (top bars,
+sidebars, drawers and the page itself) is pure black; tints only mark selection, hover, semantic surfaces and
+card depth. Separation order: space first, then a surface step, then a line only where structure needs it.
 
 **Why:** black chrome keeps content in front and depth readable.
 
@@ -70,15 +74,19 @@ space first, then a surface step, then a line only where structure needs it.
 
 ## colour.text-roles
 
-**Rule:** Text roles: headings, emphasis, selected #f4eeee; body (every paragraph and description) #e99499;
-bold in reading text #e99499 at 700; italic #ffa2a7; secondary #d4868b; captions, meta and list markers
-#bd787d; hints #b06f73; links #f73f35 underlined; danger #f07178 with its ✕ glyph or a label. In UI, headings,
-the one name per row, selected/current/hovered items, primary values and button labels are light; everything
-else rests in rose. Icons are light by default, red when active, rose when secondary.
+**Rule:** Text roles: headings, emphasis, selected #f4eeee; body (paragraphs and most descriptions) #e99499;
+bold in reading text #e99499 at 700; italic in J3Prose #ffa2a7; secondary #d4868b; list markers #bd787d;
+captions, meta and hints #bd787d or #d4868b; code line numbers #b06f73; links #f73f35 underlined (terminal
+output, code and hover cards have their own link colour); danger #f07178 with its ✕ glyph or a label (J3Status
+and J3AmountField use their own red). In UI, headings, the one name in most rows, selected, current and
+hovered items and primary values are light; most button labels are bright rose #ffa2a7, or rose on toggles and
+in a row of controls (danger #f07178, light on a filled split or confirm button); everything else rests in
+rose. Icons take the colour of their text, and are light in standalone buttons; top-level group icons in the
+sidebar and folder icons in the file browser are red.
 
 **Why:** one body colour and a clear light/rose split make pages calm.
 
-**Do / Don't:** Do keep every paragraph rose. Don't mix white and rose paragraphs.
+**Do / Don't:** Do keep reading paragraphs rose. Don't mix white and rose paragraphs.
 
 **Check:** `browser/text.spec.mjs`, `browser/prose.spec.mjs`, `tests/contrast.test.js`.
 
@@ -98,7 +106,8 @@ pop-ups opened once:
   counts like a name; other value columns rest rose; a single stat or total stays light.
 - In lists, menus, nav and tables items rest in rose. Repeated controls side by side rest in rose with quiet
   frames; at most one light item per group at rest. Page-head chips have no exemption. Pure white appears only
-  where a print or a device needs it: the barcode label and the colour field's own picker.
+  where a brand, a print or a device needs it: brand marks, the barcode label and the colour field's own
+  picker.
 
 **Why:** large white areas glare on black.
 
@@ -108,11 +117,13 @@ pop-ups opened once:
 
 ## colour.red-jobs
 
-**Rule:** Red has three jobs: action and state (primary buttons, focus, checked marks, errors, busy, progress,
-scrollbar, the open chevron); thin structural lines (the 1 px #c81a1a frame on overlays, cards and panels,
-title and header lines, grouped-button frames and dividers, the inline-code frame); and wine fills for
-selected states. Never a bright red fill or a red line as decoration (stripes, edge bars, accents on a single
-side).
+**Rule:** Outside links, charts and money, red has three jobs: action and state (primary buttons, focus,
+checked marks, errors, busy, progress, scrollbar, the open chevron); thin structural lines (the 1 px frame on
+overlays and cards, title and header lines, grouped-button frames and dividers, the inline-code frame, the
+line at the active tab and beside the current outline item, the quote bar in reading text); and wine fills for
+selected states. On buttons and badges a bright red fill marks a key action or count only: the primary split
+button, a pressed danger toggle, an unread count. Red is never decoration (stripes, side bars on cards, a
+second frame).
 
 **Why:** red keeps its meaning only if it is rare.
 
@@ -123,24 +134,25 @@ second frame.
 
 ## colour.selection
 
-**Rule:** Text selection never uses browser colours: wine #5a1512 with #f4eeee text everywhere (inputs, Inter,
-CJK); #420f0c when the window is inactive. Inside code, selected syntax tokens keep their own colour on the
-wine fill when that pair reaches 4.5:1; otherwise they turn #f4eeee.
+**Rule:** Text selection never uses browser colours: inside J3Provider it is wine #5a1512 with #f4eeee text
+(inputs, Inter, CJK), and #420f0c when the app marks its window inactive with `data-window-inactive`. Selected
+code in J3Code keeps its syntax colours on the wine fill; the input of J3CodeEditor selects in #420f0c.
 
-**Why:** native blue selection is the most visible foreign colour, and selected code must stay readable.
+**Why:** native blue selection is the most visible foreign colour on a black page.
 
-**Do / Don't:** Do set `::selection` once globally. Don't style selection per component.
+**Do / Don't:** Do rely on the kit's own `::selection` rules. Don't invent a selection colour in an app.
 
-**Check:** `browser/focus.spec.mjs`, `ui/provider.test.ts`, review.
+**Check:** `browser/provider-icon.spec.mjs`, `tests/css-prefix.test.js`, review.
 
 ## colour.contrast
 
-**Rule:** Body text ≥ 7:1, all other text ≥ 4.5:1 on every surface. Boundaries that convey a control's state
-(field focus and invalid borders, checkbox and radio edges, selected and "on" fills, the focus ring) reach ≥
-3:1 against their neighbour surface. Decorative and structural lines (quiet frames such as #482b2b and
-#6a1c1a, row hairlines, title lines) are exempt. A state boundary below 3:1 is a defect. Three approved
-exceptions: the scrollbar's hover and press colour #9e231f, only while the pointer is on it; disabled controls
-at 38 % opacity; and the barcode label's white quiet zone.
+**Rule:** Body text ≥ 7:1, all other text ≥ 4.5:1, each measured on the surface its role is made for.
+Boundaries that convey a control's state (field focus and invalid borders, checkbox, radio and switch edges,
+the focus ring) reach ≥ 3:1 against their neighbour surface. Decorative and structural lines (quiet frames
+such as #482b2b and #6a1c1a, row hairlines, title lines) are exempt. A state boundary below 3:1 is a defect.
+Three approved exceptions: the scrollbar's hover and press colour #9e231f, only while the pointer is on it;
+disabled controls at 38 % opacity; and the barcode label's white quiet zone. The measured pairs, and the
+reason for each decorative waiver, are in `exports/contrast.md`.
 
 **Why:** dark themes fail contrast quietly.
 
@@ -153,7 +165,8 @@ without the owner.
 
 **Rule:** Roles with different meanings stay apart: within each semantic group (link, danger, green, gold,
 violet, sky; and the status tones) two roles differ by ΔE2000 ≥ 10, or, when they share a hue (within 8°),
-each carries its own cue (underline, ✕, ✓, ▲, agent or info glyph).
+each carries its own cue (underline, ✕, ✓, ▲, agent or info glyph). A role and its J3Status tone count as one
+meaning.
 
 **Why:** two meanings in one colour read as one.
 

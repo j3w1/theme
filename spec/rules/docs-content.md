@@ -7,23 +7,24 @@ three or more numbers or settings become a small table or key–value list. Inli
 literal (≤ about 32 characters) inside a sentence; 2–3 short values are one chip each, separated by ", "; 4 or
 more become a list, chip row or table; a long value that must stay whole becomes a code block with copy. Font
 stacks show as a font table (family written in its own font, role, platform) with the CSS value below as one
-code block. Counts read "N word" with a space and the right plural from one `Intl.PluralRules` helper. Keys
-are J3Kbd; colours are swatch + token name, never raw hex in prose.
+code block. Counts read "N word" with a space and the right plural. Keys are J3Kbd; colours are swatch + token
+name, never raw hex in prose.
 
 **Why:** short, structured text reads well in a compact monospace theme.
 
 **Do / Don't:** Do write "3 files". Don't write "3files" or a paragraph of values.
 
-**Check:** docs-lint in `scripts/site-check.mjs`, review.
+**Check:** review; docs-lint in `scripts/site-check.mjs` finds internal labels, and raw colours in the site's
+own styles.
 
 ## content.blocks
 
 **Rule:** Do/Don't boxes have a neutral frame with only the ✓/✕ label coloured. Blockquotes (documents only)
-are rose text with a 4 px #7d1310 rule on the left. Every tinted status part (callouts, J3Alert, toasts with a
-status, status banners and tinted status cards) takes its own hue for every part: frame = the hue at about 30
-%, fill = about 8 %, label and glyph = its text tone, body rose; the frame's hue matches the tint's (ΔE2000 <
-10), never a red frame around another hue. Four callout kinds: Note ⓘ sky, Tip (lightbulb) green, Warning ▲
-gold, Error ✕ danger.
+are rose text with a 4 px #7d1310 rule on the left. Every tinted status box (callouts, J3Alert, toasts with a
+status and status banners) takes its own hue for every part: frame = the hue at about 30 %, fill = about 8 %,
+label and glyph = its text tone, body rose; the frame has the hue of the tint, never a red frame around
+another hue. J3Status chips have a tint without a frame by default. Four callout kinds: Note ⓘ sky, Tip
+(lightbulb) green, Warning ▲ gold, Error ✕ danger; Markdown text also has Success ✓ green.
 
 **Why:** each block type is recognisable without extra colour.
 
@@ -47,10 +48,11 @@ data only.
 
 **Rule:** The docs layout ships as the optional subpath `@j3w1/ui/docs`, a VitePress theme with VitePress as
 an optional peer; the theme's own docs site is its first user. It holds the classic three-column layout (240
-px sidebar through J3SidebarNav, content with reading text up to 760 px, 200 px "On this page"), page actions
-(Copy as Markdown, View as Markdown, Edit on GitHub), the example frame with Show code, the API table,
-Do/Don't, callouts, prev/next, the version switch, search, and Markdown-twin and llms.txt generation. On
-phones the sidebar is a drawer and "On this page" a menu. Each docs-kit piece has its own page.
+px sidebar through J3SidebarNav, content up to 760 px, 200 px "On this page"), page actions (Copy page as
+Markdown, View as Markdown, Edit on GitHub), the example frame with Show code, the API table, Do/Don't,
+callouts, prev/next, the version switch, search, and Markdown-twin and llms.txt generation. Below 1200 px "On
+this page" becomes a Contents menu; on narrow screens the sidebar becomes a drawer. Each docs-kit piece has
+its own page.
 
 **Why:** any app's docs can look like the theme's docs with one import.
 
@@ -69,9 +71,9 @@ Accessibility with Checklist, Contrast, and Focus and selection); Tokens; Compon
 Patterns (Forms, Tables and filters, Chat, Dashboards, Finance patterns, and Editor and terminal); App themes;
 Resources (Changelog). The Introduction shows the eight principle names and one identity screen built from
 real components; Build a docs site carries Getting started, Guides, Reference and Changelog templates.
-Component pages run, in order: the live example with Show code (the playground opens from the "Open in
-Playground" chip in the page head); Usage (the import line, Do/Don't, the "On phones" note and the anatomy);
-Examples; States; Accessibility; API; Related (a compact chip row of component links, then guides and the
+Component pages run, in order: the live example with Show code (the playground opens from "Open in Playground"
+in the page head and on the example frame); Usage (the import line, Do/Don't, the "On phones" note and the
+anatomy); Examples; States; Accessibility; API; Related (a compact row of component links, then guides and the
 live-specimens link). The Playground is one page: pick a component, change its props, copy the code
 (`/playground/?c=<name>`). The Tokens page is a browse-only explorer; the Icons page lists every name with its
 set and its search words. Eighteen live-specimen pages (`/gallery-<group>/`) show the real components of one
@@ -83,16 +85,17 @@ sign-in pages get a home in this tree before any route is added.
 
 **Do / Don't:** Do keep the fixed component page order. Don't add a page outside the tree.
 
-**Check:** `tests/site-page-map.test.js`; anchor-check and docs-lint in `scripts/site-check.mjs`.
+**Check:** `tests/site-page-map.test.js` (every route has an approved page); anchor-check and docs-lint in
+`scripts/site-check.mjs`; review.
 
 ## docs.urls
 
 **Rule:** Every page has one canonical route under the site base; component pages live at `/components/<id>/`
 with the id in lower case including the `j3` prefix, and every page has its Markdown twin at the same path +
-`.md`. Old addresses keep working: `/reference/`, `/reference/contrast/`, `/reference/decisions/` and older
-component paths redirect through generated redirect pages to their current destinations, and old in-page
-anchors are translated in the browser with a replacing navigation. Redirects keep the query and focus
-behaviour, and unknown paths reach the styled 404.
+`.md` (the home page's is `index.md`). Old addresses keep working: `/reference/`, `/reference/contrast/`,
+`/reference/decisions/` and older component paths redirect through generated redirect pages to their current
+destinations, and old in-page anchors are translated in the browser without a new history entry. Redirects
+keep the query and a known section, and unknown paths reach the styled 404.
 
 **Why:** links in issues, chats and agent files must keep working.
 
@@ -113,12 +116,12 @@ thin red frame around each specimen.
 
 ## docs.agents
 
-**Rule:** Every docs page has a Markdown twin at the same path + `.md`, linked from the page head
-(`rel="alternate" type="text/markdown"`) and by "View as Markdown". The site also serves `llms.txt`,
-`llms-full.txt` (every page in sidebar order) and `components.json` (name, import, props, events, slots,
-tokens used, keyboard and accessibility notes, docs URL), generated from the Vue source by the same generator
-as the API tables. The Use with agents page has a copy-ready prompt. A release check fails when twins,
-`components.json` or llms links drift from the source.
+**Rule:** Every docs page has a Markdown twin at the same path + `.md` (the home page's is `index.md`), linked
+from the page head (`rel="alternate" type="text/markdown"`); "View as Markdown" shows the same text in the
+page. The site also serves `llms.txt`, `llms-full.txt` (every page in sidebar order) and `components.json`
+(name, import, props, events, slots, tokens used, keyboard and accessibility notes, docs URL), generated from
+the component metadata, like the API tables. The Use with agents page has a copy-ready prompt. A release check
+fails when twins, `components.json` or llms links drift from the source.
 
 **Why:** agents read the same truth people see.
 
@@ -131,8 +134,8 @@ as the API tables. The Use with agents page has a copy-ready prompt. A release c
 **Rule:** The repo's AGENTS.md and the generated agent files tell any agent building with the kit to reuse the
 shipped components, layouts, sidebars and tokens as they are; to extend through props, slots, tokens and
 scoped styles; and to run `j3w1-ui check` before finishing. The agent files are generated from the repo
-sources, never written by hand; in AGENTS.md the block between the `ui-rules` markers is generated; the rest
-is written by hand and points to these rules.
+sources; in AGENTS.md and `agents/consume.md` only the blocks between markers are, and the rest is written by
+hand. AGENTS.md points to these rules.
 
 **Why:** agents must build with the kit, not around it.
 
@@ -156,9 +159,9 @@ releases stay reachable through the version switch.
 ## docs.speed-seo
 
 **Rule:** Pages are prerendered static HTML with real URLs, titles, descriptions, canonical links, social
-cards, a sitemap and a styled 404. Fonts are trimmed WOFF2 with `font-display: swap`; examples load on demand;
-there is no layout shift. Speed budgets are checked on the built site; size budgets are reported first and
-become a gate from the release candidate's measured sizes.
+cards, a sitemap and a styled 404. Fonts are WOFF2 with `font-display: swap`; examples load on demand; layout
+shift stays at or below 0.05. Speed budgets and the sizes of styles, scripts and pages are checked on the
+built site; the size budgets are set again from the release candidate's measured sizes.
 
 **Why:** fast, findable docs serve people and agents.
 

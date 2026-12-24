@@ -1,7 +1,7 @@
 # Rules
 
-These are the approved rules for the j3w1 theme and its Vue package `@j3w1/ui`. They describe the current release. Every
-rule has a stable id, for example `button.levels`; component metadata, docs pages and scripts cite that id.
+These are the approved rules for the j3w1 theme 5.0.0 and its Vue package `@j3w1/ui`. Every
+rule has a stable id, for example `button.levels`; component metadata and scripts cite that id.
 
 Each rule has four parts:
 
@@ -10,19 +10,22 @@ Each rule has four parts:
 - **Do / Don't:** the short version.
 - **Check:** the test that covers it, or "review" where a person judges it. `browser/…` is
   `packages/ui/tests/browser/…`, `ui/…` is `packages/ui/tests/…`, and `tests/…` is the repository's `tests/…`. "Site
-  quality run" is the hosted check that opens every page of the built docs site for a release candidate.
+  quality run" is the hosted check that opens every page of the built docs site for a release candidate. A check covers
+  what a test can measure; review covers the rest of the rule.
 
 ## How to read them
 
 - Token values live in `tokens/`, component styles in `packages/ui/src/styles/`. The approved rendering is the look:
   where a value here differs from what the released components draw, the components win and this text is corrected.
+- A rule names the usual case and the exceptions that matter; a component's page has its exact values.
 - Behaviour and API rules are not rendered values: where the code differs from one, the rule stands until the owner
   decides.
 - The component tree changes only by the owner's decision. Nothing leaves the kit by inference.
 - A narrower rule beats a general one where they meet.
 - Sizes in px are the sizes at the reader's default text size. Text is written in rem and follows the reader's setting;
-  boxes, lines and icons stay in px.
-- Hex values name the colour. Components use the token of the matching role, never the literal.
+  boxes and lines stay in px, and marks beside text may follow it.
+- Hex values name the colour. Components use the token of the matching role; brand marks and sample data keep their own
+  colours (`colour.identity-exceptions`).
 - A new or changed rule is the owner's decision. Record it in `spec/decisions.md`, then change the rule here, the tokens
   or components and the docs page in one pull request.
 
