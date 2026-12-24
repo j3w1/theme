@@ -162,6 +162,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Drop card & file rows",
     "examplesTitle": "Compact one-row variant (single file)",
     "states": [
       "Idle drop card",

@@ -512,6 +512,7 @@ export function buildComponentPageModel(route, { pageText, contract, exampleSour
       onPhones: text.onPhones,
       anatomy: { parts: text.anatomy.parts.map(splitMarks), note: text.anatomy.note },
     },
+    exampleTitle: text.exampleTitle ?? null,
     examplesTitle: text.examplesTitle,
     states: [...text.states],
     accessibility: {

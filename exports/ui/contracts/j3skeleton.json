@@ -61,6 +61,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Variants",
     "examplesTitle": "Card & list fallback for Vue Suspense",
     "states": [
       "Text lines",

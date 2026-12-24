@@ -157,6 +157,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Single selection",
     "examplesTitle": "Searchable (merged combobox), swatches & async loading",
     "states": [
       "Default",
