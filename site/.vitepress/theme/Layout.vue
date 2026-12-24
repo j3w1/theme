@@ -362,8 +362,8 @@ watch(
           :marker="marker"
         >
           <template #extra>
-            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new"><J3Icon name="warning" :size="12" />Report an issue</a>
-            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref"><J3Icon name="code" :size="12" />View source</a>
+            <a :ref="trimIcon" class="docs-rail-link" href="https://github.com/j3w1/theme/issues/new" target="_blank" rel="noopener noreferrer"><J3Icon name="warning" :size="12" />Report an issue<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
+            <a :ref="trimIcon" class="docs-rail-link" :href="chrome.actions.sourceHref" target="_blank" rel="noopener noreferrer"><J3Icon name="code" :size="12" />View source<span class="docs-link-out" aria-hidden="true" /><span class="docs-link-note"> (opens in a new tab)</span></a>
           </template>
         </J3DocsOutline>
       </template>

@@ -10704,7 +10704,7 @@
     },
     "type": {
       "id": "type",
-      "title": "Typography and fonts",
+      "title": "Typography & fonts",
       "description": "Set the interface in Hack Nerd Font and messages in Inter.",
       "sections": [
         {

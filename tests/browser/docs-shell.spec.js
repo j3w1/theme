@@ -748,6 +748,12 @@ test(
     expect(editText.x).toBeLessThan(757.5);
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("padding-left", "8px");
     await expect(page.locator(".docs-rail-link").first()).toHaveCSS("column-gap", "3px");
+    // Both links leave the site: v1.38's 12 px arrow, a new tab, and a name that says so.
+    for (const name of ["Report an issue", "View source"]) {
+      const link = page.getByRole("link", { name: `${name} (opens in a new tab)`, exact: true });
+      await expect(link).toHaveAttribute("target", "_blank");
+      expect((await link.locator(".docs-link-out").boundingBox()).width).toBe(12);
+    }
     // The colours and drawings measured in v1.38's header, sidebar foot and link icons.
     const colour = (selector) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).color);
     const [rose, bright, heading] = ["rgb(233, 148, 153)", "rgb(255, 162, 167)", "rgb(244, 238, 238)"];
