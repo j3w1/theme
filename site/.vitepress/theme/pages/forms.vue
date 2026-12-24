@@ -179,6 +179,7 @@ const error = ref('')
 
 .docs-forms > :deep(.docs-next-links) {
   margin-top: var(--v5-size-space-6);
+  line-height: 1.5;
 }
 
 .docs-start {
@@ -196,12 +197,18 @@ const error = ref('')
 
 .docs-reset {
   position: absolute;
-  inset: 0 0 auto auto;
+  inset: -3px 0 auto auto;
 }
 
 .docs-settings {
   padding: var(--v5-size-space-12);
   border: 1px solid var(--color-v5-line);
+}
+
+@media (max-width: 700px) {
+  .docs-settings {
+    padding: var(--v5-size-space-10);
+  }
 }
 
 .docs-settings :deep(h2) {

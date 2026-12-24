@@ -94,8 +94,9 @@ function send(text: string) {
           </J3Chip>
         </div>
       </J3ScrollArea>
+      <J3ChatRow v-if="view === 'phones' && !searching" archived name="Archived" :count="6" />
       <J3ScrollArea class="docs-chat-rows" label="Chats">
-        <J3ChatRow v-if="!searching" archived name="Archived" :count="6" />
+        <J3ChatRow v-if="view === 'desktop' && !searching" archived name="Archived" :count="6" />
         <J3ChatRow
           v-for="chat in shown"
           :key="chat.id"
@@ -123,7 +124,7 @@ function send(text: string) {
         <J3IconButton icon="more" label="More" />
       </div>
       <div class="docs-chat-messages">
-        <J3MessageList :messages="thread" :height="view === 'desktop' ? 400 : 560" :unread-count="2" :label="open.row.name" :scroll-key="`docs-chat-${view}`" />
+        <J3MessageList :messages="thread" :height="view === 'desktop' ? 400 : 540" :unread-count="2" :label="open.row.name" :scroll-key="`docs-chat-${view}`" />
       </div>
       <div class="docs-chat-reply">
         <J3Composer v-model="draft" label="Message" placeholder="Type a message" emoji attach camera voice @send="send" />
@@ -207,6 +208,11 @@ function send(text: string) {
   grid-template-rows: auto auto auto minmax(0, 1fr);
 }
 
+/* A phone keeps the archived chats above the list, except while a search hides them. */
+.docs-chat-phones > .is-list:has(> :nth-child(6)) {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+}
+
 .docs-chat-screen.is-thread {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
@@ -223,6 +229,11 @@ function send(text: string) {
   border: 1px solid var(--color-v5-line);
   border-radius: 16px;
   background: var(--color-v5-canvas);
+}
+
+.docs-chat-phones > .is-thread {
+  grid-template-rows: auto auto auto;
+  align-content: start;
 }
 
 .docs-chat-head {
@@ -344,7 +355,7 @@ function send(text: string) {
 
 /* The last row scrolls clear of the floating button. */
 .docs-chat-clear {
-  height: 52px;
+  height: 68px;
 }
 
 /* The initials badge matches the ones in the chat list. */
@@ -370,9 +381,20 @@ function send(text: string) {
 }
 
 .docs-chat-messages {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
+}
+
+/* The list fills the thread, so its jump button stays just above the reply field. */
+.docs-chat-messages > * {
   padding-inline: var(--v5-size-space-12);
+}
+
+/* The day label floats over the messages without a band behind it. */
+.docs-chat-messages :deep([role="list"] > :not([role])) {
+  background: none;
 }
 
 .docs-chat-reply {

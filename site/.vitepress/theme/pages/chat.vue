@@ -80,6 +80,16 @@ const search = ref("");
 </template>
 
 <style scoped>
+/* Chinese text sits on its own line box, so it does not stretch the row. */
+[lang="zh"] {
+  display: block;
+}
+
+/* The day label floats over the messages without a band behind it. */
+.docs-inbox-thread :deep([role="list"] > :not([role])) {
+  background: none;
+}
+
 .docs-inter {
   font-family: var(--v5-type-font-sans);
 }
