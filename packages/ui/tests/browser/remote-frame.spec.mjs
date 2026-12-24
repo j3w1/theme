@@ -120,7 +120,7 @@ test("J3RemoteFrame works from the keyboard and turns the slotted screen off whi
   category: "keyboard",
   states: ["connected", "paused"],
   variants: ["phone"],
-  note: "Chromium: Tab order Send keys, Rotate, Full screen, Pause, slotted control; Enter and Space press; after Pause, focus is on Resume and the inert slotted control takes no focus. No screen-reader claim.",
+  note: "Chromium: Tab order Send keys, Rotate, Full screen, Pause, slotted control; Enter and Space press; after Pause, focus is on Resume and the inert slotted control takes no focus; after Resume, focus is on Send keys. No screen-reader claim.",
 }), async ({ page }) => {
   const root = await open(page);
   const live = root.locator("#rf-live");
@@ -151,6 +151,7 @@ test("J3RemoteFrame works from the keyboard and turns the slotted screen off whi
   await page.keyboard.press("Enter");
   await expect(log).toHaveText("keyboard rotate fullscreen remote pause reconnect");
   await expect(live.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(live.getByRole("button", { name: "Send keys" })).toBeFocused();
 });
 
 test("J3RemoteFrame lifts the overlay icon on hover and stands still under reduced motion", verification({

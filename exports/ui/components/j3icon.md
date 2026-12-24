@@ -60,6 +60,7 @@ Import from `@j3w1/ui`.
 
 ## Tokens
 
+- `--color-v5-rose`
 - `--density-icon`
 - `--icon-stroke`
 

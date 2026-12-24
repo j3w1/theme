@@ -10,6 +10,7 @@ import {
   tableColumnKey,
   tableColumnLabel,
   tableColumnObject,
+  tableColumnTracker,
   tableColumnWidth,
   tableDefaults,
   tableFillIndex,
@@ -47,6 +48,7 @@ export type {
 interface NormalizedColumn {
   raw: J3TableColumn;
   key: string;
+  renderKey: string;
   label: string;
   numeric: boolean;
   currency?: string;
@@ -61,20 +63,23 @@ const slots = defineSlots<J3TableSlots>();
 const resolvedSelectable = useSelectable("content", () => props.selectable);
 const dataTableBridge = inject(TABLE_DATATABLE_CONTEXT_KEY, undefined);
 
-const colEntries = computed<NormalizedColumn[]>(() =>
-  (props.columns ?? []).map((raw) => {
+const trackColumns = tableColumnTracker();
+const colEntries = computed<NormalizedColumn[]>(() => {
+  const renderKeys = trackColumns(props.columns ?? []);
+  return (props.columns ?? []).map((raw, i) => {
     const obj = tableColumnObject(raw);
     return {
       raw,
       key: tableColumnKey(raw),
+      renderKey: renderKeys[i]!,
       label: tableColumnLabel(raw),
       numeric: Boolean(obj?.numeric),
       currency: obj?.currency,
       widthStyle: tableColumnWidth(raw),
       ariaSort: obj?.ariaSort,
     };
-  }),
-);
+  });
+});
 
 const rowEntries = computed<readonly J3TableRow[]>(() => props.rows ?? []);
 // J3DataTable supplies a window for a long table; without one every row renders.
@@ -207,7 +212,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
             >#</th>
             <th
               v-for="(col, colIdx) in colEntries"
-              :key="`${col.key}-${colIdx}`"
+              :key="col.renderKey"
               scope="col"
               :style="col.widthStyle"
               :aria-sort="col.ariaSort"
@@ -240,7 +245,7 @@ function resolveCurrency(col: NormalizedColumn, row: J3TableRow): string {
                 >{{ numberText(rowIdx + 1) }}</td>
                 <td
                   v-for="(col, colIdx) in colEntries"
-                  :key="`${col.key}-${colIdx}`"
+                  :key="col.renderKey"
                   :class="{ 'j3-table-numeric': col.numeric }"
                   v-bind="dataAttrs({
                     'data-column': col.key === SELECT_COLUMN_KEY ? 'Select' : col.label,
