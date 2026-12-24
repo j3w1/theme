@@ -41,6 +41,11 @@ const isCount = (column: unknown) => (column as { key?: string }).key === "count
 
 const selectable = ref(false);
 
+// Each line of the page text is "`name`: what it does".
+const helpers = Object.fromEntries((props.model.sections.find((section) => section.id === "composables")?.bullets ?? [])
+  .map((line) => line.slice(1).split("`: ") as [string, string]));
+const helper = ref("useClipboard");
+
 const requestOpen = ref(false);
 const feed = ref(["Draft created"]);
 let updates = 1;
@@ -111,7 +116,8 @@ ${END}
 
 <template>
   <output aria-live="polite">
-    24 jobs · Workers: {{ workers }} · Batches: {{ batches }}
+    24 jobs · {{ workers }} {{ workers === 1 ? 'worker' : 'workers' }} ·
+    {{ batches }} {{ batches === 1 ? 'batch' : 'batches' }}
   </output>
 </template>`,
   parent: `<script setup>
@@ -181,7 +187,8 @@ export function useBreakpoint(query: string) {
   directives: `<ul v-j3-scroll class="queue">
   <li v-for="order in orders" :key="order.id">{{ order.title }}</li>
 </ul>
-<code v-j3-selectable="'all'">release/R14</code>`,
+<code v-j3-selectable="'all'">release/R14</code>
+<button v-j3-tooltip="'Copy the release name'" type="button">Copy</button>`,
   router: `router.beforeEach(() => { loading.value = true })
 router.afterEach(() => { loading.value = false })
 router.onError(() => { loading.value = false })`,
@@ -262,6 +269,11 @@ defineExpose({ focus: () => input.value?.focus() })`,
       <J3Code lang="vue" label="vue · provider" :text="code.provider" />
     </template>
 
+    <template #body-composables="{ section }">
+      <p>{{ section.paragraphs[0] }}</p>
+      <J3Select v-model="helper" label="Helper" :options="Object.keys(helpers)" class="docs-start" />
+      <p>{{ helpers[helper] }}</p>
+    </template>
     <template #section-composables>
       <J3Code lang="ts" label="Example composable" :text="code.composable" />
     </template>
