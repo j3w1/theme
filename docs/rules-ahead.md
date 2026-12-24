@@ -45,7 +45,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | type.files, platform.app-themes | Obsidian and Orca still set SauceCodePro. Job E | #720 (PR #743); ports/obsidian/dist/theme.css:143, ports/orca/dist/config.ghostty:26 |
 | icon.j3w1 | favicon.svg is a placeholder; ICO, PNG, Apple icon and the mark in the social image, the top bar and the home hero are missing. Likely part of #381 or Job E | #721 (PR #739); site/public/, site/lib/seo.mjs |
 | link.text | two links still use `text-decoration`: the pressed evidence link in J3Ledger, and a plain link in the text of J3MessageBubble (the browser's own underline) | #723; j3ledger.css:162, j3messagebubble.css:378 |
-| link.icons | one wording: J3Link says "(opens in a new tab)", J3Prose "(opens in new tab)" | #724; J3Prose.vue:64, prose-render.ts:49 |
 | platform.terminals | the editor themes of Codex, Orca and Obsidian still use the 4.x syntax colours (#82d9a0, #c7a0e8, #78d4d4). Job E | #725 (PR #743); ports/codex/dist/j3w1.tmTheme:55, ports/orca/dist/app-theme.json:88, ports/obsidian/dist/theme.css:133 |
 | ci.fast-lane | tests of the removed 4.0 site are still there | #726 (PR #738); tests/dist/, tests/browser/portal.spec.js, reference-hub.spec.js |
 | mobile.reach | the expand buttons of J3JsonViewer are 16 px wide in 22 px rows, without a larger hit area | #729 (PR #741); j3jsonviewer.css:33, 66 |
