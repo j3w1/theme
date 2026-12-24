@@ -11,31 +11,32 @@ import { data as tokens } from "./tokens.data";
 /* Every token with a filter. */
 defineProps<{ model: DocPageModel }>();
 
-/* One observer for all rows. It answers after the page has started, so the first rows do not add to that work. */
+/* One observer for all blocks of rows. It answers after the page has started, so the first rows do not add to that
+   work, and every block starts in a task of its own, so the page can answer in between. */
 let watcher: IntersectionObserver | undefined;
 const starts = new WeakMap<Element, () => void>();
-function whenSeen(row: Element, start: () => void) {
+function whenSeen(block: Element, start: () => void) {
   if (typeof IntersectionObserver !== "function") return start();
   watcher ??= new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) if (isIntersecting) starts.get(target)?.();
+    for (const { isIntersecting, target } of entries) if (isIntersecting) setTimeout(() => starts.get(target)?.());
   });
-  starts.set(row, start);
-  watcher.observe(row);
+  starts.set(block, start);
+  watcher.observe(block);
 }
 
-// All rows are in the page. A row starts when it comes into view or takes the focus.
-const TokenRow = defineAsyncComponent({
-  loader: () => import("../components/TokenRow.vue"),
+// All rows are in the page. A block of them starts when it comes into view or takes the focus.
+const TokenRows = defineAsyncComponent({
+  loader: () => import("../components/TokenRows.vue"),
   hydrate(hydrate, forEachElement) {
     let started = false;
-    const unwatch = () => forEachElement((row) => { watcher?.unobserve(row); });
+    const unwatch = () => forEachElement((block) => { watcher?.unobserve(block); });
     const start = () => {
       if (started) return;
       started = true;
       unwatch();
       hydrate();
     };
-    forEachElement((row) => { whenSeen(row, start); });
+    forEachElement((block) => { whenSeen(block, start); });
     const stop = hydrateOnInteraction("focusin")(start, forEachElement);
     return () => {
       unwatch();
@@ -55,6 +56,14 @@ const shown = computed(() => {
     (group.value === "All" || token.group === group.value)
     && matchesAll(`${token.name} ${token.value} ${token.group}`, words));
 });
+
+// An even number, because every second row is shaded within its block. The key holds the filter: a block that has not
+// started cannot take other rows, so a new filter draws new blocks.
+const BLOCK = 8;
+const blocks = computed(() => Array.from({ length: Math.ceil(shown.value.length / BLOCK) }, (_, index) => ({
+  key: [source.value, group.value, query.value, index].join("|"),
+  tokens: shown.value.slice(index * BLOCK, (index + 1) * BLOCK),
+})));
 
 // Both lists share their column widths, so switching between them moves nothing.
 const everyToken = [...tokens.bundle, ...tokens.reference];
@@ -77,7 +86,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
           <div role="row" class="docs-token is-head">
             <span role="columnheader">Token</span><span role="columnheader">Group</span><span role="columnheader">Value</span>
           </div>
-          <TokenRow v-for="token in shown" :key="token.name" :token="token" :query="query" />
+          <TokenRows v-for="block in blocks" :key="block.key" :tokens="block.tokens" :query="query" />
         </div>
         <J3EmptyState v-else title="No matching tokens" message="Clear the group or shorten the query." />
       </J3ScrollArea>
@@ -119,7 +128,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   padding: var(--v5-size-space-4) var(--v5-size-space-12);
 }
 
-.docs-token:nth-of-type(odd):not(.is-head) {
+.docs-token:nth-of-type(even) {
   background: var(--color-v5-zebra);
 }
 
@@ -156,7 +165,7 @@ const example = ".page-title { color: var(--color-v5-heading); font-size: var(--
   background: inherit;
 }
 
-.docs-token:not(.is-head, :nth-of-type(odd)) > :first-child {
+.docs-token:not(.is-head, :nth-of-type(even)) > :first-child {
   background: var(--color-v5-canvas);
 }
 

@@ -1031,6 +1031,10 @@ test(
     await page.goto(`${origin}tokens/`, { waitUntil: "networkidle" });
     const rows = page.locator(".docs-token:not(.is-head)");
     await expect(rows).toHaveCount(served);
+    // Every second row is shaded, also where one block of rows ends and the next begins.
+    const shades = await rows.evaluateAll((all) => all.slice(0, 20).map((row) => getComputedStyle(row).backgroundColor));
+    expect(new Set(shades).size).toBe(2);
+    shades.forEach((shade, index) => { expect(shade, `row ${index + 1}`).toBe(shades[index % 2]); });
 
     const last = rows.last().locator(".docs-token-name");
     const name = (await last.textContent()).trim();
