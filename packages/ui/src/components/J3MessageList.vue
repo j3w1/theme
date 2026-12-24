@@ -1588,9 +1588,7 @@ function bubblePropsOf(item: J3MessageItem, position: J3MessagePosition) {
         class="j3-message-list-older"
         variant="secondary"
         @click="emit('older')"
-      >
-        Load earlier
-      </J3Button>
+      >Load earlier</J3Button>
 
       <div
         ref="logRef"

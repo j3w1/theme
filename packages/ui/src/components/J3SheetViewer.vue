@@ -161,9 +161,7 @@ function onContextmenu(event: Event): void {
         <J3CopyButton ref="copy" label="Copy selection" :text="text" :disabled="!text" show-label />
         <J3CopyButton label="Copy sheet" :text="allText" show-label />
         <J3Button class="j3-sheet-viewer-help" variant="tertiary" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-keyshortcuts="?" @click="help = true">?</J3Button>
-        <J3Button class="j3-sheet-viewer-full" variant="tertiary" :aria-pressed="full" @click="full = !full">
-          {{ full ? "Exit" : "Full screen" }}
-        </J3Button>
+        <J3Button class="j3-sheet-viewer-full" variant="tertiary" :aria-pressed="full" @click="full = !full">{{ full ? "Exit" : "Full screen" }}</J3Button>
       </div>
     </header>
     <div class="j3-sheet-viewer-cell">

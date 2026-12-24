@@ -284,9 +284,7 @@ function onSliderPointerleave(): void {
           :selectable="false"
           :aria-pressed="tableView"
           @click="tableView = !tableView"
-        >
-          {{ tableView ? "View as chart" : "View as table" }}
-        </J3Button>
+        >{{ tableView ? "View as chart" : "View as table" }}</J3Button>
       </div>
       <J3Table
         v-if="tableView"
