@@ -817,7 +817,7 @@ describe("J3FxConverter", () => {
 });
 
 describe("J3TimeRange", () => {
-  it("marks no range that the app did not give, alone and in J3PriceChart (#382)", () => {
+  it("marks no range that the app did not give, alone and in J3PriceChart (#382)", async () => {
     const roots: Element[] = [mount(J3TimeRange).element, mount(J3PriceChart, { props: { points: [1, 2, 3] } }).element];
     for (const root of roots) {
       const radios = [...root.querySelectorAll("button[role='radio']")];
@@ -825,6 +825,9 @@ describe("J3TimeRange", () => {
       expect(radios.map((radio) => radio.getAttribute("aria-checked"))).toEqual(radios.map(() => "false"));
       expect(radios.map((radio) => radio.getAttribute("tabindex"))).toEqual(radios.map((_, index) => (index ? "-1" : "0")));
     }
+    const range = mount(J3TimeRange);
+    await range.get("button[role='radio']").trigger("keydown", { key: "ArrowRight" });
+    expect(range.emitted("update:modelValue")).toEqual([["7D"]]);
     const chart = mount(J3PriceChart, { props: { points: [1, 2, 3], range: "3M" } });
     expect(chart.get("button[aria-checked='true']").text()).toBe("3M");
   });
