@@ -2,7 +2,8 @@
 /* v1.38's Stage: shows an open dialog, drawer, command palette, menu or picker in place, as a picture that takes no
    input. J3Dialog, J3CommandPalette and J3Popover read the j3-specimen key and draw inline. Add docs-stage--panel to
    show a menu's or picker's panel without its button, and docs-stage--date for a calendar alone, as v1.38 does (A357).
-   In a still/ file, docs-stage--flush removes the gap above and docs-stage--desktop hides it on phones. */
+   In a still/ file, docs-stage--flush removes the gap above and docs-stage--desktop hides it on phones;
+   docs-stage--beside puts it to the right of the main example. */
 import { provide } from "vue";
 
 provide("j3-specimen", true);
@@ -53,6 +54,22 @@ provide("j3-specimen", true);
 
 .docs-example > .docs-example-live + .docs-stage--flush {
   margin-top: calc(-1 * var(--v5-size-space-12));
+}
+
+/* v1.38 draws J3TimePicker's open list to the right of the live field (its .time-examples grid). */
+@media (min-width: 601px) {
+  .docs-example:has(> .docs-stage--beside) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .docs-example:has(> .docs-stage--beside) > :not(.docs-example-live, .docs-stage) {
+    grid-column: 1 / -1;
+  }
+
+  .docs-example > .docs-example-live + .docs-stage--beside {
+    margin: var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-12) var(--v5-size-space-4);
+  }
 }
 
 @media (max-width: 600px), (pointer: coarse) {
