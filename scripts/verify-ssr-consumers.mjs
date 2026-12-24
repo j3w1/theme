@@ -316,8 +316,8 @@ function readTexts(element) {
 }
 
 /* Opens a view: reads the served HTML in a parser that runs no scripts, then lets a page hydrate and settle, and returns
-   everything that went wrong. `opened` selects the open part; `late` allows it to be filled only after mount. */
-async function checkView({ context, parser, url, wanted = [], opened, late }) {
+   everything that went wrong. `opened` selects the open part. */
+async function checkView({ context, parser, url, wanted = [], opened }) {
   const problems = [];
   const notes = [];
   const response = await fetch(url);
@@ -343,16 +343,16 @@ async function checkView({ context, parser, url, wanted = [], opened, late }) {
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const hydrated = await page.evaluate(readContent, [null, wanted]);
-    wanted.forEach(({ name }, index) => {
+    wanted.forEach(({ name, textLate }, index) => {
       if (!served[index]) return;
-      const only = ["text", "elements", "graphic"].filter((kind) => hydrated[index]?.[kind] && !served[index][kind]);
+      const only = ["text", "elements", "graphic"].filter((kind) => hydrated[index]?.[kind] && !served[index][kind] && !(kind === "text" && textLate));
       if (only.length) problems.push(`${name} has ${only.join(" and ")} only after mount, not in the server HTML`);
     });
     if (opened && served[0]) {
       const texts = await page.locator(opened).first().evaluate(readTexts);
       if (!texts.length) problems.push(`the open part of ${wanted[0].name} has no text, so nothing shows that the server rendered it`);
       const missing = texts.filter((text) => !served[0].all.includes(text));
-      if (missing.length && !late) problems.push(`the open part of ${wanted[0].name} has text that is not in the server HTML: ${missing.join(" | ")}`);
+      if (missing.length && !wanted[0].textLate) problems.push(`the open part of ${wanted[0].name} has text that is not in the server HTML: ${missing.join(" | ")}`);
     }
     finished = true;
   } catch (error) {
@@ -372,7 +372,7 @@ async function verifyBuild({ app, dir, browser, development, openNames, fail }) 
     const parser = await context.newPage();
     const check = (view, options) => checkView({ context, parser, url: server.url + app.path(view), ...options });
     const names = Object.keys(entries);
-    const wanted = (name) => ({ name, marker: entries[name].marker ?? `[data-j3-cmp="${name}"]` });
+    const wanted = (name) => ({ name, marker: entries[name].marker ?? `[data-j3-cmp="${name}"]`, textLate: entries[name].textLate });
     const notes = new Set();
 
     for (const [view, options] of [
@@ -380,7 +380,6 @@ async function verifyBuild({ app, dir, browser, development, openNames, fail }) 
       ...openNames.map((name) => [`open/${name}`, {
         wanted: [wanted(name)],
         opened: `[data-ssr-entry="${name}"] ${entries[name].opened}`,
-        late: entries[name].openedLate,
       }]),
     ]) {
       const result = await check(view, options);

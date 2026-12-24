@@ -1,13 +1,13 @@
 /* The smallest valid use of every @j3w1/ui component, for scripts/verify-ssr-consumers.mjs. The script copies this file
    into a Nuxt app and a VitePress site, so it is plain data with no imports.
 
-   Each entry is `Name: { props, slots, marker, opened, openedLate }`, all optional:
+   Each entry is `Name: { props, slots, marker, opened, textLate }`, all optional:
    - props: passed as they are.
    - slots: slot name to a string, a node `{ is, props, slots }` (a kit component or an HTML tag), or a list of those.
    - marker: a selector for the component's own root, when it has no `data-j3-cmp` attribute with its name.
    - opened: what must be in the page after hydration when the component also renders with `open: true`. Every component
      with an `open` prop needs it, and no other component may have it. Its texts must be in the server HTML.
-   - openedLate: true when the component fills its open part only after mount by design. */
+   - textLate: why the component by design adds its text only after mount. Its elements and graphics stay checked. */
 
 const text = (value) => ({ is: "J3Text", props: { text: value } });
 const image = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='12'/%3E";
@@ -125,7 +125,7 @@ export const entries = {
   J3ShortcutsDialog: { props: { items: [{ label: "Find", keys: ["Ctrl", "F"] }] }, opened: openDialog },
   J3Tooltip: { props: { text: "Reload keeps the layout" }, slots: { default: { is: "J3Button", slots: { default: "Reload" } } }, opened: ".j3-tooltip-tip:popover-open" },
   J3Popover: { props: { label: "Filter options" }, slots: { default: "Only breaking changes" }, opened: openPanel },
-  J3HoverCard: { props: { label: "Token accent" }, slots: { default: { is: "a", props: { href: "#main" }, slots: { default: "--accent" } }, card: "Primary action" }, opened: ".j3-hovercard:popover-open", openedLate: true },
+  J3HoverCard: { props: { label: "Token accent" }, slots: { default: { is: "a", props: { href: "#main" }, slots: { default: "--accent" } }, card: "Primary action" }, opened: ".j3-hovercard:popover-open", textLate: "the card is placed first and filled after that" },
 
   J3Money: { props: { amount: 1240 } },
   J3CurrencyCoin: { props: { code: "USD" } },
@@ -155,7 +155,7 @@ export const entries = {
   J3SheetViewer: { props: { title: "Goods.xlsx", sheets: [{ name: "Goods", columns: ["SKU", "Cartons"], rows: [["NP-101", 14]] }] } },
   J3TextViewer: { props: { title: "Notes.txt", text: "Line one\nLine two" } },
   J3RemoteFrame: { props: { label: "Warehouse phone", state: "connected", src: image } },
-  J3BarcodeLabel: { props: { kind: "barcode", code: "NP00012345A", name: "Taza 350 ml" } },
+  J3BarcodeLabel: { props: { kind: "barcode", code: "NP00012345A", name: "Taza 350 ml" }, textLate: "the line below the canvas gives the size that the browser drew" },
 
   J3ChatRow: { props: { title: "Lin", detail: "Confirm the labels.", time: "09:11" } },
   J3MessageList: { props: { label: "Messages", messages: [{ id: 1, day: "Dec 11", sender: "Ana", text: "Checks passed.", time: "09:12" }], height: 200 } },
