@@ -173,6 +173,10 @@ const KIT_PARTS = {
   "A382: the phone's new chat button": [
     `${CHAT}: .docs-chat-new > :deep(button) { width: 52px; height: 52px; border: 0; border-radius: 16px }`,
   ],
+  "A427 (html:5049-5050): a field's label 5 px higher in two rows of the docs": [
+    `${PAGES}/tokens.vue: .docs-token-tools > :last-child > :deep(span:first-child) { margin-bottom: 5px }`,
+    `${PAGES}/type.vue: .docs-focus-field :deep(label) { margin-bottom: 5px }`,
+  ],
   "The page's own list, drawn by the page template": [
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul) { padding-inline-start: 18px }`,
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
