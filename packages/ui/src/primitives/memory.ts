@@ -352,7 +352,6 @@ export function useScrollMemory(
   // The pane was still there a frame after a push, so the reader saw it on the new page.
   let stayed = false;
   let acted = -Infinity;
-  let hydrating = true;
   // Save what no scroll event will: a scroll in the last frame before the pane closes, and the place a pane shows on
   // a page the app pushed under it.
   const close = () => {
@@ -379,11 +378,8 @@ export function useScrollMemory(
   }), routerKey, { current: shown, moved });
   // A kept-alive element is detached while inactive; show its position again on return.
   onActivated(() => entry.resume());
-  onMounted(() => watch(target, (next, _, cleanup) => {
+  onMounted(() => watch(target, (next, previous, cleanup) => {
     element = next ?? null;
-    // Only what is there at mount can come from the server; a target that arrives later follows its stored place.
-    const first = hydrating;
-    hydrating = false;
     if (!next) return;
     const el = next;
     const cancel = () => {
@@ -394,13 +390,13 @@ export function useScrollMemory(
       acted = performance.now();
       cancel();
     };
-    // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays.
-    let opening: Position | undefined = { top: el.scrollTop, left: el.scrollLeft };
-    if (!first || entry.hasStored.value || !(opening.top || opening.left)) opening = undefined;
-    else entry.save(opening);
+    // The reader can scroll a page from the server before it hydrates. Without a stored place, that one stays. Only the
+    // run at mount has no previous target (null when there was none): a target that arrives later is not the server's.
+    if (previous === undefined && !entry.hasStored.value && (el.scrollTop || el.scrollLeft)) {
+      entry.save(entry.state.value = { top: el.scrollTop, left: el.scrollLeft });
+    }
     const stop = watch(entry.state, (stored) => {
-      const { top, left } = opening ?? stored;
-      opening = undefined;
+      const { top, left } = stored;
       showing = stored;
       cancel();
       const started = performance.now();
