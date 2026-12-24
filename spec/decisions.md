@@ -86,6 +86,7 @@ ordered by topic.
 | D-081 | color.v5.optical-white | accepted | 2026-12-20 | owner (j3w1, decision 236 v1.38 final look; Analyst A104) |
 | D-082 | parity tolerance: bounded SVG anti-aliasing (named captures) | accepted | 2026-12-21 | owner (j3w1, words "Allow with hard limits") |
 | D-083 | color.v5.danger-fill, danger-fill-border, danger-fill-hover | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A183) |
+| D-084 | color.v5.document-page | accepted | 2026-12-21 | owner (j3w1, decision 236 v1.38 final look, Analyst A195) |
 | D-085 | color.v5.busy-ring | accepted | 2026-12-22 | owner (j3w1, decision 236 v1.38 final look; Analyst A205) |
 
 ### Typography and density
@@ -1707,6 +1708,12 @@ The list names each capture (component, state, profile), its SVG child elements,
 The label and the busy arc use `color.v5.heading` (`#f4eeee`: 6.92:1 on the fill, 5.57:1 on the hover fill). Under the pointer the border is `color.v5.bright`. The border is 7.70:1 on the canvas. Census v22, rows 115–117.
 
 **Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A183).
+
+## D-084 color.v5.document-page
+
+**Decision.** `color.v5.document-page` = `#0d0707` (ramp step wine-100): the fill of the page sheet in J3DocumentViewer, and nothing else. Its frame stays `color.v5.line`. It is not `color.v5.strip` (D-060), which has the same value and fills header strips: a sheet of paper and a strip must be able to change separately, as D-060 already ruled for strip and hover. The viewer's search bar keeps strip. Source: `design/docs-site-v1.38.html:4339`. Census v23 row 118.
+
+**Status.** accepted · 2026-12-21 · owner (j3w1, decision 236 v1.38 final look, Analyst A195).
 
 ## D-085 color.v5.busy-ring
 
