@@ -31,7 +31,7 @@ const many: J3DocumentGalleryItem[] = Array.from({ length: 500 }, (_, index) => 
     redacted: type !== "JPG",
   };
 });
-const selected = ref<string[]>([]);
+const selected = ref<string[]>(["doc-w12"]);
 </script>
 
 <template>

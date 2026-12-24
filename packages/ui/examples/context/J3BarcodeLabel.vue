@@ -11,9 +11,9 @@ import { J3BarcodeLabel } from "@j3w1/ui";
 
 <style scoped>
 .labels {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--v5-size-space-16);
-  align-items: start;
+  align-items: flex-start;
 }
 </style>

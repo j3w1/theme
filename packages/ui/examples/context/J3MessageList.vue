@@ -45,7 +45,6 @@ function send(text: string): void {
 .thread {
   display: grid;
   min-width: 0;
-  border: 1px solid var(--color-v5-line);
 }
 
 .messages {
