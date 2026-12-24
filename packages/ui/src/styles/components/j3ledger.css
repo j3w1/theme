@@ -47,8 +47,16 @@
     font-weight: 700;
     color: var(--color-v5-subtle);
   }
+  /* The gaps and the padding of a day head and a row leave space on both sides of their amounts, so neither edge digit is cut
+     (issue 587, Analyst A223). */
+  .j3-ledger .j3-ledger-day-head,
+  .j3-ledger .j3-ledger-end {
+    --j3-money-start-room: 1px;
+    --j3-money-end-room: 1px;
+  }
   .j3-ledger .j3-ledger-day-totals {
     display: inline-flex;
+    min-width: 0;
     align-items: baseline;
     flex-wrap: wrap;
     gap: var(--v5-size-space-8);
@@ -161,7 +169,17 @@
   }
   .j3-ledger .j3-ledger-ev:active {
     color: var(--color-v5-heading);
-    text-decoration: underline;
+  }
+  /* Pressed only: at rest and on hover v1.38 (html:4126) draws no line here. */
+  .j3-ledger .j3-ledger-ev:active > .j3-ledger-ev-label > .j3-link-ink {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding-block: 0.2em;
+    background-image: linear-gradient(var(--color-v5-link) 0 var(--hair), transparent var(--hair));
+    background-size: calc(100% - 0.25em) 8px;
+    background-position: 0.125em calc(50% + 0.6em + 4px);
+    background-repeat: no-repeat;
+    background-origin: content-box;
   }
   .j3-ledger .j3-ledger-ev:focus:not(:focus-visible) {
     outline: 0;
@@ -258,6 +276,12 @@
     .j3-ledger .j3-ledger-select:focus-visible,
     .j3-ledger .j3-ledger-ev:focus-visible {
       outline-color: Highlight;
+    }
+    .j3-ledger .j3-ledger-ev:active > .j3-ledger-ev-label > .j3-link-ink {
+      background-image: none;
+      text-decoration: underline LinkText;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.24em;
     }
     .j3-ledger .j3-empty-hairline {
       background-color: CanvasText;

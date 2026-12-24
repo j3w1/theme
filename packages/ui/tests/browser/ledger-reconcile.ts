@@ -234,6 +234,11 @@ createApp(() =>
           onRetry: () => events.value.push("rec:retry"),
         }),
         h(J3Reconcile, { id: "rec-empty" }),
+        h("div", { style: "width: 260px; max-width: 100%" }, h(J3Ledger, {
+          id: "lg-link",
+          items: [{ ...LEDGER_ITEMS[0]!, id: "mv-link", evidence: "WeChat payment screenshot from the supplier in Yiwu, page two", evidenceHref: "/evidence/wechat" }],
+          currency: "USD",
+        })),
       ],
     ),
   ),

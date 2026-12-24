@@ -188,7 +188,7 @@ onBeforeUnmount(() => clearTimeout(timer));
   background: var(--color-v5-canvas);
 }
 
-/* v1.38's margin around a code block, kept inside the outline. */
+/* v1.38's margin around a code block, kept inside the outline. J3Prose gives it only to a block directly in the prose. */
 .docs-dispatch-code {
   padding-block: 14px;
 }

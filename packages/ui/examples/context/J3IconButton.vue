@@ -17,7 +17,7 @@ const pinned = ref(true);
 <style scoped>
 .tip-example {
   display: grid;
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   justify-items: start;
 }
 

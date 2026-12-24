@@ -20,7 +20,7 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Focus</small>
       <div class="docs-state-render docs-state-render--hug docs-state-render--focus">
-        <J3Chip label="Forms" />
+        <J3Chip label="Forms" :pressed="false" />
       </div>
     </div>
     <div class="docs-state-unit">

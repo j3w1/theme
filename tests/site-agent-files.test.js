@@ -8,6 +8,7 @@ import { parse } from "parse5";
 import { build as buildVitePress } from "vitepress";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
+import { checkBuilt, loadRetired } from "../scripts/lib/release-scan.mjs";
 import { UI_RULES } from "../scripts/lib/ui-rules.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
 
@@ -197,6 +198,20 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const anchors = await checkAnchors(distDir);
   assert.equal(anchors.ok, true, `checkAnchors failed:\n${JSON.stringify(anchors.errors, null, 2)}`);
+});
+
+test("the built site publishes the licence of every font it serves", async () => {
+  const { fontLicences } = await import("../site/lib/font-licences.mjs");
+  const licences = await fontLicences();
+  assert.deepEqual(licences.map(({ target }) => target), ["assets/hack-nerd-font-LICENSE.txt", "assets/inter-LICENSE.txt"]);
+  for (const { source, target } of licences) {
+    assert.ok((await fs.readFile(source)).equals(await fs.readFile(path.join(distDir, target))), `${target} is the licence in fonts/`);
+  }
+});
+
+test("the built site has no retired value, stale exception or private material (platform.release-scan)", async () => {
+  const { scanned } = await checkBuilt("site", distDir, await loadRetired());
+  assert.ok(scanned > 100, `files scanned: ${scanned}`);
 });
 
 test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified llms.txt, llms-full.txt, components.json, and broken alternate link", async (t) => {
