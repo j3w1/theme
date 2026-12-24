@@ -911,11 +911,7 @@
       "desktop:sliderBgActive",
       "desktop:overviewCheckBorder",
       "android:chat_emojiPanelStickerPackSelectorLine",
-      "android:chat_messagePanelVideoFrame",
-      "android:chats_sentError",
-      "android:chat_sentError",
-      "desktop:titleButtonCloseBgOver",
-      "desktop:callHangupBg"
+      "android:chat_messagePanelVideoFrame"
     ],
     "color.v5.primary": [
       "android:chat_inReplyLine",
@@ -1014,8 +1010,6 @@
     ],
     "color.v5.select": [
       "android:actionBarActionModeReaction",
-      "android:chat_inBubbleSelected",
-      "android:chat_outBubbleSelected",
       "android:chat_serviceBackgroundSelected",
       "android:chat_inAudioSeekbarSelected",
       "android:chat_outAudioSeekbarSelected",
@@ -1031,8 +1025,6 @@
       "android:chat_reactionServiceButtonBackgroundSelected",
       "desktop:dialogsBgActive",
       "desktop:dialogsVerifiedIconBgActive",
-      "desktop:msgInBgSelected",
-      "desktop:msgOutBgSelected",
       "desktop:msgFileInBgSelected",
       "desktop:msgFileOutBgSelected",
       "desktop:msgFile1BgSelected",
@@ -1214,7 +1206,11 @@
       "android:dialogSwipeRemove",
       "android:fill_RedNormal",
       "android:botKeyboard_button_danger",
-      "android:featuredStickers_delButton"
+      "android:featuredStickers_delButton",
+      "android:chats_sentError",
+      "android:chat_sentError",
+      "desktop:titleButtonCloseBgOver",
+      "desktop:callHangupBg"
     ],
     "color.v5.red-tint": [
       "android:chat_msgIvButtonDangerIn",
@@ -1258,6 +1254,12 @@
     "color.v5.selection-inactive": [
       "desktop:sideBarBadgeBgMuted",
       "desktop:trayCounterBgMute"
+    ],
+    "color.v5.selection": [
+      "android:chat_inBubbleSelected",
+      "android:chat_outBubbleSelected",
+      "desktop:msgInBgSelected",
+      "desktop:msgOutBgSelected"
     ]
   },
   "unmapped": {
@@ -1650,7 +1652,6 @@
     "color.v5.red-line": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.rose": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.selected": "Accepted 5.0 colour role that no Telegram key in this port takes.",
-    "color.v5.selection": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.skeleton": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.title-line": "Accepted 5.0 colour role that no Telegram key in this port takes.",
     "color.v5.time-rule": "Accepted 5.0 colour role that no Telegram key in this port takes.",
@@ -1874,7 +1875,7 @@
     "color.border.active": "Replaced by color.v5.active: this port uses the 5.0 colour roles (A310).",
     "color.border.quote-bar": "Replaced by color.v5.primary: this port uses the 5.0 colour roles (A310).",
     "color.interaction.focus.ring": "Replaced by color.v5.focus: this port uses the 5.0 colour roles (A310).",
-    "color.interaction.selection.bg": "Replaced by color.v5.search-hit and color.v5.select: this port uses the 5.0 colour roles (A310).",
+    "color.interaction.selection.bg": "Replaced by color.v5.search-hit, color.v5.select and color.v5.selection: this port uses the 5.0 colour roles (A310, A317).",
     "color.interaction.selection.text": "Replaced by color.v5.heading: this port uses the 5.0 colour roles (A310).",
     "color.interaction.hover.bg": "Replaced by color.v5.hover: this port uses the 5.0 colour roles (A310).",
     "color.interaction.hover.bg-strong": "Replaced by color.v5.hover: this port uses the 5.0 colour roles (A310).",
@@ -1887,7 +1888,7 @@
     "color.action.primary.hover-bg": "Replaced by color.v5.primary-hover: this port uses the 5.0 colour roles (A310).",
     "color.action.primary.pressed-bg": "Replaced by color.v5.primary: this port uses the 5.0 colour roles (A310).",
     "color.status.danger.text": "Replaced by color.v5.danger: this port uses the 5.0 colour roles (A310).",
-    "color.status.danger.fill": "Replaced by color.v5.active and color.v5.red-solid: this port uses the 5.0 colour roles (A310).",
+    "color.status.danger.fill": "Replaced by color.v5.red-solid: this port uses the 5.0 colour roles (A310, A317).",
     "color.status.danger.tint": "Replaced by color.v5.red-tint: this port uses the 5.0 colour roles (A310).",
     "color.status.success.text": "Replaced by color.v5.status-ok: this port uses the 5.0 colour roles (A310).",
     "color.status.success.fill": "Replaced by color.v5.status-ok: this port uses the 5.0 colour roles (A310).",

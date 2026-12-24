@@ -408,7 +408,7 @@ test("on-fill foregrounds retain contrast, rose reading is explicit and semantic
   for (const [role, expected] of Object.entries(roseText)) assert.equal(resolved.get(role).resolved.hex, expected, `${role} remains rose`);
   // Fills a near-white glyph may sit on, plus the dark media scrim behind
   // loader icons over photos.
-  const fills = new Set(["color.v5.primary", "color.v5.primary-hover", "color.v5.select", "color.v5.selection-inactive", "color.v5.search-hit", "color.v5.hover", "color.v5.red-solid", "color.v5.active", "color.v5.backdrop"]);
+  const fills = new Set(["color.v5.primary", "color.v5.primary-hover", "color.v5.select", "color.v5.selection", "color.v5.selection-inactive", "color.v5.search-hit", "color.v5.hover", "color.v5.red-solid", "color.v5.backdrop"]);
   for (const target of ["android", "desktop"]) {
     // Every non-reading near-white key is in the reviewed on-fill table.
     // Reading colours cannot remove or skip any on-fill pair checks.

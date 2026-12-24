@@ -67,10 +67,11 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 | Incoming / outgoing bubble | `raised` / `message-own` |
 | Incoming / outgoing quote and reply bars | `primary`, the kit's quote bar; dark enough to keep Telegram's 12% derived quote fill dark (D-043) |
 | Desktop sender names and received quote bar/fill | `muted` on `historyPeer1NameFg`..`historyPeer8NameFg` |
-| Selected bubble, chat-list row and file circle | `select` |
+| Selected bubble | `selection`, because `select` is too close to the outgoing bubble to be seen (A317) |
+| Selected chat-list row and file circle | `select` |
 | Found search text (Desktop) | `search-hit` |
 | Scrollbar thumb, at rest / hovered | `thumb-indicator` / `thumb-expanded` (Desktop); `thumb-indicator` for Android article code |
-| Text selection | Android: `primary-hover` at 50% (D-036) on `chat_textSelectBackground`, which the incoming and outgoing highlights inherit; Desktop: `select`, because `msgInBgSelected` and `msgOutBgSelected` paint both the selected bubble and the text selected in it, with near-white selected text |
+| Text selection | Android: `primary-hover` at 50% (D-036) on `chat_textSelectBackground`, which the incoming and outgoing highlights inherit; Desktop: `selection`, because `msgInBgSelected` and `msgOutBgSelected` paint both the selected bubble and the text selected in it, with near-white selected text |
 | Message, body, composer and bot-keyboard text | `text` |
 | Names and chrome titles | `bright` |
 | Secondary text, bubble timestamps and durations | `muted` (never `subtle` on outgoing bubbles, D-035) |
@@ -78,7 +79,7 @@ Non-colour keys (`wallpaperFileOffset`, `chat_wallpaper_gradient_rotation`, `cha
 | Unavailable controls and unselected tabs | `hint` |
 | Code | `syntax-*` |
 | Links, accents, read and verified ticks, list section headers | `link`, `accent` |
-| Error and delete text; fills under text (delete, swipe, remove); icon-only fills (hang up, close, send failed) | `danger`; `red-solid`; `active` |
+| Error and delete text; fills under text or a glyph (delete, swipe, remove, hang up, close, send failed) | `danger`; `red-solid` |
 | Filled buttons (send, FAB, attach, checkboxes), file and voice button circles, Android badges, Desktop sidebar and tray badges | `primary`, `primary-hover` |
 | Glyphs on selection, filled actions (file and voice buttons included) and media scrims | `heading` on selection, `bright` on filled actions |
 | Overlays, ripples, selectors | `primary-hover` at 12%, `backdrop` |
