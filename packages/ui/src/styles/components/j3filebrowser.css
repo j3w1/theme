@@ -480,6 +480,11 @@
     text-align: start;
   }
 
+  /* The 24 px resize handle after it is room enough; 8 px more would cut "Date modified" in its 140 px column. */
+  .j3-ex-sort:not(.j3-ex-sort--num) {
+    padding-inline-end: 0;
+  }
+
   .j3-ex-sort--num {
     justify-content: flex-end;
   }

@@ -136,6 +136,8 @@ test("J3FileBrowser matches D-079/D-080 explorer roles, keyboard navigation, sor
   if ((page.viewportSize()?.width ?? 0) >= 720) {
     const sep0 = explorer.locator('[role="separator"].j3-ex-resize').first();
     const sort0 = explorer.locator(".j3-ex-sort").first();
+    // The default columns show every heading in full.
+    expect(await explorer.locator(".j3-ex-sort > .j3-ex-ellipsis").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent))).toEqual([]);
     const sepBox = await sep0.boundingBox();
     const sortBox = await sort0.boundingBox();
     expect(sepBox).not.toBeNull();
