@@ -93,8 +93,9 @@
 
   @scope (.j3-prose) to (:is([data-j3-cmp], .j3-button, .j3-copy-button):not(.j3-prose-table)) {
     /* The scope ends at every component root but the prose's own scroll areas (ruling A23), so a slotted component's
-       headings, paragraphs and parts keep their own look. Rules for several elements are lists, not :is(p, li): browsers
-       try a rule that ends in :is() on every element of the page, and one that ends in an element only on those (#941). */
+       headings, paragraphs and parts keep their own look. Rules for several elements are lists, not :is(p, li): Chromium
+       tries a rule that ends in an :is() list on every element of the page, and one that ends in an element only on
+       those (#941). */
     :scope.j3-prose p, :scope.j3-prose li, :scope.j3-prose blockquote {
       max-width: var(--_j3-prose-measure);
       color: var(--_j3-prose-body);
@@ -331,7 +332,8 @@
     /* v1.38 html:5184 and html:5351. Keep horizontal table swipes from chaining and let the sticky first column share the width on touch. */
     @media (pointer: coarse) {
       :scope.j3-prose .j3-prose-table > .j3-scroll-area-viewport { overscroll-behavior-inline: contain; }
-      :scope.j3-prose .j3-prose-table :is(th, td):first-child:not(:last-child) {
+      :scope.j3-prose .j3-prose-table th:first-child:not(:last-child),
+      :scope.j3-prose .j3-prose-table td:first-child:not(:last-child) {
         width: auto;
         min-width: min(12ch, 38vw);
         max-width: min(28ch, 40vw);
