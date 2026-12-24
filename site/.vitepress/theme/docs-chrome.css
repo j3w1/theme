@@ -734,7 +734,9 @@ body {
 
 .docs-not-found-nav a {
   color: var(--color-v5-bright);
-  text-decoration: underline 1px var(--color-v5-control);
+  text-decoration: underline;
+  text-decoration-color: var(--color-v5-control);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 

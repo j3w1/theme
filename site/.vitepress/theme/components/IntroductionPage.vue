@@ -130,6 +130,12 @@ onBeforeUnmount(() => clearTimeout(timer));
   gap: var(--v5-size-space-8) var(--v5-size-space-16);
 }
 
+@media (pointer: coarse) {
+  .docs-principles {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  }
+}
+
 /* v1.38 pads a link only inside a paragraph, list or table cell. */
 .docs-principles a {
   width: fit-content;
