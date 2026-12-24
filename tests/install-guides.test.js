@@ -101,7 +101,7 @@ test("Windows guides do not name an older release that did not contain the port"
   for(const tag of ["v2.0.0","v3.0.0"]){
     const blocks=guideBlocks({...manifest,release:{tag,commit}},"ports/windows/README.md");
     for(const body of Object.values(blocks)){
-      assert.equal(body,"Install commands appear here once v4.0.0 is released.");
+      assert.equal(body,"Install commands appear here once v5.0.0 is released.");
       assert.ok(!body.includes(commit));
     }
   }
