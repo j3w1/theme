@@ -82,6 +82,31 @@ const markerFits = (page) =>
   expect.poll(async () => { const [marker, link] = await markerAndLink(page); return link[1] > 0 && marker.every((value, i) => Math.abs(value - link[i]) <= 1); }).toBe(true);
 
 test(
+  "a related component's name opens a card with its purpose, first props and import line",
+  scope(["hover", "focus-visible"], "J3Button's page at 1440 px, with a mouse and with the keyboard. No touch and no screen reader."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    const link = page.locator("#related").getByRole("link", { name: "J3Dialog", exact: true });
+    const card = page.getByRole("dialog", { name: "Component J3Dialog" });
+    await expect(card).toHaveCount(0);
+    await link.hover();
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("Overlays");
+    await expect(card).toContainText("Pause a workflow for one decision.");
+    await expect(card.locator("dd").first().locator("code")).not.toHaveCount(0);
+    await expect(card).toContainText("import { J3Dialog } from '@j3w1/ui'");
+    await expect(card.getByRole("button", { name: "Copy import" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Open J3Dialog" })).toHaveAttribute("href", "/theme/components/j3dialog/");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+    await page.mouse.move(0, 0);
+    await link.focus();
+    await expect(card).toBeVisible();
+  },
+);
+
+test(
   "the outline marker follows a label that wraps to two lines after the page has loaded",
   scope(["default"], "The first entry's text made longer by the test, at 1440 px. A late web font has the same effect."),
   async ({ page }) => {

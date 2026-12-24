@@ -204,6 +204,11 @@ test("the 18 gallery pages show every component once, outside the sidebar, and l
   assert.deepEqual([...shown.keys()].sort(), detailed.componentEntries.map((entry) => entry.title).sort());
   for (const entry of detailed.componentEntries) {
     assert.equal(data.pages[entry.id].related.gallery, shown.get(entry.title).fullPath, entry.id);
+    for (const card of data.pages[entry.id].related.components) {
+      assert.ok(card.group && !card.group.includes(">") && card.purpose, `${entry.id}: ${card.id}`);
+      assert.ok(card.props.length <= 5 && !card.props.includes("selectable"), `${entry.id}: ${card.id}`);
+      assert.match(card.importSnippet, new RegExp(`^import \\{ ${card.label}\\b.* \\} from '@j3w1/ui(/[a-z]+)?'$`));
+    }
   }
 
   const index = data.pages.components.sections.find((section) => section.title === "Live specimens");
