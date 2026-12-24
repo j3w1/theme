@@ -44,7 +44,7 @@ export const buttonMetadata = {
     disabled: { required: false, type: "boolean", default: buttonDefaults.disabled },
     loading: { required: false, type: "boolean", default: buttonDefaults.loading },
     icon: { required: false, type: "string" },
-    selectable: { required: false, type: 'boolean | "all"', inherits: true, fallback: false },
+    selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { default: { props: [] }, icon: { props: [] } },
   events: { click: { payload: ["event: MouseEvent"] } },

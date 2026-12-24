@@ -47,7 +47,7 @@ export const iconButtonMetadata = {
     type: { required: false, type: '"button" | "submit" | "reset"', default: iconButtonDefaults.type },
     disabled: { required: false, type: "boolean", default: iconButtonDefaults.disabled },
     loading: { required: false, type: "boolean", default: iconButtonDefaults.loading },
-    selectable: { required: false, type: 'boolean | "all"', inherits: true, fallback: false },
+    selectable: { required: false, type: 'boolean | "all"' },
   },
   slots: { icon: { props: [] } },
   events: { click: { payload: ["event: MouseEvent"] } },
