@@ -746,7 +746,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
               const pt = edge.getPointAtLength(at);
               const x = ctm.a * pt.x + ctm.c * pt.y + ctm.e;
               const y = ctm.b * pt.x + ctm.d * pt.y + ctm.f;
-              crosses = boxes.some((b) => x > b.left + 1 && x < b.right - 1 && y > b.top + 1 && y < b.bottom - 1);
+              // A line may end on its card's 1 px border; the hundredth is the rounding of the matrix.
+              crosses = boxes.some((b) => x > b.left + 1.01 && x < b.right - 1.01 && y > b.top + 1.01 && y < b.bottom - 1.01);
             }
             if (crosses) faults.push({ check: "graph", route: routeId, detail: `Graph edge ${edge.dataset.link ?? ""} crosses a node box (R07)` });
           }
