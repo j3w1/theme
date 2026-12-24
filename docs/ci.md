@@ -389,7 +389,8 @@ also covers applicable ones stays valid.
 
 A state may have its own size instead of the run's matrix: `at: { width: 412 | 384, ruling: "A267" }` (A267). It is
 captured once, with a fine pointer at that width, DPR 1 and text scale 1, whatever `--widths`, `--dpr`, `--scale` and
-`--touch` say, and `summary.md` names its size apart from the matrix. It takes no `pointer` limit. `j3appbar-gallery`
+`--touch` say, and `summary.md` names its size apart from the matrix. It takes no `pointer` limit, and a run in which it
+compares nothing fails. Adding it to a state already on `v5` needs its own Analyst ruling, because it removes captures. `j3appbar-gallery`
 uses it to compare the full app bar of v1.38's Shell gallery page in the bar's two tightest layouts.
 
 J3HoverCard needs both kinds. Its `focus` state is fine only: on a phone, focus opens the sheet, and the crop would

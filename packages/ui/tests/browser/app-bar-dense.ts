@@ -3,7 +3,7 @@ import { createApp, defineComponent, h, provide, ref } from "vue";
 import UI, { J3AppBar, J3Button, J3Cluster, J3Dialog, J3IconButton, J3Menu, J3Multiselect, J3Popover, J3Provider, J3Select, J3Switch, J3Tabs, J3ToggleButton } from "../../src/index";
 
 // J3AppBar's dense steps (#448): one bar with an inline menu, which steps to dense, and one without, which steps to
-// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. "picker-button" has a button as its picker's own trigger. "gallery" holds v1.38's full sample and "wrapped-tabs" inline tabs with a wide end group. The same controls stand alone under "defaults", with no hook set.
+// fallback-dense. "overlay" holds a filled multiselect and a popover with its own controls. Two more hold a picker without its own label, and no picker. "picker-button" has a button as its picker's own trigger. "gallery" holds v1.38's full sample and "wrapped-tabs" inline tabs with a wide end group. "one-button" and "wrapped-tabs" can open a dialog from their slots. The same controls stand alone under "defaults", with no hook set.
 const host = window as unknown as { setDenseWidth: (px: number) => void; setOverlayOpen: (open: boolean) => void };
 
 document.getElementById("app")?.setAttribute("hidden", "");
@@ -23,6 +23,8 @@ const width = ref(1000);
 host.setDenseWidth = (px: number) => { width.value = px; };
 const overlayOpen = ref(false);
 host.setOverlayOpen = (open: boolean) => { overlayOpen.value = open; };
+const barDialog = ref("");
+Object.assign(window, { setBarDialog: (id: string) => { barDialog.value = id; } });
 const strict = ref(false);
 const environment = ref("Production");
 
@@ -41,6 +43,12 @@ const environmentSelect = () =>
   });
 const tabs = () => h(J3Tabs, { label: "Sections", items: ["Work", "Logs"], modelValue: "Logs" });
 // Reduced motion gives this holder a transition too, and its new width would then reach the bar a frame late.
+// A dialog in the bar's own slot: one button alone in its body, and two in a cluster.
+const dialogIn = (id: string) =>
+  h(J3Dialog, { open: barDialog.value === id, title: "Details", "onUpdate:open": () => { barDialog.value = ""; } }, () => [
+    h("div", null, [h(J3Button, { "data-id": "alone" }, () => "Copy")]),
+    h(J3Cluster, { gap: 8 }, () => [h(J3Button, null, () => "Back"), h(J3Button, { "data-id": "paired" }, () => "Next")]),
+  ]);
 const bar = (id: string, children: () => unknown) =>
   h("div", { "data-id": id, style: `width: ${width.value}px; transition: none` }, [children() as never]);
 
@@ -119,7 +127,12 @@ createApp(() =>
           h(J3Select<string>, { "aria-label": "Environment", options: ["Production", "Staging"], modelValue: "Production" }),
           h(J3Switch, { label: "Follow", modelValue: true }),
           h(J3Menu, { label: "More", items: ["Activity", "Settings"] }),
+          dialogIn("wrapped-tabs"),
         ],
+      })),
+    bar("one-button", () =>
+      h(J3AppBar, { brand: "app" }, {
+        actions: () => [h(J3Button, { "data-id": "only", onClick: () => { barDialog.value = "one-button"; } }, () => "Details"), dialogIn("one-button")],
       })),
     h("div", { "data-id": "defaults", style: "display: grid; justify-items: start; gap: 8px" }, [
       strictSwitch(), environmentSelect(), tabs(), h(J3Button, { variant: "danger" }, () => "Stop"),

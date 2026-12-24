@@ -1543,8 +1543,8 @@ function pointerProblem(state) {
   return null;
 }
 
-/** Each state's pointer limit (null without one), read without invoking a getter or Proxy trap. */
-function pointerLimits(spec, problems) {
+/** Each state's pointer limit (null without one), read without invoking a getter or Proxy trap. own takes the ruling of each state with its own size. */
+function pointerLimits(spec, problems, own) {
   const limits = new Map();
   let states;
   try {
@@ -1556,6 +1556,7 @@ function pointerLimits(spec, problems) {
     const limited = plain(state) && Object.hasOwn(state, "pointer");
     const problem = limited ? pointerProblem(state) : null;
     if (problem) problems.push(`State ${name} pointer ${problem}`);
+    if (plain(state) && plain(state.at)) own.set(name, state.at.ruling);
     limits.set(name, limited && !problem ? { only: state.pointer.only, ruling: state.pointer.ruling } : null);
   }
   return limits;
@@ -2853,7 +2854,8 @@ export function judge(captures, allow, statesRun, options = {}) {
   const id = plain(spec) ? Object.getOwnPropertyDescriptor(spec, "id")?.value : undefined;
   const kinds = classified.map(item => item.kind);
   const safeAllow = classified.map(item => item.entry);
-  const limits = pointerLimits(spec, problems);
+  const ownSize = new Map();
+  const limits = pointerLimits(spec, problems, ownSize);
   for (const capture of captures) {
     delete capture.svgAA;
     const limit = limits.get(capture.state);
@@ -3165,6 +3167,12 @@ export function judge(captures, allow, statesRun, options = {}) {
   for (const entry of stale) problems.push(`Stale allow-list entry: "${entry.ruling}" matched no difference`);
   // A191: a limited state compares something, unless the caller selected only the other pointer type.
   const selected = options?.profiles ?? captures.map(capture => capture.profile);
+  // A267: a state with its own size has one capture, so it compares that one.
+  for (const [name, ruling] of ownSize) {
+    if (statesRun.includes(name) && !captures.some(c => c.state === name && !captureFailed(c) && !c.notComparable)) {
+      problems.push(`State ${name} (its own size, ${ruling}) compared nothing`);
+    }
+  }
   for (const [name, limit] of limits) {
     if (!limit || !statesRun.includes(name) || !selected.some(profile => pointerOf(profile) === limit.only)) continue;
     if (!captures.some(c => c.state === name && !captureFailed(c) && !c.notComparable && !c.notApplicable)) {

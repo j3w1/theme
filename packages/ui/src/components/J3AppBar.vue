@@ -105,9 +105,12 @@ function measure(): void {
   if (!row || unmounted || measuring || typeof window === "undefined") return;
   measuring = true;
   try {
-    const options = [...row.querySelectorAll<HTMLElement>(".j3-menu")].filter(
-      (el) => !el.closest(".j3-popover-panel"),
-    );
+    // What a control in the bar opened stays its descendant, but takes no room in it.
+    const opened = (el: Element): boolean => {
+      const overlay = el.closest(".j3-popover-panel, .j3-dialog, dialog, [role=dialog]");
+      return !!overlay && row.contains(overlay);
+    };
+    const options = [...row.querySelectorAll<HTMLElement>(".j3-menu")].filter((el) => !opened(el));
     const more = options.find((el) => el.querySelector('[aria-label="More"]')) ?? options.at(-1) ?? null;
 
     // Re-read both row edges on every step because tighter fit levels narrow the outer padding
@@ -118,7 +121,7 @@ function measure(): void {
       return [
         ...row.querySelectorAll<HTMLElement>(":scope > *, .j3-app-bar-end > *, .j3-app-bar-version, .j3-cluster > *"),
       ].every((el) => {
-        if (el.closest(".j3-popover-panel")) return true;
+        if (opened(el)) return true;
         const rect = el.getBoundingClientRect();
         if (!rect.width) return true;
         return rect.left >= bounds.left - 0.25 && rect.right <= bounds.right + 0.25;
@@ -133,7 +136,7 @@ function measure(): void {
     // The end group's controls share one line: a cluster in it may break into lines of its own.
     const endOnOneLine = (): boolean => {
       const boxes = [...row.querySelectorAll<HTMLElement>(".j3-app-bar-end > *, .j3-app-bar-end .j3-cluster > *")]
-        .filter((el) => !el.closest(".j3-popover-panel"))
+        .filter((el) => !opened(el))
         .map((el) => el.getBoundingClientRect())
         .filter((rect) => rect.width);
       return !boxes.length || Math.max(...boxes.map((rect) => rect.top)) < Math.min(...boxes.map((rect) => rect.bottom));

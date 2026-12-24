@@ -49,7 +49,9 @@
      removing it, and a running one still reports the old size, so these boxes never have one. */
   .j3-app-bar,
   .j3-app-bar > .j3-app-bar-chrome > .j3-app-bar-row,
-  .j3-app-bar .j3-app-bar-end {
+  .j3-app-bar .j3-app-bar-end,
+  .j3-app-bar .j3-app-bar-version,
+  .j3-app-bar .j3-app-bar-version > span {
     transition-property: none;
   }
 

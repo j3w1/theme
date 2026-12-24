@@ -14,6 +14,11 @@ const wrappers = ".j3-popover-trigger,.j3-popover,.j3-tooltip";
 const controls = "button,a[href],[role=button],[role=tab]";
 // Controls inside a field or an open overlay are not actions in the surrounding row.
 const elsewhere = ".j3-field,.j3-inline-edit,.j3-popover-panel,.j3-hovercard";
+// A dialog opened from an app bar stays its descendant but is not part of the row; a bar inside a dialog still is one.
+const outsideBar = (el: Element, bar: Element) => {
+  const dialog = el.closest(".j3-dialog,dialog,[role=dialog]");
+  return !!dialog && bar.contains(dialog);
+};
 
 interface Row {
   members: Map<HTMLElement, Ref<boolean>>;
@@ -35,7 +40,8 @@ function observeRow(scope: Element, view: Window & typeof globalThis): Row {
 
   function measure() {
     frame = 0;
-    const peers = new Set([...scope.querySelectorAll(controls)].filter(el => !el.closest(elsewhere)));
+    const isBar = scope.matches(appBar);
+    const peers = new Set([...scope.querySelectorAll(controls)].filter(el => !el.closest(elsewhere) && !(isBar && outsideBar(el, scope))));
     for (const el of observed) if (!peers.has(el)) { sizes.unobserve(el); observed.delete(el); }
     const visible = new Map<Element, DOMRect>();
     for (const el of peers) {
@@ -44,7 +50,7 @@ function observeRow(scope: Element, view: Window & typeof globalThis): Row {
       if (box.width && box.height && view.getComputedStyle(el).visibility !== "hidden") visible.set(el, box);
     }
     const style = view.getComputedStyle(scope);
-    const wrapped = scope.matches(`${rowContainers},${appBar}`)
+    const wrapped = isBar || scope.matches(rowContainers)
       || (style.display.includes("flex") && style.flexDirection.startsWith("row") && style.flexWrap !== "nowrap");
     for (const [button, flag] of members) {
       const box = visible.get(button);
@@ -82,7 +88,8 @@ export function useButtonRow(target: Readonly<Ref<HTMLElement | null>>) {
     if (!button || !view?.ResizeObserver || !view.MutationObserver) return;
     let parent = button.parentElement;
     while (parent?.matches(wrappers)) parent = parent.parentElement;
-    const scope = button.closest(appBar) ?? button.closest(rowContainers) ?? parent;
+    const bar = button.closest(appBar);
+    const scope = (bar && !outsideBar(button, bar) ? bar : button.closest(rowContainers)) ?? parent;
     if (!scope) return;
     let row = rows.get(scope);
     if (!row) rows.set(scope, row = observeRow(scope, view));
