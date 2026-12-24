@@ -71,6 +71,37 @@ test("a J3Switch in an open modal speaks inside that dialog, through the same st
   await expect(page.locator(AREA)).toHaveCount(1);
 });
 
+test("a J3Switch already saving speaks when its J3Dialog opens, inside the dialog (#236)", verification({
+  component: "j3switch", category: "structure",
+  states: ["busy"], variants: ["opening-dialog"],
+  note: "Chromium's accessibility tree: the dialog mounts a loading switch and only then becomes modal. The shared status is in the modal dialog with the word, and is empty once the dialog has closed.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(() => window.openSaving(true));
+  const inside = page.locator(`dialog:modal ${AREA}`);
+  await expect(inside).toHaveText("Saving: Sync");
+  expect(await accessible(page, `dialog:modal ${AREA}`)).toEqual({ role: "status", ignored: false, live: "polite", text: "Saving: Sync" });
+  await page.evaluate(() => window.openSaving(false));
+  await expect(page.locator("dialog:modal")).toHaveCount(0);
+  await expect(page.locator(AREA)).toHaveText("");
+});
+
+test("a J3Switch shown in the same tick as loading starts speaks, and one hidden in it does not (#236)", verification({
+  component: "j3switch", category: "structure",
+  states: ["busy"], variants: ["v-show-with-loading"],
+  note: "Chromium DOM text of the shared status when v-show and loading change together, both ways.",
+}), async ({ page }) => {
+  await fixture(page);
+  await page.evaluate(() => window.reveal(true, true));
+  await expect(page.locator(AREA)).toHaveText("Saving: Reveal");
+  await page.evaluate(() => window.reveal(true, false));
+  await expect(page.locator(AREA)).toHaveText("");
+  await page.evaluate(() => window.reveal(false, true));
+  await frames(page);
+  await expect(page.locator("#reveal")).toBeHidden();
+  await expect(page.locator(AREA)).toHaveText("");
+});
+
 test("a hidden J3Switch says nothing while it loads (#236)", verification({
   component: "j3switch", category: "structure",
   states: ["busy"], variants: ["hidden", "closed-panel"],
@@ -94,6 +125,16 @@ test("a J3Switch that mounts loading draws the status first and fills it later (
   note: "Chromium DOM text of a second app's status: empty when the switch has mounted and still empty in the next frame, then the word.",
 }), async ({ page }) => {
   await fixture(page);
-  expect(await page.evaluate(() => window.mountSecondApp())).toEqual(["", ""]);
+  expect(await page.evaluate(() => window.mountSecondApp("switch"))).toEqual(["", ""]);
   await expect(page.locator(AREA).last()).toHaveText("Saving: Backup");
+});
+
+test("a J3TextField that mounts loading draws its status first and fills it later (#236)", verification({
+  component: "j3textfield", category: "structure",
+  states: ["busy"], variants: ["loading-at-mount"],
+  note: "Chromium DOM text of the field's own status: empty when the field has mounted and still empty in the next frame, then the word.",
+}), async ({ page }) => {
+  await fixture(page);
+  expect(await page.evaluate(() => window.mountSecondApp("field"))).toEqual(["", ""]);
+  await expect(page.locator(".j3-text-field-status")).toHaveText("Checking");
 });

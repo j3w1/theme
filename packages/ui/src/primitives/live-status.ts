@@ -88,8 +88,7 @@ export function useLiveStatus() {
     if (region.users.delete(uid)) clearUnused(region);
   });
 
-  /** frames: how many to wait before the text. Two let a region drawn or moved just now reach the reader empty first. */
-  function announce(source: HTMLElement, message: string, frames = 1) {
+  function announce(source: HTMLElement, message: string) {
     trackTarget(region, source);
     cancelAnimationFrame(region.frame);
     clearTimeout(region.timer);
@@ -97,19 +96,14 @@ export function useLiveStatus() {
     region.owner = uid;
     // Clearing and refilling in separate frames makes consecutive identical results audible.
     if (region.node) region.node.textContent = "";
-    const fill = () => {
-      if (--frames > 0) {
-        region.frame = requestAnimationFrame(fill);
-        return;
-      }
+    region.frame = requestAnimationFrame(() => {
       if (region.node) region.node.textContent = message;
       // The time to read starts with the text: a page in the background holds the frame back.
       region.timer = setTimeout(() => {
         region.reading = false;
         clearUnused(region);
       }, READ_MS);
-    };
-    region.frame = requestAnimationFrame(fill);
+    });
   }
 
   /** Empties the region, unless another control has spoken since. */

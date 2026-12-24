@@ -29,16 +29,26 @@ function toggle(): void {
 
 const button = useTemplateRef<HTMLButtonElement>("button");
 const { announce, clear } = useLiveStatus();
+let frame = 0;
+// A frame later: by then a dialog or v-show that opens together with loading has shown the switch, and a status drawn
+// just now has been in the page empty. The text follows in the frame after.
 function say(): void {
-  // A switch nobody can see, by v-show or in a closed panel, says nothing.
-  if (!props.loading || !button.value || button.value.checkVisibility?.({ visibilityProperty: true }) === false) return;
-  announce(button.value, props.label ? `Saving: ${props.label}` : "Saving", 2);
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    // A switch nobody can see, by v-show or in a closed panel, says nothing.
+    if (!props.loading || !button.value || button.value.checkVisibility?.({ visibilityProperty: true }) === false) return;
+    announce(button.value, props.label ? `Saving: ${props.label}` : "Saving");
+  });
+}
+function stop(): void {
+  cancelAnimationFrame(frame);
+  clear();
 }
 onMounted(say);
 onActivated(say);
-watch(() => props.loading, loading => { if (loading) say(); else clear(); }, { flush: "post" });
-onDeactivated(clear);
-onBeforeUnmount(clear);
+watch(() => props.loading, loading => { if (loading) say(); else stop(); }, { flush: "post" });
+onDeactivated(stop);
+onBeforeUnmount(stop);
 </script>
 
 <template>

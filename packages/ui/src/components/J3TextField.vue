@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import { useSelectable } from "../config";
 import { textFieldDefaults, type J3TextFieldEvents, type J3TextFieldProps, type J3TextFieldSlots } from "../metadata/text-field";
 import { useControlAttrs, useFieldControl } from "../primitives/field-control";
@@ -27,6 +27,16 @@ function clear() {
 }
 
 defineExpose({ focus: () => input.value?.focus() });
+
+// A field that mounts loading fills its status two frames later, so the status has been in the page empty (#236).
+const ready = ref(false);
+let frame = 0;
+onMounted(() => {
+  frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => { ready.value = true; });
+  });
+});
+onBeforeUnmount(() => cancelAnimationFrame(frame));
 </script>
 
 <template>
@@ -83,7 +93,7 @@ defineExpose({ focus: () => input.value?.focus() });
       <span v-if="slots.suffix" class="j3-text-field-addon j3-text-field-addon--suffix"><slot name="suffix" /></span>
     </div>
     <!-- Always here, outside the aria-busy box, so only its text changes when loading starts and ends (#236). -->
-    <span class="j3-text-field-status" role="status">{{ loading ? "Checking" : "" }}</span>
+    <span class="j3-text-field-status" role="status">{{ loading && ready ? "Checking" : "" }}</span>
     <span v-if="error" :id="wiring.errorId" class="j3-text-field-error" role="alert"><span aria-hidden="true">× </span>{{ error }}</span>
   </div>
 </template>

@@ -8,6 +8,7 @@ import FieldSiblings from "./fixtures/FieldSiblings.vue";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   document.body.replaceChildren();
 });
@@ -191,9 +192,11 @@ it("J3TextField clearable shows a named clear × only while there is a value, wh
 });
 
 it("J3TextField keeps one status outside the busy box and changes only its text (#236)", async () => {
+  vi.useFakeTimers();
   const wrapper = mount(J3TextField, { props: { label: "Amount" } });
   const status = wrapper.get("[role=status]").element;
   expect(status.textContent).toBe("");
+  await vi.advanceTimersByTimeAsync(40);
   for (let round = 0; round < 2; round++) {
     await wrapper.setProps({ loading: true });
     expect(status.textContent).toBe("Checking");
@@ -205,10 +208,24 @@ it("J3TextField keeps one status outside the busy box and changes only its text 
   }
 });
 
-it("J3TextField loading sets aria-busy, draws the arc and says Checking; prefix and suffix sit around the input", () => {
+it("J3TextField that mounts loading draws an empty status and fills it two frames later (#236)", async () => {
+  vi.useFakeTimers();
+  const wrapper = mount(J3TextField, { props: { label: "Amount", loading: true } });
+  const status = wrapper.get("[role=status]").element;
+  expect(status.textContent).toBe("");
+  await vi.advanceTimersByTimeAsync(16);
+  expect(status.textContent).toBe("");
+  await vi.advanceTimersByTimeAsync(16);
+  expect(status.textContent).toBe("Checking");
+  expect(wrapper.get("[role=status]").element).toBe(status);
+});
+
+it("J3TextField loading sets aria-busy, draws the arc and says Checking; prefix and suffix sit around the input", async () => {
+  vi.useFakeTimers();
   const wrapper = mount(J3TextField, { props: { label: "Amount", loading: true }, slots: { prefix: () => "S/", suffix: () => "PEN" } });
   expect(wrapper.get(".j3-text-field-box").attributes("aria-busy")).toBe("true");
   expect(wrapper.get(".j3-text-field-busy").attributes("aria-hidden")).toBe("true");
+  await vi.advanceTimersByTimeAsync(40);
   expect(wrapper.get("[role=status]").text()).toBe("Checking");
   const box = [...wrapper.get(".j3-text-field-box").element.children].map(el => el.className.split(" ").at(-1));
   expect(box).toEqual(["j3-text-field-addon--prefix", "j3-text-field-input", "j3-text-field-busy", "j3-text-field-addon--suffix"]);
