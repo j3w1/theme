@@ -65,7 +65,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `wide` | `boolean` | No | `false` | — |
+| `wide` | `boolean` | No | `false` | Add the j3-docs-layout--wide class for the page’s own wide styles. The layout itself does not change. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

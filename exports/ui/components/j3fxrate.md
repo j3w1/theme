@@ -84,7 +84,7 @@ Import from `@j3w1/ui`.
 | `ageMinutes` | `number` | No | `2` | Age of the latest quote in minutes. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | — |
+| `empty` | `boolean` | No | `false` | Show the “No rate quoted” block instead of the rate. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `decimals` | `number` | No | `4` | Number of decimal places shown in the rate. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

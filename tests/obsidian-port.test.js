@@ -88,13 +88,13 @@ test("every profile token is classified exactly once and native keys have a sing
     if (role.startsWith("color.primitive.")) assert.equal(detail.state, "out-of-scope", role);
     if (detail.state !== "mapped") assert.equal(detail.reason, mapping.unmapped[role], role);
   }
-  for (const state of ["inherited", "unsupported", "out-of-scope"]) assert.ok(Object.values(capabilities.roles).some(r => r.state === state));
+  for (const state of ["inherited", "out-of-scope"]) assert.ok(Object.values(capabilities.roles).some(r => r.state === state));
   for (const [state, names] of Object.entries(port.surfaces)) assert.deepEqual(names.sort(), Object.entries(capabilities.surfaces).filter(([, s]) => s.state === state).map(([name]) => name).sort());
   const duplicate = structuredClone(mapping);
   duplicate.mappings["color.v5.text"].push("--background-primary");
   assert.throws(() => obsidianArtifacts({ ...args, mapping: duplicate }), /Duplicate Obsidian/);
   const primitive = structuredClone(mapping);
-  primitive.mappings["color.primitive.ink.0"] = ["--background-primary"];
+  primitive.mappings["color.primitive.ramp.wine-0"] = ["--background-primary"];
   assert.throws(() => obsidianArtifacts({ ...args, mapping: primitive }), /semantic role/);
   const unknownV5 = structuredClone(mapping); unknownV5.mappings["color.v5.not-a-role"] = ["--background-primary"];
   assert.throws(() => obsidianArtifacts({ ...args, mapping: unknownV5 }), /role absent from profile/);
@@ -104,7 +104,7 @@ test("every profile token is classified exactly once and native keys have a sing
   assert.throws(() => obsidianArtifacts({ ...args, mapping: unknown }), /Unknown Obsidian/);
   const missing = structuredClone(mapping); delete missing.mappings["color.v5.text"];
   assert.throws(() => obsidianArtifacts({ ...args, mapping: missing }), /Missing Obsidian/);
-  const wrongType = new Map(resolved); wrongType.set("color.v5.canvas", resolved.get("space.4"));
+  const wrongType = new Map(resolved); wrongType.set("color.v5.canvas", resolved.get("v5.size.space-4"));
   assert.throws(() => obsidianArtifacts({ ...args, resolved: wrongType }), /requires color/);
 });
 test("native semantic families keep surfaces, text, controls, status, focus and selection separate", () => {
@@ -164,7 +164,7 @@ test("rose reading scopes, semantic headings and inherited bold, compact command
 test("native font hooks preserve all fallback families and user sizing/overrides", () => {
   for (const key of ["--font-interface-theme", "--font-text-theme", "--font-monospace-theme"]) assertRole(key, "v5.type.mono");
   assert.doesNotMatch(css, /--font-(?:interface|text|monospace)(?:-override)?\s*:|--font-ui-[a-z-]+\s*:|--font-text-size\s*:|font-size\s*:|zoom\s*:|@font-face/);
-  for (const r of ["font.size.reading", "font.size.code", "font.size.ui-sm"]) assert.equal(capabilities.roles[r].state, "inherited");
+  for (const r of ["v5.type.font-reading", "v5.type.font-ui", "v5.type.font-caption"]) assert.equal(capabilities.roles[r].state, "inherited");
 });
 test("the 1.13 hook audit, selector ledger and dark-only hazard contracts stay closed", async () => {
   const audit = await readJson("tests/fixtures/obsidian-hooks.json");
@@ -184,9 +184,8 @@ test("the 1.13 hook audit, selector ledger and dark-only hazard contracts stay c
       assert.ok(!declarations.has(key), `${key} must not inflate mapped coverage`);
     }
   }
-  assert.equal(capabilities.roles["color.status.warning.tint"].state, "unsupported");
+  assert.equal(capabilities.roles["color.v5.gold-tint"].state, "out-of-scope");
   assert.equal(capabilities.roles["color.v5.danger"].state, "mapped");
-  assert.equal(capabilities.roles["color.action.destructive.filled-bg"].state, "inherited");
   assert.doesNotMatch(css, /--color-accent-[12]\s*:/);
   const implementation = await readText("ports/obsidian/IMPLEMENTATION.md");
   for (const rule of OBSIDIAN_RULES) {

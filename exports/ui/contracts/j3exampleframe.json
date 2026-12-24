@@ -24,11 +24,13 @@
       "lang": {
         "type": "string",
         "required": false,
+        "description": "Grammar of the source block. The default is vue.",
         "default": "vue"
       },
       "tabs": {
         "type": "readonly J3CodeTab[]",
-        "required": false
+        "required": false,
+        "description": "Source sections, such as Script and Template, each with a label and text."
       },
       "label": {
         "type": "string",
@@ -43,11 +45,13 @@
       },
       "highlights": {
         "type": "readonly number[]",
-        "required": false
+        "required": false,
+        "description": "Line numbers to highlight in the source, starting at 1."
       },
       "copyable": {
         "type": "boolean",
         "required": false,
+        "description": "Set false to remove the copy button from the source.",
         "default": true
       },
       "wrap": {

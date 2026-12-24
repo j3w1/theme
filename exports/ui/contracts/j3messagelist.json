@@ -80,7 +80,8 @@
       "message": {
         "props": [
           "scope: { message: J3MessageItem; position: J3MessagePosition }"
-        ]
+        ],
+        "description": "Replace the built-in bubble of each message. Receives message and position."
       },
       "empty": {
         "props": [],

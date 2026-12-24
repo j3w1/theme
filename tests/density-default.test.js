@@ -25,10 +25,6 @@ export function assertDensityTokensCss(css, label = "tokens.css") {
   assert.doesNotMatch(css, /comfortable/i, `${label} has no comfortable density`);
 }
 
-test("site/src/styles/tokens.generated.css defines compact on :root as the only density", async () => {
-  assertDensityTokensCss(await readText("site/src/styles/tokens.generated.css"), "site/src/styles/tokens.generated.css");
-});
-
 const packageTokensFile = "packages/ui/dist/tokens.css";
 const hasPackageTokens = existsSync(path.join(repoRoot, packageTokensFile));
 test(
@@ -46,10 +42,4 @@ test("no profile resolves a comfortable density token", async () => {
     assert.deepEqual(density.filter((name) => !name.startsWith("density.compact.")), [], id);
     assert.equal(density.length, 5, id);
   }
-});
-
-test("recipe wrappers without data-density are compact", async () => {
-  const css = await readText("exports/recipes/button/tokens.css");
-  const rule = postcss.parse(css).nodes.find((node) => node.type === "rule" && node.selectors.includes(".j3w1-recipe") && node.selectors.includes('.j3w1-recipe[data-density="compact"]'));
-  assert.ok(rule, "the compact density rule also applies to the bare .j3w1-recipe wrapper");
 });

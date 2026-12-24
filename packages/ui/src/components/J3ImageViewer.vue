@@ -82,6 +82,14 @@ watch(pictureKey, () => {
 useStageFocus(stage, root, () => [pictureKey.value, items.value.length]);
 useImagePreload(() => [items.value[index.value - 1]?.src, items.value[index.value + 1]?.src]);
 useViewerFullscreen(fullscreen, root, () => { fullscreen.value = false; });
+// The control that opened the sheet may be off or gone by now, so focus it could not take back goes to the stage.
+watch(help, (open) => {
+  if (open) return;
+  void nextTick(() => {
+    const held = (stage.value?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+    if (!held || held === document.body) stage.value?.focus({ preventScroll: true });
+  });
+}, { flush: "post" });
 // Without a stage there is nothing to show full screen or to pan, and no sheet to come back later.
 watch(stage, (element) => {
   if (element) return;
