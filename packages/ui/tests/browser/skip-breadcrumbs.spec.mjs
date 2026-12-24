@@ -330,14 +330,14 @@ test("J3Breadcrumbs link keeps a LinkText underline under the pointer and on foc
 test("J3Breadcrumbs External link: renders inline arrow with link-icon gap, shortens underline before the arrow, and keeps accessible suffix", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["external-link"],
-  note: "Chromium computed style and accessibility tree against SPEC link.icons (625-634) and v1.38 html:3230-3255: external breadcrumb links render an inline aria-hidden 1em arrow SVG with --v5-size-link-icon-gap (0.25em), shorten the underline strip by 1em + 0.25em so it stops before the arrow, and expose '(opens in new tab)' in the accessible name. Internal links carry neither arrow nor shortening. No manual screen reader claim.",
+  note: "Chromium computed style and accessibility tree against SPEC link.icons (625-634) and v1.38 html:3230-3255: external breadcrumb links render an inline aria-hidden 1em arrow SVG with --v5-size-link-icon-gap (0.25em), shorten the underline strip by 1em + 0.25em so it stops before the arrow, and expose '(opens in a new tab)' in the accessible name. Internal links carry neither arrow nor shortening. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = root.locator("#crumbs-external");
   const internal = nav.locator('a[href="#home"]');
   const external = nav.locator("a.j3-breadcrumbs-link--external");
   await expect(internal.locator(".j3-breadcrumbs-out")).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Docs (opens in new tab)", exact: true })).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: "Docs (opens in a new tab)", exact: true })).toHaveCount(1);
 
   const arrow = external.locator("svg.j3-breadcrumbs-out");
   await expect(arrow).toHaveCount(1);
@@ -420,7 +420,7 @@ test.describe("on a touch screen", () => {
 
     // External parent link keeps its inline arrow, accessible suffix, AND 24 px ::after touch reach without collision.
     const ext = root.locator("#crumbs-external");
-    const extParent = ext.getByRole("link", { name: "Docs (opens in new tab)", exact: true });
+    const extParent = ext.getByRole("link", { name: "Docs (opens in a new tab)", exact: true });
     await expect(extParent).toHaveCount(1);
     await expect(extParent.locator("svg.j3-breadcrumbs-out")).toHaveCount(1);
     expect(await read(extParent, "::after")).toMatchObject({ position: "absolute", pseudoHeight: "24px" });

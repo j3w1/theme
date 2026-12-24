@@ -1,6 +1,6 @@
 import { h, type VNodeChild } from "vue";
 
-export const EXTERNAL_LINK_SUFFIX = " (opens in new tab)";
+export const EXTERNAL_LINK_SUFFIX = " (opens in a new tab)";
 
 export interface ExternalLinkClasses {
   arrow: string;
@@ -9,7 +9,7 @@ export interface ExternalLinkClasses {
 
 /**
  * External-link arrow matching v1.38's 12x12 glyph at 70 % in a 1em box (SPEC link.icons),
- * paired with the screen-reader-only "(opens in new tab)" suffix when external is true.
+ * paired with the screen-reader-only "(opens in a new tab)" suffix when external is true.
  */
 export function externalLinkArrow(className: string): VNodeChild {
   return h("svg", {
