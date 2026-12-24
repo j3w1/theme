@@ -29,8 +29,8 @@ export default {
   // computed value and box is equal. Another 20 disabled captures pass as raster-only and need no entry.
   allow: [{
     id: "a375-disabled-value-fade-pixels",
-    ruling: "Analyst A375 (permanent; ✔184, ★66): every disabled control is drawn at 38 %",
-    cause: "A375 (✔184, ★66): v1.38 fades the value twice inside J3Field; the kit fades it once, to 38 %",
+    ruling: "Analyst A375 (permanent): every disabled control is drawn at 38 %",
+    cause: "A375: v1.38 fades the value twice inside J3Field; the kit fades it once, to 38 %",
     removalTrigger: "permanent",
     state: "disabled",
     pixels: {
