@@ -101,4 +101,3 @@ Import from `@j3w1/ui`.
 - [J3ToggleButton](https://j3w1.github.io/theme/components/j3togglebutton/)
 - [J3ButtonGroup](https://j3w1.github.io/theme/components/j3buttongroup/)
 - [J3CopyButton](https://j3w1.github.io/theme/components/j3copybutton/)
-- [Components](https://j3w1.github.io/theme/components/)
