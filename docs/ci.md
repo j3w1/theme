@@ -20,7 +20,7 @@ run whole root test files in parallel jobs. Each selected shard needs both
 | `select` | Always | Compute port IDs and required jobs from the Git diff using Node alone |
 | `check` | Always | Regenerate ports and all outputs, reject tracked and untracked drift, validate including the private-material scan, run `pnpm run check`, UI typecheck and Vitest |
 | `linux-core` | Always | Build `@j3w1/ui`, then the remaining root tests including CI, private material, components, forms, styling and new unassigned files |
-| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility, recipes and references |
+| `linux-exports` | Always | Exports, tokens, token digests, usage, manifest, contrast, eligibility and references |
 | `linux-ports` | Any port | Shared port tests and install guides plus each selected ChatGPT, Obsidian and Telegram suite |
 | `linux-host` | Claude Code, Codex or Orca | Shared host installation and agent colors |
 | `linux-orca` | Orca | Orca installation and theme |
