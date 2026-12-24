@@ -103,6 +103,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Build transcript",
     "examplesTitle": "Streaming build log with 3 px solid red progress",
     "states": [
       "Running (3 px bar)",

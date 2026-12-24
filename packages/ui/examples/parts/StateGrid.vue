@@ -7,7 +7,8 @@
      </div>
    Add docs-state-render--hug where the component keeps its own width, such as a button or a link.
    A picture cannot hold a pointer or the keyboard focus, so docs-state-render--hover, --focus and --pressed paint
-   that look on the component at rest (ruling A286). Every other state uses the component's real props. */
+   that look on the component at rest (ruling A286). Every other state uses the component's real props.
+   The grid draws the section's box itself, so a heading before it or a HeldNote after it stands outside the box. */
 withDefaults(defineProps<{
   /** Narrowest column in pixels: 214, or 310 for v1.38's wide grids. */
   min?: number;
@@ -30,22 +31,29 @@ withDefaults(defineProps<{
 </template>
 
 <style>
+.docs-case--states:has(> .docs-state-grid) {
+  padding: 0;
+  border: 0;
+}
+
 .docs-state-grid {
   display: grid;
   gap: var(--v5-size-space-16);
   min-width: 0;
+  padding: var(--v5-size-space-12);
+  border: 1px solid var(--color-v5-line);
 }
 
 .docs-state-unit {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--v5-size-space-8);
+  gap: var(--v5-size-space-6);
   align-content: start;
   min-width: 0;
 }
 
 .docs-state-unit > small {
-  line-height: 16px;
+  line-height: calc(1.230769rem * 0.8125);
   color: var(--color-v5-muted);
 }
 
@@ -53,7 +61,7 @@ withDefaults(defineProps<{
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--v5-size-space-6);
+  gap: var(--v5-size-space-8);
   align-items: start;
   min-width: 0;
   max-width: 100%;
@@ -65,8 +73,17 @@ withDefaults(defineProps<{
   justify-items: start;
 }
 
+/* v1.38 draws an open dialog or drawer at most 300 px wide here, and the command palette at most 420 px. */
+.docs-state-render > .docs-stage {
+  grid-template-columns: minmax(0, 300px);
+}
+
+.docs-state-render > .docs-stage--wide {
+  grid-template-columns: minmax(0, 420px);
+}
+
 /* Held looks. Each rule repeats, with tokens, what the component's own stylesheet does for :hover, :focus-visible or
-   :active, so a change there needs the same change here. */
+   :active. The "held looks" test in tests/browser/docs-shell.spec.js compares every held cell with the real thing. */
 
 /* Hover */
 .docs-state-render--hover .j3-button:not(.j3-button--primary, :disabled) {
@@ -104,6 +121,11 @@ withDefaults(defineProps<{
 
 .docs-state-render--hover .j3-tree .j3-tree-option:not(:disabled),
 .docs-state-render--hover .j3-sidebar-nav > .j3-sidebar-nav-item:not(:disabled) {
+  background-color: var(--color-v5-hover);
+  color: var(--color-v5-heading);
+}
+
+.docs-state-render--hover .j3-menu .j3-menu-item:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--color-v5-hover);
   color: var(--color-v5-heading);
 }

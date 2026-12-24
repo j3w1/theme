@@ -274,6 +274,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Workspace, agents and shared actions",
       "examplesTitle": "Clipped status tooltip (shown only when status overflows)",
       "states": [
         "Idle (no route bar)",
@@ -371,6 +372,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Three sizes",
       "examplesTitle": "Avatar stack with presence ring",
       "states": [
         "Small (24 px)",
@@ -794,6 +796,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Save a draft",
       "examplesTitle": "Variants",
       "states": [
         "default",
@@ -973,8 +976,7 @@
         "j3splitter",
         "j3scrollarea",
         "j3stack",
-        "j3cluster",
-        "components"
+        "j3cluster"
       ],
       "change": null,
       "a11y": {
@@ -1059,6 +1061,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Compact bar chart (Series 1 red, Series 2 rose)",
       "examplesTitle": "12 chart examples",
       "states": [
         "Populated",
@@ -1167,6 +1170,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Usage — equal height check",
       "examplesTitle": "Group with indeterminate parent",
       "states": [
         "States (disabled 38% & invalid with submit halo pulse)",
@@ -1298,7 +1302,7 @@
       "name": "J3Code",
       "group": "Developer tools > Code",
       "purpose": "Present a readable, copyable source example in the Ember palette.",
-      "usage": "Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.",
+      "usage": "Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.",
       "onPhones": "Lines stay whole, so swipe sideways or turn on wrapping. Copy stays available in the header.",
       "doAndDont": {
         "do": [
@@ -1466,6 +1470,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Open in a fixed stage (type to filter)",
       "examplesTitle": "Grouped commands with backlit J3Kbd hints",
       "states": [
         "Active match",
@@ -1525,6 +1530,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Draft and review states",
       "examplesTitle": "Composer with attachment chip above input",
       "states": [
         "Empty · mic",
@@ -1633,6 +1639,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Copy an install command",
       "examplesTitle": "Inline next to a command or token",
       "states": [
         "Icon-only · rest",
@@ -1738,7 +1745,7 @@
       },
       "examplesTitle": "Loading refresh (3 px solid red track) & error row",
       "states": [
-        "Selected row (checked, #0d0707 lift)",
+        "Selected row (checked, lift)",
         "Clickable hover (#0d0707 lift)"
       ],
       "related": [
@@ -1909,7 +1916,7 @@
       "name": "J3Dialog",
       "group": "Overlays > Dialogs",
       "purpose": "Pause a workflow for one decision. Keep short corrections next to the field that needs attention.",
-      "usage": "Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.",
+      "usage": "Name the decision in the title. Use a short verb for the primary action. A long body scrolls by itself once the dialog reaches 85% of the window height.",
       "onPhones": "Forms use the full viewport with a scrolling body and persistent action footer.",
       "doAndDont": {
         "do": [
@@ -2447,6 +2454,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Usage (320 px)",
       "examplesTitle": "Left navigation drawer vs right inspector",
       "states": [
         "Right side (320 px)",
@@ -2501,6 +2509,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Find and replace",
       "examplesTitle": "Find & Replace expanded with match counter",
       "states": [
         "Matches found",
@@ -2607,6 +2616,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Block variant (details closed / open)",
       "examplesTitle": "Inline one-line variant",
       "states": [
         "Block (details closed)",
@@ -2794,6 +2804,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Interactive explorer (click rows, search, or toggle Details / Grid)",
       "examplesTitle": "Grid view with selection summary footer",
       "states": [
         "Selected row",
@@ -2841,6 +2852,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Drop card & file rows",
       "examplesTitle": "Compact one-row variant (single file)",
       "states": [
         "Idle drop card",
@@ -3671,6 +3683,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Keycaps and pressed state",
       "examplesTitle": "Shortcut pairs in menus and command hints",
       "states": [
         "Rest · black face",
@@ -3810,6 +3823,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Open view (click ‹ or › to cycle)",
       "examplesTitle": "Thumbnail strip launching full-screen viewer",
       "states": [
         "Fit view (100%)",
@@ -3869,7 +3883,7 @@
       "examplesTitle": "Inline in prose",
       "states": [
         "Default",
-        "Hover (#f4eeee)",
+        "Hover",
         "Focus-visible",
         "External",
         "Disabled (38%)"
@@ -3880,8 +3894,7 @@
         "j3splitbutton",
         "j3togglebutton",
         "j3buttongroup",
-        "j3copybutton",
-        "components"
+        "j3copybutton"
       ],
       "change": null,
       "a11y": {
@@ -4015,6 +4028,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Rings and 3 px solid tracks",
       "examplesTitle": "Inline ring in a table or toolbar",
       "states": [
         "12 px inline",
@@ -4215,9 +4229,10 @@
         ],
         "note": null
       },
+      "exampleTitle": "Replies and attachments",
       "examplesTitle": "Square bubble holding interactive actions",
       "states": [
-        "Incoming (#0d0707)",
+        "Incoming",
         "Sent and read",
         "Square (controls)"
       ],
@@ -4258,6 +4273,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Reading a thread",
       "examplesTitle": "Empty & loading conversation states",
       "states": [
         "Typing indicator",
@@ -4408,6 +4424,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Choose several topics",
       "examplesTitle": "Inline chips with overflow summary",
       "states": [
         "Empty",
@@ -4515,6 +4532,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Interactive example and states",
       "examplesTitle": "Bounded concurrency stepper",
       "states": [
         "Default",
@@ -5035,6 +5053,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Determinate, indeterminate and route bar",
       "examplesTitle": "Inline upload row with tabular readout",
       "states": [
         "Determinate (68%)",
@@ -5209,7 +5228,7 @@
       "name": "J3RadioGroup",
       "group": "Forms > Choices",
       "purpose": "Show all mutually exclusive choices together.",
-      "usage": "Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
+      "usage": "A dot marks the selected option, and the focus ring surrounds the whole row. Arrow keys move and select. Tab leaves the whole group. Provide a short name for the group.",
       "onPhones": "Options wrap between labels so each choice stays together.",
       "doAndDont": {
         "do": [
@@ -5227,6 +5246,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Vertical layout (default)",
       "examplesTitle": "One-row layout",
       "states": [
         "Focus and error states",
@@ -5343,6 +5363,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Interactive example",
       "examplesTitle": "Bounded latency window with step snapping",
       "states": [
         "Disabled"
@@ -5637,6 +5658,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Usage (type or click × to clear)",
       "examplesTitle": "Async filter with inline 12 px loading ring",
       "states": [
         "Empty",
@@ -5742,6 +5764,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Single selection",
       "examplesTitle": "Searchable (merged combobox), swatches & async loading",
       "states": [
         "Default",
@@ -6048,6 +6071,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Variants",
       "examplesTitle": "Card & list fallback for Vue Suspense",
       "states": [
         "Text lines",
@@ -6094,6 +6118,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Focused state",
       "examplesTitle": "Multiple landmarks on a dense workspace",
       "states": [
         "At rest",
@@ -6460,7 +6485,7 @@
       "name": "J3Status",
       "group": "Data display > Labels and status",
       "purpose": "Describe a live state with both a glyph and a word.",
-      "usage": "Change the state to compare the full mark set. Keep unknown separate from idle and absent.",
+      "usage": "Use a plain state in a sentence. Reserve the solid fill for a count or an urgent action.",
       "onPhones": "The word and glyph stay together so colour is never the only indicator.",
       "doAndDont": {
         "do": [
@@ -6561,7 +6586,7 @@
       "name": "J3Table",
       "group": "Data display > Tables",
       "purpose": "Present compact data in a stable reading order.",
-      "usage": "Give the table an accessible name and mark numeric columns. Use J3DataTable for sorting or selection.",
+      "usage": "Keep numbers flush right. Alternate the row fill for tables with six or more records.",
       "onPhones": "Choose stacked rows for short records or scroll a wide table with the first column pinned.",
       "doAndDont": {
         "do": [
@@ -6681,6 +6706,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Edit a set of labels",
       "examplesTitle": "Deduplication and max-tag limit",
       "states": [
         "Empty",
@@ -6737,6 +6763,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Build transcript",
       "examplesTitle": "Streaming build log with 3 px solid red progress",
       "states": [
         "Running (3 px bar)",
@@ -6877,6 +6904,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Editable repository name",
       "examplesTitle": "Prefix, suffix & busy validation",
       "states": [
         "Default",
@@ -7044,6 +7072,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Vertical timeline (default)",
       "examplesTitle": "Compact horizontal stepper (3–6 steps)",
       "states": [
         "Done node",
@@ -7091,6 +7120,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Select a time",
       "examplesTitle": "Quiet hours and durations",
       "states": [
         "Default (~128 px)",
@@ -7340,9 +7370,10 @@
         ],
         "note": null
       },
+      "exampleTitle": "Focus or hover the control",
       "examplesTitle": "Icon button label & shortcut hint",
       "states": [
-        "Visible (#0d0707)",
+        "Visible",
         "With shortcut"
       ],
       "related": [
@@ -7385,6 +7416,7 @@
         ],
         "note": null
       },
+      "exampleTitle": "Usage (click folders to expand / collapse)",
       "examplesTitle": "File tree with badges and icons",
       "states": [
         "Selected row (file icon, bold text, #0d0707 lift, aria-selected)",

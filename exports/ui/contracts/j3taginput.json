@@ -133,6 +133,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Edit a set of labels",
     "examplesTitle": "Deduplication and max-tag limit",
     "states": [
       "Empty",

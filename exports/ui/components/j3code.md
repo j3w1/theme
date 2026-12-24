@@ -90,7 +90,7 @@ p {
 
 ## Usage
 
-Set lang on every example. Use text for prompts and output, or md for Markdown. Missing and unknown languages stay plain. Copy always includes the full source.
+Group the files of an example in one block. Copying uses the active tab and leaves out line numbers.
 
 ### Do and don't
 
