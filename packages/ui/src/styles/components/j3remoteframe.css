@@ -1,0 +1,395 @@
+/* J3RemoteFrame (C5 row 10): v1.38's final cascade (html:2793-2828, 2952-2972, 3730-3774, 4473-4490).
+   A 1 px v5 line frame on v5 canvas holds the bar and the stage. The phone bezel uses the device-bezel role (D-077) and
+   the overlay the remote-scrim role (D-078). Text is v1.38 rem * 0.8125 (D-061). */
+@layer j3.components {
+  .j3-remote-frame {
+    --_j3-inset-block: 0px;
+    --_j3-inset-inline: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    border: var(--v5-size-hair) solid var(--color-v5-line);
+    background-color: var(--color-v5-canvas);
+    color: var(--color-v5-text);
+    font-family: var(--v5-type-mono);
+    font-size: var(--v5-type-font-panel);
+    line-height: calc(1.384615rem * 0.8125);
+  }
+
+  .j3-remote-frame--phone {
+    --_j3-inset-block: var(--v5-size-space-8);
+    --_j3-inset-inline: var(--v5-size-space-12);
+  }
+
+  .j3-remote-frame--desktop {
+    --_j3-inset-block: var(--v5-size-space-4);
+    --_j3-inset-inline: var(--v5-size-space-4);
+  }
+
+  .j3-remote-frame-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-4) var(--v5-size-space-8);
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 36px;
+    padding: var(--v5-size-space-4) var(--v5-size-space-8);
+    border-bottom: var(--v5-size-hair) solid var(--color-v5-line);
+  }
+
+  .j3-remote-frame-title {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-remote-frame-label {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .j3-remote-frame-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--v5-size-space-12);
+    min-width: 0;
+    margin-inline-start: auto;
+    font-size: calc(0.923077rem * 0.8125);
+  }
+
+  .j3-remote-frame-quality {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--v5-size-space-4);
+  }
+
+  .j3-remote-frame-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: var(--v5-size-space-4);
+    height: 12px;
+  }
+
+  .j3-remote-frame-signal {
+    width: 3px;
+    height: 12px;
+    background-color: var(--color-v5-line);
+  }
+
+  .j3-remote-frame-signal:nth-child(1) { height: 4px; }
+  .j3-remote-frame-signal:nth-child(2) { height: 6px; }
+  .j3-remote-frame-signal:nth-child(3) { height: 9px; }
+
+  .j3-remote-frame-quality--good .j3-remote-frame-signal--on { background-color: var(--color-v5-green); }
+  .j3-remote-frame-quality--fair .j3-remote-frame-signal--on { background-color: var(--color-v5-gold); }
+  .j3-remote-frame-quality--poor .j3-remote-frame-signal--on { background-color: var(--color-v5-danger); }
+
+  .j3-remote-frame-lag { font-variant-numeric: tabular-nums; }
+  .j3-remote-frame-lag--ok { color: var(--color-v5-green); }
+  .j3-remote-frame-lag--warn { color: var(--color-v5-gold); }
+  .j3-remote-frame-lag--danger { color: var(--color-v5-danger); }
+  .j3-remote-frame-resolution { color: var(--color-v5-muted); }
+
+  .j3-remote-frame-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    min-width: 0;
+  }
+
+  .j3-remote-frame-stage {
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--v5-size-space-12);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-remote-frame-device {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    --_j3-remote-edge: var(--color-v5-line);
+    border: 0 solid var(--_j3-remote-edge);
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-remote-frame--phone .j3-remote-frame-device {
+    flex: 0 1 236px;
+    max-width: 236px;
+    aspect-ratio: 9 / 19.5;
+    padding: var(--v5-size-space-10);
+    border-width: var(--v5-size-hair);
+    --_j3-remote-edge: var(--color-v5-device-bezel);
+    border-radius: 28px;
+  }
+
+  .j3-remote-frame--desktop .j3-remote-frame-device {
+    aspect-ratio: 16 / 10;
+    padding: var(--v5-size-space-6);
+    border-width: var(--v5-size-hair);
+    border-radius: 6px;
+  }
+
+  .j3-remote-frame--connected .j3-remote-frame-device { border-color: var(--color-v5-active); }
+
+  /* Without the pulse (reduced motion) the bezel rests at v5 active. */
+  .j3-remote-frame--connecting .j3-remote-frame-device {
+    border-color: var(--color-v5-active);
+    animation: j3-remote-frame-pulse var(--v5-motion-progress-slide) ease-in-out infinite;
+  }
+
+  @keyframes j3-remote-frame-pulse {
+    0%, 100% { border-color: var(--_j3-remote-edge); }
+    50% { border-color: var(--color-v5-active); }
+  }
+
+  .j3-remote-frame-notch {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 2;
+    width: 56px;
+    height: 6px;
+    margin-left: -28px;
+    border-radius: 3px;
+    background-color: var(--color-v5-track);
+  }
+
+  /* The picture, slot and overlay share one grid cell, so long overlay text grows the screen instead of being cut. */
+  .j3-remote-frame-screen {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    height: 100%;
+    min-height: 120px;
+    overflow: hidden;
+    border-radius: inherit;
+    background-color: var(--color-v5-canvas);
+  }
+
+  .j3-remote-frame--phone .j3-remote-frame-screen { border-radius: 20px; }
+
+  .j3-remote-frame-screen > :is(.j3-remote-frame-safe, .j3-remote-frame-image, .j3-remote-frame-empty, .j3-remote-frame-overlay) {
+    grid-area: 1 / 1;
+  }
+
+  .j3-remote-frame-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A device frame keeps its own shape whatever the picture's shape. */
+  .j3-remote-frame:is(.j3-remote-frame--phone, .j3-remote-frame--desktop) .j3-remote-frame-image {
+    position: absolute;
+    inset: 0;
+  }
+
+  .j3-remote-frame--lost .j3-remote-frame-image { filter: grayscale(1) brightness(0.5); }
+  .j3-remote-frame--paused .j3-remote-frame-image { filter: brightness(0.6); }
+
+  .j3-remote-frame-empty {
+    max-width: 100%;
+    color: var(--color-v5-muted);
+    font-size: calc(0.923077rem * 0.8125);
+    overflow-wrap: anywhere;
+  }
+
+  /* Slotted screens keep clear of the rounded corners and are never wider than the screen. */
+  .j3-remote-frame-safe {
+    place-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--_j3-inset-block) var(--_j3-inset-inline);
+    overflow: hidden;
+  }
+
+  .j3-remote-frame-safe > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .j3-remote-frame-status {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: var(--v5-size-space-8);
+    padding: var(--v5-size-space-4) max(var(--v5-size-space-8), var(--_j3-inset-inline)) 0;
+    color: var(--color-v5-heading);
+    font-size: var(--v5-type-font-caption);
+    line-height: calc(1.230769rem * 0.8125);
+    pointer-events: none;
+  }
+
+  /* On a phone the middle column stays under the notch. */
+  .j3-remote-frame--phone .j3-remote-frame-status {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) 64px minmax(0, 1fr);
+    column-gap: 0;
+    padding-inline: var(--v5-size-space-16);
+  }
+
+  .j3-remote-frame--phone .j3-remote-frame-status-end { grid-column: 3; }
+
+  .j3-remote-frame-status-start {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .j3-remote-frame-status-end {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .j3-remote-frame-status ~ .j3-remote-frame-safe { padding-top: calc(24px + var(--_j3-inset-block)); }
+
+  /* Every overlay state uses this one rule, Disconnected included. */
+  .j3-remote-frame-overlay {
+    position: relative;
+    place-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--v5-size-space-16);
+    background-color: var(--color-v5-remote-scrim);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* The phone overlay starts below the notch and centres in what is left. */
+  .j3-remote-frame--phone .j3-remote-frame-overlay { margin-top: 22px; }
+
+  .j3-remote-frame-overlay > .j3-remote-frame-wait {
+    flex-flow: column nowrap;
+    justify-content: center;
+    gap: var(--v5-size-space-10);
+    max-width: min(32ch, 100%);
+  }
+
+  .j3-remote-frame-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--v5-size-space-8);
+    max-width: min(32ch, 100%);
+  }
+
+  .j3-remote-frame-glyph {
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    transition:
+      transform var(--v5-motion-motion-fast) ease-out,
+      color var(--v5-motion-motion-fast) ease-out;
+  }
+
+  .j3-remote-frame-glyph > path {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .j3-remote-frame-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    line-height: calc(1.230769rem * 0.8125);
+  }
+
+  .j3-remote-frame-heading {
+    color: var(--color-v5-heading);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .j3-remote-frame-hint {
+    max-width: 100%;
+    color: var(--color-v5-rose);
+    font-size: var(--v5-type-font-caption);
+  }
+
+  .j3-remote-frame-action {
+    max-width: 100%;
+    margin-top: var(--v5-size-space-4);
+    display: flex;
+  }
+
+  @media (hover: hover) {
+    .j3-remote-frame-card:hover > .j3-remote-frame-glyph {
+      color: var(--color-v5-active);
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j3-remote-frame--connecting .j3-remote-frame-device {
+      animation: none;
+    }
+
+    .j3-remote-frame-card > .j3-remote-frame-glyph,
+    .j3-remote-frame-card:hover > .j3-remote-frame-glyph {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-remote-frame--connecting .j3-remote-frame-device {
+    animation: none;
+  }
+
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-remote-frame-card > .j3-remote-frame-glyph,
+  :where(.j3-provider[data-j3-motion="reduce"]) .j3-remote-frame-card:hover > .j3-remote-frame-glyph {
+    transform: none;
+    transition: none;
+  }
+
+  /* Forced colours drop author fills, so the signal bars and the scrim name system colours. */
+  @media (forced-colors: active) {
+    .j3-remote-frame-signal {
+      background-color: GrayText;
+      forced-color-adjust: none;
+    }
+
+    .j3-remote-frame-quality .j3-remote-frame-signal--on { background-color: CanvasText; }
+
+    .j3-remote-frame-overlay { background-color: Canvas; }
+  }
+}

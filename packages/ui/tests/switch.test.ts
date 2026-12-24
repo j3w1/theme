@@ -164,3 +164,24 @@ it("keeps a consumer's aria-invalid and aria-required, and joins its aria-descri
   ]));
   expect(conflict.get("button").attributes()).toMatchObject({ "aria-invalid": "true", "aria-required": "true" });
 });
+
+it("reads each density hook with the shipped value as its fallback and stays named by its label (#448)", () => {
+  const css = readUiStyles();
+  const root = css.match(/\n  \.j3-switch \{([^}]*)\}/)?.[1] ?? "";
+  expect(root).toContain("min-width: var(--j3-switch-min-width, 0);");
+  expect(root).toContain("justify-content: var(--j3-switch-justify-content, start);");
+  const label = css.match(/\n  \.j3-switch \.j3-switch-label \{([^}]*)\}/)?.[1] ?? "";
+  expect(label.trim().split(/\s*;\s*/).filter(Boolean)).toEqual([
+    "position: var(--j3-switch-label-position, static)",
+    "clip-path: var(--j3-switch-label-clip-path, none)",
+    "width: var(--j3-switch-label-width, auto)",
+    "height: var(--j3-switch-label-height, auto)",
+    "overflow: var(--j3-switch-label-overflow, visible)",
+  ]);
+
+  // The hooks clip the label; they never take it out of the accessibility tree or change the markup that names the switch.
+  expect(label).not.toMatch(/display|visibility/);
+  const button = mount(J3Switch, { props: { label: "Auto-save" } }).get("button");
+  expect(button.get(".j3-switch-label").text()).toBe("Auto-save");
+  expect(button.get(".j3-switch-label").attributes("aria-hidden")).toBeUndefined();
+});

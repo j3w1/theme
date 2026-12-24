@@ -95,6 +95,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3CommandPalette: 20 * 1024, // measured 17721 B (+10 % = 19494 B, next KiB; includes J3ScrollArea, J3Button, J3Icon, J3Kbd)
   J3Tabs: 16 * 1024, // measured 14068 B (+10 % = 15475 B, next KiB; composes J3ScrollArea and J3Icon)
   J3AppBar: 22 * 1024, // measured 19931 B (+10 % = 21925 B, next KiB; composes J3Tooltip, J3Popover -> J3ScrollArea + J3Button + J3Icon)
+  J3WorkspaceSwitcher: 24 * 1024, // measured 22942 B in hosted clean-install-proof (single import, gzip 9; job 158950582131 on 02d3f77e), J3SearchField of #524 included; the limit stays below +10 %; it is J3Select plus a thin wrapper
   J3Disclosure: 3 * 1024, // measured 2291 B (+10 % = 2521 B, next KiB)
   J3Tree: 10 * 1024, // measured 8616 B (+10 % = 9478 B, next KiB; composes J3Icon and matchRuns)
   J3Menu: 23 * 1024, // measured 20938 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in PR #465; #274, +10 % = 23031.8 B, next KiB; opens through J3Popover and uses J3Button, J3Icon and J3Kbd)
@@ -104,6 +105,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Drawer: 21 * 1024, // measured 18810 B in hosted clean-install-proof (single import, gzip 9; exact-head run cited in the PR; +10 % = 20691 B, next KiB; built on J3Dialog)
   J3Pagination: 10 * 1024, // measured 9138 B in hosted clean-install-proof (job 156890714701, +10 % = 10051.8 B, next KiB)
   J3Toolbar: 11 * 1024, // measured 9555 B in hosted clean-install-proof (job 156890714701, +10 % = 10510.5 B, next KiB)
+  J3HoverCard: 19 * 1024, // measured 16748 B locally (+10 % = 18423 B; J3Drawer measures 1175 B more hosted than locally; composes J3ScrollArea and J3Button for sheet close)
   J3ShortcutsDialog: 21 * 1024, // measured 17649 B locally, where J3Drawer measures 17634 B (18810 B hosted), so it takes the same budget; J3Dialog plus J3Kbd rows
   // C3 components (C3 coordinator).
   J3Badge: 10 * 1024, // measured 8758 B, +10 % to the next KiB: removable badge reuses J3Button (and its J3Icon path data)
@@ -147,6 +149,9 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3TimeRange: 12 * 1024, // measured 10586 B (+10 % = 11645 B, next KiB; delegates to J3Segmented with D-062 chosen hover/press tokens)
   J3Ledger: 24 * 1024, // measured 21573 B (+10 % = 23731 B, next KiB; composes J3ScrollArea, J3Money, J3Status, J3Skeleton, J3ErrorState, J3Icon and row-url)
   J3Reconcile: 18 * 1024, // measured 16023 B (+10 % = 17626 B, next KiB; composes J3Money, J3Status, J3Chip, J3Button, J3Skeleton and J3ErrorState)
+  J3BalanceHero: 17 * 1024, // measured 15556 B (+10 % = 17112 B, next KiB; composes J3PageHeader, J3Button, J3Money, J3Skeleton and J3ErrorState)
+  J3AmountField: 27 * 1024, // measured 25047 B (+10 % = 27552 B, next KiB; composes J3Select, J3CurrencyCoin, J3Button, J3Skeleton and J3NumberField groupDraft)
+  J3QuickActions: 10 * 1024, // measured 9008 B (+10 % = 9909 B, next KiB; composes J3Button and finIcon)
   J3AllocationSplit: 26 * 1024, // measured 23304 B (+10 % = 25635 B, next KiB; composes J3Table, J3Button, J3Money, J3Skeleton and J3ErrorState)
   J3CashFlow: 26 * 1024, // measured 23621 B (+10 % = 25984 B, next KiB; composes J3Table, J3ScrollArea, J3Button, J3Money, J3Skeleton and J3ErrorState)
   J3Budget: 9 * 1024, // measured 7793 B (+10 % = 8573 B, next KiB; composes J3Money, J3Status and J3Skeleton)
@@ -155,7 +160,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
   J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
-  J3DataTable: 43 * 1024, // hosted clean-install-proof (run 51451827878) measured 39272 B (+10 % = 43200 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
+  J3DataTable: 42 * 1024, // 38851 B in hosted clean-install-proof (run 51461475380) plus 241 B from #610, #619 and #623 in their own hosted reports = 39092 B (+10 % = 43001.2 B, next KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match)
   J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)
   // C5 components (C5 coordinator).
   J3PlatformMark: 33 * 1024, // measured 30444 B (+10 % = 33489 B, next KiB): includes the full v1.38 brand artwork register (brand-paths.json + reference outlines + platform stroke paths), A40 app-scoped brand registry, root SVG validator, and J3Icon grid fallback
@@ -163,6 +168,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3DocumentCard: 19 * 1024, // measured 16894 B hosted CI 156730322038 (+10 % = 18584 B, next KiB; composes J3Card, J3Checkbox, J3Badge, J3Button, J3Icon, J3Match, J3Money, J3Status, J3Skeleton)
   J3DocumentGallery: 38 * 1024, // measured 35181 B hosted CI 156730322038 (+10 % = 38700 B, next KiB; composes J3Card, J3DocumentCard, J3SearchField, J3Select, J3Segmented, J3ScrollArea, J3Button, J3EmptyState, J3ErrorState, J3Skeleton)
   J3FileBrowser: 38 * 1024, // calibrated from hosted clean-install-proof (measured + 10 %, next KiB; composes J3Splitter, J3Tree, J3Menu, J3Tooltip, J3ScrollArea and J3EmptyState)
+  J3RemoteFrame: 12 * 1024, // measured 10506 B from a local single-import build (gzip 9; +10 % = 11556.6 B, next KiB); composes J3Button, J3Icon, J3LoadingIndicator and J3Status
   J3TextViewer: 28 * 1024, // measured 25396 B from a local single-import build (gzip 9; +10 % = 27935.6 B, next KiB); composes J3Card, J3SearchField, J3Match, J3Button, J3CopyButton, J3ScrollArea, J3Icon, J3Skeleton, J3EmptyState and J3ErrorState
   // C6 components (C5/C6 coordinator).
   J3Code: 22 * 1024, // measured 19689 B (+10 % = 21658 B, next KiB; includes J3Button, J3Icon, J3CopyButton and J3ScrollArea)
@@ -669,6 +675,7 @@ export default defineConfig({
       <J3CommandPalette :open="false" title="Commands" :items="[{ label: 'Open tokens', group: 'Foundations', icon: 'arrow', details: 'Foundations › Tokens', shortcut: ['↵'] }]" @update:open="(open: boolean) => open" @select="(item) => item" />
       <J3Tabs label="Views" model-value="Overview" :items="['Overview', { label: 'Review', icon: 'forms', count: 3, disabled: true }]" @update:model-value="(value: string | number) => value" @select="(item: unknown) => item" />
       <J3AppBar brand="j3w1 / app" app-version="Dev v4.0" :bottom-tabs="false"><template #actions><J3Button variant="tertiary" icon="search" aria-label="Search" /></template></J3AppBar>
+      <J3WorkspaceSwitcher :model-value="'work' as string" :items="[{ id: 'work', label: 'Workboard' }, { id: 'trade', label: 'Trade' }]" @update:model-value="(value) => value" @select="(item: unknown) => item"><template #option="{ option }">{{ typeof option === 'object' ? option.label : option }}</template></J3WorkspaceSwitcher>
       <J3Disclosure label="Shipment details" :open="false" @update:open="(open: boolean) => open"><p>18 labels · 2 cartons</p></J3Disclosure>
       <J3Tree label="Evidence" model-value="draft" :expanded="['release']" :items="[{ id: 'release', label: 'Release notes', children: [{ id: 'draft', label: 'draft.md' }] }, 'checks.json']" @update:model-value="(value: string | number) => value" @update:expanded="(keys: Array<string | number>) => keys" @select="(item: unknown) => item" />
       <J3Menu label="File" :items="[{ label: 'Rename', value: 'rename', icon: 'edit', keys: ['F2'] }, '-', { label: 'Delete', value: 'delete', danger: true }]" @select="(item) => item.label" />
@@ -687,6 +694,7 @@ export default defineConfig({
       </J3Drawer>
       <J3Pagination :model-value="1" :pages="5" @update:model-value="(page: number) => page" @more="() => undefined" />
       <J3Toolbar label="Layout" model-value="List" :items="['List', { label: 'Save', value: 'save', loading: true }]" @update:model-value="(value: string | number) => value" @select="(item) => item" />
+      <J3HoverCard label="Token accent" :delay="300" :width="300" :max-width="420" :open="false" @update:open="(open: boolean) => open"><a href="#tokens">--accent</a><template #card="{ close }"><button type="button" @click="close">Close</button></template></J3HoverCard>
       <J3ShortcutsDialog :open="false" title="Shortcuts" width="sm" :persistent="false" :items="[{ label: 'Save', keys: ['Ctrl', 'S'] }]" @update:open="(open: boolean) => open" />
       <!-- C3 components (C3 coordinator). -->
       <J3Badge :label="24" tone="action" />
@@ -725,6 +733,8 @@ export default defineConfig({
       <J3DocumentCard id="doc-w12" type="PDF" title="W12 · SWIFT transfer" parties="Alderstone Bank" date="Dec 14" account="•••• 4812" :amount="18400" currency="USD" status="ok" status-label="Matched" redacted />
       <J3DocumentGallery :items="[{ id: 'doc-w12', type: 'PDF', title: 'W12 · SWIFT transfer', amount: 18400, currency: 'USD', status: 'ok' }]" :selected="['doc-w12']" :height="300" />
       <J3FileBrowser :items="[{ id: 'tokens.css', label: 'tokens.css' }]" model-value="tokens.css" footer="1 item" />
+      <J3RemoteFrame device="phone" state="connected" label="Pixel 8" quality="good" :latency="42" :status="['16:18', '5G 87 %']" @pause="() => undefined">Simulated screen</J3RemoteFrame>
+      <J3RemoteFrame label="Office PC" device="desktop" @connect="() => undefined" />
       <J3TextViewer title="payment-instruction.txt" :text="'Amount due\\nReference'" :wrap="false" @retry="() => undefined" />
       <!-- C6 components (C5/C6 coordinator). -->
       <J3Code lang="ts" language="TypeScript" label="dispatch.ts" text="const pickup = { order: 'R22', boxes: 12 };" line-numbers :highlights="[1]" @copy="(value: string) => value" @error="(err: unknown) => err" />
@@ -760,6 +770,9 @@ export default defineConfig({
       <J3FxRate base="USD" quote="CNY" :rate="7.2485" :bid="7.2473" :ask="7.2497" :change-pct="0.42" :sparkline="[7.21, 7.22, 7.2485]" @retry="() => undefined" />
       <J3FxConverter :amount="10000" from="USD" to="CNY" :fee-pct="0.25" @convert="(payload) => payload.converted" @retry="() => undefined" />
       <J3TimeRange model-value="1M" label="Time range" @update:model-value="(value: string | number) => value" @custom="() => undefined" />
+      <J3BalanceHero label="Treasury balance" :amount="126480.5" currency="USD" :approx-amount="916793.9" approx-currency="CNY" :change="{ pct: 2.4, amount: 2960 }" :sparkline="[118200, 126480.5]" as-of="14:02" @privacy="(masked: boolean) => masked" @retry="() => undefined" />
+      <J3AmountField :model-value="12500" currency="USD" label="Transfer amount" :max="50000" :quick-amounts="[2500, 10000]" @update:model-value="(value: number) => value" @update:currency="(code: string) => code" />
+      <J3QuickActions sticky-mobile @select="(item) => item.id" />
       <J3AllocationSplit title="December settlement split" currency="USD" :items="[{ id: 'goods', label: 'Inventory goods', amount: 64200, color: 'money-in' }]" @select="(item) => item.label" @retry="() => undefined" />
       <J3CashFlow title="6-month cash flow" currency="USD" :periods="[{ label: 'Dec', in: 53400, out: 32700 }]" @select="(period) => period.label" @retry="() => undefined" />
       <J3Budget label="Monthly freight budget" :spent="13200" :limit="26000" currency="USD" :pace-pct="55" />
@@ -880,6 +893,7 @@ import type { J3CommandPaletteItem, J3CommandPaletteOption, J3CommandPaletteProp
 import type { J3TabsItem, J3TabsOption, J3TabsProps } from "@j3w1/ui";
 import { J3_APP_BAR_VERSION_KEY } from "@j3w1/ui";
 import type { J3AppBarFit, J3AppBarProps, J3AppBarSlots, J3AppBarVersionContext } from "@j3w1/ui";
+import type { J3WorkspaceSwitcherEvents, J3WorkspaceSwitcherItem, J3WorkspaceSwitcherProps, J3WorkspaceSwitcherSlots, J3WorkspaceSwitcherValue } from "@j3w1/ui";
 import type { J3DisclosureProps, J3DisclosureVariant } from "@j3w1/ui";
 import type { J3TreeItem, J3TreeOption, J3TreeProps } from "@j3w1/ui";
 import type { J3MenuDivider, J3MenuEntry, J3MenuItem, J3MenuProps } from "@j3w1/ui";
@@ -889,6 +903,7 @@ import type { J3DialogMethods, J3DialogProps, J3DialogWidth } from "@j3w1/ui";
 import type { J3DrawerMethods, J3DrawerProps, J3DrawerSide } from "@j3w1/ui";
 import type { J3PaginationEvents, J3PaginationProps } from "@j3w1/ui";
 import type { J3ToolbarEvents, J3ToolbarItem, J3ToolbarOption, J3ToolbarProps } from "@j3w1/ui";
+import type { J3HoverCardEvents, J3HoverCardMethods, J3HoverCardProps, J3HoverCardSlots } from "@j3w1/ui";
 import type { J3Shortcut, J3ShortcutsDialogEvents, J3ShortcutsDialogProps } from "@j3w1/ui";
 // C3 components: one import type statement each (C3 coordinator).
 import type { J3BadgeProps, J3BadgeTone, J3BadgeVariant } from "@j3w1/ui";
@@ -935,12 +950,16 @@ import type {
   J3UptimeBarState,
 } from "@j3w1/ui";
 import type { J3DataTableEvents, J3DataTableProps, J3FilterBarEvents, J3FilterBarProps, J3TableColumn, J3TableEvents, J3TableProps, J3TableRow, J3TableSort, J3TableSortDirection } from "@j3w1/ui";
+import type { J3BalanceHeroEvents, J3BalanceHeroProps, J3BalanceHeroSlots } from "@j3w1/ui";
+import type { J3AmountFieldEvents, J3AmountFieldMethods, J3AmountFieldProps } from "@j3w1/ui";
+import type { J3QuickActionItem, J3QuickActionsEvents, J3QuickActionsProps, J3QuickActionTone } from "@j3w1/ui";
 import type { J3GraphDensity, J3GraphGroup, J3GraphLink, J3GraphMethods, J3GraphNode, J3GraphProps, J3NodeChipProps } from "@j3w1/ui";
 // C5 components: one import type statement each (C5 coordinator).
 import { registerMarks, type J3MarkInput, type J3PlatformMarkProps } from "@j3w1/ui";
 import type { J3BarcodeError, J3BarcodeLabelKind, J3BarcodeLabelMethods, J3BarcodeLabelProps, J3BarcodeLanguage, J3BarcodeSymbology } from "@j3w1/ui";
 import type { J3DocumentCardProps, J3DocumentCardView, J3DocumentGalleryBulkPayload, J3DocumentGalleryItem, J3DocumentGalleryProps } from "@j3w1/ui";
 import type { J3FileBrowserEvents, J3FileBrowserProps, J3FileBrowserRow, J3FileBrowserRowKind, J3FileBrowserTimeUnit } from "@j3w1/ui";
+import type { J3RemoteFrameDevice, J3RemoteFrameEvents, J3RemoteFrameProps, J3RemoteFrameQuality, J3RemoteFrameSlots, J3RemoteFrameState } from "@j3w1/ui";
 import type { J3TextViewerEvents, J3TextViewerProps, J3TextViewerSlots } from "@j3w1/ui";
 // C6 components: one import type statement each (C5/C6 coordinator).
 import type { J3CodeEvents, J3CodeProps, J3CodeSlots, J3CodeTab } from "@j3w1/ui";
@@ -1221,6 +1240,12 @@ export type AppBarSlotsCheck = J3AppBarSlots;
 export type AppBarVersionContextCheck = J3AppBarVersionContext;
 // @ts-expect-error J3AppBar bottomTabs is a boolean.
 export const badAppBarBottomTabs: J3AppBarProps = { bottomTabs: "yes" };
+export const workspaceValue: J3WorkspaceSwitcherValue = "work";
+export const workspaceItems: J3WorkspaceSwitcherItem<"work" | "trade">[] = [{ id: "work", label: "Workboard" }, { id: "trade", label: "Trade", disabled: true }];
+export const workspaceProps: J3WorkspaceSwitcherProps<"work" | "trade"> = { label: "Workspace", items: workspaceItems, modelValue: "work", disabled: false, selectable: false };
+export type WorkspaceSwitcherCheck = [J3WorkspaceSwitcherEvents, J3WorkspaceSwitcherSlots];
+// @ts-expect-error J3WorkspaceSwitcher keys are strings or numbers.
+export const badWorkspaceProps: J3WorkspaceSwitcherProps = { modelValue: {} };
 export const disclosureVariant: J3DisclosureVariant = "summary";
 export const disclosureProps: J3DisclosureProps = { label: "Details", open: false, disabled: false, variant: disclosureVariant, summaryPrefix: "Included", summaryItems: ["a.txt", "b.txt"], previewCount: 3, selectable: true };
 // @ts-expect-error J3Disclosure variant is "default" or "summary".
@@ -1268,6 +1293,12 @@ export const toolbarProps: J3ToolbarProps = { label: "Layout", items: ["List", t
 export const badToolbarDisabled: J3ToolbarProps = { disabled: "yes" };
 export type PaginationEventsCheck = J3PaginationEvents;
 export type ToolbarEventsCheck = J3ToolbarEvents;
+export const hoverCardProps: J3HoverCardProps = { label: "Token accent", delay: 300, width: 300, maxWidth: 420, disabled: false, open: false, selectable: true };
+export const hoverCardEvents: J3HoverCardEvents = { "update:open": [true] };
+export const hoverCardSlots: J3HoverCardSlots = {};
+export const hoverCardMethods: J3HoverCardMethods = { show() {}, hide() {} };
+// @ts-expect-error J3HoverCard delay is a number.
+export const hoverCardDelay: J3HoverCardProps = { delay: "300ms" };
 export const shortcut: J3Shortcut = { label: "Save", keys: ["Ctrl", "S"] };
 export const shortcutsDialogProps: J3ShortcutsDialogProps = { open: false, title: "Shortcuts", items: [shortcut], width: "sm", persistent: false, selectable: true };
 // @ts-expect-error J3ShortcutsDialog lists one entry per key, not one string.
@@ -1291,6 +1322,20 @@ export const j3ListProps: J3ListProps = { items: [{ id: "1", label: "Default" }]
 export const j3ListReorder: J3ListReorderPayload = { from: 0, to: 1, items: [] };
 export const j3ListRowProps: J3ListRowProps = { title: "Order R14", meta: "Today", value: "$84", interactive: true, href: "/orders/14" };
 export const j3ActivityRowProps: J3ActivityRowProps = { title: "Sync", time: "14:25", state: "failed", unread: true };
+export const balanceHeroProps: J3BalanceHeroProps = { label: "Treasury balance", amount: 126480.5, currency: "USD", approxAmount: 916793.9, approxCurrency: "CNY", change: { pct: 2.4, amount: 2960 }, sparkline: [118200, 126480.5], asOf: "14:02", stale: false, loading: false, empty: false, error: "" };
+export type BalanceHeroCheck = [J3BalanceHeroEvents, J3BalanceHeroSlots];
+// @ts-expect-error J3BalanceHero amount is a number.
+export const badBalanceHeroAmount: J3BalanceHeroProps = { amount: "126480.50" };
+export const amountFieldProps: J3AmountFieldProps = { modelValue: 12500, currency: "USD", currencies: ["USD", "CNY"], label: "Transfer amount", hint: "Same-day", error: "", max: 50000, quickAmounts: [2500, 10000], disabled: false, readonly: false, required: false, loading: false };
+export type AmountFieldCheck = [J3AmountFieldEvents, J3AmountFieldMethods];
+// @ts-expect-error J3AmountField modelValue is a number.
+export const badAmountFieldValue: J3AmountFieldProps = { modelValue: "12500" };
+export const quickActionTone: J3QuickActionTone = "in";
+export const quickActionItem: J3QuickActionItem = { id: "add", label: "Add", icon: "add", tone: quickActionTone, primary: false, disabled: false };
+export const quickActionsProps: J3QuickActionsProps = { items: [quickActionItem], stickyMobile: true, disabled: false, label: "Quick actions" };
+export type QuickActionsCheck = J3QuickActionsEvents;
+// @ts-expect-error J3QuickActionItem tone is a closed list.
+export const badQuickActionTone: J3QuickActionItem = { id: "x", label: "Bad", tone: "blue" };
 // @ts-expect-error J3Avatar presence values are a closed list.
 export const avatarIdle: J3AvatarProps = { presence: "idle" };
 export const skeletonProps: J3SkeletonProps = { lines: 4, avatar: true, label: "Loading", selectable: false };
@@ -1480,6 +1525,13 @@ export const fileBrowserProps: J3FileBrowserProps = { items: [{ id: "tokens.css"
 export type FileBrowserEventsCheck = J3FileBrowserEvents;
 // @ts-expect-error J3FileBrowser explorer is a boolean.
 export const badFileBrowserExplorer: J3FileBrowserProps = { explorer: "yes" };
+export const remoteFrameState: J3RemoteFrameState = "lost";
+export const remoteFrameDevice: J3RemoteFrameDevice = "phone";
+export const remoteFrameQuality: J3RemoteFrameQuality = "fair";
+export const remoteFrameProps: J3RemoteFrameProps = { state: remoteFrameState, device: remoteFrameDevice, quality: remoteFrameQuality, label: "Pixel 8", latency: 42, status: ["16:18", "5G"], reason: "No frames for 12 s" };
+export type RemoteFrameContracts = [J3RemoteFrameEvents, J3RemoteFrameSlots];
+// @ts-expect-error J3RemoteFrame has no failed state; a lost connection is lost.
+export const badRemoteFrameState: J3RemoteFrameProps = { state: "failed" };
 export const textViewerProps: J3TextViewerProps = { title: "note.txt", text: "One\\nTwo", lineNumbers: true, wrap: false, loading: false, error: undefined, selectable: "all" };
 export type TextViewerEventsCheck = J3TextViewerEvents;
 export type TextViewerSlotsCheck = J3TextViewerSlots;
@@ -1742,6 +1794,7 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
   ].join("\n"));
   mkdirSync(path.join(dir, "budget"), { recursive: true });
   const sizes = {};
+  const overBudget = [];
   for (const [name, budget] of Object.entries(COMPONENT_GZIP_BUDGET_BYTES)) {
     const subpath = SUBPATH_EXPORTS[name];
     const specifier = subpath ? `@j3w1/ui/${subpath}` : "@j3w1/ui";
@@ -1779,9 +1832,15 @@ async function verifyComponentBudgets(dir, stylesGzip = null) {
       );
     }
     sizes[name] = gzipSync(code, { level: 9 }).length;
-    assertComponentBudget(name, sizes[name], budget);
+    // Measure every component before failing, so one run names all that are over.
+    try {
+      assertComponentBudget(name, sizes[name], budget);
+    } catch (error) {
+      overBudget.push(error.message);
+    }
   }
   console.log(`Component sizes (single named import, Vue external, gzip level 9): ${JSON.stringify(sizes)}`);
+  assert.equal(overBudget.length, 0, overBudget.join("\n"));
   if (typeof stylesGzip === "number" && Number.isFinite(stylesGzip)) {
     console.log(formatSingleImportTotalReport(stylesGzip, sizes));
   }

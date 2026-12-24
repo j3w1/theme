@@ -1209,3 +1209,190 @@ describe("J3Menu", () => {
     expect(tagInputCss).not.toContain("38rem");
   });
 });
+
+// Happy DOM neither retargets events at a shadow boundary nor routes them through native slots, so the closed-root and
+// projected-trigger cases also run in Chromium (tests/browser/menu.spec.mjs).
+describe("J3Menu: focus landing outside after an item blurred to nothing (#513)", () => {
+  type Tree = "light DOM" | "an open ShadowRoot" | "a closed ShadowRoot";
+
+  function button(parent: ParentNode & Node, text: string) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = text;
+    return parent.appendChild(el);
+  }
+
+  function place(tree: Tree) {
+    const host = document.body.appendChild(document.createElement("div"));
+    const scope = tree === "light DOM" ? host : host.attachShadow({ mode: tree === "a closed ShadowRoot" ? "closed" : "open" });
+    return { host, scope, target: scope.appendChild(document.createElement("div")), outside: button(scope, "Outside") };
+  }
+
+  async function openMenu(target: HTMLElement, { controlled = false, trigger }: { controlled?: boolean; trigger?: () => unknown } = {}) {
+    const updates: boolean[] = [];
+    const open = ref(false);
+    const wrapper = mount(() => h(J3Menu, {
+      label: "Actions",
+      items: ["One", { label: "Locked", disabled: true }, "Two"],
+      ...(controlled ? { open: open.value } : {}),
+      "onUpdate:open": (next: boolean) => { updates.push(next); open.value = next; },
+    }, trigger ? { default: trigger } : undefined), { attachTo: target });
+    if (controlled) open.value = true;
+    else (wrapper.getComponent(J3Popover).vm.$emit as (event: string, value: boolean) => void)("update:open", true);
+    await nextTick();
+    await nextTick();
+    updates.length = 0;
+    const item = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    item.focus();
+    return { wrapper, updates, open, item, isOpen: () => wrapper.find('[role="menu"]').exists() };
+  }
+
+  for (const tree of ["light DOM", "an open ShadowRoot", "a closed ShadowRoot"] as const) {
+    for (const controlled of [false, true]) {
+      it(`closes once in ${tree}, ${controlled ? "controlled" : "uncontrolled"}`, async () => {
+        const { target, outside } = place(tree);
+        const menu = await openMenu(target, { controlled });
+        menu.item.blur();
+        await nextTick();
+        expect(menu.isOpen()).toBe(true);
+        expect(menu.updates).toEqual([]);
+
+        outside.focus();
+        expect(menu.updates).toEqual([false]);
+        await nextTick();
+        expect(menu.updates).toEqual([false]);
+        expect(menu.isOpen()).toBe(false);
+        expect(menu.wrapper.get("button").attributes("aria-expanded")).toBe("false");
+        expect((outside.getRootNode() as Document | ShadowRoot).activeElement).toBe(outside);
+        menu.wrapper.unmount();
+      });
+    }
+
+    it(`stays open in ${tree} when focus returns to the panel or the trigger, and acts only on a lost focus`, async () => {
+      const { target, outside } = place(tree);
+      const menu = await openMenu(target);
+      const trigger = menu.wrapper.get("button").element as HTMLElement;
+      const panel = menu.wrapper.get(".j3-popover-panel").element as HTMLElement;
+      for (const inside of [menu.item, panel, trigger]) {
+        menu.item.focus();
+        menu.item.blur();
+        inside.focus();
+        await nextTick();
+        expect(menu.isOpen()).toBe(true);
+      }
+      // Focus on the trigger cleared the lost focus, so this later move is not the menu's to judge.
+      outside.focus();
+      await nextTick();
+      expect(menu.updates).toEqual([]);
+      menu.wrapper.unmount();
+    });
+
+    it(`restores the trigger on Escape after a lost focus in ${tree}`, async () => {
+      const { target } = place(tree);
+      const menu = await openMenu(target);
+      const trigger = menu.wrapper.get("button").element as HTMLElement;
+      menu.item.blur();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await nextTick();
+      expect(menu.updates).toEqual([false]);
+      expect(menu.isOpen()).toBe(false);
+      expect((trigger.getRootNode() as Document | ShadowRoot).activeElement).toBe(trigger);
+      menu.wrapper.unmount();
+    });
+  }
+
+  it("closes once when focus lands in a tree around the menu's own shadow root", async () => {
+    for (const mode of ["open", "closed"] as const) {
+      const outer = document.body.appendChild(document.createElement("div")).attachShadow({ mode });
+      const inner = outer.appendChild(document.createElement("div")).attachShadow({ mode });
+      const menu = await openMenu(inner.appendChild(document.createElement("div")));
+      for (const outside of [button(outer, "Around the host"), button(document.body, "In the document")]) {
+        menu.item.blur();
+        outside.focus();
+        expect(menu.updates).toEqual([false]);
+        await nextTick();
+        expect(menu.isOpen()).toBe(false);
+        (menu.wrapper.getComponent(J3Popover).vm.$emit as (event: string, value: boolean) => void)("update:open", true);
+        await nextTick();
+        await nextTick();
+        menu.item = menu.wrapper.get('[role="menuitem"]').element as HTMLElement;
+        menu.item.focus();
+        menu.updates.length = 0;
+      }
+      menu.wrapper.unmount();
+    }
+  });
+
+  it("a10.1: does not misread a focusin retargeted to the closed host, and still hears the menu's own root", async () => {
+    const { host, target, outside } = place("a closed ShadowRoot");
+    const menu = await openMenu(target);
+    menu.item.blur();
+    // What a browser shows the document for any focus inside the closed root.
+    host.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }));
+    await nextTick();
+    expect(menu.updates).toEqual([]);
+    expect(menu.isOpen()).toBe(true);
+    outside.focus();
+    await nextTick();
+    expect(menu.updates).toEqual([false]);
+    expect(menu.isOpen()).toBe(false);
+    menu.wrapper.unmount();
+  });
+
+  it("a12.1: keeps the menu open when focus lands on a slotted trigger or a custom element's own shadow button", async () => {
+    for (const mode of ["open", "closed"] as const) {
+      const { host, target } = place(mode === "open" ? "an open ShadowRoot" : "a closed ShadowRoot");
+      const projected = button(host, "Projected");
+      projected.slot = "trigger";
+      const slotted = await openMenu(target, { trigger: () => h("span", h("slot", { name: "trigger" })) });
+      slotted.item.blur();
+      projected.focus();
+      await nextTick();
+      expect(slotted.updates).toEqual([]);
+      expect(slotted.isOpen()).toBe(true);
+      slotted.wrapper.unmount();
+
+      const custom = await openMenu(place("light DOM").target, { trigger: () => h("x-menu-trigger") });
+      const own = button(custom.wrapper.get("x-menu-trigger").element.attachShadow({ mode }), "Own");
+      custom.item.blur();
+      own.focus();
+      await nextTick();
+      expect(custom.updates).toEqual([]);
+      expect(custom.isOpen()).toBe(true);
+      custom.wrapper.unmount();
+    }
+  });
+
+  it("a10.2/a12.2: emits a second close made in the parent's nextTick", async () => {
+    const outside = button(document.body, "Outside");
+    const updates: boolean[] = [];
+    let again: (() => void) | undefined;
+    // The parent keeps the menu open, so each close is a separate request it must hear.
+    const wrapper = mount(() => h(J3Menu, {
+      label: "Actions",
+      items: ["One", "Two"],
+      open: true,
+      "onUpdate:open": (next: boolean) => {
+        updates.push(next);
+        const run = again;
+        again = undefined;
+        if (run) void nextTick(run);
+      },
+    }), { attachTo: document.body });
+    await nextTick();
+    await nextTick();
+    const item = wrapper.get('[role="menuitem"]').element as HTMLElement;
+    const lose = () => { item.focus(); item.blur(); outside.focus(); };
+    const leave = () => { item.focus(); outside.focus(); };
+    for (const [first, second] of [[lose, lose], [lose, leave], [leave, lose]]) {
+      updates.length = 0;
+      again = second;
+      first();
+      expect(updates).toEqual([false]);
+      await nextTick();
+      await nextTick();
+      expect(updates).toEqual([false, false]);
+    }
+    wrapper.unmount();
+  });
+});

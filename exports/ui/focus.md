@@ -84,6 +84,7 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Tabs | The tablist's one tab stop: the selected tab, else the first enabled tab | 1 px solid v5 focus red, 3 px inside its edge |
 | J3AppBar | The version stamp (tabindex 0, while shown inline) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3AppBar | The fallback More popover trigger (when the bar overflows with no inline menu) | J3Button's ring |
+| J3WorkspaceSwitcher | The listbox trigger | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Disclosure | The disclosure trigger button | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Tree | The tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3Menu | The default trigger | J3Button's ring |
@@ -96,6 +97,8 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Drawer | The body scroll area viewport, when the content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3Pagination | An enabled pagination button (Previous, page number, Next, or Show more / Load more) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3Toolbar | The toolbar's one tab stop: the focused or active enabled tool button | 1 px solid v5 focus red, 1 px inside its edge |
+| J3HoverCard | The close button (on the phone sheet, when open) | J3Button's ring |
+| J3HoverCard | The card's scroll area viewport, when open and its content scrolls (tabindex 0) | J3ScrollArea's ring |
 | J3ShortcutsDialog | The close button (when open) | J3Button's ring |
 | J3ShortcutsDialog | The body scroll area viewport, when the rows scroll (tabindex 0) | J3ScrollArea's ring |
 | J3Badge | A toggle badge (when pressed is set) | 1 px solid v5 focus red, 2 px outside its edge |
@@ -194,6 +197,12 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3Ledger | A movement's evidence link (when evidence is set) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3Reconcile | Secondary or tertiary action button (Resolve, Unlink) | J3Button's ring |
 | J3Reconcile | Primary action button (Confirm match, Find match) | 1 px solid v5 focus red, 1 px outside its edge |
+| J3BalanceHero | The session privacy toggle button (in the live state) | J3Button's ring |
+| J3AmountField | The Max shortcut button (when max is set) | J3Button's ring |
+| J3AmountField | The amount input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
+| J3AmountField | The currency selector trigger (when multiple currencies are configured) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3AmountField | Each quick-amount preset button (when quickAmounts is set) | J3Button's ring |
+| J3QuickActions | Each enabled circular action button | J3Button's ring |
 | J3AllocationSplit | Each category row button | 1 px solid v5 focus red, 2 px outside its edge |
 | J3AllocationSplit | The View as table toggle button | J3Button's ring |
 | J3CashFlow | Each period column button | 1 px solid v5 focus red, 2 px outside its edge |
@@ -218,6 +227,11 @@ A component's own ring is 1 px solid v5 focus red, shown on keyboard focus only,
 | J3FileBrowser | Each pinned place button (when places is set in classic mode) | 1 px solid v5 focus red, 1 px inside its edge |
 | J3FileBrowser | The folder tree's one tab stop: the focused or first enabled tree item | 1 px solid v5 focus red, 3 px inside its edge |
 | J3FileBrowser | The pane splitter handle (classic mode) | 1 px solid v5 focus red, 2 px outside its edge |
+| J3RemoteFrame | The Send keys button (while connected) | J3Button's ring |
+| J3RemoteFrame | The Rotate button (phone, while connected) | J3Button's ring |
+| J3RemoteFrame | The Full screen button (while connected) | J3Button's ring |
+| J3RemoteFrame | The Pause button (while connected) | J3Button's ring |
+| J3RemoteFrame | Connect, Reconnect or Resume on the screen (its frame clears while the ring shows) | 1 px solid v5 focus red, 1 px outside its edge |
 | J3TextViewer | The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen) | 1 px solid v5 focus red, 2 px outside its edge |
 | J3TextViewer | The Find in text input | no ring; the field's 1 px frame turns v5 active red on any focus, keyboard or pointer |
 | J3TextViewer | The Wrap button | J3Button's ring |

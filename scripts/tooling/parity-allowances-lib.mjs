@@ -232,7 +232,7 @@ function deriveScope(spec, entry, kind) {
       touch: only ? touch.filter(t => t === (only === "touch")) : touch,
     };
   }).filter(scope => countScopeSlots(scope) > 0);
-  if (!states.some(state => spec.states[state]?.pointer) || !perState.length) return { component: spec.id, states, widths, dprs, scales, touch };
+  if (!states.some(state => spec.states[state]?.pointer)) return { component: spec.id, states, widths, dprs, scales, touch };
   return {
     component: spec.id,
     states: perState.flatMap(scope => scope.states),
@@ -760,13 +760,13 @@ export function renderPermanentDifferencesMarkdown({ entries, version, imagesByE
   const permanent = entries
     .filter(e => e.removalTrigger === "permanent")
     .sort((a, b) => a.component.localeCompare(b.component) || a.entryId.localeCompare(b.entryId));
-  const components = new Set(permanent.map(e => e.component));
   const lines = [
     "# Permanent parity differences",
     "",
     `Generated from \`packages/ui/tests/parity/*.mjs\` for \`@j3w1/ui\` \`${version}\` (A61.1).`,
     "",
-    `Permanent entries: **${permanent.length}** across **${components.size}** component${components.size === 1 ? "" : "s"}. Temporary issue-triggered allowances are excluded and block release until their trigger issues close.`,
+    // No totals here: a count changes with every entry and conflicts on every merge (#607).
+    "Temporary issue-triggered allowances are excluded and block release until their trigger issues close.",
     "",
   ];
   if (!permanent.length) {

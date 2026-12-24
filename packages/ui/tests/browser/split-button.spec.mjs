@@ -436,6 +436,191 @@ test("reduced motion suppresses chevron, divider and busy arc motion", verificat
   expect((await dividerOf(page.locator("#reduce-open button.j3-split-button-trigger"))).transitionDuration).toBe("1e-05s");
 });
 
+const LONG_LABEL = "Synchronise every account, ledger and statement from the first day";
+
+// Every part of a narrow split button, measured in one frame. The first character comes from a Range, so text that
+// overflows from its centre is seen even where no element box moves.
+const narrowGeometry = (page, id) => page.locator(`#narrow-${id}`).evaluate(root => {
+  const box = el => {
+    const { left, right, width } = el.getBoundingClientRect();
+    return { left, right, width };
+  };
+  const main = root.querySelector(":scope > .j3-split-button-main");
+  const label = main.querySelector(":scope > .j3-button-label");
+  // Vue brackets slot content with empty text nodes; the label is the first one with characters.
+  const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+  let textNode = walker.nextNode();
+  while (textNode && !textNode.data) textNode = walker.nextNode();
+  const range = document.createRange();
+  if (textNode) {
+    range.setStart(textNode, 0);
+    range.setEnd(textNode, 1);
+  }
+  const textBox = textNode?.parentElement;
+  const textStyle = textBox && getComputedStyle(textBox);
+  const icon = label.querySelector(":scope > :is(.j3-icon, .slot-glyph)");
+  return {
+    host: box(root.closest("[data-narrow]") ?? root.parentElement),
+    root: box(root),
+    main: box(main),
+    trigger: box(root.querySelector(".j3-split-button-trigger")),
+    label: box(label),
+    icon: icon && box(icon),
+    first: textNode && box(range),
+    text: textBox && {
+      ...box(textBox),
+      display: textStyle.display,
+      overflow: textStyle.overflowX,
+      ellipsis: textStyle.textOverflow,
+      clipped: textBox.scrollWidth > textBox.clientWidth,
+    },
+  };
+});
+
+const expectNarrow = (g, id) => {
+  const inside = (inner, outer, part) => {
+    expect.soft(inner.left, `${id}: ${part} starts inside`).toBeGreaterThanOrEqual(outer.left - 0.01);
+    expect.soft(inner.right, `${id}: ${part} ends inside`).toBeLessThanOrEqual(outer.right + 0.01);
+  };
+  expect.soft(g.host.width, `${id}: container width`).toBe(290);
+  inside(g.root, g.host, "frame");
+  inside(g.trigger, g.root, "trigger");
+  expect.soft(g.trigger.width, `${id}: trigger width`).toBe(26);
+  inside(g.first, g.label, "first character");
+  inside(g.text, g.label, "text box");
+  inside(g.label, g.main, "label");
+  // text-overflow paints only on a block container that clips, never on the inline-flex label itself.
+  expect.soft(g.text, `${id}: text box paints an ellipsis`).toMatchObject({ display: "block", overflow: "hidden", ellipsis: "ellipsis", clipped: true });
+  if (g.icon) {
+    expect.soft(g.icon.width, `${id}: icon width`).toBe(16);
+    inside(g.icon, g.main, "icon");
+    expect.soft(g.first.left, `${id}: text follows the icon`).toBeGreaterThanOrEqual(g.icon.right);
+  }
+};
+
+for (const id of ["primary", "outline", "danger", "icon", "slot", "loading"]) {
+  test(`a long label ellipsizes in a 290 px container and keeps the menu trigger inside: ${id}`, verification({
+    component: "j3splitbutton",
+    category: "reflow",
+    variants: [["primary", "outline", "danger"].includes(id) ? id : id === "slot" ? "outline" : "primary"],
+    states: [id === "loading" ? "loading" : "rest"],
+    note: "Chromium geometry of the frame, both halves, the icon and the text box in a 290 px container; the ellipsis is proved by the text box's computed clipping, not by pixels. No screen-reader check.",
+  }), async ({ page }) => {
+    await fixture(page, "narrow");
+    expectNarrow(await narrowGeometry(page, id), id);
+    await expect(page.locator(`#narrow-${id} > .j3-split-button-main`)).toHaveAccessibleName(LONG_LABEL);
+  });
+}
+
+for (const id of ["stack", "grid", "row", "nested", "titled"]) {
+  test(`a long label ellipsizes in a 290 px parent that sizes to its children: ${id}`, verification({
+    component: "j3splitbutton",
+    category: "reflow",
+    variants: ["primary"],
+    states: ["rest"],
+    note: "Chromium geometry in a J3Stack, a grid with an auto track, a flex row beside J3Button, the same row inside a J3Stack, and a flex row beside a long title.",
+  }), async ({ page }) => {
+    await fixture(page, "parents");
+    const g = await narrowGeometry(page, id);
+    expectNarrow(g, id);
+    expect.soft(g.root.width, `${id}: the frame keeps room for the start of its label`).toBeGreaterThanOrEqual(128);
+  });
+}
+
+test("a short label is never cut in a crowded row where it fits", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary"],
+  states: ["rest"],
+  note: "Chromium geometry at text scales 0.8, 1 and 1.3 beside a title that gives way, in a nested row, a toolbar row, J3AppBar, a J3Dialog footer, J3Cluster and J3ButtonGroup. Guards behaviour that did not change.",
+}), async ({ page }) => {
+  await fixture(page, "parents");
+  for (const scale of ["80%", "100%", "130%"]) {
+    await page.evaluate(value => { document.documentElement.style.fontSize = value; }, scale);
+    const alone = await narrowGeometry(page, "short-alone");
+    for (const id of ["row", "nested", "toolbar", "app-bar", "footer", "cluster", "group"]) {
+      const g = await narrowGeometry(page, `short-${id}`);
+      expect.soft(g.text.clipped, `${id} at ${scale}: label cut`).toBe(false);
+      expect.soft(g.root.width, `${id} at ${scale}: frame width`).toBeCloseTo(alone.root.width, 1);
+      expect.soft(g.text.width, `${id} at ${scale}: label width`).toBeCloseTo(alone.text.width, 1);
+    }
+  }
+});
+
+test("an icon slot of any shape leaves the label visible", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary"],
+  states: ["rest"],
+  note: "Chromium geometry for an svg without a size, with size attributes and with a CSS size, and for bare text, with a short label in 900 px and a long one in 290 px.",
+}), async ({ page }) => {
+  await fixture(page, "slots");
+  const plain = await narrowGeometry(page, "short-none");
+  for (const [shape, icon] of [["unsized", 0], ["sized", 16], ["styled", 16]]) {
+    const short = await narrowGeometry(page, `short-${shape}`);
+    expect.soft(short.icon.width, `${shape}: icon beside a short label`).toBe(icon);
+    expect.soft(short.text.width, `${shape}: short label width`).toBeCloseTo(plain.text.width, 1);
+    expect.soft(short.root.width, `${shape}: icon and one 8 px gap`).toBeCloseTo(plain.root.width + icon + 8, 1);
+
+    const long = await narrowGeometry(page, `long-${shape}`);
+    expect.soft(long.icon.width, `${shape}: icon beside a long label`).toBe(icon);
+    expect.soft(long.text, `${shape}: long label ellipsizes`).toMatchObject({ clipped: true, ellipsis: "ellipsis" });
+    expect.soft(long.text.width, `${shape}: long label keeps the free width`).toBeCloseTo(long.label.width - icon - 8, 1);
+    expect.soft(long.first.left, `${shape}: long label starts after the icon`).toBeGreaterThanOrEqual(long.icon.right);
+  }
+  // Bare text in the slot runs on into the label, with no gap of its own.
+  const seam = await page.locator("#narrow-short-text > .j3-split-button-main > .j3-button-label").evaluate(label => {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    range.setEndBefore(label.querySelector(".j3-button-text"));
+    return label.querySelector(".j3-button-text").getBoundingClientRect().left - range.getBoundingClientRect().right;
+  });
+  expect(seam).toBeCloseTo(0, 1);
+});
+
+test("a label is cut at its own end in right-to-left text", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary"],
+  states: ["rest"],
+  note: "Chromium geometry for a Latin and a Hebrew label under dir=rtl and dir=ltr; the first letter must stay inside the text box.",
+}), async ({ page }) => {
+  await fixture(page, "rtl");
+  const widths = {};
+  for (const dir of ["rtl", "ltr"]) for (const id of ["long", "hebrew", "short"]) {
+    const g = await narrowGeometry(page, `${dir}-${id}`);
+    expect.soft(g.first.left, `${dir} ${id}: first letter starts inside`).toBeGreaterThanOrEqual(g.text.left - 0.01);
+    expect.soft(g.first.right, `${dir} ${id}: first letter ends inside`).toBeLessThanOrEqual(g.text.right + 0.01);
+    expect.soft(g.text.clipped, `${dir} ${id}: label cut`).toBe(id !== "short");
+    if (id === "short") widths[dir] = [g.root.width, g.text.width];
+  }
+  expect(widths.rtl).toEqual(widths.ltr);
+});
+
+test("an icon-only main half keeps its size in a 290 px container and short labels are never cut", verification({
+  component: "j3splitbutton",
+  category: "reflow",
+  variants: ["primary", "outline", "danger", "icon-only"],
+  states: ["rest", "disabled", "loading"],
+  note: "Chromium geometry at text scales 0.8, 1, 1.15 and 1.3. Guards behaviour that did not change.",
+}), async ({ page }) => {
+  await fixture(page, "narrow");
+  const iconOnly = await narrowGeometry(page, "icon-only");
+  expect(iconOnly.main.width).toBe(32);
+  expect(iconOnly.icon.width).toBe(18);
+  expect(iconOnly.trigger.width).toBe(26);
+
+  await fixture(page);
+  for (const scale of ["80%", "100%", "115%", "130%"]) {
+    await page.evaluate(value => { document.documentElement.style.fontSize = value; }, scale);
+    const cut = await page.locator(".j3-split-button-main:not(.j3-button--icon-only) > .j3-button-label").evaluateAll(labels => labels
+      .flatMap(label => [label, ...label.children])
+      .filter(el => el.scrollWidth > el.clientWidth)
+      .map(el => el.textContent));
+    expect(cut, scale).toEqual([]);
+  }
+});
+
 test("comfortable density keeps the 8x5 chevron unclipped inside the 26 px trigger", verification({
   component: "j3splitbutton",
   category: "appearance",
@@ -472,6 +657,28 @@ test("comfortable density keeps the 8x5 chevron unclipped inside the 26 px trigg
 
 test.describe("coarse pointer touch hit region", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 915 } });
+
+  test("a long label stays clipped in a 290 px container while the halves overflow for touch reach", verification({
+    component: "j3splitbutton",
+    category: "reflow",
+    variants: ["primary", "outline", "danger"],
+    states: ["rest"],
+    note: "Chromium coarse-pointer emulation: the main half has overflow visible, so the label's own boxes must clip. Hit tests at the seam, no real touch device.",
+  }), async ({ page }) => {
+    await fixture(page, "narrow");
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    for (const id of ["primary", "outline", "danger", "icon"]) {
+      await expect(page.locator(`#narrow-${id} > .j3-split-button-main`)).toHaveCSS("overflow", "visible");
+      const g = await narrowGeometry(page, id);
+      expectNarrow(g, id);
+      const hits = await page.locator(`#narrow-${id}`).evaluate((root, seam) => {
+        const { top, height } = root.getBoundingClientRect();
+        return [seam - 2, seam + 2].map(x => document.elementFromPoint(x, top + height / 2)?.closest("button")?.className ?? "");
+      }, g.trigger.left);
+      expect.soft(hits[0], `${id}: left of the seam`).toContain("j3-split-button-main");
+      expect.soft(hits[1], `${id}: right of the seam`).toContain("j3-split-button-trigger");
+    }
+  });
 
   test("compact split buttons extend hit target to 24 px without enlarging painted height or crossing halves", verification({
     component: "j3splitbutton",
@@ -612,6 +819,38 @@ test("J3SplitButton opens J3Menu on click/ArrowDown/ArrowUp, selects options, cl
   await expect(page.locator('#menu-disabled [role="menu"]')).toHaveCount(0);
   await page.locator("#menu-loading button.j3-split-button-trigger").click({ force: true });
   await expect(page.locator('#menu-loading [role="menu"]')).toHaveCount(0);
+});
+
+test("focus landing on the main half after a disabled-row press or a lost focus closes the menu (#513)", verification({
+  component: "j3splitbutton",
+  category: "keyboard",
+  variants: ["primary"],
+  states: ["menu-open"],
+  note: "Chromium: a press on the disabled row keeps the menu open, then focus on the main half closes it. Chromium gives that press's focus to the panel's scroll viewport, so a second pass scripts the blur to nothing that the menu must also survive. No screen-reader check.",
+}), async ({ page }) => {
+  await fixture(page, "menu");
+  const root = page.locator("#menu-primary");
+  const main = root.locator("button.j3-split-button-main");
+  const trigger = root.locator("button.j3-split-button-trigger");
+  const menu = root.locator('[role="menu"]');
+
+  for (const lost of [false, true]) {
+    await trigger.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.locator('[role="menuitem"]').nth(0)).toBeFocused();
+    await menu.locator('[role="menuitem"]').nth(3).click({ force: true });
+    if (lost) {
+      await page.evaluate(() => document.activeElement.blur());
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    }
+    await expect(menu).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await main.focus();
+    await expect(trigger, lost ? "after a lost focus" : "after the press").toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toHaveCount(0);
+    await expect(main).toBeFocused();
+  }
 });
 
 test("A121 R5: menu-open split button frame and J3Menu cascade values match v1.38", verification({

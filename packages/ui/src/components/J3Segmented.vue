@@ -25,7 +25,7 @@ const attrs = useAttrs();
 const own = useId();
 const cmpName = inject(SEGMENTED_CMP_KEY, "J3Segmented");
 onMounted(() => {
-  if (!field && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
+  if (!field?.value && !props.label && !attrs["aria-label"] && !attrs["aria-labelledby"]) {
     warn("J3Segmented: give it a label, an aria-label or aria-labelledby, or put it in a J3Field, so it has an accessible name.");
   }
 });
@@ -65,6 +65,8 @@ const rows = ref(1);
 const phone = ref(false);
 let observer: ResizeObserver | undefined;
 let direction: MutationObserver | undefined;
+// The direction the thumb was last measured in.
+let measured: string | undefined;
 let frame: number | undefined;
 let readyFrame: number | undefined;
 
@@ -82,6 +84,7 @@ function place(): void {
 function measure(): void {
   const element = track.value;
   if (!element) return;
+  measured = getComputedStyle(element).direction;
   const cells = [...element.querySelectorAll<HTMLElement>(":scope > button")];
   // The hidden bold copy stays at max-content even when its visible label has wrapped.
   const widths = cells.map(cell => {
@@ -111,40 +114,70 @@ function scheduleMeasure() {
   });
 }
 
+// A 2-in-1 can change its pointer while the group is mounted. The rail draws a new track, so a focused segment hands its
+// focus to the same segment there, unless something else took focus meanwhile.
+let pointer: MediaQueryList | undefined;
+async function followPointer() {
+  if (phone.value === pointer!.matches) return;
+  const active = track.value?.ownerDocument.activeElement;
+  const index = active && track.value!.contains(active)
+    ? [...track.value!.querySelectorAll(":scope > button")].indexOf(active) : -1;
+  const chosen = index < 0 ? undefined : items.value[index];
+  phone.value = pointer!.matches;
+  rows.value = 1;
+  await nextTick();
+  const root = track.value;
+  if (chosen === undefined || !root) return;
+  const { activeElement, body } = root.ownerDocument;
+  if (!activeElement || activeElement === body) {
+    // The page may have reordered the options for the new layout too.
+    const now = items.value.findIndex(item => optionValue(item) === optionValue(chosen));
+    root.querySelectorAll<HTMLElement>(":scope > button")[now]?.focus();
+  }
+}
+
 onMounted(() => {
-  // Keep the same track while mounted. Swapping it for a rail drops keyboard focus.
-  phone.value = Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+  pointer = window.matchMedia?.("(pointer: coarse)");
+  phone.value = Boolean(pointer?.matches);
+  pointer?.addEventListener?.("change", followPointer);
   observer = new ResizeObserver(scheduleMeasure);
-  let lastDirection: string | undefined;
-  direction = new MutationObserver(() => {
+  direction = new MutationObserver(records => {
     if (!track.value) return;
-    const current = getComputedStyle(track.value).direction;
-    if (current !== lastDirection) scheduleMeasure();
-    lastDirection = current;
+    // A dir attribute that turns automatic, or stops, changes what has to be watched.
+    if (records.some(record => record.attributeName === "dir")) watchDirection();
+    if (getComputedStyle(track.value).direction !== measured) scheduleMeasure();
   });
   observeTrack();
   void document.fonts?.ready.then(scheduleMeasure);
 });
 onBeforeUnmount(() => {
+  pointer?.removeEventListener?.("change", followPointer);
   observer?.disconnect();
   direction?.disconnect();
   if (frame !== undefined) cancelAnimationFrame(frame);
   if (readyFrame !== undefined) cancelAnimationFrame(readyFrame);
 });
 
-// The rail swaps the track for a new element. Inherited direction can move buttons without resizing the track.
+// Inherited direction can move buttons without resizing the track. An automatic direction also follows its own text.
+function watchDirection() {
+  direction?.disconnect();
+  for (let el: HTMLElement | null | undefined = track.value; el; el = el.parentElement) {
+    const auto = el.matches('[dir="auto" i], bdi:not([dir])');
+    direction?.observe(el, { attributeFilter: ["dir", "style", "class"], subtree: auto, childList: auto, characterData: auto });
+  }
+}
+
+// The rail swaps the track for a new element. A segment can also change size while the track keeps its own.
 function observeTrack() {
   observer?.disconnect();
-  direction?.disconnect();
+  watchDirection();
   if (!track.value) return;
   observer?.observe(track.value);
-  for (let el: HTMLElement | null = track.value; el; el = el.parentElement) {
-    direction?.observe(el, { attributeFilter: ["dir", "style", "class"] });
-  }
+  for (const button of track.value.querySelectorAll(":scope > button")) observer?.observe(button);
   scheduleMeasure();
 }
 watch(track, observeTrack);
-watch(items, scheduleMeasure, { deep: true });
+watch(items, observeTrack, { deep: true, flush: "post" });
 watch(() => props.modelValue, place, { flush: "post" });
 
 /** Where a segment sits in the balanced rows: the start of a row and below the first row, as the data-first and data-next

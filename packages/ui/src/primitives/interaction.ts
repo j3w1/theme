@@ -65,6 +65,21 @@ export function pushOverlayLayer(panel: Target, trigger: Target = emptyTarget, t
   };
 }
 
+/**
+ * The modal dialog that blocks the rest of the document, or null. Focus cannot sit outside it, so focus names it best;
+ * then the kit's own stack; then the last open one in the page.
+ */
+export function topModal(doc: Document): Element | null {
+  const modal = ":is(dialog:modal)";
+  const focused = doc.activeElement?.closest(modal);
+  if (focused) return focused;
+  for (const layer of [...layers.get(doc) ?? []].reverse()) {
+    const found = layer.panel.value?.isConnected && layer.panel.value.closest(modal);
+    if (found) return found;
+  }
+  return [...doc.querySelectorAll(modal)].at(-1) ?? null;
+}
+
 function pressInside(path: EventTarget[], node: HTMLElement) {
   if (path.includes(node)) return true;
   // The document cannot distinguish presses within a closed host.
