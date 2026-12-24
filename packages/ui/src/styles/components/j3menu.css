@@ -212,7 +212,8 @@
   .j3-menu .j3-menu-keys + .j3-menu-submenu {
     margin-inline-start: 0;
   }
-  .j3-menu .j3-menu-item--external > :is(.j3-menu-count, .j3-menu-keys, .j3-menu-submenu) {
+  /* The arrow's end margin already takes the free space, so nothing after it takes a share. */
+  .j3-menu .j3-menu-item--external > .j3-menu-sr ~ * {
     margin-inline-start: 0;
   }
   .j3-menu .j3-menu-divider {
