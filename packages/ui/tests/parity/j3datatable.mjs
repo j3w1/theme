@@ -95,7 +95,7 @@ export default {
       drive: "rest",
       v138: filterTable,
       kit,
-      parts: { ...FILTER_PARTS, clearFilter: "table thead > tr:nth-child(2) :is(.input-box > .btn, .j3-text-field-clear)" },
+      parts: { ...FILTER_PARTS, clearFilter: "table thead > tr:nth-child(2) :is(.input-box > .btn, .j3-text-field-clear) svg" },
       props: { ...filterProps, filters: { id: "tab", group: "" } },
     },
     filters: {
