@@ -212,7 +212,7 @@ watch(
           @click="browse = true"
         />
         <a class="docs-brand" :href="withBase('/')">
-          <img class="docs-brand-mark" :src="withBase('/favicon.svg')" alt="" width="16" height="16" />
+          <J3Icon name="j3w1" :size="16" class="docs-brand-mark" />
           j3w1 / theme
         </a>
         <div class="docs-search">
@@ -288,6 +288,7 @@ watch(
           <main id="main" class="docs-main" :data-route="page.relativePath">
             <header class="docs-page-head">
               <J3Breadcrumbs v-if="chrome.breadcrumbs.length" :items="chrome.breadcrumbs" />
+              <J3Icon v-if="chrome.routeId === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />
               <h1 tabindex="-1">{{ chrome.title }}</h1>
               <p class="docs-lead">{{ 'purpose' in docs.model ? docs.model.purpose : docs.model.description }}</p>
               <J3PageActions
