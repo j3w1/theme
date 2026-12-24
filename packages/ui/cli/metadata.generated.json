@@ -2755,6 +2755,7 @@
     "j3-message-bubble-reactions",
     "j3-message-bubble-row",
     "j3-message-bubble-sender",
+    "j3-message-bubble-sending-ghost",
     "j3-message-bubble-sr",
     "j3-message-bubble-text",
     "j3-message-bubble-ticks",

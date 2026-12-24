@@ -376,7 +376,7 @@ const accessibleLabel = computed(() =>
             <span v-if="group">{{ group }}</span>
             <em v-if="state === 'edited'" class="j3-message-bubble-edited">edited</em>
             <time v-if="time">{{ time }}</time>
-            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" :selectable="selectable" />
+            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" label="Sending" :selectable="selectable" />
             <span
               v-else-if="isOwnTickState && tickGlyph"
               :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]"
@@ -400,7 +400,7 @@ const accessibleLabel = computed(() =>
             <span v-if="group">{{ group }}</span>
             <em v-if="state === 'edited'" class="j3-message-bubble-edited">edited</em>
             <time v-if="time">{{ time }}</time>
-            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" size="sm" label="Sending" :selectable="selectable" />
+            <J3LoadingIndicator v-if="isOwnTickState && state === 'sending'" label="Sending" :selectable="selectable" />
             <span
               v-else-if="isOwnTickState && tickGlyph"
               :class="['j3-message-bubble-ticks', { 'j3-message-bubble-ticks--read': state === 'read' }]"
