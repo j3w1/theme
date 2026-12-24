@@ -27,6 +27,9 @@ export const SAMPLED_SPEED_ROUTES = Object.freeze([
 export const SPEED_BUDGETS = Object.freeze({
   schemaVersion: 1,
   calibrationBasis: "vitepress-first-pack",
+  // A173: these sizes are printed, not gated, until the 5.0 release candidate sets new limits.
+  // lighthouserc.json marks the same kinds "warn"; the release gate refuses a v* tag until both are gates again.
+  reportOnlySizes: Object.freeze(["stylesheet", "script", "total"]),
   observedFirstPack: Object.freeze({
     maxFcpMs: 236,
     maxLcpMs: 236,

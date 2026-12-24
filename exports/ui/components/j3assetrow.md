@@ -31,9 +31,18 @@ import { J3AssetRow } from "@j3w1/ui";
 
 Keep the sparkline and tabular value right-aligned so rows scan cleanly in a watchlist or account list.
 
+### Do and don't
+
+- Do: Keep the sparkline and tabular value right-aligned so rows scan cleanly in a watchlist or account list.
+- Don't: Avoid using colour as the only indication of a change.
+
 ### On phones
 
 The sparkline yields space to the account name and current amount.
+
+### Anatomy
+
+A coin identifies the asset. The right edge aligns its value and percentage change.
 
 ## States
 
@@ -58,24 +67,24 @@ Displays one account or market instrument in a four-column aligned grid: a fixed
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `code` | `string` | No | `"USD"` |
-| `name` | `string` | No | `"US Dollar Reserve"` |
-| `subtitle` | `string` | No | — |
-| `amount` | `number` | No | `0` |
-| `currency` | `string` | No | `"USD"` |
-| `changePct` | `number` | No | — |
-| `sparkline` | `readonly number[]` | No | — |
-| `initials` | `string` | No | — |
-| `interactive` | `boolean` | No | `true` |
-| `selected` | `boolean` | No | `false` |
-| `loading` | `boolean` | No | `false` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `code` | `string` | No | `"USD"` | Short identifier shown beside the value. |
+| `name` | `string` | No | `"US Dollar Reserve"` | Name of the displayed item. |
+| `subtitle` | `string` | No | — | Supporting text beneath the title. |
+| `amount` | `number` | No | `0` | Numeric amount in the selected currency. |
+| `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
+| `changePct` | `number` | No | — | Percentage change since the previous reading. |
+| `sparkline` | `readonly number[]` | No | — | Ordered values for the small trend line. |
+| `initials` | `string` | No | — | Short text used when the image is unavailable. |
+| `interactive` | `boolean` | No | `true` | Enable selection and keyboard interaction. |
+| `selected` | `boolean` | No | `false` | Current selection. |
+| `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Event | Payload |
-| --- | --- |
-| `select` | `payload: J3AssetRowSelectPayload` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `select` | `payload: J3AssetRowSelectPayload` | Emits the chosen entry. |
 
 ## Tokens
 
@@ -102,6 +111,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Money](https://j3w1.github.io/theme/components/j3money/)
+- [J3CurrencyCoin](https://j3w1.github.io/theme/components/j3currencycoin/)
+- [J3BalanceHero](https://j3w1.github.io/theme/components/j3balancehero/)
+- [J3AmountField](https://j3w1.github.io/theme/components/j3amountfield/)
+- [J3QuickActions](https://j3w1.github.io/theme/components/j3quickactions/)
 - [J3FxRate](https://j3w1.github.io/theme/components/j3fxrate/)
 - [J3FxConverter](https://j3w1.github.io/theme/components/j3fxconverter/)
-- J3Watchlist
+- [J3Watchlist](https://j3w1.github.io/theme/components/j3watchlist/)

@@ -169,6 +169,12 @@
   .j3-fx-converter .j3-fxc-result-head > span {
     min-width: 0;
   }
+  /* The card's padding leaves space on both sides of its amounts, so neither edge digit is cut (issue 598, Analyst A243). */
+  .j3-fx-converter .j3-fxc-result-val,
+  .j3-fx-converter .j3-fxc-fee {
+    --j3-money-start-room: 1px;
+    --j3-money-end-room: 1px;
+  }
   .j3-fx-converter .j3-fxc-result-val {
     display: flex;
     align-items: center;

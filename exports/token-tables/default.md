@@ -2,7 +2,7 @@
 
 Theme 4.0.0 · Profile `default`
 
-Source: [resolved tokens](../tokens.resolved.json) (`sha256-8OLg4LA1cvgOXn/8bTmDQQOgHgGntZZXfvFYEcoiPPA=`).
+Source: [resolved tokens](../tokens.resolved.json) (`sha256-dwXzimb7tMCOFR8dq/a+93MSBL0gqgVu1ST0Eq5hr/4=`).
 
 Use the pinned approved default profile. Pending roles in that profile use-and-report their decision IDs; this does not approve them. Proposed profiles are preview-only and blocked for delivery. Heritage profiles are historical-only. Deprecated or heritage roles are blocked for new approved-profile mappings. Consume roles within their documented scope, never primitives. Release numbering does not approve profiles or tokens.
 
@@ -327,6 +327,9 @@ Use the pinned approved default profile. Pending roles in that profile use-and-r
 | `color.v5.explorer-selected` | `--color-v5-explorer-selected` | `#4a1010` | approved | use |
 | `color.v5.explorer-selected-border` | `--color-v5-explorer-selected-border` | `#b23a32` | approved | use |
 | `color.v5.optical-white` | `--color-v5-optical-white` | `#ffffff` | approved | use |
+| `color.v5.danger-fill` | `--color-v5-danger-fill` | `#9e1d1a` | approved | use |
+| `color.v5.danger-fill-border` | `--color-v5-danger-fill-border` | `#ff6f61` | approved | use |
+| `color.v5.danger-fill-hover` | `--color-v5-danger-fill-hover` | `#b72420` | approved | use |
 | `color.v5.busy-ring` | `--color-v5-busy-ring` | `#2a1414` | approved | use |
 | `color.v5.sky` | `--color-v5-sky` | `#82b4ff` | approved | use |
 | `color.v5.gold` | `--color-v5-gold` | `#f2c672` | approved | use |

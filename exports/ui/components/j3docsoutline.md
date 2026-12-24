@@ -20,7 +20,7 @@ const items = [
 </script>
 
 <template>
-  <J3DocsOutline :items="items" active="usage" prefix="j3docsoutline-" />
+  <J3DocsOutline :items="items" active="usage" />
 </template>
 ```
 
@@ -28,9 +28,18 @@ const items = [
 
 Use stable section ids and expose the active heading.
 
+### Do and don't
+
+- Do: Use stable section ids and expose the active heading.
+- Don't: Avoid duplicating the page heading or presenting an unavailable destination.
+
 ### On phones
 
 The Contents menu lists article sections in a bottom sheet.
+
+### Anatomy
+
+Each link points to a section id. The active location follows the reading position.
 
 ## States
 
@@ -42,7 +51,7 @@ Tab moves across the section links in document order. Enter follows the section 
 
 ## Accessibility
 
-Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label="On this page"> inside J3ScrollArea (label "Section navigation") with an "On this page" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are v5 link red with a one-screen-pixel underline at 60 % that turns full red on hover and focus. The active link carries data-active="true" and aria-current="location" and looks like the others, so pass marker to show the active section. Every id links to a "#" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight and the underlines use LinkText. Selection follows the provider and defaults to on for content.
+Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never pay for docs-kit components. Wraps a named <nav aria-label="On this page"> inside J3ScrollArea (label "Section navigation") with an "On this page" heading (11 px caption in v5 rose), a left-bordered section list (1 px v5 line), an optional finite-geometry active-section marker bar (2 px v5 active red, still under reduced motion), and an optional extra slot separated by a 1 px v5 line. Section links are plain v5 rose text that fills the 24 px row, never underlined, and turn v5 heading white when active, hovered or pressed. The active link carries data-active="true" and aria-current="location"; under forced colours it has no colour of its own, so pass marker to show the active section there too. Every id links to a "#" anchor on the page; an id that is empty or holds a control character, or a javascript:, data: or vbscript: prefix, renders without a link. Under forced colours the marker uses Highlight. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -53,21 +62,21 @@ Shipped from the optional @j3w1/ui/docs subpath so app JavaScript bundles never 
 
 Import from `@j3w1/ui/docs`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `items` | `readonly J3DocsOutlineItem[]` | No | — |
-| `active` | `string` | No | — |
-| `marker` | `J3DocsOutlineMarker` | No | — |
-| `prefix` | `string` | No | — |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `items` | `readonly J3DocsOutlineItem[]` | No | — | Headings with stable ids and text. |
+| `active` | `string` | No | — | Current section id. |
+| `marker` | `J3DocsOutlineMarker` | No | — | Position of the reference mark. |
+| `prefix` | `string` | No | — | Host route before each section id. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `extra` | — |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `extra` | — | Supporting links below the outline. |
 
-| Event | Payload |
-| --- | --- |
-| `navigate` | `id: string` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `navigate` | `id: string` | Fires when the user requests navigate. |
 
 ## Tokens
 
@@ -75,9 +84,7 @@ Import from `@j3w1/ui/docs`.
 - `--color-v5-focus`
 - `--color-v5-heading`
 - `--color-v5-line`
-- `--color-v5-link`
 - `--color-v5-rose`
-- `--link-underline-width`
 - `--v5-motion-motion-ease`
 - `--v5-motion-motion-fast`
 - `--v5-size-gutter`
@@ -98,3 +105,8 @@ Import from `@j3w1/ui/docs`.
 - [J3DocsLayout](https://j3w1.github.io/theme/components/j3docslayout/)
 - [J3DocsSearch](https://j3w1.github.io/theme/components/j3docssearch/)
 - [J3VersionSwitch](https://j3w1.github.io/theme/components/j3versionswitch/)
+- [J3Pager](https://j3w1.github.io/theme/components/j3pager/)
+- [J3PageActions](https://j3w1.github.io/theme/components/j3pageactions/)
+- [J3ExampleFrame](https://j3w1.github.io/theme/components/j3exampleframe/)
+- [J3ApiTable](https://j3w1.github.io/theme/components/j3apitable/)
+- [J3DosAndDonts](https://j3w1.github.io/theme/components/j3dosanddonts/)

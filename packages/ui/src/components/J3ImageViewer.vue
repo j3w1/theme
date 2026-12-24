@@ -19,6 +19,7 @@ import J3Card from "./J3Card.vue";
 import J3EmptyState from "./J3EmptyState.vue";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Icon from "./J3Icon.vue";
+import J3IconButton from "./J3IconButton.vue";
 import J3ScrollArea from "./J3ScrollArea.vue";
 import J3ShortcutsDialog from "./J3ShortcutsDialog.vue";
 import J3Skeleton from "./J3Skeleton.vue";
@@ -201,12 +202,12 @@ onBeforeUnmount(() => sizes?.disconnect());
         <span class="j3-image-viewer-count" aria-live="polite">{{ numberText(index + 1) }} / {{ numberText(items.length) }}</span>
       </div>
       <div class="j3-image-viewer-tools">
-        <J3Button variant="tertiary" icon="zoom-out" aria-label="Zoom out" @click="motion.scale(zoom - 0.5)" />
+        <J3IconButton icon="zoom-out" label="Zoom out" @click="motion.scale(zoom - 0.5)" />
         <span class="j3-image-viewer-zoom" aria-live="polite">{{ Math.round(zoom * 100) }}%</span>
-        <J3Button variant="tertiary" icon="zoom-in" aria-label="Zoom in" @click="motion.scale(zoom + 0.5)" />
+        <J3IconButton icon="zoom-in" label="Zoom in" @click="motion.scale(zoom + 0.5)" />
         <J3Button class="j3-image-viewer-tool" variant="tertiary" :aria-pressed="atOwnSize()" @click="motion.toggle()">1:1</J3Button>
         <J3Button class="j3-image-viewer-tool" variant="tertiary" :aria-pressed="zoom === 1" @click="motion.scale(1)">Fit</J3Button>
-        <J3Button variant="tertiary" icon="rotate" aria-label="Rotate 90 degrees" @click="rotate" />
+        <J3IconButton icon="rotate" label="Rotate 90 degrees" @click="rotate" />
         <J3Button
           class="j3-image-viewer-tool"
           variant="tertiary"
@@ -230,12 +231,11 @@ onBeforeUnmount(() => sizes?.disconnect());
         @dblclick="motion.toggle"
         @pointerdown="motion.down"
       >
-        <J3Button
+        <J3IconButton
           v-if="items.length > 1"
           class="j3-image-viewer-nav j3-image-viewer-nav--previous"
-          variant="tertiary"
           icon="left"
-          aria-label="Previous image"
+          label="Previous image"
           :disabled="index <= 0"
           @click="stepFromButton(-1)"
         />
@@ -253,12 +253,11 @@ onBeforeUnmount(() => sizes?.disconnect());
           />
           <span v-else class="j3-image-viewer-missing">Preview unavailable</span>
         </Transition>
-        <J3Button
+        <J3IconButton
           v-if="items.length > 1"
           class="j3-image-viewer-nav j3-image-viewer-nav--next"
-          variant="tertiary"
           icon="right"
-          aria-label="Next image"
+          label="Next image"
           :disabled="index >= last"
           @click="stepFromButton(1)"
         />

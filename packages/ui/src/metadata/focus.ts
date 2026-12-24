@@ -286,6 +286,13 @@ export const focusRings = {
     { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
     { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
   ],
+  // A standard confirm button is a primary J3Button, so it draws J3Button's primary ring (1 px outside) instead.
+  J3ConfirmDialog: [
+    { part: "The close button (when open)", selector: "button.j3-dialog-close", ring: "J3Button" },
+    { part: "The body scroll area viewport, when the content scrolls (tabindex 0)", selector: ".j3-dialog-body > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The safe action (when open)", selector: ".j3-dialog-footer > button.j3-button--secondary", ring: "J3Button" },
+    { part: "The danger confirm button (when open)", selector: ".j3-dialog-footer > button.j3-button--danger", ring: "J3Button" },
+  ],
   // v1.38 html:3596 (.j3-pagination .j3-btn:focus-visible, outline-offset -1px inset inside the joined strip).
   J3Pagination: [
     { part: "An enabled pagination button (Previous, page number, Next, or Show more / Load more)", selector: "button.j3-button:not(:disabled)", ring: { offset: -1 } },
@@ -465,6 +472,10 @@ export const focusRings = {
   ],
   J3AssetRow: [
     { part: "The interactive asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
+  ],
+  J3Watchlist: [
+    { part: "The active market filter tab stop", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
+    { part: "Each interactive tracked asset row button", selector: "button.j3-asset-row--interactive", ring: { offset: 2 } },
   ],
   J3Ledger: [
     { part: "Its scroll area's viewport, when height is set and the list scrolls (tabindex 0)", selector: ".j3-scroll-area-viewport", ring: "J3ScrollArea" },
@@ -672,6 +683,17 @@ export const focusRings = {
     { part: "The Load earlier button (when hasMore is set)", selector: "button.j3-message-list-older", ring: "J3Button" },
     { part: "A message selection checkbox (when selection is enabled)", selector: ".j3-message-list-slot > .j3-checkbox > button.j3-checkbox-control", ring: { offset: 1 } },
     { part: "The jump-to-latest button", selector: "button.j3-message-list-latest", ring: { offset: 2 } },
+  ],
+  J3ChatRow: [
+    { part: "The conversation row hit button or link", selector: ".j3-chat-row-hit", ring: { offset: -3 } },
+    { part: "The mobile actions toggle (coarse pointer, when actions slot is set)", selector: ".j3-row-more", ring: "J3Button", coarse: true },
+  ],
+  J3Composer: [
+    { part: "The emoji button inside the pill (when emoji is enabled)", selector: "button.j3-composer-emoji", ring: "J3Button" },
+    { part: "The message draft textarea", selector: "textarea.j3-composer-textarea", ring: { frame: ".j3-composer-pill" } },
+    { part: "The attach file button inside the pill (when attach is enabled)", selector: "button.j3-composer-attach", ring: "J3Button" },
+    { part: "The camera button inside the pill (when camera is enabled and draft is empty)", selector: "button.j3-composer-camera", ring: "J3Button" },
+    { part: "The primary record or send button beside the pill", selector: "button.j3-composer-send", ring: { offset: 1 } },
   ],
 } as const satisfies Record<string, readonly J3FocusPart[]>;
 
