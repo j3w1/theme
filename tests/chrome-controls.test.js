@@ -183,7 +183,7 @@ const KIT_PARTS = {
     `${PAGES}/motion.vue: .docs-motion :deep(#allowed > ul > li + li) { margin-top: var(--v5-size-space-10) }`,
   ],
   "The page's own table, drawn by the site's table component": [
-    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: 0.71875rem }`,
+    `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { font-size: var(--v5-type-font-ui) }`,
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td:first-child) { padding-block: 0 }`,
     `${PAGES}/scrollbar.vue: .docs-state-table.docs-table-fit :deep(td) { padding-block: 15px }`,
   ],
