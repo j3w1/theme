@@ -41,6 +41,7 @@
 - f2a57f7: - `J3Chart`, `J3Code` and `J3FileInput`: a table view, a code panel or a shortened file name keeps the focus when it stops being a tab stop, for example after a resize. The focus was lost to the page.
   - `J3ScrollArea`: an area that has the focus also keeps it after a change of window.
 - 3463712: J3MessageBubble keeps 8 px of space below an attached file's box.
+- b7907a4: A link card in J3MessageBubble is named by its own text (title, description and host) instead of a separate label, so a screen reader says what is on screen. A link with a full web address still ends with "(opens in a new tab)". A card without a safe address keeps its label.
 - 7cc7ce8: J3Multiselect's wrapped rows of chips stand 8 px apart, as in v1.38.
 - 450770b: Counts and numbers in text read 1,234,567.89 whatever the provider's `locale` is, like money and charts already did, and a negative number gets the real minus sign. `locale` still sets the language of dates, times and sorting.
 - c80bd91: Ship one module per source file behind the same entry points, so a bundler with lazy routes loads only the components each page uses. Public imports are unchanged.
@@ -53,6 +54,7 @@
 - 5844750: J3SheetViewer copies the selection it shows after a press is cancelled. A selection key used during the press now keeps its selection.
 - 880c08a: `J3SheetViewer` gives four decimals only to a heading with the word "rate" or "rates". v1.38 matches those letters anywhere, so "Crates" was shown as a rate. A press cancelled after the sheet shrank no longer selects cells outside it.
 - 6f10d5a: J3SidebarNav brings its current item into view when it is all a J3ScrollArea holds, as in a docs layout. Before, only a nav that scrolls itself did. A place the area remembers still wins on Back, Forward and reload.
+- e5cf5af: J3SheetViewer draws its number cells in the text colour like the other cells, and J3MilestoneTrack its dates. J3Toolbar wraps its tools onto a second line when the row is too narrow for them.
 - 9e6abab: J3Skeleton's lines set their own line height, as in the v1.38 design, instead of taking it from the text around them. Nothing looks different.
 - 46476ce: **J3Table and J3DataTable** draw the amounts of a money column at 14 px, as in the v1.38 design. A row whose height comes from its amount is 1 px taller. A J3Money in a `cell` slot now keeps its own size instead of always 12 px; for 12 px, use `size="row"`.
   
