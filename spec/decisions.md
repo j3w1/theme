@@ -1717,4 +1717,4 @@ The list names each capture (component, state, profile), its SVG child elements,
 
 **Why.** Terminals kept the 4.0 colours while code took the 5.0 ones, and ANSI 7 and 15 were the same rose, so bright white could not be told apart from white. Rejected: changing slot 15 alone, which leaves the other slots on the old colours. D-041 records that ordinary white text was too intense, and the new text colour is lighter than today's rose, so this needs its own approval. Supersedes D-041 in part, for the terminal slots, text and cursor.
 
-**Status.** proposed · 2026-12-24 · waiting for j3w1's answer.
+**Status.** proposed · 2026-12-24 · a Delegated (AFK) answer chose the new set. It is not j3w1's own answer, which decides.
