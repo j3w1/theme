@@ -446,3 +446,48 @@ test(
     await page.mouse.up();
   },
 );
+
+test(
+  "J3Ledger evidence sends the event, opens its address, or is plain text",
+  verification({
+    component: "j3ledger", category: "interaction",
+    states: ["rest", "clicked", "ctrl-clicked"], variants: ["evidence", "link", "button", "text", "wrapped"],
+    note: "Chromium (A401): with a listener a plain click sends the event and Ctrl+click opens the address in a new tab without it; without one the address opens, an outside link has the arrow and the spoken text, and evidence with no address is text in its line's colour with no focus stop. A long button label has the box and the start alignment of the link.",
+  }),
+  async ({ page, context }) => {
+    const root = await fixture(page);
+    const events = () => page.evaluate(() => window.__ledgerEvents());
+    await page.evaluate(() => window.__clearLedgerEvents());
+
+    const both = root.locator("#lg-both a.j3-ledger-ev");
+    const before = page.url();
+    await both.click();
+    expect(await events()).toEqual(["evidence:mv-both"]);
+    expect(page.url()).toBe(before);
+    const [tab] = await Promise.all([context.waitForEvent("page"), both.click({ modifiers: ["ControlOrMeta"] })]);
+    await tab.waitForURL(/#both$/);
+    await tab.close();
+    expect(await events()).toEqual(["evidence:mv-both"]);
+
+    const [local, external, text] = await root.locator("#lg-opens .j3-ledger-ev").all();
+    await local.click();
+    await expect(page).toHaveURL(/#opened$/);
+    await expect(external).toHaveAccessibleName("Receipt (opens in a new tab)");
+    const arrow = await external.locator(".j3-ledger-ev-out").boundingBox(), ink = await external.locator(".j3-link-ink").boundingBox();
+    expect(arrow.x).toBeGreaterThan(ink.x + ink.width);
+    expect(arrow.x - ink.x - ink.width).toBeLessThan(6);
+    expect(await text.evaluate((el) => [el.tagName, el.tabIndex, getComputedStyle(el).color === getComputedStyle(el.parentElement).color])).toEqual(["SPAN", -1, true]);
+    await text.click();
+    expect(await events()).toEqual(["evidence:mv-both"]);
+
+    const box = (id) => root.locator(`${id} .j3-ledger-ev`).evaluate((el) => {
+      const row = el.closest(".j3-ledger-row").getBoundingClientRect(), r = el.getBoundingClientRect();
+      const lines = [...el.querySelector(".j3-link-ink").getClientRects()].map((line) => [line.left - r.left, line.width]);
+      return { x: r.left - row.left, y: r.top - row.top, width: r.width, height: r.height, lines };
+    });
+    const button = await box("#lg-button"), link = await box("#lg-link");
+    expect(button).toEqual(link);
+    expect(button.lines.length).toBeGreaterThan(1);
+    for (const [left] of button.lines) expect(left).toBeCloseTo(button.lines[0][0], 1);
+  },
+);

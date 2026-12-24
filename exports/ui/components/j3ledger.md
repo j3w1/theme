@@ -57,13 +57,13 @@ Each movement row wrapper is a non-focusable listitem; interactive rows expose a
 
 ## Accessibility
 
-Renders a framed financial movement ledger with role list named by label (default "Ledger movements") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.strip (D-060) with color.v5.data-rule dividers (D-073) and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence links validate evidenceHref through row-url.ts, refusing unsafe schemes and network paths so refused URLs render a button with no href. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.
+Renders a framed financial movement ledger with role list named by label (default "Ledger movements") and role listitem per movement. Grouped mode renders sticky day headers on color.v5.strip (D-060) with color.v5.data-rule dividers (D-073) and net day totals excluding declined rows; flat mode renders a single list. Pending and declined rows stay muted in color.v5.rose with neutral or disabled J3Money figures and explicit J3Status glyphs, never colour alone. Evidence is a link when evidenceHref passes row-url.ts, a button when only the evidence event is listened to, and plain text with no focus stop when there is neither; a refused URL counts as no address, and a link that opens a new tab says so. Loading renders three avatar J3Skeleton blocks with aria-busy; error delegates to J3ErrorState with Retry; empty renders the centred finance zero-state with a color.v5.data-rule hairline. Below 550 px container width, amounts and status pills reflow cleanly under the body column. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
 - Its scroll area's viewport, when height is set and the list scrolls (tabindex 0): J3ScrollArea's ring.
 - Each movement row select button: 1 px solid v5 focus red, 2 px inside its edge.
-- A movement's evidence link (when evidence is set): 1 px solid v5 focus red, 2 px outside its edge.
+- A movement's evidence (with an address or an evidence listener): 1 px solid v5 focus red, 2 px outside its edge.
 
 ## API
 
@@ -84,7 +84,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `select` | `row: J3LedgerItem` | Emits the chosen entry. |
-| `evidence` | `row: J3LedgerItem` | Fires when the user requests evidence. |
+| `evidence` | `row: J3LedgerItem` | With a listener, a plain click on a row's evidence fires this and stays on the page (a link when evidenceHref is an allowed address, else a button); without one, an allowed evidenceHref is an ordinary link and any other evidence is plain text. |
 | `retry` | — | Emits the request to retry the operation. |
 
 ## Tokens

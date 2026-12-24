@@ -606,7 +606,7 @@
       "variant": "The default and quiet keys have black faces. Set lit to opt into the backlit treatment."
     },
     "J3Ledger": {
-      "@evidence": "Fires when the user requests evidence.",
+      "@evidence": "With a listener, a plain click on a row's evidence fires this and stays on the page (a link when evidenceHref is an allowed address, else a button); without one, an allowed evidenceHref is an ordinary link and any other evidence is plain text.",
       "grouped": "Group related entries together."
     },
     "J3Lightbox": {

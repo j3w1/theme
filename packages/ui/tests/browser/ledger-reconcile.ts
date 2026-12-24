@@ -239,6 +239,29 @@ createApp(() =>
           items: [{ ...LEDGER_ITEMS[0]!, id: "mv-link", evidence: "WeChat payment screenshot from the supplier in Yiwu, page two", evidenceHref: "/evidence/wechat" }],
           currency: "USD",
         })),
+        // A401: the same long label as a button and as plain text, and links that open for real.
+        h("div", { style: "width: 260px; max-width: 100%" }, h(J3Ledger, {
+          id: "lg-button",
+          items: [{ ...LEDGER_ITEMS[0]!, id: "mv-button", evidence: "WeChat payment screenshot from the supplier in Yiwu, page two" }],
+          currency: "USD",
+          onEvidence: (row: J3LedgerItem) => events.value.push(`evidence:${row.id}`),
+        })),
+        h(J3Ledger, {
+          id: "lg-opens",
+          items: [
+            { ...LEDGER_ITEMS[0]!, id: "mv-local", evidence: "Wire", evidenceHref: "#opened" },
+            { ...LEDGER_ITEMS[0]!, id: "mv-external", evidence: "Receipt", evidenceHref: "https://example.invalid/r09" },
+            { ...LEDGER_ITEMS[0]!, id: "mv-text", evidence: "Invoice" },
+          ],
+          currency: "USD",
+          onSelect: (row: J3LedgerItem) => events.value.push(`select:${row.id}`),
+        }),
+        h(J3Ledger, {
+          id: "lg-both",
+          items: [{ ...LEDGER_ITEMS[0]!, id: "mv-both", evidence: "Wire", evidenceHref: "#both" }],
+          currency: "USD",
+          onEvidence: (row: J3LedgerItem) => events.value.push(`evidence:${row.id}`),
+        }),
       ],
     ),
   ),

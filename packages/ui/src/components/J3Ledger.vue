@@ -13,7 +13,10 @@ import {
 } from "../metadata/ledger";
 import type { J3MoneyKind } from "../metadata/money";
 import { finIcon } from "../primitives/money";
-import { linkAttrs, type J3LinkAttrs } from "../primitives/row-url";
+import { externalLinkChildren } from "../primitives/external-link";
+import { isPlainClick } from "../primitives/route-link";
+import { useHasActivateListener } from "../primitives/row";
+import { linkAttrs } from "../primitives/row-url";
 import J3ErrorState from "./J3ErrorState.vue";
 import J3Icon from "./J3Icon.vue";
 import J3Money from "./J3Money.vue";
@@ -41,6 +44,8 @@ const props = withDefaults(defineProps<J3LedgerProps>(), {
 });
 
 const emit = defineEmits<J3LedgerEvents>();
+const EXTERNAL_CLASSES = { arrow: "j3-ledger-ev-out", srOnly: "j3-ledger-ev-sr" };
+const hasEvidence = useHasActivateListener("onEvidence");
 const selectable = useSelectable("content", () => props.selectable);
 
 const rows = computed(() => props.items ?? []);
@@ -86,52 +91,31 @@ function rowMoneyKind(row: J3LedgerItem): J3MoneyKind {
   return row.amount < 0 ? "out" : "in";
 }
 
-function resolveEvidenceLink(row: J3LedgerItem): J3LinkAttrs | null {
-  if (row.evidenceHref === undefined || row.evidenceHref === "") {
-    return linkAttrs("#j3documentviewer");
-  }
-  return linkAttrs(row.evidenceHref);
-}
-
-function onEvidenceClick(event: MouseEvent, row: J3LedgerItem): void {
-  event.preventDefault();
-  event.stopPropagation();
-  emit("evidence", row);
-}
-
+// Evidence (A401): with an `evidence` listener a plain click sends the event, on a link when the row has an address and
+// on a button when it has none; without a listener an address is an ordinary link, and no address is plain text.
 function renderEvidence(row: J3LedgerItem): VNode | null {
   if (!row.evidence) return null;
-  const link = resolveEvidenceLink(row);
+  const link = linkAttrs(row.evidenceHref);
+  const listens = hasEvidence.value;
+  // The label is the flex item, so the ink stays inline and a wrapped label is underlined on each line (as in J3Link).
+  const ink = h("span", { class: "j3-link-ink" }, row.evidence);
   const children = [
     h(J3Icon, { name: "file", class: "j3-ledger-ev-icon" }),
-    // The label is the flex item, so the ink stays inline and a wrapped label is underlined on each line (as in J3Link).
-    h("span", { class: "j3-ledger-ev-label" }, [h("span", { class: "j3-link-ink" }, row.evidence)]),
+    h("span", { class: "j3-ledger-ev-label" }, externalLinkChildren(ink, !listens && Boolean(link?.external), EXTERNAL_CLASSES)),
   ];
-  if (link) {
-    return h(
-      "a",
-      {
-        class: "j3-ledger-ev",
-        href: link.href,
-        target: link.target,
-        rel: link.rel,
-        onClick: (event: MouseEvent) => onEvidenceClick(event, row),
-      },
-      children,
-    );
-  }
-  return h(
-    "button",
-    {
-      type: "button",
-      class: "j3-ledger-ev",
-      onClick: (event: MouseEvent) => {
+  if (!link && !listens) return h("span", { class: "j3-ledger-ev" }, children);
+  const onClick = listens
+    ? (event: MouseEvent) => {
+        // A link opened in a new tab or window stays native and sends nothing.
+        if (link && !isPlainClick(event)) return;
+        event.preventDefault();
         event.stopPropagation();
         emit("evidence", row);
-      },
-    },
-    children,
-  );
+      }
+    : undefined;
+  return link
+    ? h("a", { class: "j3-ledger-ev", href: link.href, target: link.target, rel: link.rel, onClick }, children)
+    : h("button", { type: "button", class: "j3-ledger-ev", onClick }, children);
 }
 
 function renderRow(row: J3LedgerItem, rowIndex: number): VNode {
