@@ -257,8 +257,8 @@ export function buildPagerNeighbors(route, detailed, readingOrder = buildReading
   const prev = index > 0 ? byId.get(readingOrder[index - 1]) : null;
   const next = index + 1 < readingOrder.length ? byId.get(readingOrder[index + 1]) : null;
   return {
-    previous: prev ? { id: prev.id, label: prev.title, href: prev.fullPath } : null,
-    next: next ? { id: next.id, label: next.title, href: next.fullPath } : null,
+    previous: prev ? { id: prev.id, label: shownTitle(prev), href: prev.fullPath } : null,
+    next: next ? { id: next.id, label: shownTitle(next), href: next.fullPath } : null,
   };
 }
 

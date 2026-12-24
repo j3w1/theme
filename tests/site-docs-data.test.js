@@ -171,6 +171,11 @@ test("reading order, pager neighbors, breadcrumbs, and search items cover every 
   const btnPager = buildPagerNeighbors(btn, detailed, order);
   assert.ok(btnPager.previous?.href.startsWith(detailed.siteBase));
   assert.ok(btnPager.next?.href.startsWith(detailed.siteBase));
+  const pager = (id) => buildPagerNeighbors(detailed.orderedRoutes.find((r) => r.id === id), detailed, order);
+  assert.equal(pager("tokens").next.label, "Overview");
+  assert.equal(pager("j3provider").previous.label, "Overview");
+  assert.equal(pager("editor-exports").next.label, "Overview");
+  assert.equal(pager("app-windows").previous.label, "Overview");
 
   const searchItems = buildSearchItems(detailed);
   assert.equal(searchItems.length, detailed.orderedRoutes.length);
