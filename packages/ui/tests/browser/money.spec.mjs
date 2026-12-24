@@ -490,10 +490,10 @@ test("#598: J3CashFlow's totals stay inside a card narrower than they are, with 
   }
 });
 
-test("#664: J3CashFlow keeps the focus and its period readout while Tab moves through a narrow card", verification({
+test("#664: J3CashFlow keeps the focus and its period readout while Tab moves through a narrow card, and the edge room does not move the readout", verification({
   component: "j3cashflow", category: "keyboard",
   states: ["populated"], variants: ["narrow", "rtl", "text-200"],
-  note: "Chromium Tab and Shift+Tab from a period through the readout's scrolling amounts with the card content at 64 px, and the open readout's boxes and scroll ranges with the edge room on and off.",
+  note: "Chromium Tab and Shift+Tab from a period through the readout's scrolling amounts with the card content at 64 px, the events of a pointer leave and of another window taking the focus, and the open readout's boxes and scroll ranges with the edge room on and off.",
 }), async ({ page }) => {
   const load = async (text, off) => {
     await page.goto("/tests/browser/harness.html");
@@ -520,14 +520,22 @@ test("#664: J3CashFlow keeps the focus and its period readout while Tab moves th
     // The pointer leaving the period does not take the readout away from the focus.
     await room.locator(".j3-cash-flow-col").dispatchEvent("pointerleave");
     expect([await at(), await readout.count()]).toEqual([`amount ${amounts}`, 1]);
+    // Another window or tab taking the focus sends focusout without a target, and the amount stays the active element.
+    await room.evaluate(() => document.activeElement.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+    expect([await at(), await readout.count()]).toEqual([`amount ${amounts}`, 1]);
     for (let n = amounts - 1; n >= 1; n -= 1) expect(await press("Shift+Tab")).toEqual([`amount ${n}`, 1]);
     expect(await press("Shift+Tab")).toEqual(["period", 1]);
     expect(await press("Shift+Tab")).toEqual(["card", 0]);
     expect(await press("Tab")).toEqual(["period", 1]);
     // Leaving from the last amount closes the readout. The last card has nothing after it, so put a button there.
     await room.evaluate(el => el.after(Object.assign(document.createElement("button"), { textContent: "after" })));
-    for (let n = 1; n <= amounts; n += 1) await press("Tab");
+    for (let n = 1; n <= amounts; n += 1) expect(await press("Tab")).toEqual([`amount ${n}`, 1]);
     expect(await press("Tab")).toEqual(["outside", 0]);
+    // Dropping the focus without a new target closes it too.
+    expect(await press("Shift+Tab")).toEqual(["period", 1]);
+    expect(await press("Tab")).toEqual(["amount 1", 1]);
+    await room.evaluate(() => document.activeElement.blur());
+    expect([await at(), await readout.count()]).toEqual(["lost", 0]);
   }
   const read = () => page.locator("#money-totals .room").evaluateAll(rooms => rooms.map(room => {
     const from = room.getBoundingClientRect(), card = room.querySelector(".j3-cash-flow");

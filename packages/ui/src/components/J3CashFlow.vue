@@ -152,8 +152,10 @@ function onColKeydown(event: KeyboardEvent, index: number): void {
 
 // In a narrow card the readout's amounts scroll and take the focus, so it stays open while the focus is or goes there.
 function closeInspect(event?: FocusEvent): void {
-  const focus = event ? event.relatedTarget : document.activeElement;
-  if (focus instanceof Node && inspectEl.value?.contains(focus)) return;
+  const inspect = inspectEl.value;
+  // Without a new target the focus may not have moved at all: another window or tab took it, or only the pointer left.
+  const focus = event?.relatedTarget ?? (inspect?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+  if (focus instanceof Node && inspect?.contains(focus)) return;
   activeIdx.value = -1;
 }
 
