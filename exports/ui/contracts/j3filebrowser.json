@@ -33,8 +33,7 @@
       },
       "treeLabel": {
         "type": "string",
-        "required": false,
-        "description": "Accessible name of the folder tree."
+        "required": false
       },
       "footer": {
         "type": "string",

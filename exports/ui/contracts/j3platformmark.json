@@ -13,8 +13,7 @@
     "props": {
       "platform": {
         "type": "string",
-        "required": false,
-        "description": "Look up a name supplied by the app through J3.registerMarks({ name: { svg, color } })."
+        "required": false
       },
       "name": {
         "type": "string",
@@ -58,7 +57,7 @@
       "--v5-type-mono"
     ],
     "purpose": "Identify the source platform while keeping its approved brand colour.",
-    "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with J3.registerMarks. The examples use neutral marks supplied by this site.",
+    "usage": "Pair the mark with a text name when several platforms share one list. Register artwork in the app with registerMarks. The examples use neutral marks supplied by this site.",
     "onPhones": "The mark scales with its surrounding control and keeps the accessible name.",
     "doAndDont": {
       "do": [

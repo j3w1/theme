@@ -57,11 +57,13 @@
     },
     "methods": {},
     "tokens": [
+      "--j3-docs-search-height",
+      "--j3-docs-search-key-padding-x",
       "--v5-size-control-icon-gap",
       "--v5-size-control-padding"
     ],
     "purpose": "Find an app guide by its name or task.",
-    "usage": "Keep the current page open until the reader selects a result.",
+    "usage": "Keep the current page open until the reader selects a result. A page header sets `--j3-docs-search-height`, the height of the trigger (32 px when unset), and `--j3-docs-search-key-padding-x`, the side padding of its key hint (5 px when unset).",
     "onPhones": "The search palette fills the screen with the query above scrollable results.",
     "doAndDont": {
       "do": [

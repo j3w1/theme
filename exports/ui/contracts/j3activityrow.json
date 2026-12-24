@@ -105,14 +105,12 @@
     },
     "events": {
       "select": {
-        "payload": [],
-        "description": "Emits the chosen entry."
+        "payload": []
       },
       "activate": {
         "payload": [
           "event: MouseEvent"
-        ],
-        "description": "Make the full row a single keyboard action. A disabled row cannot activate."
+        ]
       }
     },
     "methods": {},

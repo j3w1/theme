@@ -78,8 +78,7 @@
     },
     "events": {
       "close": {
-        "payload": [],
-        "description": "Fires when the user requests close."
+        "payload": []
       },
       "retry": {
         "payload": [],
