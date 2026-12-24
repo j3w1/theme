@@ -1,0 +1,4 @@
+{
+  "state": "off",
+  "selector": "#states [data-j3-component=\"J3Switch\"][data-j3-state=\"off\"]"
+}

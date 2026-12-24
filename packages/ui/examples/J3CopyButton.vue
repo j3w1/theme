@@ -13,7 +13,7 @@ function fail() {
 </script>
 
 <template>
-  <J3Stack :gap="6">
+  <J3Stack :gap="8">
     <!-- value shows the text in a rail beside the button. -->
     <J3Cluster :gap="8">
       <J3CopyButton value="pnpm add @j3w1/ui" label="Copy install command" :state="state" />

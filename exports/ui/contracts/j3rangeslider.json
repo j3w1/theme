@@ -132,6 +132,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Interactive example",
     "examplesTitle": "Bounded latency window with step snapping",
     "states": [
       "Disabled"

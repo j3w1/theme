@@ -138,6 +138,7 @@
       ],
       "note": null
     },
+    "exampleTitle": "Open view (click ‹ or › to cycle)",
     "examplesTitle": "Thumbnail strip launching full-screen viewer",
     "states": [
       "Fit view (100%)",

@@ -48,6 +48,13 @@ figcaption {
   white-space: nowrap;
 }
 
+@media (max-width: 800px) {
+  figcaption {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
 figure:first-child figcaption {
   margin-top: 4px;
 }

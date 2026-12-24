@@ -7,7 +7,7 @@ export interface J3DocsSearchProps {
   items?: readonly J3CommandPaletteItem[];
   /** Controls the open state of the command palette (supports v-model:open); left unset, the component manages its own state. */
   open?: boolean;
-  /** Accessible name for the trigger button and heading for the command palette dialog (default "Search docs"). */
+  /** Heading of the search dialog and label of its field (default "Search docs"). */
   title?: string;
   /** Controls text selection inside the search control (chrome defaults to off). */
   selectable?: J3Selectable;
