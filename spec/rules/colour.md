@@ -154,8 +154,9 @@ the focus ring) reach ≥ 3:1 against their neighbour surface. Decorative and st
 such as #482b2b and #6a1c1a, row hairlines, title lines) are exempt. A state boundary below 3:1 is a defect.
 Three approved exceptions: the scrollbar's hover and press colour #9e231f, only while the pointer is on it;
 disabled controls at 38 % opacity, a settings row that is off at 48 % and the composer's disabled send button
-at 45 %; and the barcode label's white quiet zone. The measured pairs, and the reason for each decorative
-waiver, are in `exports/contrast.md`.
+at 45 %; and the barcode label's white quiet zone. Inside a settings row that is off, the control keeps its
+own 38 % as well, about 18 % together. The measured pairs, and the reason for each decorative waiver, are in
+`exports/contrast.md`.
 
 **Why:** dark themes fail contrast quietly.
 
