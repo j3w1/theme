@@ -17,6 +17,9 @@ import {
   tableDefaults,
   tableRowId,
   tableRowIndexOffset,
+  tableRowAt,
+  tableRowPage,
+  tableRowTops,
   tableWindowOverscan,
   tableWindowRowHeight,
   type J3DataTableBridge,
@@ -638,7 +641,9 @@ const windowed = computed(() => {
 
 // Before the first measurement, and on the server, the window uses the height and rowHeight props or their defaults.
 const scrollOffset = ref(0);
-const measured = ref({ viewport: 0, header: 0, row: 0, font: "" });
+const measured = ref({ viewport: 0, header: 0, row: 0, layout: "" });
+// The measured rows that are not as tall as the estimate, which stands for every other row.
+const rowHeights = shallowRef<ReadonlyMap<J3TableRowKey, number>>(new Map());
 const maxHeight = computed(() => tableWindowRowHeight(props.height, DATA_TABLE_WINDOW.viewport));
 const rowSize = computed(() => measured.value.row || tableWindowRowHeight(
   props.rowHeight, props.selectRows ? DATA_TABLE_WINDOW.selectableRowHeight : DATA_TABLE_WINDOW.rowHeight,
@@ -650,7 +655,6 @@ const windowStyle = computed(() => windowed.value
   ? {
     "--_j3-table-height": `${maxHeight.value}px`,
     "--_j3-table-header": `${measured.value.header}px`,
-    "--_j3-table-row": measured.value.row ? `${measured.value.row}px` : undefined,
   }
   : undefined);
 
@@ -659,17 +663,19 @@ const pinnedKeys = ref<readonly J3TableRowKey[]>([]);
 const pinnedIndexes = computed(() => pinnedKeys.value
   .map((key) => visibleRowKeys.value.indexOf(key)).filter((index) => index >= 0).sort((a, b) => a - b));
 
+const rowTops = computed(() => {
+  const keys = visibleRowKeys.value;
+  const known = rowHeights.value;
+  return tableRowTops(keys.length, rowSize.value, (i) => known.get(keys[i]!));
+});
+const rowGeometry = () => ({
+  count: visibleRows.value.length, rowHeight: rowSize.value, tops: rowTops.value, offset: scrollOffset.value, viewport: bodyHeight.value,
+});
+
 const rowWindow = computed<J3TableRowWindow | undefined>(() => {
   if (!windowed.value) return undefined;
   const rows = visibleRows.value;
-  const { start, end, topSpacer, bottomSpacer } = computeTableWindow({
-    count: rows.length,
-    rowHeight: rowSize.value,
-    overscan: tableWindowOverscan(props.overscan),
-    offset: scrollOffset.value,
-    // J3Table needs six rows in the DOM to draw stripes instead of dividers.
-    viewport: Math.max(bodyHeight.value, DATA_TABLE_WINDOW.zebraFrom * rowSize.value),
-  });
+  const { start, end, topSpacer, bottomSpacer } = computeTableWindow({ ...rowGeometry(), overscan: tableWindowOverscan(props.overscan) });
   const pin = (index: number) => ({ row: rows[index]!, index, pinned: true });
   return {
     rows: [
@@ -697,34 +703,64 @@ provide(TABLE_DATATABLE_CONTEXT_KEY, tableBridge);
 
 const scrollView = () => ownTable()?.closest<HTMLElement>(".j3-scroll-area-viewport");
 
+// The keys of the rows in the DOM. A sort or filter changes visibleRows before the DOM follows.
+let renderedKeys: readonly J3TableRowKey[] = [];
+// Where the view stands while a correction of its position waits to be written.
+let correctedFrom: number | undefined;
+
 function measure(): void {
   const view = scrollView();
   if (!windowed.value || !view) return;
-  scrollOffset.value = view.scrollTop;
+  // Rows lower than expected shorten the content, and the browser then moves the view up to the new end by itself.
+  const cutFrom = (top: number) => view.scrollTop < top && view.scrollTop >= view.scrollHeight - view.clientHeight - 1;
+  const from = view.scrollTop;
+  // The corrected window is measured again before the correction is written: only another scroll replaces it.
+  const expected = correctedFrom ?? scrollOffset.value;
+  const moved = from !== expected && !cutFrom(expected);
+  if (moved) scrollOffset.value = from;
+  if (correctedFrom !== undefined) correctedFrom = moved ? undefined : from;
   const table = ownTable()!;
   // The computed height is in the table's own pixels: a rect also has the zoom or scale of every parent in it.
   const height = (el?: Element | null) =>
     el ? Number.parseFloat(getComputedStyle(el).height) || el.getBoundingClientRect().height : 0;
-  const rowsHeight = () => Math.max(0, ...Array.from(
-    table.querySelectorAll(".j3-data-table-row:not(.j3-data-table-row--pinned)"), height,
-  ));
+  const seen = Array.from(
+    table.querySelectorAll<HTMLElement>(".j3-data-table-row:not(.j3-data-table-row--pinned)"),
+    (el) => [renderedKeys[Number(el.dataset.rowIndex)]!, height(el)] as const,
+  ).filter(([, tall]) => tall);
   const now = measured.value;
-  const font = getComputedStyle(table).fontSize;
-  let row = rowsHeight();
-  if (font === now.font) {
-    // Every row is as tall as the tallest one seen (a money cell is taller than an empty one), so the height never flips.
-    // Differences below a twentieth of a pixel are rounding.
-    row = row - now.row > 0.05 ? row : now.row;
-  } else if (now.row) {
-    // The text size changed: read the rows without the height that was enforced for the old size.
-    const host = table.closest<HTMLElement>(".j3-data-table-window")!;
-    host.style.removeProperty("--_j3-table-row");
-    row = rowsHeight();
-    host.style.setProperty("--_j3-table-row", `${now.row}px`);
-  }
-  const next = { viewport: view.clientHeight, header: height(table.tHead), row, font };
-  if (next.viewport !== now.viewport || next.header !== now.header || next.row !== now.row || font !== now.font) measured.value = next;
+  // Another text size or width makes every known height wrong; the rows of this window then give the usual height again.
+  const layout = `${getComputedStyle(table).fontSize} ${view.clientWidth}`;
+  const fresh = seen.length > 0 && layout !== now.layout;
+  const row = fresh ? seen.map(([, tall]) => tall).sort((a, b) => a - b)[seen.length >> 1]! : now.row;
+  const next = { viewport: view.clientHeight, header: height(table.tHead), row, layout: fresh ? layout : now.layout };
+  const known = fresh ? new Map<J3TableRowKey, number>() : rowHeights.value;
+  // Differences below a twentieth of a pixel are rounding.
+  const other = seen.filter(([key, tall]) => Math.abs(tall - (known.get(key) ?? row)) > 0.05);
+  const top = scrollOffset.value;
+  const before = rowTops.value;
+  const end = before.at(-1)! - bodyHeight.value;
+  if (fresh || next.viewport !== now.viewport || next.header !== now.header) measured.value = next;
+  if (!fresh && !other.length) return;
+  rowHeights.value = new Map([...known, ...other]);
+  // Rows above the view that turn out taller or lower must not move what is in view, and the end stays the end.
+  const at = tableRowAt(before, top);
+  scrollOffset.value = Math.max(0, end > 0 && top >= end - 1
+    ? rowTops.value.at(-1)! - bodyHeight.value
+    : top + rowTops.value[at]! - before[at]!);
+  // Scroll once the spacers have their new height, still before the browser paints. A scroll or focus made since then wins.
+  correctedFrom = from;
+  void nextTick(() => {
+    const start = correctedFrom;
+    correctedFrom = undefined;
+    if (start !== undefined && (view.scrollTop === start || cutFrom(start))) setScrollTop(scrollOffset.value);
+  });
 }
+
+// Newly rendered rows are measured before they are painted.
+watch(rowWindow, () => {
+  renderedKeys = visibleRowKeys.value;
+  measure();
+}, { flush: "post" });
 
 function onScroll(event: Event): void {
   if (windowed.value && event.target === scrollView()) scrollOffset.value = (event.target as HTMLElement).scrollTop;
@@ -737,21 +773,19 @@ function setScrollTop(top: number): void {
   scrollOffset.value = view.scrollTop;
 }
 
-function scrollToIndex(index: number, align: J3VirtualListAlign = "start"): void {
+function scrollToIndex(index: number, align: J3VirtualListAlign = "start", tries = 10): void {
   if (!windowed.value) {
     const at = Math.min(visibleRows.value.length - 1, Math.max(0, Math.trunc(index) || 0));
     ownTable()?.tBodies[0]?.children[at]?.scrollIntoView({ block: align });
     return;
   }
-  const size = rowSize.value;
+  const known = rowHeights.value;
   measure();
-  setScrollTop(tableRowIndexOffset(index, align, {
-    count: visibleRows.value.length, rowHeight: rowSize.value, offset: scrollOffset.value, viewport: bodyHeight.value,
-  }));
-  // Rows that only now render can be taller than any before. Go again once the spacers have the new height.
+  setScrollTop(tableRowIndexOffset(index, align, rowGeometry()));
+  // Rows that only now render can have another height than expected. Go again once the spacers have the new height.
   void nextTick(() => {
     measure();
-    if (rowSize.value !== size) void nextTick(() => scrollToIndex(index, align));
+    if (tries && rowHeights.value !== known) void nextTick(() => scrollToIndex(index, align, tries - 1));
   });
 }
 
@@ -821,9 +855,9 @@ function onKeydown(event: KeyboardEvent): void {
   if (index < 0 || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key === " " || event.key === "Enter") return scrollToIndex(index, "nearest");
   const last = visibleRows.value.length - 1;
-  const page = Math.max(1, Math.floor(bodyHeight.value / rowSize.value));
   const moves: Record<string, number> = {
-    ArrowDown: index + 1, ArrowUp: index - 1, PageDown: index + page, PageUp: index - page, Home: 0, End: last,
+    ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: last,
+    PageDown: tableRowPage(index, bodyHeight.value, rowGeometry()), PageUp: tableRowPage(index, -bodyHeight.value, rowGeometry()),
   };
   const wanted = moves[event.key];
   if (wanted === undefined) return;
@@ -847,6 +881,9 @@ let editingObserver: MutationObserver | undefined;
 function observeWindow(): void {
   resizeObserver?.disconnect();
   if (!windowed.value) return;
+  renderedKeys = visibleRowKeys.value;
+  // Scrolling is not followed while the table is not windowed, or before it hydrates.
+  scrollOffset.value = scrollView()?.scrollTop ?? 0;
   measure();
   if (typeof ResizeObserver !== "function") return;
   resizeObserver = new ResizeObserver(measure);
