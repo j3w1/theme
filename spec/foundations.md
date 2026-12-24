@@ -85,6 +85,8 @@ one device pixel; other fractional ratios fall back to the nearest lower step.
 
 Every interactive component declares which of these apply and demonstrates every applicable one, including the combinations. Precedence when several apply: disabled > loading > invalid > selected > pressed > hover; focus-visible is always drawn on top and never suppressed by another state.
 
+This table describes the 4.x tokens. For 5.0, the rules in `spec/rules/` apply where they differ. It is removed with the 4.x tokens.
+
 | State | Visual | Non-colour channel |
 | --- | --- | --- |
 | default | rest tokens | — |
@@ -109,11 +111,11 @@ Every interactive component declares which of these apply and demonstrates every
 
 Rules that apply everywhere:
 
-1. **Selection is a fill; focus is a ring.** Neither borrows the other's form. The ring must reach 3:1 on whatever it sits over: `#e53935` falls below it on `action.primary.bg` and `status.danger.fill`, so the ring recolours on those fills; it meets it on `interaction.selection.bg` (D-027), so a selected row keeps the ordinary control ring.
-2. **Focus ring (D-006; component mapping clarification D-015).** Controls and rows: `outline: 1px dashed {color.interaction.focus.ring}; outline-offset: -2px`. Focusable containers (panes, windows, dialogs, cards): `outline: 2px solid {color.interaction.focus.ring-container}; outline-offset: -3px`. On filled surfaces use the component's explicit ring mapping: primary buttons and checked controls use `focus.ring-contrast` (the control ring in `interaction.focus.ring-container`, D-040) where declared; destructive buttons use their declared on-fill text role. The selection fill is the exception and takes the ordinary ring, on the measurement in rule 1. Keep the control or container geometry independently of the colour mapping. `:focus:not(:focus-visible)` draws nothing. Forced-colors mode uses `Highlight`. A host focus indicator is never removed without this replacement. For 5.0, D-050 replaces this ring with a 1px solid keyboard-only ring (text fields use border-only focus with no layout shift), inside the `j3.tokens`, `j3.base` and `j3.components` cascade layers with `.j3-` prefixed classes; the shipped CSS does not implement it yet.
+1. **Selection is a fill; focus is a ring.** Neither borrows the other's form. The ring must reach 3:1 on whatever it sits over. Outside a control it sits on the surface around it. `#e53935` also passes on the `select` and `selection` fills, so a selected row keeps the ordinary ring. It falls below 3:1 on the primary and danger fills: a ring drawn on one of those uses `color.v5.heading`.
+2. **Focus ring (D-050).** One 1px solid `color.v5.focus` outline that follows the control's corners, on keyboard focus only and never clipped, usually 2px outside; inside the control (-2px in app themes) where an outside ring would be clipped. Fields turn their own 1px border red instead, however focus arrives. The full rule is `focus.ring` in `spec/rules/lines-density-focus.md`. `:focus:not(:focus-visible)` draws nothing, except on fields. Forced-colors mode uses `Highlight`. A host focus indicator is never removed without this replacement.
 3. **Never colour-only.** Every state and every status carries a second channel: a glyph (`✕ ! ✓ i ·`), a border width, an underline pattern, or an ARIA state. Charts carry pattern fills.
 4. **Hover changes fills and borders, never text colour alone**, and only on hover-capable pointers.
-5. **Disabled never uses opacity.** Opacity leaks the background and breaks contrast accounting.
+5. **Disabled.** Disabled controls in the kit are the whole control at 38 % opacity, exempt from the contrast floor. App themes use the hint colour `color.v5.hint` at full opacity instead, with a `color.v5.disabled-border` frame and no fill.
 6. **Contrast floor.** Text ≥ 4.5:1 and control boundaries, rings and meaningful graphics ≥ 3:1 against the actual background of the state, measured after compositing translucent colours.
 7. **Motion.** Durations are 80 / 120 / 150 ms at most, on opacity, transform and background only; under `prefers-reduced-motion: reduce` every duration is 0.01 ms, nothing slides or shimmers, and no behaviour waits on `transitionend`.
 <!-- @compact:end -->
