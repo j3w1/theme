@@ -1237,7 +1237,7 @@ for (const touchscreen of [false, true]) {
     test("An open panel is drawn in place in the docs' specimen mode", verification({
       component: "j3popover", category: "rendering",
       states: ["open-trigger", "closed-trigger"], variants: [touchscreen ? "phone-412" : "desktop-1280"],
-      note: "Chromium: J3Popover, J3Menu, J3Select, J3Multiselect, J3DatePicker and J3TimePicker inside j3-specimen, from the server HTML and after hydration. Each panel is in the page flow directly under its trigger, inside its box; J3DatePicker's field keeps its row and value, with the calendar as wide as the field; framed triggers share the panel's border colour; the chosen option of a long list is in view; there is no sheet filter on touch; nothing is in the top layer, focus stays where it was, and a popover that is not open stays closed.",
+      note: "Chromium: J3Popover, J3Menu, J3Select, J3Multiselect, J3DatePicker and J3TimePicker inside j3-specimen, from the server HTML and after hydration. Each panel is in the page flow directly under its trigger, inside its box; J3DatePicker's field keeps its row and value, with the calendar as wide as the field, and beside a time its open list is under its own trigger, clear of the label and the calendar; framed triggers share the panel's border colour; the chosen option of a long list is in view; there is no sheet filter on touch; nothing is in the top layer, focus stays where it was, and a popover that is not open stays closed.",
     }), async ({ page }) => {
       const problems = [];
       page.on("pageerror", error => problems.push(error.message));
@@ -1263,7 +1263,7 @@ for (const touchscreen of [false, true]) {
       }));
       const expected = {
         top: 0, focus: "before", closed: 0,
-        boxes: ["in-popover", "in-menu", "in-select", "in-multiselect", "in-date", "in-time"]
+        boxes: ["in-popover", "in-menu", "in-select", "in-multiselect", "in-date", "in-window", "in-time"]
           .map(id => ({ id, position: "relative", drawn: true, under: true, inside: true })),
       };
       expect(await measure()).toEqual(expected);
@@ -1290,11 +1290,23 @@ for (const touchscreen of [false, true]) {
           calendarLeft: Math.abs(calendar.left - field.left) <= 1, value: input.width > 100 && input.bottom <= calendar.top,
           selected: inView("#in-select", '#in-select [role="option"][aria-selected="true"]'),
           time: inView("#in-time", '#in-time [role="option"][aria-selected="true"]'),
+          window: (() => {
+            const time = "#in-window .j3-date-picker > .j3-time-picker";
+            const label = rect(`${time} > .j3-time-picker-label`);
+            const trigger = rect(`${time} .j3-popover-trigger > *`);
+            const list = rect(`${time} .j3-popover-panel`);
+            const days = rect("#in-window .j3-text-field .j3-popover-panel");
+            return {
+              label: label.bottom <= trigger.top + 1, list: Math.abs(list.top - trigger.bottom) <= 1.5,
+              clear: list.left >= days.right || label.top >= days.bottom,
+              inside: list.bottom <= rect("#in-window").bottom + 0.5,
+            };
+          })(),
           joined: ["#in-popover", "#in-menu"].map(joined),
           filters: document.querySelectorAll(":is(#in-menu, #in-select, #in-multiselect) .j3-popover-panel input:not([type=checkbox])").length,
         };
       });
-      expect(details).toEqual({ fieldRow: 33, calendarWidth: true, calendarLeft: true, value: true, selected: true, time: true, joined: [true, true], filters: 0 });
+      expect(details).toEqual({ fieldRow: 33, calendarWidth: true, calendarLeft: true, value: true, selected: true, time: true, window: { label: true, list: true, clear: true, inside: true }, joined: [true, true], filters: 0 });
       expect(problems).toEqual([]);
     });
   });
