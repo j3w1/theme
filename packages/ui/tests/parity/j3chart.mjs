@@ -61,9 +61,11 @@ export default {
     donut: {
       inventory: "Donut with its legend, chart 6 of #examples (A450)",
       drive: "rest",
-      v138: "#examples .chart-cell .j3-chart.donut",
-      kit: `${kit} .j3-chart--donut`,
+      v138: "#examples .chart-cell .j3-plot:has(.j3-chart.donut)",
+      kit,
       parts: {
+        title: ":is(.plot-top, .j3-plot-top) > strong",
+        chart: ".j3-chart",
         ring: "svg.j3-point",
         legend: ".j3-donut-key",
         firstEntry: ".j3-donut-key > button:first-child",

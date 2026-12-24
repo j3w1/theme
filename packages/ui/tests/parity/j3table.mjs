@@ -37,6 +37,11 @@ const rows = [
   { id: "R21", city: "Chiclayo", boxes: 21, state: "ok" },
 ];
 
+const A456_ROW_RULING = "Analyst A456 (1) (permanent): a disabled table row stays dimmed as a whole; only that row's title and amount differ, all boxes are equal.";
+const A456_ROW_CAUSE = "A456: v1.38's table dims only the amount of a disabled row; ours dims the whole row once, as v1.38's list rows do (html:999, 1817).";
+const A456_TEXT_RULING = "Analyst A456 (2) (A368, A82; permanent): the wrapper takes the docs text's size and line height in v1.38; no box and no pixel moves.";
+const A456_TEXT_CAUSE = "A368/A82: v1.38's docs text style reaches the table's wrapper (docs page context, not component).";
+
 export default {
   id: "j3table",
   route: "/components/j3table/",
@@ -181,5 +186,13 @@ export default {
         "w1440-dpr1-s2": { v138Size: "768x425", kitSize: "768x425", v138Sha256: "92cacf72315add9e8858f211b495f5b77efcf686d5554411faab5cb42253aee5", kitSha256: "2d9fcfb1a17f374afdf9978ca9bd991230fb632fd1dec05febec1eee376cef8b", changed: 18 }, // maxChannelDelta: 17
       },
     },
+    { id: "a456-money-disabled-opacity", ruling: A456_ROW_RULING, cause: A456_ROW_CAUSE, removalTrigger: PERMANENT, state: "money", part: "disabledAmount", property: "opacity", v138: "0.38", kit: "1" },
+    ...[
+      [0.8, "10.4px", "9.2px", "16.64px", "13.8px"], [1, "13px", "11.5px", "20.8px", "17.25px"], [1.15, "14.95px", "13.225px", "23.92px", "19.8375px"],
+      [1.3, "16.9px", "14.95px", "27.04px", "22.425px"], [2, "26px", "23px", "41.6px", "34.5px"],
+    ].flatMap(([scale, v138Size, kitSize, v138Leading, kitLeading]) => [["font-size", v138Size, kitSize], ["line-height", v138Leading, kitLeading]].map(([property, v138Value, kitValue]) => ({
+      id: `a456-money-root-${property}-s${String(scale).replace(".", "-")}`,
+      ruling: A456_TEXT_RULING, cause: A456_TEXT_CAUSE, removalTrigger: PERMANENT, state: "money", scale, part: "root", property, v138: v138Value, kit: kitValue,
+    }))),
   ],
 };
