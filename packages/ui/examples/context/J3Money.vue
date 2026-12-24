@@ -150,6 +150,7 @@ const source = movements
 
 .size {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   gap: var(--v5-size-space-16);
   align-items: baseline;

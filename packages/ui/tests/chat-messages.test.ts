@@ -227,7 +227,7 @@ describe("J3MessageBubble", () => {
     const cells = withListener.findAll("button.j3-message-bubble-media-cell");
     expect(cells).toHaveLength(4);
     expect(cells[3].get(".j3-message-bubble-media-more").text()).toBe("+2");
-    expect(cells[3].attributes("aria-label")).toBe("Open photo 4 of 6 (+2 more)");
+    expect(cells[3].attributes("aria-label")).toBe("Open photo 4 of 6, +2 more");
     await cells[0].trigger("click");
     expect(withListener.emitted("zoom")?.[0]).toEqual(["/a.png"]);
     expect(withListener.find(".j3-message-bubble-lightbox").exists()).toBe(false);

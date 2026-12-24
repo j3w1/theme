@@ -8,9 +8,6 @@ These approved rules stay as written. The code is not there yet. Every row is cl
 
 | Rule | What the code lacks today | Issue |
 | --- | --- | --- |
-| overlay.hovercard | component cards with copy fields | #381, #682 |
-| type.reading | the page rhythm around H2, H3 and H4 | #375, #381 |
-| type.sizes | a lead paragraph in the lead style | #381 |
 | pattern.dashboards | the three dashboards | #382 |
 | finance.kit | the Finance patterns page | #382 |
 | code.block | the style tab of docs examples; script and template tabs are there | #381 |
