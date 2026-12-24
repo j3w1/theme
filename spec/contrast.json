@@ -459,6 +459,11 @@
       "bg": "color.v5.canvas"
     },
     {
+      "label": "v5 lit key legend on lit key face (D-090)",
+      "fg": "color.v5.ember",
+      "bg": "color.v5.cap"
+    },
+    {
       "label": "v5 skeleton on canvas (decorative; D-057)",
       "fg": "color.v5.skeleton",
       "bg": "color.v5.canvas",

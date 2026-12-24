@@ -2934,12 +2934,12 @@
           "alpha": 1,
           "hex": "#050303"
         },
-        "$description": "Theme 5.0 colour role cap: the face of the opt-in lit keycap in J3Kbd, exact v1.38 value #050303 (role D-048; value proposed in D-090).",
+        "$description": "Theme 5.0 colour role cap: the face of the opt-in lit keycap in J3Kbd, exact v1.38 value #050303 (D-090).",
         "$extensions": {
           "io.github.j3w1.theme": {
             "status": "approved",
             "approval": {
-              "decision": "D-048"
+              "decision": "D-090"
             }
           }
         }

@@ -96,7 +96,7 @@ ordered by topic.
 | D-037 | Display and title type sizes | accepted | 2026-10-14 | owner (G2 authority review) |
 | D-038 | Compact is the default density | accepted | 2026-10-14 | owner (explicit instruction at the G1 design review) |
 | D-087 | One density: compact; `data-density="comfortable"` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, plan rule 7, Analyst A266) |
-| D-090 | The lit keycap takes v1.38's whole look; `color.v5.key-lit-edge` is removed | proposed | 2026-12-24 | — |
+| D-090 | The lit keycap takes v1.38's whole look; `color.v5.key-lit-edge` is removed | accepted | 2026-12-24 | owner (j3w1, decision 236 v1.38 final look, Analyst A308) |
 | D-049 | Theme 5.0 typography, Hack Nerd Font, Inter, sizing, and motion tokens | accepted | 2026-12-17 | owner (j3w1, 5.0 production plan decisions 236 and 237) |
 | D-056 | Theme 5.0 text sizes in rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
 | D-061 | v5 text sizes keep v1.38's computed rem | accepted | 2026-12-19 | owner (j3w1, decision 236 v1.38 final look) |
@@ -1286,9 +1286,7 @@ Rejected: substituting the nearest existing ramp steps, which would not be
 the v1.38 look, and a lighter lit edge that meets `3:1`, which would change a
 v1.38 colour.
 
-**Amended by D-090 (proposed).** `color.v5.key-lit-edge` and its contrast pair are removed.
-
-**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look).
+**Status.** accepted · 2026-12-19 · owner (j3w1, decision 236 v1.38 final look). D-090 replaces the `color.v5.key-lit-edge` half: that role and its contrast pair are removed.
 
 ## D-054 Theme 5.0 anchored popups supersede D-042
 
@@ -1606,7 +1604,7 @@ Source: `design/docs-site-v1.38.html:577` (`.j3-terminal-line`). Census v14 row
 
 ## D-071 color.v5.latest-count
 
-**Decision.** `color.v5.latest-count` = `#9e1d1a`: the unread count badge on J3MessageList's jump-to-latest button, with heading `#f4eeee` text (6.92:1, passes). Source: `design/docs-site-v1.38.html:1787`. Census row 105 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
+**Decision.** `color.v5.latest-count` = `#9e1d1a`: the fill of a count pill, on J3MessageList's jump-to-latest button and on a flat J3SidebarNav row (A308, A311), with heading `#f4eeee` text (6.92:1, passes). Source: `design/docs-site-v1.38.html:1787` and `:1939`. Census row 105 (`VALUE-CENSUS-v18.md`, sha256 `2a3e788576e48b762ae8cfe6e011a58f3085d9ea6d53865c55e77cadd2d58767`).
 
 **Status.** accepted · 2026-12-20 · owner (j3w1, decision 236 v1.38 final look, Analyst A43).
 
@@ -1717,11 +1715,11 @@ The list names each capture (component, state, profile), its SVG child elements,
 
 **Decision.** `J3Kbd` with `variant="lit"` draws v1.38's lit key whole (`design/docs-site-v1.38.html:798`), not only its text sizes. Two colour roles change:
 
-- `color.v5.cap` becomes `#050303`, the lit key's face. It was ramp step wine-50. The lit key is its only user.
+- `color.v5.cap` becomes `#050303`, the lit key's face. It was ramp step wine-50. The lit key is its only user. Its `color.v5.ember` legend measures 6.96:1 on it, which meets the `4.5:1` text floor.
 - `color.v5.key-lit-edge` (`#801f1a`, D-053) is removed with its contrast pair and waiver. The 2 px bottom edge is `color.v5.canvas`, so the role has no user left.
 
 `color.v5.key-legend-pressed` and the rest of D-053 stay.
 
 **Why.** j3w1 approved v1.38 as the final look (decision 236). Analyst A308 compared the gallery page with v1.38 and found that the rule at html:798 applies to the lit key and comes later than the rule D-053 was taken from. Rejected: keeping the old edge, which is not v1.38's look, and keeping the role without a user.
 
-**Status.** proposed · 2026-12-24 · Analyst A308 (amends A9 and D-053).
+**Status.** accepted · 2026-12-24 · owner (j3w1, decision 236 v1.38 final look, Analyst A308).
