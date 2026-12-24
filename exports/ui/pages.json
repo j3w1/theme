@@ -10874,10 +10874,10 @@
           "title": "Vue components in 5.0",
           "paragraphs": [],
           "bullets": [
-            "153 Vue 3.5 components, including J3Button and J3DatePicker.",
+            "Vue 3.5 components, including J3Button, J3DatePicker and 151 more.",
             "J3AppBar J3Status J3Stat J3StackBar J3RangeSlider J3MessageList J3Money J3Thumbnail",
             "Controls keep their 24 px height with 11.5 px labels.",
-            "Search by task or name across every component and guide. Explore related states in the Live specimens."
+            "Search by task or name across every component and guide. Explore related states in the gallery."
           ]
         },
         {

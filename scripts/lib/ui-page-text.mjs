@@ -173,8 +173,9 @@ export function validatePageText(raw) {
 }
 
 export async function loadPageText(file = PAGE_TEXT_PATH) {
-  // {n} stands for the number of components that ship.
-  return validatePageText(JSON.parse(JSON.stringify(await readJson(file)).replaceAll("{n}", String(navigation.length))));
+  // {n} stands for the number of components that ship, {n-2} for the rest of them after two that a sentence names.
+  const text = JSON.stringify(await readJson(file)).replaceAll("{n}", String(navigation.length));
+  return validatePageText(JSON.parse(text.replaceAll("{n-2}", String(navigation.length - 2))));
 }
 
 export function getComponentPageText(pageText, id) {

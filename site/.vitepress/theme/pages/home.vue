@@ -15,7 +15,7 @@ const [overview, news, start, tryout] = ["overview", "whats-new", "start-here", 
 const command = overview.paragraphs[1].replaceAll("`", "");
 
 // A component name leads to its page, and the galleries to the first one.
-const LINKS = /(J3[A-Z]\w+|Live specimens)/;
+const LINKS = /(J3[A-Z]\w+|gallery)/;
 const target = (name: string) => withBase(name.startsWith("J3") ? `/components/${name.toLowerCase()}/` : "/gallery-shell/");
 
 const open = ref(false);
@@ -28,7 +28,7 @@ const workers = ref(4);
     <section :id="overview.id" class="docs-home-head" tabindex="-1" :aria-label="overview.title">
       <p>{{ overview.paragraphs[0] }}</p>
       <div class="docs-home-actions">
-        <a class="is-primary" :href="withBase('/install/')">Install</a><a :href="withBase('/components/')">Browse components</a>
+        <a class="is-primary" :href="withBase('/install/')">Install</a><a class="is-secondary" :href="withBase('/components/')">Browse components</a>
       </div>
       <J3Code lang="sh" label="Shell · install" :text="command" />
     </section>
@@ -38,7 +38,7 @@ const workers = ref(4);
       <ul class="docs-home-news">
         <li v-for="bullet in news.bullets" :key="bullet">
           <template v-for="(part, index) in bullet.split(LINKS)" :key="index">
-            <a v-if="index % 2" :href="target(part)">{{ part }}</a><template v-else>{{ part }}</template>
+            <a v-if="index % 2" :href="target(part)">{{ part }}</a><wbr v-else-if="part === ' '" /><template v-else>{{ part }}</template>
           </template>
         </li>
       </ul>
@@ -93,16 +93,14 @@ const workers = ref(4);
   align-items: center;
   height: 24px;
   padding: 0 var(--v5-size-space-8);
-  border: 1px solid var(--color-v5-control);
+  border: 1px solid var(--color-v5-edge);
   color: var(--color-v5-bright);
-  font-size: var(--v5-type-font-ui);
   text-decoration: none;
 }
 
 .docs-home-actions > a.is-primary {
   border-color: var(--color-v5-active);
   background: var(--color-v5-primary);
-  color: var(--color-v5-heading);
   font-weight: 700;
 }
 
@@ -119,10 +117,24 @@ const workers = ref(4);
   display: grid;
   gap: var(--v5-size-space-6);
   margin: 0;
+  padding-inline-start: 18px;
 }
 
 .docs-home-news a {
+  display: inline-block;
+  margin-right: var(--v5-size-space-6);
+  padding-block: 0;
   white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .docs-home-news a {
+    margin-right: 0;
+  }
+
+  .docs-home-news wbr + a {
+    margin-inline-start: 0.5em;
+  }
 }
 
 .docs-home-starts {

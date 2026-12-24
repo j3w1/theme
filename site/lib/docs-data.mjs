@@ -544,6 +544,8 @@ export function versionDate(changelog, version) {
 
 /** The sections an outline lists. The Components overview starts with its groups and says how many each holds, as v1.38. */
 function outlineSections(route, detailed) {
+  // Home's first section has no heading, so v1.38 leaves it out.
+  if (route.id === "home") return route.sections.filter(({ id }) => id !== "overview");
   if (route.id !== "components") return route.sections;
   const counts = new Map();
   for (const { group } of detailed.componentEntries) counts.set(group, (counts.get(group) ?? 0) + 1);
