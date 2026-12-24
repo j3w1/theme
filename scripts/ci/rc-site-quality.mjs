@@ -568,18 +568,69 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
           return hasFloatingAncestor(el) && paints(el);
         });
         if (floaters.length) exercised.add("overlay-collision");
+        // A reported pair counts only when it stays after a scroll (A486): text whose own scroller does not hold the control
+        // is measured at that scroller's end, any other pair with the control in the middle of the window.
+        const over = (f, el, rects) => {
+          const box = cut(f, f.getBoundingClientRect());
+          for (const r of rects) {
+            const ov = intersect(box, cut(el, r));
+            if (ov && ov.w >= 2 && ov.h >= 2) return { ov, box, words: r };
+          }
+          return null;
+        };
+        const wordsOf = (node) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+        };
+        const scrollerOf = (el) => {
+          for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+            if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1) return box;
+          }
+          return null;
+        };
+        const afterScroll = (el, scroll, measure) => {
+          const kept = [];
+          for (let box = el; box; box = box.parentElement) kept.push([box, box.scrollLeft, box.scrollTop]);
+          scroll();
+          const out = measure();
+          for (const [box, left, top] of kept) box.scrollTo({ left, top, behavior: "instant" });
+          return out;
+        };
+        const edges = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round);
         for (const f of floaters) {
           const fr = cut(f, f.getBoundingClientRect());
+          const clearAtEnd = new Set();
           for (const run of textRuns) {
             if (f.contains(run.el) || run.el.contains(f)) continue;
             // A counter placed on the button it counts for: both sit in one small floating box.
             const badge = run.el.parentElement === f.parentElement && /absolute/.test(getComputedStyle(run.el).position) ? f.parentElement : null;
             if (badge && /absolute|fixed|sticky/.test(getComputedStyle(badge).position)) continue;
             const ov = intersect(fr, cut(run.el, run.rect));
-            if (ov && ov.w >= 2 && ov.h >= 2) {
-              collisions.push({ floater: String(f.getAttribute("class") || f.tagName.toLowerCase()).slice(0, 50), text: run.node.textContent.trim().slice(0, 24), w: Number(ov.w.toFixed(1)), h: Number(ov.h.toFixed(1)) });
-              break;
+            if (!ov || ov.w < 2 || ov.h < 2) continue;
+            const list = scrollerOf(run.el);
+            let still;
+            if (list && !list.contains(f)) {
+              if (clearAtEnd.has(list)) continue;
+              // Not only this text: nothing in the list may stay under the control at its end.
+              const inList = textRuns.filter((t) => list.contains(t.el) && !f.contains(t.el) && !t.el.contains(f));
+              still = afterScroll(run.el, () => list.scrollTo({ top: list.scrollHeight, behavior: "instant" }), () => {
+                for (const t of inList) {
+                  const hit = over(f, t.el, wordsOf(t.node));
+                  if (hit) return { ...hit, text: t.node.textContent };
+                }
+                return null;
+              });
+              if (!still) clearAtEnd.add(list);
+            } else {
+              still = afterScroll(f, () => f.scrollIntoView({ block: "center", behavior: "instant" }), () => {
+                const hit = over(f, run.el, wordsOf(run.node));
+                return hit && { ...hit, text: run.node.textContent };
+              });
             }
+            if (!still) continue;
+            collisions.push({ floater: String(f.getAttribute("class") || f.tagName.toLowerCase()).slice(0, 50), text: still.text.trim().slice(0, 24), w: Number(still.ov.w.toFixed(1)), h: Number(still.ov.h.toFixed(1)), control: edges(still.box), words: edges(still.words) });
+            break;
           }
         }
         metrics.overlayCollisionCount = collisions.length;
@@ -908,8 +959,28 @@ export async function runInteractionProbes(page, route, applicableChecks, { rema
           }
           if (!clipped && r.right > gr.left + 0.5 && r.left < gr.right) reserve.push(ctrl.tagName.toLowerCase());
         }
+        // The gutter's end inside a rounded frame: the frame clips it, nothing covers it (A486).
+        const cornerCuts = (x, y) => {
+          for (let box = g.parentElement; box && box !== document.body; box = box.parentElement) {
+            const s = getComputedStyle(box);
+            if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+            const b = box.getBoundingClientRect();
+            for (const [v, h] of [["Top", "Left"], ["Top", "Right"], ["Bottom", "Left"], ["Bottom", "Right"]]) {
+              const [rh, rv = rh] = s[`border${v}${h}Radius`].split(" ");
+              const size = (value, whole, border) => (value.endsWith("%") ? (parseFloat(value) / 100) * whole : parseFloat(value)) - parseFloat(border);
+              const rx = size(rh, b.width, s[`border${h}Width`]);
+              const ry = size(rv, b.height, s[`border${v}Width`]);
+              if (!(rx > 0 && ry > 0)) continue;
+              const dx = h === "Left" ? b.left + parseFloat(s.borderLeftWidth) + rx - x : x - (b.right - parseFloat(s.borderRightWidth) - rx);
+              const dy = v === "Top" ? b.top + parseFloat(s.borderTopWidth) + ry - y : y - (b.bottom - parseFloat(s.borderBottomWidth) - ry);
+              if (dx > 0 && dy > 0 && (dx / rx) ** 2 + (dy / ry) ** 2 > 1) return true;
+            }
+          }
+          return false;
+        };
         for (let y = top + 2; y < bottom - 1; y += 4) {
           for (const x of [gr.left + 0.5, gr.left + gr.width / 2, gr.right - 1]) {
+            if (cornerCuts(x, y)) continue;
             const hit = document.elementFromPoint(x, y);
             if (hit && !g.contains(hit)) cover.push(`${hit.tagName.toLowerCase()} at ${Math.round(x)},${Math.round(y)}`);
           }
@@ -1016,8 +1087,17 @@ export async function runWholePageProbes(page, route, applicableChecks, { remain
     const { default: AxeBuilder } = await import("@axe-core/playwright");
     const result = await withDeadline(new AxeBuilder({ page }).withTags(AXE_TAGS).analyze(), remaining(), `axe(${route.id})`);
     if (result.passes.length + result.violations.length > 0) exercised.add("axe");
-    metrics.axeViolations = result.violations.length;
-    for (const v of result.violations) {
+    // Two controls keep a name that differs from what they draw (A485): Aa and ab are symbols, and a chat row's name says
+    // its parts in words.
+    const names = result.violations.find((v) => v.id === "label-content-name-mismatch");
+    if (names) {
+      const kept = await page.evaluate((targets) => targets.map((t) => !(t.length === 1 && typeof t[0] === "string" &&
+        document.querySelector(t[0])?.matches(".j3-editor-search-mode, .j3-chat-row-hit"))), names.nodes.map((n) => n.target));
+      names.nodes = names.nodes.filter((_, i) => kept[i]);
+    }
+    const violations = result.violations.filter((v) => v.nodes.length);
+    metrics.axeViolations = violations.length;
+    for (const v of violations) {
       fault("axe", `${v.id} on ${v.nodes.length} elements: ${v.help}; first ${JSON.stringify(v.nodes.slice(0, 3).map((n) => n.target.join(" ")))}`);
     }
   }

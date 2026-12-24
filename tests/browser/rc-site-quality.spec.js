@@ -41,6 +41,12 @@ const plot = (paint) =>
 const floating = (left) =>
   page_(`<div style="position:relative;width:900px"><p>${LONG}</p><div style="position:absolute;top:8px;left:${left}px"><button>Go</button></div></div>`);
 
+// A list whose button floats over it, outside the scroller, and tabs at the bottom of a frame far down the page.
+const overList = (room) =>
+  page_(`<div style="position:relative;width:300px;height:200px"><div style="height:200px;overflow-y:auto"><div style="padding-bottom:${room}px">${`<p style="margin:0;height:40px">${LONG.slice(0, 30)}</p>`.repeat(12)}</div></div><button style="position:absolute;right:20px;bottom:12px;left:20px;height:48px">Go</button></div>`);
+const bottomTabs = (position) =>
+  page_(`<div style="height:900px"></div><div style="position:relative;width:300px;height:300px"><p style="margin:0;height:260px">${LONG}<br>${LONG}</p><div style="position:${position};${position === "sticky" ? "bottom:0" : "top:0"}"><button style="width:300px;height:40px">Orders</button></div></div><div style="height:900px"></div>`);
+
 // [check, what, route, good fixture, bad fixture, expected fault]
 const CASES = [
   ["body-colour", "white body copy", "home", page_(`<p>${LONG}</p><strong>Short</strong>`), page_(`<div style="color:#fff">${LONG}</div>`), /not permitted/],
@@ -62,6 +68,8 @@ const CASES = [
   ["body-colour", "a mixed colour as long text where the cents pass", "home", page_('<span style="color:color-mix(in srgb,#f4eeee 75%,#000)">.50</span>'), page_(`<p style="color:color-mix(in srgb,#f4eeee 75%,#000)">${LONG}</p>`), /not permitted/],
   ["overlay-collision", "a painted button where a bare row button passes", "home", page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:none;border:0"></button><button style="position:absolute;top:0;left:400px">Go</button></div>`), page_(`<div style="position:relative;width:300px"><p>${LONG}</p><button aria-label="Open" style="position:absolute;inset:0;background:#300;border:0"></button></div>`), /overlaps text/],
   ["overlay-collision", "a button in a floating wrapper over text", "home", floating(700), floating(0), /overlaps text/],
+  ["overlay-collision", "a round button over a list with room at its end", "home", overList(80), overList(0), /overlaps text.*"control":\[/],
+  ["overlay-collision", "bottom tabs below the first screen", "home", bottomTabs("sticky"), bottomTabs("absolute"), /overlaps text/],
   ["overlay-collision", "a counter on its own button and a skip link at rest", "home", page_(`<p>${LONG}</p><a href="#x" style="position:absolute;top:0;left:0;background:#000;clip-path:inset(50%)">Skip</a><div style="position:absolute;top:300px;left:0"><button style="width:36px;height:36px"><svg width="9" height="9"></svg></button><span style="position:absolute;top:0;left:0">2</span></div>`), page_(`<p>${LONG}</p><a href="#x" style="position:absolute;top:0;left:0;background:#000">Skip</a>`), /overlaps text/],
   ["regression-list", "a retired 4.0 property inside a layer", "home", page_("ok", "@layer x{main{--j3-v5-ok:1px}}"), page_("ok", "@layer x{main{--j3-v4-old:1px}}"), /Retired 4\.0/],
   ["states", "only the frame's own toolbar button", "j3button", page_(frame('<button data-j3-cmp="J3Button">Save</button>')), page_(frame("Live example")), /No visible j3button specimen/],
@@ -132,6 +140,10 @@ test("gutter-hit: ordinary controls pass; a covered gutter or a control inside i
   expect(await act(page, area("ok").replace('<div class="j3-scroll-area">', '<div class="j3-scroll-area" inert>'), "gutter-hit")).toMatchObject({ faults: [], ran: false });
   const cover = '<div style="position:absolute;right:0;top:40px;width:20px;height:20px;z-index:9"></div>';
   expect((await act(page, area("ok", cover), "gutter-hit")).faults.join()).toMatch(/covered/);
+  // A rounded frame clips the gutter's two ends; it does not cover them, and a cover beside the corner still counts.
+  const rounded = (html) => html.replace('<div class="j3-scroll-area">', '<div class="j3-scroll-area" style="overflow:hidden;border-radius:16px">');
+  expect(await act(page, rounded(area("ok")), "gutter-hit")).toMatchObject({ faults: [], ran: true });
+  expect((await act(page, rounded(area("ok", cover)), "gutter-hit")).faults.join()).toMatch(/covered/);
 });
 
 test("motion: a popup that opens slowly under reduced motion fails, one that never opens is not exercised", verification({
@@ -191,6 +203,10 @@ test("axe: a named button passes, one without a name fails", verification({
 }), async ({ page }) => {
   expect(await whole(page, doc("<button>Save</button>"), "axe")).toEqual({ faults: [], ran: true });
   expect((await whole(page, doc("<button></button>"), "axe")).faults.join()).toMatch(/button-name on 1/);
+  // A485: the search's symbol buttons may differ from their name, any other button beside them may not.
+  const symbol = '<button class="j3-editor-search-mode" aria-label="Match case">Aa</button>';
+  expect(await whole(page, doc(symbol), "axe")).toEqual({ faults: [], ran: true });
+  expect((await whole(page, doc(`${symbol}<button aria-label="Close window">Send order</button>`), "axe")).faults.join()).toMatch(/label-content-name-mismatch on 1/);
 });
 
 test("page-motion: a long transition anywhere on the page fails under reduced motion", verification({
