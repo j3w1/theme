@@ -91,7 +91,7 @@ Import from `@j3w1/ui`.
 | `compact` | `boolean` | No | `false` | Draw a small inline chart without the header, table toggle, frame or axis row. |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
-| `values` | `"all" \| "none"` | No | — | Set all to label every bar or none to hide the labels. Omitted, short bar charts are labelled. |
+| `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
@@ -101,7 +101,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. |
+| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it. |
 
 | Event | Payload | Description |
 | --- | --- | --- |

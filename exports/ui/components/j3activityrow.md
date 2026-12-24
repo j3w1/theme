@@ -95,7 +95,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `select` | — | Fires when the row is pressed. A disabled row does not fire. |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
 | `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens

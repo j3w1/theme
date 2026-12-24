@@ -96,7 +96,7 @@ Import from `@j3w1/ui`.
 | `zoomed` | `boolean` | No | `false` | Show the image at 200 % of its fitted size. |
 | `preload` | `readonly string[]` | No | — | Addresses of neighbouring images to load while the lightbox is open. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on presses outside the image. |
+| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on backdrop presses. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

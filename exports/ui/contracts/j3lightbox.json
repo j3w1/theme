@@ -64,7 +64,7 @@
       "persistent": {
         "type": "boolean",
         "required": false,
-        "description": "Keep the lightbox open on Escape and on presses outside the image.",
+        "description": "Keep the lightbox open on Escape and on backdrop presses.",
         "default": false
       },
       "selectable": {

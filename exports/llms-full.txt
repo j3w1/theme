@@ -9236,7 +9236,7 @@ Import from `@j3w1/ui`.
 | `compact` | `boolean` | No | `false` | Draw a small inline chart without the header, table toggle, frame or axis row. |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
-| `values` | `"all" \| "none"` | No | — | Set all to label every bar or none to hide the labels. Omitted, short bar charts are labelled. |
+| `values` | `"all" \| "none"` | No | — | On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false. |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
@@ -9246,7 +9246,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. |
+| `detail` | `props: J3ChartDetailSlotProps` | Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it. |
 
 | Event | Payload | Description |
 | --- | --- | --- |
@@ -9542,7 +9542,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `select` | — | Fires when the row is pressed. A disabled row does not fire. |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
 | `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
@@ -9681,7 +9681,7 @@ Import from `@j3w1/ui`.
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `select` | — | Fires when the row is pressed. A disabled row does not fire. |
+| `select` | — | Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire. |
 | `activate` | `event: MouseEvent` | Fires with the click event when the row is pressed, just before select. |
 
 ## Tokens
@@ -9788,7 +9788,7 @@ Import from `@j3w1/ui`.
 | `items` | `readonly J3ChartItem[]` | No | — | Ordered entries to display. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `type` | `"line" \| "bar"` | No | `"line"` | Choose line or bar. Use the arrows to inspect a dense series. |
-| `color` | `J3ChartColorRole` | No | — | Theme colour role of the line. Other CSS colours are ignored. |
+| `color` | `J3ChartColorRole` | No | — | Theme colour role of the line or bars. Other CSS colours are ignored. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -11054,7 +11054,7 @@ Import from `@j3w1/ui`.
 | `query` | `string` | No | — | Text used to filter or highlight matches. |
 | `pageSize` | `number` | No | — | Rows to load at a time. |
 | `bulkLabel` | `string` | No | — | Label for the command applied to selected rows. |
-| `virtual` | `boolean` | No | — | Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs a read-only table with rowKey and unique IDs. |
+| `virtual` | `boolean` | No | — | Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack. |
 | `height` | `number` | No | — | Height of the visible area in pixels. |
 | `rowHeight` | `number` | No | — | Estimated row height in pixels, used until a row is measured. |
 | `overscan` | `number` | No | — | Extra rows rendered above and below the visible ones. The default is 4. |
@@ -13370,7 +13370,7 @@ Import from `@j3w1/ui`.
 | `platform` | `string` | No | — | Platform key of a built-in or registered mark. It takes priority over name. |
 | `name` | `string` | No | — | Alternate registry key when platform is omitted. |
 | `size` | `number` | No | `16` | Size variant or display dimension. |
-| `brand` | `boolean` | No | `true` | Use the real brand colours. Set false for one theme colour. |
+| `brand` | `boolean` | No | `true` | Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens
@@ -14216,7 +14216,7 @@ Import from `@j3w1/ui`.
 | `zoomed` | `boolean` | No | `false` | Show the image at 200 % of its fitted size. |
 | `preload` | `readonly string[]` | No | — | Addresses of neighbouring images to load while the lightbox is open. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Width or size preset. |
-| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on presses outside the image. |
+| `persistent` | `boolean` | No | `false` | Keep the lightbox open on Escape and on backdrop presses. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |
@@ -18614,7 +18614,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
-| `modelModifiers` | `{ trim?: boolean }` | No | — | Holds the v-model trim modifier. Every edit is sent at once, so lazy has no effect. |
+| `modelModifiers` | `{ trim?: boolean }` | No | — | Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect. |
 | `label` | `string` | No | — | Accessible name of the reply field. |
 | `state` | `"draft" \| "proposed" \| "approved" \| "held" \| (string & {})` | No | — | Review stage shown above the draft, such as proposed, approved or held. |
 | `placeholder` | `string` | No | — | Prompt shown while the draft is empty. |

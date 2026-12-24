@@ -109,7 +109,7 @@
       "virtual": {
         "type": "boolean",
         "required": false,
-        "description": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs a read-only table with rowKey and unique IDs."
+        "description": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack."
       },
       "height": {
         "type": "number",

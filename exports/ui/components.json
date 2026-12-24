@@ -10003,7 +10003,7 @@
         "values": {
           "required": false,
           "type": "\"all\" | \"none\"",
-          "description": "Set all to label every bar or none to hide the labels. Omitted, short bar charts are labelled."
+          "description": "On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false."
         },
         "showValues": {
           "required": false,
@@ -10044,7 +10044,7 @@
           "props": [
             "props: J3ChartDetailSlotProps"
           ],
-          "description": "Replace the readout of the active point. Receives item, index and seriesIndex."
+          "description": "Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it."
         }
       },
       "events": {
@@ -10395,7 +10395,7 @@
       "events": {
         "select": {
           "payload": [],
-          "description": "Fires when the row is pressed. A disabled row does not fire."
+          "description": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
         },
         "activate": {
           "payload": [
@@ -10575,7 +10575,7 @@
       "events": {
         "select": {
           "payload": [],
-          "description": "Fires when the row is pressed. A disabled row does not fire."
+          "description": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
         },
         "activate": {
           "payload": [
@@ -10674,7 +10674,7 @@
         "color": {
           "required": false,
           "type": "J3ChartColorRole",
-          "description": "Theme colour role of the line. Other CSS colours are ignored."
+          "description": "Theme colour role of the line or bars. Other CSS colours are ignored."
         },
         "loading": {
           "required": false,
@@ -12109,7 +12109,7 @@
         "virtual": {
           "required": false,
           "type": "boolean",
-          "description": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs a read-only table with rowKey and unique IDs."
+          "description": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack."
         },
         "height": {
           "required": false,
@@ -14922,7 +14922,7 @@
           "required": false,
           "type": "boolean",
           "default": true,
-          "description": "Use the real brand colours. Set false for one theme colour."
+          "description": "Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white."
         },
         "selectable": {
           "required": false,
@@ -15990,7 +15990,7 @@
           "required": false,
           "type": "boolean",
           "default": false,
-          "description": "Keep the lightbox open on Escape and on presses outside the image."
+          "description": "Keep the lightbox open on Escape and on backdrop presses."
         },
         "selectable": {
           "required": false,
@@ -20632,7 +20632,7 @@
         "modelModifiers": {
           "required": false,
           "type": "{ trim?: boolean }",
-          "description": "Holds the v-model trim modifier. Every edit is sent at once, so lazy has no effect."
+          "description": "Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect."
         },
         "label": {
           "required": false,

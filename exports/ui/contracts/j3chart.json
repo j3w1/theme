@@ -67,7 +67,7 @@
       "values": {
         "type": "\"all\" | \"none\"",
         "required": false,
-        "description": "Set all to label every bar or none to hide the labels. Omitted, short bar charts are labelled."
+        "description": "On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false."
       },
       "showValues": {
         "type": "boolean",
@@ -108,7 +108,7 @@
         "props": [
           "props: J3ChartDetailSlotProps"
         ],
-        "description": "Replace the readout of the active point. Receives item, index and seriesIndex."
+        "description": "Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it."
       }
     },
     "events": {

@@ -30,7 +30,7 @@
       "color": {
         "type": "J3ChartColorRole",
         "required": false,
-        "description": "Theme colour role of the line. Other CSS colours are ignored."
+        "description": "Theme colour role of the line or bars. Other CSS colours are ignored."
       },
       "loading": {
         "type": "boolean",

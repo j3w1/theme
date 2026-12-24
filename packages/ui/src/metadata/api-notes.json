@@ -140,7 +140,7 @@
   "components": {
     "J3ActivityRow": {
       "@activate": "Fires with the click event when the row is pressed, just before select.",
-      "@select": "Fires when the row is pressed. A disabled row does not fire."
+      "@select": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
     },
     "J3AmountField": {
       "@update:currency": "Write the new value to currency.",
@@ -242,7 +242,7 @@
       "periods": "Time intervals and their amounts."
     },
     "J3Chart": {
-      "#detail": "Replace the readout of the active point. Receives item, index and seriesIndex.",
+      "#detail": "Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it.",
       "@select": "Receive the item, category index and series index. The plot is one continuous pointer target.",
       "axis": "Draw numeric ticks and the category axis.",
       "compact": "Draw a small inline chart without the header, table toggle, frame or axis row.",
@@ -253,7 +253,7 @@
       "showValues": "Label measured bars. A forecast above the current value draws a soft cap in the series colour.",
       "track": "Draw a thin row with the item’s track percentage, from 0 to 100.",
       "type": "Line and forecast cover the entire plot width from first to last point.",
-      "values": "Set all to label every bar or none to hide the labels. Omitted, short bar charts are labelled."
+      "values": "On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false."
     },
     "J3ChatRow": {
       "archived": "Show the archive shortcut and count.",
@@ -310,7 +310,7 @@
       "emoji": "Offer the emoji picker.",
       "label": "Accessible name of the reply field.",
       "loading": "Keep the draft visible while the reply is sending.",
-      "modelModifiers": "Holds the v-model trim modifier. Every edit is sent at once, so lazy has no effect.",
+      "modelModifiers": "Holds the v-model trim modifier. Every edit updates v-model at once, so lazy has no effect.",
       "placeholder": "Prompt shown while the draft is empty.",
       "state": "Review stage shown above the draft, such as proposed, approved or held.",
       "voice": "Show a microphone while there is no draft."
@@ -354,7 +354,7 @@
       "v-model:filters": "Available filters or current filter values.",
       "v-model:query": "Text used to filter or highlight matches.",
       "v-model:sort": "Parent value for sort.",
-      "virtual": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs a read-only table with rowKey and unique IDs."
+      "virtual": "Render only the rows near the visible area: automatic above 200 rows, true for any count, false for never. Needs rowKey with unique IDs and plain read-only cells: no #cell slot and no stack."
     },
     "J3DatePicker": {
       "@update:time": "Write the new value to time.",
@@ -611,7 +611,7 @@
     },
     "J3Lightbox": {
       "@update:zoomed": "Emits true when the image is zoomed in and false when it returns to fit.",
-      "persistent": "Keep the lightbox open on Escape and on presses outside the image.",
+      "persistent": "Keep the lightbox open on Escape and on backdrop presses.",
       "preload": "Addresses of neighbouring images to load while the lightbox is open.",
       "zoomed": "Show the image at 200 % of its fitted size."
     },
@@ -628,7 +628,7 @@
     },
     "J3ListRow": {
       "@activate": "Fires with the click event when the row is pressed, just before select.",
-      "@select": "Fires when the row is pressed. A disabled row does not fire."
+      "@select": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
     },
     "J3LogViewer": {
       "@update:follow": "Write the new value to follow.",
@@ -729,7 +729,7 @@
       "pages": "Available pages or total page count."
     },
     "J3PlatformMark": {
-      "brand": "Use the real brand colours. Set false for one theme colour.",
+      "brand": "Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white.",
       "name": "Alternate registry key when platform is omitted.",
       "platform": "Platform key of a built-in or registered mark. It takes priority over name."
     },
@@ -832,7 +832,7 @@
       "href": "Destination opened on activation."
     },
     "J3Sparkline": {
-      "color": "Theme colour role of the line. Other CSS colours are ignored.",
+      "color": "Theme colour role of the line or bars. Other CSS colours are ignored.",
       "type": "Choose line or bar. Use the arrows to inspect a dense series."
     },
     "J3SplitButton": {

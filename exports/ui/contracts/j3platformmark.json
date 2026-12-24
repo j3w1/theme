@@ -30,7 +30,7 @@
       "brand": {
         "type": "boolean",
         "required": false,
-        "description": "Use the real brand colours. Set false for one theme colour.",
+        "description": "Use the real brand colours. Set false for one theme colour. Black-and-white marks stay white.",
         "default": true
       },
       "selectable": {

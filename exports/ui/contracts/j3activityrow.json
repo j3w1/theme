@@ -106,7 +106,7 @@
     "events": {
       "select": {
         "payload": [],
-        "description": "Fires when the row is pressed. A disabled row does not fire."
+        "description": "Fires when an interactive, linked or @activate row is pressed. Listening to select alone does not make the row pressable. A disabled row does not fire."
       },
       "activate": {
         "payload": [
