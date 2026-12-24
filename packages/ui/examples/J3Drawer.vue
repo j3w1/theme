@@ -19,7 +19,7 @@ function apply(): void {
 
 <template>
   <J3Stack>
-    <J3Button @click="visible = true">Open filters</J3Button>
+    <J3Button style="justify-self: start" @click="visible = true">Open filters</J3Button>
     <J3Drawer v-model:open="visible" title="Filters">
       <J3Checkbox v-model="showFinished" label="Show finished" />
       <J3Checkbox v-model="showIdle" label="Show idle" />

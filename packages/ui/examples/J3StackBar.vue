@@ -10,5 +10,5 @@ const capacity: J3StackBarItem[] = [
 </script>
 
 <template>
-  <J3StackBar label="Disk allocation" :items="capacity" :max="100" />
+  <J3StackBar label="Disk allocation" :items="capacity" :max="100" style="max-width: 480px" />
 </template>

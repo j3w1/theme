@@ -6,7 +6,7 @@ const routing = ref(false);
 </script>
 
 <template>
-  <J3Stack :gap="16">
+  <J3Stack>
     <J3Progress caption="Packing @j3w1/ui tarball (3 px solid red · 100 ms)" label="Packing release" :value="68" />
     <J3Progress caption="Complete" :value="100" />
     <!-- Without a value the bar slides until the work ends. -->
