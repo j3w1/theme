@@ -25,7 +25,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | content.current-only | six component pages still print "changed from the old version" notes; they belong in the changelog | #376 to #380 |
 | docs.pages, docs.foundation-pages, docs.agents | live component pages, Playground, Tokens, Icons, Build a docs site, gallery pages, the copy-ready prompt | #376 to #381, #682 |
 | docskit.layout, pkg.shape | the VitePress theme and its optional peer, with the 240/760/200 px layout, the Contents menu below 1200 px and the drawer inside the subpath | #703 |
-| shell.sidebar-tree, text.keycaps | the count pill in a flat sidebar, and the full lit key | #683 (own kit PR) |
 | chart.style | the treemap without a frame, and series without hatches or dashes outside forced colours | #755 (PR #758) |
 | focus.ring, app themes | the solid ring in the Obsidian and Windows app themes; they still draw the dashed one | #746 |
 | focus.ring | the light ring wherever a ring is drawn inside a primary or danger fill. It is still red and hard to see (2.52 or less): filled halves of J3SplitButton, and a primary button or a pressed danger J3ToggleButton inside J3ButtonGroup, J3Table or J3DataTable | #766 |

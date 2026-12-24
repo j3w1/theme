@@ -12,8 +12,6 @@
     position: absolute;
     left: 0;
     right: 0;
-    display: flex;
-    align-items: center;
     box-sizing: border-box;
     padding-inline: var(--v5-size-space-8);
     overflow: hidden;

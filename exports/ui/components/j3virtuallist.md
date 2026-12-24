@@ -32,7 +32,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 ## Usage
 
-Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event.
+Choose an item height that fits one row without wrapping. Increase overscan for quick scrolling and inspect the range event. Row content starts at the top of the row. To centre it, give the element in the slot height: 100%; display: flex; align-items: center.
 
 ### Do and don't
 
