@@ -1,30 +1,29 @@
 {
-  "source": "packages/ui/tests/browser/harness.html",
-  "placeholder": true,
+  "source": "ec4d2afc6da8f8366485243cbf7eaecfa27b4593",
   "captures": [
     {
       "id": "showcase-desktop",
       "file": "showcase-desktop.png",
-      "route": "/tests/browser/harness.html",
+      "route": "/dashboards/",
       "viewport": {
-        "width": 1280,
-        "height": 720
+        "width": 1440,
+        "height": 900
       },
-      "alt": "j3w1/ui desktop placeholder showcase showing J3Button variants (primary, secondary, tertiary, danger, disabled) and selection-rule text on the true-black canvas",
-      "bytes": 18691,
-      "sha256": "sha256-UgPaUwu6Pj24dSgbhdK/KF2s0Le0kMHIRSlGBbeWOLc="
+      "alt": "The Dashboards page of the j3w1/theme docs: sidebar, order pipeline, receivables by age and two waterfall charts in rose, green and red on black",
+      "bytes": 111258,
+      "sha256": "sha256-mhfODJUAYVpTzBGIApuqaCNl5rKVh26wnBogy47Mb1A="
     },
     {
       "id": "showcase-mobile",
       "file": "showcase-mobile.png",
-      "route": "/tests/browser/harness.html",
+      "route": "/components/j3button/",
       "viewport": {
-        "width": 390,
+        "width": 412,
         "height": 844
       },
-      "alt": "j3w1/ui mobile placeholder showcase at 390 px width showing wrapped J3Button variants and selection-rule text on the true-black canvas",
-      "bytes": 16598,
-      "sha256": "sha256-gdoVGvmTdm9nGqLMMhbsEcTPke2HeqHmSy0kC7dYVeM="
+      "alt": "The J3Button page of the j3w1/theme docs on a phone: page actions, a sample with buttons of each kind, and the import line",
+      "bytes": 42757,
+      "sha256": "sha256-5294EZ65I+zokq0glXm0MiJiYQsUk5HBH0/pZdKaG40="
     }
   ]
 }
