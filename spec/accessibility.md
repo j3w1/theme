@@ -116,9 +116,9 @@ Long labels wrap, or truncate with a visible affordance; the stress fixtures
 ## Colour is never the only channel
 
 Every status has a glyph; every state a border, pattern or ARIA change. Diffs
-keep their `+ − ~` markers. Charts keep a fixed series order,
-name the series in every reading and offer a table view; in forced colours they
-also carry pattern fills. The `heritage-ansi` terminal palette has less hue
+keep their `+ − ~` markers. Charts keep a fixed series order
+and name the series in every reading; full-size charts also offer a table view.
+In forced colours charts also carry pattern fills. The `heritage-ansi` terminal palette has less hue
 difference by design, a recorded limit.
 
 ## Limitations (recorded, not hidden)
