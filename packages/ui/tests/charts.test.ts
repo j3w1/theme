@@ -740,7 +740,8 @@ describe("J3Chart (C3-05)", () => {
     });
     const fills = hbar.findAll(".j3-hbar-track > i");
     expect(fills[0]!.attributes("style")).not.toContain("blue");
-    expect(fills[0]!.attributes("style")).toContain("var(--color-v5-");
+    // A bar without an approved colour of its own carries none inline: the stylesheet paints it rose.
+    expect(fills[0]!.attributes("style")).not.toContain("background");
     expect(fills[1]!.attributes("style")).toContain("var(--color-v5-green)");
     hbar.unmount();
   });
@@ -1635,6 +1636,57 @@ describe("J3Chart (C3-05)", () => {
     multi.unmount();
   });
 
+  it("A345: starts the plot where v1.38 does for the longest axis number", () => {
+    // The highest value and its half are axis numbers: 8 and 4, 24 and 12, 200 and 100, 25 and 12.5.
+    for (const [max, longest, start] of [[8, "8", 19], [24, "24", 26], [200, "200", 33], [25, "12.5", 40]] as const) {
+      for (const type of ["bar", "line"] as const) {
+        const w = mount(J3Chart, { props: { items: [max / 2, max], type, axis: true, label: `Axis ${max}` } });
+        const svg = w.find("svg.j3-point");
+        const ticks = svg.findAll('text[text-anchor="end"]').map((el) => el.text());
+        expect(ticks, `${type} ${max}`).toContain(longest);
+        const starts = svg.findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0]));
+        expect(new Set(starts), `${type} ${max}`).toEqual(new Set([start]));
+        w.unmount();
+      }
+    }
+  });
+
+  it("A345: keeps the room enlarged axis numbers need, and never gives them more than 40 % of the width", async () => {
+    const starts = (w: ReturnType<typeof mount>) =>
+      new Set(w.find("svg.j3-point").findAll("path").map((el) => el.attributes("d")).filter((d) => /^M\S+ \S+H/.test(d ?? "")).map((d) => Number(d!.slice(1).split(" ")[0])));
+    const before = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "32px";
+    try {
+      const large = mount(J3Chart, { props: { items: [100, 200], type: "bar", axis: true, label: "Large text" } });
+      await large.vm.$nextTick();
+      // Three characters of 22 px text need 44 px; 12 + 7 x 3 would leave them 33 in all.
+      expect(starts(large)).toEqual(new Set([54]));
+      large.unmount();
+    } finally {
+      document.documentElement.style.fontSize = before;
+    }
+    const origRO = globalThis.ResizeObserver;
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(cb: ResizeObserverCallback) { callbacks.push(cb); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const narrow = mount(J3Chart, { props: { items: [4, 8], type: "bar", axis: true, label: "Narrow" } });
+      await narrow.vm.$nextTick();
+      const target = narrow.find("figure.j3-chart").element;
+      for (const cb of callbacks) cb([{ target, contentRect: { width: 44, height: 160 } } as unknown as ResizeObserverEntry], {} as ResizeObserver);
+      await narrow.vm.$nextTick();
+      // One character asks for 19 px, and 40 % of 44 px is 17.
+      expect(starts(narrow)).toEqual(new Set([17]));
+      narrow.unmount();
+    } finally {
+      vi.stubGlobal("ResizeObserver", origRO);
+    }
+  });
+
   it("A309: numbers series in palette colours only from the first repeat, and gives each a round legend dot", () => {
     const chart = (type: "grouped" | "stacked" | "multi-line", count: number) => {
       const row = Array.from({ length: count }, (_, s) => 10 + s * 4);
@@ -1670,6 +1722,9 @@ describe("J3Chart (C3-05)", () => {
       expect(numbers({ type, items, series: income }), type).toEqual(numbered);
       expect(numbers({ type, items, series: ["Built", "Reviewed"] }), type).toEqual(plain);
     }
+    // The first palette colour and money out are two nearly equal reds (A370).
+    expect(numbers({ type: "grouped", items, series: ["Built", { label: "Spent", money: "out" }] })).toEqual(numbered);
+    expect(numbers({ type: "grouped", items, series: ["Built", { label: "Earned", money: "in" }] })).toEqual(plain);
     // The own colour of the first series is the palette colour of the second.
     expect(numbers({ type: "grouped", items, series: [{ label: "Built", color: "gold" }, "Reviewed"] })).toEqual(numbered);
     // Two roles with the same value: money in and green.
@@ -1678,7 +1733,7 @@ describe("J3Chart (C3-05)", () => {
     expect(numbers({ type: "grouped", items: [{ ...items[0], money: "out" }, items[1]], series: ["Built", "Reviewed"] })).toEqual(numbered);
   });
 
-  it("A309: knows every pair of chart colours that have the same value", () => {
+  it("A309: knows every pair of chart colours that have the same value, and the one nearly equal pair", () => {
     const css = readFileSync(path.resolve(__dirname, "../../../exports/tokens.css"), "utf8");
     const names = [...new Set([...Object.values(CHART_COLOR_ROLES), ...CHART_SERIES_PALETTE, ...PLOT_SERIES_PALETTE, ...["in", "out", "bill"].map((money) => moneyFill({ money })!)])];
     const value = (name: string) => {
@@ -1686,7 +1741,11 @@ describe("J3Chart (C3-05)", () => {
       expect(hex, name).toBeTruthy();
       return hex;
     };
-    for (const a of names) for (const b of names) expect(colorsRepeat([a, b]), `${a} and ${b}`).toBe(value(a) === value(b));
+    // The one named exception: two reds that differ in value but not to a reader (A370).
+    const reds = ["var(--color-v5-accent)", "var(--color-v5-money-out-fill)"];
+    expect(names).toEqual(expect.arrayContaining(reds));
+    const nearlyEqual = (a: string, b: string) => reds.includes(a) && reds.includes(b);
+    for (const a of names) for (const b of names) expect(colorsRepeat([a, b]), `${a} and ${b}`).toBe(value(a) === value(b) || nearlyEqual(a, b));
   });
 
   it("a6.9: normalizes treemap weights so [MAX_VALUE, MAX_VALUE, MAX_VALUE] yields finite flex-grow styles", () => {
@@ -4121,5 +4180,30 @@ describe("J3Chart (C3-05)", () => {
     expect(circles[0]!.attributes("fill")).toBe("var(--color-v5-bright)");
     expect(circles[1]!.attributes("fill")).toBe("var(--color-v5-bright)");
     line.unmount();
+  });
+
+  it("A410: ends the last axis label of a line chart under its last point", () => {
+    // A last name longer than about 46 characters is left out here (the labels thin out), so 40 is a long one that is drawn.
+    for (const last of ["Sun", "Warehouse cluster north-east, late shift"]) {
+      const chart = mount(J3Chart, {
+        props: {
+          items: [{ label: "Fri", value: 8 }, { label: "Sat", value: 13 }, { label: last, value: 12 }],
+          type: "line",
+          axis: true,
+          label: "Weekly orders",
+        },
+      });
+      const svg = chart.find("svg.j3-point");
+      const width = Number(svg.attributes("viewBox")!.split(/\s+/)[2]);
+      const points = svg.findAll("circle").map((el) => Number(el.attributes("cx")));
+      // The labels under the axis; the ticks beside it end left of the first point.
+      const end = svg.findAll('text[text-anchor="end"]').filter((el) => Number(el.attributes("x")) > points[0]!);
+      expect(points).toHaveLength(3);
+      expect(end.map((el) => el.text())).toEqual([last]);
+      expect(Number(end[0]!.attributes("x"))).toBeCloseTo(width, 6);
+      expect(Number(end[0]!.attributes("x"))).toBeCloseTo(points.at(-1)!, 6);
+      expect(width - estimateTextEmWidth(last) * 11).toBeGreaterThanOrEqual(points[0]!);
+      chart.unmount();
+    }
   });
 });

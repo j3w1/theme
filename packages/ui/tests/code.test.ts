@@ -56,7 +56,8 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
   it.each([
     ["json", "{ \"a(\": [1, { \"b\": 2 }] }", "{[{}]}"],
     ["html", "<p title=\"(a)\"><b>x (y)</b></p>", "<><></></>"],
-    ["ts", "const { a, b: [c] } = f<T>(x[0]); // (z)\nconst s = `(n) ${a}`;", "{[]}([])${}"],
+    ["ts", "const { a, b: [c] } = f<T>(x[0]); // (z)\nconst s = `(n) ${a}`;", "{[]}([]){}"],
+    ["ts", "const s = `${f(\"(x)\", `${b}`)}`;", "{({})}"],
     ["tsx", "const v = <A b={c}>(d) {e}</A>;", "<{}>{}</>"],
     ["vue", "<template>\n  <p>(a) {{ t(items[0]) }}</p>\n</template>", "<><>{{([])}}</></>"],
     ["css", "a[href] { color: rgb(1 2 3); }\n@media (min-width: 1px) { b { margin: calc(1px + 2px); } }", "[]{()}(){{()}}"],
@@ -87,6 +88,32 @@ describe("@j3w1/ui/code optional Shiki subpath", () => {
     const text = (items: typeof tokens) => items.map((token) => token.text).join("").replace(/\s/g, "");
     expect(text(tokens)).toBe(source.replace(/\s/g, ""));
     expect(text(tokens.filter((token) => token.color === "var(--j3-code-token-bracket)"))).toBe(expected);
+  });
+
+  // [language, source, word, its role]
+  it.each([
+    ["ts", "queue.start(jobs);", "queue", "foreground"],
+    ["ts", "queue.start(jobs);", "start", "token-function"],
+    ["ts", "type Queue = { jobs: number };", "jobs", "token-property"],
+    ["ts", "const double = (n: number) => n * 2;", "=>", "token-operator"],
+    ["ts", "const s = `${count} left`;", "count", "foreground"],
+    ["ts", "const s = `${count} left`;", "left", "token-string"],
+    ["twig", "{{ path('home') }}", "path", "token-function"],
+    ["less", ".batch-count { color: red; }", "batch-count", "token-type"],
+    ["python", "batches(jobs, 4)", "batches", "token-function"],
+    ["python", "batches(jobs, 4)", "jobs", "foreground"],
+    ["css", ".batch-count { color: var(--heading); }", "batch-count", "token-type"],
+    ["css", "#total { color: var(--heading); }", "total", "token-type"],
+    ["css", ".batch-count { color: var(--heading); }", "--heading", "token-property"],
+    ["css", "a[href] { color: red; }", "href", "token-property"],
+    ["markdown", "## Queue", "##", "token-type"],
+    ["markdown", "Two **big** jobs", "**", "token-property"],
+    ["markdown", "- first job", "-", "token-keyword"],
+  ])("in %s, colours `%s`: %s as %s (code.syntax-roles, A388)", async (lang, source, word, role) => {
+    const [line] = parseShikiHtmlLines((await highlightCode(source, lang)).html, [source])!;
+    const colours = line.flatMap(({ text, color }) => Array.from(text, () => color));
+    const start = source.indexOf(word);
+    expect([...new Set(colours.slice(start, start + word.length))]).toEqual([`var(--j3-code-${role})`]);
   });
 
   it("highlights supported languages with Shiki when installed", async () => {

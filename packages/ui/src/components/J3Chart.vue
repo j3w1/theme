@@ -1259,17 +1259,15 @@ export default /* @__PURE__ */ defineComponent({
       const maxAxisX0 = Math.max(12, Math.floor(w * 0.4));
       const maxAxisTickChars = Math.max(1, Math.floor((maxAxisX0 - 8) / axisCharW));
       const fmtAxisTick = (val: number) => formatScaledTick(roundTick(val), 1, undefined, maxAxisTickChars);
+      const axisTicks = [domainMax, domainMin, midTick].map(fmtAxisTick);
+      // v1.38 starts the plot at 12 px plus 7 px per character. Wide or enlarged numbers need the estimate's room (A345).
       const x0 = axis
         ? Math.min(
             maxAxisX0,
-            10 +
-              Math.ceil(
-                Math.max(
-                  estimateTextEmWidth(fmtAxisTick(domainMax)),
-                  estimateTextEmWidth(fmtAxisTick(domainMin)),
-                  estimateTextEmWidth(fmtAxisTick(midTick)),
-                ) * axisFontPx,
-              ),
+            Math.max(
+              12 + 7 * Math.max(...axisTicks.map((tick) => [...tick].length)),
+              10 + Math.ceil(Math.max(...axisTicks.map(estimateTextEmWidth)) * axisFontPx),
+            ),
           )
         : 0;
       const pitch = ((w - x0) * 0.84) / (n * count);
@@ -1653,7 +1651,7 @@ export default /* @__PURE__ */ defineComponent({
               anchor === "start"
                 ? bounded(x(i), Math.max(x0, w - 2 - labelW), x0)
                 : anchor === "end"
-                  ? bounded(x(i), w - 2, Math.min(w - 2, x0 + labelW))
+                  ? bounded(x(i), w, Math.min(w, x0 + labelW)) // ends under the last point, as v1.38 (A410)
                   : bounded(x(i), Math.max(midX, w - 2 - labelW / 2), Math.min(midX, x0 + labelW / 2));
             chart.push(svgText(lx, ht - 3, displayName, anchor));
           }

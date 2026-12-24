@@ -2,11 +2,23 @@
    Never targets any @j3w1/ui component class, never uses literal colour values, and never
    overrides :root font-size. */
 
-/* The home page's mark, 51 x 56 px in v1.38, with the title and lead beside it. */
+/* Home: v1.38 keeps 12 px above the breadcrumb. Its mark, 51 x 56 px, starts level with the title and has the title and
+   lead beside it; on touch screens the lead goes below it. */
+.docs-main--home {
+  padding-top: var(--v5-size-space-12);
+}
+
 .docs-hero-mark {
   display: block;
   float: inline-start;
+  margin-top: var(--v5-size-space-6);
   margin-inline-end: var(--v5-size-space-16);
+}
+
+@media (pointer: coarse) {
+  .docs-main--home .docs-lead {
+    clear: both;
+  }
 }
 
 /* Page body sections. */
@@ -30,7 +42,7 @@
 
 .docs-section > :is(p, ul),
 .docs-phone-note > p {
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
 }
 
 .docs-section > h2 {
@@ -75,7 +87,7 @@
 .docs-anatomy-list {
   display: grid;
   gap: var(--v5-size-space-6);
-  max-width: var(--v5-type-measure);
+  max-width: var(--measure);
   margin: 0;
   padding-inline-start: var(--v5-size-space-24);
 }

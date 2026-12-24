@@ -440,6 +440,39 @@ test("A61.1 repo inventory: every committed packages/ui/tests/parity/*.mjs entry
   assert.ok(collected.entries.every(e => e.removalTrigger !== "permanent" || (typeof e.cause === "string" && e.cause.trim().length > 0)));
 });
 
+test("the release gate reads the docs frame file: a temporary entry waits on its issue, a broken file fails (A396)", async () => {
+  const { DEFAULT_FRAME_FILE, collectAllowances, renderPermanentDifferencesMarkdown, runAllowances } = await import(libPath);
+  const { entries } = await collectAllowances();
+  const committed = JSON.parse(readFileSync(DEFAULT_FRAME_FILE, "utf8"));
+  const frame = entries.filter(({ component }) => component === "docs-page-frame");
+  assert.deepEqual(frame.map(({ entryId }) => entryId).sort(), committed.map(({ id }) => id).sort());
+  const markdown = renderPermanentDifferencesMarkdown({ entries: frame, version: "5.0.0" });
+  for (const { id, ruling } of committed) assert.match(markdown, new RegExp(`docs-page-frame/${id}\` \\| Docs page top bar \\| ${ruling} `));
+
+  const dir = makeFixtureDir({
+    "parity/.keep": "",
+    "frame.json": JSON.stringify([{ ...committed[0], removalTrigger: 999 }]),
+    "broken.json": JSON.stringify([{ ...committed[0], cause: "" }]),
+  });
+  const collect = (name) => collectAllowances({ dir: path.join(dir, "parity"), root: dir, frameFile: path.join(dir, name) });
+  assert.deepEqual((await collect("frame.json")).entries.map(({ removalTrigger }) => removalTrigger), [999]);
+  assert.match((await collect("broken.json")).schemaErrors.join(), /broken\.json.*requires a cause/);
+  assert.deepEqual((await collectAllowances({ dir: path.join(dir, "parity"), root: dir })).entries, [], "another folder has no frame file");
+
+  writeFileSync(path.join(dir, "cut.json"), "[{");
+  const gate = (name, state) => runAllowances({
+    dir: path.join(dir, "parity"), root: dir, frameFile: path.join(dir, name), write: false, version: "5.0.0",
+    checkIssueState: () => ({ state }),
+  });
+  assert.equal((await gate("frame.json", "OPEN")).pass, false);
+  assert.equal((await gate("frame.json", "CLOSED")).pass, true);
+  for (const [name, message] of [["broken.json", /broken\.json.*requires a cause/], ["cut.json", /Cannot read cut\.json/]]) {
+    const result = await gate(name, "CLOSED");
+    assert.equal(result.pass, false);
+    assert.match(result.problems.join(), message);
+  }
+});
+
 test("A61.1 review a1 regressions: mixed comment-only scan, nested symlink guard, scope enforcement in judge, and getter/TOCTOU rejection (#367 a1.1-a1.5)", async () => {
   const { collectAllowances, runAllowances } = await import(libPath);
   const { judge, validateComponent, Refusal } = await import(parityLibPath);
@@ -1128,6 +1161,47 @@ test("A291: the differences list marks an orZero pin as sometimes, and evidence 
       const result = await run(evidence);
       assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
       assert.match(result.markdown, /sometimes \(56 px or 0 px\)/);
+    }
+    assert.equal((await run("third")).pass, false);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("A386: the differences list names both kit forms, and evidence may show either", async () => {
+  const { runAllowances } = await import(libPath);
+  const capture = "j3money/rest/w1440-dpr1-s1";
+  const otherBytes = Buffer.from("the kit's other form");
+  const otherSha = sha256Hex(otherBytes);
+  const tmp = makeFixtureDir({
+    "parity/j3money.mjs": parityFileSource({
+      allow: [{
+        id: "a386-two-kit-forms", ruling: "Analyst A386", cause: "The browser draws the kit's picture in two ways.",
+        removalTrigger: "permanent", state: "rest",
+        pixels: {
+          "w1440-dpr1-s1": {
+            v138Size: "242x28", kitSize: "242x28", v138Sha256: VALID_V138_SHA, kitSha256: [VALID_KIT_SHA, otherSha],
+            changed: [56, 37], maxChannelDelta: 7,
+          },
+        },
+      }],
+    }),
+    [`first/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`first/${capture}/kit.png`]: VALID_KIT_BYTES,
+    [`second/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`second/${capture}/kit.png`]: otherBytes,
+    [`third/${capture}/v138.png`]: VALID_V138_BYTES,
+    [`third/${capture}/kit.png`]: Buffer.from("a third form"),
+  });
+  const run = evidence => runAllowances({
+    dir: path.join(tmp, "parity"), write: false, checkIssueState: () => ({ state: "CLOSED" }),
+    ...(evidence ? { evidence: path.join(tmp, evidence) } : {}),
+  });
+  try {
+    for (const [evidence, shown] of [[undefined, `\`${VALID_KIT_SHA}\` or \`${otherSha}\``], ["first", VALID_KIT_SHA], ["second", otherSha]]) {
+      const result = await run(evidence);
+      assert.equal(result.pass, true, `${evidence}: ${result.problems.join("; ")}`);
+      assert.ok(result.markdown.includes(shown), `${evidence}: the list shows ${shown}`);
     }
     assert.equal((await run("third")).pass, false);
   } finally {

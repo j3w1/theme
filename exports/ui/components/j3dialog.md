@@ -30,7 +30,7 @@ const visible = ref(false);
 
 ## Usage
 
-Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close.
+Explain the consequence clearly in the body, place the safe action first in the footer and the consequential action last, and return focus to the opener on close. A long body scrolls by itself once the dialog reaches 85% of the window height.
 
 ### Do and don't
 
@@ -75,8 +75,8 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Names the dialog through aria-labelledby. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Use 400, 560 or 720 px within the available viewport. |
-| `persistent` | `boolean` | No | `false` | — |
-| `busy` | `boolean` | No | `false` | — |
+| `persistent` | `boolean` | No | `false` | Keep the dialog open on Escape and on a press outside it. The Close button still works. |
+| `busy` | `boolean` | No | `false` | Set it while an action runs. The person cannot close the dialog until it ends; open and close() still work. |
 | `fullscreenMobile` | `boolean` | No | `false` | Use the full visible viewport on phones, including for non-form content. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -131,7 +131,3 @@ Import from `@j3w1/ui`.
 - [J3Popover](https://j3w1.github.io/theme/components/j3popover/)
 - [J3HoverCard](https://j3w1.github.io/theme/components/j3hovercard/)
 - [Scrollbars](https://j3w1.github.io/theme/scrollbar/)
-
-## Change note
-
-A single width prop replaces the conflicting size and width examples. The body scrolls independently above 85% of viewport height.

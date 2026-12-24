@@ -47,7 +47,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3Icon: 7 * 1024, // measured 5915 B
   J3Kbd: 3 * 1024, // measured 1992 B
   J3Match: 3 * 1024, // measured 2556 B
-  J3Popover: 18 * 1024, // measured 16018 B (#200), +10 % to the next KiB: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
+  J3Popover: 19 * 1024, // measured 18397 B on v5 (theme5/batch-29, 90a2e856), 35 B under 18 KiB, before the docs' open-panel mode (#798, A357) adds its code; next KiB only, not +10 %: its default trigger is a J3Button, whose icon prop brings J3Icon's path data and whose row look adds the row observers; in a real app J3Icon's data is shared with J3Icon itself
   J3Provider: 3 * 1024, // measured 2261 B
   J3ScrollArea: 9 * 1024, // measured 7960 B
   J3Stack: 3 * 1024, // measured 2051 B
@@ -163,7 +163,7 @@ export const COMPONENT_GZIP_BUDGET_BYTES = {
   J3PnLCalendar: 27 * 1024, // measured 24263 B (+10 % = 26690 B, next KiB; composes J3Table, J3Button, J3Money, J3Skeleton and useDrag)
   // C4 components (C4 coordinator).
   J3MessageBubble: 15 * 1024, // measured 13404 B (+10 % = 14745 B, next KiB): includes J3Button, J3Icon, J3LoadingIndicator, J3Status, J3Tooltip, modal focus trap
-  J3MessageList: 30 * 1024, // measured 27680 B in hosted CI 50705695234 (+10 % = 30448 B, next KiB): includes J3MessageBubble, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
+  J3MessageList: 31 * 1024, // measured 30746 B in hosted clean-install-proof (run 51563089473) with J3EmptyState for the empty thread (#823, A376), 26 B over 30 KiB; next KiB only, not +10 %: includes J3MessageBubble, J3EmptyState, J3ScrollArea, J3Checkbox, J3Skeleton, J3LoadingIndicator, built-in measured windowing (A57)
   J3Table: 24 * 1024, // hosted clean-install-proof (run 50741242414) measured 21714 B (+10 % = 23886 B, next KiB; composes J3ScrollArea, J3Money, J3ErrorState)
   J3DataTable: 42 * 1024, // measured 39100 B in hosted clean-install-proof (run 51464255825); the theme lead kept 42 KiB, although +10 % = 43010 B would round up to 43 KiB; composes J3Table, J3Button, J3Checkbox, J3SearchField, J3Select, J3TextField, J3Switch, J3Match
   J3FilterBar: 19 * 1024, // hosted clean-install-proof (run 50741242414) measured 17639 B (+10 % = 19403 B, next KiB; composes J3SearchField, J3Tabs, J3Button)

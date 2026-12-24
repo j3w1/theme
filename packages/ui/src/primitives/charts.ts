@@ -3,7 +3,6 @@ import { moneyFill, numberText } from "./money";
 import {
   CHART_COLOR_ROLES,
   CHART_SERIES_PALETTE,
-  HBAR_SERIES_PALETTE,
   PLOT_SERIES_PALETTE,
   type J3ChartColorRole,
   type J3ChartItem,
@@ -77,11 +76,13 @@ export function seriesMarkerShape(seriesIndex: number): SeriesMarkerShape {
   return SERIES_MARKER_SHAPES[seriesIndex % SERIES_MARKER_SHAPES.length]!;
 }
 
-/** Colour roles with the value of another role, mapped to that role. The chart test compares this list with the tokens. */
+/** Colour roles that look like another role, mapped to that role. The chart test compares this list with the tokens. */
 const SAME_CHART_COLOR: Readonly<Record<string, string>> = {
   "var(--color-v5-money-in)": "var(--color-v5-green)",
   "var(--color-v5-rose)": "var(--color-v5-text)",
   "var(--color-v5-money-label)": "var(--color-v5-muted)",
+  // Nearly equal, not the same: two reds that readers cannot tell apart (A370). The only such pair.
+  "var(--color-v5-money-out-fill)": "var(--color-v5-accent)",
 };
 
 /** True when two of the colours look the same, so the series that have them need numbers (A309, D-092). */
@@ -903,24 +904,26 @@ export function renderExtraChart(
             const obj = isItemObject(x) ? x : null;
             const name = obj?.label ?? String(i + 1);
             const fv = resolvedValue(i);
-            const fill = moneyFill(obj) || resolveChartColor(obj?.color) || HBAR_SERIES_PALETTE[Math.min(i, 2)];
+            const fill = moneyFill(obj) || resolveChartColor(obj?.color);
+            // A bar without its own colour gets rose from the stylesheet, so the hover rule still reaches it.
+            const own: Record<string, string> = fill ? { background: fill } : {};
             let barStyle: Record<string, string>;
             let isNeg = false;
             if (hasNegative) {
               if (fv === null) {
-                barStyle = { width: "0%", marginInlineStart: `${zeroPct}%`, background: fill };
+                barStyle = { width: "0%", marginInlineStart: `${zeroPct}%`, ...own };
               } else {
                 const clamped = bounded(fv, signedMax, signedMin);
                 const valPct = bounded(domainRatio(clamped, signedMin, signedMax) * 100, 100, 0);
                 const leftPct = Math.min(zeroPct, valPct);
                 const widthPct = Math.abs(valPct - zeroPct);
                 isNeg = fv < 0;
-                barStyle = { width: `${widthPct}%`, marginInlineStart: `${leftPct}%`, background: fill };
+                barStyle = { width: `${widthPct}%`, marginInlineStart: `${leftPct}%`, ...own };
               }
             } else {
               const clamped = fv !== null ? bounded(fv, positiveMax, 0) : 0;
               const pct = fv !== null ? bounded(domainRatio(clamped, 0, positiveMax) * 100, 100, 0) : 0;
-              barStyle = { width: `${pct}%`, background: fill };
+              barStyle = { width: `${pct}%`, ...own };
             }
             return h(
               "button",

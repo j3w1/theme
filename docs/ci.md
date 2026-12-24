@@ -207,7 +207,12 @@ gh workflow run parity.yml --ref v5 -f pages=introduction,j3badge -f ref=<commit
 on it. Component pages also get the leak check, except the 12
 components without a parity file (`NO_PARITY_FILE` in `page-check.mjs`): theirs is reported as not run. If a page's States block does not mark the component for
 it, `tests/page-leak/<id>.json` names the parity `state` and a `selector` that finds the one live component in that
-state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`. The artifact has the same name and holds `parity-report.json`, each page's
+state. A page's declared differences live in `tests/page-allow/<id>.json`, in the allow format of `page-check.mjs`.
+Accepted differences that look the same in every page's top bar live once in `tests/page-allow/_frame.json` (A396): each has a cause, a
+ruling, a trigger and, per profile, a tight rectangle with its changed count and the checksums of its pixels. A
+rectangle comes off a page only when all three match, and an entry that does not match fails the page. A page's own pin is
+taken after that, so a change to one of these places touches one file. The report names what came off and prints the found values
+of an entry that did not match. The release gate reads this file too. The artifact has the same name and holds `parity-report.json`, each page's
 `summary.json` and `summary.md`, and the `values.json` and `diff.png` of each capture.
 
 Inputs: `components` (comma-separated kebab-case IDs; leave blank to run parity components changed relative to
@@ -316,10 +321,11 @@ description is refused otherwise:
   needs; v1.38's `v138Sha256`, the exact `changed` count and `maxChannelDelta` are optional extra pins. Where v1.38's
   own picture has two forms between runs, `v138Sha256` may be a list of exactly two different checksums beside an exact
   `changed` count; either passes and a third fails (A255). Where the count belongs to the form, `changed` is a list of
-  two different counts in the same order (A264). The kit side stays one exact checksum, with one exception: under Analyst
-  ruling A386, a permanent pin with one `v138Sha256` may name a list of exactly two different `kitSha256` checksums, with
-  `changed` a list of two counts in the same order, each checksum only with its own count. It is not allowed beside two
-  v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own ruling. A pin on
+  two different counts in the same order (A264). The kit side stays one exact checksum, with two exceptions: `orZero`
+  below (A291), and Analyst ruling A386: a permanent pin with one `v138Sha256` may name a list of exactly two different
+  `kitSha256` checksums, with `changed` a list of two counts in the same order, each checksum only with its own count.
+  It is not allowed beside two v1.38 checksums or `orZero`, or inside `byRunnerClass`, and each use needs its own
+  ruling. A pin on
   `maxChannelDelta` is ruling B6's raster noise: it matches only where the capture's facts show equal values and equal
   rects, so a real difference is never accepted as noise. Under Analyst ruling A291, a permanent pin that names both
   checksums, `changed` and `maxChannelDelta` may add `orZero: true` for a capture the browser draws in one of two exact

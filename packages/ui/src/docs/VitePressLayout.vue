@@ -170,7 +170,13 @@ function settle(to: string) {
     if (target) {
       if (saved === undefined) target.scrollIntoView();
       target.focus({ preventScroll: true });
-    } else if ((!samePage && atTop) || leftWide) focusTitle();
+    } else if (leftWide) {
+      // VitePress moves the focus to the view's #section one frame after the view opened. A reader who leaves before
+      // that frame would lose the title again, so the title waits for it.
+      requestAnimationFrame(() => {
+        if (shown === entry) focusTitle();
+      });
+    } else if (!samePage && atTop) focusTitle();
     follow();
   });
 }

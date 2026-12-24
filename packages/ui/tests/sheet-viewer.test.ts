@@ -56,6 +56,15 @@ describe("sheet text", () => {
   });
 });
 
+describe("sheet decimals", () => {
+  it("gives four places to the word rate only, and two to a heading that names a currency", () => {
+    const digits = (...columns: string[]) => sheetGrid({ name: "S", columns, rows: [] })!.digits;
+    expect(digits("Rate", "Rates", "FX rate", "Rate (CNY)", "fx_rate", "rate2")).toEqual([4, 4, 4, 4, 4, 4]);
+    expect(digits("Crates", "Separate", "Operated by")).toEqual([undefined, undefined, undefined]);
+    expect(digits("Crates (USD)")).toEqual([2]);
+  });
+});
+
 describe("J3SheetViewer", () => {
   it("draws the grid with letters, row numbers, right-aligned numbers and the active cell", () => {
     const wrapper = viewer({ title: "Goods.xlsx", sheets: [goods, second] });
@@ -117,6 +126,39 @@ describe("J3SheetViewer", () => {
     await press(cell(wrapper, 1, 1), {}, "pointercancel");
     expect(wrapper.emitted("select")).toBeUndefined();
     expect(selected(wrapper)).toEqual(["A-1"]);
+  });
+
+  it("copies the selection on show after a key and then a cancelled press", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", Object.create(navigator, { clipboard: { value: { writeText }, configurable: true } }));
+    try {
+      const wrapper = viewer();
+      await press(cell(wrapper, 1, 1), {}, "");
+      await key(wrapper, "ArrowRight");
+      expect(selection(wrapper).ref).toBe("C2");
+      cell(wrapper, 1, 1).element.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 1 }));
+      await nextTick();
+      await key(wrapper, "c", { ctrlKey: true });
+      // The key finished a selection, so cancelling the press keeps it: shown, reported and copied alike.
+      expect(writeText.mock.lastCall).toEqual(selected(wrapper));
+      expect(selected(wrapper)).toEqual(["10"]);
+      expect(wrapper.get(".j3-chip").text()).toBe(selection(wrapper).ref);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("returns to A1 when a cancelled press would put back cells the sheet no longer has", async () => {
+    const wrapper = viewer();
+    await press(cell(wrapper, 2, 1));
+    await press(cell(wrapper, 0, 0), {}, "");
+    // The pressed cell still fits, so the press goes on; the selection before it does not.
+    await wrapper.setProps({ sheets: [{ ...goods, rows: goods.rows.slice(0, 1) }, second] });
+    cell(wrapper, 0, 0).element.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 1 }));
+    await nextTick();
+    expect(wrapper.get(".j3-chip").text()).toBe("A1");
+    expect(selected(wrapper)).toEqual(["A-1"]);
+    expect(wrapper.get(".j3-sheet-viewer-value").text()).toBe("A-1");
   });
 
   it("ends a press when loading takes the grid away, so later presses still select", async () => {

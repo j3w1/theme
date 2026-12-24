@@ -38,6 +38,10 @@ const framed = computed<J3DocsPage | undefined>(() => {
     updated: chrome.updated,
   };
 });
+const mainClass = computed(() => {
+  if (docs.value && "groups" in docs.value.model) return "docs-main--gallery";
+  return docs.value?.chrome.routeId === "home" ? "docs-main--home" : undefined;
+});
 const frame = useTemplateRef<{ updateWide(): void }>("frame");
 
 // The graph gallery page has a second view that takes the whole width. Its address is #crown.
@@ -72,7 +76,7 @@ watch(
     ref="frame"
     :page="framed"
     :wide="showsCrown"
-    :main-class="docs && 'groups' in docs.model ? 'docs-main--gallery' : undefined"
+    :main-class="mainClass"
   >
     <template #mark="{ page: { id } }">
       <J3Icon v-if="id === 'home'" name="j3w1" :size="56" class="docs-hero-mark" />

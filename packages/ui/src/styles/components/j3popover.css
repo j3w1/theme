@@ -48,6 +48,11 @@
   .j3-popover > .j3-popover-panel:popover-open { display: flex; flex-direction: column; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { flex: 0 1 auto; height: auto; min-height: 0; }
+  /* A list popup's filter stays put and its rows scroll below it. At the end of the rows the wheel goes on to the page,
+     as the scrolling rules say; only a sheet keeps it. Containing the sideways axis, which never scrolls here, makes
+     Chromium draw the rows on whole device pixels at zoom 1.25 and 1.5. */
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { overscroll-behavior-x: contain; }
+  .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel[data-sheet] > .j3-scroll-area > .j3-scroll-area-viewport { overscroll-behavior: contain; }
   .j3-popover > .j3-popover-panel[data-sheet] {
     inset: auto 0 0;
     margin: 0 auto;
@@ -76,6 +81,18 @@
   }
   .j3-popover > .j3-popover-panel:not([data-sheet]) > .j3-popover-scrim,
   .j3-popover > .j3-popover-panel > .j3-popover-scrim:not(:popover-open) { display: none; }
+  /* The docs' specimen mode: an open panel in the page, under its trigger. Its top border lies on the trigger's bottom
+     border, and it is at least as wide as the trigger. */
+  .j3-popover.j3-popover--inline { display: inline-grid; align-items: start; justify-items: start; max-width: 100%; }
+  .j3-popover.j3-popover--inline > .j3-popover-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: max(100%, min(var(--_j3-natural-width, 0px), 360px));
+    max-width: 100%;
+    max-height: none;
+    margin-top: calc(-1 * var(--v5-size-hair));
+  }
   /* It rises 2 px into place as it fades in, and leaves with a fade and a 4 px move away from its side; under reduced
      motion it appears and goes at once. */
   .j3-popover > .j3-popover-panel:popover-open { animation: j3-popover-in var(--v5-motion-motion-fast) var(--v5-motion-motion-ease); }
