@@ -71,7 +71,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `legend` | `string` | Yes | — | Labelled key for the displayed series. |
+| `legend` | `string` | Yes | — | — |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

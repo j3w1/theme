@@ -163,6 +163,14 @@ test("API notes prefer the component's own wording, and null keeps unfitting sha
   assert.equal(api.methods.focus.description, "Focus it.");
   assert.doesNotThrow(() => describe({}, { J3Planned: { later: "Not shipped yet." } }));
 
+  // A bound prop's own note wins over the shared one under either name, and it cannot have two.
+  const shared = { ...common, "v-model:open": "Shared state." };
+  const open = (own) => describeApis({ common: shared, components: { J3Sample: own } }, [record])[0].props.open.description;
+  assert.equal(open({}), "Shared state.");
+  assert.equal(open({ open: "Own state." }), "Own state.");
+  assert.equal(open({ open: null }), undefined);
+  assert.throws(() => open({ open: "One.", "v-model:open": "Two." }), /J3Sample describes one prop twice: v-model:open, open/);
+
   assert.throws(() => describe({ lable: "Typo." }), /J3Sample has notes for no API entry: lable/);
   assert.throws(() => describe({ focus: "A method needs its brackets." }), /no API entry: focus/);
   assert.throws(() => describe({}, { J3Smaple: { label: "Typo." } }), /unknown component: J3Smaple/);

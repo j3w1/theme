@@ -81,7 +81,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `id` | `string` | No | — | Stable identifier for this record. |
-| `type` | `string` | No | `"PDF"` | Type of control or visualisation. |
+| `type` | `string` | No | `"PDF"` | — |
 | `title` | `string` | No | `"Document"` | Display name for the record. |
 | `parties` | `string` | No | — | Names associated with the document. |
 | `date` | `string` | No | — | Date shown with the record. |

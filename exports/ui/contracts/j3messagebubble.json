@@ -108,8 +108,7 @@
       },
       "size": {
         "type": "string",
-        "required": false,
-        "description": "Size variant or display dimension."
+        "required": false
       },
       "error": {
         "type": "string",

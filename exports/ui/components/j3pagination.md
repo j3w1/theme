@@ -66,7 +66,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `number` | No | `1` | Parent value for modelValue. |
 | `pages` | `number` | No | `1` | Available pages or total page count. |
-| `more` | `boolean` | No | `false` | Request another set of results. |
+| `more` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Event | Payload | Description |

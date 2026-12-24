@@ -87,7 +87,7 @@ Import from `@j3w1/ui`.
 | Event | Payload | Description |
 | --- | --- | --- |
 | `update:modelValue` | `files: J3FileInputFile[]` | Write the new value to modelValue. |
-| `reject` | `file: File` | Fires when the user requests reject. |
+| `reject` | `file: File` | — |
 | `remove` | `file: J3FileInputFile` | Fires when the user requests remove. |
 
 ## Tokens

@@ -59,8 +59,7 @@
       "default": {
         "props": [
           "scope: { toggle: () => void; open: boolean; controls: string | undefined }"
-        ],
-        "description": "Main content supplied by the caller."
+        ]
       },
       "item": {
         "props": [

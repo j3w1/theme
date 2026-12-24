@@ -66,8 +66,7 @@
       },
       "values": {
         "type": "\"all\" | \"none\"",
-        "required": false,
-        "description": "All keeps every bar value. Up to 24 bars default to all. Choose auto for conditional labels or none for no labels."
+        "required": false
       },
       "showValues": {
         "type": "boolean",
@@ -107,8 +106,7 @@
       "detail": {
         "props": [
           "props: J3ChartDetailSlotProps"
-        ],
-        "description": "Secondary text for this record."
+        ]
       }
     },
     "events": {

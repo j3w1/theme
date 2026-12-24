@@ -88,7 +88,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | Main content supplied by the caller. |
+| `default` | `scope: { toggle: () => void; open: boolean; controls: string \| undefined }` | — |
 | `item` | `scope: { item: J3MenuItem; disabled: boolean }` | Provide custom item content. |
 
 | Event | Payload | Description |

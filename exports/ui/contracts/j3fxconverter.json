@@ -26,7 +26,6 @@
       "to": {
         "type": "string",
         "required": false,
-        "description": "Destination of the action.",
         "default": "CNY"
       },
       "rates": {

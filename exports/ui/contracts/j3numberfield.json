@@ -13,8 +13,7 @@
     "props": {
       "modelValue": {
         "type": "number",
-        "required": false,
-        "description": "Emit update:modelValue for valid integers. An invalid draft stays local."
+        "required": false
       },
       "label": {
         "type": "string",
@@ -34,7 +33,6 @@
       "step": {
         "type": "number",
         "required": false,
-        "description": "Use a positive integer. Each valid step starts from min.",
         "default": 1
       },
       "readonly": {

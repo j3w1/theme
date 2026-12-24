@@ -433,8 +433,7 @@
         },
         "min": {
           "required": false,
-          "type": "number",
-          "description": "Lower bound of the control."
+          "type": "number"
         }
       },
       "slots": {
@@ -509,8 +508,7 @@
         "brand": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Brand identifier for the visible mark."
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -949,13 +947,11 @@
         },
         "count": {
           "required": false,
-          "type": "number",
-          "description": "Number of associated items."
+          "type": "number"
         },
         "max": {
           "required": false,
-          "type": "number",
-          "description": "Upper bound of the control."
+          "type": "number"
         },
         "selectable": {
           "required": false,
@@ -1036,8 +1032,7 @@
       "props": {
         "legend": {
           "required": true,
-          "type": "string",
-          "description": "Labelled key for the displayed series."
+          "type": "string"
         },
         "disabled": {
           "required": false,
@@ -1753,8 +1748,7 @@
       "props": {
         "modelValue": {
           "required": false,
-          "type": "number",
-          "description": "Emit update:modelValue for valid integers. An invalid draft stays local."
+          "type": "number"
         },
         "label": {
           "required": false,
@@ -1774,8 +1768,7 @@
         "step": {
           "required": false,
           "type": "number",
-          "default": 1,
-          "description": "Use a positive integer. Each valid step starts from min."
+          "default": 1
         },
         "readonly": {
           "required": false,
@@ -2234,8 +2227,7 @@
         },
         "legend": {
           "required": false,
-          "type": "string",
-          "description": "Labelled key for the displayed series."
+          "type": "string"
         },
         "hint": {
           "required": false,
@@ -2591,8 +2583,7 @@
         "reject": {
           "payload": [
             "file: File"
-          ],
-          "description": "Fires when the user requests reject."
+          ]
         },
         "remove": {
           "payload": [
@@ -3245,8 +3236,7 @@
         "use24h": {
           "required": false,
           "type": "boolean",
-          "default": true,
-          "description": "Use two columns for a 24-hour clock. The default adds AM/PM."
+          "default": true
         },
         "minuteStep": {
           "required": false,
@@ -3273,8 +3263,7 @@
         },
         "days": {
           "required": false,
-          "type": "readonly number[]",
-          "description": "Days included in the view."
+          "type": "readonly number[]"
         },
         "showDays": {
           "required": false,
@@ -4132,8 +4121,7 @@
         },
         "origin": {
           "required": false,
-          "type": "string",
-          "description": "Starting value before editing."
+          "type": "string"
         },
         "disabled": {
           "required": false,
@@ -4646,8 +4634,7 @@
         "variant": {
           "required": false,
           "type": "\"primary\" | \"outline\" | \"danger\"",
-          "default": "primary",
-          "description": "Use primary or outline."
+          "default": "primary"
         },
         "open": {
           "required": false,
@@ -4662,8 +4649,7 @@
       },
       "slots": {
         "icon": {
-          "props": [],
-          "description": "Name of the primary symbol."
+          "props": []
         }
       },
       "events": {
@@ -5048,8 +5034,7 @@
         },
         "empty": {
           "required": false,
-          "type": "string",
-          "description": "Message shown when there are no records."
+          "type": "string"
         },
         "disabled": {
           "required": false,
@@ -5155,8 +5140,7 @@
         "open": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Keep the hint visible while the trigger has focus."
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -5166,8 +5150,7 @@
       },
       "slots": {
         "default": {
-          "props": [],
-          "description": "Main content supplied by the caller."
+          "props": []
         }
       },
       "events": {},
@@ -5449,8 +5432,7 @@
       "props": {
         "time": {
           "required": true,
-          "type": "string | number | Date",
-          "description": "Short time displayed with the entry."
+          "type": "string | number | Date"
         },
         "selectable": {
           "required": false,
@@ -5774,8 +5756,7 @@
       },
       "slots": {
         "default": {
-          "props": [],
-          "description": "Main content supplied by the caller."
+          "props": []
         },
         "actions": {
           "props": [],
@@ -6142,8 +6123,7 @@
       "props": {
         "brand": {
           "required": false,
-          "type": "string",
-          "description": "Brand identifier for the visible mark."
+          "type": "string"
         },
         "bottomTabs": {
           "required": false,
@@ -6169,8 +6149,7 @@
       },
       "slots": {
         "brand": {
-          "props": [],
-          "description": "Brand identifier for the visible mark."
+          "props": []
         },
         "default": {
           "props": [],
@@ -6603,8 +6582,7 @@
         "default": {
           "props": [
             "scope: { toggle: () => void; open: boolean; controls: string | undefined }"
-          ],
-          "description": "Main content supplied by the caller."
+          ]
         },
         "item": {
           "props": [
@@ -6746,8 +6724,7 @@
         "persistent": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Ignore backdrop clicks. Escape and the close control remain available."
+          "default": false
         },
         "busy": {
           "required": false,
@@ -7814,8 +7791,7 @@
         "tint": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Apply a subtle background in the current tone."
+          "default": false
         },
         "disabled": {
           "required": false,
@@ -7832,8 +7808,7 @@
         "flash": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Highlight a changed figure briefly."
+          "default": false
         },
         "change": {
           "required": false,
@@ -8801,20 +8776,17 @@
         "day": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Day to display."
+          "default": false
         },
         "progress": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Current completion value."
+          "default": false
         },
         "stepper": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Show increment and decrement controls."
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -9524,8 +9496,7 @@
         },
         "values": {
           "required": false,
-          "type": "\"all\" | \"none\"",
-          "description": "All keeps every bar value. Up to 24 bars default to all. Choose auto for conditional labels or none for no labels."
+          "type": "\"all\" | \"none\""
         },
         "showValues": {
           "required": false,
@@ -9565,8 +9536,7 @@
         "detail": {
           "props": [
             "props: J3ChartDetailSlotProps"
-          ],
-          "description": "Secondary text for this record."
+          ]
         }
       },
       "events": {
@@ -11427,8 +11397,7 @@
           "description": "Provide custom header content."
         },
         "filters": {
-          "props": [],
-          "description": "Available filters or current filter values."
+          "props": []
         },
         "cell": {
           "props": [
@@ -12434,8 +12403,7 @@
         "empty": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Message shown when there are no records."
+          "default": false
         },
         "error": {
           "required": false,
@@ -12554,8 +12522,7 @@
         "to": {
           "required": false,
           "type": "string",
-          "default": "CNY",
-          "description": "Destination of the action."
+          "default": "CNY"
         },
         "rates": {
           "required": false,
@@ -13352,8 +13319,7 @@
         "empty": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Message shown when there are no records."
+          "default": false
         },
         "error": {
           "required": false,
@@ -14717,8 +14683,7 @@
         "type": {
           "required": false,
           "type": "string",
-          "default": "PDF",
-          "description": "Type of control or visualisation."
+          "default": "PDF"
         },
         "title": {
           "required": false,
@@ -14964,8 +14929,7 @@
         },
         "pinned": {
           "required": false,
-          "type": "readonly J3FileBrowserPlace[]",
-          "description": "Pin the item for quick access."
+          "type": "readonly J3FileBrowserPlace[]"
         },
         "total": {
           "required": false,
@@ -14975,8 +14939,7 @@
         "clipboard": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Contents available to paste."
+          "default": false
         },
         "canBack": {
           "required": false,
@@ -15011,8 +14974,7 @@
         "detail": {
           "props": [
             "scope: { id: string | number | undefined }"
-          ],
-          "description": "Secondary text for this record."
+          ]
         },
         "bar": {
           "props": [],
@@ -15348,8 +15310,7 @@
       },
       "slots": {
         "default": {
-          "props": [],
-          "description": "Main content supplied by the caller."
+          "props": []
         }
       },
       "events": {
@@ -15481,8 +15442,7 @@
         },
         "language": {
           "required": false,
-          "type": "string",
-          "description": "Language to use for display."
+          "type": "string"
         },
         "split": {
           "required": false,
@@ -15621,8 +15581,7 @@
         },
         "running": {
           "required": false,
-          "type": "string",
-          "description": "Show the current task as active."
+          "type": "string"
         },
         "selectable": {
           "required": false,
@@ -15727,8 +15686,7 @@
         },
         "language": {
           "required": false,
-          "type": "string",
-          "description": "Language to use for display."
+          "type": "string"
         },
         "label": {
           "required": false,
@@ -15755,8 +15713,7 @@
         },
         "markers": {
           "required": false,
-          "type": "J3CodeEditorMarkers",
-          "description": "Map line numbers to warning or error for gutter marks."
+          "type": "J3CodeEditorMarkers"
         },
         "activeLine": {
           "required": false,
@@ -17064,8 +17021,7 @@
         "wide": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Show a full-width example."
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -17509,8 +17465,7 @@
         "kind": {
           "required": false,
           "type": "\"note\" | \"tip\" | \"warning\" | \"danger\" | \"error\"",
-          "default": "note",
-          "description": "Choose note, tip, warning or danger."
+          "default": "note"
         },
         "title": {
           "required": false,
@@ -18324,8 +18279,7 @@
         "more": {
           "required": false,
           "type": "boolean",
-          "default": false,
-          "description": "Request another set of results."
+          "default": false
         },
         "selectable": {
           "required": false,
@@ -18584,8 +18538,7 @@
       },
       "slots": {
         "default": {
-          "props": [],
-          "description": "Main content supplied by the caller."
+          "props": []
         },
         "card": {
           "props": [
@@ -18854,8 +18807,7 @@
         "message": {
           "props": [
             "scope: { message: J3MessageItem; position: J3MessagePosition }"
-          ],
-          "description": "Message to show the reader."
+          ]
         },
         "empty": {
           "props": [],
@@ -19083,8 +19035,7 @@
         },
         "size": {
           "required": false,
-          "type": "string",
-          "description": "Size variant or display dimension."
+          "type": "string"
         },
         "error": {
           "required": false,

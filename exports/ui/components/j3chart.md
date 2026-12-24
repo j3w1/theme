@@ -91,7 +91,7 @@ Import from `@j3w1/ui`.
 | `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
-| `values` | `"all" \| "none"` | No | — | All keeps every bar value. Up to 24 bars default to all. Choose auto for conditional labels or none for no labels. |
+| `values` | `"all" \| "none"` | No | — | — |
 | `showValues` | `boolean` | No | — | Label measured bars. A forecast above the current value draws a soft cap in the series colour. |
 | `axis` | `boolean` | No | `false` | Draw numeric ticks and the category axis. |
 | `track` | `boolean` | No | `false` | Draw a thin row with the item’s track percentage, from 0 to 100. |
@@ -99,9 +99,9 @@ Import from `@j3w1/ui`.
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props | Description |
-| --- | --- | --- |
-| `detail` | `props: J3ChartDetailSlotProps` | Secondary text for this record. |
+| Slot | Props |
+| --- | --- |
+| `detail` | `props: J3ChartDetailSlotProps` |
 
 | Event | Payload | Description |
 | --- | --- | --- |

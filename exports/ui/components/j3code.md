@@ -106,9 +106,9 @@ Import from `@j3w1/ui`.
 | `wrap` | `boolean` | No | `false` | Allow content to continue on another line. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props | Description |
-| --- | --- | --- |
-| `default` | — | Main content supplied by the caller. |
+| Slot | Props |
+| --- | --- |
+| `default` | — |
 
 | Event | Payload | Description |
 | --- | --- | --- |

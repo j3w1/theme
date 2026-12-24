@@ -395,6 +395,20 @@ test(
 );
 
 test(
+  "an in-site link with an old section name opens the section that replaced it",
+  scope(["default"], "The pager link of J3Button, pointed at the old #public-api name of the next page."),
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}components/j3button/`, { waitUntil: "networkidle" });
+    await page.locator(".docs-footer a").last().evaluate((el) => { el.setAttribute("href", `${el.getAttribute("href")}#public-api`); el.click(); });
+    await arrived(page, /j3buttongroup\/#api$/, "J3ButtonGroup");
+    await page.waitForTimeout(300);
+    expect(await articleTop(page)).toBeGreaterThan(200);
+    await expect(page.locator("#api")).toBeInViewport();
+  },
+);
+
+test(
   "the outline still follows the article after a 404 page, and ignores an outline inside an example",
   scope(["default"], "In-site link from the 404 page, then the J3DocsOutline page's own live example."),
   async ({ page }) => {

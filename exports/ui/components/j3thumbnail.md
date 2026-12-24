@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 | `alt` | `string` | No | — | Text alternative for the image. |
 | `fit` | `"cover" \| "contain"` | No | `"cover"` | Use contain to keep a complete document visible, or cover for photos. |
 | `state` | `"loading" \| "failed"` | No | — | Current interaction or workflow state. |
-| `empty` | `string` | No | — | Message shown when there are no records. |
+| `empty` | `string` | No | — | — |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

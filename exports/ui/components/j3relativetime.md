@@ -68,7 +68,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `time` | `string \| number \| Date` | Yes | — | Short time displayed with the entry. |
+| `time` | `string \| number \| Date` | Yes | — | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens

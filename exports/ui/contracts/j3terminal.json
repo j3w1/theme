@@ -36,8 +36,7 @@
       },
       "running": {
         "type": "string",
-        "required": false,
-        "description": "Show the current task as active."
+        "required": false
       },
       "selectable": {
         "type": "boolean | \"all\"",

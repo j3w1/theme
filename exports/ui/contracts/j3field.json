@@ -40,13 +40,11 @@
       },
       "count": {
         "type": "number",
-        "required": false,
-        "description": "Number of associated items."
+        "required": false
       },
       "max": {
         "type": "number",
-        "required": false,
-        "description": "Upper bound of the control."
+        "required": false
       },
       "selectable": {
         "type": "boolean | \"all\"",

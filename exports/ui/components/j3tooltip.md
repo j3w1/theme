@@ -75,12 +75,12 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `text` | `string` | No | — | Text to display. |
 | `shortcut` | `string` | No | — | — |
-| `open` | `boolean` | No | `false` | Keep the hint visible while the trigger has focus. |
+| `open` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props | Description |
-| --- | --- | --- |
-| `default` | — | Main content supplied by the caller. |
+| Slot | Props |
+| --- | --- |
+| `default` | — |
 
 ## Tokens
 

@@ -65,7 +65,7 @@ Import from `@j3w1/ui/docs`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `wide` | `boolean` | No | `false` | Show a full-width example. |
+| `wide` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

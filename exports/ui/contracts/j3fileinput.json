@@ -104,8 +104,7 @@
       "reject": {
         "payload": [
           "file: File"
-        ],
-        "description": "Fires when the user requests reject."
+        ]
       },
       "remove": {
         "payload": [

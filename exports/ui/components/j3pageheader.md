@@ -74,7 +74,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | — | Main content supplied by the caller. |
+| `default` | — | — |
 | `actions` | — | Provide custom actions content. |
 | `leading` | — | Provide custom leading content. |
 

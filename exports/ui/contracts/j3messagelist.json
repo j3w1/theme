@@ -80,8 +80,7 @@
       "message": {
         "props": [
           "scope: { message: J3MessageItem; position: J3MessagePosition }"
-        ],
-        "description": "Message to show the reader."
+        ]
       },
       "empty": {
         "props": [],

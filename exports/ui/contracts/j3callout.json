@@ -14,7 +14,6 @@
       "kind": {
         "type": "\"note\" | \"tip\" | \"warning\" | \"danger\" | \"error\"",
         "required": false,
-        "description": "Choose note, tip, warning or danger.",
         "default": "note"
       },
       "title": {

@@ -75,7 +75,7 @@ Import from `@j3w1/ui`.
 | `title` | `string` | No | — | Names the dialog through aria-labelledby. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `width` | `"sm" \| "md" \| "lg"` | No | `"sm"` | Use 400, 560 or 720 px within the available viewport. |
-| `persistent` | `boolean` | No | `false` | Ignore backdrop clicks. Escape and the close control remain available. |
+| `persistent` | `boolean` | No | `false` | — |
 | `busy` | `boolean` | No | `false` | — |
 | `fullscreenMobile` | `boolean` | No | `false` | Use the full visible viewport on phones, including for non-form content. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

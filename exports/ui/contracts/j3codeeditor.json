@@ -18,8 +18,7 @@
       },
       "language": {
         "type": "string",
-        "required": false,
-        "description": "Language to use for display."
+        "required": false
       },
       "label": {
         "type": "string",
@@ -46,8 +45,7 @@
       },
       "markers": {
         "type": "J3CodeEditorMarkers",
-        "required": false,
-        "description": "Map line numbers to warning or error for gutter marks."
+        "required": false
       },
       "activeLine": {
         "type": "number",

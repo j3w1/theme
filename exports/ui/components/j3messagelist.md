@@ -96,7 +96,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | Message to show the reader. |
+| `message` | `scope: { message: J3MessageItem; position: J3MessagePosition }` | — |
 | `empty` | — | Message shown when there are no records. |
 
 | Event | Payload | Description |

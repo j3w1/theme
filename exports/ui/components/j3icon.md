@@ -65,7 +65,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `name` | `string` | Yes | — | Movement symbols include incoming, outgoing, credit, refund and transfer. |
 | `size` | `number` | No | — | Size variant or display dimension. |
-| `brand` | `boolean` | No | `false` | Brand identifier for the visible mark. |
+| `brand` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 ## Tokens

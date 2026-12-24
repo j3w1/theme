@@ -24,19 +24,16 @@
       "day": {
         "type": "boolean",
         "required": false,
-        "description": "Day to display.",
         "default": false
       },
       "progress": {
         "type": "boolean",
         "required": false,
-        "description": "Current completion value.",
         "default": false
       },
       "stepper": {
         "type": "boolean",
         "required": false,
-        "description": "Show increment and decrement controls.",
         "default": false
       },
       "selectable": {

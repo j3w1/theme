@@ -13,8 +13,7 @@
     "props": {
       "legend": {
         "type": "string",
-        "required": true,
-        "description": "Labelled key for the displayed series."
+        "required": true
       },
       "disabled": {
         "type": "boolean",

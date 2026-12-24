@@ -79,12 +79,12 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `mode` | `"time" \| "duration" \| "range"` | No | `"time"` | Select the interaction or display mode. |
-| `use24h` | `boolean` | No | `true` | Use two columns for a 24-hour clock. The default adds AM/PM. |
+| `use24h` | `boolean` | No | `true` | — |
 | `minuteStep` | `number` | No | `30` | Interval between times in minutes. |
 | `options` | `readonly (string \| { value?: string; label?: string })[]` | No | — | Selectable choices in display order. |
 | `start` | `string` | No | `"22:00"` | Parent value for start. |
 | `end` | `string` | No | `"07:00"` | Parent value for end. |
-| `days` | `readonly number[]` | No | — | Days included in the view. |
+| `days` | `readonly number[]` | No | — | — |
 | `showDays` | `boolean` | No | `true` | Include weekday controls. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |

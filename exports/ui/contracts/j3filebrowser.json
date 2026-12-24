@@ -69,8 +69,7 @@
       },
       "pinned": {
         "type": "readonly J3FileBrowserPlace[]",
-        "required": false,
-        "description": "Pin the item for quick access."
+        "required": false
       },
       "total": {
         "type": "number",
@@ -80,7 +79,6 @@
       "clipboard": {
         "type": "boolean",
         "required": false,
-        "description": "Contents available to paste.",
         "default": false
       },
       "canBack": {
@@ -116,8 +114,7 @@
       "detail": {
         "props": [
           "scope: { id: string | number | undefined }"
-        ],
-        "description": "Secondary text for this record."
+        ]
       },
       "bar": {
         "props": [],

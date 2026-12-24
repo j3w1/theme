@@ -26,7 +26,6 @@
       "more": {
         "type": "boolean",
         "required": false,
-        "description": "Request another set of results.",
         "default": false
       },
       "selectable": {

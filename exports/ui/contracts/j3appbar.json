@@ -13,8 +13,7 @@
     "props": {
       "brand": {
         "type": "string",
-        "required": false,
-        "description": "Brand identifier for the visible mark."
+        "required": false
       },
       "bottomTabs": {
         "type": "boolean",
@@ -40,8 +39,7 @@
     },
     "slots": {
       "brand": {
-        "props": [],
-        "description": "Brand identifier for the visible mark."
+        "props": []
       },
       "default": {
         "props": [],

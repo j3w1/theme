@@ -84,7 +84,7 @@ Import from `@j3w1/ui`.
 | `asOf` | `string` | No | — | Time of the most recent update. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
-| `empty` | `boolean` | No | `false` | Message shown when there are no records. |
+| `empty` | `boolean` | No | `false` | — |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 

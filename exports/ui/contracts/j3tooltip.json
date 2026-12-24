@@ -23,7 +23,6 @@
       "open": {
         "type": "boolean",
         "required": false,
-        "description": "Keep the hint visible while the trigger has focus.",
         "default": false
       },
       "selectable": {
@@ -34,8 +33,7 @@
     },
     "slots": {
       "default": {
-        "props": [],
-        "description": "Main content supplied by the caller."
+        "props": []
       }
     },
     "events": {},

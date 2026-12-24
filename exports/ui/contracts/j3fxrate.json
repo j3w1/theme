@@ -82,7 +82,6 @@
       "empty": {
         "type": "boolean",
         "required": false,
-        "description": "Message shown when there are no records.",
         "default": false
       },
       "error": {

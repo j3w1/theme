@@ -69,9 +69,9 @@ Import from `@j3w1/ui`.
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3TimelineItem[]` | No | — | Ordered entries to display. |
 | `current` | `string \| number` | No | — | Identifier of the current step. |
-| `day` | `boolean` | No | `false` | Day to display. |
-| `progress` | `boolean` | No | `false` | Current completion value. |
-| `stepper` | `boolean` | No | `false` | Show increment and decrement controls. |
+| `day` | `boolean` | No | `false` | — |
+| `progress` | `boolean` | No | `false` | — |
+| `stepper` | `boolean` | No | `false` | — |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
 | Slot | Props | Description |

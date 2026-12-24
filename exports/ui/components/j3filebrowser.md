@@ -84,9 +84,9 @@ Import from `@j3w1/ui`.
 | `path` | `readonly J3FileBrowserPathSegment[]` | No | — | Current location in the hierarchy. |
 | `rows` | `readonly J3FileBrowserRow[]` | No | — | Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip). |
 | `selected` | `string \| number` | No | — | Current selection. |
-| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | Pin the item for quick access. |
+| `pinned` | `readonly J3FileBrowserPlace[]` | No | — | — |
 | `total` | `number` | No | — | Total number of items or units. |
-| `clipboard` | `boolean` | No | `false` | Contents available to paste. |
+| `clipboard` | `boolean` | No | `false` | — |
 | `canBack` | `boolean` | No | `true` | — |
 | `canForward` | `boolean` | No | `false` | — |
 | `canUp` | `boolean` | No | — | — |
@@ -96,7 +96,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `detail` | `scope: { id: string \| number \| undefined }` | Secondary text for this record. |
+| `detail` | `scope: { id: string \| number \| undefined }` | — |
 | `bar` | — | Provide custom bar content. |
 
 | Event | Payload | Description |

@@ -69,7 +69,7 @@ Import from `@j3w1/ui`.
 | `padding` | `number` | No | — | Inner spacing in pixels. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 | `columns` | `number \| string` | No | `2` | Column definitions or number of tracks. |
-| `min` | `number` | No | — | Lower bound of the control. |
+| `min` | `number` | No | — | — |
 
 | Slot | Props | Description |
 | --- | --- | --- |

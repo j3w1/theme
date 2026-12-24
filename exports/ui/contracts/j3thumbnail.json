@@ -34,8 +34,7 @@
       },
       "empty": {
         "type": "string",
-        "required": false,
-        "description": "Message shown when there are no records."
+        "required": false
       },
       "disabled": {
         "type": "boolean",

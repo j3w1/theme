@@ -119,8 +119,10 @@ function settle(to: string) {
   const saved = sameEntry ? undefined : positions.get(entry);
   void nextTick(() => {
     const view = article.value?.view;
-    // A new page without the #section in the address opens at its title, like one without a #section.
-    const atTop = !hash || (!samePage && !hasSection(hash));
+    // A new page without the #section in the address opens at its title, like one without a #section. An old
+    // section name has been replaced in the address by now, so it is read again.
+    const section = window.location.hash;
+    const atTop = !section || (!samePage && !hasSection(section));
     if (view && saved !== undefined) {
       // VitePress scrolls to a #section one frame after the change, so the saved place goes in after it,
       // unless the reader has moved on by then.

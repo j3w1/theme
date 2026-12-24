@@ -72,7 +72,7 @@ Import from `@j3w1/ui`.
 | `modelValue` | `string` | No | — | Parent value for modelValue. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
 | `placeholder` | `string` | No | — | Hint shown while the input is empty. |
-| `origin` | `string` | No | — | Starting value before editing. |
+| `origin` | `string` | No | — | — |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |

@@ -152,11 +152,12 @@
     },
     "J3AppBar": {
       "#agents": "Provide custom agents content.",
-      "#brand": "Brand identifier for the visible mark.",
+      "#brand": null,
       "#place": "Provide custom place content.",
       "#tabs": "Destinations shown in the tab strip.",
       "appVersion": "The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix.",
       "bottomTabs": "Place slotted tabs above the bottom safe area on phones.",
+      "brand": null,
       "version": "Legacy app version. Theme text is ignored. The compact pin always comes from J3.version."
     },
     "J3AssetRow": {
@@ -177,7 +178,8 @@
       "approxAmount": "Estimated value after conversion.",
       "approxCurrency": "Currency of the estimated value.",
       "asOf": "Time of the most recent update.",
-      "change": "Today’s amount and percentage change."
+      "change": "Today’s amount and percentage change.",
+      "empty": null
     },
     "J3BarcodeLabel": {
       "@error": "Emitted with the exporter’s message when the label cannot be drawn.",
@@ -225,7 +227,7 @@
       "variant": "Choose primary, secondary, tertiary or danger. Reserve primary for the main action."
     },
     "J3Callout": {
-      "kind": "Choose note, tip, warning or danger.",
+      "kind": null,
       "text": "Message body.",
       "title": "Optional heading."
     },
@@ -236,6 +238,7 @@
       "periods": "Time intervals and their amounts."
     },
     "J3Chart": {
+      "#detail": null,
       "@select": "Receive the item, category index and series index. The plot is one continuous pointer target.",
       "axis": "Draw numeric ticks and the category axis.",
       "forecastFrom": "First point drawn as a forecast.",
@@ -245,7 +248,7 @@
       "showValues": "Label measured bars. A forecast above the current value draws a soft cap in the series colour.",
       "track": "Draw a thin row with the item’s track percentage, from 0 to 100.",
       "type": "Line and forecast cover the entire plot width from first to last point.",
-      "values": "All keeps every bar value. Up to 24 bars default to all. Choose auto for conditional labels or none for no labels."
+      "values": null
     },
     "J3ChatRow": {
       "archived": "Show the archive shortcut and count.",
@@ -266,6 +269,7 @@
       "variant": "Use unit for a non-interactive currency code beside an amount."
     },
     "J3Code": {
+      "#default": null,
       "copyable": "Set false to turn off copying.",
       "highlights": "List the line numbers to highlight.",
       "inline": "Render a short literal in a sentence.",
@@ -276,7 +280,8 @@
     "J3CodeEditor": {
       "#toolbar": "Provide custom toolbar content.",
       "activeLine": "Line to highlight in the editor.",
-      "markers": "Map line numbers to warning or error for gutter marks.",
+      "language": null,
+      "markers": null,
       "wrap": "Continue long lines on the next row. Off by default: lines stay whole and scroll sideways."
     },
     "J3ColorField": {
@@ -350,12 +355,13 @@
       "close()": "Set the same model programmatically.",
       "fullscreenMobile": "Use the full visible viewport on phones, including for non-form content.",
       "open()": "Set the same model programmatically.",
-      "persistent": "Ignore backdrop clicks. Escape and the close control remain available.",
+      "persistent": null,
       "title": "Names the dialog through aria-labelledby.",
       "v-model:open": "Set the same model programmatically.",
       "width": "Use 400, 560 or 720 px within the available viewport."
     },
     "J3DiffView": {
+      "language": null,
       "split": "Show separate before and after columns with numbered rows. Narrow layouts stack the panes."
     },
     "J3Disclosure": {
@@ -368,7 +374,7 @@
       "#default": "Article or scrolling reading pane.",
       "#navigation": "Left navigation rail.",
       "#outline": "Right section navigation.",
-      "wide": "Show a full-width example."
+      "wide": null
     },
     "J3DocsOutline": {
       "#extra": "Supporting links below the outline.",
@@ -391,7 +397,7 @@
       "supersededBy": "Reference of the newer revision.",
       "thumb": "Source of the preview image.",
       "title": "Display name for the record.",
-      "type": "Type of control or visualisation.",
+      "type": null,
       "view": "Active layout or view."
     },
     "J3DocumentGallery": {
@@ -434,22 +440,31 @@
       "expanded": "Show the code initially.",
       "playground": "Local route to the interactive example."
     },
+    "J3Field": {
+      "count": null,
+      "max": null
+    },
+    "J3Fieldset": {
+      "legend": null
+    },
     "J3FileBrowser": {
       "#bar": "Provide custom bar content.",
+      "#detail": null,
       "@command": "Fires when the user requests command.",
       "@place": "Fires when the user requests place.",
       "@tab": "Fires when the user requests tab.",
-      "clipboard": "Contents available to paste.",
+      "clipboard": null,
       "explorer": "The Explorer layout includes tabs, Back / Forward / Up / Refresh, breadcrumb, command bar, navigation pane, details columns with date groups, status bar.",
       "footer": "Content below the main body.",
       "path": "Current location in the hierarchy.",
+      "pinned": null,
       "places": "Navigation destinations.",
       "rows": "Items for the details view: name, date, time (orders Date modified), type, size, bytes, group (Today, Earlier this week, Last week) and kind (file, folder, image, zip).",
       "tabs": "Destinations shown in the tab strip.",
       "treeLabel": "Accessible name of the folder tree."
     },
     "J3FileInput": {
-      "@reject": "Fires when the user requests reject.",
+      "@reject": null,
       "accept": "Allowed file extensions and MIME types.",
       "dragging": "Show the active drop area.",
       "maxBytes": "Maximum file size in bytes.",
@@ -474,13 +489,14 @@
       "rates": "Exchange rates indexed by currency pair.",
       "v-model:amount": "Numeric amount in the selected currency.",
       "v-model:from": "Parent value for from.",
-      "v-model:to": "Destination of the action."
+      "v-model:to": null
     },
     "J3FxRate": {
       "ask": "Current price to buy the base currency.",
       "base": "First currency in the pair.",
       "bid": "Current price to sell the base currency.",
       "decimals": "Number of decimal places shown in the rate.",
+      "empty": null,
       "quote": "Currency used to price one unit of the base.",
       "rate": "Exchange rate between the selected currencies."
     },
@@ -514,6 +530,9 @@
       "zoomIn()": "Zoom in around the centre.",
       "zoomOut()": "Zoom out around the centre."
     },
+    "J3Grid": {
+      "min": null
+    },
     "J3Heatmap": {
       "calendar": "Lay out dated results by weekday.",
       "columns": "Number of intervals across the grid.",
@@ -524,12 +543,14 @@
     },
     "J3HoverCard": {
       "#card": "Provide custom card content.",
+      "#default": null,
       "delay": "Delay before the detail appears, in milliseconds.",
       "hide()": "Close the detail panel.",
       "maxWidth": "Maximum width in pixels.",
       "show()": "Open the detail panel."
     },
     "J3Icon": {
+      "brand": null,
       "name": "Movement symbols include incoming, outgoing, credit, refund and transfer."
     },
     "J3IconButton": {
@@ -541,7 +562,7 @@
     },
     "J3InlineEdit": {
       "name": null,
-      "origin": "Starting value before editing."
+      "origin": null
     },
     "J3JsonViewer": {
       "copyable": "Allow the reader to copy values.",
@@ -572,6 +593,9 @@
       "@update:follow": "Write the new value to follow.",
       "v-model:follow": "Parent value for follow."
     },
+    "J3Menu": {
+      "#default": null
+    },
     "J3MessageBubble": {
       "file": "Attached file name or record.",
       "forward": "Allow forwarding the message.",
@@ -586,11 +610,12 @@
       "reply": "Earlier message being answered.",
       "senderColor": "Colour used for the sender name.",
       "senderNote": "Additional context beside the sender.",
+      "size": null,
       "system": "Present this as a system message.",
       "translation": "Translated message below the original."
     },
     "J3MessageList": {
-      "#message": "Message to show the reader.",
+      "#message": null,
       "@latest": "Emits the request to jump to the latest message.",
       "@older": "Emits the request for earlier messages.",
       "hasMore": "More records can be requested.",
@@ -608,12 +633,12 @@
       "change": "A signed change amount or percentage, displayed as unsigned figures with one arrow.",
       "code": "Show the currency code beside the amount.",
       "currency": "Currency code that sets the symbol and decimal precision.",
-      "flash": "Highlight a changed figure briefly.",
+      "flash": null,
       "locale": "Accepted for compatibility. Grouping and decimal marks stay consistent.",
       "masked": "Hide the value while preserving its width.",
       "signed": "Compatibility flag. Movements always show a sign before the symbol.",
       "size": "Choose row, list, card or hero.",
-      "tint": "Apply a subtle background in the current tone."
+      "tint": null
     },
     "J3NodeChip": {
       "color": "Colour assigned to this item.",
@@ -633,8 +658,8 @@
       "min": "Set inclusive bounds. The last reachable step can fall below max.",
       "readonly": "Allow copying and focus. Block edits and both buttons.",
       "selectable": "Controls the label. Input values stay selectable.",
-      "step": "Use a positive integer. Each valid step starts from min.",
-      "v-model": "Emit update:modelValue for valid integers. An invalid draft stays local."
+      "step": null,
+      "v-model": null
     },
     "J3PageActions": {
       "editHref": "Edit destination.",
@@ -643,6 +668,7 @@
       "text": "Markdown for this page."
     },
     "J3PageHeader": {
+      "#default": null,
       "level": "Heading level in the document hierarchy."
     },
     "J3Pager": {
@@ -651,7 +677,7 @@
     },
     "J3Pagination": {
       "@more": "Emits the request for the next page.",
-      "more": "Request another set of results.",
+      "more": null,
       "pages": "Available pages or total page count."
     },
     "J3PlatformMark": {
@@ -693,6 +719,7 @@
     },
     "J3RadioGroup": {
       "hint": "One line of guidance below the options. Error replaces it.",
+      "legend": null,
       "orientation": "Vertical by default. Choose horizontal for a few short options."
     },
     "J3Reconcile": {
@@ -700,6 +727,9 @@
       "@unlink": "Fires when the user requests unlink.",
       "left": "Source record to reconcile.",
       "right": "Counterpart record to reconcile."
+    },
+    "J3RelativeTime": {
+      "time": null
     },
     "J3RemoteFrame": {
       "@connect": "Fires when the user requests connect.",
@@ -751,10 +781,10 @@
       "type": "Choose line or bar. Use the arrows to inspect a dense series."
     },
     "J3SplitButton": {
-      "#icon": "Name of the primary symbol.",
+      "#icon": null,
       "icon": "Name of the primary symbol.",
       "iconOnly": "Show only the primary icon. Keep label for assistive technology.",
-      "variant": "Use primary or outline."
+      "variant": null
     },
     "J3Splitter": {
       "#first": "Provide custom first content.",
@@ -779,7 +809,7 @@
       "variant": "Choose tinted, plain, boxed or solid."
     },
     "J3Table": {
-      "#filters": "Available filters or current filter values.",
+      "#filters": null,
       "#row": "Provide custom row content.",
       "columns": "Use key and label for each column. Set numeric for amounts, width for a fixed track or fill on one text column.",
       "stack": "Show column labels beside the values of each record on phones."
@@ -790,7 +820,7 @@
     },
     "J3Terminal": {
       "cursor": "Show the insertion point at the prompt.",
-      "running": "Show the current task as active."
+      "running": null
     },
     "J3Text": {
       "truncate": "Shorten long text to one line."
@@ -813,6 +843,7 @@
       "name": null
     },
     "J3Thumbnail": {
+      "empty": null,
       "fit": "Use contain to keep a complete document visible, or cover for photos."
     },
     "J3TimePicker": {
@@ -822,8 +853,8 @@
       "minuteStep": "Interval between times in minutes.",
       "mode": "Select the interaction or display mode.",
       "showDays": "Include weekday controls.",
-      "use24h": "Use two columns for a 24-hour clock. The default adds AM/PM.",
-      "v-model:days": "Days included in the view.",
+      "use24h": null,
+      "v-model:days": null,
       "v-model:end": "Parent value for end.",
       "v-model:start": "Parent value for start."
     },
@@ -832,11 +863,13 @@
     },
     "J3Timeline": {
       "current": "Identifier of the current step.",
-      "day": "Day to display.",
-      "stepper": "Show increment and decrement controls."
+      "day": null,
+      "progress": null,
+      "stepper": null
     },
     "J3Tooltip": {
-      "open": "Keep the hint visible while the trigger has focus."
+      "#default": null,
+      "open": null
     },
     "J3UptimeBar": {
       "items": "Checks in chronological order with state, response time and label."

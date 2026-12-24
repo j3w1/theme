@@ -47,7 +47,6 @@
       "variant": {
         "type": "\"primary\" | \"outline\" | \"danger\"",
         "required": false,
-        "description": "Use primary or outline.",
         "default": "primary"
       },
       "open": {
@@ -63,8 +62,7 @@
     },
     "slots": {
       "icon": {
-        "props": [],
-        "description": "Name of the primary symbol."
+        "props": []
       }
     },
     "events": {

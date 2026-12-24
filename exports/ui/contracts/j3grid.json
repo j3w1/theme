@@ -44,8 +44,7 @@
       },
       "min": {
         "type": "number",
-        "required": false,
-        "description": "Lower bound of the control."
+        "required": false
       }
     },
     "slots": {

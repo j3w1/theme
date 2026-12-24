@@ -14,7 +14,6 @@
       "wide": {
         "type": "boolean",
         "required": false,
-        "description": "Show a full-width example.",
         "default": false
       },
       "selectable": {

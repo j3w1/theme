@@ -28,8 +28,7 @@
       },
       "origin": {
         "type": "string",
-        "required": false,
-        "description": "Starting value before editing."
+        "required": false
       },
       "disabled": {
         "type": "boolean",

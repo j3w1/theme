@@ -24,8 +24,7 @@
       },
       "language": {
         "type": "string",
-        "required": false,
-        "description": "Language to use for display."
+        "required": false
       },
       "split": {
         "type": "boolean",

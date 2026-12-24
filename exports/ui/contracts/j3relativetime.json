@@ -13,8 +13,7 @@
     "props": {
       "time": {
         "type": "string | number | Date",
-        "required": true,
-        "description": "Short time displayed with the entry."
+        "required": true
       },
       "selectable": {
         "type": "boolean | \"all\"",

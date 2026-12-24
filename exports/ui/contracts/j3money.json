@@ -57,7 +57,6 @@
       "tint": {
         "type": "boolean",
         "required": false,
-        "description": "Apply a subtle background in the current tone.",
         "default": false
       },
       "disabled": {
@@ -75,7 +74,6 @@
       "flash": {
         "type": "boolean",
         "required": false,
-        "description": "Highlight a changed figure briefly.",
         "default": false
       },
       "change": {

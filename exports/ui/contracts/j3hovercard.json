@@ -53,8 +53,7 @@
     },
     "slots": {
       "default": {
-        "props": [],
-        "description": "Main content supplied by the caller."
+        "props": []
       },
       "card": {
         "props": [

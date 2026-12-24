@@ -94,7 +94,7 @@ Import from `@j3w1/ui`.
 | --- | --- | --- |
 | `default` | — | Main content supplied by the caller. |
 | `header` | `scope: { column: J3TableColumn }` | Provide custom header content. |
-| `filters` | — | Available filters or current filter values. |
+| `filters` | — | — |
 | `cell` | `scope: { row: J3TableRow; column: J3TableColumn; value: unknown; index: number }` | Provide custom cell content. |
 | `row` | `scope: { row: J3TableRow; index: number }` | Provide custom row content. |
 | `empty` | — | Message shown when there are no records. |

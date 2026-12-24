@@ -943,6 +943,7 @@ const apiNotesSchema = z.object({
 /**
  * Add each API entry's description from api-notes.json: the component's own wording, else the shared
  * wording for that name. `null` says the shared wording does not fit, so the entry stays blank.
+ * A bound prop can be named with or without `v-model`, but not both ways.
  * A note that names no entry of a shipped component, or no component at all, is refused.
  */
 export const describeApis = (rawNotes, records, plannedNames = []) => {
@@ -957,8 +958,9 @@ export const describeApis = (rawNotes, records, plannedNames = []) => {
     const add = (members, keys) => Object.fromEntries(Object.entries(members).map(([member, spec]) => {
       const candidates = keys(member);
       for (const key of candidates) unused.delete(key);
-      const key = candidates.find((candidate) => Object.hasOwn(own, candidate) || notes.common[candidate]);
-      const description = Object.hasOwn(own, key) ? own[key] : notes.common[key];
+      const ownKeys = candidates.filter((candidate) => Object.hasOwn(own, candidate));
+      if (ownKeys.length > 1) throw new Error(`api-notes.json ${name} describes one prop twice: ${ownKeys.join(", ")}`);
+      const description = ownKeys.length ? own[ownKeys[0]] : notes.common[candidates.find((key) => notes.common[key])];
       return [member, description ? { ...spec, description } : spec];
     }));
     const model = (prop) => prop === "modelValue" ? "v-model" : `v-model:${prop}`;

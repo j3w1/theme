@@ -70,11 +70,11 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `number` | No | — | Emit update:modelValue for valid integers. An invalid draft stays local. |
+| `modelValue` | `number` | No | — | — |
 | `label` | `string` | No | — | Names the input and the increase and decrease buttons. |
 | `min` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
 | `max` | `number` | Yes | — | Set inclusive bounds. The last reachable step can fall below max. |
-| `step` | `number` | No | `1` | Use a positive integer. Each valid step starts from min. |
+| `step` | `number` | No | `1` | — |
 | `readonly` | `boolean` | No | `false` | Allow copying and focus. Block edits and both buttons. |
 | `disabled` | `boolean` | No | `false` | Skip the whole control in the tab order. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |

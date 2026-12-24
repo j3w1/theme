@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `default` | — | Main content supplied by the caller. |
+| `default` | — | — |
 | `card` | `scope: { close: () => void }` | Provide custom card content. |
 
 | Event | Payload | Description |

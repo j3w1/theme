@@ -36,7 +36,6 @@
       "persistent": {
         "type": "boolean",
         "required": false,
-        "description": "Ignore backdrop clicks. Escape and the close control remain available.",
         "default": false
       },
       "busy": {

@@ -19,7 +19,6 @@
       "type": {
         "type": "string",
         "required": false,
-        "description": "Type of control or visualisation.",
         "default": "PDF"
       },
       "title": {

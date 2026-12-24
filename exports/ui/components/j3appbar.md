@@ -76,7 +76,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `brand` | `string` | No | — | Brand identifier for the visible mark. |
+| `brand` | `string` | No | — | — |
 | `bottomTabs` | `boolean` | No | `false` | Place slotted tabs above the bottom safe area on phones. |
 | `version` | `string` | No | — | Legacy app version. Theme text is ignored. The compact pin always comes from J3.version. |
 | `appVersion` | `string` | No | — | The app version keeps its own version numbers. Outer spaces are trimmed and a blank version adds no suffix. |
@@ -84,7 +84,7 @@ Import from `@j3w1/ui`.
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `brand` | — | Brand identifier for the visible mark. |
+| `brand` | — | — |
 | `default` | — | Main content supplied by the caller. |
 | `actions` | — | Provide custom actions content. |
 | `place` | — | Provide custom place content. |

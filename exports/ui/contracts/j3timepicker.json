@@ -25,7 +25,6 @@
       "use24h": {
         "type": "boolean",
         "required": false,
-        "description": "Use two columns for a 24-hour clock. The default adds AM/PM.",
         "default": true
       },
       "minuteStep": {
@@ -53,8 +52,7 @@
       },
       "days": {
         "type": "readonly number[]",
-        "required": false,
-        "description": "Days included in the view."
+        "required": false
       },
       "showDays": {
         "type": "boolean",

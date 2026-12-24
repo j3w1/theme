@@ -33,8 +33,7 @@
       },
       "legend": {
         "type": "string",
-        "required": false,
-        "description": "Labelled key for the displayed series."
+        "required": false
       },
       "hint": {
         "type": "string",

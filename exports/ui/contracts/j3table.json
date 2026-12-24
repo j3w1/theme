@@ -88,8 +88,7 @@
         "description": "Provide custom header content."
       },
       "filters": {
-        "props": [],
-        "description": "Available filters or current filter values."
+        "props": []
       },
       "cell": {
         "props": [

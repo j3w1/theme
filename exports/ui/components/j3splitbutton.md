@@ -98,13 +98,13 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `icon` | `string` | No | — | Name of the primary symbol. |
 | `iconOnly` | `boolean` | No | `false` | Show only the primary icon. Keep label for assistive technology. |
-| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` | Use primary or outline. |
+| `variant` | `"primary" \| "outline" \| "danger"` | No | `"primary"` | — |
 | `open` | `boolean` | No | — | Parent value for open. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props | Description |
-| --- | --- | --- |
-| `icon` | — | Name of the primary symbol. |
+| Slot | Props |
+| --- | --- |
+| `icon` | — |
 
 | Event | Payload | Description |
 | --- | --- | --- |
