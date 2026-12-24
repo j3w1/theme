@@ -4,6 +4,6 @@
   "version": "4.0.0",
   "algorithm": "sha256 over the file bytes with LF line endings, base64",
   "files": {
-    "exports/tokens.resolved.json": "sha256-g58szVqmKBqm50Di8uzLirN7RMpOHixfl2QL+DoECzA="
+    "exports/tokens.resolved.json": "sha256-D5BbhM7Zm2qq0iTJ6L1nyBhqyZ+4nMC/I4i4MNyblxw="
   }
 }

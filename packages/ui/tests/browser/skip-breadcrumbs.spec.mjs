@@ -183,7 +183,7 @@ test("J3SkipLink leaves focus alone on a real click cancelled by a bubbling-inst
 test("J3Breadcrumbs Default trail: a labelled nav of an ordered list, muted 11 px mono, links in v5 link, the current page bold", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["default"],
-  note: "Chromium computed style against the measured v1.38 values (inventory row 14, Default trail; the j3-crumbs rules and html:3200-3241): v5 muted 11 px / 18 px mono, a wrapping row with 4 px rows and 8 px columns on the baseline, the link in v5 link with no text decoration and the 1 px underline strip at 60 %, a plain level muted, the current page v5 heading 700, 10 px chevrons. Text widths depend on the installed mono face and are not compared. Collapsed state is held and arrives with J3Menu (C2-12). No manual screen reader claim.",
+  note: "Chromium computed style against the measured v1.38 values (inventory row 14, Default trail; the j3-crumbs rules and html:3200-3241): v5 muted 11 px / 18 px mono, a wrapping row with 4 px rows and 8 px columns on the baseline, the link in v5 link with no text decoration and the 1 px underline strip at 60 %, a plain level muted, the current page v5 heading 700, 10 px chevrons. Text widths depend on the installed mono face and are not compared. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = root.locator("#crumbs");
@@ -211,7 +211,7 @@ test("J3Breadcrumbs Default trail: a labelled nav of an ordered list, muted 11 p
 test("J3Breadcrumbs Default trail structure: nav landmark, ordered list, the current page not a link, separators hidden", verification({
   component: "j3breadcrumbs", category: "structure",
   states: ["default-trail"], variants: ["default"],
-  note: "Chromium accessibility tree: one navigation landmark named Breadcrumb holding an ordered list of one item per level; the last level is aria-current=page text, never a link; the chevrons are aria-hidden; a second trail takes its own landmark name; no collapse button renders while the collapsed state is held and arrives with J3Menu (C2-12). No manual screen reader claim.",
+  note: "Chromium accessibility tree: one navigation landmark named Breadcrumb holding an ordered list of one item per level; the last level is aria-current=page text, never a link; the chevrons are aria-hidden; a second trail takes its own landmark name; a trail that hides no level has no button. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
@@ -330,14 +330,14 @@ test("J3Breadcrumbs link keeps a LinkText underline under the pointer and on foc
 test("J3Breadcrumbs External link: renders inline arrow with link-icon gap, shortens underline before the arrow, and keeps accessible suffix", verification({
   component: "j3breadcrumbs", category: "appearance",
   states: ["default-trail"], variants: ["external-link"],
-  note: "Chromium computed style and accessibility tree against SPEC link.icons (625-634) and v1.38 html:3230-3255: external breadcrumb links render an inline aria-hidden 1em arrow SVG with --v5-size-link-icon-gap (0.25em), shorten the underline strip by 1em + 0.25em so it stops before the arrow, and expose '(opens in new tab)' in the accessible name. Internal links carry neither arrow nor shortening. No manual screen reader claim.",
+  note: "Chromium computed style and accessibility tree against SPEC link.icons (625-634) and v1.38 html:3230-3255: external breadcrumb links render an inline aria-hidden 1em arrow SVG with --v5-size-link-icon-gap (0.25em), shorten the underline strip by 1em + 0.25em so it stops before the arrow, and expose '(opens in a new tab)' in the accessible name. Internal links carry neither arrow nor shortening. No manual screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const nav = root.locator("#crumbs-external");
   const internal = nav.locator('a[href="#home"]');
   const external = nav.locator("a.j3-breadcrumbs-link--external");
   await expect(internal.locator(".j3-breadcrumbs-out")).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Docs (opens in new tab)", exact: true })).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: "Docs (opens in a new tab)", exact: true })).toHaveCount(1);
 
   const arrow = external.locator("svg.j3-breadcrumbs-out");
   await expect(arrow).toHaveCount(1);
@@ -372,15 +372,90 @@ test("J3Breadcrumbs External link: renders inline arrow with link-icon gap, shor
   expect(internalBg).toBe(`calc(100% - ${11 * 0.25}px) 8px`);
 });
 
+test("J3Breadcrumbs Collapsed levels: one … button opens a menu of them by keyboard and by pointer", verification({
+  component: "j3breadcrumbs", category: "keyboard",
+  states: ["collapsed"], variants: ["default"],
+  note: "Real keys and a real pointer in Chromium on v1.38's Examples trail (Theme, two hidden levels, Forms, J3TimePicker): the button is a tab stop between its neighbours; Enter opens the menu, Down moves, Enter follows and reports the level, Escape closes and returns to the button. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#crumbs-deep");
+  const button = nav.getByRole("button", { name: "Show 2 hidden levels" });
+  await nav.getByRole("link", { name: "Theme" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Forms" })).toBeFocused();
+  await button.focus();
+  await page.keyboard.press("ArrowDown");
+  const rows = nav.getByRole("menuitem");
+  await expect(rows).toHaveText(["Components", "Navigation"]);
+  await expect(rows.first()).toBeFocused();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(nav.getByRole("menu")).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#picked")).toHaveText(JSON.stringify({ label: "Navigation", href: "#gallery-shell" }));
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe("#gallery-shell");
+  await button.click();
+  await rows.first().click();
+  await expect(page.locator("#picked")).toHaveText(JSON.stringify({ label: "Components", href: "#components" }));
+  await expect(nav.getByRole("menu")).toHaveCount(0);
+});
+
+test("J3Breadcrumbs Collapsed levels: a 24 px button without a frame, on one line at a narrow width", verification({
+  component: "j3breadcrumbs", category: "appearance",
+  states: ["collapsed"], variants: ["default", "narrow"],
+  note: "Chromium computed style against v1.38 (html:3833-3848) in a 359 px box: the button is 24 px square with no border and v5 icon dots, on the v5 selected fill under the pointer and while open; the levels are centred on one line. The menu keeps its whole frame, 2 px below the button (nav.breadcrumbs-menus, field.pickers). A long trail that hides no level still wraps. No manual screen reader claim.",
+}), async ({ page }) => {
+  const root = await fixture(page);
+  const nav = root.locator("#crumbs-deep");
+  const button = nav.getByRole("button");
+  const text = await colour(root, "--color-v5-text");
+  const selected = await colour(root, "--color-v5-selected");
+  expect(await read(button)).toMatchObject({ width: 24, height: 24, padding: "0px", background: V138.clear, color: text });
+  await expect(button).toHaveCSS("border-top-width", "0px");
+  await expect(button.locator("svg")).toHaveCSS("color", await colour(root, "--color-v5-icon"));
+  expect(await read(nav)).toMatchObject({ height: 24 });
+  await expect(nav.locator("ol")).toHaveCSS("align-items", "center");
+  await button.hover();
+  await expect(button).toHaveCSS("background-color", selected);
+  await expect(button).toHaveCSS("color", V138.heading);
+  await button.click();
+  await page.mouse.move(0, 0);
+  await expect(button).toHaveCSS("background-color", selected);
+  const panel = nav.locator(".j3-popover-panel");
+  await expect(panel).toBeVisible();
+  // Measured at rest: the panel slides in as it opens.
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  const [at, below] = [await button.boundingBox(), await panel.boundingBox()];
+  expect(below.y - (at.y + at.height)).toBeCloseTo(2, 0);
+  expect(below.x).toBeCloseTo(at.x, 0);
+  expect(new Set((await read(panel)).borders).size).toBe(1);
+  const long = root.locator("#crumbs-long");
+  await expect(long.getByRole("button")).toHaveCount(0);
+  expect((await read(long)).height).toBeGreaterThan(24);
+});
+
 test("J3SkipLink and J3Breadcrumbs pass axe, at rest and with the skip link focused", verification({
   component: "j3breadcrumbs", category: "axe",
-  states: ["default-trail", "at-rest", "focused"], variants: ["default"],
-  note: "Automated axe-core WCAG scan in Chromium of the skip link (at rest, then focused) and both trails (landmark name, list structure, link names, contrast). Does not prove manual keyboard or screen-reader conformance.",
+  states: ["default-trail", "at-rest", "focused", "menu-open"], variants: ["default"],
+  note: "Automated axe-core WCAG scan in Chromium of the skip link (at rest, then focused) and the trails, then with a … menu open (landmark name, list structure, link names, contrast). Does not prove manual keyboard or screen-reader conformance.",
 }), async ({ page }) => {
   await fixture(page);
   expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
   await page.keyboard.press("Tab");
   await expect(page.locator("#skip")).toHaveCSS("background-color", V138.primary);
+  expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
+  const deep = page.locator("#crumbs-deep");
+  await deep.getByRole("button").click();
+  const panel = deep.locator(".j3-popover-panel");
+  await expect(panel).toBeVisible();
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   expect((await new AxeBuilder({ page }).include("#skip-crumbs").analyze()).violations).toEqual([]);
 });
 
@@ -420,7 +495,7 @@ test.describe("on a touch screen", () => {
 
     // External parent link keeps its inline arrow, accessible suffix, AND 24 px ::after touch reach without collision.
     const ext = root.locator("#crumbs-external");
-    const extParent = ext.getByRole("link", { name: "Docs (opens in new tab)", exact: true });
+    const extParent = ext.getByRole("link", { name: "Docs (opens in a new tab)", exact: true });
     await expect(extParent).toHaveCount(1);
     await expect(extParent.locator("svg.j3-breadcrumbs-out")).toHaveCount(1);
     expect(await read(extParent, "::after")).toMatchObject({ position: "absolute", pseudoHeight: "24px" });

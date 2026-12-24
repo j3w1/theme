@@ -50,6 +50,7 @@
       "compact": {
         "type": "boolean",
         "required": false,
+        "description": "Draw a small inline chart without the header, table toggle, frame or axis row.",
         "default": false
       },
       "grouped": {
@@ -65,7 +66,8 @@
       },
       "values": {
         "type": "\"all\" | \"none\"",
-        "required": false
+        "required": false,
+        "description": "On bar and grouped bar charts, all labels every bar and none hides the labels. Omitted, charts that are not compact and have up to 24 bars are labelled unless showValues is false."
       },
       "showValues": {
         "type": "boolean",
@@ -105,7 +107,8 @@
       "detail": {
         "props": [
           "props: J3ChartDetailSlotProps"
-        ]
+        ],
+        "description": "Replace the readout of the active point. Receives item, index and seriesIndex. Gauge charts do not use it."
       }
     },
     "events": {
@@ -159,6 +162,7 @@
       "--v5-size-space-16",
       "--v5-size-space-2",
       "--v5-size-space-4",
+      "--v5-size-space-6",
       "--v5-size-space-8",
       "--v5-type-font-caption",
       "--v5-type-font-panel",

@@ -25,7 +25,7 @@ test('text-command and suggestion backings are shared once in every shell host a
    for(const target of targets){
     const rules=selected.controlStyles.filter(x=>x.target===target);
     assert.equal(rules.length,1,styler.id+' '+target);
-    assert.ok(rules[0].styles.includes('Background='+tokens['color.surface.raised'].css));
+    assert.ok(rules[0].styles.includes('Background='+tokens['color.v5.raised'].css));
    }
   }
   assert.ok(!styler.targets.some(x=>targets.includes(x.target)),'no local override masks shared popup '+styler.id);
@@ -42,17 +42,17 @@ test('text commands have complete rest, hover, pressed, disabled and checked res
  const {resources}=await readJson('ports/windows/host.json');
  const prefix='CommandBarFlyoutAppBarButton';
  const expected={
-  '':'color.surface.raised',PointerOver:'color.interaction.hover.bg-strong',Pressed:'color.interaction.pressed.bg',Disabled:'color.surface.raised',
-  Checked:'color.interaction.selection.bg',CheckedPointerOver:'color.interaction.selection.bg',CheckedPressed:'color.interaction.pressed.bg',CheckedDisabled:'color.interaction.disabled.bg',
+  '':'color.v5.raised',PointerOver:'color.v5.hover',Pressed:'color.v5.select',Disabled:'color.v5.raised',
+  Checked:'color.v5.select',CheckedPointerOver:'color.v5.select',CheckedPressed:'color.v5.select',CheckedDisabled:'color.v5.canvas',
  };
  for(const [state,role]of Object.entries(expected)){
   assert.equal(resources[prefix+'Background'+state],role,state);
-  const text=state.includes('Disabled')?'color.text.disabled':state==='Checked'||state==='CheckedPointerOver'?'color.interaction.selection.text':'color.text.default';
+  const text=state.includes('Disabled')?'color.v5.hint':state==='Checked'||state==='CheckedPointerOver'?'color.v5.heading':'color.v5.text';
   assert.equal(resources[prefix+'Foreground'+state],text,state);
  }
  assert.notEqual(resources[prefix+'Background'],resources[prefix+'BackgroundPointerOver'],'pointer exit returns to distinct rest color');
- for(const suffix of ['','PointerOver','Pressed'])assert.equal(resources[prefix+'KeyboardTextLabelForeground'+suffix],'color.text.muted');
- assert.equal(resources[prefix+'SubItemChevronDisabledForeground'],'color.text.disabled');
+ for(const suffix of ['','PointerOver','Pressed'])assert.equal(resources[prefix+'KeyboardTextLabelForeground'+suffix],'color.v5.muted');
+ assert.equal(resources[prefix+'SubItemChevronDisabledForeground'],'color.v5.hint');
 });
 
 test('Settings suggestion rows retain selection while hovered and use complete native state properties',async()=>{
@@ -60,20 +60,20 @@ test('Settings suggestion rows retain selection while hovered and use complete n
  const settings=host.stylers.find(x=>x.id==='windows-11-settings-styler');
  const presenter=settings.targets.find(x=>x.target==='Windows.UI.Xaml.Controls.Primitives.ListViewItemPresenter');
  assert.ok(presenter,'native primitives namespace is required');
- assert.equal(presenter.styles.Background,'color.surface.raised');
- assert.equal(presenter.styles.PointerOverBackground,'color.interaction.hover.bg-strong');
- assert.equal(presenter.styles.SelectedBackground,'color.interaction.selection.bg');
+ assert.equal(presenter.styles.Background,'color.v5.raised');
+ assert.equal(presenter.styles.PointerOverBackground,'color.v5.hover');
+ assert.equal(presenter.styles.SelectedBackground,'color.v5.select');
  assert.equal(presenter.styles.SelectedPointerOverBackground,presenter.styles.SelectedBackground);
  assert.equal(presenter.styles.SelectedPressedBackground,presenter.styles.SelectedBackground);
- assert.equal(presenter.styles.SelectedDisabledBackground,'color.interaction.disabled.bg');
- assert.equal(presenter.styles.SelectedForeground,'color.interaction.selection.text');
+ assert.equal(presenter.styles.SelectedDisabledBackground,'color.v5.canvas');
+ assert.equal(presenter.styles.SelectedForeground,'color.v5.heading');
  for(const suffix of ['','PointerOver','Pressed','Selected','SelectedPointerOver','SelectedPressed','Disabled','SelectedDisabled']){
   assert.ok(settings.resources['ListViewItemBackground'+suffix],suffix+' resource');
   assert.ok(settings.resources['ListViewItemForeground'+suffix],suffix+' text');
  }
  assert.ok(!Object.keys(presenter.styles).some(x=>/Focus|Opacity|Width|Margin|Padding|Visibility|Template/.test(x)));
  const explorer=host.stylers.find(x=>x.id==='windows-11-file-explorer-styler');
- assert.equal(explorer.targets.find(x=>x.target==='CommandBar#FileExplorerCommandBar').styles.Background,'color.surface.canvas','Explorer toolbar keeps its black background');
+ assert.equal(explorer.targets.find(x=>x.target==='CommandBar#FileExplorerCommandBar').styles.Background,'color.v5.canvas','Explorer toolbar keeps its black background');
 });
 
 test('detached Settings search backings replace acrylic without changing content or popup layout',async()=>{
@@ -87,12 +87,12 @@ test('detached Settings search backings replace acrylic without changing content
  // transparent feedback footer must inherit the same opaque raised surface.
  for(const target of ['Border#StatusTextPopupBorder','Grid#SuggestionsContainer']){
   const rule=backing(target);assert.ok(rule,target);
-  assert.equal(rule.styles.Background,'color.surface.raised');
-  assert.equal(rule.styles.BorderBrush,'color.border.overlay');
-  assert.equal(rule.styles.BorderThickness,'border.width.default');
+  assert.equal(rule.styles.Background,'color.v5.raised');
+  assert.equal(rule.styles.BorderBrush,'color.v5.control');
+  assert.equal(rule.styles.BorderThickness,'v5.size.hair');
   assert.equal(rule.styles.CornerRadius,'radius.none');
   assert.deepEqual(payload.controlStyles.filter(x=>x.target===target).map(x=>x.styles),[
-   ['Background='+tokens['color.surface.raised'].css,'BorderBrush='+tokens['color.border.overlay'].css,'BorderThickness=1','CornerRadius=0'],
+   ['Background='+tokens['color.v5.raised'].css,'BorderBrush='+tokens['color.v5.control'].css,'BorderThickness=1','CornerRadius=0'],
   ]);
  }
  assert.ok(!settings.targets.some(x=>/SearchFeedback/.test(x.target)),'footer inherits container paint without another opaque layer');
@@ -111,16 +111,16 @@ test('detached Settings search backings replace acrylic without changing content
 test('Settings search input and placeholder follow the observed native CommonStates',async()=>{
  const settings=(await readJson('ports/windows/host.json')).stylers.find(x=>x.id==='windows-11-settings-styler');
  const textbox=settings.targets.find(x=>x.target==='TextBox#CommandSearchTextBox');
- assert.equal(textbox.styles.Background,'color.surface.input','local translucent white base is replaced');
- assert.equal(textbox.styles.Foreground,'color.text.default');
+ assert.equal(textbox.styles.Background,'color.v5.canvas','local translucent white base is replaced');
+ assert.equal(textbox.styles.Foreground,'color.v5.text');
  const frame=settings.targets.find(x=>x.target==='TextBox#CommandSearchTextBox > Grid@CommonStates > Border#BorderElement');
  const placeholder=settings.targets.find(x=>x.target==='TextBox#CommandSearchTextBox > Grid@CommonStates > TextBlock#PlaceholderTextContentPresenter');
  assert.ok(frame&&placeholder,'state group belongs to the direct Grid, not the Border');
  for(const [state,bg,edge,text]of [
-  ['Normal','color.surface.input','color.border.control','color.text.placeholder'],
-  ['PointerOver','color.interaction.hover.bg','color.border.control','color.text.placeholder'],
-  ['Focused','color.surface.input','color.border.active','color.text.placeholder'],
-  ['Disabled','color.interaction.disabled.bg','color.border.disabled','color.text.disabled'],
+  ['Normal','color.v5.canvas','color.v5.control','color.v5.subtle'],
+  ['PointerOver','color.v5.hover','color.v5.control','color.v5.subtle'],
+  ['Focused','color.v5.canvas','color.v5.active','color.v5.subtle'],
+  ['Disabled','color.v5.canvas','color.v5.disabled-border','color.v5.hint'],
  ]){
   assert.equal(frame.styles['Background@'+state],bg,state);
   assert.equal(frame.styles['BorderBrush@'+state],edge,state);
@@ -144,5 +144,5 @@ test('Settings search removes clipping on its exact native parent without anothe
  assert.ok(button,'the common button state mapping remains present');
  for(const state of ['Normal','PointerOver','Pressed','Disabled'])assert.ok(button.styles['Background@'+state],state);
  const inputFrame=settings.targets.find(x=>x.target==='TextBox#CommandSearchTextBox > Grid@CommonStates > Border#BorderElement');
- assert.equal(inputFrame.styles['BorderBrush@Focused'],'color.border.active','the native input retains its focused edge');
+ assert.equal(inputFrame.styles['BorderBrush@Focused'],'color.v5.active','the native input retains its focused edge');
 });

@@ -78,7 +78,8 @@
     },
     "events": {
       "close": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when Dismiss is pressed or the duration ends."
       },
       "retry": {
         "payload": [],

@@ -398,6 +398,31 @@
       "bg": "color.surface.accent"
     },
     {
+      "label": "text on the own-message fill of app ports (D-093)",
+      "fg": "color.v5.text",
+      "bg": "color.v5.message-own-app"
+    },
+    {
+      "label": "muted text on the own-message fill of app ports (D-093)",
+      "fg": "color.v5.muted",
+      "bg": "color.v5.message-own-app"
+    },
+    {
+      "label": "bright text on the own-message fill of app ports (D-093)",
+      "fg": "color.v5.bright",
+      "bg": "color.v5.message-own-app"
+    },
+    {
+      "label": "link on the own-message fill of app ports (D-093)",
+      "fg": "color.v5.link",
+      "bg": "color.v5.message-own-app"
+    },
+    {
+      "label": "Telegram Desktop sender name on the incoming bubble (D-094)",
+      "fg": "color.v5.peer-name-app",
+      "bg": "color.v5.raised"
+    },
+    {
       "label": "default text on text-selection tint",
       "fg": "color.text.default",
       "bg": "color.interaction.text-selection.tint"

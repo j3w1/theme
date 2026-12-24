@@ -47,8 +47,8 @@ and `exports/contrast.md`):
 ## Text hierarchy
 
 The colour roles are in `spec/foundations.md`, Typography semantics (D-033);
-D-041 uses rose application text and terminal/agent prose; white is limited
-to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
+D-041 uses rose application text, D-089 a lighter rose for terminal and agent
+prose; white is limited to document headings, exceptional highlights and contrast-critical roles. Bold inherits its
 context. Selection and
 contrast-critical on-fill roles are checked against their actual
 backgrounds. Heading level is conveyed through structure, size and weight,
@@ -136,7 +136,7 @@ recorded limit.
   screen-reader reading, zoom) need their own execution evidence; a missing
   protocol stays not run.
 - The default semantic terminal palette targets 4.5:1 for slots 1–15 on
-  true-black `terminal.bg` (D-041); ANSI 0 is the background. In
+  true-black `terminal.bg` (D-089); ANSI 0 is the background. In
   `heritage-ansi`, slots 1, 4, 6, 8, 9, 10, 12, 13, 14 and 15 fail 4.5:1.
   Host dimming, non-default backgrounds and explicit true-colour output need
   their own measurements.
@@ -148,28 +148,30 @@ recorded limit.
 - `interaction.text-selection.tint` (D-036) requires the host's compositing
   behavior to be known. A tint under text and the same tint painted over text
   have different contrast. The global pairs composite it over the canvas;
-  Telegram's tests cover its raised and accent surfaces. Those measurements
+  Telegram takes `color.v5.primary-hover` at 50% instead, and its tests cover
+  the composer and both message bubbles. Those measurements
   do not certify every host, selected link or syntax span. The earlier
   rose-palette selection measurements are historical after D-041 and cannot
   be carried forward as current results.
 - `border.quote-bar` (`#6e4448`, D-043) sits below the 3:1 non-text guideline
   on `surface.raised` (`#140b0b`) and `surface.accent` (`#3d0c0a`); computed
-  ratios are in `exports/contrast.md`. Telegram derives its ~12% quote
-  background fill from the reply-bar colour with no separate fill key; this
-  role is scoped to decorative Telegram quote and reply bars only, where the
-  quote text carries the meaning, and is never a control boundary or state
-  indicator.
+  ratios are in `exports/contrast.md`. It is never a control boundary or state
+  indicator. In 5.0 `color.v5.quote-bar-app` carries the value (D-094):
+  Telegram's decorative quote and reply bars take it, below 3:1 on both message
+  bubbles (`color.v5.raised`, `color.v5.message-own-app`); D-094 has the ratios.
+  Telegram derives its ~12% quote background fill from the reply-bar colour with no
+  separate fill key, and the quote text carries the meaning.
 - `text.peer-name` (`#a3676b`, D-044) sits below the 4.5:1 ordinary-text floor
-  on Telegram message bubbles (`surface.raised` `#140b0b`, `ink.30` `#160b0b`,
-  and `surface.accent` `#3d0c0a`; measured ratios are recorded in
-  `spec/decisions.md` and `tests/telegram-port.test.js`), and `#a3676b` as
-  text is already listed above as a heritage failure. Telegram Desktop derives
-  the received-message quote bar and ~12% quote fill from the sender name keys
-  (`historyPeer1NameFg`..`historyPeer8NameFg`) with no separate fill key; the
-  owner knowingly chose `#a3676b` (Telegram card 250260093) so received quote
-  fills stay dark. This role is scoped solely to Telegram Desktop sender names
-  and the received quote bar/fill they drive, and is never counted as a
-  contrast pass.
+  on `surface.raised` (`#140b0b`), `ink.30` (`#160b0b`) and `surface.accent`
+  (`#3d0c0a`); measured ratios are recorded in `spec/decisions.md`. `#a3676b`
+  as text is already listed above as a heritage failure, and this role is
+  never counted as a contrast pass. In 5.0 `color.v5.peer-name-app` carries the
+  value (D-094) for Desktop sender names
+  (`historyPeer1NameFg`..`historyPeer8NameFg`). It passes 4.5:1 on the incoming
+  bubble (`color.v5.raised`); on your own bubble (`color.v5.message-own-app`) it
+  stays below, the limit accepted in D-044. D-094 has the ratios. Telegram Desktop
+  derives the received-message quote bar and ~12% quote fill from these keys
+  with no separate fill key, and the fill stays dark.
 
 ## Verification evidence and freshness
 

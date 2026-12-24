@@ -1,5 +1,6 @@
 import { rgb as hexRgb } from "./color.mjs";
-// Deterministic native Telegram projections; no host defaults or derived colours.
+// Deterministic native Telegram projections; no host defaults, and no derived
+// colours beyond the reviewed percentages in coverage.json's alpha lists.
 import { crc32 } from "node:zlib";
 import { z } from "zod";
 import { zipSync, zlibSync, strToU8 } from "fflate";
@@ -27,6 +28,14 @@ const telegramInherited = (values, target, key) => {
     next = registry[target].aliases?.[next] ?? registry[target].fallbacks[next];
   }
   return null;
+};
+
+// The percentage src/coverage.json gives a key of this role, or null: 5.0 has no
+// translucent marquee or text-selection role, so those keys take primary-hover
+// at a stated alpha (A310).
+export const telegramAlpha = (target, role, key) => {
+  const percent = Object.entries(coverage[target].alpha[role] ?? {}).find(([, keys]) => keys.includes(key))?.[0];
+  return percent === undefined ? null : Number(percent);
 };
 
 // Parse the resolver's CSS, including its existing percentage-alpha roles.
@@ -64,19 +73,25 @@ export const telegramArtifacts = ({ manifest, port, mapping, exported, resolved 
     if (!token || role.startsWith("color.primitive.") || !["use", "use-and-report"].includes(eligibilityOf(profile, token, resolved).action) || !["use", "use-and-report"].includes(exported[role]?.eligibility?.action)) throw new Error(`Telegram requires an eligible semantic role: ${role}`);
     if (token.type !== "color") throw new Error(`Telegram ${role} requires color`);
     if (!colorValueSchema(z).safeParse(token.resolved).success) throw new Error(`Telegram malformed or unsupported colour value: ${role}`);
-    const css = toCss(token.type, token.resolved), rgba = telegramColor(css);
+    const css = toCss(token.type, token.resolved), base = telegramColor(css);
     if (exported[role].css !== css) throw new Error(`Telegram resolved/exported colour disagreement: ${role}`);
     for (const native of keys) {
       const [target, key, extra] = native.split(":");
       if (extra !== undefined || !["android", "desktop"].includes(target) || !telegramKnownKey(target, key)) throw new Error(`Unknown Telegram native key: ${native}`);
       if (values.has(native)) throw new Error(`Duplicate Telegram native key: ${native}`);
       if (target === "android" && [...registry.android.nonColor, ...registry.android.animated].includes(key)) throw new Error(`Telegram nonColor/animated key cannot be emitted: ${native}`);
+      const percent = telegramAlpha(target, role, key);
+      if (percent !== null && base[3] !== 255) throw new Error(`Telegram alpha needs an opaque role: ${native}`);
+      const rgba = percent === null ? base : [...base.slice(0, 3), Math.round(percent / 100 * 255)];
       // Overlays, selectors and ripples stay translucent so they never hide
-      // content; only text keys reviewed in coverage.opaqueAllowed may take
-      // an opaque text role (their translucent dark defaults are unreadable).
+      // content; only the keys reviewed in coverage.opaqueAllowed may be opaque:
+      // text whose translucent dark default is unreadable, and scrollbar thumbs.
       if ([...registry[target].translucentDefault, ...coverage[target].translucent].includes(key) && rgba[3] === 255 && !coverage[target].opaqueAllowed?.[key]) throw new Error(`Telegram translucent overlay cannot be opaque: ${native}`);
       values.set(native, rgba);
     }
+  }
+  for (const target of ["android", "desktop"]) for (const [role, lists] of Object.entries(coverage[target].alpha)) for (const key of Object.values(lists).flat()) {
+    if (!mapping.mappings[role]?.includes(`${target}:${key}`)) throw new Error(`Telegram alpha list names a key that ${role} does not map: ${target}:${key}`);
   }
   assertPortMapping({ ...port, mapping }, resolved.keys());
   const top = values.get("android:chat_wallpaper"), bottom = values.get("android:chat_wallpaper_gradient_to");

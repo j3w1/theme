@@ -164,5 +164,29 @@ export default {
       },
     },
   },
-  allow: [],
+  allow: [
+    {
+      id: "a272-comma-tail-superseded-version-s0-8",
+      ruling: "Analyst A272; the channel difference above 3 is a named exception to A26.2 for these five captures only",
+      cause: "A272: J3Money's scroll box (#504) cuts the lowest device pixel of the comma at text size 0.8 and zoom 2",
+      removalTrigger: "permanent",
+      state: "superseded-version",
+      pixels: {
+        "w1024-dpr2-s0.8": { v138Size: "740x416", kitSize: "740x416", v138Sha256: "802204715eecd07cc600a2927419f6da97d574fbdb0d9f77c13dcbc965fdc308", kitSha256: "c75f4c8311fd323f2e7cc62c9ad1e8f2e42725c2afa032431979e5a0cefc3549", changed: 1, maxChannelDelta: 9 },
+        "w412-dpr2-s0.8": { v138Size: "784x416", kitSize: "784x416", v138Sha256: "1e6bffd45fb513c3d2b4bb07acfee832880cbf8d6a7588f4dbe871a409248238", kitSha256: "4d69664e834214276fcfb067c8c41b6572ed8b351910094927cad77a221ef075", changed: 1, maxChannelDelta: 9 },
+        "w412-touch-dpr2-s0.8": { v138Size: "792x416", kitSize: "792x416", v138Sha256: "24e6b497d35594ace5c8132ed1fa765a54eba0d3a924e564816e40bca7d772dc", kitSha256: "998743c16b68bd7934fbf7bf99958495faf677d8b53b4738f485a5fa7a9c5548", changed: 1, maxChannelDelta: 9 },
+      },
+    },
+    {
+      id: "a272-comma-tail-selected-awaiting-s0-8",
+      ruling: "Analyst A272; the channel difference above 3 is a named exception to A26.2 for these five captures only",
+      cause: "A272: J3Money's scroll box (#504) cuts the lowest device pixel of the comma at text size 0.8 and zoom 2",
+      removalTrigger: "permanent",
+      state: "selected-awaiting",
+      pixels: {
+        "w412-dpr2-s0.8": { v138Size: "784x416", kitSize: "784x416", v138Sha256: "0c185c8ac7b76226e1b6a4d5f17802d24211d2b38e6dd2a3714a4945821f7386", kitSha256: "8270c5d1f777a94f29cc3111a1fc5bec9c0c868441ada1fca2a5d8dd559bb88d", changed: 1, maxChannelDelta: 43 },
+        "w412-touch-dpr2-s0.8": { v138Size: "792x416", kitSize: "792x416", v138Sha256: "2bd8a6313dae9b581af2340158c4979aa4db69f30f05606103df71161921fe76", kitSha256: "3373cf0e2948986fa8dbb4e8d51f84b6bae6a62d705eed67bc4f4c12050930c3", changed: 1, maxChannelDelta: 43 },
+      },
+    },
+  ],
 };

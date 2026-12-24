@@ -10,7 +10,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 
 | Rule | What the code lacks today | Issue |
 | --- | --- | --- |
-| icon.set | the rest of the icon names through `app.use(J3w1UI)`, and the warning for a name that draws nothing | #656 (PR #657) |
 | icon.set, icon.brand, overlay.hovercard | icon, brand, token and component cards with preview, search tags and copy fields | #381, #682 |
 | type.reading | the page rhythm around H2, H3 and H4 | #375, #381 |
 | type.sizes | a lead paragraph in the lead style | #381 |
@@ -29,20 +28,17 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | shell.sidebar-tree, text.keycaps | the count pill in a flat sidebar, and the full lit key | #683 (own kit PR) |
 | chart.style | the treemap without a frame, and series without hatches or dashes outside forced colours | #755 (PR #758) |
 | focus.ring, app themes | the solid ring in the Obsidian and Windows app themes; they still draw the dashed one | #746 |
-| focus.ring | the light ring wherever a ring is drawn inside a primary or danger fill. It is still red and hard to see (2.52 or less): filled halves of J3SplitButton, and a primary button or a pressed danger J3ToggleButton inside J3ButtonGroup, J3Table or J3DataTable | #766 |
 | colour.contrast, app themes | the disabled look with `color.v5.hint` and `color.v5.disabled-border` (`spec/foundations.md`, Interaction states, rule 5) | #746 |
 | pattern.page-integrity, colour.white-mass, mobile.layout, pattern.phone | the site quality run, with its row and window measurement | #368 |
 | readme.style | screenshots of the real pages, the pinned install line | #566 |
 | doc.viewers, doc.sheet, doc.pdf, pkg.shape, pkg.deps, table.lines, component.behaviours, mobile.reach, pattern.phone, scroll.bar | J3DocumentViewer, J3SheetViewer and the contents of the `documents` subpath, which is an empty placeholder | #291, #293 |
 | finance.kit, finance.arrows-coins, colour.red-jobs | J3PriceChart | #539 |
-| component.vue-api, component.behaviours | the approved helpers `useToast`, `useConfirm`, `useClipboard`, `useHotkeys`, `useScrollArea`, `useBreakpoint`, `useTokens` and `v-j3-tooltip`; that PR adds their names to the rules | #697 (PR #706) |
 | pattern.action-card | the wide form of J3FileInput from 480 px | #684 (PR #688) |
 
 ## B. Small gaps
 
 | Rule | What the code lacks today | Issue and place |
 | --- | --- | --- |
-| nav.breadcrumbs-menus | the "…" button with the hidden levels. Until then a long trail wraps into two lines. The code says it waits for J3Menu, which has been there for a while | #716; J3Breadcrumbs.vue:30 |
 | mobile.layout | hover looks outside `(hover: hover)` | #717; j3messagebubble.css:523, 552, 604; j3prose.css:228 |
 | code.punctuation | brackets are red in JSON, tags and most TypeScript. Destructuring brackets, `${ }` in template strings, Vue's `{{ }}`, and CSS, Go, Rust, C, C# and SQL have none in red; Java, Python and Bash only some (j3w1: "why not use red for brackets parentheses and other symbols of the sort") | #718 (PR #737); code.ts, theme scopes |
 | code.diff-terminal, platform.terminals | 15 of the 16 terminal colours are still the 4.x ones (ANSI 15 is #ffa2a7, the same as ANSI 7; approved is #f4eeee). j3w1 chose the new set | #719 (PR #745); exports/tokens.css:387 |
@@ -52,7 +48,6 @@ Three components are not on v5 yet: J3DocumentViewer, J3SheetViewer and J3PriceC
 | link.icons | one wording: J3Link says "(opens in a new tab)", J3Prose "(opens in new tab)" | #724; J3Prose.vue:64, prose-render.ts:49 |
 | platform.terminals | the editor themes of Codex, Orca and Obsidian still use the 4.x syntax colours (#82d9a0, #c7a0e8, #78d4d4). Job E | #725 (PR #743); ports/codex/dist/j3w1.tmTheme:55, ports/orca/dist/app-theme.json:88, ports/obsidian/dist/theme.css:133 |
 | ci.fast-lane | tests of the removed 4.0 site are still there | #726 (PR #738); tests/dist/, tests/browser/portal.spec.js, reference-hub.spec.js |
-| component.instance-marker, text.keycaps | the command palette draws its row keys with its own `<kbd>` and styles; they should be J3Kbd | #727; J3CommandPalette.vue:404, j3commandpalette.css:522 |
 | mobile.reach | the expand buttons of J3JsonViewer are 16 px wide in 22 px rows, without a larger hit area | #729 (PR #741); j3jsonviewer.css:33, 66 |
 | platform.release-scan | no scan of the built output for retired values and names | #730 (PR #747); scripts/ |
 | docs.sync, pkg.distribution | the site deploy from a release tag is missing; the npm publish exists but has not run | #731; Job F |

@@ -184,6 +184,22 @@ test("J3DocumentViewer zooms around the pointer, pans with it and keeps its plac
   await expect(zoom).toHaveText("150%");
 });
 
+test("J3DocumentViewer keeps its place over a reload after the app copied the page's state into a new page", verification({
+  component, category: "structure", states: ["restored"], variants: ["copied-state"],
+  note: "Chromium: history.pushState with a copy of history.state while the viewer stays open, then a reload (#583). Firefox and WebKit not run.",
+}), async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const viewer = await fixture(page);
+  const count = viewer.locator(".j3-doc-viewer-count");
+  await viewer.locator(".j3-doc-viewer-thumb").nth(2).click();
+  await expect(count).toHaveText("Page 3 of 3");
+  await expect.poll(() => page.evaluate(() => JSON.stringify(history.state))).toContain('"page":3');
+  await page.evaluate(() => history.pushState({ ...history.state, tab: 2 }, "", "#tab"));
+  await page.reload();
+  await page.evaluate(() => import("/tests/browser/document-viewer.ts").then(() => undefined));
+  await expect(count).toHaveText("Page 3 of 3");
+});
+
 test("J3DocumentViewer page numbers change ink at 720 px, with a mouse or touch, and follow the highlight in forced colours", verification({
   component, category: "appearance",
   states: ["rest", "forced-colors"], variants: ["wide", "narrow"],

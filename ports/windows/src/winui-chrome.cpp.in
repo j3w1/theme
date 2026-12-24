@@ -391,17 +391,6 @@ static std::vector<ResourceDictionary> Dictionaries(ResourceDictionary const& ro
  return result;
 }
 enum class Kind { Background,Foreground,Border,FocusPrimary,FocusSecondary,ToggleOnFill,ToggleOnStroke,Separator };
-static bool Matches(Rule const& rule,Kind kind) {
- if(kind==Kind::Separator)return wcscmp(rule.role,L"color.border.divider")==0;
- if(kind==Kind::ToggleOnFill)return wcsncmp(rule.key,L"ToggleSwitchKnobFillOn",22)==0;
- if(kind==Kind::ToggleOnStroke)return wcsncmp(rule.key,L"ToggleSwitchStrokeOn",20)==0;
- if(kind==Kind::FocusPrimary)return wcscmp(rule.key,L"SystemControlFocusVisualPrimaryBrush")==0;
- if(kind==Kind::FocusSecondary)return wcscmp(rule.key,L"SystemControlFocusVisualSecondaryBrush")==0;
- if(wcsstr(rule.key,L"FocusVisual"))return false;
- if(kind==Kind::Foreground)return wcsncmp(rule.role,L"color.text.",11)==0;
- if(kind==Kind::Border)return wcsncmp(rule.role,L"color.border.",13)==0;
- return wcsncmp(rule.role,L"color.surface.",14)==0||wcsstr(rule.role,L".bg")!=nullptr;
-}
 static void RefreshThemeResources(Root& root) {
  auto element=root.element.get();if(!element)return;
  auto property=FrameworkElement::RequestedThemeProperty();
