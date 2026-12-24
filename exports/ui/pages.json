@@ -7,7 +7,7 @@
   "version": "5.0.0-alpha.0",
   "counts": {
     "components": 153,
-    "shippedComponents": 144,
+    "shippedComponents": 147,
     "pages": 41,
     "total": 194
   },
@@ -851,9 +851,7 @@
           "Use verb-specific confirm buttons (“Delete draft”) and match body copy directly to the title."
         ],
         "dont": [
-          "Don’t rely on native",
-          "window.confirm()",
-          "or mismatch title and body copy."
+          "Don’t rely on native window.confirm() or mismatch title and body copy."
         ]
       },
       "states": [
@@ -867,9 +865,9 @@
         "j3shortcutsdialog"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3confirmdialog/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3confirmdialog.md"
     },
     {
       "id": "j3copybutton",
@@ -1901,9 +1899,9 @@
         "j3sheetviewer"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3imageviewer/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3imageviewer.md"
     },
     {
       "id": "j3inlineedit",
@@ -2068,9 +2066,9 @@
         "j3sheetviewer"
       ],
       "change": null,
-      "shipped": false,
-      "docsUrl": null,
-      "markdownUrl": null
+      "shipped": true,
+      "docsUrl": "https://j3w1.github.io/theme/components/j3lightbox/",
+      "markdownUrl": "https://j3w1.github.io/theme/components/j3lightbox.md"
     },
     {
       "id": "j3link",

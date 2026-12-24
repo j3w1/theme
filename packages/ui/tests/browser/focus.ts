@@ -1,4 +1,4 @@
-import { createApp, h, nextTick, ref } from "vue";
+import { createApp, defineComponent, h, nextTick, provide, ref } from "vue";
 import UI, {
   J3Button, J3Cluster, J3Grid, J3Icon, J3Kbd, J3Match, J3Popover, J3Provider, J3ScrollArea, J3Stack, J3Status,
   J3Thumbnail, J3Tooltip, J3VirtualList,
@@ -65,6 +65,7 @@ import { J3PlatformMark } from "../../src/index";
 import { J3BarcodeLabel } from "../../src/index";
 import { J3DocumentCard, J3DocumentGallery } from "../../src/index";
 import { J3FileBrowser } from "../../src/index";
+import { J3ImageViewer, J3Lightbox } from "../../src/index";
 import { J3RemoteFrame } from "../../src/index";
 import { J3TextViewer } from "../../src/index";
 // C6 components: one import statement each (C5/C6 coordinator).
@@ -111,6 +112,11 @@ const confirmDialogOpen = ref(false);
 (window as unknown as { __setFocusConfirmDialogOpen?: (value: boolean) => void }).__setFocusConfirmDialogOpen = (value) => {
   confirmDialogOpen.value = value;
 };
+// C5 components (C5 coordinator): the lightbox shown inline, as the docs show it.
+const LightboxSpecimen = defineComponent(() => {
+  provide("j3-specimen", true);
+  return () => h(J3Lightbox, { open: true, title: "Parcel preview", alt: "Parcel outline", src: image, index: 1, total: 3 });
+});
 const shortcutsOpen = ref(false);
 (window as unknown as { __setFocusShortcutsOpen?: (value: boolean) => void }).__setFocusShortcutsOpen = (value) => {
   shortcutsOpen.value = value;
@@ -553,6 +559,15 @@ createApp(() => [
     modelValue: "tokens.css",
     footer: "2 items · 1 selected",
   }, { detail: () => "tokens.css · 18 KB" })),
+  // Both bodies are held short so their scroll areas scroll and become tab stops.
+  box("J3ImageViewer", [
+    h("style", "#focus-rings .j3-image-viewer-strip, #focus-rings .j3-lightbox .j3-dialog-body { height: 80px; }"),
+    h(J3ImageViewer, {
+      modelValue: 1,
+      items: ["Front", "Side", "Back"].map(title => ({ title, src: image, meta: { Format: "SVG" } })),
+    }),
+  ]),
+  box("J3Lightbox", h(LightboxSpecimen)),
   box("J3RemoteFrame", [
     h(J3RemoteFrame, { state: "connected", label: "Pixel 8", device: "phone" }),
     h(J3RemoteFrame, { state: "disconnected", label: "Office PC", device: "desktop" }),
