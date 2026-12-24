@@ -378,19 +378,19 @@
       "reason": "No separately mapped public Orca theme key for this role; the host derives or retains this state. The app plugin maps supported chrome and editor keys independently of terminal colours."
     },
     "color.code.syntax.attribute": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.comment": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-comment: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.constant": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.deprecated": {
       "state": "out-of-scope",
@@ -398,14 +398,14 @@
       "reason": "No separately mapped public Orca theme key for this role; the host derives or retains this state. The app plugin maps supported chrome and editor keys independently of terminal colours."
     },
     "color.code.syntax.escape": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.function": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-function: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.heading": {
       "state": "out-of-scope",
@@ -418,49 +418,49 @@
       "reason": "No separately mapped public Orca theme key for this role; the host derives or retains this state. The app plugin maps supported chrome and editor keys independently of terminal colours."
     },
     "color.code.syntax.keyword": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-keyword: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.number": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-number: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.operator": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-operator: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.property": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-property: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.punctuation": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-punctuation: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.string": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-string: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.tag": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-tag: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.type": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-type: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.syntax.variable": {
-      "state": "mapped",
+      "state": "out-of-scope",
       "surface": "app-chrome",
-      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
+      "reason": "Replaced by color.v5.syntax-plain: 5.0 editor themes use the 5.0 code colour roles (platform.terminals)."
     },
     "color.code.whitespace": {
       "state": "out-of-scope",
@@ -2527,6 +2527,11 @@
       "surface": "outside-terminal",
       "reason": "color.v5.danger-fill-hover: accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
+    "color.v5.document-page": {
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "color.v5.document-page: accepted 5.0 colour role not mapped to an Orca port key prior to release."
+    },
     "color.v5.busy-ring": {
       "state": "out-of-scope",
       "surface": "outside-terminal",
@@ -2603,64 +2608,64 @@
       "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
     },
     "color.v5.syntax-bracket": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-comment": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-function": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-keyword": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-number": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-operator": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-plain": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-property": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-punctuation": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-string": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-tag": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.syntax-type": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Accepted 5.0 colour role not mapped to an Orca port key prior to release."
+      "state": "mapped",
+      "surface": "app-chrome",
+      "reason": "Generated from canonical roles into supported Orca theme or shell prompt keys."
     },
     "color.v5.taobao": {
       "state": "out-of-scope",
@@ -2803,9 +2808,9 @@
       "reason": "Not a colour; a terminal theme file carries colours only."
     },
     "font.family.mono": {
-      "state": "mapped",
-      "surface": "terminal-font",
-      "reason": "Written to the file's font-family key."
+      "state": "out-of-scope",
+      "surface": "outside-terminal",
+      "reason": "Replaced by v5.type.mono: app themes that set a font set Hack Nerd Font (platform.app-themes)."
     },
     "font.letter-spacing.terminal": {
       "state": "inherited",
@@ -3398,9 +3403,9 @@
       "reason": "Not a mapped Orca key prior to the 5.0 release."
     },
     "v5.type.mono": {
-      "state": "out-of-scope",
-      "surface": "outside-terminal",
-      "reason": "Not a mapped Orca key prior to the 5.0 release."
+      "state": "mapped",
+      "surface": "terminal-font",
+      "reason": "Written to the file's font-family key."
     },
     "z.canvas": {
       "state": "out-of-scope",

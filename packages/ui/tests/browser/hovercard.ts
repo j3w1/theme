@@ -1,4 +1,4 @@
-import { createApp, createSSRApp, h, ref } from "vue";
+import { createApp, createSSRApp, h, nextTick, ref } from "vue";
 import UI, { J3Button, J3Dialog, J3HoverCard, J3Provider, J3Stack, J3Stat, J3Text } from "../../src/index";
 
 const copyCount = ref(0);
@@ -23,6 +23,29 @@ const inline = () => h("p", { id: "hc-inline-p" }, [
   const parsed = [...host.children].map(el => el.id);
   createSSRApp(inline).use(UI).mount(host);
   return parsed;
+};
+
+// A new card under reduced motion, opened by its parent through the open prop: the sheet's padding in its first frames.
+(window as unknown as { hcOpenByProp: () => Promise<string[]> }).hcOpenByProp = async () => {
+  const host = document.body.appendChild(document.createElement("section"));
+  const open = ref(false);
+  const app = createApp(() => h(J3Provider, { motion: "reduce" }, () =>
+    h(J3HoverCard, { label: "Opened by the page", open: open.value }, {
+      default: () => h("button", { type: "button" }, "Trigger"),
+      card: () => h("p", "Opened through the prop"),
+    }))).use(UI);
+  app.mount(host);
+  await nextTick();
+  open.value = true;
+  const seen: string[] = [];
+  for (let step = 0; step < 60 && seen.length < 6; step += 1) {
+    await new Promise(done => requestAnimationFrame(done));
+    const sheet = host.querySelector(".j3-hovercard[data-sheet]:popover-open");
+    if (sheet) seen.push(getComputedStyle(sheet).paddingLeft);
+  }
+  app.unmount();
+  host.remove();
+  return seen;
 };
 
 const target = document.body.appendChild(document.createElement("section"));
