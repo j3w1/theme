@@ -47,5 +47,13 @@ figcaption {
   background: var(--color-v5-canvas);
   padding: var(--v5-size-space-4);
   text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  figcaption {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

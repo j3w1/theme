@@ -30,8 +30,7 @@ h3 {
 }
 
 p {
-  max-width: 100%;
   margin: 0;
-  line-height: 20px;
+  line-height: 1.6;
 }
 </style>
