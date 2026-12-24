@@ -4,7 +4,7 @@ import StateGrid from "../parts/StateGrid.vue";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid :min="316">
     <div class="docs-state-unit">
       <small>Ready</small>
       <div class="docs-state-render">

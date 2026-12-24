@@ -5,7 +5,7 @@ import { freshRate, staleRate } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid :min="316">
     <div class="docs-state-unit">
       <small>Live · fresh</small>
       <div class="docs-state-render">

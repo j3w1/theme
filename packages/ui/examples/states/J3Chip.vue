@@ -8,7 +8,7 @@ import StateGrid from "../parts/StateGrid.vue";
     <div class="docs-state-unit">
       <small>Default</small>
       <div class="docs-state-render docs-state-render--hug">
-        <J3Chip label="Forms" data-j3-component="J3Chip" data-j3-state="default-rest" />
+        <J3Chip label="Forms" :pressed="false" data-j3-component="J3Chip" data-j3-state="default-rest" />
       </div>
     </div>
     <div class="docs-state-unit">
