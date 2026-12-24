@@ -39,12 +39,18 @@ Supply a numeric value only when progress is known. For several files, pass item
 
 ### Do and don't
 
-- Do: Use solid #f73f35 fills on 3 px round-ended tracks with tabular percentages.
-- Don't: Don’t add white leading-edge glows, gradients, or loading ellipses.
+- Do: Give the track a descriptive label.
+- Don't: Avoid showing a percentage for unknown progress.
 
 ### On phones
 
 The caption wraps above the bar while the reading stays with its unit.
+
+### Anatomy
+
+1. **Track** shows the available length.
+2. **Fill** follows the completed share.
+3. **Caption** can include the current count.
 
 ## States
 
@@ -68,24 +74,24 @@ Renders a native progressbar role with aria-label (label, else caption, else "Pr
 
 Import from `@j3w1/ui`.
 
-| Prop | Type | Required | Default |
-| --- | --- | --- | --- |
-| `label` | `string` | No | — |
-| `value` | `number` | No | — |
-| `max` | `number` | No | `100` |
-| `unit` | `string` | No | `"%"` |
-| `items` | `readonly J3ProgressItem[]` | No | — |
-| `caption` | `string` | No | — |
-| `loadingText` | `string` | No | `"Loading"` |
-| `selectable` | `boolean \| "all"` | No | — |
+| Prop | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `label` | `string` | No | — | Visible or accessible name of the control. |
+| `value` | `number` | No | — | Current value to display. |
+| `max` | `number` | No | `100` | Upper bound of the control. |
+| `unit` | `string` | No | `"%"` | Unit printed beside the value. |
+| `items` | `readonly J3ProgressItem[]` | No | — | Ordered entries to display. |
+| `caption` | `string` | No | — | Short supporting text. |
+| `loadingText` | `string` | No | `"Loading"` | Message announced while loading. |
+| `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
-| Slot | Props |
-| --- | --- |
-| `item` | `scope: { item: J3ProgressItem; index: number }` |
+| Slot | Props | Description |
+| --- | --- | --- |
+| `item` | `scope: { item: J3ProgressItem; index: number }` | Provide custom item content. |
 
-| Event | Payload |
-| --- | --- |
-| `retry` | `item: J3ProgressItem` |
+| Event | Payload | Description |
+| --- | --- | --- |
+| `retry` | `item: J3ProgressItem` | Emits the request to retry the operation. |
 
 ## Tokens
 
@@ -108,6 +114,11 @@ Import from `@j3w1/ui`.
 
 ## Related
 
+- [J3Alert](https://j3w1.github.io/theme/components/j3alert/)
+- [J3Banner](https://j3w1.github.io/theme/components/j3banner/)
+- [J3Toast](https://j3w1.github.io/theme/components/j3toast/)
 - [J3RouteProgress](https://j3w1.github.io/theme/components/j3routeprogress/)
 - [J3LoadingIndicator](https://j3w1.github.io/theme/components/j3loadingindicator/)
 - [J3Skeleton](https://j3w1.github.io/theme/components/j3skeleton/)
+- [J3EmptyState](https://j3w1.github.io/theme/components/j3emptystate/)
+- [J3ErrorState](https://j3w1.github.io/theme/components/j3errorstate/)

@@ -2851,6 +2851,60 @@
           }
         }
       },
+      "danger-fill": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6196,
+            0.1137,
+            0.102
+          ],
+          "alpha": 1,
+          "hex": "#9e1d1a"
+        },
+        "$description": "Theme 5.0 colour role danger-fill (#9e1d1a): the fill of a filled danger button in J3ConfirmDialog at rest, while busy and while pressed with no pointer over it; exact v1.38 value with color.v5.heading text passing at 6.92:1 (D-083).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-083"
+            }
+          }
+        }
+      },
+      "danger-fill-border": {
+        "$value": "{color.primitive.ramp.red-350}",
+        "$description": "Theme 5.0 colour role danger-fill-border aliasing ramp step red-350 (#ff6f61): the 1 px border of a filled danger button at rest and while busy. Border only, never for text, links, labels or glyphs (D-083).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-083"
+            }
+          }
+        }
+      },
+      "danger-fill-hover": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7176,
+            0.1412,
+            0.1255
+          ],
+          "alpha": 1,
+          "hex": "#b72420"
+        },
+        "$description": "Theme 5.0 colour role danger-fill-hover (#b72420): the fill of a filled danger button under the pointer, not while busy; exact v1.38 value with color.v5.heading text passing at 5.57:1 (D-083).",
+        "$extensions": {
+          "io.github.j3w1.theme": {
+            "status": "approved",
+            "approval": {
+              "decision": "D-083"
+            }
+          }
+        }
+      },
       "busy-ring": {
         "$value": {
           "colorSpace": "srgb",

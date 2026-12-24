@@ -14,16 +14,19 @@
       "label": {
         "type": "string",
         "required": false,
+        "description": "Visible or accessible name of the control.",
         "default": "Loading"
       },
       "size": {
         "type": "\"sm\" | \"md\" | \"lg\"",
         "required": false,
+        "description": "Size variant or display dimension.",
         "default": "md"
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -43,23 +46,40 @@
     "onPhones": "The compact indicator keeps its text label and honours reduced motion.",
     "doAndDont": {
       "do": [
-        "Match ring size to context (12 px inline, 16 px default, 24 px block) and omit ellipses."
+        "Use a compact arc beside the task name."
       ],
       "dont": [
-        "Don’t append ellipsis characters to loading labels or put a second spinner inside a busy J3Button."
+        "Avoid a second loading message."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Arc** rotates while work is pending.",
+        "**Accessible label** names the task."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inline ring in a table or toolbar",
     "states": [
       "12 px inline",
       "16 px default",
       "24 px block"
     ],
     "related": [
+      "j3alert",
+      "j3banner",
+      "j3toast",
       "j3progress",
       "j3routeprogress",
-      "j3skeleton"
+      "j3skeleton",
+      "j3emptystate",
+      "j3errorstate"
     ],
     "change": null,
+    "a11y": {
+      "keys": [],
+      "notes": []
+    },
     "keyboard": "The indicator adds no tab stop.",
     "accessibility": "Exposes role status with a decorative spinning ring (aria-hidden) and a visible text label (default \"Loading\"); pass an empty string for icon-only placement inside a busy toast or control that supplies its own name. The ring draws a solid color.v5.accent top arc on color.v5.track sides, turning once every v5.motion-busy-turn (650 ms), at 16 px (default md), 12 px inline (sm, 1.5 px stroke) or 24 px block (lg), paired with v5.type.font-ui (11.5 px) text on 1.5 leading in v5 text rose with an 8 px gap. Under prefers-reduced-motion or a provider with motion reduce the ring stops turning and stays static. Selection follows the provider and defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3loadingindicator/",

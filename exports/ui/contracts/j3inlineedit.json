@@ -13,15 +13,18 @@
     "props": {
       "modelValue": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Parent value for modelValue."
       },
       "label": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Visible or accessible name of the control."
       },
       "placeholder": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Hint shown while the input is empty."
       },
       "origin": {
         "type": "string",
@@ -30,29 +33,35 @@
       "disabled": {
         "type": "boolean",
         "required": false,
+        "description": "Keep the control visible and block interaction.",
         "default": false
       },
       "readonly": {
         "type": "boolean",
         "required": false,
+        "description": "Allow reading and selection without edits.",
         "default": false
       },
       "required": {
         "type": "boolean",
         "required": false,
+        "description": "Identify the field as required.",
         "default": false
       },
       "maxLength": {
         "type": "number",
-        "required": false
+        "required": false,
+        "description": "Maximum length of the entered text."
       },
       "lang": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Language of the supplied content."
       },
       "error": {
         "type": "string",
-        "required": false
+        "required": false,
+        "description": "Display the supplied error message."
       },
       "editing": {
         "type": "boolean",
@@ -68,7 +77,8 @@
       },
       "selectable": {
         "type": "boolean | \"all\"",
-        "required": false
+        "required": false,
+        "description": "Inherit selection or choose true, false or all."
       }
     },
     "slots": {},
@@ -76,7 +86,8 @@
       "update:modelValue": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Write the new value to modelValue."
       },
       "update:editing": {
         "payload": [
@@ -86,16 +97,19 @@
       "save": {
         "payload": [
           "value: string"
-        ]
+        ],
+        "description": "Fires when the user requests save."
       },
       "cancel": {
-        "payload": []
+        "payload": [],
+        "description": "Fires when the user requests cancel."
       }
     },
     "methods": {
       "focus": {
         "parameters": [],
-        "returns": "void"
+        "returns": "void",
+        "description": "Focus the underlying control."
       }
     },
     "tokens": [
@@ -121,6 +135,14 @@
         "Don’t use inline edit for multi-field validation forms (use J3Fieldset or J3Dialog)."
       ]
     },
+    "anatomy": {
+      "parts": [
+        "**Value** opens a single field in place.",
+        "**Save** commits the draft. Cancel restores the value."
+      ],
+      "note": null
+    },
+    "examplesTitle": "Inside a settings table row",
     "states": [
       "Read (click to edit)",
       "Editing (Enter / Esc)",
@@ -129,9 +151,27 @@
     "related": [
       "j3textfield",
       "j3textarea",
-      "j3numberfield"
+      "j3numberfield",
+      "j3searchfield",
+      "j3taginput",
+      "j3checkbox",
+      "j3radiogroup",
+      "j3switch"
     ],
     "change": null,
+    "a11y": {
+      "keys": [
+        [
+          "Enter",
+          "Commit the current value when it passes validation."
+        ],
+        [
+          "Escape",
+          "Discard the edit and restore trigger focus."
+        ]
+      ],
+      "notes": []
+    },
     "keyboard": "In read mode, Tab reaches the edit trigger button and Enter or Space opens edit mode, focusing the input. In edit mode, Tab moves from the input to Save and Cancel; blurring the input keeps edit mode open so Save and Cancel stay reachable. Enter commits a valid change and returns focus to the trigger; Escape discards the draft, emits cancel and returns focus to the trigger. Invalid drafts (empty when required, or exceeding maxLength) stay in edit mode on Enter and disable Save. Composition events are ignored.",
     "accessibility": "Inside a J3Field the control takes the field's id, description, invalid, required and disabled state in both read and edit modes and drops its own edit-mode label. Alone, label names the edit input; optional origin renders a J3Chip wrapped in a J3Tooltip showing the full origin text. Read mode renders a 24 px tertiary J3Button with an edit icon (subtle v5 line border on hover, 38% fade when disabled or read-only). Edit mode composes J3TextField with primary Save and secondary Cancel J3Buttons on a 24 px grid row with 8 px gaps, wrapping Save and Cancel below the input below 380 px. Bind v-model:editing to control edit mode externally. Selection defaults to on for content.",
     "docsUrl": "https://j3w1.github.io/theme/components/j3inlineedit/",

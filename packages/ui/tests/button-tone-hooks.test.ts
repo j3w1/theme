@@ -119,7 +119,7 @@ describe("J3Button tone hook defaults (#450)", () => {
   it("documents every hook, and only J3Button's own stylesheet reads one", () => {
     const button = readFileSync(path.resolve(__dirname, "../src/styles/components/j3button.css"), "utf8");
     const hooks = [...new Set(css.match(/--j3-button-[a-z-]+/g))].sort();
-    expect(hooks).toHaveLength(6);
+    expect(hooks).toHaveLength(11);
     const contract = readFileSync(path.resolve(__dirname, "../../../exports/ui/contracts/j3button.json"), "utf8");
     for (const hook of hooks) {
       expect(button, hook).toContain(`var(${hook}, `);
