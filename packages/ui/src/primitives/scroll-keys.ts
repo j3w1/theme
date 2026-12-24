@@ -51,13 +51,17 @@ function unwait(holder: Holder) {
   if (!queue.length) waiting.delete(holder.want);
 }
 
+const shared = (key: string) =>
+  `J3ScrollArea: scrollKey "${key}" is already used by a mounted area, so this area does not remember its position until that area unmounts. Give each area its own scrollKey.`;
+
 /**
  * Hold name() for this area while mounted. Returns the key, empty when the name
  * is empty or another mounted area holds it. onChange runs whenever the area
  * gets a key after mount: a changed name, or a key handed on by another area.
+ * message is the development warning for an area still waiting for its key.
  * onClose runs as the area unmounts, while it still holds its key.
  */
-export function useAreaKey(name: () => string, onChange: () => void, onClose?: () => void) {
+export function useAreaKey(name: () => string, onChange: () => void, message: (key: string) => string = shared, onClose?: () => void) {
   const holder: Holder = { want: "", key: "", got: onChange };
   function ask(next: string): boolean {
     holder.want = next;
@@ -71,7 +75,7 @@ export function useAreaKey(name: () => string, onChange: () => void, onClose?: (
     // update ends; only an area still waiting then shares a key by mistake.
     queueMicrotask(() => {
       if (holder.want === next && !holder.key) {
-        warn(`J3ScrollArea: scrollKey "${next}" is already used by a mounted area, so this area does not remember its position until that area unmounts. Give each area its own scrollKey.`);
+        warn(message(next));
       }
     });
     return false;

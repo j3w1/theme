@@ -32,7 +32,7 @@ const { tracks, small, inside } = bar;
 // depends on which other areas are mounted. A later area with a key another
 // mounted area holds waits, remembering nothing, and takes the key when that
 // area releases it (unmounts or changes its scrollKey).
-const key = useAreaKey(() => (props.restore ? props.scrollKey ?? "" : ""), () => memory.reread(), () => memory.close());
+const key = useAreaKey(() => (props.restore ? props.scrollKey ?? "" : ""), () => memory.reread(), undefined, () => memory.close());
 const memory = useScrollMemory(key, computed(() => (props.restore ? view.value : null)), undefined, bar.hush);
 
 // On touch the indicator overlays the content, so vertical content that
