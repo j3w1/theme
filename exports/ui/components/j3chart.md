@@ -88,7 +88,7 @@ Import from `@j3w1/ui`.
 | `forecastFrom` | `number` | No | — | First point drawn as a forecast. |
 | `unit` | `string` | No | — | Unit printed beside the value. |
 | `height` | `number` | No | — | Also sets a treemap’s height (default 160 px). Tile area follows the value. Keep room between neighbouring targets. |
-| `compact` | `boolean` | No | `false` | Use smaller internal spacing. |
+| `compact` | `boolean` | No | `false` | — |
 | `grouped` | `boolean` | No | `false` | Use grouped or type="grouped" with bars or values per category. |
 | `series` | `readonly J3ChartSeries[]` | No | — | Give each series a readable label in column order. |
 | `values` | `"all" \| "none"` | No | — | — |

@@ -41,8 +41,7 @@
       },
       "state": {
         "type": "\"copied\" | \"error\"",
-        "required": false,
-        "description": "Current interaction or workflow state."
+        "required": false
       },
       "selectable": {
         "type": "boolean | \"all\"",
