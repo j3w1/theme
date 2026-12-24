@@ -736,7 +736,8 @@ export async function runCoreSuiteProbes(page, route, applicableChecks, { themeV
         metrics.graphs = graphs.length;
         if (graphs.length) exercised.add("graph");
         for (const g of graphs) {
-          const boxes = [...g.querySelectorAll(".j3-node-chip")].filter(visible).map((n) => n.getBoundingClientRect());
+          // The card as the reader sees it: its button can be larger, to be easy to press.
+          const boxes = [...g.querySelectorAll(".j3-node-chip")].filter(visible).map((n) => (n.querySelector(".j3-node-chip-body") ?? n).getBoundingClientRect());
           if (boxes.length === 0) {
             faults.push({ check: "graph", route: routeId, detail: "Visible .j3-graph has zero rendered nodes" });
           }
@@ -1313,6 +1314,8 @@ export async function runRcSiteQuality(options) {
                 // The interaction checks change the page, so they run once per route, after its first capture.
                 const interact = async () => {
                   if (view !== views[0]) return;
+                  // Time runs again from the same moment: with a fixed clock Vue calls only the first listener of an event.
+                  await withDeadline(sitePage.clock.setSystemTime(visualClock), remaining(), "site-clock-runs");
                   await withDeadline(siteCtx.grantPermissions(["clipboard-read", "clipboard-write"]), remaining(), "clipboard");
                   const acted = await runInteractionProbes(sitePage, route, applicable, { remaining });
                   for (const f of acted.faults) routeCoreFaults.push({ ...f, width });

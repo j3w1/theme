@@ -310,6 +310,9 @@ const KIT_PARTS = {
     `${PAGES}/type.vue: .docs-focus-sample { align-items: flex-end; padding: var(--v5-size-space-16); background: var(--color-v5-raised) }`,
     `${PAGES}/use-in-vue.vue: .docs-reading-line { line-height: 1.6 }`,
   ],
+  "A521 (html:7028): the crown layout's map is 1500 x 720 px on touch": [
+    `site/.vitepress/theme/components/GraphCrown.vue: .map-graph :deep(.j3-graph) { min-height: 720px }`,
+  ],
 };
 
 test("no page style changes a kit part, except the listed ones", async () => {

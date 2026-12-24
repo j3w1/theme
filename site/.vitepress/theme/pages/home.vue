@@ -123,13 +123,17 @@ const workers = ref(4);
 
 .docs-home-news a {
   display: inline-block;
-  margin-right: var(--v5-size-space-6);
   padding-block: 0;
   white-space: nowrap;
 }
 
+/* Only between two names: a link inside a sentence is followed by the sentence's own space or stop. */
+.docs-home-news a:has(+ wbr) {
+  margin-right: var(--v5-size-space-6);
+}
+
 @media (pointer: coarse), (max-width: 800px) {
-  .docs-home-news a {
+  .docs-home-news a:has(+ wbr) {
     margin-right: 0;
   }
 
