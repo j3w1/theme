@@ -289,5 +289,15 @@ test("selected code keeps its syntax colours, and comments and brackets turn the
       expect(await selected(token), token).toEqual({ color: V5.heading, fill, own });
     }
     expect(await selected("string"), "string").toEqual({ color: "rgb(126, 227, 168)", fill, own: "rgb(126, 227, 168)" });
+    const words = await block.locator('.j3-code-line span[style*="--j3-code-"]').evaluateAll((els) => els.map((el) => ({
+      name: /--j3-code-([a-z-]+)/.exec(el.getAttribute("style"))[1],
+      own: getComputedStyle(el).color,
+      selected: getComputedStyle(el, "::selection").color,
+    })));
+    expect(new Set(words.map((entry) => entry.name)).size, "several code colours").toBeGreaterThan(4);
+    for (const entry of words) {
+      const turned = ["token-comment", "token-bracket"].includes(entry.name);
+      expect(entry.selected, entry.name).toBe(turned ? V5.heading : entry.own);
+    }
   }
 });
