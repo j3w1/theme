@@ -48,9 +48,9 @@
   .j3-popover > .j3-popover-panel:popover-open { display: flex; flex-direction: column; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
   .j3-popover > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { flex: 0 1 auto; height: auto; min-height: 0; }
-  /* A list popup's filter stays put and its rows scroll below it. At the end of the rows the wheel goes on to the page
-    , as the scrolling rules say; only a sheet keeps it. Containing the sideways axis, which never scrolls here, makes Chromium
-     draw the rows on whole device pixels at zoom 1.25 and 1.5. */
+  /* A list popup's filter stays put and its rows scroll below it. At the end of the rows the wheel goes on to the page,
+     as the scrolling rules say; only a sheet keeps it. Containing the sideways axis, which never scrolls here, makes
+     Chromium draw the rows on whole device pixels at zoom 1.25 and 1.5. */
   .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel > .j3-scroll-area > .j3-scroll-area-viewport { overscroll-behavior-x: contain; }
   .j3-popover:is(.j3-select-popup, .j3-menu-popup) > .j3-popover-panel[data-sheet] > .j3-scroll-area > .j3-scroll-area-viewport { overscroll-behavior: contain; }
   .j3-popover > .j3-popover-panel[data-sheet] {
