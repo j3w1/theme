@@ -16,8 +16,15 @@ function toggle(item: J3MenuItem): void {
 </script>
 
 <template>
-  <Stage class="docs-stage--panel">
+  <Stage class="docs-stage--panel picture">
     <J3Menu label="View" open :items="[{ label: 'Word wrap', checked: true }, { label: 'Show whitespace' }]" />
   </Stage>
   <J3Menu label="View" :items="items" @select="toggle" />
 </template>
+
+<style scoped>
+/* The picture's panel is as wide as in v1.38's page. */
+.picture :deep(.j3-menu-list) {
+  min-width: 160px;
+}
+</style>

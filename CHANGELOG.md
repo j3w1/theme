@@ -31,6 +31,9 @@ listed one by one in `packages/ui/CHANGELOG.md`.
   the reading size; an app that wants the old look sets it on its own content.
   Without the slot the list now shows a `J3EmptyState` titled "No messages"
   instead of a plain line.
+- **`J3PriceChart` and `J3TimeRange` mark no range by default** (since the
+  alpha; "1M" before). Migration: pass `range="1M"` or `model-value="1M"` to
+  keep it.
 
 ### Added
 

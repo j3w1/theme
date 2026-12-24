@@ -3,9 +3,10 @@
 // real specimens rather than the held .hold-focus copy, per A15), plus #examples filter chips with nested J3Badge
 // counts, removable chip with 7 px cross, and #example violet/bright static chips.
 const stateUnit = (n) => `#states .state-grid > .state-unit:nth-child(${n}) > .state-render > .j3-chip`;
-const countRow = "#examples .case-example > .j3-cluster:nth-of-type(1)";
+// On touch v1.38 puts a row of chips into a swipe rail, so these rows aren't always a direct child.
+const countRow = "#examples .case-example .j3-cluster:not(.active-filters)";
 const remRow = "#examples .case-example > .j3-cluster.active-filters";
-const usageRow = "#example .usage-spec[data-example=J3Chip] > .j3-cluster";
+const usageRow = "#example .usage-spec[data-example=J3Chip] .j3-cluster";
 
 export default {
   id: "j3chip",

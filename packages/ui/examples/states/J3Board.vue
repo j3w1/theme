@@ -12,7 +12,7 @@ const queue: J3BoardColumn[] = [
 </script>
 
 <template>
-  <StateGrid single>
+  <StateGrid subtle single>
     <div class="docs-state-unit">
       <small>At capacity</small>
       <div class="docs-state-render">

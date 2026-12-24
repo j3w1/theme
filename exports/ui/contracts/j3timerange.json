@@ -14,8 +14,7 @@
       "modelValue": {
         "type": "string | number",
         "required": false,
-        "description": "Parent value for modelValue.",
-        "default": "1M"
+        "description": "Parent value for modelValue."
       },
       "options": {
         "type": "readonly J3SegmentedItem[]",

@@ -376,6 +376,15 @@ export function estimateTextEmWidth(text: string): number {
   );
 }
 
+/** The room inside a gauge's ring: 151 units at the reading's line, 7.2 per character at 12 px. Wide characters and emoji count two. */
+const GAUGE_RING_CHARS = 20;
+
+function fitsGaugeRing(text: string): boolean {
+  let used = 0;
+  for (const ch of text) used += ch !== "…" && codePointEmWidth(ch.codePointAt(0)!) > AXIS_CHAR_WIDTH_RATIO ? 2 : 1;
+  return used <= GAUGE_RING_CHARS;
+}
+
 /** Truncates visible SVG text with an ellipsis so its estimated em width never exceeds maxEm. */
 export function truncateTextToEmWidth(raw: string, maxEm: number): string {
   const str = String(raw ?? "");
@@ -1000,14 +1009,9 @@ export function renderExtraChart(
       : rawPct !== null && Number.isFinite(rawPct) && Math.abs(rawPct) <= 9999
         ? `${numberText(Math.floor(rawPct))}%`
         : `${Math.floor(frac * 100)}%`;
-    const customDetail = isItemObject(first) && first.detail ? first.detail : null;
-    const readingText = !hasValue
-      ? customDetail
-        ? null
-        : "—"
-      : customDetail
-        ? withUnit(fv, unit)
-        : `${numberText(fv)} / ${withUnit(maximum, unit)}`;
+    const customDetail = isItemObject(first) && first.detail ? String(first.detail) : null;
+    const readingText = customDetail ?? (hasValue ? `${numberText(fv)} / ${withUnit(maximum, unit)}` : null);
+    const readingInside = readingText !== null && fitsGaugeRing(readingText);
     const valueText = !hasValue
       ? undefined
       : customDetail
@@ -1027,7 +1031,8 @@ export function renderExtraChart(
       : {
           viewBox: "0 0 220 160",
           role: "img",
-          "aria-label": `${baseLabel} · No data`,
+          // An image hides the text inside it, so its name carries that detail.
+          "aria-label": [baseLabel, "No data", readingInside ? readingText : null].filter(Boolean).join(" · "),
           "data-gauge-state": "missing",
         };
     return h(
@@ -1056,11 +1061,9 @@ export function renderExtraChart(
               })
             : null,
           svgText(cx, cy + 4, pctText, "middle", "var(--color-v5-heading)", 24),
+          readingInside ? svgText(cx, cy + 26, readingText, "middle", "var(--color-v5-text)", 12) : null,
         ]),
-        h("figcaption", { class: "j3-chart-gauge-meta" }, [
-          readingText ? h("span", { class: "j3-chart-gauge-reading" }, readingText) : null,
-          customDetail ? h("span", { class: "j3-chart-gauge-detail" }, customDetail) : null,
-        ]),
+        readingText !== null && !readingInside ? h("figcaption", { class: "j3-chart-gauge-meta" }, readingText) : null,
       ],
     );
   }

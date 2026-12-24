@@ -62,7 +62,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | `"1M"` | Parent value for modelValue. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `options` | `readonly J3SegmentedItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | `"Time range"` | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |

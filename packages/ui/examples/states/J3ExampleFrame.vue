@@ -7,7 +7,7 @@ const code = '<J3Status state="ok" label="Delivered" />';
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid subtle>
     <div class="docs-state-unit">
       <small>Source open</small>
       <div class="docs-state-render">

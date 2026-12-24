@@ -14,6 +14,7 @@ const V5 = {
   violet: "rgb(217, 166, 255)",
   gold: "rgb(242, 198, 114)",
   heading: "rgb(244, 238, 238)",
+  text: "rgb(233, 148, 153)",
   rose: "rgb(233, 148, 153)",
   bright: "rgb(255, 162, 167)",
   typingPill: "rgb(13, 7, 7)",
@@ -153,6 +154,8 @@ test("J3Composer computes pill geometry, 170 px grow cap, review state tones, ke
   await expect(root.locator("#cmp-live .j3-composer-state")).toHaveCSS("color", V5.violet);
   await expect(root.locator("#cmp-approved .j3-composer-state")).toHaveCSS("color", V5.green);
   await expect(root.locator("#cmp-held .j3-composer-state")).toHaveCSS("color", V5.gold);
+  // Any other state has the text colour (A510).
+  await expect(root.locator("#cmp-draft .j3-composer-state")).toHaveCSS("color", V5.text);
 
   // Disabled state: textarea 0.38, primary send 0.45 per v1.38 final cascade
   await expect(root.locator("#cmp-disabled .j3-composer-textarea")).toHaveCSS("opacity", "0.38");

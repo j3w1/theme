@@ -2361,7 +2361,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
-| `pasteLocale` | `string` | No | — | — |
+| `pasteLocale` | `string` | No | — | BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -2381,7 +2381,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3QuickActionItem[]` | No | — | Actions with an id, label and icon. Each can be disabled independently. |
-| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. |
+| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `label` | `string` | No | `"Quick actions"` | Visible or accessible name of the control. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2432,7 +2432,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
 | `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
-| `pasteLocale` | `string` | No | — | — |
+| `pasteLocale` | `string` | No | — | BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -2496,7 +2496,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | `"1M"` | Parent value for modelValue. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `options` | `readonly J3SegmentedItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | `"Time range"` | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
@@ -2518,7 +2518,7 @@ Import from `@j3w1/ui`.
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
 | `baseline` | `number` | No | — | Reference level for gains and losses. |
-| `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
+| `range` | `string \| number` | No | — | Selected period for the displayed series. |
 | `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
 | `asOf` | `string` | No | — | Time of the latest price. Without it the “As of” part is left out. |
 | `source` | `string` | No | — | Origin of the displayed data. |
@@ -3007,7 +3007,7 @@ Import from `@j3w1/ui`.
 | `hasMore` | `boolean` | No | `false` | More records can be requested. |
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `selection` | `boolean` | No | `false` | Show selection controls. |
+| `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |

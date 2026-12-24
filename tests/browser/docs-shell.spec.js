@@ -142,10 +142,11 @@ test.describe("cards on links, with touch", () => {
       const own = `${origin}components/j3hovercard/`;
       await page.goto(own, { waitUntil: "networkidle" });
       const sample = page.getByRole("dialog", { name: "Token accent" });
-      for (const section of ["#examples", "#states"]) {
+      for (const section of ["#example", "#examples", "#states"]) {
         await page.locator(section).getByRole("link", { name: "--accent" }).tap();
         await expect(sample, section).toBeVisible();
         await expect(page).toHaveURL(own);
+        await expect.poll(() => sample.evaluate((card) => card.contains(document.activeElement)), section).toBe(true);
         await page.keyboard.press("Escape");
         await expect(sample, section).toHaveCount(0);
       }
@@ -543,6 +544,70 @@ test(
       await touch.goto(url, { waitUntil: "networkidle" });
       await expect(touch.locator(".docs-page-head h1")).toBeVisible();
       await expect(touch.locator(".docs-version")).toBeHidden();
+    } finally {
+      await phone.close();
+    }
+  },
+);
+
+test(
+  "on touch the text starts 20 px under the page head, and a page with a closer start keeps its 16 px",
+  scope(["default"], "Distances in the page head at 412 px, with a mouse and as a touch phone. Not the look of the parts."),
+  async ({ browser }) => {
+    const room = (target) => target.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const [lead, actions, menu] = [".docs-lead", ".docs-page-head .j3-page-actions", ".docs-contents-menu"].map(box);
+      const text = document.querySelector(".docs-gallery-nav, .docs-intro, .docs-prose .docs-section").getBoundingClientRect();
+      return [actions.top - lead.bottom, menu.top - actions.bottom, text.top - menu.bottom].map(Math.round);
+    });
+    for (const [touch, guide] of [[false, [10, 10, 32]], [true, [12, 8, 20]]]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        for (const path of ["icons/", "components/j3badge/", "gallery-status/", "forms/", "scrollbar/", "use-in-vue/"]) {
+          await page.goto(origin + path, { waitUntil: "networkidle" });
+          const closer = !["icons/", "components/j3badge/"].includes(path);
+          expect(await room(page), `${path} ${touch ? "touch" : "mouse"}`).toEqual(closer ? [...guide.slice(0, 2), 16] : guide);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
+  "on touch a reference table keeps its first column on one line",
+  scope(["default"], "Contrast, Motion and the terminal colours at 412 px as a touch phone. A table in running text may still wrap."),
+  async ({ browser }) => {
+    const phone = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+    try {
+      const page = await phone.newPage();
+      for (const path of ["contrast/", "motion/", "editor-terminal/"]) {
+        await page.goto(origin + path, { waitUntil: "networkidle" });
+        const lines = await page.locator(".docs-table.is-reference td:first-child").evaluateAll((cells) => cells.map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+        }));
+        expect(lines.length, path).toBeGreaterThan(5);
+        expect(Math.max(...lines), path).toBe(1);
+      }
+      // The still states have long names: scrolled to its end, the table shows the whole second column.
+      await page.goto(`${origin}motion/`, { waitUntil: "networkidle" });
+      const cells = page.locator("#reduced-motion .docs-table.is-reference tbody tr:first-child td");
+      await expect(cells).toHaveCount(2);
+      await cells.nth(1).scrollIntoViewIfNeeded();
+      const covered = await cells.nth(1).evaluate((cell) => {
+        const table = cell.closest("table");
+        let view = table.parentElement;
+        while (!/auto|scroll/.test(getComputedStyle(view).overflowX)) view = view.parentElement;
+        view.scrollLeft = view.scrollWidth;
+        const { left, right, top, bottom } = cell.getBoundingClientRect();
+        const middle = (top + bottom) / 2;
+        return [left + 6, (left + right) / 2].filter((x) => !cell.contains(document.elementFromPoint(x, middle)));
+      });
+      expect(covered, "places of the second column that something covers").toEqual([]);
     } finally {
       await phone.close();
     }
@@ -1061,6 +1126,31 @@ test(
 );
 
 test(
+  "J3Chart page: the gauge in the numbered charts shows its reading, the other captions stay hidden (#378)",
+  scope(["default"], "J3Chart page, numbered charts, at 1440 and 412 px: what is painted at the middle of the text."),
+  async ({ page }) => {
+    // toBeVisible ignores clip-path, so ask the browser what it paints at the middle of the text.
+    const painted = (locator) =>
+      locator.evaluate((el) => {
+        el.scrollIntoView({ block: "center" });
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit !== null && el.contains(hit);
+      });
+    for (const width of [1440, 412]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}components/j3chart/`, { waitUntil: "networkidle" });
+      const cells = page.locator("#examples .cell");
+      const detail = cells.locator(".j3-chart-gauge svg text").last();
+      await expect(detail).toHaveText("41.2 / 60 KB gzip");
+      await expect.poll(() => painted(detail), `gauge reading at ${width}`).toBe(true);
+      // Only the page hides the bar chart's caption; the kit itself hides an empty one, such as the line chart's.
+      await expect(cells.locator(".j3-chart-hbar > figcaption")).toHaveCSS("clip-path", "inset(50%)");
+    }
+  },
+);
+
+test(
   "turning Motion off in Settings reaches the whole page",
   scope(["default"], "Settings popover switch and the provider's motion mark."),
   async ({ page }) => {
@@ -1414,6 +1504,38 @@ test(
 );
 
 test(
+  "the fixed agents maps are larger on touch, and a stat's trend line keeps clear of its value",
+  scope(["default", "gallery-crown"], "Map sizes at 412 px with a mouse and as a touch phone; J3Stat's example at 360 and 412 px as a touch phone."),
+  async ({ browser }) => {
+    for (const [touch, size] of [[false, [1260, 550]], [true, [1500, 720]]]) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: touch, isMobile: touch });
+      try {
+        const page = await context.newPage();
+        for (const [path, label] of [["gallery-graph/", "Agents map, scrolls sideways"], ["gallery-graph/#crown", "Crown layout, scrolls sideways"]]) {
+          await page.goto(origin + path, { waitUntil: "networkidle" });
+          const map = page.getByRole("region", { name: label }).locator(".j3-graph");
+          await expect(map).toBeVisible();
+          expect(await map.evaluate((el) => [el.offsetWidth, el.offsetHeight]), `${path} ${touch ? "touch" : "mouse"}`).toEqual(size);
+        }
+        if (!touch) continue;
+        for (const width of [360, 412]) {
+          await page.setViewportSize({ width, height: 915 });
+          await page.goto(`${origin}components/j3stat/`, { waitUntil: "networkidle" });
+          const room = await page.locator("#example .j3-stat").first().evaluate((stat) => {
+            const range = document.createRange();
+            range.selectNodeContents(stat.querySelector(".j3-stat-value"));
+            return stat.querySelector(".j3-sparkline svg").getBoundingClientRect().left - range.getBoundingClientRect().right;
+          });
+          expect(room, `${width} px`).toBeGreaterThan(4);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
   "a section address typed in the graph page's full-width view opens that section",
   scope(["gallery-crown"], "The address changes as it does when typed, without a click, at 1440 px. No screen reader."),
   async ({ page }) => {
@@ -1537,6 +1659,129 @@ test(
     const first = await calendar.locator(".j3-heat-cell").first().boundingBox();
     const tuesday = await calendar.getByText("Tue", { exact: true }).boundingBox();
     expect(Math.abs(first.x + first.width / 2 - tuesday.x - tuesday.width / 2)).toBeLessThan(2);
+  },
+);
+
+test(
+  "the finance page keeps its quick actions at the bottom of a phone screen",
+  scope(["pattern-finance"], "One bar: at 412 px it sticks to the screen's bottom while its section scrolls and ends below the last row; at 1440 px it stands in the balance."),
+  async ({ page }) => {
+    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    const section = page.locator("#balance-and-privacy");
+    const footer = section.locator(".j3-balance-hero-footer");
+    await page.setViewportSize({ width: 412, height: 700 });
+    await page.goto(`${origin}finance-patterns/`, { waitUntil: "networkidle" });
+    await expect(footer).toHaveCount(0);
+    await expect(bar).toHaveCount(1);
+    const bottom = () => bar.evaluate((el) => Math.round(innerHeight - el.getBoundingClientRect().bottom));
+
+    // Halfway down the section the bar is at the screen's bottom, on top, and the section goes on below it.
+    await section.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(0);
+    await expect.poll(bottom).toBe(0);
+    expect(await section.evaluate((el) => el.getBoundingClientRect().bottom > innerHeight)).toBe(true);
+    expect(await bar.getByRole("button").first().evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })).toBe(true);
+
+    // At the section's end it lies under the last row and covers nothing.
+    const middle = await articleTop(page);
+    await section.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect.poll(() => articleTop(page)).toBeGreaterThan(middle);
+    const [row, own] = await Promise.all([section.locator(".docs-panels").boundingBox(), bar.boundingBox()]);
+    expect(row.y + row.height).toBeLessThanOrEqual(own.y);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(bar).toHaveCount(1);
+    await expect(footer.locator('[data-j3-cmp="J3QuickActions"]')).toHaveCount(1);
+  },
+);
+
+test(
+  "keyboard focus never ends behind the finance page's quick actions on a phone",
+  scope(["pattern-finance"], "Tab and Shift+Tab through the section at 412 and 320 px; the scrolling area's bottom scroll-padding on a phone, at 1440 px and on another page."),
+  async ({ page }) => {
+    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    // The focused control of the section: whether the row covers all of it, or null once the focus is in the row.
+    const focused = () => page.evaluate(() => {
+      const row = document.querySelector('[data-j3-cmp="J3QuickActions"]');
+      const active = document.activeElement;
+      if (row.contains(active)) return null;
+      const [own, over] = [active.getBoundingClientRect(), row.getBoundingClientRect()];
+      return { inside: Boolean(active.closest(".docs-balance")), covered: own.top >= over.top && own.bottom <= over.bottom };
+    });
+    for (const width of [412, 320]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto(`${origin}finance-patterns/`, { waitUntil: "networkidle" });
+      await expect(page.locator(".j3-balance-hero-footer")).toHaveCount(0);
+      const height = await bar.evaluate((el) => el.offsetHeight);
+      await expect(article(page)).toHaveCSS("scroll-padding-bottom", `${height + 4}px`);
+
+      await page.locator(".j3-balance-hero-eye").focus();
+      let forwards = 0;
+      for (; forwards < 40; forwards++) {
+        await page.keyboard.press("Tab");
+        const now = await focused();
+        if (!now) break;
+        expect(now).toEqual({ inside: true, covered: false });
+      }
+      expect(forwards).toBeGreaterThan(2);
+      expect(forwards).toBeLessThan(40);
+
+      // Within the row the page stays where it is.
+      const top = await articleTop(page);
+      await page.keyboard.press("Tab");
+      expect(await focused()).toBeNull();
+      expect(await articleTop(page)).toBe(top);
+
+      await page.keyboard.press("Shift+Tab");
+      for (let back = 0; back < forwards; back++) {
+        await page.keyboard.press("Shift+Tab");
+        expect(await focused()).toEqual({ inside: true, covered: false });
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(article(page)).toHaveCSS("scroll-padding-bottom", "auto");
+    await page.setViewportSize({ width: 412, height: 700 });
+    await expect(article(page)).not.toHaveCSS("scroll-padding-bottom", "auto");
+    await page.locator(".docs-next-links a").first().click();
+    await expect(page).not.toHaveURL(/finance-patterns/);
+    await expect(bar).toHaveCount(0);
+    await expect(article(page)).toHaveCSS("scroll-padding-bottom", "auto");
+  },
+);
+
+test(
+  "the finance page's quick actions keep the focus when they move, and hydrate without a warning on a phone",
+  scope(["pattern-finance"], "Focus set before the page's scripts run at 412 px, and across the 480 px limit in both directions; console messages about hydration."),
+  async ({ page }) => {
+    const problems = [];
+    page.on("console", (message) => { if (/hydrat|mismatch/i.test(message.text())) problems.push(message.text()); });
+    page.on("pageerror", (error) => problems.push(String(error)));
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route("**/*.js", async (route) => { await held; await route.continue(); });
+
+    await page.setViewportSize({ width: 412, height: 700 });
+    await page.goto(`${origin}finance-patterns/`, { waitUntil: "commit" });
+    const bar = page.locator('[data-j3-cmp="J3QuickActions"]');
+    const footer = page.locator("#balance-and-privacy .j3-balance-hero-footer");
+    const second = bar.getByRole("button").nth(1);
+    // The server's page has the bar in the balance.
+    await expect(footer).toHaveCount(1);
+    await second.focus();
+    release();
+    await expect(footer).toHaveCount(0);
+    await expect(second).toBeFocused();
+    expect(problems).toEqual([]);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(footer).toHaveCount(1);
+    await expect(second).toBeFocused();
+    await page.setViewportSize({ width: 412, height: 700 });
+    await expect(footer).toHaveCount(0);
+    await expect(second).toBeFocused();
   },
 );
 
@@ -1717,7 +1962,7 @@ test(
 
 test(
   "a still picture beside the main example is drawn in place and is not in Show code",
-  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens, and the code holds only the live example."),
+  scope(["default"], "J3Popover's page at 1280 px: the picture takes no input, the live example beside it still opens and hides the picture while it is open, and the code holds only the live example. J3DatePicker's picture hides too, J3TimePicker's stays."),
   async ({ page }) => {
     await page.goto(`${origin}components/j3popover/`, { waitUntil: "networkidle" });
     const frame = page.locator("#example .docs-example");
@@ -1728,15 +1973,33 @@ test(
     await expect(page.locator(":popover-open")).toHaveCount(0);
 
     // The scrim behind the panel is a popover as well, so only panels are counted.
+    // The open live panel takes the picture's place, and the frame keeps its height (A520).
+    const height = (await frame.boundingBox()).height;
     await frame.locator(".docs-example-live button").first().click();
     await expect(page.locator(".j3-popover-panel:popover-open")).toHaveCount(1);
+    await expect(still.locator(".j3-popover-panel")).toBeHidden();
+    expect((await frame.boundingBox()).height).toBe(height);
     await page.keyboard.press("Escape");
     await expect(page.locator(":popover-open")).toHaveCount(0);
+    await expect(still.locator(".j3-popover-panel")).toBeVisible();
 
     await frame.getByRole("button", { name: "Show code" }).click();
     const code = frame.locator(".j3-example-frame-code");
     await expect(code).toContainText("J3Popover");
     await expect(code).not.toContainText("Stage");
+
+    // J3TimePicker's picture is a second field beside the live one, so it stays.
+    for (const [id, stays] of [["j3datepicker", false], ["j3timepicker", true]]) {
+      await page.goto(`${origin}components/${id}/`, { waitUntil: "networkidle" });
+      const panel = page.locator("#example .docs-example > .docs-stage .j3-popover-panel").first();
+      await expect(panel, id).toBeVisible();
+      await page.locator("#example .docs-example-live button[aria-expanded]").first().click();
+      await expect(page.locator(".j3-popover-panel:popover-open"), id).toHaveCount(1);
+      await expect(panel, id).toBeVisible({ visible: stays });
+      await page.keyboard.press("Escape");
+      await expect(page.locator(":popover-open"), id).toHaveCount(0);
+      await expect(panel, id).toBeVisible();
+    }
   },
 );
 
@@ -1907,7 +2170,13 @@ test(
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${origin}principles/`, { waitUntil: "networkidle" });
+    const html = () => page.evaluate(() => document.body.innerHTML);
+    const before = await html();
     const ours = await page.evaluate(readReleaseTexts);
+    expect(await html()).toBe(before);
+    // The compare copies our version into the other page, so a wrong one would pass there: it is checked here.
+    const { version } = JSON.parse(await fs.readFile(path.join(repoRoot, "packages/ui/package.json"), "utf8"));
+    expect(ours["version switch"]).toEqual([version]);
     for (const place of ["version switch", "sidebar foot", "footer version"]) expect(ours[place], place).toHaveLength(1);
     expect(ours["footer version"][0]).toContain(ours["version switch"][0]);
     expect(ours["footer date"].length).toBeLessThan(2);
@@ -1941,6 +2210,10 @@ test(
     await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot 2 times/);
     await standIn();
     await expect(page.evaluate(writeReleaseTexts, { ...texts, "version switch": [] })).rejects.toThrow(/version switch 0 times/);
+    await standIn();
+    await expect(page.evaluate(writeReleaseTexts, { ...texts, "sidebar foot": ["2.0", "2.0"] })).rejects.toThrow(/sidebar foot 2 times/);
+    await page.setContent('<div class="side-foot"></div>');
+    await expect(page.evaluate(writeReleaseTexts, texts)).rejects.toThrow(/sidebar foot has no text/);
   },
 );
 

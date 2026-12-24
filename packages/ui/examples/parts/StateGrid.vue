@@ -16,12 +16,14 @@ withDefaults(defineProps<{
   fill?: boolean;
   /** One unit in each row. */
   single?: boolean;
-}>(), { min: 214, fill: false, single: false });
+  /** v1.38's quieter state captions, on the pages of its i6States list (html:6811). */
+  subtle?: boolean;
+}>(), { min: 214, fill: false, single: false, subtle: false });
 </script>
 
 <template>
   <div
-    class="docs-state-grid"
+    :class="['docs-state-grid', { 'docs-state-grid--subtle': subtle }]"
     :style="{ gridTemplateColumns: single
       ? 'minmax(0, 1fr)'
       : `repeat(${fill ? 'auto-fill' : 'auto-fit'}, minmax(min(${min}px, 100%), 1fr))` }"
@@ -57,6 +59,10 @@ withDefaults(defineProps<{
   color: var(--color-v5-muted);
 }
 
+.docs-state-grid--subtle > .docs-state-unit > small {
+  color: var(--color-v5-subtle);
+}
+
 .docs-state-render {
   position: relative;
   display: grid;
@@ -71,6 +77,15 @@ withDefaults(defineProps<{
 
 .docs-state-render--hug {
   justify-items: start;
+}
+
+/* These parts keep their own width in a state cell, as in v1.38. */
+.docs-state-render > :is(
+  .j3-button, .j3-chip, .j3-select, .j3-menu, .j3-segmented, .j3-tooltip, .j3-avatar, .j3-popover, .j3-copy-button,
+  .j3-kbd, .j3-link, .j3-thumbnail, .j3-status
+) {
+  justify-self: start;
+  max-width: 100%;
 }
 
 /* v1.38 draws an open dialog or drawer at most 300 px wide here, and the command palette at most 420 px. */

@@ -150,6 +150,12 @@
   max-width: 100%;
 }
 
+/* So do a field, a chip and the version menu (html:5759). */
+.docs-case > :is([data-j3-cmp="J3TextField"], [data-j3-cmp="J3SearchField"], [data-j3-cmp="J3Chip"], [data-j3-cmp="J3VersionSwitch"]) {
+  justify-self: start;
+  max-width: 100%;
+}
+
 /* v1.38's tighter boxes on phones; its labelled States grid keeps 12 px. Touch screens keep the 12 px around the main
    example. */
 @media (max-width: 580px) {
@@ -279,6 +285,13 @@
 .docs-gallery-body {
   gap: 26px;
   margin-top: calc(-1 * var(--v5-size-space-16));
+}
+
+/* On touch the page head leaves 20 px instead of 32 px, so 4 px less keeps the text 16 px under it. */
+@media (pointer: coarse) {
+  .docs-gallery-body {
+    margin-top: calc(-1 * var(--v5-size-space-4));
+  }
 }
 
 /* v1.38's gallery headings add a border under the line every heading has, 4 px below the text. */

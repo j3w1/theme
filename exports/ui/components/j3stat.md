@@ -31,7 +31,8 @@ import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
   position: absolute;
   top: 50%;
   right: var(--v5-size-space-12);
-  width: 120px;
+  /* Leaves the value its place in a narrow card. */
+  width: min(120px, calc(100% - 104px));
   transform: translateY(-50%);
 }
 .trend :deep(> figcaption) {

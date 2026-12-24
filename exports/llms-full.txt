@@ -1753,14 +1753,7 @@ Use a button to change something on this page. Use a link to take the reader som
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3Button, J3Cluster, J3PlatformMark, registerMarks } from "@j3w1/ui";
-
-registerMarks({
-  north: {
-    svg: '<svg viewBox="0 0 16 16"><path d="M8 1 15 15 8 11 1 15Z"/></svg>',
-    color: "#ffa2a7",
-  },
-});
+import { J3Button, J3Cluster } from "@j3w1/ui";
 
 const message = ref("");
 </script>
@@ -1771,7 +1764,6 @@ const message = ref("");
     <J3Button @click="message = 'Preview opened'">Preview</J3Button>
     <J3Button variant="tertiary" @click="message = 'Cancelled'">Cancel</J3Button>
     <J3Button variant="danger" icon="trash" @click="message = 'Simulated removal'">Delete workspace</J3Button>
-    <J3Button @click="message = 'Sample destination selected'"><template #mark><J3PlatformMark platform="north" /></template>Send to North</J3Button>
     <span role="status">{{ message }}</span>
   </J3Cluster>
 </template>
@@ -2559,15 +2551,26 @@ Take the reader to a destination with a descriptive label.
 
 ```vue
 <script setup lang="ts">
-import { J3Cluster, J3Link } from "@j3w1/ui";
+import { J3Cluster, J3Icon, J3Link } from "@j3w1/ui";
 </script>
 
 <template>
   <J3Cluster :gap="16">
-    <J3Link href="#main" label="Read the changelog" />
+    <span class="with-icon"><J3Icon name="file" :size="12" /><J3Link href="#main" label="Read the changelog" /></span>
     <J3Link href="https://github.com/j3w1/theme/releases" label="GitHub releases" external />
   </J3Cluster>
 </template>
+
+<style scoped>
+/* The icon stands beside the link, so the underline stops at the text. */
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v5-size-link-icon-gap);
+  color: var(--color-v5-link);
+  font-size: var(--v5-type-font-ui);
+}
+</style>
 ```
 
 ## Usage
@@ -7411,7 +7414,8 @@ import { J3Grid, J3Sparkline, J3Stat } from "@j3w1/ui";
   position: absolute;
   top: 50%;
   right: var(--v5-size-space-12);
-  width: 120px;
+  /* Leaves the value its place in a narrow card. */
+  width: min(120px, calc(100% - 104px));
   transform: translateY(-50%);
 }
 .trend :deep(> figcaption) {
@@ -8052,7 +8056,7 @@ const events = Array.from({ length: 10000 }, (_, i) => `#${String(i + 1).padStar
 
 <template>
   <J3Stack>
-    <small style="line-height: calc(16 / 11)">10,000 rows · 26 px per row</small>
+    <small style="font-size: var(--v5-type-font-caption); line-height: calc(1.230769rem * 0.8125)">10,000 rows · 26 px per row</small>
     <J3VirtualList :items="events" label="Token events" :height="182" :item-height="26">
       <template #item="{ item }">
         <div style="display: flex; justify-content: space-between; gap: 8px; width: 100%; min-width: 0">
@@ -8998,7 +9002,7 @@ Tab reaches the View as table toggle button (a tertiary J3Button) and the intera
 
 ## Accessibility
 
-Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), solid bars and lines with round 8 px legend dots (7 px in a donut's legend; hatching and dashes mark a forecast), series numbers in every mode when two series have the same colour, or the two nearly equal reds accent and money-out-fill (on plotted marks and legend entries, plus a compact visible series key on compact grouped, stacked, combo and multi-line charts), and under forced colours SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series and matching legend swatches, tabular figures, missing-value dashes, wrapping gauge reading and detail lines below the SVG arc, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.
+Renders one shared chart foundation with a warm-only series palette (no blue in chart series; optional item/series color overrides are restricted to approved v5 series role keys), solid bars and lines with round 8 px legend dots (7 px in a donut's legend; hatching and dashes mark a forecast), series numbers in every mode when two series have the same colour, or the two nearly equal reds accent and money-out-fill (on plotted marks and legend entries, plus a compact visible series key on compact grouped, stacked, combo and multi-line charts), and under forced colours SVG patterns on grouped/stacked/waterfall bars, distinct dash patterns and marker shapes (circle, square, diamond, triangle, triangle-down, cross) on multi-line series and matching legend swatches, tabular figures, missing-value dashes, a gauge reading inside the ring (up to 20 characters, wide ones count two) or wrapping below it, with value and detail both in the spoken text, optional forecast caps and utilization tracks, and a View as table toggle exposing variant-specific normalized series data (including OHLC columns for candlestick, Increase/Decrease/Total columns for waterfall, and single-reading gauge data) in an accessible data table. Loading delegates to J3Skeleton, error delegates to J3ErrorState with Retry forwarding retry, and empty data delegates to J3EmptyState. Compact charts omit the header and table toggle across both core and special chart types. On touch, tapping or dragging inspects marks with pointer capture, Escape cancels a drag and suppresses click selection, container resizes mid-drag cancel an active pointer drag without resetting keyboard focus position, and replacing, mutating, or reordering items or entering loading/error mid-drag cancels the active transaction. Selection follows the provider and defaults to on for content.
 
 ## Focus ring
 
@@ -12542,7 +12546,7 @@ import { J3HoverCard, J3Stack, J3Text } from "@j3w1/ui";
 
 <template>
   <J3HoverCard label="Token accent">
-    <a href="#main">--accent</a>
+    <a href="#main" target="_self">--accent</a>
     <template #card>
       <J3Stack :gap="4">
         <J3Text kind="strong" text="--accent" />
@@ -13069,7 +13073,7 @@ Import from `@j3w1/ui`.
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `readonly` | `boolean` | No | `false` | Allow reading and selection without edits. |
 | `required` | `boolean` | No | `false` | Identify the field as required. |
-| `pasteLocale` | `string` | No | — | — |
+| `pasteLocale` | `string` | No | — | BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
 
@@ -13175,7 +13179,7 @@ Import from `@j3w1/ui`.
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `readonly J3QuickActionItem[]` | No | — | Actions with an id, label and icon. Each can be disabled independently. |
-| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. |
+| `stickyMobile` | `boolean` | No | `false` | Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
 | `label` | `string` | No | `"Quick actions"` | Visible or accessible name of the control. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -13442,7 +13446,7 @@ Import from `@j3w1/ui`.
 | `source` | `string` | No | — | Origin of the quote. Without it the card names no source. |
 | `ageMinutes` | `number` | No | — | Age of the quote in minutes. Without it only stale marks the quote as old. |
 | `stale` | `boolean` | No | `false` | Warn that the data may be out of date. |
-| `pasteLocale` | `string` | No | — | — |
+| `pasteLocale` | `string` | No | — | BCP 47 tag of the format pasted and dropped text is written in, for example "de-DE" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change. |
 | `loading` | `boolean` | No | `false` | Show a loading state until content is available. |
 | `error` | `string` | No | — | Display the supplied error message. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -13812,7 +13816,7 @@ Import from `@j3w1/ui`.
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `modelValue` | `string \| number` | No | `"1M"` | Parent value for modelValue. |
+| `modelValue` | `string \| number` | No | — | Parent value for modelValue. |
 | `options` | `readonly J3SegmentedItem[]` | No | — | Selectable choices in display order. |
 | `label` | `string` | No | `"Time range"` | Visible or accessible name of the control. |
 | `disabled` | `boolean` | No | `false` | Keep the control visible and block interaction. |
@@ -13894,7 +13898,6 @@ const points: readonly J3PriceChartPoint[] = [
     title="Treasury net value"
     currency="USD"
     :points="points"
-    :baseline="119000"
     as-of="14:02"
     source="Desk mark"
     :height="180"
@@ -13952,7 +13955,7 @@ Import from `@j3w1/ui`.
 | `currency` | `string` | No | `"USD"` | Currency code used for monetary values. |
 | `points` | `readonly J3PriceChartPoint[]` | No | — | Time-ordered prices or OHLC records. |
 | `baseline` | `number` | No | — | Reference level for gains and losses. |
-| `range` | `string \| number` | No | `"1M"` | Selected period for the displayed series. |
+| `range` | `string \| number` | No | — | Selected period for the displayed series. |
 | `ranges` | `readonly J3SegmentedItem[]` | No | — | Available time windows. |
 | `asOf` | `string` | No | — | Time of the latest price. Without it the “As of” part is left out. |
 | `source` | `string` | No | — | Origin of the displayed data. |
@@ -16820,12 +16823,12 @@ const transcript: J3MessageItem[] = [
 
 .thread > small,
 .older small {
-  line-height: 16px;
+  font-size: var(--v5-type-font-caption);
+  line-height: calc(1.230769rem * 0.8125);
 }
 
 .older small {
   color: var(--color-v5-muted);
-  font-size: 11px;
 }
 
 .line {
@@ -16906,7 +16909,7 @@ Import from `@j3w1/ui`.
 | `hasMore` | `boolean` | No | `false` | More records can be requested. |
 | `height` | `number` | No | `360` | Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width. |
 | `label` | `string` | No | — | Visible or accessible name of the control. |
-| `selection` | `boolean` | No | `false` | Show selection controls. |
+| `selection` | `boolean` | No | `false` | Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all. |
 | `selected` | `readonly (string \| number)[]` | No | — | Current selection. |
 | `scrollKey` | `string` | No | — | Unique key for restoring a scroll position. |
 | `selectable` | `boolean \| "all"` | No | — | Inherit selection or choose true, false or all. |
@@ -18694,7 +18697,7 @@ const markers: J3CodeEditorMarkers = {
 </script>
 
 <template>
-  <J3Stack :gap="12">
+  <J3Stack>
     <J3Tabs v-model="file" label="Open files" :items="['clamp.ts', 'tokens.css']" />
     <J3CodeEditor
       v-if="file === 'clamp.ts'"
@@ -18896,7 +18899,7 @@ function step(delta: number): void {
 
 strong {
   color: var(--color-v5-rose);
-  font-size: 11.5px;
+  font-size: calc(0.884615rem * 0.8125);
 }
 
 strong:not(:first-child) {
@@ -19038,7 +19041,7 @@ const lines: J3DiffLine[] = [
 </script>
 
 <template>
-  <J3DiffView :lines="lines" split />
+  <J3DiffView language="css" :lines="lines" split />
 </template>
 ```
 

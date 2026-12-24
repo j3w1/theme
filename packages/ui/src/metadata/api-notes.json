@@ -96,6 +96,7 @@
     "note": "Supporting note shown with the value.",
     "options": "Selectable choices in display order.",
     "padding": "Inner spacing in pixels.",
+    "pasteLocale": "BCP 47 tag of the format pasted and dropped text is written in, for example \"de-DE\" for 1.234,56. It has no fallback; unset, only the kit's 1,234.56 is read. Typing and display do not change.",
     "persistent": "Keep the dialog open on outside taps.",
     "pinned": "Pin the item for quick access.",
     "placeholder": "Hint shown while the input is empty.",
@@ -687,7 +688,7 @@
       "height": "Maximum viewport height. The 12 px scrollbar gutter is reserved outside the message width.",
       "messages": "Conversation entries in time order.",
       "scrollKey": "Unique key for restoring a scroll position.",
-      "selection": "Show selection controls.",
+      "selection": "Show selection controls. With a mouse, an unchecked box shows while the pointer or the focus is in its row; touch shows all.",
       "unreadCount": "Number of unread messages."
     },
     "J3MilestoneTrack": {
@@ -792,7 +793,7 @@
     "J3QuickActions": {
       "@select": "Emits the chosen action.",
       "items": "Actions with an id, label and icon. Each can be disabled independently.",
-      "stickyMobile": "Keep the row within reach at the bottom of a phone view."
+      "stickyMobile": "Keep the row within reach at the bottom of a phone view. Sticks inside its parent, so put it last in the section that scrolls. Give the element that scrolls a bottom scroll-padding as high as the row, so keyboard focus never ends behind it."
     },
     "J3RadioGroup": {
       "hint": "One line of guidance below the options. Error replaces it.",

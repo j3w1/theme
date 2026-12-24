@@ -104,7 +104,7 @@ const node = ref<string | number>("");
         <J3Sparkline class="trend" label="Render p95 trend" :items="[9, 12, 10, 13, 11.5, 13.6, 14.2]" />
       </J3Stat>
       <J3Heatmap v-else-if="cell.title === 'Calendar heatmap'" label="Commit activity" :items="commits" :columns="14" />
-      <J3Gantt v-else label="Rollout phases" :items="phases" :max="100" />
+      <J3Gantt v-else label="Rollout phases" :items="phases" :max="100" :today="62" />
     </section>
   </div>
   <h4>More layouts</h4>
@@ -159,7 +159,8 @@ const node = ref<string | number>("");
   border: 0;
 }
 
-.cell :deep(.j3-chart > figcaption) {
+/* A gauge puts a reading that is too long for its ring in the caption, so that one stays. */
+.cell :deep(.j3-chart > figcaption:not(.j3-chart-gauge-meta)) {
   position: absolute;
   clip-path: inset(50%);
   white-space: nowrap;
