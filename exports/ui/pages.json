@@ -12086,7 +12086,7 @@
           "id": "agent-files",
           "title": "Agent files",
           "paragraphs": [
-            "Every page has a Markdown twin at the same path plus `.md` (use View as Markdown in any page head). Preview the page index and the complete text below."
+            "Every page has a Markdown twin at the same path plus `.md` (use View as Markdown in any page head). Preview the page index, complete text and component contracts below."
           ],
           "bullets": [
             "`llms.txt` · page list in sidebar order",

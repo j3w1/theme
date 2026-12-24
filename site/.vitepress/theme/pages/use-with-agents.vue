@@ -82,12 +82,12 @@ watch(file, show);
       <p><MarkedText :text="section.paragraphs[0]" /></p>
       <ul>
         <li v-for="bullet in section.bullets" :key="bullet">
-          <a :href="withBase(`/${bullet.split('`')[1]}`)">{{ bullet.split("`")[1] }}</a>{{ bullet.split("`")[2] }}
+          <a :href="withBase(`/${bullet.split('`')[1]}`)"><code>/{{ bullet.split("`")[1] }}</code></a>{{ bullet.split("`")[2] }}
         </li>
       </ul>
-      <J3Tabs v-model="file" label="Agent file" :items="['llms.txt', 'llms-full.txt']" />
+      <J3Tabs v-model="file" label="Agent file" :items="['llms.txt', 'llms-full.txt', 'components.json']" />
       <J3ErrorState v-if="previewError" title="File unavailable" :message="previewError" retry @retry="show" />
-      <J3Code v-else-if="preview" lang="md" :label="`${file} · first ${LINES} lines`" :text="preview" />
+      <J3Code v-else-if="preview" :lang="file.endsWith('.json') ? 'json' : 'md'" :label="`${file} · first ${LINES} lines`" :text="preview" />
       <J3Skeleton v-else :lines="6" />
     </template>
   </DocPageTemplate>
