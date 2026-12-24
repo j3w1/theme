@@ -89,6 +89,11 @@ export function retiredIn(file, buffer, list) {
   for (const m of text.matchAll(/(?:rgba?\(|argb\(\s*\d{1,3}\s*,)\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?!\d)/g)) add(hexOf(m.slice(1, 4)));
   /* The Windows mods write brushes as {alpha,red,green,blue}. */
   for (const m of text.matchAll(/\{\s*\d{1,3}\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\}/g)) add(hexOf(m.slice(1, 4)));
+  /* [red, green, blue] in scripts, and 38;2;red;green;blue in terminal settings. */
+  for (const m of text.matchAll(/\[\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\]/g)) add(hexOf(m.slice(1, 4)));
+  for (const m of text.matchAll(/(?<!\d)[34]8;2;(\d{1,3});(\d{1,3});(\d{1,3})(?!\d)/g)) add(hexOf(m.slice(1, 4)));
+  /* A quoted value may leave out the #: "accent":"1a2b3c". */
+  for (const [, hex] of text.matchAll(/["'`]([0-9a-f]{6})(?=\\?["'`])/g)) add(hex);
   /* Terminal settings may leave out the #: background = 1a2b3c. */
   for (const [, hex] of text.matchAll(/^[\w-]+[ \t]*=[ \t]*([0-9a-f]{6})\s*$/gm)) add(hex);
   /* Windows .theme lines: Background=1 2 3. */
