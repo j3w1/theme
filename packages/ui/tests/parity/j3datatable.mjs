@@ -64,6 +64,8 @@ const FILTER_PARTS = {
   filterCell: "table thead > tr:nth-child(2) > th:nth-child(2)",
   textFilter: "table thead > tr:nth-child(2) :is(.input-box, .j3-text-field-box)",
   selectFilter: "table thead > tr:nth-child(2) :is(.j3-picker, .j3-select-trigger)",
+  bulkButton: ":is(div.j3-compact, .j3-data-table-bulk) > button:first-of-type",
+  clearSelection: ":is(div.j3-compact, .j3-data-table-bulk) > button:last-of-type",
 };
 
 export default {
