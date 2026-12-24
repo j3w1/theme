@@ -265,9 +265,7 @@ const rows = computed(() => files.value.map((file, i) => {
           :aria-describedby="describedBy" :aria-disabled="readonly || undefined"
           @click="readonly && $event.preventDefault()" @change="pick"
         />
-        <J3Button v-bind="browseAttrs" :icon="compact ? 'paperclip' : undefined" :disabled="locked" @click="input?.click()">
-          {{ compact ? "Choose file" : "Browse" }}
-        </J3Button>
+        <J3Button v-bind="browseAttrs" :icon="compact ? 'paperclip' : undefined" :disabled="locked" @click="input?.click()">{{ compact ? "Choose file" : "Browse" }}</J3Button>
       </div>
       <template v-if="compact && files.length">
         <FileName :name="files[0].name" :disabled="disabled" />
