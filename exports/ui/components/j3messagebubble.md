@@ -11,25 +11,81 @@ Represent one message, its translation and its delivery state.
 ```vue
 <script setup lang="ts">
 import { ref } from "vue";
-import { J3MessageBubble, J3Stack } from "@j3w1/ui";
+import { J3Button, J3Card, J3Link, J3MessageBubble } from "@j3w1/ui";
+import parcel from "./assets/parcel.svg";
 
-const state = ref<"failed" | "sending">("failed");
+const note = ref("");
+const upload = ref<"failed" | "sent">("failed");
 </script>
 
 <template>
-  <J3Stack :gap="8">
-    <J3MessageBubble sender="Ana" text="Please confirm the carton count." time="15:20" />
-    <J3MessageBubble text="Confirmed, 14 cartons." own state="read" time="15:21" />
-    <J3MessageBubble
-      text="Uploading build"
-      :state="state"
-      own
-      time="15:22"
-      error="Network timeout"
-      @retry="state = 'sending'"
-    />
-  </J3Stack>
+  <div class="variants">
+    <div role="list" aria-label="Message bubble variants">
+      <small class="caption">Edited message</small>
+      <J3MessageBubble
+        text="Updated the Ember syntax contrast ratios on #000000."
+        time="09:12"
+        state="edited"
+        :reactions="['✓ 3', '🔥 1']"
+        @react="note = 'Reaction selected'"
+      />
+      <small class="caption own">Reply</small>
+      <J3MessageBubble
+        text="Checked every token."
+        reply="Ana · Updated the Ember syntax contrast ratios on #000000."
+        time="09:14"
+        state="read"
+        own
+      />
+      <small class="caption">Link preview &amp; file attachment</small>
+      <J3MessageBubble text="Release notes" time="09:15" position="first">
+        Release notes · <J3Link href="#main" label="docs/changelog" />
+        <J3Card title="Release 5.0.0">Components, motion tokens, Ember scheme.</J3Card>
+      </J3MessageBubble>
+      <J3MessageBubble text="Signed tarball" file="j3w1-ui-5.0.0.tgz" size="412 KB" time="09:16" position="last" />
+      <small class="caption">Review an image</small>
+      <J3MessageBubble text="Review the package" :image="parcel" alt="Packing slip" time="09:17">
+        <template #actions>
+          <J3Button variant="primary" @click="note = 'Approved locally'">Approve</J3Button>
+          <J3Button @click="note = 'On hold'">Hold</J3Button>
+        </template>
+      </J3MessageBubble>
+      <small class="caption own">Delivery exceptions</small>
+      <J3MessageBubble
+        text="Uploading build"
+        :state="upload"
+        error="Network timeout"
+        time="09:18"
+        own
+        @retry="upload = 'sent'"
+      />
+      <J3MessageBubble state="deleted" time="09:19" own />
+    </div>
+    <small role="status">{{ note }}</small>
+  </div>
 </template>
+
+<style scoped>
+.variants {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.caption {
+  display: block;
+  margin-block: 12px 4px;
+  color: var(--color-v5-subtle);
+  font-size: 11px;
+}
+
+.caption:first-child {
+  margin-top: 0;
+}
+
+.caption.own {
+  text-align: end;
+}
+</style>
 ```
 
 ## Usage

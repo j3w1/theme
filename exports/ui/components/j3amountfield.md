@@ -24,7 +24,7 @@ const currency = ref("USD");
     label="Transfer amount"
     :max="50000"
     :quick-amounts="[2500, 10000, 25000]"
-    hint="Same-day settlement cut-off is 16:00."
+    hint="Enter or paste an amount."
   />
 </template>
 ```
