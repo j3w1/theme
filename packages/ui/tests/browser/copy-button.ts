@@ -1,5 +1,5 @@
 import { createApp, h, ref } from "vue";
-import J3w1UI, { J3CopyButton, J3Provider } from "../../src/index";
+import J3w1UI, { J3Button, J3Cluster, J3CopyButton, J3Provider } from "../../src/index";
 
 document.getElementById("app")?.setAttribute("hidden", "");
 const target = document.body.appendChild(document.createElement("section"));
@@ -45,6 +45,17 @@ if (scenario === "reduce") {
     if (el instanceof HTMLDialogElement) el.showModal();
     else el.showPopover();
   }
+} else if (scenario === "row") {
+  // Two plain buttons beside each other, then a cluster with every state.
+  const copy = (id: string, props: object = {}) => h(J3CopyButton, { id, text: "value", label: "Copy value", ...props });
+  createApp(() => h(J3Provider, { style: "display:grid;gap:16px;padding:16px" }, () => [
+    h("div", { style: "display:flex;gap:8px" }, [h(J3Button, null, () => "Reset"), copy("beside")]),
+    h(J3Cluster, null, () => [h(J3Button, null, () => "Reset"), copy("row-rest"),
+      copy("row-copied", { state: "copied" }), copy("row-error", { state: "error" }),
+      copy("row-label", { showLabel: true }), copy("row-label-copied", { showLabel: true, state: "copied" }),
+      copy("row-label-error", { showLabel: true, state: "error" })]),
+    h("div", null, [copy("alone")]),
+  ])).mount(target);
 } else {
   createApp(standalone).mount(target);
 }

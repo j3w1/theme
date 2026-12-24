@@ -1185,8 +1185,10 @@ test("built site emits valid redirect pages and real prerendered 404.html under 
 
   // Layout.vue must remain token-styled (no literal colours, no 81.25%) and gate hash translation on 404 pages
   const layoutText = await readText("site/.vitepress/theme/Layout.vue");
-  assert.doesNotMatch(layoutText, LITERAL_COLOR_RE, "Layout.vue must not contain literal colours");
-  assert.doesNotMatch(layoutText, /81\.25%/, "Layout.vue must not set 81.25% root font-size");
+  for (const text of [layoutText, await readText("packages/ui/src/docs/VitePressLayout.vue")]) {
+    assert.doesNotMatch(text, LITERAL_COLOR_RE, "Layout.vue must not contain literal colours");
+    assert.doesNotMatch(text, /81\.25%/, "Layout.vue must not set 81.25% root font-size");
+  }
   assert.match(
     layoutText,
     /if\s*\(\s*page\.value\.isNotFound\s*\)\s*return/,

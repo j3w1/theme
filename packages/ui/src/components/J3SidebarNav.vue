@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type VNode } from "vue";
+import { computed, getCurrentInstance, h, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, reactive, ref, useId, useTemplateRef, watch, type Ref, type VNode } from "vue";
 import { useSelectable } from "../config";
 import {
   isCaption, isGroup, itemLabel, itemValue, sidebarNavDefaults,
@@ -131,37 +131,87 @@ let navToken = 0;
 let unseen = false;
 // The page whose position was restored on arrival, until the current item follows it.
 let landed: string | null = null;
+// Where a mount, Back or Forward arrived, until the current item follows it, and whether the scroll area around the nav
+// had a place to put back there.
+interface Arrival { href: string; kept?: boolean }
+let reached: Arrival | null = null;
+// The arrival a waiting or coming reveal is for; none after a push.
+let shownFor: Arrival | null = null;
+// When the current item last changed.
+let changedAt = -Infinity;
+function reach(event?: Event) {
+  const arrival: Arrival = { href: window.location.href };
+  shownFor = arrival;
+  // A router that heard of this Back or Forward first has changed the current item since the event began.
+  reached = event && changedAt >= event.timeStamp ? null : arrival;
+  requestAnimationFrame(() => note(arrival));
+}
+/** Runs a frame after the arrival, when the area has read its place, and before a reveal moves the area. */
+function note(arrival: Arrival) {
+  arrival.kept ??= !!(root.value && areaOf(root.value)?.restored.value);
+}
 /**
  * On a mount, a new key, Back or Forward: a remembered position wins, else the current item is shown (A142). The
  * router may set the current item only afterwards.
  */
-function arrive() {
+function arrive(arrival = reached) {
   landed = key() && memory.restored.value ? window.location.href : null;
-  if (landed === null) show();
+  if (landed === null) show(arrival);
   else unseen = false;
 }
-function show() {
+function show(arrival: Arrival | null) {
   unseen = true;
+  shownFor = arrival;
   void nextTick(reveal);
 }
 /** Brings the current item into view by the smallest scroll, as v1.38 does for a new page or a deep link. */
 function reveal() {
-  const view = root.value;
-  const row = view?.querySelector<HTMLElement>('[aria-current="page"]');
-  if (!unseen || !view || !row?.getClientRects().length) return;
+  const nav = root.value;
+  const row = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!unseen || !nav || !row?.getClientRects().length) return;
   unseen = false;
-  if (view.scrollHeight <= view.clientHeight) return;
+  if (nav.scrollHeight > nav.clientHeight) {
+    place(nav, row);
+    return;
+  }
+  const area = areaOf(nav);
+  if (!area) return;
+  requestAnimationFrame(() => {
+    if (shownFor) note(shownFor);
+    if (row.isConnected && !shownFor?.kept) place(area.view.value, row, area.hush);
+  });
+}
+function place(view: HTMLElement, row: HTMLElement, before?: () => void) {
   const a = row.getBoundingClientRect();
   const b = view.getBoundingClientRect();
-  view.scrollTop += Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
+  const by = Math.min(0, a.top - b.top) + Math.max(0, a.bottom - b.bottom);
+  if (!by) return;
+  before?.();
+  view.scrollTop += by;
 }
 
-const onPopstate = () => {
-  if (key()) arrive();
+interface Area { view: Ref<HTMLElement>; restored: Ref<boolean>; hush: () => void }
+/** The J3ScrollArea that holds this nav and nothing else. An area shared with other content is not the nav's to scroll. */
+function areaOf(nav: HTMLElement): Area | null {
+  const content = nav.parentElement;
+  const alone = [...content?.childNodes ?? []].every((node) =>
+    node === nav || (node instanceof Element ? node.classList.contains("j3-scroll-overlay") : node.nodeType === 8 || !node.textContent?.trim()));
+  if (!alone) return null;
+  for (let at = instance?.parent; at; at = at.parent) {
+    const view = at.exposed?.view as Ref<HTMLElement | null> | undefined;
+    if (view?.value && view.value === content?.parentElement) return at.exposed as unknown as Area;
+  }
+  return null;
+}
+
+const onPopstate = (event: Event) => {
+  reach(event);
+  if (key()) arrive(shownFor);
 };
 onMounted(() => {
   mounted = true;
   window.addEventListener("popstate", onPopstate);
+  reach();
   arrive();
 });
 onBeforeUnmount(() => {
@@ -172,15 +222,17 @@ watch([current, branchKey], ([nextCurrent, nextBranch], [previous]) => {
   openBranch();
   if (nextCurrent === previous) {
     // The branch alone changed, as when groups arrive late.
-    if (nextBranch !== null && (unseen || !memory.restored.value)) show();
+    if (nextBranch !== null && (unseen || !memory.restored.value)) show(shownFor);
     return;
   }
   unseen = false;
   // A model cleared while the next page loads has nothing to show yet.
   if (nextCurrent === undefined) return;
+  changedAt = performance.now();
   const returned = landed === window.location.href;
-  landed = null;
-  if (!returned) show();
+  const arrival = reached?.href === window.location.href ? reached : null;
+  landed = reached = null;
+  if (!returned) show(arrival);
 });
 
 function toggle(path: string, button: HTMLElement) {
@@ -192,7 +244,7 @@ function toggle(path: string, button: HTMLElement) {
 
 function choose(item: J3SidebarNavItem) {
   const value = itemValue(item);
-  landed = null;
+  landed = reached = null;
   if (!isBound()) own.value = value;
   emit("update:modelValue", value);
   emit("select", item);

@@ -189,24 +189,24 @@
   /* Row look (A18 B1): a secondary or tertiary button sharing a line with other controls has a rose label, heading on
      hover and keyboard focus, so a mouse or Space press shows heading through them while a touch press keeps the rose
      label, as v1.38 (no :active rule); a busy button keeps this look, as v1.38's rules have no busy exclusion; icons in a
-     row take the label colour on every level. */
-  .j3-button[data-j3-in-row].j3-button--secondary:not(:disabled, .j3-button--disabled) {
+     row take the label colour on every level. A copy button that shows its result keeps its own colours, as v1.38. */
+  :where(:not(.j3-copy-button--result)) > .j3-button[data-j3-in-row].j3-button--secondary:not(:disabled, .j3-button--disabled) {
     color: var(--j3-button-secondary-row-color, var(--color-v5-text));
   }
 
-  .j3-button[data-j3-in-row].j3-button--tertiary:not(:disabled, .j3-button--disabled) { color: var(--color-v5-text); }
+  :where(:not(.j3-copy-button--result)) > .j3-button[data-j3-in-row].j3-button--tertiary:not(:disabled, .j3-button--disabled) { color: var(--color-v5-text); }
 
   @media (hover: hover) {
-    .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--disabled):hover {
+    :where(:not(.j3-copy-button--result)) > .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--disabled):hover {
       color: var(--color-v5-heading);
     }
   }
 
-  .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
+  :where(:not(.j3-copy-button--result)) > .j3-button[data-j3-in-row]:is(.j3-button--secondary, .j3-button--tertiary):not(:disabled, .j3-button--disabled):is(:focus-visible, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current="page"]) {
     color: var(--color-v5-heading);
   }
 
-  .j3-button[data-j3-in-row] > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
+  :where(:not(.j3-copy-button--result)) > .j3-button[data-j3-in-row] > .j3-button-label > [data-j3-cmp="J3Icon"]:not(.j3-icon-brand) { color: inherit; }
 
   /* Reduced motion stops the arc rather than shortening its turn, which would make it jitter. */
   @media (prefers-reduced-motion: reduce) {
