@@ -8,7 +8,7 @@
   "source": {
     "algorithm": "sha256 over LF file bytes, base64",
     "files": {
-      "theme.json": "sha256-/LdKmo+beg8BgGjiozzmv3SvHqQIHiq4prxPyc+qa0o=",
+      "theme.json": "sha256-dp47VoL6wxBJ/l6UBjLDZTvArwjdRE2pBz/mZNofZLk=",
       "site/recipes.json": "sha256-71h0SYIOKbPRh+V/IhtLV7ZGuX90wfmeo84Rx0sm494=",
       "scripts/lib/recipe-generator.mjs": "sha256-YjAAS9fjq1n3OVJ3Tvdto74Kx/03tZnSOvWB1hSTziA=",
       "scripts/lib/css-closure.mjs": "sha256-xBPPlQoT8hg5VPwJXHG4jlKfwZ1dWB3IQCFbN/VZsjk=",
@@ -25,7 +25,7 @@
       "tokens/semantic.tokens.json": "sha256-yoLLAWBQ32mopeRS2J0SDRZLi/zRajPJufbaTnmYwLI=",
       "tokens/foundations.tokens.json": "sha256-6P12o2cMNIM11qX1wfFDXv9nlcmHvreT+UG54Av6pgc="
     },
-    "digest": "sha256-DiUIRegrmiMNuISWRqlsQvJ8g4+SA5RBRfu2qZy7y5Q=",
+    "digest": "sha256-ylyNwdx3PeDPvmPaQIfaos60hg180DNBvm+9xg/r9mg=",
     "revisionPolicy": "Resolve these paths at the same pinned commit as this manifest. The hosted source viewer identifies its supplying commit; generated source files contain content digests, never a floating revision claim."
   },
   "dependencies": {
@@ -398,6 +398,6 @@
     "example.html": "sha256-4B2wGJr9wcM4Gd8XDvQQ/HklBVFzgFCQFhj/6f6IG+8=",
     "two-instances.html": "sha256-tS6QJLEu6eRMhPcmwvyr0yKxzCsY6Eml3qkm8TlmTL0=",
     "LICENSE.md": "sha256-vVf/G6WKJRqbyGZCppbAxMh+UAJdSzaPt5xWUujehyU=",
-    "README.md": "sha256-ogkLBJ3eGwZJ1yGbzmEavr8+UxI6rge1Eumn+nu2/H4="
+    "README.md": "sha256-B3g8ymVBegt+r38cpubTkDZVsw0foHHWDgSRFKj9+JY="
   }
 }
