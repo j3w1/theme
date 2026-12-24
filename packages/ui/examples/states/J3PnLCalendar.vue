@@ -5,7 +5,7 @@ import { pnlDays } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid single>
     <div class="docs-state-unit">
       <small>Monthly heat map</small>
       <div class="docs-state-render">

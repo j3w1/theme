@@ -5,7 +5,7 @@ import { allocation } from "../parts/finance-samples";
 </script>
 
 <template>
-  <StateGrid>
+  <StateGrid :min="316">
     <div class="docs-state-unit">
       <small>Populated</small>
       <div class="docs-state-render">

@@ -1,4 +1,4 @@
 {
-  "state": "populated",
-  "selector": "#example [data-j3-cmp=\"J3Funnel\"]"
+  "state": "error",
+  "selector": ".docs-state-unit:nth-child(3) > .docs-state-render > *"
 }
