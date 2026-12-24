@@ -3,7 +3,8 @@ import type { J3RouteLocation } from "../primitives/route-link";
 import type { ComponentMetadata } from "./component";
 
 // J3Link: the frozen v1.38 kit's text link (layout.js J3Link, url.js linkAttrs). to is a vue-router location through
-// route-link.ts, as J3Breadcrumbs takes it; download and icon are not ported here; see the component record.
+// route-link.ts, as J3Breadcrumbs takes it; download is a plain attribute the component reads; icon is not
+// ported here; see the component record.
 
 export type { J3RouteLocation };
 
@@ -21,7 +22,10 @@ export interface J3LinkProps {
   to?: J3RouteLocation;
   /** The link text, when the default slot is empty. */
   label?: string;
-  /** Opens in a new tab with the ↗ mark even when the destination is not absolute http or https. */
+  /**
+   * Opens in a new tab with the ↗ mark even when the destination is not absolute http or https. A link that downloads
+   * (a download attribute on a relative or routed destination) stays on the page and ignores it.
+   */
   external?: boolean;
   /** Keeps the link in place at 38 %, out of the tab order, not activatable, and announced as disabled. */
   disabled?: boolean;
