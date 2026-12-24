@@ -124,6 +124,8 @@ export default {
       // At 412 px and double text size the crop is 888 px tall and starts too low for the default 900 px window.
       viewportHeight: { 2: 1200 },
       v138: unit(1),
+      // v1.38 can measure the page strip's thumb before the font arrives; its length then varies between runs (A245, A261).
+      v138Remeasure: ".dv-rail-scroll > .viewport",
       kit: "#pf-doc-viewer",
       parts: {
         bar: ".dv-bar, .j3-doc-viewer-bar",
