@@ -128,6 +128,33 @@ it("updates the model, then emits select with the original item; a disabled item
   expect(wrapper.findAll("[aria-current]").map((row) => row.text())).toEqual(["Overview"]);
 });
 
+it("draws the arrow and says that an item opens a new tab, only on external links (#799)", () => {
+  const said = " (opens in a new tab)";
+  const items = [
+    { label: "Site", href: "https://example.com/x", count: 3 },
+    { label: "Docs", href: "/docs" },
+    { label: "Script", href: "javascript:alert(1)" },
+    { label: "Locked", href: "https://example.com/locked", disabled: true },
+  ];
+  const item = ({ item }: { item: unknown }) => h("b", (item as { label: string }).label);
+  for (const props of [{ items }, { groups: [{ id: "g", label: "Group", items }] }]) {
+    for (const slots of [{}, { item }]) {
+      const wrapper = mount(J3SidebarNav, { props, slots });
+      const rows = wrapper.findAll(".j3-sidebar-nav-item");
+      expect(rows.map((row) => row.findAll("svg.j3-sidebar-nav-out").length)).toEqual([1, 0, 0, 0]);
+      expect(rows.map((row) => row.findAll(".j3-sidebar-nav-sr").length)).toEqual([1, 0, 0, 0]);
+      expect(rows[0]!.get(".j3-sidebar-nav-out").attributes("aria-hidden")).toBe("true");
+      expect(rows[0]!.get(".j3-sidebar-nav-sr").element.textContent).toBe(said);
+      const order = [...rows[0]!.element.children].map((el) => el.classList[0] ?? el.tagName);
+      expect(order).toEqual([
+        "item" in slots ? "B" : "j3-sidebar-nav-label", "j3-sidebar-nav-out", "j3-sidebar-nav-sr",
+        ...("groups" in props && !("item" in slots) ? ["j3-sidebar-nav-meta"] : []),
+      ]);
+      wrapper.unmount();
+    }
+  }
+});
+
 it("renders links for safe hrefs, buttons for refused ones, and leaves modified link clicks native", async () => {
   const wrapper = mount(J3SidebarNav, {
     props: {

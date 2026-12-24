@@ -430,3 +430,54 @@ test("J3SidebarNav memory: a scroll write keeps the app's Navigation API state, 
   await expect.poll(top).toBe(300);
   expect(await app()).toEqual({ app: "n" });
 });
+
+for (const [id, gap, size] of [["new-tab-flat", 0, 12], ["new-tab-groups", 8, 11.5], ["new-tab-slot", 8, 11.5]]) {
+  test(`J3SidebarNav marks an item that opens a new tab with an arrow after its label and in its name (${id}, #799)`, verification({
+    component: "j3sidebarnav", category: "appearance",
+    states: ["rest", "hover", "disabled"], variants: ["external-link", id],
+    note: "Chromium desktop, SPEC link.icons (A360): the 1em arrow stands the row's own gap (0 flat, 8 px in groups) plus the link icon gap after the label, in its colour, not underlined and not raised; the row keeps its height, a count stays at the right edge, a label that wraps keeps the arrow beside it, and a disabled item has neither.",
+  }), async ({ page }) => {
+    const root = await fixture(page);
+    const rows = root.locator(`#${id} .j3-sidebar-nav-item`);
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(0)).toHaveAccessibleName(/^Guide \(opens in a new tab\)/);
+    await expect(rows.nth(1)).toHaveAccessibleName(/^Guide here(?!.*new tab)/);
+    await expect(rows.nth(2)).toHaveAccessibleName(/that wraps \(opens in a new tab\)/);
+    await expect(rows.nth(3)).toHaveAccessibleName("Guide locked");
+    const read = () => rows.evaluateAll(all => all.map(row => {
+      const box = el => {
+        if (!el) return null;
+        const { left, right, top, width, height } = el.getBoundingClientRect();
+        return { left, right, width, height, middle: top + height / 2 };
+      };
+      const label = row.querySelector(".j3-sidebar-nav-label, em");
+      const out = row.querySelector(".j3-sidebar-nav-out");
+      return {
+        row: box(row), label: box(label), out: box(out), count: box(row.querySelector(".j3-sidebar-nav-count")),
+        colour: getComputedStyle(label).color, ink: out && getComputedStyle(out).backgroundColor,
+        line: getComputedStyle(row).textDecorationLine,
+      };
+    }));
+    const [guide, here, long, locked] = await read();
+    expect([here.out, locked.out]).toEqual([null, null]);
+    expect(guide.row.height).toBe(here.row.height);
+    for (const item of [guide, long]) {
+      expect(item.out.width).toBeCloseTo(size, 1);
+      expect(item.out.height).toBeCloseTo(size, 1);
+      expect(item.out.left - item.label.right).toBeCloseTo(gap + size / 4, 1);
+      expect(item.out.middle).toBeCloseTo(item.row.middle, 1);
+      expect(item.out.right).toBeLessThanOrEqual(item.row.right);
+      expect(item.ink).toBe(item.colour);
+      expect(item.line).toBe("none");
+    }
+    if (id === "new-tab-groups") {
+      expect(long.label.height).toBeGreaterThan(guide.label.height);
+      expect(guide.count.right).toBeCloseTo(here.count.right, 1);
+      expect(long.count.right).toBeCloseTo(here.count.right, 1);
+      expect(long.out.right).toBeLessThanOrEqual(long.count.left);
+    }
+    await rows.nth(0).hover();
+    const [hovered] = await read();
+    expect([hovered.colour, hovered.ink]).toEqual([V138.heading, V138.heading]);
+  });
+}
