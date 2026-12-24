@@ -48,8 +48,9 @@ const columns: J3TableColumnObject[] = [
   display: none;
 }
 
-/* v1.38's page draws this row in a plain J3Table, whose header text is smaller. The row itself stays J3DataTable's. */
+/* v1.38's page draws this row in a plain J3Table, whose header text and lines are smaller. The row stays J3DataTable's. */
 .plain :deep(thead th) {
   font-size: var(--v5-type-font-caption);
+  line-height: var(--v5-type-leading-ui);
 }
 </style>
