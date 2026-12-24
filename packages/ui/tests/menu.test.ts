@@ -178,6 +178,42 @@ describe("J3Menu", () => {
     wrapper.unmount();
   });
 
+  it("draws the arrow and says that a row opens a new tab, only on external links (#795)", async () => {
+    const items: J3MenuItem[] = [
+      { label: "Docs", href: "https://example.com/docs", count: 3, keys: ["D"] },
+      { label: "Docs here", href: "/docs" },
+      { label: "Docs refused", href: "javascript:alert(1)" },
+      { label: "Docs locked", href: "https://example.com/locked", disabled: true },
+    ];
+    const said = " (opens in a new tab)";
+    const wrapper = mount(J3Menu, { props: { label: "Links", items, open: true, searchable: true }, attachTo: document.body });
+    const rows = () => wrapper.findAll('[role="menuitem"]');
+    expect(rows().map(row => row.findAll("svg.j3-menu-out").length)).toEqual([1, 0, 0, 0]);
+    expect(rows().map(row => row.findAll(".j3-menu-sr").length)).toEqual([1, 0, 0, 0]);
+    expect(rows()[0].get(".j3-menu-out").attributes("aria-hidden")).toBe("true");
+    expect(rows()[0].get(".j3-menu-sr").element.textContent).toBe(said);
+    expect([...rows()[0].element.children].map(el => el.classList[0])).toEqual([
+      "j3-menu-label", "j3-menu-out", "j3-menu-sr", "j3-menu-count", "j3-menu-keys",
+    ]);
+
+    await wrapper.get("input").setValue("docs");
+    expect(rows().map(row => row.attributes("aria-label"))).toEqual([`Docs${said}`, "Docs here", "Docs refused", "Docs locked"]);
+    expect(rows().map(row => row.findAll("svg.j3-menu-out").length)).toEqual([1, 0, 0, 0]);
+    wrapper.unmount();
+
+    const slotted = mount(J3Menu, {
+      props: { label: "Links", items, open: true },
+      slots: { item: ({ item }: { item: J3MenuItem }) => h("b", item.label) },
+      attachTo: document.body,
+    });
+    const first = slotted.findAll('[role="menuitem"]')[0];
+    expect(first.get(".j3-menu-label").element.innerHTML).toContain("<b>Docs</b>");
+    expect(first.findAll("svg.j3-menu-out")).toHaveLength(1);
+    expect(first.get(".j3-menu-sr").element.textContent).toBe(said);
+    expect(slotted.findAll(".j3-menu-sr")).toHaveLength(1);
+    slotted.unmount();
+  });
+
   it("handles ArrowDown, ArrowUp, Home, End, wrapping, and skips disabled items", async () => {
     const wrapper = mount(J3Menu, {
       props: { label: "File", items: SAMPLE },

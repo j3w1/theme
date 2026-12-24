@@ -30,9 +30,6 @@
   .j3-menu > .j3-menu-popup > .j3-popover-panel:not([data-sheet]) > .j3-scroll-area > .j3-scroll-area-viewport {
     max-height: min(240px, 48dvh);
   }
-  .j3-menu > .j3-menu-popup > .j3-popover-panel:has(> .j3-scroll-area > .j3-scroll-area-gutter) > .j3-scroll-area > .j3-scroll-area-viewport > .j3-scroll-area-content {
-    padding-inline-end: var(--v5-size-gutter);
-  }
   .j3-menu .j3-menu-body {
     display: flex;
     flex-direction: column;
@@ -142,6 +139,39 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A row that opens a new tab: v1.38's arrow stands right after the label, and what follows stays at the right edge.
+     The row holds its visually hidden text, so that text cannot lengthen a scrolling list. */
+  .j3-menu .j3-menu-item--external {
+    position: relative;
+  }
+  .j3-menu .j3-menu-item--external > .j3-menu-label {
+    flex-grow: 0;
+  }
+  .j3-menu .j3-menu-out {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-inline: var(--v5-size-link-icon-gap) auto;
+    pointer-events: none;
+  }
+  @media (forced-colors: none) {
+    .j3-menu .j3-menu-out {
+      stroke: none;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww%2Ew3%2Eorg%2F2000%2Fsvg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11L11 1M2 1h9v9' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") left center / 70% 70% no-repeat;
+    }
+  }
+  .j3-menu .j3-menu-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .j3-menu .j3-menu-count {
     margin-inline-start: auto;
     color: var(--color-v5-muted);
@@ -171,6 +201,10 @@
     color: var(--color-v5-bright);
   }
   .j3-menu .j3-menu-keys + .j3-menu-submenu {
+    margin-inline-start: 0;
+  }
+  /* The arrow's end margin already takes the free space, so nothing after it takes a share. */
+  .j3-menu .j3-menu-item--external > .j3-menu-sr ~ * {
     margin-inline-start: 0;
   }
   .j3-menu .j3-menu-divider {

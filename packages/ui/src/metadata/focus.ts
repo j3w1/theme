@@ -18,9 +18,10 @@
  *
  * A component with no parts adds no focusable element of its own. A part with ring null is a programmatic focus
  * target (tabindex -1) and shows no ring. A part whose ring is another component's name draws that component's ring.
+ * ink "heading" marks a ring that sits on or crosses a red fill, where it is v5 heading instead of focus red.
  */
 export type J3FocusRing =
-  | { offset: number }
+  | { offset: number; ink?: "heading" }
   | { frame: string }
   | { border: string; target: string }
   | null
@@ -122,7 +123,7 @@ export const focusRings = {
     { part: "The standalone toggle", selector: "button.j3-toggle-button", ring: { offset: 1 } },
   ],
   J3ButtonGroup: [
-    { part: "Each enabled button, including a busy button or toggle", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
+    { part: "Each enabled button, including a busy button or toggle (v5 heading on a primary button and a pressed primary or danger toggle)", selector: ".j3-button-group > button.j3-button:not(:disabled)", ring: { offset: -3 } },
   ],
   J3Select: [
     { part: "The listbox trigger", selector: ".j3-select-trigger", ring: { offset: 2 } },
@@ -165,8 +166,8 @@ export const focusRings = {
   ],
   // v1.38 html:3596 (.j3-split-button button:focus-visible, outline-offset -1px !important; SPEC A14 inset inside joined rows).
   J3SplitButton: [
-    { part: "The main action button", selector: "button.j3-split-button-main", ring: { offset: -1 } },
-    { part: "The menu trigger button", selector: "button.j3-split-button-trigger", ring: { offset: -1 } },
+    { part: "The main action button (focus red on the outline variant)", selector: "button.j3-split-button-main", ring: { offset: -1, ink: "heading" } },
+    { part: "The menu trigger button (focus red on the outline variant)", selector: "button.j3-split-button-trigger", ring: { offset: -1, ink: "heading" } },
   ],
   // J3IconButton is a J3Button and draws its ring (v1.38: 2 px out on the tertiary and secondary specimens, by a real
   // Tab). Inside a table, menu or button row v1.38 insets a .btn ring 3 px (html:3454) and inside a toolbar row 1 px
@@ -190,6 +191,7 @@ export const focusRings = {
   ],
   J3Breadcrumbs: [
     { part: "Each level's link, or the parent link or button on a coarse pointer", selector: ":is(a.j3-breadcrumbs-link, button.j3-breadcrumbs-parent)", ring: { offset: 2 } },
+    { part: "The … button of collapsed levels", selector: ".j3-breadcrumbs-more button.j3-icon-button", ring: "J3Button" },
   ],
   // J3SidebarNav: v1.38's final cascade (A15): a flat list's row (.j3-side > button) rings 2 px outside, as J3Button;
   // every row of a list of groups (.docnav button, a) rings 3 px inside (html body .docnav *:focus-visible).
@@ -437,9 +439,9 @@ export const focusRings = {
     { part: "The Show numbers switch", selector: "button.j3-switch", ring: { offset: 2 } },
     { part: "The bulk apply button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-apply", ring: "J3Button" },
     { part: "The Clear selection button (when rows are selected)", selector: ".j3-data-table-bulk > button.j3-data-table-bulk-clear", ring: "J3Button" },
-    { part: "The select-all header checkbox (when selectRows is enabled)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3 } },
+    { part: "The select-all header checkbox (when selectRows is enabled; focus red while no row is selected)", selector: ".j3-table thead th button.j3-checkbox-control", ring: { offset: -3, ink: "heading" } },
     { part: "Each sortable column header button", selector: ".j3-table thead th > button.j3-table-sort-btn", ring: { offset: -3 } },
-    { part: "Each enabled row selection checkbox (when selectRows is enabled)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3 } },
+    { part: "Each enabled row selection checkbox (when selectRows is enabled; focus red while unchecked)", selector: ".j3-table tbody td button.j3-checkbox-control:not(:disabled)", ring: { offset: -3, ink: "heading" } },
     { part: "The Next page button (when paginated)", selector: ".j3-data-table-pagination > button.j3-data-table-page-next", ring: { offset: -1 } },
     { part: "The current page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn[aria-current="page"]', ring: { offset: -1 } },
     { part: "An inactive page button (when paginated)", selector: '.j3-data-table-pagination .j3-data-table-page-btn:not([aria-current="page"])', ring: { offset: -1 } },
@@ -604,6 +606,15 @@ export const focusRings = {
     { part: "The Full screen button (while connected)", selector: '.j3-remote-frame-tools > button[aria-label="Full screen"]', ring: "J3Button" },
     { part: "The Pause button (while connected)", selector: '.j3-remote-frame-tools > button:last-child', ring: "J3Button" },
     { part: "Connect, Reconnect or Resume on the screen (its frame clears while the ring shows)", selector: ".j3-remote-frame-action > button.j3-button", ring: { offset: 1 } },
+  ],
+  J3SheetViewer: [
+    { part: "The workbook, where spreadsheet keys work (the ring moves to -1 px in full screen)", selector: 'section.j3-sheet-viewer[tabindex="0"]', ring: { offset: 2 } },
+    { part: "The Copy selection button", selector: ".j3-sheet-viewer-actions > .j3-copy-button:nth-child(1) > button", ring: "J3Button" },
+    { part: "The Copy sheet button", selector: ".j3-sheet-viewer-actions > .j3-copy-button:nth-child(2) > button", ring: "J3Button" },
+    { part: "The ? button, which opens the shortcuts sheet", selector: "button.j3-sheet-viewer-help", ring: "J3Button" },
+    { part: "The Full screen button", selector: "button.j3-sheet-viewer-full", ring: "J3Button" },
+    { part: "The grid's scroll viewport (when the sheet overflows)", selector: ".j3-sheet-viewer-scroll > .j3-scroll-area-viewport", ring: "J3ScrollArea" },
+    { part: "The sheet tabs' one tab stop (when the workbook has two or more sheets)", selector: '.j3-tabs button.j3-tabs-tab[tabindex="0"]', ring: { offset: -3 } },
   ],
   J3TextViewer: [
     { part: "The viewer, whose keys work while it or a control inside it has focus (the ring moves 1 px inside the edge in full screen)", selector: 'section.j3-text-viewer[tabindex="0"]', ring: { offset: 2 } },

@@ -8,6 +8,7 @@ import { parse } from "parse5";
 import { build as buildVitePress } from "vitepress";
 import { readJson, repoRoot } from "../scripts/lib/fs.mjs";
 import { attribute, walkMarkup } from "../scripts/lib/markup.mjs";
+import { checkBuilt, loadRetired } from "../scripts/lib/release-scan.mjs";
 import { UI_RULES } from "../scripts/lib/ui-rules.mjs";
 import { buildRouteTable } from "../site/lib/routes.mjs";
 
@@ -197,6 +198,11 @@ test("checkAgentDrift, checkDocsLint, and checkAnchors all pass on clean built d
 
   const anchors = await checkAnchors(distDir);
   assert.equal(anchors.ok, true, `checkAnchors failed:\n${JSON.stringify(anchors.errors, null, 2)}`);
+});
+
+test("the built site has no retired value, stale exception or private material (platform.release-scan)", async () => {
+  const { scanned } = await checkBuilt("site", distDir, await loadRetired());
+  assert.ok(scanned > 100, `files scanned: ${scanned}`);
 });
 
 test("checkAgentDrift detects modified twin, missing twin, orphan .md, modified llms.txt, llms-full.txt, components.json, and broken alternate link", async (t) => {
@@ -455,7 +461,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     ["hex literal in CSS", "bad.css", ".x { color: #e53935; }\n"],
     ["named colour rebeccapurple in CSS", "bad-named.css", ".x { color: rebeccapurple; }\n"],
     ["oklch() literal in CSS", "bad-oklch.css", ".x { background: oklch(62% 0.1 34); }\n"],
-    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-surface-canvas) 80%, white); }\n"],
+    ["color-mix() literal in CSS", "bad-mix.css", ".x { background: color-mix(in oklch, var(--color-v5-canvas) 80%, white); }\n"],
     ["named colour inside Vue <style>", "Bad.vue", "<template><div /></template>\n<style>.x { color: rebeccapurple; }</style>\n"],
   ]) {
     const { scratch, copyDir } = await copyDist(t);
@@ -588,7 +594,7 @@ test("checkDocsLint rejects stale/internal labels, split inline HTML, reader att
     await fs.mkdir(fakeThemeDir, { recursive: true });
     await fs.writeFile(
       path.join(fakeThemeDir, "good.css"),
-      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-text-default); background: transparent; border-color: currentColor; outline: none; }\n",
+      "@keyframes white { from { opacity: 0; } to { opacity: 1; } }\n#face { container-name: white; animation-name: white; color: var(--color-v5-text); background: transparent; border-color: currentColor; outline: none; }\n",
       "utf8",
     );
     const res = await checkDocsLint(copyDir, { themeDir: fakeThemeDir });
