@@ -20,8 +20,8 @@
     "maturity": "stable",
     "specified": true,
     "demonstrated": true,
-    "tested": true,
-    "testImplemented": true,
+    "tested": false,
+    "testImplemented": false,
     "states": 6
   },
   "title": "Code editor",

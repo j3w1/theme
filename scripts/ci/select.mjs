@@ -51,8 +51,7 @@ export const CONTROLS = [
 ];
 
 // Active v5 browser specs: the @j3w1/ui Playwright suite plus the two
-// site-independent Windows port browser specs. Site-dependent tests/browser/
-// specs are deferred pending the portal replacement (docs/ci.md).
+// site-independent Windows port browser specs and the site speed spec.
 const ACTIVE_BROWSER_SPECS = [
   "packages/ui/tests/browser/ui.spec.mjs",
   "tests/browser/windows-markdown.spec.js",
