@@ -328,6 +328,14 @@ description is refused otherwise:
   box, A141) only when both sides satisfy the paint-containment check (computed `box-shadow: none`, `outline-style: none`,
   no `::before`/`::after`, no unclipped scroll overflow, and no painting descendant outside the panel's border box); if
   either side fails, both sides fall back to `MARGIN = 4`.
+  The box's right and bottom edges may be fractional (A237) when both sides have the same box to the last decimal;
+  otherwise the margin stays 4. The crop then ends at the device pixel the edge is drawn on. On both sides the last row
+  and column must be the card's own border and the next ones must not, or the capture fails. A row or column that is
+  part card, part page is left out on both sides, and `summary.md` and `summary.json` (`cropNote`) name the capture
+  with "1 mixed row below the crop left out" or "1 mixed column right of the crop left out".
+  Where the nearest whole position is outside the range the viewport allows the card, both sides are taken again at the
+  next whole position inside it (A237). `values.json` records `clamped` per axis: the position wanted, the limit and the
+  position used. If v1.38's own card stood outside that limit, or either side does not land there, the capture fails.
   A live phone sheet (touch, bottom edge on the viewport's) is always cropped at exactly its border box (A168): the page
   behind its scrim is page context. Both sides must pass the same containment check and have identical edges, or the
   capture fails. Each side's computed `::backdrop` values are compared as part `::backdrop` and listed per capture in
@@ -338,7 +346,7 @@ description is refused otherwise:
   or the capture fails. Where the border covers only part of that row (DPR 1.25), it must be the exact mix of border and
   fill, to the whole shade below or above. The outer ceil(DPR) + 1 pixels at each end are not read by this check, but
   they are still compared. `summary.md` and `summary.json` (`cropNote`) name each capture with "1 mixed row above the
-  crop left out" (A215). `values.json` records where the sheet draws text, icons and lines (`pixels.sheetLayout`), which
+  crop left out" (A215). `values.json` records where the sheet draws text, icons, lines and a selected row (`pixels.sheetLayout`), which
   `region-mask-attribution.mjs` uses to count changed pixels per element.
 
 A state may exist for one pointer type only: `pointer: { only: "touch" | "fine", ruling: "A191" }` (A191). The loader

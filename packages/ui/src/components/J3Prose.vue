@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<J3ProseProps>(), proseDefaults);
 defineSlots<{ default?(): unknown }>();
 const config = useJ3Config();
 const selectable = useSelectable("content", () => props.selectable);
-const { region, uid, announce } = useCopyStatus();
+const { announce } = useCopyStatus();
 const tag = computed(() => (PROSE_ELEMENTS.includes(props.as) ? props.as : proseDefaults.as));
 // null renders the default slot; any Markdown, even empty, renders the tree.
 const tree = computed(() => (props.markdown == null ? null : parseMarkdown(props.markdown)));
@@ -396,10 +396,6 @@ onBeforeUnmount(() => {
   >
     <Markdown v-if="tree" />
     <slot v-else />
-    <Teleport
-      v-if="region.owners[0] === uid && region.target"
-      :to="region.target"
-    ><div class="j3-code-live" role="status" aria-live="polite" aria-atomic="true">{{ region.message }}</div></Teleport>
     <Teleport
       v-if="popup && popupTarget"
       :to="popupTarget"

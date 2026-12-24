@@ -1052,4 +1052,5 @@ test("A191: an entry counts only the profiles its states' pointer limits leave",
   assert.deepEqual(count({ state: "anchored" }), ["anchored", 5, "false", 100]);
   assert.deepEqual(count({}), ["rest,tap,anchored", 5, "false,true", 240]);
   assert.deepEqual(count({ touch: true }), ["rest,tap", 5, "true", 40]);
+  assert.deepEqual(count({ state: "tap", touch: false }), ["", 0, "", 0], "no profile is left");
 });

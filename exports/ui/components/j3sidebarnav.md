@@ -124,5 +124,5 @@ Import from `@j3w1/ui`.
 ## Related
 
 - [J3AppBar](https://j3w1.github.io/theme/components/j3appbar/)
-- J3WorkspaceSwitcher
+- [J3WorkspaceSwitcher](https://j3w1.github.io/theme/components/j3workspaceswitcher/)
 - [J3SkipLink](https://j3w1.github.io/theme/components/j3skiplink/)
