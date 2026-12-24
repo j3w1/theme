@@ -49,6 +49,26 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("J3SettingsPanel in specimen mode", () => {
+  it("shows the unsaved bar without asking before the page is left, and still asks outside specimen mode", async () => {
+    const dirty = (specimen: boolean) =>
+      mount(J3SettingsPanel as never, {
+        props: { sections: SECTIONS, unsaved: 2 } as never,
+        global: { provide: specimen ? { "j3-specimen": true } : {} },
+        attachTo: document.body,
+      }) as VueWrapper;
+    wrapper = dirty(true);
+    expect(wrapper.text()).toContain("2 unsaved changes");
+    expect(leaving()).toBe(false);
+    await wrapper.setProps({ unsaved: 0 } as never);
+    await wrapper.setProps({ unsaved: 1 } as never);
+    expect(leaving()).toBe(false);
+    wrapper.unmount();
+    wrapper = dirty(false);
+    expect(leaving()).toBe(true);
+  });
+});
+
 describe("J3SettingsPanel in KeepAlive", () => {
   it("stops asking before the page is left while hidden, and asks again when shown with unsaved changes", async () => {
     const Tabs = { props: ["show", "unsaved"], setup: (p: { show: boolean; unsaved: number }) => () =>

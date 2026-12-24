@@ -197,11 +197,13 @@ function reset() {
 function warnBeforeLeaving(event: BeforeUnloadEvent) {
   event.preventDefault();
 }
+// A docs specimen is a picture of the panel, so it never asks.
+const specimen = inject<boolean>("j3-specimen", false);
 // A panel hidden by KeepAlive no longer receives its count, so it stops asking until it is shown again.
 let hidden = false;
 const guard = (on: boolean) => {
   window.removeEventListener("beforeunload", warnBeforeLeaving);
-  if (on && !hidden) window.addEventListener("beforeunload", warnBeforeLeaving);
+  if (on && !hidden && !specimen) window.addEventListener("beforeunload", warnBeforeLeaving);
 };
 onMounted(() => guard(dirty.value));
 onActivated(() => {
