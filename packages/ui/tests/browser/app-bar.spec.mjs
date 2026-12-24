@@ -821,7 +821,7 @@ const readWrapped = (page, id, px) => page.evaluate(async ([id, px]) => {
 }, [id, px]);
 
 test("a wrapped app bar keeps its end group on one line while any step can (A274)", verification({
-  component: "j3appbar", category: "layout",
+  component: "j3appbar", category: "reflow",
   states: ["wrap"], variants: ["gallery-360", "tabs", "narrower-than-dense"],
   note: "Chromium, fine pointer, LTR. 310 px is the bar's width on v1.38's 360 px gallery page, where v1.38 itself leaves its frame. The kit's own rule, not a parity capture.",
 }), async ({ page }) => {
