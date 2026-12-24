@@ -498,6 +498,25 @@ test(
 );
 
 test(
+  "a gallery and a toolbar page do not scroll sideways on a narrow screen",
+  scope(["default"], "gallery-fields at 320 px, and J3Toolbar at 360 px with the root text size doubled."),
+  async ({ page }) => {
+    for (const { path: at, width, scale } of [
+      { path: "gallery-fields/", width: 320, scale: 1 },
+      { path: "components/j3toolbar/", width: 360, scale: 2 },
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${origin}${at}`, { waitUntil: "networkidle" });
+      await page.evaluate((k) => {
+        const root = document.documentElement;
+        root.style.fontSize = `${parseFloat(getComputedStyle(root).fontSize) * k}px`;
+      }, scale);
+      await expect.poll(() => article(page).evaluate((el) => el.scrollWidth - el.clientWidth), { message: at }).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+test(
   "the focus follows a page change and Back to top to the page title",
   scope(["focus"], "Keyboard activation of the pager and Back to top. No screen reader."),
   async ({ page }) => {

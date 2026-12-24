@@ -56,7 +56,10 @@ test("J3SheetViewer draws the v5 frame, frozen cells, hover, selection and focus
   await expect(head(2)).toHaveCSS("background-color", V5.strip);
   await expect(cell(1, 0)).toHaveCSS("background-color", V5.raised);
   await expect(cell(1, 3)).toHaveCSS("text-align", "right");
-  await expect(cell(1, 3)).toHaveCSS("color", V5.heading);
+  // A474: numbers take the text colour like the other cells, not the light heading colour.
+  const ink = await cell(1, 1).evaluate(el => getComputedStyle(el).color);
+  expect(ink).not.toBe(V5.heading);
+  await expect(cell(1, 3)).toHaveCSS("color", ink);
   await expect(cell(1, 1)).toHaveCSS("text-align", "left");
   await expect(cell(0, 0)).toHaveCSS("background-color", V5.select);
   await expect(cell(0, 0)).toHaveCSS("outline-color", V5.active);
