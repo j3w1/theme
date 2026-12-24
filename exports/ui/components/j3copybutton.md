@@ -111,7 +111,6 @@ Import from `@j3w1/ui`.
 - `--v5-size-hair`
 - `--v5-size-space-6`
 - `--v5-size-space-8`
-- `--v5-type-font-caption`
 - `--v5-type-font-panel`
 - `--v5-type-font-ui`
 - `--v5-type-mono`
