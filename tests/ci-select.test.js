@@ -17,6 +17,7 @@ const run = (event, paths, extra = {}) => plan({ registry, event, paths, ...extr
 const EXPECTED_MANDATORY = [
   "check",
   "clean-install-proof",
+  "docs-browser",
   "linux-core",
   "linux-exports",
   "pack",
