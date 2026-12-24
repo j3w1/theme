@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { J3IconButton } from "@j3w1/ui";
+import HeldNote from "../parts/HeldNote.vue";
 import StateGrid from "../parts/StateGrid.vue";
 </script>
 
@@ -34,4 +35,5 @@ import StateGrid from "../parts/StateGrid.vue";
       <div class="docs-state-render docs-state-render--hug"><J3IconButton label="Refresh" icon="refresh" disabled /></div>
     </div>
   </StateGrid>
+  <HeldNote />
 </template>
