@@ -80,7 +80,7 @@ test("J3ConfirmDialog focuses the safe action, traps Tab, returns focus and leav
   category: "keyboard",
   states: ["standard", "danger", "busy", "focus-visible"],
   variants: ["live-modal"],
-  note: "Chromium live modal with real keys: initial focus on Cancel, the Tab and Shift+Tab cycle, focus rings, Escape, backdrop and Close without a cancel event, Cancel with one, confirm completed by the parent, and a running action that no key or press can dismiss, cancel or confirm twice.",
+  note: "Chromium live modal with real keys: initial focus on Cancel, the Tab and Shift+Tab cycle, focus rings, Escape, backdrop and Close without a cancel event, Cancel with one, confirm completed by the parent, and a running action that no key or press can dismiss, cancel or confirm twice, with Cancel in the disabled look while it runs.",
 }), async ({ page }) => {
   const root = await fixture(page);
   const log = (id) => root.locator(`#log-${id}`);
@@ -138,12 +138,21 @@ test("J3ConfirmDialog focuses the safe action, traps Tab, returns focus and leav
   const box = await cancel.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(cancel).toBeFocused();
+  // While the action runs Cancel has the disabled look (button.states) and gets its own back afterwards.
+  await expect(cancel).toHaveAttribute("aria-disabled", "true");
+  await page.mouse.move(0, 0);
+  await confirm.focus();
+  await expect(cancel).toHaveCSS("opacity", "0.38");
+  await expect(cancel).toHaveCSS("border-top-color", "rgb(42, 26, 26)");
+  await expect(cancel).toHaveCSS("cursor", "not-allowed");
   await expect(dialog).toBeVisible();
   await expect(log("danger")).toHaveText("confirm");
   await expect(dialog.getByRole("status")).toHaveText("Working");
 
   await page.evaluate(() => window.__finish_danger(false));
   await expect(confirm).not.toHaveAttribute("aria-busy", "true");
+  await expect(cancel).not.toHaveAttribute("aria-disabled", "true");
+  await expect(cancel).toHaveCSS("opacity", "1");
   await confirm.click();
   await page.evaluate(() => window.__finish_danger(true));
   await expect(dialog).toBeHidden();

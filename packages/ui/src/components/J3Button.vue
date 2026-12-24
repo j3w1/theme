@@ -79,7 +79,7 @@ export default /* @__PURE__ */ defineComponent({
         class: ["j3-button", `j3-button--${props.variant}`, { "j3-button--icon-only": iconOnly, "j3-button--busy": busy, "j3-button--disabled": off }],
         "data-j3-selectable": String(selectable.value),
         "data-j3-in-row": inRow.value ? "" : undefined,
-        "aria-disabled": props.disabled || props.loading ? "true" : undefined,
+        "aria-disabled": props.disabled || props.loading || off ? "true" : undefined,
         "aria-busy": busy ? "true" : undefined,
         onClick,
       }, children);

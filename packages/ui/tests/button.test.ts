@@ -165,6 +165,13 @@ describe("J3Button levels, loading and icon (C1 row 1)", () => {
     form.remove();
   });
 
+  it("keeps the app's ariaDisabled on the button after loading ends", async () => {
+    const wrapper = mount(J3Button, { props: { loading: true }, attrs: { ariaDisabled: true }, slots: { default: "Save" } });
+    await wrapper.setProps({ loading: false });
+    expect(wrapper.get("button").attributes("aria-disabled")).toBe("true");
+    expect(wrapper.get("button").classes()).toContain("j3-button--disabled");
+  });
+
   it("aria-disabled wins over loading, as disabled does, and reaches an icon button and a toggle", () => {
     const busy = mount(J3Button, { props: { loading: true }, attrs: { "aria-disabled": "true" }, slots: { default: "Save" } }).get("button");
     expect(busy.classes()).not.toContain("j3-button--busy");

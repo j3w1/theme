@@ -547,7 +547,7 @@ test("A busy J3Button keeps its accessible name, with a text label and with an e
 test("An app's aria-disabled gives J3Button the disabled look and no activation, and keeps its tab stop with a full-strength ring", verification({
   component: "j3button", category: "keyboard",
   states: ["disabled", "hover", "focus-visible"], variants: ["primary", "secondary", "tertiary", "danger", "aria-disabled"],
-  note: "Chromium: with aria-disabled and no disabled prop, each level computes the same label colour, frame, fill, opacity and cursor as its disabled button, at rest and under the pointer; a real mouse press, Enter and Space emit nothing; Tab reaches it, and its ring is 1 px solid rgb(229, 57, 53) on a button at opacity 1 whose content is at 0.38. Not Firefox or WebKit; no screen reader claim.",
+  note: "Chromium: with aria-disabled and no disabled prop, each level computes the same label colour, frame, fill, opacity and cursor as its disabled button, at rest and under the pointer; a real mouse press, Enter and Space emit nothing; Tab reaches it, and its ring is 1 px solid rgb(229, 57, 53) on a button at opacity 1 whose content is at 0.38; under forced colours its label and frame are GrayText, as on the disabled button. Not Firefox or WebKit; no screen reader claim.",
 }), async ({ page }) => {
   const root = await fixture(page);
   for (const level of LEVELS) {
@@ -575,6 +575,20 @@ test("An app's aria-disabled gives J3Button the disabled look and no activation,
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");
     expect(await clicks(page, `${level}-aria`)).toBe(0);
+  }
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.emulateMedia({ forcedColors: "active" });
+  const grey = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "GrayText";
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  });
+  for (const level of LEVELS) for (const kind of ["disabled", "aria"]) {
+    const button = root.locator(`#${level}-${kind}`);
+    await expect(button, `${level} ${kind} forced colours`).toHaveCSS("color", grey);
+    await expect(button, `${level} ${kind} forced colours`).toHaveCSS("border-top-color", grey);
   }
 });
 
